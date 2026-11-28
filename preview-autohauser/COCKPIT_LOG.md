@@ -8,3 +8,4 @@
 ### Laufende Ereignisse (Chronologisch)
 
 - `2026-11-28 18:29:46` · **PDF hochgeladen:** `assets/pdfs/m5-canary-test.pdf` (0.0 KB) | Commit `feat(assets): [preview-autohauser] upload pdf m5-canary-test.pdf (0.0 KB)`
+- `2026-11-28 18:29:50` · **PDF gelöscht:** `assets/pdfs/m5-canary-test.pdf` dauerhaft entfernt | Commit `feat(assets): [preview-autohauser] delete unused pdf m5-canary-test.pdf`
