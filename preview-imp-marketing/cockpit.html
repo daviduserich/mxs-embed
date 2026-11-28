@@ -3907,18 +3907,267 @@ body.acp-dock-open #acp-draft-widget {
 }
 #acp-images-search,
 #acp-images-sort,
+#acp-pdfs-search,
+#acp-pdfs-sort,
+#acp-videos-search,
+#acp-video-title-input,
 #acp-jobs-search,
 #acp-new-sec-position,
 #acp-new-sec-topic {
-  min-height: 36px !important;
+  min-height: 38px !important;
   padding: 7px 12px !important;
   border-radius: 8px !important;
   background: #07090e !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   color: #f8fafc !important;
   font-family: 'Inter', sans-serif !important;
-  font-size: 13px !important;
+  font-size: 16px !important;
   box-sizing: border-box !important;
+}
+.acp-media-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  background: rgba(15, 23, 42, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08) !important;
+  border-radius: 8px !important;
+  padding: 6px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+.acp-media-tab {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: 40px !important;
+  padding: 8px 12px !important;
+  border-radius: 8px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: #cbd5e1 !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+  white-space: nowrap !important;
+}
+.acp-media-tab:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #ffffff !important;
+}
+.acp-media-tab.is-active {
+  background: rgba(240, 133, 45, 0.16) !important;
+  border-color: rgba(240, 133, 45, 0.45) !important;
+  color: #ffa858 !important;
+}
+.acp-media-tab-count {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #e2e8f0 !important;
+  border-radius: 4px !important;
+  padding: 2px 6px !important;
+  font-family: 'JetBrains Mono', monospace !important;
+  font-variant-numeric: tabular-nums !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+.acp-media-tab.is-active .acp-media-tab-count {
+  background: rgba(240, 133, 45, 0.25) !important;
+  color: #ffa858 !important;
+}
+.acp-media-error-banner {
+  display: none;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 12px 16px !important;
+  border-radius: 8px !important;
+  background: rgba(127, 29, 29, 0.35) !important;
+  border: 1px solid rgba(239, 68, 68, 0.45) !important;
+  color: #fecaca !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+.acp-media-error-banner.is-visible {
+  display: flex !important;
+}
+.acp-media-error-dismiss {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f8fafc !important;
+  border-radius: 8px !important;
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+}
+.acp-media-quota-pill {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  color: #cbd5e1 !important;
+  border-radius: 4px !important;
+  padding: 4px 10px !important;
+  font-family: 'JetBrains Mono', monospace !important;
+  font-variant-numeric: tabular-nums !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+}
+.acp-video-title-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin-bottom: 10px !important;
+  flex-wrap: wrap !important;
+}
+.acp-video-title-row label {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #cbd5e1 !important;
+  white-space: nowrap !important;
+}
+#acp-video-title-input {
+  flex: 1 1 240px !important;
+  min-width: 0 !important;
+}
+.acp-video-progress-wrap {
+  display: none;
+  margin-top: 12px !important;
+  padding: 14px 16px !important;
+  border-radius: 8px !important;
+  background: #0d121f !important;
+  border: 1px solid rgba(240, 133, 45, 0.35) !important;
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08) !important;
+}
+.acp-video-progress-wrap.is-active {
+  display: block !important;
+}
+.acp-video-progress-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  margin-bottom: 8px !important;
+  font-size: 13px !important;
+  color: #f8fafc !important;
+}
+.acp-video-progress-pct {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-variant-numeric: tabular-nums !important;
+  color: #ffa858 !important;
+  font-weight: 700 !important;
+}
+.acp-video-progress-track {
+  width: 100% !important;
+  height: 8px !important;
+  border-radius: 4px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  overflow: hidden !important;
+  margin-bottom: 10px !important;
+}
+.acp-video-progress-bar {
+  height: 100% !important;
+  width: 0%;
+  background: linear-gradient(135deg, #f0852d 0%, #d4651a 100%) !important;
+  transition: width 0.15s ease !important;
+}
+.acp-video-abort-btn {
+  background: rgba(239, 68, 68, 0.14) !important;
+  border: 1px solid rgba(239, 68, 68, 0.4) !important;
+  color: #fca5a5 !important;
+  border-radius: 8px !important;
+  padding: 7px 14px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+.acp-video-abort-btn:hover {
+  background: #ef4444 !important;
+  color: #ffffff !important;
+}
+.acp-media-doc-thumb {
+  width: 100% !important;
+  height: 130px !important;
+  background: #060911 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  color: #ffa858 !important;
+  position: relative !important;
+}
+.acp-media-type-badge {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  padding: 2px 7px !important;
+  border-radius: 4px !important;
+  background: rgba(240, 133, 45, 0.14) !important;
+  border: 1px solid rgba(240, 133, 45, 0.35) !important;
+  color: #ffa858 !important;
+}
+.acp-media-actions-wrap {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin-top: 6px !important;
+}
+.acp-video-preview-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 100050 !important;
+  background: rgba(5, 8, 15, 0.88) !important;
+  backdrop-filter: blur(8px) !important;
+  display: none;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 20px !important;
+  box-sizing: border-box !important;
+}
+.acp-video-preview-overlay.is-open {
+  display: flex !important;
+}
+.acp-video-preview-box {
+  width: 100% !important;
+  max-width: 820px !important;
+  background: #0d121f !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08), 0 24px 60px rgba(0, 0, 0, 0.7) !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+}
+.acp-video-preview-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 12px 16px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+@media (max-width: 768px) {
+  .acp-media-tabs {
+    grid-template-columns: 1fr !important;
+  }
+  .acp-media-tab {
+    justify-content: space-between !important;
+  }
+  #acp-pdfs-search,
+  #acp-videos-search {
+    flex: 1 1 160px !important;
+    min-width: 0 !important;
+    width: auto !important;
+  }
+  #acp-pdfs-sort {
+    flex: 1 1 180px !important;
+    min-width: 0 !important;
+  }
 }
 .btn-swap-target-choice {
   min-height: 32px !important;
@@ -4093,6 +4342,12 @@ body.acp-dock-open #acp-draft-widget {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
   align-items: stretch;
+}
+@media (min-width: 681px) {
+  .acp-nav-editor-grid.acp-nav-cols-1 { grid-template-columns: 1fr; }
+  .acp-nav-editor-grid.acp-nav-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .acp-nav-editor-grid.acp-nav-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .acp-nav-editor-grid.acp-nav-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .acp-nav-item-card {
   background: #0b0f17;
@@ -5093,9 +5348,9 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
         <span class="nav-icon" style="display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></span>
         <span class="nav-label">Farben &amp; KI-Design («Vibe-Coding»)</span>
       </button>
-      <button type="button" class="acp-nav-btn" onclick="acpToggleImagesModal()" title="Bilder-Pool durchsuchen &amp; tauschen">
-        <span class="nav-icon" style="display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
-        <span class="nav-label">Bilder</span>
+      <button type="button" class="acp-nav-btn" id="acp-btn-open-media" onclick="acpToggleImagesModal()" title="Bilder, PDFs &amp; Videos verwalten">
+        <span class="nav-icon" style="display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
+        <span class="nav-label">Medien</span>
       </button>
       <button type="button" class="acp-nav-btn acp-nav-btn-directory" onclick="acpToggleDirectoryModal()" title="Seiten-Übersicht: Alle Unterseiten &amp; Ansichten">
         <span class="nav-icon" style="display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
@@ -5387,14 +5642,14 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
 </div>
 
 <!-- ======================================================= -->
-<!-- MODAL: BILDER-POOL & ASSET-GALERIE                      -->
+<!-- MODAL: 3-TYPEN-MEDIATHEK (BILDER, PDFS & VIDEOS)        -->
 <!-- ======================================================= -->
 <div id="acp-images-modal" class="acp-modal-backdrop" onclick="if(event.target===this)acpToggleImagesModal()">
   <div class="acp-modal acp-modal-fullscreen">
     <div class="acp-modal-head">
       <div>
-        <div class="acp-modal-kicker">WEBPILOT STUDIO · BILDER-POOL &amp; MEDIEN</div>
-        <h3 class="acp-modal-heading">Bilder-Pool &amp; Asset-Galerie</h3>
+        <div class="acp-modal-kicker">WEBPILOT STUDIO · MEDIATHEK</div>
+        <h3 class="acp-modal-heading">Mediathek: Bilder, PDFs &amp; Videos</h3>
       </div>
       <div class="acp-modal-actions">
         <button type="button" class="acp-btn-close" onclick="acpToggleImagesModal()" title="Schliessen (ESC)">
@@ -5404,77 +5659,256 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
       </div>
     </div>
     <div class="acp-modal-body">
-      <div class="acp-studio-banner">
-        <div class="banner-left">
-          <span class="banner-pill" style="border-color: rgba(240,133,45,0.3); color:#ffa858; background:rgba(240,133,45,0.1);">1-KLICK TAUSCH</span>
-          <span class="banner-text">Klicke bei einem Foto auf <strong>«Als Tausch-Bild wählen»</strong> und danach in der Vorschau auf das zu ersetzende Bild.</span>
-        </div>
-        <div class="banner-links">
-          <a href="BILDER_VERZEICHNIS.md" target="_blank" class="banner-link">Asset-Katalog (MD) ↗</a>
-        </div>
+      <div class="acp-media-tabs" role="tablist" aria-label="Medientyp wählen">
+        <button type="button" class="acp-media-tab is-active" id="acp-media-tab-images" role="tab" aria-selected="true" onclick="acpSwitchMediaTab('images')">
+          <span style="display:inline-flex;align-items:center;gap:7px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Bilder</span>
+          </span>
+          <span class="acp-media-tab-count" id="acp-tab-count-images">0</span>
+        </button>
+        <button type="button" class="acp-media-tab" id="acp-media-tab-pdfs" role="tab" aria-selected="false" onclick="acpSwitchMediaTab('pdfs')">
+          <span style="display:inline-flex;align-items:center;gap:7px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>PDF-Dokumente</span>
+          </span>
+          <span class="acp-media-tab-count" id="acp-tab-count-pdfs">0</span>
+        </button>
+        <button type="button" class="acp-media-tab" id="acp-media-tab-videos" role="tab" aria-selected="false" onclick="acpSwitchMediaTab('videos')">
+          <span style="display:inline-flex;align-items:center;gap:7px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+            <span>Videos</span>
+          </span>
+          <span class="acp-media-tab-count" id="acp-tab-count-videos">0</span>
+        </button>
       </div>
 
-      <!-- UPLOAD & DROPZONE -->
-      <div class="acp-upload-zone" id="acp-upload-zone" onclick="document.getElementById('acp-image-file-input').click()">
-        <input type="file" id="acp-image-file-input" accept="image/jpeg,image/png,image/webp,image/svg+xml,image/gif" style="display:none;" onchange="acpHandleFileInput(event)">
-        <div class="acp-upload-box">
-          <div class="acp-upload-icon" style="color:#ffa858; display:inline-flex; align-items:center;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <!-- PANEL 1: BILDER -->
+      <div id="acp-media-panel-images">
+        <div class="acp-studio-banner">
+          <div class="banner-left">
+            <span class="banner-pill" style="border-color: rgba(240,133,45,0.3); color:#ffa858; background:rgba(240,133,45,0.1);">1-KLICK TAUSCH</span>
+            <span class="banner-text">Klicke bei einem Foto auf <strong>«Als Tausch-Bild wählen»</strong> und danach in der Vorschau auf das zu ersetzende Bild.</span>
           </div>
-          <div class="acp-upload-content">
-            <div class="acp-upload-title">
-              <strong>Foto hierher ziehen</strong> oder <span class="acp-upload-browse">durchsuchen</span>
-              <span class="acp-upload-badge">JPG, PNG, WebP bis 15 MB</span>
+          <div class="banner-links">
+            <a href="BILDER_VERZEICHNIS.md" target="_blank" class="banner-link">Asset-Katalog (MD) ↗</a>
+          </div>
+        </div>
+
+        <div class="acp-upload-zone" id="acp-upload-zone" onclick="document.getElementById('acp-image-file-input').click()" style="margin-top:16px;">
+          <input type="file" id="acp-image-file-input" accept="image/jpeg,image/png,image/webp,image/svg+xml,image/gif" style="display:none;" onchange="acpHandleFileInput(event)">
+          <div class="acp-upload-box">
+            <div class="acp-upload-icon" style="color:#ffa858; display:inline-flex; align-items:center;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             </div>
-            <div class="acp-upload-desc">
-              <em>Lade hier gezielt Fotos, Logos und Porträts für deine Webseite hoch. Alle Bilder werden automatisch optimiert und blitzschnell ausgeliefert.</em>
+            <div class="acp-upload-content">
+              <div class="acp-upload-title">
+                <strong>Foto hierher ziehen</strong> oder <span class="acp-upload-browse">durchsuchen</span>
+                <span class="acp-upload-badge">JPG, PNG, WebP bis 15 MB</span>
+              </div>
+              <div class="acp-upload-desc">
+                <em>Lade hier gezielt Fotos, Logos und Porträts für deine Webseite hoch. Alle Bilder werden automatisch optimiert und blitzschnell ausgeliefert.</em>
+              </div>
+              <div class="acp-upload-local-hint">
+                <em>Alternativ: Foto einfach direkt in deinen Ordner <code>imp-marketing-web\images\</code> ablegen.</em>
+              </div>
             </div>
-            <div class="acp-upload-local-hint">
-              <em>Alternativ: Foto einfach direkt in deinen Ordner <code>imp-marketing-web\images\</code> ablegen.</em>
+          </div>
+          <div id="acp-upload-status" class="acp-upload-status">
+            <div class="acp-upload-spinner"></div>
+            <span id="acp-upload-status-text">Foto wird hochgeladen &amp; bereitgestellt...</span>
+          </div>
+        </div>
+
+        <div class="acp-images-toolbar" style="margin-top:16px;">
+          <div class="acp-filter-pills" id="acp-image-filter-pills">
+            <button type="button" class="acp-filter-pill active" onclick="acpSetImageFilter('alle')">Alle (<span id="count-all">0</span>)</button>
+            <button type="button" class="acp-filter-pill" onclick="acpSetImageFilter('used')">Im Einsatz (<span id="count-used">0</span>)</button>
+            <button type="button" class="acp-filter-pill" onclick="acpSetImageFilter('hero')">Hero &amp; Header</button>
+            <button type="button" class="acp-filter-pill" onclick="acpSetImageFilter('team')">Team &amp; Porträt</button>
+            <button type="button" class="acp-filter-pill" onclick="acpSetImageFilter('benefit')">Werkstatt, Systeme & Prozesse</button>
+            <button type="button" class="acp-filter-pill" onclick="acpSetImageFilter('logo')">Logo &amp; Icon</button>
+          </div>
+          <div class="acp-toolbar-right">
+            <div class="acp-sort-wrap">
+              <span class="acp-sort-label">Sortierung:</span>
+              <select id="acp-images-sort" class="acp-images-sort" onchange="acpSetImageSort(this.value)">
+                <option value="newest" selected>Neueste zuerst</option>
+                <option value="oldest">Älteste zuerst</option>
+                <option value="name_asc">Name (A → Z)</option>
+                <option value="name_desc">Name (Z → A)</option>
+                <option value="size_desc">Dateigrösse (Gross → Klein)</option>
+                <option value="used">Im Einsatz zuerst</option>
+              </select>
+            </div>
+            <div class="acp-search-wrap">
+              <input type="text" id="acp-images-search" class="acp-images-search" placeholder="Bild suchen (z. B. hero, team)..." oninput="acpFilterImages()">
+              <button type="button" class="acp-refresh-btn" onclick="acpRefreshImages(null, true)" title="Bilder-Pool aktualisieren">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                <span>Aktualisieren</span>
+              </button>
             </div>
           </div>
         </div>
-        <div id="acp-upload-status" class="acp-upload-status">
-          <div class="acp-upload-spinner"></div>
-          <span id="acp-upload-status-text">Foto wird hochgeladen &amp; bereitgestellt...</span>
-        </div>
+
+        <div class="acp-images-grid" id="acp-images-grid" style="margin-top:16px;"></div>
       </div>
 
-      <div class="acp-images-toolbar">
-        <div class="acp-filter-pills" id="acp-image-filter-pills">
-          <button type="button" class="acp-filter-pill active" onclick="acpSetImageFilter('alle')">Alle (<span id="count-all">0</span>)</button>
-          <button type="button" class="acp-filter-pill" onclick="acpSetImageFilter('used')">Im Einsatz (<span id="count-used">0</span>)</button>
-          <button type="button" class="acp-filter-pill" onclick="acpSetImageFilter('hero')">Hero &amp; Header</button>
-          <button type="button" class="acp-filter-pill" onclick="acpSetImageFilter('team')">Team &amp; Porträt</button>
-          <button type="button" class="acp-filter-pill" onclick="acpSetImageFilter('benefit')">Werkstatt, Systeme & Prozesse</button>
-          <button type="button" class="acp-filter-pill" onclick="acpSetImageFilter('logo')">Logo &amp; Icon</button>
-        </div>
-        <div class="acp-toolbar-right">
-          <div class="acp-sort-wrap">
-            <span class="acp-sort-label">Sortierung:</span>
-            <select id="acp-images-sort" class="acp-images-sort" onchange="acpSetImageSort(this.value)">
-              <option value="newest" selected>Neueste zuerst</option>
-              <option value="oldest">Älteste zuerst</option>
-              <option value="name_asc">Name (A → Z)</option>
-              <option value="name_desc">Name (Z → A)</option>
-              <option value="size_desc">Dateigrösse (Gross → Klein)</option>
-              <option value="used">Im Einsatz zuerst</option>
-            </select>
+      <!-- PANEL 2: PDF-DOKUMENTE -->
+      <div id="acp-media-panel-pdfs" style="display:none;">
+        <div class="acp-studio-banner">
+          <div class="banner-left">
+            <span class="banner-pill" style="border-color: rgba(240,133,45,0.3); color:#ffa858; background:rgba(240,133,45,0.1);">PDF-DOKUMENTE</span>
+            <span class="banner-text">Lade Broschüren, Preislisten oder Formulare als PDF hoch. Verlinkte PDFs sind vor versehentlichem Löschen geschützt.</span>
           </div>
-          <div class="acp-search-wrap">
-            <input type="text" id="acp-images-search" class="acp-images-search" placeholder="Bild suchen (z. B. hero, team)..." oninput="acpFilterImages()">
-            <button type="button" class="acp-refresh-btn" onclick="acpRefreshImages(null, true)" title="Bilder-Pool aktualisieren">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-              <span>Aktualisieren</span>
-            </button>
+          <div class="banner-links">
+            <span class="acp-media-quota-pill" id="acp-pdfs-quota-pill">0 / 100 PDFs</span>
           </div>
         </div>
+
+        <div id="acp-pdf-error-banner" class="acp-media-error-banner" role="alert" style="margin-top:14px;">
+          <span id="acp-pdf-error-text"></span>
+          <button type="button" class="acp-media-error-dismiss" onclick="acpClearMediaError('pdf')">Ausblenden</button>
+        </div>
+
+        <div class="acp-upload-zone" id="acp-pdf-upload-zone" onclick="document.getElementById('acp-pdf-file-input').click()" style="margin-top:14px;">
+          <input type="file" id="acp-pdf-file-input" accept=".pdf,application/pdf" style="display:none;" onchange="acpHandlePdfFileInput(event)">
+          <div class="acp-upload-box">
+            <div class="acp-upload-icon" style="color:#ffa858; display:inline-flex; align-items:center;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
+            </div>
+            <div class="acp-upload-content">
+              <div class="acp-upload-title">
+                <strong>PDF-Datei hierher ziehen</strong> oder <span class="acp-upload-browse">durchsuchen</span>
+                <span class="acp-upload-badge">PDF bis 15 MB (max. 100 PDFs / 100 MB)</span>
+              </div>
+              <div class="acp-upload-desc">
+                <em>Dokumente werden sicher im Ordner <code>assets/pdfs/</code> bereitgestellt und können direkt verlinkt oder per KI-Prompt eingebunden werden.</em>
+              </div>
+            </div>
+          </div>
+          <div id="acp-pdf-upload-status" class="acp-upload-status">
+            <div class="acp-upload-spinner"></div>
+            <span id="acp-pdf-upload-status-text">PDF wird geprüft &amp; bereitgestellt...</span>
+          </div>
+        </div>
+
+        <div class="acp-images-toolbar" style="margin-top:16px;">
+          <div class="acp-filter-pills" id="acp-pdf-filter-pills">
+            <button type="button" class="acp-filter-pill active" data-pdf-filter="alle" onclick="acpSetPdfFilter('alle')">Alle (<span id="count-pdfs-all">0</span>)</button>
+            <button type="button" class="acp-filter-pill" data-pdf-filter="used" onclick="acpSetPdfFilter('used')">Im Einsatz (<span id="count-pdfs-used">0</span>)</button>
+            <button type="button" class="acp-filter-pill" data-pdf-filter="free" onclick="acpSetPdfFilter('free')">Frei verfügbar (<span id="count-pdfs-free">0</span>)</button>
+          </div>
+          <div class="acp-toolbar-right">
+            <div class="acp-sort-wrap">
+              <span class="acp-sort-label">Sortierung:</span>
+              <select id="acp-pdfs-sort" class="acp-images-sort" onchange="acpSetPdfSort(this.value)">
+                <option value="newest" selected>Neueste zuerst</option>
+                <option value="name_asc">Name (A → Z)</option>
+                <option value="size_desc">Dateigrösse (Gross → Klein)</option>
+                <option value="used">Im Einsatz zuerst</option>
+              </select>
+            </div>
+            <div class="acp-search-wrap">
+              <input type="text" id="acp-pdfs-search" class="acp-images-search" placeholder="PDF suchen..." oninput="acpRenderPdfsGrid()">
+              <button type="button" class="acp-refresh-btn" onclick="acpRefreshPdfs(true)" title="PDF-Liste aktualisieren">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                <span>Aktualisieren</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="acp-images-grid" id="acp-pdfs-grid" style="margin-top:16px;"></div>
       </div>
 
-      <div class="acp-images-grid" id="acp-images-grid">
-        <!-- Dynamisch via JavaScript -->
+      <!-- PANEL 3: VIDEOS (CLOUDFLARE STREAM) -->
+      <div id="acp-media-panel-videos" style="display:none;">
+        <div class="acp-studio-banner">
+          <div class="banner-left">
+            <span class="banner-pill" style="border-color: rgba(240,133,45,0.3); color:#ffa858; background:rgba(240,133,45,0.1);">CLOUDFLARE STREAM</span>
+            <span class="banner-text">Videos (bis 200 MB / 10 Min.) direkt hochladen, per Embed-Code einbetten oder über den KI-Prompt einfügen.</span>
+          </div>
+          <div class="banner-links">
+            <span class="acp-media-quota-pill" id="acp-videos-quota-pill">0 / 30 Videos · 0 / 120 Min.</span>
+          </div>
+        </div>
+
+        <div id="acp-video-error-banner" class="acp-media-error-banner" role="alert" style="margin-top:14px;">
+          <span id="acp-video-error-text"></span>
+          <button type="button" class="acp-media-error-dismiss" onclick="acpClearMediaError('video')">Ausblenden</button>
+        </div>
+
+        <div class="acp-upload-zone" id="acp-video-upload-zone" onclick="acpTriggerVideoFilePicker(event)" style="margin-top:14px;">
+          <input type="file" id="acp-video-file-input" accept=".mp4,.mov,.webm,.m4v,video/mp4,video/quicktime,video/webm,video/x-m4v" style="display:none;" onchange="acpHandleVideoFileInput(event)">
+          <div class="acp-video-title-row" onclick="event.stopPropagation()">
+            <label for="acp-video-title-input">Videotitel (optional):</label>
+            <input type="text" id="acp-video-title-input" maxlength="80" placeholder="z. B. Werkstatt-Rundgang">
+          </div>
+          <div class="acp-upload-box">
+            <div class="acp-upload-icon" style="color:#ffa858; display:inline-flex; align-items:center;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+            </div>
+            <div class="acp-upload-content">
+              <div class="acp-upload-title">
+                <strong>Video hierher ziehen</strong> oder <span class="acp-upload-browse">durchsuchen</span>
+                <span class="acp-upload-badge">MP4, MOV, WebM, M4V bis 200 MB / 10 Min.</span>
+              </div>
+              <div class="acp-upload-desc">
+                <em>Schnelle adaptive Auslieferung ohne Ladehemmung, geschützt für deine Website-Domains.</em>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="acp-video-progress-wrap" class="acp-video-progress-wrap">
+          <div class="acp-video-progress-head">
+            <span id="acp-video-progress-label">Video wird hochgeladen...</span>
+            <span id="acp-video-progress-pct" class="acp-video-progress-pct">0 %</span>
+          </div>
+          <div class="acp-video-progress-track">
+            <div id="acp-video-progress-bar" class="acp-video-progress-bar"></div>
+          </div>
+          <button type="button" id="acp-video-abort-btn" class="acp-video-abort-btn" onclick="acpAbortVideoUpload(false)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <span>Abbrechen</span>
+          </button>
+        </div>
+
+        <div class="acp-images-toolbar" style="margin-top:16px;">
+          <div class="acp-filter-pills" id="acp-video-filter-pills">
+            <button type="button" class="acp-filter-pill active" data-video-filter="alle" onclick="acpSetVideoFilter('alle')">Alle (<span id="count-videos-all">0</span>)</button>
+            <button type="button" class="acp-filter-pill" data-video-filter="ready" onclick="acpSetVideoFilter('ready')">Bereit (<span id="count-videos-ready">0</span>)</button>
+            <button type="button" class="acp-filter-pill" data-video-filter="used" onclick="acpSetVideoFilter('used')">Im Einsatz (<span id="count-videos-used">0</span>)</button>
+          </div>
+          <div class="acp-toolbar-right">
+            <div class="acp-search-wrap">
+              <input type="text" id="acp-videos-search" class="acp-images-search" placeholder="Video suchen..." oninput="acpRenderVideosGrid()">
+              <button type="button" class="acp-refresh-btn" onclick="acpRefreshVideos(true)" title="Videoliste aktualisieren">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                <span>Aktualisieren</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="acp-images-grid" id="acp-videos-grid" style="margin-top:16px;"></div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- INLINE VIDEO PREVIEW OVERLAY -->
+<div id="acp-video-preview-overlay" class="acp-video-preview-overlay" onclick="if(event.target===this)acpCloseVideoPreview()">
+  <div class="acp-video-preview-box">
+    <div class="acp-video-preview-head">
+      <strong id="acp-video-preview-title" style="color:#f8fafc; font-size:13.5px;">Video-Vorschau</strong>
+      <button type="button" class="acp-btn-close" onclick="acpCloseVideoPreview()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span>Schliessen</span>
+      </button>
+    </div>
+    <div id="acp-video-preview-stage" style="position:relative; padding-top:56.25%; background:#000;"></div>
   </div>
 </div>
 
@@ -6660,7 +7094,7 @@ function acpFetchServerLog() {
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
 var ACP_COCKPIT_VERSION = "v4.0.0";
-var ACP_COCKPIT_BUILD = "2026-11-24 21:56";
+var ACP_COCKPIT_BUILD = "2026-11-28 19:31";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -6717,6 +7151,27 @@ var acpCurrentJobFilter = 'alle';
 var acpCurrentImageSort = 'newest';
 var acpJustUploadedRelPath = '';
 var acpLocalBlobPreviews = {}; // Map: rel_path / filename -> blob: URL (0ms Sofort-Preview aus Browser-RAM)
+var acpCurrentMediaTab = "images";
+var acpMediaPdfs = [];
+var acpMediaVideos = [];
+var acpMediaPdfFilter = "alle";
+var acpMediaPdfSort = "newest";
+var acpMediaVideoFilter = "alle";
+var acpMediaUploadInFlight = false;
+var acpPdfUploadInFlight = false;
+var acpActiveVideoXhr = null;
+var acpActiveVideoUid = null;
+var acpVideoPollTimer = null;
+var acpMediaReqGen = 0;
+
+function acpEscapeHtml(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 // Smart Thumbnail Error Handler: Falls Cloudflare Pages Edge das frisch hochgeladene Bild noch deployt (404),
 // wird automatisch bis zu 6x alle 2.5s nachgefragt, anstatt sofort permanent 'Bild fehlt' anzuzeigen.
@@ -6786,6 +7241,11 @@ document.addEventListener("keydown", function(e) {
     if (rm && rm.style.display !== "none") acpCloseReplaceSectionModal();
     var nm = document.getElementById("acp-new-section-modal");
     if (nm && nm.style.display !== "none") acpCloseNewSectionModal();
+    var vpo = document.getElementById("acp-video-preview-overlay");
+    if (vpo && vpo.classList.contains("is-open")) {
+      acpCloseVideoPreview();
+      return;
+    }
     var im = document.getElementById("acp-images-modal");
     if (im && im.classList.contains("is-open")) acpToggleImagesModal();
     var dm = document.getElementById("acp-directory-modal");
@@ -7291,14 +7751,27 @@ function acpToggleImagesModal() {
   var modal = document.getElementById("acp-images-modal");
   if (modal) modal.classList.toggle("is-open", acpImagesModalOpen);
   acpUpdateBodyModalClass();
-  
-  // Spinner sicherheitshalber deaktivieren
+
   var statusBox = document.getElementById("acp-upload-status");
   if (statusBox) statusBox.classList.remove("is-active");
 
-  if (acpImagesModalOpen) {
-    acpRefreshImages();
-    acpRenderImagesGrid();
+  if (!acpImagesModalOpen) {
+    acpCloseVideoPreview();
+    if (acpMediaUploadInFlight || acpActiveVideoUid) {
+      acpAbortVideoUpload(true);
+    }
+    acpStopVideoPoller();
+    acpMediaReqGen++;
+    return;
+  }
+
+  var imgTabBadge = document.getElementById("acp-tab-count-images");
+  if (imgTabBadge) imgTabBadge.textContent = ACP_BILDER.length;
+  acpRefreshImages();
+  acpRenderImagesGrid();
+  if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+    acpRefreshPdfs(false);
+    acpRefreshVideos(false);
   }
 }
 
@@ -7331,6 +7804,8 @@ function acpRenderImagesGrid() {
   var elAll = document.getElementById("count-all");
   var elUsed = document.getElementById("count-used");
   if (elAll) elAll.textContent = countAll;
+  var elTabImg = document.getElementById("acp-tab-count-images");
+  if (elTabImg) elTabImg.textContent = countAll;
   if (elUsed) elUsed.textContent = countUsed;
 
   var filtered = ACP_BILDER.filter(function(b) {
@@ -7655,6 +8130,732 @@ function acpDeleteImage(relPath, filename, isUsed) {
       console.error("Lösch-Fehler:", err);
       acpShowToast("Löschen fehlgeschlagen: " + err.message);
       acpReportClientEvent("error", "Foto-Löschen im Cockpit fehlgeschlagen", err.message);
+    });
+}
+
+
+// -------------------------------------------------------
+// [2b] 3-TYPEN-MEDIATHEK: PDF-DOKUMENTE & STREAM-VIDEOS
+// -------------------------------------------------------
+function acpGetMediaClientSlug() {
+  var currentJob = getActiveJob();
+  return (currentJob && currentJob.folder) || (window.ACP_CLIENT_PROFILE && window.ACP_CLIENT_PROFILE.slug) || "preview-birchmeier";
+}
+
+function acpShowMediaError(kind, msg) {
+  var banner = document.getElementById(kind === "pdf" ? "acp-pdf-error-banner" : "acp-video-error-banner");
+  var txt = document.getElementById(kind === "pdf" ? "acp-pdf-error-text" : "acp-video-error-text");
+  if (txt) txt.textContent = msg || "Ein Fehler ist aufgetreten.";
+  if (banner) banner.classList.add("is-visible");
+}
+
+function acpClearMediaError(kind) {
+  var banner = document.getElementById(kind === "pdf" ? "acp-pdf-error-banner" : "acp-video-error-banner");
+  var txt = document.getElementById(kind === "pdf" ? "acp-pdf-error-text" : "acp-video-error-text");
+  if (txt) txt.textContent = "";
+  if (banner) banner.classList.remove("is-visible");
+}
+
+function acpCopyMediaText(text, toastMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(String(text || ""));
+  }
+  acpShowToast(acpEscapeHtml(toastMsg || "In die Zwischenablage kopiert!"));
+}
+
+function acpSwitchMediaTab(tab) {
+  var nextTab = (tab === "pdfs" || tab === "videos") ? tab : "images";
+  if (acpCurrentMediaTab === "videos" && nextTab !== "videos") {
+    if (acpMediaUploadInFlight || acpActiveVideoUid) {
+      acpAbortVideoUpload(true);
+    }
+  }
+  acpStopVideoPoller();
+  acpMediaReqGen++;
+  acpCurrentMediaTab = nextTab;
+
+  var tabs = ["images", "pdfs", "videos"];
+  for (var i = 0; i < tabs.length; i++) {
+    var t = tabs[i];
+    var btn = document.getElementById("acp-media-tab-" + t);
+    var panel = document.getElementById("acp-media-panel-" + t);
+    var isActive = (t === nextTab);
+    if (btn) {
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-selected", isActive ? "true" : "false");
+    }
+    if (panel) {
+      panel.style.display = isActive ? "block" : "none";
+    }
+  }
+
+  if (nextTab === "images") {
+    acpRenderImagesGrid();
+  } else if (nextTab === "pdfs") {
+    acpRenderPdfsGrid();
+    acpRefreshPdfs(false);
+  } else if (nextTab === "videos") {
+    acpRenderVideosGrid();
+    acpRefreshVideos(false);
+  }
+}
+
+function acpParseApiResponse(res) {
+  return res.text().then(function(raw) {
+    var data = {};
+    try {
+      data = raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      data = {};
+    }
+    if (!res.ok) {
+      var fallbackMsg = "HTTP " + res.status;
+      if (res.status === 404) fallbackMsg = "Endpunkt oder Datei nicht gefunden (HTTP 404).";
+      else if (res.status === 409) fallbackMsg = "Aktion blockiert: Datei ist noch im Einsatz oder gesperrt (HTTP 409).";
+      else if (res.status === 429) fallbackMsg = "Zu viele Anfragen in kurzer Zeit (HTTP 429). Bitte kurz warten.";
+      else if (res.status === 502 || res.status === 503 || res.status === 504) {
+        fallbackMsg = "Mediendienst vorübergehend nicht erreichbar (HTTP " + res.status + ").";
+      }
+      throw new Error((data && data.error) ? data.error : fallbackMsg);
+    }
+    return data;
+  });
+}
+
+// --- PDF-DOKUMENTE ---
+function acpRefreshPdfs(showToast) {
+  if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
+  var reqGen = acpMediaReqGen;
+  var slug = acpGetMediaClientSlug();
+  fetch("/api/publish-career/media-pdfs?client=" + encodeURIComponent(slug))
+    .then(acpParseApiResponse)
+    .then(function(data) {
+      if (reqGen !== acpMediaReqGen) return;
+      acpClearMediaError("pdf");
+      acpMediaPdfs = Array.isArray(data.pdfs) ? data.pdfs : [];
+      var tabBadge = document.getElementById("acp-tab-count-pdfs");
+      if (tabBadge) tabBadge.textContent = acpMediaPdfs.length;
+      var qPill = document.getElementById("acp-pdfs-quota-pill");
+      if (qPill) {
+        var lim = data.limits || {};
+        qPill.textContent = (data.total_count || acpMediaPdfs.length) + " / " + (lim.max_count || 100) + " PDFs · " + (data.total_mb || 0) + " / " + (lim.max_total_mb || 100) + " MB";
+      }
+      acpRenderPdfsGrid();
+      if (showToast) {
+        acpShowToast("PDF-Liste aktualisiert (" + acpMediaPdfs.length + " Dokumente)");
+      }
+    })
+    .catch(function(err) {
+      if (reqGen !== acpMediaReqGen) return;
+      acpShowMediaError("pdf", "PDFs konnten nicht geladen werden: " + err.message);
+    });
+}
+
+function acpSetPdfFilter(filterVal) {
+  acpMediaPdfFilter = filterVal || "alle";
+  var pills = document.querySelectorAll("#acp-pdf-filter-pills .acp-filter-pill");
+  for (var i = 0; i < pills.length; i++) {
+    pills[i].classList.toggle("active", pills[i].getAttribute("data-pdf-filter") === acpMediaPdfFilter);
+  }
+  acpRenderPdfsGrid();
+}
+
+function acpSetPdfSort(sortKey) {
+  acpMediaPdfSort = sortKey || "newest";
+  acpRenderPdfsGrid();
+}
+
+function acpRenderPdfsGrid() {
+  var grid = document.getElementById("acp-pdfs-grid");
+  if (!grid) return;
+
+  var countAll = acpMediaPdfs.length;
+  var countUsed = acpMediaPdfs.filter(function(p) { return !!p.is_used; }).length;
+  var countFree = countAll - countUsed;
+  var elAll = document.getElementById("count-pdfs-all");
+  var elUsed = document.getElementById("count-pdfs-used");
+  var elFree = document.getElementById("count-pdfs-free");
+  var elTab = document.getElementById("acp-tab-count-pdfs");
+  if (elAll) elAll.textContent = countAll;
+  if (elUsed) elUsed.textContent = countUsed;
+  if (elFree) elFree.textContent = countFree;
+  if (elTab) elTab.textContent = countAll;
+
+  var searchEl = document.getElementById("acp-pdfs-search");
+  var q = (searchEl ? searchEl.value : "").toLowerCase().trim();
+
+  var filtered = acpMediaPdfs.filter(function(p) {
+    if (acpMediaPdfFilter === "used" && !p.is_used) return false;
+    if (acpMediaPdfFilter === "free" && p.is_used) return false;
+    if (q) {
+      var fn = (p.filename || "").toLowerCase();
+      var rp = (p.rel_path || "").toLowerCase();
+      return fn.indexOf(q) !== -1 || rp.indexOf(q) !== -1;
+    }
+    return true;
+  });
+
+  filtered.sort(function(a, b) {
+    if (acpMediaPdfSort === "name_asc") return (a.filename || "").localeCompare(b.filename || "");
+    if (acpMediaPdfSort === "size_desc") return (b.size_bytes || 0) - (a.size_bytes || 0);
+    if (acpMediaPdfSort === "used") {
+      if (!!a.is_used !== !!b.is_used) return a.is_used ? -1 : 1;
+      return (b.mtime || 0) - (a.mtime || 0);
+    }
+    return (b.mtime || 0) - (a.mtime || 0);
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:44px 20px; color:#94a3b8;">Keine PDF-Dokumente gefunden. Lade oben dein erstes PDF hoch.</div>';
+    return;
+  }
+
+  var docSvg = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>';
+  var html = "";
+  for (var i = 0; i < filtered.length; i++) {
+    var pdf = filtered[i];
+    var escFile = acpEscapeHtml(pdf.filename);
+    var escRel = acpEscapeHtml(pdf.rel_path);
+    var badgeClass = pdf.is_used ? "badge-used" : "badge-free";
+    var badgeText = pdf.is_used ? ("Im Einsatz (" + (pdf.used_in ? pdf.used_in.length : 0) + ")") : "Frei verfügbar";
+    var usedDetails = "";
+    if (pdf.is_used && Array.isArray(pdf.used_in) && pdf.used_in.length > 0) {
+      var escUsed = acpEscapeHtml(pdf.used_in.join(", "));
+      usedDetails = '<div style="font-size:10px; color:#94a3b8; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="' + escUsed + '">' + escUsed + '</div>';
+    }
+    var sizeLabel = (pdf.size_bytes >= 1024 * 1024) ? (pdf.size_mb + " MB") : (pdf.size_kb + " KB");
+    var dateMeta = pdf.mtime_str ? (" · " + acpEscapeHtml(pdf.mtime_str)) : "";
+    var encodedHref = pdf.rel_path.split("/").map(encodeURIComponent).join("/");
+
+    html += '<div class="acp-image-card">' +
+      '<div class="acp-media-doc-thumb">' +
+        docSvg +
+        '<span class="acp-media-type-badge">PDF</span>' +
+      '</div>' +
+      '<div class="acp-card-body">' +
+        '<div class="acp-card-title" title="' + escFile + '">' + escFile + '</div>' +
+        '<div class="acp-card-meta">' + escRel + ' · ' + sizeLabel + dateMeta + '</div>' +
+        '<div class="acp-card-badge ' + badgeClass + '">' + badgeText + usedDetails + '</div>' +
+        '<div class="acp-media-actions-wrap">' +
+          '<a href="' + encodedHref + '" target="_blank" rel="noopener noreferrer" class="btn-card-copy" style="text-decoration:none; display:inline-flex; align-items:center;">Öffnen</a>' +
+          '<button type="button" class="btn-card-copy" data-rel="' + escRel + '" onclick="acpCopyMediaText(this.getAttribute(\'data-rel\'), \'PDF-Pfad kopiert!\')">Link</button>' +
+          '<button type="button" class="btn-card-swap" data-rel="' + escRel + '" data-name="' + escFile + '" onclick="acpCopyPdfAiPrompt(this.getAttribute(\'data-rel\'), this.getAttribute(\'data-name\'))">KI-Prompt</button>' +
+          '<button type="button" class="btn-card-delete ' + (pdf.is_used ? "is-disabled" : "") + '" data-rel="' + escRel + '" data-name="' + escFile + '" data-used="' + (pdf.is_used ? "1" : "0") + '" onclick="acpDeletePdf(this.getAttribute(\'data-rel\'), this.getAttribute(\'data-name\'), this.getAttribute(\'data-used\')===\'1\')" title="' + (pdf.is_used ? "Im Einsatz, kann nicht gelöscht werden" : "PDF löschen") + '">×</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  grid.innerHTML = html;
+}
+
+function acpCopyPdfAiPrompt(relPath, filename) {
+  var promptText = "Bitte verlinke das PDF-Dokument \"" + filename + "\" (Pfad: " + relPath + ") sauber als Download-Button mit target=\"_blank\" rel=\"noopener noreferrer\" im gewünschten Abschnitt meiner Website.";
+  acpCopyMediaText(promptText, "KI-Prompt für PDF kopiert!");
+}
+
+function acpHandlePdfFileInput(event) {
+  var input = event && event.target;
+  var file = input && input.files && input.files[0];
+  if (file) {
+    acpUploadPdfFile(file);
+  }
+  if (input) input.value = "";
+}
+
+function acpInitPdfDropzone() {
+  var zone = document.getElementById("acp-pdf-upload-zone");
+  if (!zone) return;
+  ["dragenter", "dragover"].forEach(function(ev) {
+    zone.addEventListener(ev, function(e) { e.preventDefault(); e.stopPropagation(); zone.classList.add("dragover"); }, false);
+  });
+  ["dragleave", "drop"].forEach(function(ev) {
+    zone.addEventListener(ev, function(e) { e.preventDefault(); e.stopPropagation(); zone.classList.remove("dragover"); }, false);
+  });
+  zone.addEventListener("drop", function(e) {
+    var dt = e.dataTransfer;
+    if (dt && dt.files && dt.files.length > 0) {
+      acpUploadPdfFile(dt.files[0]);
+    }
+  }, false);
+}
+
+function acpUploadPdfFile(file) {
+  if (!file) return;
+  acpClearMediaError("pdf");
+  var inputEl = document.getElementById("acp-pdf-file-input");
+
+  if (acpPdfUploadInFlight) {
+    acpShowMediaError("pdf", "Es läuft bereits ein PDF-Upload. Bitte kurz warten.");
+    return;
+  }
+  if (!file.name.toLowerCase().endsWith(".pdf")) {
+    acpShowMediaError("pdf", "Nicht unterstütztes Format: Erlaubt sind ausschliesslich PDF-Dateien (.pdf).");
+    if (inputEl) inputEl.value = "";
+    return;
+  }
+  if (file.size <= 0) {
+    acpShowMediaError("pdf", "Leere Datei (0 Bytes) kann nicht hochgeladen werden.");
+    if (inputEl) inputEl.value = "";
+    return;
+  }
+  if (file.size > 15 * 1024 * 1024) {
+    acpShowMediaError("pdf", "Die PDF-Datei ist grösser als 15 MB.");
+    if (inputEl) inputEl.value = "";
+    return;
+  }
+
+  acpPdfUploadInFlight = true;
+  var statusBox = document.getElementById("acp-pdf-upload-status");
+  var statusText = document.getElementById("acp-pdf-upload-status-text");
+  if (statusBox) statusBox.classList.add("is-active");
+  if (statusText) statusText.textContent = "PDF '" + file.name + "' wird hochgeladen & bereitgestellt...";
+
+  var fd = new FormData();
+  fd.append("file", file);
+  fd.append("client", acpGetMediaClientSlug());
+
+  fetch("/api/publish-career/upload-pdf", { method: "POST", body: fd })
+    .then(acpParseApiResponse)
+    .then(function(data) {
+      acpPdfUploadInFlight = false;
+      if (statusBox) statusBox.classList.remove("is-active");
+      if (inputEl) inputEl.value = "";
+      acpShowToast("PDF <code>" + acpEscapeHtml(data.filename) + "</code> erfolgreich hochgeladen!");
+      acpRefreshPdfs(false);
+    })
+    .catch(function(err) {
+      acpPdfUploadInFlight = false;
+      if (statusBox) statusBox.classList.remove("is-active");
+      if (inputEl) inputEl.value = "";
+      acpShowMediaError("pdf", "PDF-Upload fehlgeschlagen: " + err.message);
+    });
+}
+
+function acpDeletePdf(relPath, filename, isUsed) {
+  acpClearMediaError("pdf");
+  if (isUsed) {
+    acpShowMediaError("pdf", "Löschen verweigert: '" + filename + "' ist aktuell auf deiner Website verlinkt.");
+    return;
+  }
+  var confirmed = confirm("Möchtest du das PDF '" + filename + "' wirklich dauerhaft löschen?");
+  if (!confirmed) return;
+
+  fetch("/api/publish-career/delete-pdf", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ client: acpGetMediaClientSlug(), rel_path: relPath })
+  })
+    .then(acpParseApiResponse)
+    .then(function() {
+      acpShowToast("PDF <code>" + acpEscapeHtml(filename) + "</code> gelöscht.");
+      acpRefreshPdfs(false);
+    })
+    .catch(function(err) {
+      acpShowMediaError("pdf", err.message);
+    });
+}
+
+// --- VIDEOS (CLOUDFLARE STREAM) ---
+function acpTriggerVideoFilePicker(event) {
+  if (acpMediaUploadInFlight) return;
+  if (event && event.target && event.target.closest && event.target.closest(".acp-video-title-row")) return;
+  var inp = document.getElementById("acp-video-file-input");
+  if (inp) inp.click();
+}
+
+function acpStopVideoPoller() {
+  if (acpVideoPollTimer) {
+    clearInterval(acpVideoPollTimer);
+    acpVideoPollTimer = null;
+  }
+}
+
+function acpStartVideoEncodingPoller(uid) {
+  acpStopVideoPoller();
+  if (!uid) return;
+  var attempts = 0;
+  acpVideoPollTimer = setInterval(function() {
+    attempts++;
+    if (!acpImagesModalOpen || acpCurrentMediaTab !== "videos" || attempts > 30) {
+      acpStopVideoPoller();
+      return;
+    }
+    acpRefreshVideos(false, uid);
+  }, 4000);
+}
+
+function acpAbortVideoUpload(silent) {
+  var uidToClean = acpActiveVideoUid;
+  if (acpActiveVideoXhr) {
+    try { acpActiveVideoXhr.abort(); } catch (_) {}
+    acpActiveVideoXhr = null;
+  }
+  acpMediaUploadInFlight = false;
+  acpActiveVideoUid = null;
+  acpStopVideoPoller();
+  acpMediaReqGen++;
+
+  var inp = document.getElementById("acp-video-file-input");
+  if (inp) inp.value = "";
+  var progWrap = document.getElementById("acp-video-progress-wrap");
+  if (progWrap) progWrap.classList.remove("is-active");
+  var bar = document.getElementById("acp-video-progress-bar");
+  if (bar) bar.style.width = "0%";
+  var pct = document.getElementById("acp-video-progress-pct");
+  if (pct) pct.textContent = "0 %";
+
+  if (uidToClean) {
+    fetch("/api/publish-career/delete-video", {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ client: acpGetMediaClientSlug(), uid: uidToClean, only_pending: true })
+    }).catch(function() {});
+  }
+  if (!silent) {
+    acpShowToast("Video-Upload abgebrochen und sauber bereinigt.");
+  }
+}
+
+function acpRefreshVideos(showToast, activeUidOverride) {
+  if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
+  var reqGen = acpMediaReqGen;
+  var slug = acpGetMediaClientSlug();
+  var url = "/api/publish-career/media-videos?client=" + encodeURIComponent(slug);
+  var effUid = activeUidOverride || acpActiveVideoUid;
+  if (effUid) url += "&active_uid=" + encodeURIComponent(effUid);
+
+  fetch(url)
+    .then(acpParseApiResponse)
+    .then(function(data) {
+      if (reqGen !== acpMediaReqGen) return;
+      acpClearMediaError("video");
+      acpMediaVideos = Array.isArray(data.videos) ? data.videos : [];
+      var tabBadge = document.getElementById("acp-tab-count-videos");
+      if (tabBadge) tabBadge.textContent = acpMediaVideos.length;
+      var qPill = document.getElementById("acp-videos-quota-pill");
+      if (qPill && data.quota) {
+        qPill.textContent = (data.quota.used_videos || 0) + " / " + (data.quota.max_videos || 30) + " Videos · " + (data.quota.used_minutes || 0) + " / " + (data.quota.max_minutes || 120) + " Min.";
+      }
+      if (activeUidOverride) {
+        var found = acpMediaVideos.find(function(v) { return v.uid === activeUidOverride; });
+        if (found && (found.ready_to_stream || found.state === "ready" || found.state === "error")) {
+          acpStopVideoPoller();
+        }
+      }
+      acpRenderVideosGrid();
+      if (showToast) {
+        acpShowToast("Videoliste aktualisiert (" + acpMediaVideos.length + " Videos)");
+      }
+    })
+    .catch(function(err) {
+      if (reqGen !== acpMediaReqGen) return;
+      acpShowMediaError("video", err.message);
+    });
+}
+
+function acpSetVideoFilter(filterVal) {
+  acpMediaVideoFilter = filterVal || "alle";
+  var pills = document.querySelectorAll("#acp-video-filter-pills .acp-filter-pill");
+  for (var i = 0; i < pills.length; i++) {
+    pills[i].classList.toggle("active", pills[i].getAttribute("data-video-filter") === acpMediaVideoFilter);
+  }
+  acpRenderVideosGrid();
+}
+
+function acpRenderVideosGrid() {
+  var grid = document.getElementById("acp-videos-grid");
+  if (!grid) return;
+
+  var countAll = acpMediaVideos.length;
+  var countReady = acpMediaVideos.filter(function(v) { return v.ready_to_stream || v.state === "ready"; }).length;
+  var countUsed = acpMediaVideos.filter(function(v) { return !!v.is_used; }).length;
+  var elAll = document.getElementById("count-videos-all");
+  var elReady = document.getElementById("count-videos-ready");
+  var elUsed = document.getElementById("count-videos-used");
+  var elTab = document.getElementById("acp-tab-count-videos");
+  if (elAll) elAll.textContent = countAll;
+  if (elReady) elReady.textContent = countReady;
+  if (elUsed) elUsed.textContent = countUsed;
+  if (elTab) elTab.textContent = countAll;
+
+  var searchEl = document.getElementById("acp-videos-search");
+  var q = (searchEl ? searchEl.value : "").toLowerCase().trim();
+
+  var filtered = acpMediaVideos.filter(function(v) {
+    if (acpMediaVideoFilter === "ready" && !(v.ready_to_stream || v.state === "ready")) return false;
+    if (acpMediaVideoFilter === "used" && !v.is_used) return false;
+    if (q) {
+      var tt = (v.title || "").toLowerCase();
+      var uu = (v.uid || "").toLowerCase();
+      return tt.indexOf(q) !== -1 || uu.indexOf(q) !== -1;
+    }
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:44px 20px; color:#94a3b8;">Noch keine Videos für diesen Mandanten hochgeladen.</div>';
+    return;
+  }
+
+  var videoSvg = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>';
+  var html = "";
+  for (var i = 0; i < filtered.length; i++) {
+    var v = filtered[i];
+    var escTitle = acpEscapeHtml(v.title || v.uid);
+    var escUid = acpEscapeHtml(v.uid);
+    var isReady = !!(v.ready_to_stream || v.state === "ready");
+    var stateLabel = isReady ? "Bereit" : ("Wird verarbeitet (" + acpEscapeHtml(v.state) + ")");
+    var thumbHtml = isReady && v.thumbnail_url
+      ? '<img src="' + acpEscapeHtml(v.thumbnail_url) + '" alt="' + escTitle + '" class="acp-card-thumb" loading="lazy" onerror="this.style.display=\'none\';">'
+      : '<div class="acp-media-doc-thumb" style="border-bottom:none; height:100%;">' + videoSvg + '<span class="acp-media-type-badge">' + stateLabel + '</span></div>';
+
+    var durLabel = v.duration ? (Math.round(v.duration) + " s") : "–";
+    var sizeLabel = v.size_mb ? (v.size_mb + " MB") : "–";
+    var badgeClass = v.is_used ? "badge-used" : "badge-free";
+    var badgeText = v.is_used ? ("Im Einsatz (" + (v.used_in ? v.used_in.length : 0) + ")") : "Frei verfügbar";
+    var usedDetails = "";
+    if (v.is_used && Array.isArray(v.used_in) && v.used_in.length > 0) {
+      var escUsed = acpEscapeHtml(v.used_in.join(", "));
+      usedDetails = '<div style="font-size:10px; color:#94a3b8; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="' + escUsed + '">' + escUsed + '</div>';
+    }
+
+    html += '<div class="acp-image-card">' +
+      '<div class="acp-card-thumb-wrap">' + thumbHtml + '</div>' +
+      '<div class="acp-card-body">' +
+        '<div class="acp-card-title" title="' + escTitle + '">' + escTitle + '</div>' +
+        '<div class="acp-card-meta">' + durLabel + ' · ' + sizeLabel + ' · ' + stateLabel + '</div>' +
+        '<div class="acp-card-badge ' + badgeClass + '">' + badgeText + usedDetails + '</div>' +
+        '<div class="acp-media-actions-wrap">' +
+          '<button type="button" class="btn-card-swap" data-uid="' + escUid + '" onclick="acpOpenVideoPreview(this.getAttribute(\'data-uid\'))">Vorschau</button>' +
+          '<button type="button" class="btn-card-copy" data-uid="' + escUid + '" onclick="acpCopyVideoEmbed(this.getAttribute(\'data-uid\'))">Embed-Code</button>' +
+          '<button type="button" class="btn-card-copy" data-uid="' + escUid + '" onclick="acpCopyVideoLink(this.getAttribute(\'data-uid\'))">Link</button>' +
+          '<button type="button" class="btn-card-copy" data-uid="' + escUid + '" onclick="acpCopyVideoAiPrompt(this.getAttribute(\'data-uid\'))">KI-Prompt</button>' +
+          '<button type="button" class="btn-card-delete ' + (v.is_used ? "is-disabled" : "") + '" data-uid="' + escUid + '" data-title="' + escTitle + '" data-used="' + (v.is_used ? "1" : "0") + '" onclick="acpDeleteVideo(this.getAttribute(\'data-uid\'), this.getAttribute(\'data-title\'), this.getAttribute(\'data-used\')===\'1\')" title="' + (v.is_used ? "Auf Website eingebettet, kann nicht gelöscht werden" : "Video löschen") + '">×</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  grid.innerHTML = html;
+}
+
+function acpFindVideoByUid(uid) {
+  for (var i = 0; i < acpMediaVideos.length; i++) {
+    if (acpMediaVideos[i].uid === uid) return acpMediaVideos[i];
+  }
+  return null;
+}
+
+function acpCopyVideoEmbed(uid) {
+  var v = acpFindVideoByUid(uid);
+  if (v && v.embed_code) acpCopyMediaText(v.embed_code, "Embed-Code kopiert!");
+}
+
+function acpCopyVideoLink(uid) {
+  var v = acpFindVideoByUid(uid);
+  if (v && v.iframe_url) acpCopyMediaText(v.iframe_url, "Video-Link kopiert!");
+}
+
+function acpCopyVideoAiPrompt(uid) {
+  var v = acpFindVideoByUid(uid);
+  if (!v) return;
+  var promptText = "Bitte bette das Video \"" + v.title + "\" responsiv (16:9) an der gewünschten Stelle meiner Website ein. Embed-Code:\n" + v.embed_code;
+  acpCopyMediaText(promptText, "KI-Prompt für Video kopiert!");
+}
+
+function acpOpenVideoPreview(uid) {
+  var v = acpFindVideoByUid(uid);
+  if (!v || !v.iframe_url) return;
+  var overlay = document.getElementById("acp-video-preview-overlay");
+  var titleEl = document.getElementById("acp-video-preview-title");
+  var stage = document.getElementById("acp-video-preview-stage");
+  if (titleEl) titleEl.textContent = v.title || "Video-Vorschau";
+  if (stage) {
+    stage.innerHTML = "";
+    var ifr = document.createElement("iframe");
+    ifr.src = v.iframe_url;
+    ifr.allow = "accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture;";
+    ifr.allowFullscreen = true;
+    ifr.style.cssText = "border:none;position:absolute;top:0;left:0;width:100%;height:100%;";
+    stage.appendChild(ifr);
+  }
+  if (overlay) overlay.classList.add("is-open");
+}
+
+function acpCloseVideoPreview() {
+  var overlay = document.getElementById("acp-video-preview-overlay");
+  var stage = document.getElementById("acp-video-preview-stage");
+  if (stage) stage.innerHTML = "";
+  if (overlay) overlay.classList.remove("is-open");
+}
+
+function acpHandleVideoFileInput(event) {
+  var input = event && event.target;
+  var file = input && input.files && input.files[0];
+  if (file) {
+    acpUploadVideoFile(file);
+  }
+  if (input) input.value = "";
+}
+
+function acpInitVideoDropzone() {
+  var zone = document.getElementById("acp-video-upload-zone");
+  if (!zone) return;
+  ["dragenter", "dragover"].forEach(function(ev) {
+    zone.addEventListener(ev, function(e) { e.preventDefault(); e.stopPropagation(); zone.classList.add("dragover"); }, false);
+  });
+  ["dragleave", "drop"].forEach(function(ev) {
+    zone.addEventListener(ev, function(e) { e.preventDefault(); e.stopPropagation(); zone.classList.remove("dragover"); }, false);
+  });
+  zone.addEventListener("drop", function(e) {
+    var dt = e.dataTransfer;
+    if (dt && dt.files && dt.files.length > 0) {
+      acpUploadVideoFile(dt.files[0]);
+    }
+  }, false);
+}
+
+function acpUploadVideoFile(file) {
+  if (!file) return;
+  acpClearMediaError("video");
+  var inputEl = document.getElementById("acp-video-file-input");
+
+  if (acpMediaUploadInFlight) {
+    acpShowMediaError("video", "Es läuft bereits ein Video-Upload. Bitte zuerst abschliessen oder abbrechen.");
+    return;
+  }
+
+  var lowerName = file.name.toLowerCase();
+  var validExts = [".mp4", ".mov", ".webm", ".m4v"];
+  var isValid = validExts.some(function(ext) { return lowerName.endsWith(ext); });
+  if (!isValid) {
+    acpShowMediaError("video", "Nicht unterstütztes Videoformat. Erlaubt sind MP4, MOV, WebM und M4V.");
+    if (inputEl) inputEl.value = "";
+    return;
+  }
+  if (file.size <= 0) {
+    acpShowMediaError("video", "Leere Datei (0 Bytes) kann nicht hochgeladen werden.");
+    if (inputEl) inputEl.value = "";
+    return;
+  }
+  if (file.size > 200 * 1024 * 1024) {
+    acpShowMediaError("video", "Das Video ist grösser als 200 MB. Bitte komprimiere oder kürze die Datei.");
+    if (inputEl) inputEl.value = "";
+    return;
+  }
+
+  acpMediaUploadInFlight = true;
+  var titleInp = document.getElementById("acp-video-title-input");
+  var rawTitle = titleInp ? titleInp.value.trim() : "";
+  if (!rawTitle) {
+    rawTitle = file.name.replace(/\.[^.]+$/, "");
+  }
+
+  var progWrap = document.getElementById("acp-video-progress-wrap");
+  var progLabel = document.getElementById("acp-video-progress-label");
+  var progPct = document.getElementById("acp-video-progress-pct");
+  var progBar = document.getElementById("acp-video-progress-bar");
+  if (progWrap) progWrap.classList.add("is-active");
+  if (progLabel) progLabel.textContent = "Upload-Slot wird reserviert für '" + file.name + "'...";
+  if (progPct) progPct.textContent = "0 %";
+  if (progBar) progBar.style.width = "0%";
+
+  fetch("/api/publish-career/video-direct-upload", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      client: acpGetMediaClientSlug(),
+      title: rawTitle,
+      filename: file.name,
+      size_bytes: file.size
+    })
+  })
+    .then(acpParseApiResponse)
+    .then(function(data) {
+      if (!acpMediaUploadInFlight) return;
+      if (!data.upload_url || !data.uid) {
+        throw new Error("Keine gültige Upload-URL vom Server erhalten.");
+      }
+      acpActiveVideoUid = data.uid;
+      if (progLabel) progLabel.textContent = "Video '" + file.name + "' wird direkt zu Cloudflare Stream übertragen...";
+
+      var formData = new FormData();
+      formData.append("file", file);
+
+      var xhr = new XMLHttpRequest();
+      acpActiveVideoXhr = xhr;
+      xhr.open("POST", data.upload_url, true);
+      xhr.timeout = 90 * 60 * 1000;
+
+      xhr.upload.onprogress = function(ev) {
+        if (ev.lengthComputable && ev.total > 0) {
+          var percent = Math.min(100, Math.round((ev.loaded / ev.total) * 100));
+          if (progBar) progBar.style.width = percent + "%";
+          if (progPct) progPct.textContent = percent + " %";
+        }
+      };
+
+      xhr.onload = function() {
+        var finishedUid = acpActiveVideoUid;
+        acpActiveVideoXhr = null;
+        if (xhr.status >= 200 && xhr.status < 300) {
+          acpMediaUploadInFlight = false;
+          acpActiveVideoUid = null;
+          if (progWrap) progWrap.classList.remove("is-active");
+          if (inputEl) inputEl.value = "";
+          if (titleInp) titleInp.value = "";
+          acpShowToast("Video hochgeladen! Verarbeitung bei Cloudflare Stream läuft...");
+          acpRefreshVideos(false, finishedUid);
+          acpStartVideoEncodingPoller(finishedUid);
+        } else {
+          acpAbortVideoUpload(true);
+          acpShowMediaError("video", "Direkt-Upload zu Cloudflare Stream fehlgeschlagen (HTTP " + xhr.status + ").");
+        }
+      };
+
+      xhr.onerror = function() {
+        acpAbortVideoUpload(true);
+        acpShowMediaError("video", "Netzwerkfehler beim Video-Upload. Bitte Verbindung prüfen und erneut versuchen.");
+      };
+
+      xhr.ontimeout = function() {
+        acpAbortVideoUpload(true);
+        acpShowMediaError("video", "Zeitüberschreitung beim Video-Upload (90 Min.).");
+      };
+
+      xhr.send(formData);
+    })
+    .catch(function(err) {
+      acpMediaUploadInFlight = false;
+      acpActiveVideoXhr = null;
+      acpActiveVideoUid = null;
+      if (progWrap) progWrap.classList.remove("is-active");
+      if (inputEl) inputEl.value = "";
+      acpShowMediaError("video", err.message);
+    });
+}
+
+function acpDeleteVideo(uid, title, isUsed) {
+  acpClearMediaError("video");
+  if (isUsed) {
+    acpShowMediaError("video", "Löschen verweigert: Das Video '" + title + "' ist aktuell auf deiner Website eingebettet.");
+    return;
+  }
+  var confirmed = confirm("Möchtest du das Video '" + title + "' wirklich dauerhaft von Cloudflare Stream löschen?");
+  if (!confirmed) return;
+
+  fetch("/api/publish-career/delete-video", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ client: acpGetMediaClientSlug(), uid: uid, only_pending: false })
+  })
+    .then(acpParseApiResponse)
+    .then(function() {
+      acpShowToast("Video gelöscht.");
+      acpRefreshVideos(false);
+    })
+    .catch(function(err) {
+      acpShowMediaError("video", err.message);
     });
 }
 
@@ -10932,6 +12133,10 @@ function acpRenderNavEditorList() {
   var listEl = document.getElementById("acp-nav-editor-list");
   if (!listEl) return;
   var items = acpCurrentDesignState.navItems || [];
+  listEl.classList.remove("acp-nav-cols-1", "acp-nav-cols-2", "acp-nav-cols-3", "acp-nav-cols-4");
+  if (items.length >= 1 && items.length <= 4) {
+    listEl.classList.add("acp-nav-cols-" + items.length);
+  }
   if (items.length === 0) {
     listEl.innerHTML = '<div style="grid-column:1/-1;font-size:13px;color:#94a3b8;padding:8px 0;">Keine Hauptmenü-Punkte im aktuellen Dokument erkannt.</div>';
     return;
@@ -12687,6 +13892,13 @@ function acpBootstrapAuthSession() {
 }
 
 document.addEventListener("DOMContentLoaded", function() {
+  acpInitPdfDropzone();
+  acpInitVideoDropzone();
+  window.addEventListener("pagehide", function() {
+    if (acpMediaUploadInFlight || acpActiveVideoUid) {
+      acpAbortVideoUpload(true);
+    }
+  });
   acpBootstrapAuthSession();
   var params = new URLSearchParams(window.location.search);
   var siteParam = (params.get("site") || "").replace(/^sites\//, "");

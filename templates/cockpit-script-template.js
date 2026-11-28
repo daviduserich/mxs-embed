@@ -310,6 +310,27 @@ var acpCurrentJobFilter = 'alle';
 var acpCurrentImageSort = 'newest';
 var acpJustUploadedRelPath = '';
 var acpLocalBlobPreviews = {}; // Map: rel_path / filename -> blob: URL (0ms Sofort-Preview aus Browser-RAM)
+var acpCurrentMediaTab = "images";
+var acpMediaPdfs = [];
+var acpMediaVideos = [];
+var acpMediaPdfFilter = "alle";
+var acpMediaPdfSort = "newest";
+var acpMediaVideoFilter = "alle";
+var acpMediaUploadInFlight = false;
+var acpPdfUploadInFlight = false;
+var acpActiveVideoXhr = null;
+var acpActiveVideoUid = null;
+var acpVideoPollTimer = null;
+var acpMediaReqGen = 0;
+
+function acpEscapeHtml(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 // Smart Thumbnail Error Handler: Falls Cloudflare Pages Edge das frisch hochgeladene Bild noch deployt (404),
 // wird automatisch bis zu 6x alle 2.5s nachgefragt, anstatt sofort permanent 'Bild fehlt' anzuzeigen.
@@ -379,6 +400,11 @@ document.addEventListener("keydown", function(e) {
     if (rm && rm.style.display !== "none") acpCloseReplaceSectionModal();
     var nm = document.getElementById("acp-new-section-modal");
     if (nm && nm.style.display !== "none") acpCloseNewSectionModal();
+    var vpo = document.getElementById("acp-video-preview-overlay");
+    if (vpo && vpo.classList.contains("is-open")) {
+      acpCloseVideoPreview();
+      return;
+    }
     var im = document.getElementById("acp-images-modal");
     if (im && im.classList.contains("is-open")) acpToggleImagesModal();
     var dm = document.getElementById("acp-directory-modal");
@@ -884,14 +910,27 @@ function acpToggleImagesModal() {
   var modal = document.getElementById("acp-images-modal");
   if (modal) modal.classList.toggle("is-open", acpImagesModalOpen);
   acpUpdateBodyModalClass();
-  
-  // Spinner sicherheitshalber deaktivieren
+
   var statusBox = document.getElementById("acp-upload-status");
   if (statusBox) statusBox.classList.remove("is-active");
 
-  if (acpImagesModalOpen) {
-    acpRefreshImages();
-    acpRenderImagesGrid();
+  if (!acpImagesModalOpen) {
+    acpCloseVideoPreview();
+    if (acpMediaUploadInFlight || acpActiveVideoUid) {
+      acpAbortVideoUpload(true);
+    }
+    acpStopVideoPoller();
+    acpMediaReqGen++;
+    return;
+  }
+
+  var imgTabBadge = document.getElementById("acp-tab-count-images");
+  if (imgTabBadge) imgTabBadge.textContent = ACP_BILDER.length;
+  acpRefreshImages();
+  acpRenderImagesGrid();
+  if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+    acpRefreshPdfs(false);
+    acpRefreshVideos(false);
   }
 }
 
@@ -924,6 +963,8 @@ function acpRenderImagesGrid() {
   var elAll = document.getElementById("count-all");
   var elUsed = document.getElementById("count-used");
   if (elAll) elAll.textContent = countAll;
+  var elTabImg = document.getElementById("acp-tab-count-images");
+  if (elTabImg) elTabImg.textContent = countAll;
   if (elUsed) elUsed.textContent = countUsed;
 
   var filtered = ACP_BILDER.filter(function(b) {
@@ -1248,6 +1289,732 @@ function acpDeleteImage(relPath, filename, isUsed) {
       console.error("Lösch-Fehler:", err);
       acpShowToast("Löschen fehlgeschlagen: " + err.message);
       acpReportClientEvent("error", "Foto-Löschen im Cockpit fehlgeschlagen", err.message);
+    });
+}
+
+
+// -------------------------------------------------------
+// [2b] 3-TYPEN-MEDIATHEK: PDF-DOKUMENTE & STREAM-VIDEOS
+// -------------------------------------------------------
+function acpGetMediaClientSlug() {
+  var currentJob = getActiveJob();
+  return (currentJob && currentJob.folder) || (window.ACP_CLIENT_PROFILE && window.ACP_CLIENT_PROFILE.slug) || "preview-birchmeier";
+}
+
+function acpShowMediaError(kind, msg) {
+  var banner = document.getElementById(kind === "pdf" ? "acp-pdf-error-banner" : "acp-video-error-banner");
+  var txt = document.getElementById(kind === "pdf" ? "acp-pdf-error-text" : "acp-video-error-text");
+  if (txt) txt.textContent = msg || "Ein Fehler ist aufgetreten.";
+  if (banner) banner.classList.add("is-visible");
+}
+
+function acpClearMediaError(kind) {
+  var banner = document.getElementById(kind === "pdf" ? "acp-pdf-error-banner" : "acp-video-error-banner");
+  var txt = document.getElementById(kind === "pdf" ? "acp-pdf-error-text" : "acp-video-error-text");
+  if (txt) txt.textContent = "";
+  if (banner) banner.classList.remove("is-visible");
+}
+
+function acpCopyMediaText(text, toastMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(String(text || ""));
+  }
+  acpShowToast(acpEscapeHtml(toastMsg || "In die Zwischenablage kopiert!"));
+}
+
+function acpSwitchMediaTab(tab) {
+  var nextTab = (tab === "pdfs" || tab === "videos") ? tab : "images";
+  if (acpCurrentMediaTab === "videos" && nextTab !== "videos") {
+    if (acpMediaUploadInFlight || acpActiveVideoUid) {
+      acpAbortVideoUpload(true);
+    }
+  }
+  acpStopVideoPoller();
+  acpMediaReqGen++;
+  acpCurrentMediaTab = nextTab;
+
+  var tabs = ["images", "pdfs", "videos"];
+  for (var i = 0; i < tabs.length; i++) {
+    var t = tabs[i];
+    var btn = document.getElementById("acp-media-tab-" + t);
+    var panel = document.getElementById("acp-media-panel-" + t);
+    var isActive = (t === nextTab);
+    if (btn) {
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-selected", isActive ? "true" : "false");
+    }
+    if (panel) {
+      panel.style.display = isActive ? "block" : "none";
+    }
+  }
+
+  if (nextTab === "images") {
+    acpRenderImagesGrid();
+  } else if (nextTab === "pdfs") {
+    acpRenderPdfsGrid();
+    acpRefreshPdfs(false);
+  } else if (nextTab === "videos") {
+    acpRenderVideosGrid();
+    acpRefreshVideos(false);
+  }
+}
+
+function acpParseApiResponse(res) {
+  return res.text().then(function(raw) {
+    var data = {};
+    try {
+      data = raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      data = {};
+    }
+    if (!res.ok) {
+      var fallbackMsg = "HTTP " + res.status;
+      if (res.status === 404) fallbackMsg = "Endpunkt oder Datei nicht gefunden (HTTP 404).";
+      else if (res.status === 409) fallbackMsg = "Aktion blockiert: Datei ist noch im Einsatz oder gesperrt (HTTP 409).";
+      else if (res.status === 429) fallbackMsg = "Zu viele Anfragen in kurzer Zeit (HTTP 429). Bitte kurz warten.";
+      else if (res.status === 502 || res.status === 503 || res.status === 504) {
+        fallbackMsg = "Mediendienst vorübergehend nicht erreichbar (HTTP " + res.status + ").";
+      }
+      throw new Error((data && data.error) ? data.error : fallbackMsg);
+    }
+    return data;
+  });
+}
+
+// --- PDF-DOKUMENTE ---
+function acpRefreshPdfs(showToast) {
+  if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
+  var reqGen = acpMediaReqGen;
+  var slug = acpGetMediaClientSlug();
+  fetch("/api/publish-career/media-pdfs?client=" + encodeURIComponent(slug))
+    .then(acpParseApiResponse)
+    .then(function(data) {
+      if (reqGen !== acpMediaReqGen) return;
+      acpClearMediaError("pdf");
+      acpMediaPdfs = Array.isArray(data.pdfs) ? data.pdfs : [];
+      var tabBadge = document.getElementById("acp-tab-count-pdfs");
+      if (tabBadge) tabBadge.textContent = acpMediaPdfs.length;
+      var qPill = document.getElementById("acp-pdfs-quota-pill");
+      if (qPill) {
+        var lim = data.limits || {};
+        qPill.textContent = (data.total_count || acpMediaPdfs.length) + " / " + (lim.max_count || 100) + " PDFs · " + (data.total_mb || 0) + " / " + (lim.max_total_mb || 100) + " MB";
+      }
+      acpRenderPdfsGrid();
+      if (showToast) {
+        acpShowToast("PDF-Liste aktualisiert (" + acpMediaPdfs.length + " Dokumente)");
+      }
+    })
+    .catch(function(err) {
+      if (reqGen !== acpMediaReqGen) return;
+      acpShowMediaError("pdf", "PDFs konnten nicht geladen werden: " + err.message);
+    });
+}
+
+function acpSetPdfFilter(filterVal) {
+  acpMediaPdfFilter = filterVal || "alle";
+  var pills = document.querySelectorAll("#acp-pdf-filter-pills .acp-filter-pill");
+  for (var i = 0; i < pills.length; i++) {
+    pills[i].classList.toggle("active", pills[i].getAttribute("data-pdf-filter") === acpMediaPdfFilter);
+  }
+  acpRenderPdfsGrid();
+}
+
+function acpSetPdfSort(sortKey) {
+  acpMediaPdfSort = sortKey || "newest";
+  acpRenderPdfsGrid();
+}
+
+function acpRenderPdfsGrid() {
+  var grid = document.getElementById("acp-pdfs-grid");
+  if (!grid) return;
+
+  var countAll = acpMediaPdfs.length;
+  var countUsed = acpMediaPdfs.filter(function(p) { return !!p.is_used; }).length;
+  var countFree = countAll - countUsed;
+  var elAll = document.getElementById("count-pdfs-all");
+  var elUsed = document.getElementById("count-pdfs-used");
+  var elFree = document.getElementById("count-pdfs-free");
+  var elTab = document.getElementById("acp-tab-count-pdfs");
+  if (elAll) elAll.textContent = countAll;
+  if (elUsed) elUsed.textContent = countUsed;
+  if (elFree) elFree.textContent = countFree;
+  if (elTab) elTab.textContent = countAll;
+
+  var searchEl = document.getElementById("acp-pdfs-search");
+  var q = (searchEl ? searchEl.value : "").toLowerCase().trim();
+
+  var filtered = acpMediaPdfs.filter(function(p) {
+    if (acpMediaPdfFilter === "used" && !p.is_used) return false;
+    if (acpMediaPdfFilter === "free" && p.is_used) return false;
+    if (q) {
+      var fn = (p.filename || "").toLowerCase();
+      var rp = (p.rel_path || "").toLowerCase();
+      return fn.indexOf(q) !== -1 || rp.indexOf(q) !== -1;
+    }
+    return true;
+  });
+
+  filtered.sort(function(a, b) {
+    if (acpMediaPdfSort === "name_asc") return (a.filename || "").localeCompare(b.filename || "");
+    if (acpMediaPdfSort === "size_desc") return (b.size_bytes || 0) - (a.size_bytes || 0);
+    if (acpMediaPdfSort === "used") {
+      if (!!a.is_used !== !!b.is_used) return a.is_used ? -1 : 1;
+      return (b.mtime || 0) - (a.mtime || 0);
+    }
+    return (b.mtime || 0) - (a.mtime || 0);
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:44px 20px; color:#94a3b8;">Keine PDF-Dokumente gefunden. Lade oben dein erstes PDF hoch.</div>';
+    return;
+  }
+
+  var docSvg = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>';
+  var html = "";
+  for (var i = 0; i < filtered.length; i++) {
+    var pdf = filtered[i];
+    var escFile = acpEscapeHtml(pdf.filename);
+    var escRel = acpEscapeHtml(pdf.rel_path);
+    var badgeClass = pdf.is_used ? "badge-used" : "badge-free";
+    var badgeText = pdf.is_used ? ("Im Einsatz (" + (pdf.used_in ? pdf.used_in.length : 0) + ")") : "Frei verfügbar";
+    var usedDetails = "";
+    if (pdf.is_used && Array.isArray(pdf.used_in) && pdf.used_in.length > 0) {
+      var escUsed = acpEscapeHtml(pdf.used_in.join(", "));
+      usedDetails = '<div style="font-size:10px; color:#94a3b8; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="' + escUsed + '">' + escUsed + '</div>';
+    }
+    var sizeLabel = (pdf.size_bytes >= 1024 * 1024) ? (pdf.size_mb + " MB") : (pdf.size_kb + " KB");
+    var dateMeta = pdf.mtime_str ? (" · " + acpEscapeHtml(pdf.mtime_str)) : "";
+    var encodedHref = pdf.rel_path.split("/").map(encodeURIComponent).join("/");
+
+    html += '<div class="acp-image-card">' +
+      '<div class="acp-media-doc-thumb">' +
+        docSvg +
+        '<span class="acp-media-type-badge">PDF</span>' +
+      '</div>' +
+      '<div class="acp-card-body">' +
+        '<div class="acp-card-title" title="' + escFile + '">' + escFile + '</div>' +
+        '<div class="acp-card-meta">' + escRel + ' · ' + sizeLabel + dateMeta + '</div>' +
+        '<div class="acp-card-badge ' + badgeClass + '">' + badgeText + usedDetails + '</div>' +
+        '<div class="acp-media-actions-wrap">' +
+          '<a href="' + encodedHref + '" target="_blank" rel="noopener noreferrer" class="btn-card-copy" style="text-decoration:none; display:inline-flex; align-items:center;">Öffnen</a>' +
+          '<button type="button" class="btn-card-copy" data-rel="' + escRel + '" onclick="acpCopyMediaText(this.getAttribute(\'data-rel\'), \'PDF-Pfad kopiert!\')">Link</button>' +
+          '<button type="button" class="btn-card-swap" data-rel="' + escRel + '" data-name="' + escFile + '" onclick="acpCopyPdfAiPrompt(this.getAttribute(\'data-rel\'), this.getAttribute(\'data-name\'))">KI-Prompt</button>' +
+          '<button type="button" class="btn-card-delete ' + (pdf.is_used ? "is-disabled" : "") + '" data-rel="' + escRel + '" data-name="' + escFile + '" data-used="' + (pdf.is_used ? "1" : "0") + '" onclick="acpDeletePdf(this.getAttribute(\'data-rel\'), this.getAttribute(\'data-name\'), this.getAttribute(\'data-used\')===\'1\')" title="' + (pdf.is_used ? "Im Einsatz, kann nicht gelöscht werden" : "PDF löschen") + '">×</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  grid.innerHTML = html;
+}
+
+function acpCopyPdfAiPrompt(relPath, filename) {
+  var promptText = "Bitte verlinke das PDF-Dokument \"" + filename + "\" (Pfad: " + relPath + ") sauber als Download-Button mit target=\"_blank\" rel=\"noopener noreferrer\" im gewünschten Abschnitt meiner Website.";
+  acpCopyMediaText(promptText, "KI-Prompt für PDF kopiert!");
+}
+
+function acpHandlePdfFileInput(event) {
+  var input = event && event.target;
+  var file = input && input.files && input.files[0];
+  if (file) {
+    acpUploadPdfFile(file);
+  }
+  if (input) input.value = "";
+}
+
+function acpInitPdfDropzone() {
+  var zone = document.getElementById("acp-pdf-upload-zone");
+  if (!zone) return;
+  ["dragenter", "dragover"].forEach(function(ev) {
+    zone.addEventListener(ev, function(e) { e.preventDefault(); e.stopPropagation(); zone.classList.add("dragover"); }, false);
+  });
+  ["dragleave", "drop"].forEach(function(ev) {
+    zone.addEventListener(ev, function(e) { e.preventDefault(); e.stopPropagation(); zone.classList.remove("dragover"); }, false);
+  });
+  zone.addEventListener("drop", function(e) {
+    var dt = e.dataTransfer;
+    if (dt && dt.files && dt.files.length > 0) {
+      acpUploadPdfFile(dt.files[0]);
+    }
+  }, false);
+}
+
+function acpUploadPdfFile(file) {
+  if (!file) return;
+  acpClearMediaError("pdf");
+  var inputEl = document.getElementById("acp-pdf-file-input");
+
+  if (acpPdfUploadInFlight) {
+    acpShowMediaError("pdf", "Es läuft bereits ein PDF-Upload. Bitte kurz warten.");
+    return;
+  }
+  if (!file.name.toLowerCase().endsWith(".pdf")) {
+    acpShowMediaError("pdf", "Nicht unterstütztes Format: Erlaubt sind ausschliesslich PDF-Dateien (.pdf).");
+    if (inputEl) inputEl.value = "";
+    return;
+  }
+  if (file.size <= 0) {
+    acpShowMediaError("pdf", "Leere Datei (0 Bytes) kann nicht hochgeladen werden.");
+    if (inputEl) inputEl.value = "";
+    return;
+  }
+  if (file.size > 15 * 1024 * 1024) {
+    acpShowMediaError("pdf", "Die PDF-Datei ist grösser als 15 MB.");
+    if (inputEl) inputEl.value = "";
+    return;
+  }
+
+  acpPdfUploadInFlight = true;
+  var statusBox = document.getElementById("acp-pdf-upload-status");
+  var statusText = document.getElementById("acp-pdf-upload-status-text");
+  if (statusBox) statusBox.classList.add("is-active");
+  if (statusText) statusText.textContent = "PDF '" + file.name + "' wird hochgeladen & bereitgestellt...";
+
+  var fd = new FormData();
+  fd.append("file", file);
+  fd.append("client", acpGetMediaClientSlug());
+
+  fetch("/api/publish-career/upload-pdf", { method: "POST", body: fd })
+    .then(acpParseApiResponse)
+    .then(function(data) {
+      acpPdfUploadInFlight = false;
+      if (statusBox) statusBox.classList.remove("is-active");
+      if (inputEl) inputEl.value = "";
+      acpShowToast("PDF <code>" + acpEscapeHtml(data.filename) + "</code> erfolgreich hochgeladen!");
+      acpRefreshPdfs(false);
+    })
+    .catch(function(err) {
+      acpPdfUploadInFlight = false;
+      if (statusBox) statusBox.classList.remove("is-active");
+      if (inputEl) inputEl.value = "";
+      acpShowMediaError("pdf", "PDF-Upload fehlgeschlagen: " + err.message);
+    });
+}
+
+function acpDeletePdf(relPath, filename, isUsed) {
+  acpClearMediaError("pdf");
+  if (isUsed) {
+    acpShowMediaError("pdf", "Löschen verweigert: '" + filename + "' ist aktuell auf deiner Website verlinkt.");
+    return;
+  }
+  var confirmed = confirm("Möchtest du das PDF '" + filename + "' wirklich dauerhaft löschen?");
+  if (!confirmed) return;
+
+  fetch("/api/publish-career/delete-pdf", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ client: acpGetMediaClientSlug(), rel_path: relPath })
+  })
+    .then(acpParseApiResponse)
+    .then(function() {
+      acpShowToast("PDF <code>" + acpEscapeHtml(filename) + "</code> gelöscht.");
+      acpRefreshPdfs(false);
+    })
+    .catch(function(err) {
+      acpShowMediaError("pdf", err.message);
+    });
+}
+
+// --- VIDEOS (CLOUDFLARE STREAM) ---
+function acpTriggerVideoFilePicker(event) {
+  if (acpMediaUploadInFlight) return;
+  if (event && event.target && event.target.closest && event.target.closest(".acp-video-title-row")) return;
+  var inp = document.getElementById("acp-video-file-input");
+  if (inp) inp.click();
+}
+
+function acpStopVideoPoller() {
+  if (acpVideoPollTimer) {
+    clearInterval(acpVideoPollTimer);
+    acpVideoPollTimer = null;
+  }
+}
+
+function acpStartVideoEncodingPoller(uid) {
+  acpStopVideoPoller();
+  if (!uid) return;
+  var attempts = 0;
+  acpVideoPollTimer = setInterval(function() {
+    attempts++;
+    if (!acpImagesModalOpen || acpCurrentMediaTab !== "videos" || attempts > 30) {
+      acpStopVideoPoller();
+      return;
+    }
+    acpRefreshVideos(false, uid);
+  }, 4000);
+}
+
+function acpAbortVideoUpload(silent) {
+  var uidToClean = acpActiveVideoUid;
+  if (acpActiveVideoXhr) {
+    try { acpActiveVideoXhr.abort(); } catch (_) {}
+    acpActiveVideoXhr = null;
+  }
+  acpMediaUploadInFlight = false;
+  acpActiveVideoUid = null;
+  acpStopVideoPoller();
+  acpMediaReqGen++;
+
+  var inp = document.getElementById("acp-video-file-input");
+  if (inp) inp.value = "";
+  var progWrap = document.getElementById("acp-video-progress-wrap");
+  if (progWrap) progWrap.classList.remove("is-active");
+  var bar = document.getElementById("acp-video-progress-bar");
+  if (bar) bar.style.width = "0%";
+  var pct = document.getElementById("acp-video-progress-pct");
+  if (pct) pct.textContent = "0 %";
+
+  if (uidToClean) {
+    fetch("/api/publish-career/delete-video", {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ client: acpGetMediaClientSlug(), uid: uidToClean, only_pending: true })
+    }).catch(function() {});
+  }
+  if (!silent) {
+    acpShowToast("Video-Upload abgebrochen und sauber bereinigt.");
+  }
+}
+
+function acpRefreshVideos(showToast, activeUidOverride) {
+  if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
+  var reqGen = acpMediaReqGen;
+  var slug = acpGetMediaClientSlug();
+  var url = "/api/publish-career/media-videos?client=" + encodeURIComponent(slug);
+  var effUid = activeUidOverride || acpActiveVideoUid;
+  if (effUid) url += "&active_uid=" + encodeURIComponent(effUid);
+
+  fetch(url)
+    .then(acpParseApiResponse)
+    .then(function(data) {
+      if (reqGen !== acpMediaReqGen) return;
+      acpClearMediaError("video");
+      acpMediaVideos = Array.isArray(data.videos) ? data.videos : [];
+      var tabBadge = document.getElementById("acp-tab-count-videos");
+      if (tabBadge) tabBadge.textContent = acpMediaVideos.length;
+      var qPill = document.getElementById("acp-videos-quota-pill");
+      if (qPill && data.quota) {
+        qPill.textContent = (data.quota.used_videos || 0) + " / " + (data.quota.max_videos || 30) + " Videos · " + (data.quota.used_minutes || 0) + " / " + (data.quota.max_minutes || 120) + " Min.";
+      }
+      if (activeUidOverride) {
+        var found = acpMediaVideos.find(function(v) { return v.uid === activeUidOverride; });
+        if (found && (found.ready_to_stream || found.state === "ready" || found.state === "error")) {
+          acpStopVideoPoller();
+        }
+      }
+      acpRenderVideosGrid();
+      if (showToast) {
+        acpShowToast("Videoliste aktualisiert (" + acpMediaVideos.length + " Videos)");
+      }
+    })
+    .catch(function(err) {
+      if (reqGen !== acpMediaReqGen) return;
+      acpShowMediaError("video", err.message);
+    });
+}
+
+function acpSetVideoFilter(filterVal) {
+  acpMediaVideoFilter = filterVal || "alle";
+  var pills = document.querySelectorAll("#acp-video-filter-pills .acp-filter-pill");
+  for (var i = 0; i < pills.length; i++) {
+    pills[i].classList.toggle("active", pills[i].getAttribute("data-video-filter") === acpMediaVideoFilter);
+  }
+  acpRenderVideosGrid();
+}
+
+function acpRenderVideosGrid() {
+  var grid = document.getElementById("acp-videos-grid");
+  if (!grid) return;
+
+  var countAll = acpMediaVideos.length;
+  var countReady = acpMediaVideos.filter(function(v) { return v.ready_to_stream || v.state === "ready"; }).length;
+  var countUsed = acpMediaVideos.filter(function(v) { return !!v.is_used; }).length;
+  var elAll = document.getElementById("count-videos-all");
+  var elReady = document.getElementById("count-videos-ready");
+  var elUsed = document.getElementById("count-videos-used");
+  var elTab = document.getElementById("acp-tab-count-videos");
+  if (elAll) elAll.textContent = countAll;
+  if (elReady) elReady.textContent = countReady;
+  if (elUsed) elUsed.textContent = countUsed;
+  if (elTab) elTab.textContent = countAll;
+
+  var searchEl = document.getElementById("acp-videos-search");
+  var q = (searchEl ? searchEl.value : "").toLowerCase().trim();
+
+  var filtered = acpMediaVideos.filter(function(v) {
+    if (acpMediaVideoFilter === "ready" && !(v.ready_to_stream || v.state === "ready")) return false;
+    if (acpMediaVideoFilter === "used" && !v.is_used) return false;
+    if (q) {
+      var tt = (v.title || "").toLowerCase();
+      var uu = (v.uid || "").toLowerCase();
+      return tt.indexOf(q) !== -1 || uu.indexOf(q) !== -1;
+    }
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:44px 20px; color:#94a3b8;">Noch keine Videos für diesen Mandanten hochgeladen.</div>';
+    return;
+  }
+
+  var videoSvg = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>';
+  var html = "";
+  for (var i = 0; i < filtered.length; i++) {
+    var v = filtered[i];
+    var escTitle = acpEscapeHtml(v.title || v.uid);
+    var escUid = acpEscapeHtml(v.uid);
+    var isReady = !!(v.ready_to_stream || v.state === "ready");
+    var stateLabel = isReady ? "Bereit" : ("Wird verarbeitet (" + acpEscapeHtml(v.state) + ")");
+    var thumbHtml = isReady && v.thumbnail_url
+      ? '<img src="' + acpEscapeHtml(v.thumbnail_url) + '" alt="' + escTitle + '" class="acp-card-thumb" loading="lazy" onerror="this.style.display=\'none\';">'
+      : '<div class="acp-media-doc-thumb" style="border-bottom:none; height:100%;">' + videoSvg + '<span class="acp-media-type-badge">' + stateLabel + '</span></div>';
+
+    var durLabel = v.duration ? (Math.round(v.duration) + " s") : "–";
+    var sizeLabel = v.size_mb ? (v.size_mb + " MB") : "–";
+    var badgeClass = v.is_used ? "badge-used" : "badge-free";
+    var badgeText = v.is_used ? ("Im Einsatz (" + (v.used_in ? v.used_in.length : 0) + ")") : "Frei verfügbar";
+    var usedDetails = "";
+    if (v.is_used && Array.isArray(v.used_in) && v.used_in.length > 0) {
+      var escUsed = acpEscapeHtml(v.used_in.join(", "));
+      usedDetails = '<div style="font-size:10px; color:#94a3b8; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="' + escUsed + '">' + escUsed + '</div>';
+    }
+
+    html += '<div class="acp-image-card">' +
+      '<div class="acp-card-thumb-wrap">' + thumbHtml + '</div>' +
+      '<div class="acp-card-body">' +
+        '<div class="acp-card-title" title="' + escTitle + '">' + escTitle + '</div>' +
+        '<div class="acp-card-meta">' + durLabel + ' · ' + sizeLabel + ' · ' + stateLabel + '</div>' +
+        '<div class="acp-card-badge ' + badgeClass + '">' + badgeText + usedDetails + '</div>' +
+        '<div class="acp-media-actions-wrap">' +
+          '<button type="button" class="btn-card-swap" data-uid="' + escUid + '" onclick="acpOpenVideoPreview(this.getAttribute(\'data-uid\'))">Vorschau</button>' +
+          '<button type="button" class="btn-card-copy" data-uid="' + escUid + '" onclick="acpCopyVideoEmbed(this.getAttribute(\'data-uid\'))">Embed-Code</button>' +
+          '<button type="button" class="btn-card-copy" data-uid="' + escUid + '" onclick="acpCopyVideoLink(this.getAttribute(\'data-uid\'))">Link</button>' +
+          '<button type="button" class="btn-card-copy" data-uid="' + escUid + '" onclick="acpCopyVideoAiPrompt(this.getAttribute(\'data-uid\'))">KI-Prompt</button>' +
+          '<button type="button" class="btn-card-delete ' + (v.is_used ? "is-disabled" : "") + '" data-uid="' + escUid + '" data-title="' + escTitle + '" data-used="' + (v.is_used ? "1" : "0") + '" onclick="acpDeleteVideo(this.getAttribute(\'data-uid\'), this.getAttribute(\'data-title\'), this.getAttribute(\'data-used\')===\'1\')" title="' + (v.is_used ? "Auf Website eingebettet, kann nicht gelöscht werden" : "Video löschen") + '">×</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  grid.innerHTML = html;
+}
+
+function acpFindVideoByUid(uid) {
+  for (var i = 0; i < acpMediaVideos.length; i++) {
+    if (acpMediaVideos[i].uid === uid) return acpMediaVideos[i];
+  }
+  return null;
+}
+
+function acpCopyVideoEmbed(uid) {
+  var v = acpFindVideoByUid(uid);
+  if (v && v.embed_code) acpCopyMediaText(v.embed_code, "Embed-Code kopiert!");
+}
+
+function acpCopyVideoLink(uid) {
+  var v = acpFindVideoByUid(uid);
+  if (v && v.iframe_url) acpCopyMediaText(v.iframe_url, "Video-Link kopiert!");
+}
+
+function acpCopyVideoAiPrompt(uid) {
+  var v = acpFindVideoByUid(uid);
+  if (!v) return;
+  var promptText = "Bitte bette das Video \"" + v.title + "\" responsiv (16:9) an der gewünschten Stelle meiner Website ein. Embed-Code:\n" + v.embed_code;
+  acpCopyMediaText(promptText, "KI-Prompt für Video kopiert!");
+}
+
+function acpOpenVideoPreview(uid) {
+  var v = acpFindVideoByUid(uid);
+  if (!v || !v.iframe_url) return;
+  var overlay = document.getElementById("acp-video-preview-overlay");
+  var titleEl = document.getElementById("acp-video-preview-title");
+  var stage = document.getElementById("acp-video-preview-stage");
+  if (titleEl) titleEl.textContent = v.title || "Video-Vorschau";
+  if (stage) {
+    stage.innerHTML = "";
+    var ifr = document.createElement("iframe");
+    ifr.src = v.iframe_url;
+    ifr.allow = "accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture;";
+    ifr.allowFullscreen = true;
+    ifr.style.cssText = "border:none;position:absolute;top:0;left:0;width:100%;height:100%;";
+    stage.appendChild(ifr);
+  }
+  if (overlay) overlay.classList.add("is-open");
+}
+
+function acpCloseVideoPreview() {
+  var overlay = document.getElementById("acp-video-preview-overlay");
+  var stage = document.getElementById("acp-video-preview-stage");
+  if (stage) stage.innerHTML = "";
+  if (overlay) overlay.classList.remove("is-open");
+}
+
+function acpHandleVideoFileInput(event) {
+  var input = event && event.target;
+  var file = input && input.files && input.files[0];
+  if (file) {
+    acpUploadVideoFile(file);
+  }
+  if (input) input.value = "";
+}
+
+function acpInitVideoDropzone() {
+  var zone = document.getElementById("acp-video-upload-zone");
+  if (!zone) return;
+  ["dragenter", "dragover"].forEach(function(ev) {
+    zone.addEventListener(ev, function(e) { e.preventDefault(); e.stopPropagation(); zone.classList.add("dragover"); }, false);
+  });
+  ["dragleave", "drop"].forEach(function(ev) {
+    zone.addEventListener(ev, function(e) { e.preventDefault(); e.stopPropagation(); zone.classList.remove("dragover"); }, false);
+  });
+  zone.addEventListener("drop", function(e) {
+    var dt = e.dataTransfer;
+    if (dt && dt.files && dt.files.length > 0) {
+      acpUploadVideoFile(dt.files[0]);
+    }
+  }, false);
+}
+
+function acpUploadVideoFile(file) {
+  if (!file) return;
+  acpClearMediaError("video");
+  var inputEl = document.getElementById("acp-video-file-input");
+
+  if (acpMediaUploadInFlight) {
+    acpShowMediaError("video", "Es läuft bereits ein Video-Upload. Bitte zuerst abschliessen oder abbrechen.");
+    return;
+  }
+
+  var lowerName = file.name.toLowerCase();
+  var validExts = [".mp4", ".mov", ".webm", ".m4v"];
+  var isValid = validExts.some(function(ext) { return lowerName.endsWith(ext); });
+  if (!isValid) {
+    acpShowMediaError("video", "Nicht unterstütztes Videoformat. Erlaubt sind MP4, MOV, WebM und M4V.");
+    if (inputEl) inputEl.value = "";
+    return;
+  }
+  if (file.size <= 0) {
+    acpShowMediaError("video", "Leere Datei (0 Bytes) kann nicht hochgeladen werden.");
+    if (inputEl) inputEl.value = "";
+    return;
+  }
+  if (file.size > 200 * 1024 * 1024) {
+    acpShowMediaError("video", "Das Video ist grösser als 200 MB. Bitte komprimiere oder kürze die Datei.");
+    if (inputEl) inputEl.value = "";
+    return;
+  }
+
+  acpMediaUploadInFlight = true;
+  var titleInp = document.getElementById("acp-video-title-input");
+  var rawTitle = titleInp ? titleInp.value.trim() : "";
+  if (!rawTitle) {
+    rawTitle = file.name.replace(/\.[^.]+$/, "");
+  }
+
+  var progWrap = document.getElementById("acp-video-progress-wrap");
+  var progLabel = document.getElementById("acp-video-progress-label");
+  var progPct = document.getElementById("acp-video-progress-pct");
+  var progBar = document.getElementById("acp-video-progress-bar");
+  if (progWrap) progWrap.classList.add("is-active");
+  if (progLabel) progLabel.textContent = "Upload-Slot wird reserviert für '" + file.name + "'...";
+  if (progPct) progPct.textContent = "0 %";
+  if (progBar) progBar.style.width = "0%";
+
+  fetch("/api/publish-career/video-direct-upload", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      client: acpGetMediaClientSlug(),
+      title: rawTitle,
+      filename: file.name,
+      size_bytes: file.size
+    })
+  })
+    .then(acpParseApiResponse)
+    .then(function(data) {
+      if (!acpMediaUploadInFlight) return;
+      if (!data.upload_url || !data.uid) {
+        throw new Error("Keine gültige Upload-URL vom Server erhalten.");
+      }
+      acpActiveVideoUid = data.uid;
+      if (progLabel) progLabel.textContent = "Video '" + file.name + "' wird direkt zu Cloudflare Stream übertragen...";
+
+      var formData = new FormData();
+      formData.append("file", file);
+
+      var xhr = new XMLHttpRequest();
+      acpActiveVideoXhr = xhr;
+      xhr.open("POST", data.upload_url, true);
+      xhr.timeout = 90 * 60 * 1000;
+
+      xhr.upload.onprogress = function(ev) {
+        if (ev.lengthComputable && ev.total > 0) {
+          var percent = Math.min(100, Math.round((ev.loaded / ev.total) * 100));
+          if (progBar) progBar.style.width = percent + "%";
+          if (progPct) progPct.textContent = percent + " %";
+        }
+      };
+
+      xhr.onload = function() {
+        var finishedUid = acpActiveVideoUid;
+        acpActiveVideoXhr = null;
+        if (xhr.status >= 200 && xhr.status < 300) {
+          acpMediaUploadInFlight = false;
+          acpActiveVideoUid = null;
+          if (progWrap) progWrap.classList.remove("is-active");
+          if (inputEl) inputEl.value = "";
+          if (titleInp) titleInp.value = "";
+          acpShowToast("Video hochgeladen! Verarbeitung bei Cloudflare Stream läuft...");
+          acpRefreshVideos(false, finishedUid);
+          acpStartVideoEncodingPoller(finishedUid);
+        } else {
+          acpAbortVideoUpload(true);
+          acpShowMediaError("video", "Direkt-Upload zu Cloudflare Stream fehlgeschlagen (HTTP " + xhr.status + ").");
+        }
+      };
+
+      xhr.onerror = function() {
+        acpAbortVideoUpload(true);
+        acpShowMediaError("video", "Netzwerkfehler beim Video-Upload. Bitte Verbindung prüfen und erneut versuchen.");
+      };
+
+      xhr.ontimeout = function() {
+        acpAbortVideoUpload(true);
+        acpShowMediaError("video", "Zeitüberschreitung beim Video-Upload (90 Min.).");
+      };
+
+      xhr.send(formData);
+    })
+    .catch(function(err) {
+      acpMediaUploadInFlight = false;
+      acpActiveVideoXhr = null;
+      acpActiveVideoUid = null;
+      if (progWrap) progWrap.classList.remove("is-active");
+      if (inputEl) inputEl.value = "";
+      acpShowMediaError("video", err.message);
+    });
+}
+
+function acpDeleteVideo(uid, title, isUsed) {
+  acpClearMediaError("video");
+  if (isUsed) {
+    acpShowMediaError("video", "Löschen verweigert: Das Video '" + title + "' ist aktuell auf deiner Website eingebettet.");
+    return;
+  }
+  var confirmed = confirm("Möchtest du das Video '" + title + "' wirklich dauerhaft von Cloudflare Stream löschen?");
+  if (!confirmed) return;
+
+  fetch("/api/publish-career/delete-video", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ client: acpGetMediaClientSlug(), uid: uid, only_pending: false })
+  })
+    .then(acpParseApiResponse)
+    .then(function() {
+      acpShowToast("Video gelöscht.");
+      acpRefreshVideos(false);
+    })
+    .catch(function(err) {
+      acpShowMediaError("video", err.message);
     });
 }
 
@@ -6284,6 +7051,13 @@ function acpBootstrapAuthSession() {
 }
 
 document.addEventListener("DOMContentLoaded", function() {
+  acpInitPdfDropzone();
+  acpInitVideoDropzone();
+  window.addEventListener("pagehide", function() {
+    if (acpMediaUploadInFlight || acpActiveVideoUid) {
+      acpAbortVideoUpload(true);
+    }
+  });
   acpBootstrapAuthSession();
   var params = new URLSearchParams(window.location.search);
   var siteParam = (params.get("site") || "").replace(/^sites\//, "");
