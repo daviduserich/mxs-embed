@@ -1,4 +1,12 @@
 import { TENANT_REDIRECTS } from './lib/tenant_redirects.js';
+import {
+  isAllowedHost,
+  resolveTenantFromPathname,
+  extractClientIp,
+  detectBotUserAgent,
+  signGateCookie,
+  buildGateSetCookieHeader
+} from './lib/meta-capi-config.js';
 
 const VORSCHAU_SLUG_TO_FOLDER = {
   // Clean Equipe GmbH · Karolina Fabic (5727 Oberkulm): Zeigeversion (-v2, -v1, ohne Suffix) -> preview-seit-v2 | Vollversion (-vollversion, -vv) -> preview-seit
@@ -309,9 +317,55 @@ async function enforceWebPilotEdgeAuth(context, url, scope, siteSlug = '') {
   });
 }
 
+async function maybeAttachMetaGateCookie(context, response) {
+  if (!response || (response.status !== 200 && response.status !== 304)) return response;
+  if (context.request.method !== 'GET') return response;
+
+  const url = new URL(context.request.url);
+  if (!isAllowedHost(url.hostname)) return response;
+  if (url.pathname.startsWith('/api/')) return response;
+
+  const isCockpitRoute = url.pathname.includes('/cockpit') || url.pathname.endsWith('/cockpit.html') || url.searchParams.get('studio') === 'true';
+  if (isCockpitRoute) return response;
+
+  const tenantCfg = resolveTenantFromPathname(url.pathname);
+  if (!tenantCfg) return response;
+
+  const ct = (response.headers.get('content-type') || '').toLowerCase();
+  const isAsset = STATIC_ASSET_EXT_RE.test(url.pathname);
+  const looksHtml = ct.includes('text/html') || (response.status === 304 && !isAsset);
+  if (!looksHtml) return response;
+
+  const ua = context.request.headers.get('User-Agent') || '';
+  if (detectBotUserAgent(ua).isBot) return response;
+
+  const gateSecret = context.env?.META_CAPI_GATE_SECRET;
+  if (!gateSecret) {
+    console.error('[middleware] META_CAPI_GATE_SECRET missing on allowed host:', url.hostname);
+    return response;
+  }
+
+  const { token } = await signGateCookie({
+    secret: gateSecret,
+    ip: extractClientIp(context.request),
+    ua,
+    tenant: tenantCfg.tenant
+  });
+
+  const headers = new Headers(response.headers);
+  headers.append('Set-Cookie', buildGateSetCookieHeader(token));
+  headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+  return new Response(response.status === 304 ? null : response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
 export async function onRequest(context) {
-  const response = await handleRequestCore(context);
-  return applyEnterpriseSecurityHeaders(response);
+  const rawResponse = await handleRequestCore(context);
+  const gatedResponse = await maybeAttachMetaGateCookie(context, rawResponse);
+  return applyEnterpriseSecurityHeaders(gatedResponse);
 }
 
 async function handleRequestCore(context) {
@@ -360,6 +414,11 @@ async function handleRequestCore(context) {
         });
       }
     }
+  }
+
+  // 0b. Meta CAPI & Gate-Refresh Edge-Endpunkte direkt durchlassen
+  if (url.pathname === '/api/meta-capi' || url.pathname === '/api/meta-capi-gate') {
+    return context.next();
   }
 
   // 1a. Hostname: mxs-talent-solutions.com (Custom Domain Routing -> /mxs-talent/)

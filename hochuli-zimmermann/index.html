@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta http-equiv="X-XSS-Protection" content="1; mode=block">
-  <meta name="referrer" content="no-referrer">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="images/logo.png" type="image/png">
   <title>Zimmermann / Zimmerin EFZ (80–100 %) · Hochuli Schlossrued AG</title>
@@ -2797,6 +2797,208 @@
       lastSubmittedPayload: null
     };
 
+    // =========================================================================
+    // META PIXEL & FIRST-PARTY CAPI ENGINE (Cloudflare Pages Edge)
+    // =========================================================================
+    const ALLOWED_META_HOSTS = ["embed.magnet-xs.ch"];
+    const META_PIXEL_ID = "1140761922131157";
+    const firedMetaStages = new Set();
+    let cachedFbp = "";
+    let cachedFbc = "";
+    let metaTestCode = "";
+
+    function readCookieSafe(name) {
+      try {
+        const raw = document.cookie || "";
+        const parts = raw.split(";");
+        for (let i = 0; i < parts.length; i++) {
+          const part = parts[i];
+          const eq = part.indexOf("=");
+          if (eq === -1) continue;
+          if (part.slice(0, eq).trim() === name) {
+            return decodeURIComponent(part.slice(eq + 1).trim());
+          }
+        }
+      } catch (e) {}
+      return "";
+    }
+
+    function writeCookieSafe(name, value, maxAgeSec) {
+      try {
+        document.cookie = name + "=" + encodeURIComponent(value) + "; Path=/; Max-Age=" + maxAgeSec + "; SameSite=Lax";
+      } catch (e) {}
+    }
+
+    function isMetaTrackingAllowed() {
+      try {
+        if (window.location.protocol === "file:") return false;
+        const host = (window.location.hostname || "").toLowerCase();
+        if (!ALLOWED_META_HOSTS.includes(host)) return false;
+        if (host.endsWith(".pages.dev")) return false;
+        const params = new URLSearchParams(window.location.search || "");
+        if (params.get("studio") === "true") return false;
+        if (document.documentElement.classList.contains("is-studio-mode")) return false;
+        const ref = (document.referrer || "").toLowerCase();
+        if (ref.indexOf("cockpit") !== -1) return false;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function getMetaTestCode() {
+      try {
+        const params = new URLSearchParams(window.location.search || "");
+        return (params.get("meta_test") || "").trim();
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function prepareMetaClickCookies() {
+      try {
+        const existingFbp = readCookieSafe("_fbp");
+        if (existingFbp) {
+          cachedFbp = existingFbp;
+        } else {
+          const rnd = Math.floor(1000000000 + Math.random() * 9000000000);
+          cachedFbp = "fb.1." + Date.now() + "." + rnd;
+          writeCookieSafe("_fbp", cachedFbp, 7776000);
+        }
+
+        const params = new URLSearchParams(window.location.search || "");
+        const fbclid = (params.get("fbclid") || "").trim();
+        if (fbclid && /^[A-Za-z0-9_.\-]{4,255}$/.test(fbclid)) {
+          cachedFbc = "fb.1." + Date.now() + "." + fbclid;
+          writeCookieSafe("_fbc", cachedFbc, 7776000);
+        } else {
+          const existingFbc = readCookieSafe("_fbc");
+          if (existingFbc) cachedFbc = existingFbc;
+        }
+      } catch (e) {}
+    }
+
+    function initMetaPixelIfAllowed() {
+      if (!isMetaTrackingAllowed()) return;
+      metaTestCode = getMetaTestCode();
+      prepareMetaClickCookies();
+      if (metaTestCode) {
+        // Test-Isolation (?meta_test=): Browser-fbq komplett unterdruecken
+        return;
+      }
+      try {
+        if (!window.fbq) {
+          const n = window.fbq = function () {
+            if (n.callMethod) {
+              n.callMethod.apply(n, arguments);
+            } else {
+              n.queue.push(arguments);
+            }
+          };
+          if (!window._fbq) window._fbq = n;
+          n.push = n;
+          n.loaded = true;
+          n.version = "2.0";
+          n.queue = [];
+          const s = document.createElement("script");
+          s.async = true;
+          s.src = "https://connect.facebook.net/en_US/fbevents.js";
+          const firstScript = document.getElementsByTagName("script")[0];
+          if (firstScript && firstScript.parentNode) {
+            firstScript.parentNode.insertBefore(s, firstScript);
+          } else if (document.head) {
+            document.head.appendChild(s);
+          }
+        }
+        window.fbq("init", META_PIXEL_ID);
+      } catch (e) {}
+    }
+
+    function generateMetaEventId(eventName) {
+      try {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") {
+          return "hc_" + eventName.toLowerCase() + "_" + window.crypto.randomUUID();
+        }
+      } catch (e) {}
+      return "hc_" + eventName.toLowerCase() + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+    }
+
+    async function sendMetaCapiFetch(bodyStr) {
+      try {
+        const res = await fetch("/api/meta-capi", {
+          method: "POST",
+          credentials: "same-origin",
+          keepalive: true,
+          headers: { "Content-Type": "application/json" },
+          body: bodyStr
+        });
+        if (res.status === 403) {
+          const gatePath = encodeURIComponent(window.location.pathname || "/hochuli-zimmermann/");
+          const refreshRes = await fetch("/api/meta-capi-gate?path=" + gatePath, {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store"
+          });
+          if (refreshRes.ok) {
+            await fetch("/api/meta-capi", {
+              method: "POST",
+              credentials: "same-origin",
+              keepalive: true,
+              headers: { "Content-Type": "application/json" },
+              body: bodyStr
+            });
+          }
+        }
+      } catch (e) {}
+    }
+
+    function emitMetaEvent(eventName, options) {
+      if (!isMetaTrackingAllowed()) return;
+      const opts = options || {};
+      if (opts.stageKey) {
+        if (firedMetaStages.has(opts.stageKey)) return;
+        firedMetaStages.add(opts.stageKey);
+      }
+
+      const eventId = generateMetaEventId(eventName);
+      if (!metaTestCode && typeof window.fbq === "function") {
+        try {
+          const pixelParams = opts.channel ? { content_name: opts.channel } : {};
+          window.fbq("track", eventName, pixelParams, { eventID: eventId });
+        } catch (e) {}
+      }
+
+      const fbpNow = readCookieSafe("_fbp") || cachedFbp;
+      const fbcNow = readCookieSafe("_fbc") || cachedFbc;
+      const capiPayload = {
+        event_name: eventName,
+        event_id: eventId,
+        event_source_url: window.location.origin + window.location.pathname,
+        external_id: trackerSessionId
+      };
+      if (fbpNow) capiPayload.fbp = fbpNow;
+      if (fbcNow) capiPayload.fbc = fbcNow;
+      if (opts.channel) capiPayload.channel = opts.channel;
+      if (opts.fn) capiPayload.fn = opts.fn;
+      if (opts.ln) capiPayload.ln = opts.ln;
+      if (opts.ph) capiPayload.ph = opts.ph;
+      if (metaTestCode) capiPayload.test_event_code = metaTestCode;
+
+      const bodyStr = JSON.stringify(capiPayload);
+      if (opts.useBeacon && typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+        let sent = false;
+        try {
+          sent = navigator.sendBeacon("/api/meta-capi", bodyStr);
+        } catch (e) {
+          sent = false;
+        }
+        if (sent) return;
+      }
+      void sendMetaCapiFetch(bodyStr);
+    }
+
+    initMetaPixelIfAllowed();
+
     window.HOCHULI_TRACKER_LOG = [];
     const trackerSessionId = "hochuli_ses_" + Math.random().toString(36).substring(2, 10) + "_" + Date.now();
 
@@ -2972,6 +3174,13 @@
 
       updateMatchSummaryPills();
       logTrackerStep(Number(qNum) + 1, "/hochuli-zimmermann/quiz-" + qNum, (wasAnswered ? "Antwort geändert: " : "Gewählt: ") + qKey + "=" + val);
+      if (qKey === "F01") {
+        emitMetaEvent("CustomizeProduct", { stageKey: "f01" });
+      } else if (qKey === "F02") {
+        emitMetaEvent("AddToWishlist", { stageKey: "f02" });
+      } else if (qKey === "F03") {
+        emitMetaEvent("InitiateCheckout", { stageKey: "f03" });
+      }
 
       if (quizState.lastSubmittedPayload) {
         refreshSandboxView(quizState.lastSubmittedPayload);
@@ -3009,6 +3218,7 @@
     function revealContactStep() {
       const bl = document.getElementById("blitz");
       if (!bl) return;
+      emitMetaEvent("InitiateCheckout", { stageKey: "f03" });
       bl.classList.remove("capsule-locked");
       currentStepId = "blitz";
       updateProgressBar();
@@ -3107,6 +3317,10 @@
             ok.removeAttribute("hidden");
           }
           logTrackerStep(5, "/hochuli-zimmermann/rueckruf", "Rueckruf angefordert");
+          const cbParts = name.split(/\s+/).filter(Boolean);
+          const cbFn = cbParts[0] || "";
+          const cbLn = cbParts.length > 1 ? cbParts.slice(1).join(" ") : "";
+          emitMetaEvent("Lead", { stageKey: "lead_cb", channel: "rueckruf", fn: cbFn, ln: cbLn, ph: phone });
         } else if (res.status === 400 && data && data.field === "name") {
           setCallbackError("Bitte gib deinen Namen an.");
         } else if (res.status === 400 && data && data.field === "phone") {
@@ -3249,45 +3463,64 @@
       if (btnWa) btnWa.disabled = true;
       if (btnDir) btnDir.disabled = true;
 
-      const payload = {
-        timestamp: new Date().toLocaleString("de-CH"),
-        channel: channel,
-        name: nameVal,
-        tel: telVal,
-        pensum: pensumVal,
-        zeit: zeitVal,
-        email: mailVal,
-        efz: efzVal,
-        f01: quizState.F01,
-        f02: quizState.F02,
-        f03: quizState.F03
-      };
-
-      quizState.lastSubmittedPayload = payload;
       try {
-        localStorage.setItem("hochuli_last_sandbox_submission", JSON.stringify(payload));
-      } catch (e) {}
+        const payload = {
+          timestamp: new Date().toLocaleString("de-CH"),
+          channel: channel,
+          name: nameVal,
+          tel: telVal,
+          pensum: pensumVal,
+          zeit: zeitVal,
+          email: mailVal,
+          efz: efzVal,
+          f01: quizState.F01,
+          f02: quizState.F02,
+          f03: quizState.F03
+        };
 
-      logTrackerStep(5, "/hochuli-zimmermann/danke", "Submit via " + channel + "");
-      refreshSandboxView(payload);
-      const waLink = document.getElementById("danke-wa-direct-btn");
-      if (waLink && waLink.href) { try { window.open(waLink.href, "_blank", "noopener"); } catch (e) {} }
+        quizState.lastSubmittedPayload = payload;
+        try {
+          localStorage.setItem("hochuli_last_sandbox_submission", JSON.stringify(payload));
+        } catch (e) {}
 
-      const badgeEl = document.getElementById("danke-channel-badge");
-      const headEl = document.getElementById("danke-headline");
-      if (badgeEl) {
-        badgeEl.textContent = channel === "whatsapp"
-          ? "WhatsApp-Nachricht bereit · Vertraulich"
-          : "Direkt-Fast geschafft";
+        logTrackerStep(5, "/hochuli-zimmermann/danke", "Submit via " + channel + "");
+        refreshSandboxView(payload);
+
+        const nameParts = nameVal ? nameVal.split(/\s+/).filter(Boolean) : [];
+        const waFn = nameParts[0] || "";
+        const waLn = nameParts.length > 1 ? nameParts.slice(1).join(" ") : "";
+        emitMetaEvent("Lead", {
+          stageKey: "lead_wa",
+          channel: channel || "whatsapp",
+          fn: waFn,
+          ln: waLn,
+          useBeacon: true
+        });
+
+        const waLink = document.getElementById("danke-wa-direct-btn");
+        if (waLink && waLink.href) { try { window.open(waLink.href, "_blank", "noopener"); } catch (e) {} }
+
+        const badgeEl = document.getElementById("danke-channel-badge");
+        const headEl = document.getElementById("danke-headline");
+        if (badgeEl) {
+          badgeEl.textContent = channel === "whatsapp"
+            ? "WhatsApp-Nachricht bereit · Vertraulich"
+            : "Direkt-Fast geschafft";
+        }
+        if (headEl) {
+          const firstName = nameVal ? nameVal.split(/\s+/)[0] : "";
+          headEl.textContent = firstName
+            ? "Danke, " + firstName + " – deine Nachricht ist bereit."
+            : "Danke – deine Nachricht ist bereit.";
+        }
+
+        goToQuizStep("danke", true);
+      } catch (err) {
+        quizState.isSubmitting = false;
+        if (btnWa) btnWa.disabled = false;
+        if (btnDir) btnDir.disabled = false;
+        return;
       }
-      if (headEl) {
-        const firstName = nameVal ? nameVal.split(/\s+/)[0] : "";
-        headEl.textContent = firstName
-          ? "Danke, " + firstName + " – deine Nachricht ist bereit."
-          : "Danke – deine Nachricht ist bereit.";
-      }
-
-      goToQuizStep("danke", true);
 
       // Release lock slightly later so double-clicks cannot duplicate tracker events
       setTimeout(function () {
@@ -3388,8 +3621,19 @@
     window.addEventListener("load", function () { notifyParentHeight(true); });
     window.addEventListener("resize", function () { notifyParentHeight(true); });
 
+    // Telefon-Direktklick (#alt-tel -> Meta Contact)
+    (function bindTelTracking() {
+      const telEl = document.getElementById("alt-tel");
+      if (!telEl) return;
+      telEl.addEventListener("click", function () {
+        emitMetaEvent("Contact", { stageKey: "contact_tel", channel: "tel", useBeacon: true });
+      });
+    })();
+
     // Initial Tracker Entry
     logTrackerStep(1, "/hochuli-zimmermann/", "Landingpage geöffnet");
+    emitMetaEvent("PageView", { stageKey: "pv" });
+    emitMetaEvent("ViewContent", { stageKey: "vc" });
     notifyParentHeight(true);
   </script>
 </body>
