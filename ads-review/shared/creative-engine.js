@@ -449,24 +449,91 @@ export function getCreativeCss(fontBasePath = '/ads-review/shared/fonts') {
   pointer-events: none;
   z-index: 9;
 }
-.mxs-safezone-top, .mxs-safezone-bottom {
+.mxs-safezone-blocked {
   position: absolute;
-  left: 0;
-  right: 0;
-  background: rgba(240, 133, 45, 0.22);
-  border: 2px dashed #f0852d;
-  color: #ffe3c4;
-  font-family: 'Inter', sans-serif;
-  font-weight: 700;
-  font-size: 20px;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(236, 72, 153, 0.26) 0 18px,
+    rgba(11, 14, 20, 0.36) 18px 36px
+  );
+  border: 4px dashed #f472b6;
   display: flex;
   align-items: center;
   justify-content: center;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  box-sizing: border-box;
 }
-.mxs-safezone-top { top: 0; }
-.mxs-safezone-bottom { bottom: 0; }
+.mxs-safezone-top {
+  top: 0;
+  left: 0;
+  right: 0;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+}
+.mxs-safezone-bottom {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-bottom: none;
+  border-left: none;
+  border-right: none;
+}
+.mxs-safezone-right {
+  top: 240px;
+  bottom: 460px;
+  right: 0;
+  width: 120px;
+  border-right: none;
+  border-top: none;
+  border-bottom: none;
+}
+.mxs-safezone-pill {
+  background: rgba(11, 14, 20, 0.92);
+  color: #ffffff;
+  border: 2px solid #f472b6;
+  border-radius: 8px;
+  padding: 10px 22px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+.mxs-safezone-pill-vertical {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 19px;
+  padding: 18px 10px;
+}
+.mxs-safezone-feed-guide {
+  position: absolute;
+  inset: 32px;
+  border: 4px dashed rgba(34, 197, 94, 0.90);
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+.mxs-safezone-pill-ok {
+  position: absolute;
+  top: 150px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(11, 14, 20, 0.92);
+  color: #bbf7d0;
+  border: 2px solid #22c55e;
+  border-radius: 8px;
+  padding: 10px 22px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
 `;
 }
 
@@ -654,21 +721,41 @@ export function renderCreativeIntoContainer(containerEl, config = {}) {
   if (config.showSafeZones) {
     const sz = document.createElement('div');
     sz.className = 'mxs-creative-safezone-overlay';
-    if (fmt.safeTop > 0) {
+    if (formatKey === '9x16') {
       const topZone = document.createElement('div');
-      topZone.className = 'mxs-safezone-top';
+      topZone.className = 'mxs-safezone-blocked mxs-safezone-top';
       topZone.style.height = `${fmt.safeTop}px`;
-      topZone.textContent = `Top Safe-Zone (${fmt.safeTop}px)`;
+      const topPill = document.createElement('span');
+      topPill.className = 'mxs-safezone-pill';
+      topPill.textContent = `META SPERRZONE OBEN · ${fmt.safeTop} PX`;
+      topZone.appendChild(topPill);
       sz.appendChild(topZone);
+
+      const rightZone = document.createElement('div');
+      rightZone.className = 'mxs-safezone-blocked mxs-safezone-right';
+      const rightPill = document.createElement('span');
+      rightPill.className = 'mxs-safezone-pill mxs-safezone-pill-vertical';
+      rightPill.textContent = 'REELS-ICONS · 120 PX';
+      rightZone.appendChild(rightPill);
+      sz.appendChild(rightZone);
+
+      const bottomZone = document.createElement('div');
+      bottomZone.className = 'mxs-safezone-blocked mxs-safezone-bottom';
+      bottomZone.style.height = `${fmt.safeBottom}px`;
+      const bottomPill = document.createElement('span');
+      bottomPill.className = 'mxs-safezone-pill';
+      bottomPill.textContent = `META SPERRZONE UNTEN · ${fmt.safeBottom} PX (TEXT & CTA)`;
+      bottomZone.appendChild(bottomPill);
+      sz.appendChild(bottomZone);
+    } else {
+      const feedGuide = document.createElement('div');
+      feedGuide.className = 'mxs-safezone-feed-guide';
+      const okPill = document.createElement('span');
+      okPill.className = 'mxs-safezone-pill-ok';
+      okPill.textContent = 'FEED-FORMAT: KEIN META-OVERLAY UNTEN · BALKEN 100 % SICHTBAR';
+      feedGuide.appendChild(okPill);
+      sz.appendChild(feedGuide);
     }
-    const bottomSafePx = formatKey === '9x16' ? fmt.safeBottom : fmt.bottomBandHeight;
-    const bottomZone = document.createElement('div');
-    bottomZone.className = 'mxs-safezone-bottom';
-    bottomZone.style.height = `${bottomSafePx}px`;
-    bottomZone.textContent = formatKey === '9x16'
-      ? `Meta Story / Reel Safe-Zone (${bottomSafePx}px · Schleier ${veilOpacityPct}% ${veilTone === 'dark' ? 'Dunkel' : 'Hell'})`
-      : `CI-Hauptbalken (${bottomSafePx}px · Deckkraft ${bandOpacityPct}%)`;
-    sz.appendChild(bottomZone);
     stage.appendChild(sz);
   }
 

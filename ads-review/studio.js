@@ -6,7 +6,7 @@ import {
   normalizeHexColor,
   renderCreativeIntoContainer,
   validateSlotCounts
-} from '/ads-review/shared/creative-engine.js?v=c2.1';
+} from '/ads-review/shared/creative-engine.js?v=c2.2';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
