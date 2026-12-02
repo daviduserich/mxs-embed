@@ -552,8 +552,9 @@ export function renderCreativeIntoContainer(containerEl, config = {}) {
   const slots = config.slots || {};
   const slotValidation = validateSlotCounts(slots);
 
-  const bandOpacityPctRaw = Number(slots.band_opacity ?? 96);
-  const bandOpacityPct = Math.max(80, Math.min(100, Number.isFinite(bandOpacityPctRaw) ? bandOpacityPctRaw : 96));
+  const rawBandOp = slots.band_opacity;
+  const parsedBandOp = (rawBandOp === '' || rawBandOp === null || rawBandOp === undefined) ? 96 : Number(rawBandOp);
+  const bandOpacityPct = Math.max(40, Math.min(100, Number.isFinite(parsedBandOp) ? parsedBandOp : 96));
   const bandAlpha = bandOpacityPct / 100;
 
   const veilOpacityPctRaw = Number(slots.bg_veil_opacity ?? 30);

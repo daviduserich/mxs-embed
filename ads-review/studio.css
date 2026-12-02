@@ -1233,7 +1233,64 @@ input, textarea, select {
   }
 }
 
+.designer-slider-hint {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--accent-text);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.designer-readonly-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  margin-bottom: 14px;
+}
+
+.designer-readonly-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  background: #0d1119;
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+
+.designer-readonly-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  flex: 0 0 auto;
+}
+
+.designer-readonly-val {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: right;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
 @media (max-width: 768px) {
+  .designer-readonly-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .designer-readonly-val {
+    text-align: left;
+    flex: 0 0 auto;
+    width: 100%;
+  }
   .phone-screen.is-feed {
     max-height: none;
     overflow: visible;

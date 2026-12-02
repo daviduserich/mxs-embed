@@ -6,7 +6,7 @@ import {
   normalizeHexColor,
   renderCreativeIntoContainer,
   validateSlotCounts
-} from '/ads-review/shared/creative-engine.js?v=c2.4';
+} from '/ads-review/shared/creative-engine.js?v=c2.5';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -225,6 +225,17 @@ function extractCopyNoteMeta(ev) {
   };
 }
 
+function extractDesignNoteMeta(ev) {
+  const sc = ev?.selected_config;
+  if (!sc || typeof sc !== 'object' || sc.kind !== 'design_note') return null;
+  if (!['4x5', '1x1', '9x16'].includes(sc.format)) return null;
+  return {
+    authorName: extractEventAuthor(ev),
+    format: sc.format,
+    formatLabel: CI_BAND_FORMATS[sc.format].shortLabel
+  };
+}
+
 function sanitizeImageForExport(src, poolLookup, slug = '') {
   const val = String(src || '');
   if (val.startsWith('blob:')) {
@@ -387,11 +398,15 @@ async function initClientMode(slug) {
       drawerNeedsAuthorInput: false,
       itemNoteDrafts: {},
       itemNoteError: null,
+      designNoteDrafts: {},
+      designNoteGen: {},
+      designNoteError: null,
       generalError: null,
       poolNoteDraft: '',
       feedbackLoadSeq: 0
     }
   };
+  const isAdminSession = () => state.sessionScope === '*';
 
   try {
     const sess = await fetchJsonStrict('/api/ads-review-auth');
@@ -401,7 +416,7 @@ async function initClientMode(slug) {
   }
   const scopeBadge = document.getElementById('session-scope-badge');
   if (scopeBadge) {
-    scopeBadge.textContent = state.sessionScope === '*' ? 'Admin (Alle Mandanten)' : 'Kunden-Freigabe';
+    scopeBadge.textContent = isAdminSession() ? 'Admin (Alle Mandanten)' : 'Kunden-Freigabe';
   }
 
   const studioData = await fetchJsonStrict(`/ads-review/${encodeURIComponent(slug)}/studio.json`);
@@ -556,7 +571,10 @@ async function initClientMode(slug) {
     const dropCard = el('div', 'studio-card');
     dropCard.appendChild(el('span', 'studio-kicker', 'EIGENE FOTOS SOFORT PRÜFEN (LOKAL IM BROWSER)'));
     dropCard.appendChild(el('h2', 'studio-section-heading', 'Bilderpool, Mindestauflösung & Wunsch-Motive'));
-    dropCard.appendChild(el('p', 'studio-muted', 'Lokale Bilder werden direkt im Browser auf min(Breite, Höhe) geprüft und in Tab 2 als Vorschau geladen – ohne Server-Upload.'));
+    const poolIntroText = isAdminSession()
+      ? 'Lokale Bilder werden direkt im Browser auf min(Breite, Höhe) geprüft und in Tab 2 als Vorschau geladen – ohne Server-Upload.'
+      : 'Lokale Bilder werden direkt im Browser auf min(Breite, Höhe) geprüft – ohne Server-Upload.';
+    dropCard.appendChild(el('p', 'studio-muted', poolIntroText));
 
     const dz = el('div', 'dropzone-box');
     dz.style.marginTop = '14px';
@@ -696,18 +714,20 @@ async function initClientMode(slug) {
         body.appendChild(el('p', 'studio-muted', item.mood));
       }
 
-      const useBtn = el('button', 'studio-btn', 'Im Studio testen');
-      useBtn.type = 'button';
-      useBtn.prepend(createLucideIcon('palette', 15));
-      useBtn.addEventListener('click', () => {
-        const activeAd = getActiveAd();
-        if (activeAd) {
-          activeAd.image = item.source === 'pool' ? `pool/${item.filename}` : item.src;
-        }
-        state.designer.imageSrc = item.src;
-        switchTab('designer');
-      });
-      body.appendChild(useBtn);
+      if (isAdminSession()) {
+        const useBtn = el('button', 'studio-btn', 'Im Studio testen');
+        useBtn.type = 'button';
+        useBtn.prepend(createLucideIcon('palette', 15));
+        useBtn.addEventListener('click', () => {
+          const activeAd = getActiveAd();
+          if (activeAd) {
+            activeAd.image = item.source === 'pool' ? `pool/${item.filename}` : item.src;
+          }
+          state.designer.imageSrc = item.src;
+          switchTab('designer');
+        });
+        body.appendChild(useBtn);
+      }
 
       card.appendChild(body);
       grid.appendChild(card);
@@ -721,343 +741,33 @@ async function initClientMode(slug) {
     clearNode(panel);
     syncDesignerFromActiveAd();
     const activeAd = getActiveAd();
+    if (!activeAd) {
+      panel.appendChild(el('div', 'studio-card', 'Keine Anzeigen konfiguriert.'));
+      return;
+    }
     const adsList = studioData.ads || [];
+    const isAdmin = isAdminSession();
 
     const grid = el('div', 'studio-grid-2');
+    const leftCol = el('div');
 
-    // Left column: Controls
+    // Left column: Controls (Admin) or Read-Only Preview + Design Note Form (Client)
     const ctrlCard = el('div', 'studio-card');
-    ctrlCard.appendChild(el('span', 'studio-kicker', 'CI-FARBBALKEN & BÄNDER'));
-    ctrlCard.appendChild(el('h2', 'studio-section-heading', 'Scroll-Stopp-Hierarchie, Transparenz & Safe-Zones'));
-
-    // Anzeigen-Umschalter (synchron mit Tab 3)
-    if (adsList.length > 0) {
-      const adSelField = el('div', 'studio-field');
-      const adSelLr = el('div', 'studio-label-row');
-      adSelLr.appendChild(el('span', '', 'Aktive Anzeige (synchron mit Tab 3)'));
-      if (activeAd) {
-        adSelLr.appendChild(el('span', 'studio-badge', activeAd.id));
-      }
-      adSelField.appendChild(adSelLr);
-      const adSelRow = el('div', 'studio-pill-row');
-      adsList.forEach((adItem, idx) => {
-        const isAct = state.review.activeAdIndex === idx;
-        const adBtn = el('button', `studio-btn ${isAct ? 'studio-btn-primary' : ''}`, `Anzeige ${idx + 1}`);
-        adBtn.type = 'button';
-        adBtn.dataset.designerAdIndex = String(idx);
-        adBtn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
-        adBtn.addEventListener('click', () => {
-          state.review.activeAdIndex = idx;
-          state.review.expandedPrimary = false;
-          state.review.openNoteKey = null;
-          state.review.itemNoteError = null;
-          state.review.generalError = null;
-          state.review.lastMessage = null;
-          syncDesignerFromActiveAd();
-          renderDesignerTab();
-        });
-        adSelRow.appendChild(adBtn);
-      });
-      adSelField.appendChild(adSelRow);
-      ctrlCard.appendChild(adSelField);
+    if (isAdmin) {
+      ctrlCard.appendChild(el('span', 'studio-kicker', 'CI-FARBBALKEN & BÄNDER'));
+      ctrlCard.appendChild(el('h2', 'studio-section-heading', 'Scroll-Stopp-Hierarchie, Transparenz & Safe-Zones'));
+    } else {
+      ctrlCard.appendChild(el('span', 'studio-kicker', 'BILD- & DESIGN-VORSCHAU (SCHREIBGESCHÜTZT)'));
+      ctrlCard.appendChild(el('h2', 'studio-section-heading', 'Motive, Formate & Design-Anmerkungen'));
     }
 
-    // CI Color + WCAG
-    const colorField = el('div', 'studio-field');
-    colorField.appendChild(el('div', 'studio-label-row', 'Markenfarbe (CI) & WCAG-Kontrast'));
-    const colorRow = el('div', 'studio-color-row');
-    const picker = document.createElement('input');
-    picker.type = 'color';
-    picker.id = 'designer-brand-color-picker';
-    picker.className = 'studio-color-picker';
-    picker.value = state.designer.brandColor;
-    const hexInput = el('input', 'studio-input');
-    hexInput.id = 'designer-brand-color-hex';
-    hexInput.style.maxWidth = '130px';
-    hexInput.value = state.designer.brandColor;
-    const wcagBadge = el('span', 'studio-badge');
-    const updateWcagBadge = () => {
-      const c = computeContrastText(state.designer.brandColor);
-      wcagBadge.textContent = `Kontrast ${c.ratio}:1 (${c.wcagAA ? 'AA' : 'Gross-AA'})`;
-      wcagBadge.className = `studio-badge ${c.wcagLargeAA ? 'is-ok' : 'is-warn'}`;
-    };
-    updateWcagBadge();
-    colorRow.appendChild(picker);
-    colorRow.appendChild(hexInput);
-    colorRow.appendChild(wcagBadge);
-    colorField.appendChild(colorRow);
-    ctrlCard.appendChild(colorField);
-
-    // Format selector + Safe-Zone toggle
-    const fmtField = el('div', 'studio-field');
-    fmtField.appendChild(el('div', 'studio-label-row', 'Format & Safe-Zones'));
-    const fmtRow = el('div', 'studio-pill-row');
-    for (const fmtKey of Object.keys(CI_BAND_FORMATS)) {
-      const btn = el('button', `studio-btn ${state.designer.format === fmtKey ? 'studio-btn-primary' : ''}`, CI_BAND_FORMATS[fmtKey].shortLabel);
-      btn.type = 'button';
-      btn.dataset.designerFormat = fmtKey;
-      btn.addEventListener('click', () => {
-        state.designer.format = fmtKey;
-        renderDesignerTab();
-      });
-      fmtRow.appendChild(btn);
-    }
-    const szBtn = el('button', `studio-btn ${state.designer.showSafeZones ? 'studio-btn-warn' : ''}`, 'Safe-Zones einblenden');
-    szBtn.type = 'button';
-    szBtn.id = 'btn-toggle-safezones';
-    szBtn.prepend(createLucideIcon('eye', 15));
-    szBtn.addEventListener('click', () => {
-      state.designer.showSafeZones = !state.designer.showSafeZones;
-      renderDesignerTab();
-    });
-    fmtRow.appendChild(szBtn);
-
-    const isLogoOn = state.designer.slots.show_logo !== false;
-    const logoBtn = el(
-      'button',
-      `studio-btn ${isLogoOn ? 'studio-btn-ok' : ''}`,
-      `Firmenlogo im Bild: ${isLogoOn ? 'An' : 'Aus'}`
-    );
-    logoBtn.type = 'button';
-    logoBtn.id = 'btn-toggle-show-logo';
-    logoBtn.setAttribute('aria-pressed', isLogoOn ? 'true' : 'false');
-    logoBtn.addEventListener('click', () => {
-      const nextVal = !(state.designer.slots.show_logo !== false);
-      state.designer.slots.show_logo = nextVal;
-      if (activeAd && activeAd.slots) {
-        activeAd.slots.show_logo = nextVal;
-      }
-      logoBtn.textContent = `Firmenlogo im Bild: ${nextVal ? 'An' : 'Aus'}`;
-      logoBtn.className = `studio-btn ${nextVal ? 'studio-btn-ok' : ''}`;
-      logoBtn.setAttribute('aria-pressed', nextVal ? 'true' : 'false');
-      updateDesignerPreview();
-    });
-    fmtRow.appendChild(logoBtn);
-
-    fmtField.appendChild(fmtRow);
-    ctrlCard.appendChild(fmtField);
-
-    // Transparenz & 9:16 Safe-Zone-Schleier Sliders
-    const sliderBox = el('div', 'studio-slider-group');
-
-    // Balken-Deckkraft (80..100%)
-    const bandOpField = el('div', 'studio-field');
-    bandOpField.style.marginBottom = '0';
-    const bandOpRow = el('div', 'studio-label-row');
-    bandOpRow.appendChild(el('span', '', 'CI-Balken-Deckkraft'));
-    const bandOpBadge = el('span', 'studio-badge tabular-nums', `${state.designer.slots.band_opacity} %`);
-    bandOpBadge.id = 'designer-band-opacity-badge';
-    bandOpRow.appendChild(bandOpBadge);
-    bandOpField.appendChild(bandOpRow);
-    const bandOpRange = document.createElement('input');
-    bandOpRange.type = 'range';
-    bandOpRange.min = '80';
-    bandOpRange.max = '100';
-    bandOpRange.step = '1';
-    bandOpRange.value = String(state.designer.slots.band_opacity);
-    bandOpRange.className = 'studio-range';
-    bandOpRange.id = 'designer-band-opacity-range';
-    bandOpRange.addEventListener('input', () => {
-      state.designer.slots.band_opacity = Number(bandOpRange.value);
-      bandOpBadge.textContent = `${state.designer.slots.band_opacity} %`;
-      updateDesignerPreview();
-    });
-    bandOpField.appendChild(bandOpRange);
-    sliderBox.appendChild(bandOpField);
-
-    // 9:16 Safe-Zone-Schleier (0..80%) + Ton (Hell / Dunkel)
-    const veilField = el('div', 'studio-field');
-    veilField.style.marginBottom = '0';
-    const veilRow = el('div', 'studio-label-row');
-    veilRow.appendChild(el('span', '', '9:16 Safe-Zone-Schleier'));
-    const veilBadge = el('span', 'studio-badge tabular-nums', `${state.designer.slots.bg_veil_opacity} %`);
-    veilBadge.id = 'designer-veil-opacity-badge';
-    veilRow.appendChild(veilBadge);
-    veilField.appendChild(veilRow);
-    const veilRange = document.createElement('input');
-    veilRange.type = 'range';
-    veilRange.min = '0';
-    veilRange.max = '80';
-    veilRange.step = '5';
-    veilRange.value = String(state.designer.slots.bg_veil_opacity);
-    veilRange.className = 'studio-range';
-    veilRange.id = 'designer-veil-opacity-range';
-    veilRange.addEventListener('input', () => {
-      state.designer.slots.bg_veil_opacity = Number(veilRange.value);
-      veilBadge.textContent = `${state.designer.slots.bg_veil_opacity} %`;
-      updateDesignerPreview();
-    });
-    veilField.appendChild(veilRange);
-
-    const toneRow = el('div', 'studio-pill-row');
-    toneRow.style.marginTop = '6px';
-    const btnLight = el('button', `studio-btn ${state.designer.slots.bg_veil_tone === 'light' ? 'studio-btn-primary' : ''}`, 'Hell');
-    btnLight.type = 'button';
-    btnLight.id = 'designer-veil-tone-light';
-    btnLight.style.padding = '5px 12px';
-    btnLight.style.fontSize = '12px';
-    const btnDark = el('button', `studio-btn ${state.designer.slots.bg_veil_tone === 'dark' ? 'studio-btn-primary' : ''}`, 'Dunkel');
-    btnDark.type = 'button';
-    btnDark.id = 'designer-veil-tone-dark';
-    btnDark.style.padding = '5px 12px';
-    btnDark.style.fontSize = '12px';
-    btnLight.addEventListener('click', () => {
-      state.designer.slots.bg_veil_tone = 'light';
-      btnLight.className = 'studio-btn studio-btn-primary';
-      btnDark.className = 'studio-btn';
-      updateDesignerPreview();
-    });
-    btnDark.addEventListener('click', () => {
-      state.designer.slots.bg_veil_tone = 'dark';
-      btnDark.className = 'studio-btn studio-btn-primary';
-      btnLight.className = 'studio-btn';
-      updateDesignerPreview();
-    });
-    toneRow.appendChild(btnLight);
-    toneRow.appendChild(btnDark);
-    veilField.appendChild(toneRow);
-    sliderBox.appendChild(veilField);
-
-    ctrlCard.appendChild(sliderBox);
-
-    // Hero-Style Presets
-    const presetField = el('div', 'studio-field');
-    presetField.appendChild(el('div', 'studio-label-row', 'Stil-Preset (4 Varianten)'));
-    const presetGrid = el('div', 'studio-preset-grid');
-    for (const preset of Object.values(HERO_STYLE_PRESETS)) {
-      const pBtn = el('button', `studio-preset-btn ${state.designer.heroStyle === preset.id ? 'is-active' : ''}`);
-      pBtn.type = 'button';
-      pBtn.appendChild(el('strong', '', preset.name));
-      pBtn.appendChild(el('span', 'studio-muted', preset.description));
-      pBtn.addEventListener('click', () => {
-        state.designer.heroStyle = preset.id;
-        if (activeAd) activeAd.hero_style = preset.id;
-        renderDesignerTab();
-      });
-      presetGrid.appendChild(pBtn);
-    }
-    presetField.appendChild(presetGrid);
-    ctrlCard.appendChild(presetField);
-
-    // Image selector
-    const imgField = el('div', 'studio-field');
-    imgField.appendChild(el('div', 'studio-label-row', 'Motiv aus Bilderpool'));
-    const imgSelect = el('select', 'studio-select');
-    const allPool = getAllPoolItems();
-    for (const item of allPool) {
-      const opt = document.createElement('option');
-      opt.value = item.src;
-      opt.textContent = `${item.filename} (${item.width}×${item.height})`;
-      if (item.src === state.designer.imageSrc) opt.selected = true;
-      imgSelect.appendChild(opt);
-    }
-    imgSelect.addEventListener('change', () => {
-      state.designer.imageSrc = imgSelect.value;
-      if (activeAd) {
-        activeAd.image = sanitizeImageForExport(imgSelect.value, getAllPoolItems(), slug);
-      }
-      updateDesignerPreview();
-    });
-    imgField.appendChild(imgSelect);
-    ctrlCard.appendChild(imgField);
-
-    // Scroll-Stopp-Hierarchie Slots
-    const makeSlotInput = (key, label, maxLen, val) => {
-      const f = el('div', 'studio-field');
-      const lr = el('div', 'studio-label-row');
-      lr.appendChild(el('span', '', label));
-      const cnt = el('span', 'studio-badge tabular-nums', `${String(val || '').length}/${maxLen}`);
-      lr.appendChild(cnt);
-      f.appendChild(lr);
-      const inp = el('input', 'studio-input');
-      inp.id = `slot-input-${key}`;
-      inp.value = val || '';
-      inp.addEventListener('input', () => {
-        state.designer.slots[key] = inp.value;
-        cnt.textContent = `${inp.value.length}/${maxLen}`;
-        cnt.className = `studio-badge tabular-nums ${inp.value.length > maxLen ? 'is-warn' : ''}`;
-        updateDesignerPreview();
-      });
-      f.appendChild(inp);
-      ctrlCard.appendChild(f);
-    };
-
-    makeSlotInput('kicker_ribbon', SLOT_LIMITS.kicker_ribbon.label, SLOT_LIMITS.kicker_ribbon.max, state.designer.slots.kicker_ribbon);
-    makeSlotInput('job_title', SLOT_LIMITS.job_title.label, SLOT_LIMITS.job_title.max, state.designer.slots.job_title);
-    makeSlotInput('job_badge', SLOT_LIMITS.job_badge.label, SLOT_LIMITS.job_badge.max, state.designer.slots.job_badge);
-    makeSlotInput('location_line', SLOT_LIMITS.location_line.label, SLOT_LIMITS.location_line.max, state.designer.slots.location_line);
-
-    const pillsField = el('div', 'studio-field');
-    const pillsLr = el('div', 'studio-label-row');
-    pillsLr.appendChild(el('span', '', 'Fakten-Punkte (max. 3, getrennt mit | )'));
-    const pillsVal = (state.designer.slots.fact_pills || []).join(' | ');
-    const pillsCnt = el('span', 'studio-badge tabular-nums', `${(state.designer.slots.fact_pills || []).join('').length}/${SLOT_LIMITS.fact_pills.maxTotalChars}`);
-    pillsLr.appendChild(pillsCnt);
-    pillsField.appendChild(pillsLr);
-    const pillsInp = el('input', 'studio-input');
-    pillsInp.id = 'slot-input-fact_pills';
-    pillsInp.value = pillsVal;
-    pillsInp.addEventListener('input', () => {
-      const arr = pillsInp.value.split('|').map((s) => s.trim()).filter(Boolean).slice(0, 3);
-      state.designer.slots.fact_pills = arr;
-      const total = arr.join('').length;
-      pillsCnt.textContent = `${total}/${SLOT_LIMITS.fact_pills.maxTotalChars}`;
-      pillsCnt.className = `studio-badge tabular-nums ${total > SLOT_LIMITS.fact_pills.maxTotalChars ? 'is-warn' : ''}`;
-      updateDesignerPreview();
-    });
-    pillsField.appendChild(pillsInp);
-    ctrlCard.appendChild(pillsField);
-
-    // JSON Export (rewrites blob: to pool/<filename>) + Zuruecksetzen
-    const actionRow = el('div', 'studio-pill-row');
-    const exportBtn = el('button', 'studio-btn studio-btn-primary', 'Konfiguration als JSON exportieren');
-    exportBtn.type = 'button';
-    exportBtn.id = 'btn-export-designer-json';
-    exportBtn.prepend(createLucideIcon('download', 16));
-    const resetBtn = el('button', 'studio-btn studio-btn-ghost', 'Zurücksetzen');
-    resetBtn.type = 'button';
-    resetBtn.id = 'btn-reset-designer-ad';
-    resetBtn.addEventListener('click', () => {
-      const idx = state.review.activeAdIndex;
-      const origAd = (initialStudioSnapshot.ads || [])[idx];
-      studioData.brand_color = initialStudioSnapshot.brand_color;
-      if (origAd && studioData.ads && studioData.ads[idx]) {
-        studioData.ads[idx] = JSON.parse(JSON.stringify(origAd));
-      }
-      syncDesignerFromActiveAd();
-      renderDesignerTab();
-    });
-    actionRow.appendChild(exportBtn);
-    actionRow.appendChild(resetBtn);
-
-    const exportOutput = document.createElement('pre');
-    exportOutput.id = 'designer-export-output';
-    exportOutput.className = 'matrix-item';
-    exportOutput.style.display = 'none';
-    exportOutput.style.marginTop = '12px';
-    exportBtn.addEventListener('click', () => {
-      const safeImage = sanitizeImageForExport(state.designer.imageSrc, getAllPoolItems(), slug);
-      const payload = {
-        client_slug: slug,
-        ad_id: activeAd ? activeAd.id : '',
-        brand_color: state.designer.brandColor,
-        hero_style: state.designer.heroStyle,
-        format: state.designer.format,
-        image: safeImage,
-        slots: state.designer.slots
-      };
-      exportOutput.textContent = JSON.stringify(payload, null, 2);
-      exportOutput.style.display = 'block';
-    });
-    ctrlCard.appendChild(actionRow);
-    ctrlCard.appendChild(exportOutput);
-
-    // Right column: Live Scaled Preview
+    // Right column setup early so Admin sliders can update formatLabelEl + preview without full re-render
     const prevCard = el('div', 'studio-card');
     prevCard.appendChild(el('span', 'studio-kicker', 'LIVE RENDERER-VORSCHAU (1:1 CHROMIUM-ENGINE)'));
     const prevHeader = el('div', 'studio-label-row');
     prevHeader.style.marginBottom = '12px';
-    prevHeader.appendChild(el('span', '', CI_BAND_FORMATS[state.designer.format].label));
+    const formatLabelEl = el('span', '', CI_BAND_FORMATS[state.designer.format].label);
+    prevHeader.appendChild(formatLabelEl);
     const fitBadge = el('span', 'studio-badge tabular-nums', 'Auto-Fit');
     prevHeader.appendChild(fitBadge);
     prevCard.appendChild(prevHeader);
@@ -1094,28 +804,590 @@ async function initClientMode(slug) {
       }
     }
 
-    picker.addEventListener('input', () => {
-      state.designer.brandColor = normalizeHexColor(picker.value);
-      studioData.brand_color = state.designer.brandColor;
-      hexInput.value = state.designer.brandColor;
-      updateWcagBadge();
-      updateDesignerPreview();
-    });
-    hexInput.addEventListener('change', () => {
-      state.designer.brandColor = normalizeHexColor(hexInput.value, state.designer.brandColor);
-      studioData.brand_color = state.designer.brandColor;
-      hexInput.value = state.designer.brandColor;
-      picker.value = state.designer.brandColor;
-      updateWcagBadge();
-      updateDesignerPreview();
-    });
+    // Anzeigen-Umschalter (synchron mit Tab 3)
+    if (adsList.length > 0) {
+      const adSelField = el('div', 'studio-field');
+      const adSelLr = el('div', 'studio-label-row');
+      adSelLr.appendChild(el('span', '', 'Aktive Anzeige (synchron mit Tab 3)'));
+      adSelLr.appendChild(el('span', 'studio-badge', activeAd.id));
+      adSelField.appendChild(adSelLr);
+      const adSelRow = el('div', 'studio-pill-row');
+      adsList.forEach((adItem, idx) => {
+        const isAct = state.review.activeAdIndex === idx;
+        const adBtn = el('button', `studio-btn ${isAct ? 'studio-btn-primary' : ''}`, `Anzeige ${idx + 1}`);
+        adBtn.type = 'button';
+        adBtn.dataset.designerAdIndex = String(idx);
+        adBtn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+        adBtn.addEventListener('click', () => {
+          state.review.activeAdIndex = idx;
+          state.review.expandedPrimary = false;
+          state.review.openNoteKey = null;
+          state.review.itemNoteError = null;
+          state.review.designNoteError = null;
+          state.review.generalError = null;
+          state.review.lastMessage = null;
+          syncDesignerFromActiveAd();
+          renderDesignerTab();
+        });
+        adSelRow.appendChild(adBtn);
+      });
+      adSelField.appendChild(adSelRow);
+      ctrlCard.appendChild(adSelField);
+    }
 
-    grid.appendChild(ctrlCard);
+    // Format selector + Safe-Zone toggle (shared)
+    const fmtButtonsMap = new Map();
+    const fmtField = el('div', 'studio-field');
+    fmtField.appendChild(el('div', 'studio-label-row', 'Format & Safe-Zones'));
+    const fmtRow = el('div', 'studio-pill-row');
+    for (const fmtKey of Object.keys(CI_BAND_FORMATS)) {
+      const btn = el('button', `studio-btn ${state.designer.format === fmtKey ? 'studio-btn-primary' : ''}`, CI_BAND_FORMATS[fmtKey].shortLabel);
+      btn.type = 'button';
+      btn.dataset.designerFormat = fmtKey;
+      btn.addEventListener('click', () => {
+        state.designer.format = fmtKey;
+        renderDesignerTab();
+      });
+      fmtButtonsMap.set(fmtKey, btn);
+      fmtRow.appendChild(btn);
+    }
+    const szBtn = el('button', `studio-btn ${state.designer.showSafeZones ? 'studio-btn-warn' : ''}`, 'Safe-Zones einblenden');
+    szBtn.type = 'button';
+    szBtn.id = 'btn-toggle-safezones';
+    szBtn.prepend(createLucideIcon('eye', 15));
+    szBtn.addEventListener('click', () => {
+      state.designer.showSafeZones = !state.designer.showSafeZones;
+      renderDesignerTab();
+    });
+    fmtRow.appendChild(szBtn);
+
+    if (isAdmin) {
+      const isLogoOn = state.designer.slots.show_logo !== false;
+      const logoBtn = el(
+        'button',
+        `studio-btn ${isLogoOn ? 'studio-btn-ok' : ''}`,
+        `Firmenlogo im Bild: ${isLogoOn ? 'An' : 'Aus'}`
+      );
+      logoBtn.type = 'button';
+      logoBtn.id = 'btn-toggle-show-logo';
+      logoBtn.setAttribute('aria-pressed', isLogoOn ? 'true' : 'false');
+      logoBtn.addEventListener('click', () => {
+        const nextVal = !(state.designer.slots.show_logo !== false);
+        state.designer.slots.show_logo = nextVal;
+        if (activeAd && activeAd.slots) {
+          activeAd.slots.show_logo = nextVal;
+        }
+        logoBtn.textContent = `Firmenlogo im Bild: ${nextVal ? 'An' : 'Aus'}`;
+        logoBtn.className = `studio-btn ${nextVal ? 'studio-btn-ok' : ''}`;
+        logoBtn.setAttribute('aria-pressed', nextVal ? 'true' : 'false');
+        updateDesignerPreview();
+      });
+      fmtRow.appendChild(logoBtn);
+    }
+
+    fmtField.appendChild(fmtRow);
+
+    if (isAdmin) {
+      // CI Color + WCAG
+      const colorField = el('div', 'studio-field');
+      colorField.appendChild(el('div', 'studio-label-row', 'Markenfarbe (CI) & WCAG-Kontrast'));
+      const colorRow = el('div', 'studio-color-row');
+      const picker = document.createElement('input');
+      picker.type = 'color';
+      picker.id = 'designer-brand-color-picker';
+      picker.className = 'studio-color-picker';
+      picker.value = state.designer.brandColor;
+      const hexInput = el('input', 'studio-input');
+      hexInput.id = 'designer-brand-color-hex';
+      hexInput.style.maxWidth = '130px';
+      hexInput.value = state.designer.brandColor;
+      const wcagBadge = el('span', 'studio-badge');
+      const updateWcagBadge = () => {
+        const c = computeContrastText(state.designer.brandColor);
+        wcagBadge.textContent = `Kontrast ${c.ratio}:1 (${c.wcagAA ? 'AA' : 'Gross-AA'})`;
+        wcagBadge.className = `studio-badge ${c.wcagLargeAA ? 'is-ok' : 'is-warn'}`;
+      };
+      updateWcagBadge();
+      colorRow.appendChild(picker);
+      colorRow.appendChild(hexInput);
+      colorRow.appendChild(wcagBadge);
+      colorField.appendChild(colorRow);
+      ctrlCard.appendChild(colorField);
+
+      ctrlCard.appendChild(fmtField);
+
+      // Transparenz & 9:16 Safe-Zone-Schleier Sliders
+      const sliderBox = el('div', 'studio-slider-group');
+
+      // Balken-Deckkraft (40..100%, step=1)
+      const bandOpField = el('div', 'studio-field');
+      bandOpField.style.marginBottom = '0';
+      const bandOpRow = el('div', 'studio-label-row');
+      bandOpRow.appendChild(el('span', '', 'CI-Balken-Deckkraft'));
+      const bandOpBadge = el('span', 'studio-badge tabular-nums', `${state.designer.slots.band_opacity} %`);
+      bandOpBadge.id = 'designer-band-opacity-badge';
+      bandOpRow.appendChild(bandOpBadge);
+      bandOpField.appendChild(bandOpRow);
+      const bandOpRange = document.createElement('input');
+      bandOpRange.type = 'range';
+      bandOpRange.min = '40';
+      bandOpRange.max = '100';
+      bandOpRange.step = '1';
+      bandOpRange.value = String(state.designer.slots.band_opacity);
+      bandOpRange.className = 'studio-range';
+      bandOpRange.id = 'designer-band-opacity-range';
+      const bandOpHint = el(
+        'div',
+        'designer-slider-hint',
+        'Hinweis: Unter 75 % scheint das Foto stark durch – Lesbarkeit prüfen.'
+      );
+      bandOpHint.id = 'designer-band-opacity-hint';
+      bandOpHint.style.display = Number(state.designer.slots.band_opacity) < 75 ? 'block' : 'none';
+      bandOpRange.addEventListener('input', () => {
+        state.designer.slots.band_opacity = Number(bandOpRange.value);
+        bandOpBadge.textContent = `${state.designer.slots.band_opacity} %`;
+        bandOpHint.style.display = state.designer.slots.band_opacity < 75 ? 'block' : 'none';
+        updateDesignerPreview();
+      });
+      bandOpField.appendChild(bandOpRange);
+      bandOpField.appendChild(bandOpHint);
+      sliderBox.appendChild(bandOpField);
+
+      // 9:16 Safe-Zone-Schleier (0..80%) + Ton (Hell / Dunkel)
+      const veilField = el('div', 'studio-field');
+      veilField.style.marginBottom = '0';
+      const veilRow = el('div', 'studio-label-row');
+      veilRow.appendChild(el('span', '', '9:16 Safe-Zone-Schleier'));
+      const veilBadge = el('span', 'studio-badge tabular-nums', `${state.designer.slots.bg_veil_opacity} %`);
+      veilBadge.id = 'designer-veil-opacity-badge';
+      veilRow.appendChild(veilBadge);
+      veilField.appendChild(veilRow);
+
+      const ensureStoryFormatForVeil = () => {
+        if (state.designer.format !== '9x16') {
+          state.designer.format = '9x16';
+          for (const [fk, fBtn] of fmtButtonsMap.entries()) {
+            fBtn.className = `studio-btn ${fk === '9x16' ? 'studio-btn-primary' : ''}`;
+          }
+          formatLabelEl.textContent = CI_BAND_FORMATS['9x16'].label;
+        }
+      };
+
+      const veilRange = document.createElement('input');
+      veilRange.type = 'range';
+      veilRange.min = '0';
+      veilRange.max = '80';
+      veilRange.step = '5';
+      veilRange.value = String(state.designer.slots.bg_veil_opacity);
+      veilRange.className = 'studio-range';
+      veilRange.id = 'designer-veil-opacity-range';
+      veilRange.addEventListener('input', () => {
+        state.designer.slots.bg_veil_opacity = Number(veilRange.value);
+        veilBadge.textContent = `${state.designer.slots.bg_veil_opacity} %`;
+        ensureStoryFormatForVeil();
+        updateDesignerPreview();
+      });
+      veilField.appendChild(veilRange);
+
+      const toneRow = el('div', 'studio-pill-row');
+      toneRow.style.marginTop = '6px';
+      const btnLight = el('button', `studio-btn ${state.designer.slots.bg_veil_tone === 'light' ? 'studio-btn-primary' : ''}`, 'Hell');
+      btnLight.type = 'button';
+      btnLight.id = 'designer-veil-tone-light';
+      btnLight.style.padding = '5px 12px';
+      btnLight.style.fontSize = '12px';
+      const btnDark = el('button', `studio-btn ${state.designer.slots.bg_veil_tone === 'dark' ? 'studio-btn-primary' : ''}`, 'Dunkel');
+      btnDark.type = 'button';
+      btnDark.id = 'designer-veil-tone-dark';
+      btnDark.style.padding = '5px 12px';
+      btnDark.style.fontSize = '12px';
+      btnLight.addEventListener('click', () => {
+        state.designer.slots.bg_veil_tone = 'light';
+        btnLight.className = 'studio-btn studio-btn-primary';
+        btnDark.className = 'studio-btn';
+        ensureStoryFormatForVeil();
+        updateDesignerPreview();
+      });
+      btnDark.addEventListener('click', () => {
+        state.designer.slots.bg_veil_tone = 'dark';
+        btnDark.className = 'studio-btn studio-btn-primary';
+        btnLight.className = 'studio-btn';
+        ensureStoryFormatForVeil();
+        updateDesignerPreview();
+      });
+      toneRow.appendChild(btnLight);
+      toneRow.appendChild(btnDark);
+      veilField.appendChild(toneRow);
+
+      const veilHint = el(
+        'div',
+        'designer-slider-hint',
+        'Wirkt im 9:16 Story-Format – Ziehen wechselt automatisch zu 9:16'
+      );
+      veilHint.id = 'designer-veil-hint';
+      veilField.appendChild(veilHint);
+
+      sliderBox.appendChild(veilField);
+      ctrlCard.appendChild(sliderBox);
+
+      // Hero-Style Presets
+      const presetField = el('div', 'studio-field');
+      presetField.appendChild(el('div', 'studio-label-row', 'Stil-Preset (4 Varianten)'));
+      const presetGrid = el('div', 'studio-preset-grid');
+      for (const preset of Object.values(HERO_STYLE_PRESETS)) {
+        const pBtn = el('button', `studio-preset-btn ${state.designer.heroStyle === preset.id ? 'is-active' : ''}`);
+        pBtn.type = 'button';
+        pBtn.appendChild(el('strong', '', preset.name));
+        pBtn.appendChild(el('span', 'studio-muted', preset.description));
+        pBtn.addEventListener('click', () => {
+          state.designer.heroStyle = preset.id;
+          activeAd.hero_style = preset.id;
+          renderDesignerTab();
+        });
+        presetGrid.appendChild(pBtn);
+      }
+      presetField.appendChild(presetGrid);
+      ctrlCard.appendChild(presetField);
+
+      // Image selector
+      const imgField = el('div', 'studio-field');
+      imgField.appendChild(el('div', 'studio-label-row', 'Motiv aus Bilderpool'));
+      const imgSelect = el('select', 'studio-select');
+      const allPool = getAllPoolItems();
+      for (const item of allPool) {
+        const opt = document.createElement('option');
+        opt.value = item.src;
+        opt.textContent = `${item.filename} (${item.width}×${item.height})`;
+        if (item.src === state.designer.imageSrc) opt.selected = true;
+        imgSelect.appendChild(opt);
+      }
+      imgSelect.addEventListener('change', () => {
+        state.designer.imageSrc = imgSelect.value;
+        const chosen = allPool.find((x) => x.src === imgSelect.value);
+        if (chosen) {
+          activeAd.image = chosen.source === 'pool' ? `pool/${chosen.filename}` : chosen.src;
+        }
+        updateDesignerPreview();
+      });
+      imgField.appendChild(imgSelect);
+      ctrlCard.appendChild(imgField);
+
+      // Scroll-Stopp-Hierarchie Slots
+      const makeSlotInput = (key, label, maxLen, val) => {
+        const f = el('div', 'studio-field');
+        const lr = el('div', 'studio-label-row');
+        lr.appendChild(el('span', '', label));
+        const cnt = el('span', 'studio-badge tabular-nums', `${String(val || '').length}/${maxLen}`);
+        lr.appendChild(cnt);
+        f.appendChild(lr);
+        const inp = el('input', 'studio-input');
+        inp.id = `slot-input-${key}`;
+        inp.value = val || '';
+        inp.addEventListener('input', () => {
+          state.designer.slots[key] = inp.value;
+          cnt.textContent = `${inp.value.length}/${maxLen}`;
+          cnt.className = `studio-badge tabular-nums ${inp.value.length > maxLen ? 'is-warn' : ''}`;
+          updateDesignerPreview();
+        });
+        f.appendChild(inp);
+        ctrlCard.appendChild(f);
+      };
+
+      makeSlotInput('kicker_ribbon', SLOT_LIMITS.kicker_ribbon.label, SLOT_LIMITS.kicker_ribbon.max, state.designer.slots.kicker_ribbon);
+      makeSlotInput('job_title', SLOT_LIMITS.job_title.label, SLOT_LIMITS.job_title.max, state.designer.slots.job_title);
+      makeSlotInput('job_badge', SLOT_LIMITS.job_badge.label, SLOT_LIMITS.job_badge.max, state.designer.slots.job_badge);
+      makeSlotInput('location_line', SLOT_LIMITS.location_line.label, SLOT_LIMITS.location_line.max, state.designer.slots.location_line);
+
+      const pillsField = el('div', 'studio-field');
+      const pillsLr = el('div', 'studio-label-row');
+      pillsLr.appendChild(el('span', '', 'Fakten-Punkte (max. 3, getrennt mit | )'));
+      const pillsVal = (state.designer.slots.fact_pills || []).join(' | ');
+      const pillsCnt = el('span', 'studio-badge tabular-nums', `${(state.designer.slots.fact_pills || []).join('').length}/${SLOT_LIMITS.fact_pills.maxTotalChars}`);
+      pillsLr.appendChild(pillsCnt);
+      pillsField.appendChild(pillsLr);
+      const pillsInp = el('input', 'studio-input');
+      pillsInp.id = 'slot-input-fact_pills';
+      pillsInp.value = pillsVal;
+      pillsInp.addEventListener('input', () => {
+        const arr = pillsInp.value.split('|').map((s) => s.trim()).filter(Boolean).slice(0, 3);
+        state.designer.slots.fact_pills = arr;
+        const total = arr.join('').length;
+        pillsCnt.textContent = `${total}/${SLOT_LIMITS.fact_pills.maxTotalChars}`;
+        pillsCnt.className = `studio-badge tabular-nums ${total > SLOT_LIMITS.fact_pills.maxTotalChars ? 'is-warn' : ''}`;
+        updateDesignerPreview();
+      });
+      pillsField.appendChild(pillsInp);
+      ctrlCard.appendChild(pillsField);
+
+      // JSON Export + Zuruecksetzen
+      const actionRow = el('div', 'studio-pill-row');
+      const exportBtn = el('button', 'studio-btn studio-btn-primary', 'Konfiguration als JSON exportieren');
+      exportBtn.type = 'button';
+      exportBtn.id = 'btn-export-designer-json';
+      exportBtn.prepend(createLucideIcon('download', 16));
+      const resetBtn = el('button', 'studio-btn studio-btn-ghost', 'Zurücksetzen');
+      resetBtn.type = 'button';
+      resetBtn.id = 'btn-reset-designer-ad';
+      resetBtn.addEventListener('click', () => {
+        const idx = state.review.activeAdIndex;
+        const origAd = (initialStudioSnapshot.ads || [])[idx];
+        studioData.brand_color = initialStudioSnapshot.brand_color;
+        if (origAd && studioData.ads && studioData.ads[idx]) {
+          studioData.ads[idx] = JSON.parse(JSON.stringify(origAd));
+        }
+        syncDesignerFromActiveAd();
+        renderDesignerTab();
+      });
+      actionRow.appendChild(exportBtn);
+      actionRow.appendChild(resetBtn);
+
+      const exportOutput = document.createElement('pre');
+      exportOutput.id = 'designer-export-output';
+      exportOutput.className = 'matrix-item';
+      exportOutput.style.display = 'none';
+      exportOutput.style.marginTop = '12px';
+      exportBtn.addEventListener('click', () => {
+        const safeImage = sanitizeImageForExport(state.designer.imageSrc, getAllPoolItems(), slug);
+        const payload = {
+          client_slug: slug,
+          ad_id: activeAd.id,
+          brand_color: state.designer.brandColor,
+          hero_style: state.designer.heroStyle,
+          format: state.designer.format,
+          image: safeImage,
+          slots: state.designer.slots
+        };
+        exportOutput.textContent = JSON.stringify(payload, null, 2);
+        exportOutput.style.display = 'block';
+      });
+      ctrlCard.appendChild(actionRow);
+      ctrlCard.appendChild(exportOutput);
+
+      picker.addEventListener('input', () => {
+        state.designer.brandColor = normalizeHexColor(picker.value);
+        studioData.brand_color = state.designer.brandColor;
+        hexInput.value = state.designer.brandColor;
+        updateWcagBadge();
+        updateDesignerPreview();
+      });
+      hexInput.addEventListener('change', () => {
+        state.designer.brandColor = normalizeHexColor(hexInput.value, state.designer.brandColor);
+        studioData.brand_color = state.designer.brandColor;
+        hexInput.value = state.designer.brandColor;
+        picker.value = state.designer.brandColor;
+        updateWcagBadge();
+        updateDesignerPreview();
+      });
+
+      leftCol.appendChild(ctrlCard);
+    } else {
+      // Kunden-Modus (strikt Read-Only + Design-Anmerkungen)
+      ctrlCard.appendChild(fmtField);
+
+      const roLabel = el('div', 'studio-label-row', 'Aktuelle Bild-Texte & Einstellungen (schreibgeschützt)');
+      ctrlCard.appendChild(roLabel);
+      const roList = el('div', 'designer-readonly-list');
+      const addRoRow = (labelText, valText) => {
+        const row = el('div', 'designer-readonly-row');
+        row.appendChild(el('span', 'designer-readonly-label', labelText));
+        row.appendChild(el('span', 'designer-readonly-val', valText || '–'));
+        roList.appendChild(row);
+      };
+      addRoRow('Kicker', state.designer.slots.kicker_ribbon);
+      addRoRow('Berufstitel', state.designer.slots.job_title);
+      addRoRow('Titel-Zusatz', state.designer.slots.job_badge);
+      addRoRow('Standort', state.designer.slots.location_line);
+      addRoRow('Faktenpunkte', (state.designer.slots.fact_pills || []).join(' · '));
+      addRoRow('Logo im Bild', state.designer.slots.show_logo !== false ? 'An' : 'Aus');
+      ctrlCard.appendChild(roList);
+      leftCol.appendChild(ctrlCard);
+
+      // Design-Anmerkungsformular
+      const noteCard = el('div', 'studio-card');
+      noteCard.appendChild(el('span', 'studio-kicker', 'DESIGN-ANMERKUNG ZU DIESER ANZEIGE'));
+      noteCard.appendChild(el('h3', 'studio-section-heading', 'Änderungswunsch zu Motiv oder Format erfassen'));
+
+      const dAuthorField = el('div', 'studio-field');
+      const dAuthorLabel = el('label', 'studio-label-row');
+      dAuthorLabel.setAttribute('for', 'designer-author-name');
+      dAuthorLabel.appendChild(el('span', '', 'Dein Name'));
+      dAuthorLabel.appendChild(el('span', 'studio-badge', 'Pflichtfeld'));
+      dAuthorField.appendChild(dAuthorLabel);
+      const dAuthorInput = el('input', 'studio-input');
+      dAuthorInput.type = 'text';
+      dAuthorInput.id = 'designer-author-name';
+      dAuthorInput.maxLength = 80;
+      dAuthorInput.placeholder = 'Dein Name (z. B. Jenny Ettle oder Martin Hochuli)';
+      dAuthorInput.value = state.review.reviewerName || '';
+      dAuthorField.appendChild(dAuthorInput);
+      noteCard.appendChild(dAuthorField);
+
+      const dNoteField = el('div', 'studio-field');
+      const dNoteLabel = el('label', 'studio-label-row');
+      dNoteLabel.setAttribute('for', 'designer-note-input');
+      dNoteLabel.appendChild(el('span', '', `Design-Anmerkung (${CI_BAND_FORMATS[state.designer.format].shortLabel})`));
+      dNoteLabel.appendChild(el('span', 'studio-badge', activeAd.id));
+      dNoteField.appendChild(dNoteLabel);
+      const dNoteInput = el('textarea', 'studio-textarea');
+      dNoteInput.id = 'designer-note-input';
+      dNoteInput.maxLength = 1000;
+      dNoteInput.placeholder = 'z. B. «Bitte Logo oben rechts etwas kleiner oder anderes Baustellen-Foto testen.»';
+      dNoteInput.value = state.review.designNoteDrafts[activeAd.id] || '';
+      dNoteField.appendChild(dNoteInput);
+      noteCard.appendChild(dNoteField);
+
+      const dErrBox = el('div', 'matrix-note-error', state.review.designNoteError || '');
+      dErrBox.id = 'designer-note-error';
+      dErrBox.style.display = state.review.designNoteError ? 'block' : 'none';
+      dErrBox.style.marginBottom = '10px';
+      noteCard.appendChild(dErrBox);
+
+      dAuthorInput.addEventListener('input', () => {
+        state.review.reviewerName = dAuthorInput.value;
+        saveReviewerName(slug, dAuthorInput.value);
+        const tab3Author = document.getElementById('review-author-name');
+        if (tab3Author && tab3Author.value !== dAuthorInput.value) {
+          tab3Author.value = dAuthorInput.value;
+        }
+        const drawerAuthor = document.getElementById('matrix-note-author-input');
+        if (drawerAuthor && drawerAuthor.value !== dAuthorInput.value) {
+          drawerAuthor.value = dAuthorInput.value;
+        }
+        if (state.review.reviewerName.trim().length >= 2) {
+          state.review.generalError = null;
+          const genErrEl = document.getElementById('review-general-error');
+          if (genErrEl) genErrEl.style.display = 'none';
+          if (dNoteInput.value.trim().length >= 2) {
+            state.review.designNoteError = null;
+            dErrBox.style.display = 'none';
+          }
+        }
+      });
+
+      dNoteInput.addEventListener('input', () => {
+        state.review.designNoteDrafts[activeAd.id] = dNoteInput.value;
+        state.review.designNoteGen[activeAd.id] = (state.review.designNoteGen[activeAd.id] || 0) + 1;
+        for (const fk of ['4x5', '1x1', '9x16']) {
+          state.review.pendingRequests.delete(`${activeAd.id}::changes_requested::design_note::${fk}`);
+        }
+        if (dNoteInput.value.trim().length >= 2 && state.review.reviewerName.trim().length >= 2) {
+          state.review.designNoteError = null;
+          dErrBox.style.display = 'none';
+        }
+      });
+
+      const dSaveBtn = el('button', 'studio-btn studio-btn-primary', 'Design-Anmerkung speichern');
+      dSaveBtn.type = 'button';
+      dSaveBtn.id = 'btn-save-design-note';
+      dSaveBtn.prepend(createLucideIcon('check', 16));
+      dSaveBtn.addEventListener('click', async () => {
+        const cleanAuthor = state.review.reviewerName.trim();
+        const cleanComment = dNoteInput.value.trim();
+        if (cleanAuthor.length < 2) {
+          state.review.designNoteError = 'Bitte gib zuerst deinen Namen (mind. 2 Zeichen) ein.';
+          renderDesignerTab();
+          const inp = document.getElementById('designer-author-name');
+          if (inp) inp.focus();
+          return;
+        }
+        if (cleanComment.length < 2) {
+          state.review.designNoteError = 'Bitte schreibe eine kurze Design-Anmerkung (mind. 2 Zeichen).';
+          renderDesignerTab();
+          const inp = document.getElementById('designer-note-input');
+          if (inp) inp.focus();
+          return;
+        }
+        state.review.designNoteError = null;
+        dSaveBtn.disabled = true;
+        const snapshot = {
+          adId: activeAd.id,
+          format: state.designer.format,
+          comment: dNoteInput.value,
+          cleanComment: cleanComment.slice(0, 1000),
+          author: cleanAuthor.slice(0, 80),
+          draftGen: state.review.designNoteGen[activeAd.id] || 0
+        };
+        try {
+          const ok = await submitFeedbackEvent({
+            adId: snapshot.adId,
+            decision: 'changes_requested',
+            comment: snapshot.cleanComment,
+            selectedConfig: {
+              kind: 'design_note',
+              author_name: snapshot.author,
+              format: snapshot.format
+            },
+            targetKey: `design_note::${snapshot.format}`
+          });
+          if (ok) {
+            if (
+              (state.review.designNoteGen[snapshot.adId] || 0) === snapshot.draftGen &&
+              state.review.designNoteDrafts[snapshot.adId] === snapshot.comment
+            ) {
+              delete state.review.designNoteDrafts[snapshot.adId];
+            }
+          } else if (getActiveAd()?.id === snapshot.adId) {
+            state.review.designNoteError = state.review.lastMessage?.text || 'Speichern fehlgeschlagen.';
+          }
+        } finally {
+          dSaveBtn.disabled = false;
+          if (state.activeTab === 'designer') {
+            renderDesignerTab();
+          }
+        }
+      });
+      noteCard.appendChild(dSaveBtn);
+
+      if (state.review.lastMessage && state.review.lastMessage.type === 'ok') {
+        noteCard.appendChild(el('div', 'studio-status-banner is-ok', state.review.lastMessage.text));
+      }
+
+      if (state.review.events.length >= 100) {
+        const limitBanner = el(
+          'div',
+          'studio-status-banner is-warn',
+          'Hinweis: Maximal 100 neueste Rückmeldungen geladen – ältere Design-Anmerkungen können ausgeblendet sein.'
+        );
+        limitBanner.id = 'designer-events-limit-banner';
+        limitBanner.style.marginTop = '12px';
+        noteCard.appendChild(limitBanner);
+      }
+
+      const dNotesTitle = el('div', 'studio-kicker', 'DESIGN-ANMERKUNGEN');
+      dNotesTitle.style.marginTop = '18px';
+      noteCard.appendChild(dNotesTitle);
+      const dNotesList = el('div', 'feedback-events-list');
+      dNotesList.id = 'designer-notes-list';
+      const adDesignNotes = state.review.events.filter((ev) => {
+        if (ev.ad_id !== activeAd.id) return false;
+        return Boolean(extractDesignNoteMeta(ev));
+      });
+      if (adDesignNotes.length === 0) {
+        dNotesList.appendChild(el('p', 'studio-muted', 'Noch keine Design-Anmerkungen für diese Anzeige erfasst.'));
+      } else {
+        for (const ev of adDesignNotes) {
+          const meta = extractDesignNoteMeta(ev);
+          const row = el('div', 'feedback-event-row');
+          const top = el('div', 'studio-label-row');
+          const badgeTxt = `${meta.formatLabel}${meta.authorName ? ' · ' + meta.authorName : ''}`;
+          top.appendChild(el('span', 'studio-badge is-warn', badgeTxt));
+          top.appendChild(el('span', 'studio-muted tabular-nums', formatDateCh(ev.created_at)));
+          row.appendChild(top);
+          if (ev.comment) {
+            row.appendChild(el('div', 'feedback-event-comment', ev.comment));
+          }
+          dNotesList.appendChild(row);
+        }
+      }
+      noteCard.appendChild(dNotesList);
+      leftCol.appendChild(noteCard);
+    }
+
+    grid.appendChild(leftCol);
     grid.appendChild(prevCard);
     panel.appendChild(grid);
     updateDesignerPreview();
   }
-
   function getSelectedForAd(adId) {
     if (!state.review.selectedIndices[adId]) {
       state.review.selectedIndices[adId] = { primary: 0, headline: 0, description: 0 };
@@ -1153,6 +1425,7 @@ async function initClientMode(slug) {
         state.review.expandedPrimary = false;
         state.review.openNoteKey = null;
         state.review.itemNoteError = null;
+        state.review.designNoteError = null;
         state.review.generalError = null;
         state.review.lastMessage = null;
         syncDesignerFromActiveAd();
@@ -1447,11 +1720,17 @@ async function initClientMode(slug) {
         const row = el('div', 'feedback-event-row');
         const top = el('div', 'studio-label-row');
         const l = decisionLabel(ev.decision);
-        const meta = extractCopyNoteMeta(ev);
+        const copyMeta = extractCopyNoteMeta(ev);
+        const designMeta = extractDesignNoteMeta(ev);
         const author = extractEventAuthor(ev);
-        const badgeText = meta
-          ? `${ev.ad_id} · ${meta.targetLabel} #${meta.targetIndex}${meta.authorName ? ' · ' + meta.authorName : ''}`
-          : `${ev.ad_id} · ${l.text}${author ? ' · ' + author : ''}`;
+        let badgeText;
+        if (copyMeta) {
+          badgeText = `${ev.ad_id} · ${copyMeta.targetLabel} #${copyMeta.targetIndex}${copyMeta.authorName ? ' · ' + copyMeta.authorName : ''}`;
+        } else if (designMeta) {
+          badgeText = `${ev.ad_id} · Bild & Design (${designMeta.formatLabel})${designMeta.authorName ? ' · ' + designMeta.authorName : ''}`;
+        } else {
+          badgeText = `${ev.ad_id} · ${l.text}${author ? ' · ' + author : ''}`;
+        }
         top.appendChild(el('span', `studio-badge ${l.cls}`, badgeText));
         top.appendChild(el('span', 'studio-muted tabular-nums', formatDateCh(ev.created_at)));
         row.appendChild(top);
@@ -1736,6 +2015,7 @@ async function initClientMode(slug) {
 
   function switchTab(tabKey) {
     state.activeTab = tabKey;
+    state.review.lastMessage = null;
     document.querySelectorAll('.studio-tab').forEach((btn) => {
       btn.classList.toggle('is-active', btn.dataset.tab === tabKey);
     });

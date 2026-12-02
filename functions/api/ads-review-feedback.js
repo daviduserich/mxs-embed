@@ -20,6 +20,7 @@ import {
 
 const ALLOWED_DECISIONS = new Set(['approved', 'changes_requested', 'pool_note']);
 const ALLOWED_COPY_NOTE_FIELDS = new Set(['primary', 'headline', 'description']);
+const ALLOWED_DESIGN_FORMATS = new Set(['4x5', '1x1', '9x16']);
 
 function jsonRes(body, status = 200) {
   return withAdsSecurityHeaders(
@@ -166,6 +167,22 @@ export async function onRequest(context) {
         if (typeof selectedConfig.target_snapshot !== 'string' || selectedConfig.target_snapshot.length > 500) {
           return jsonRes({ ok: false, error: 'Invalid target_snapshot (max 500 chars)' }, 400);
         }
+      }
+    } else if (selectedConfig.kind === 'design_note') {
+      if (adId === '__pool__') {
+        return jsonRes({ ok: false, error: 'design_note cannot target __pool__' }, 400);
+      }
+      if (decision !== 'changes_requested') {
+        return jsonRes({ ok: false, error: 'design_note requires decision changes_requested' }, 400);
+      }
+      if (typeof selectedConfig.author_name !== 'string' || selectedConfig.author_name.trim().length < 2 || selectedConfig.author_name.trim().length > 80) {
+        return jsonRes({ ok: false, error: 'design_note requires author_name (2..80 chars)' }, 400);
+      }
+      if (typeof body?.comment !== 'string' || body.comment.trim().length < 2 || body.comment.trim().length > 1000) {
+        return jsonRes({ ok: false, error: 'design_note requires comment (2..1000 chars)' }, 400);
+      }
+      if (!ALLOWED_DESIGN_FORMATS.has(selectedConfig.format)) {
+        return jsonRes({ ok: false, error: 'Invalid format for design_note' }, 400);
       }
     }
   }
