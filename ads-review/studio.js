@@ -6,7 +6,7 @@ import {
   normalizeHexColor,
   renderCreativeIntoContainer,
   validateSlotCounts
-} from '/ads-review/shared/creative-engine.js?v=c2.3';
+} from '/ads-review/shared/creative-engine.js?v=c2.4';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -19,7 +19,8 @@ const LUCIDE_PATHS = {
   eye: ['M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z', 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'],
   palette: ['M12 2a10 10 0 0 0 0 20 2 2 0 0 0 2-2v-.5a2 2 0 0 1 2-2h1.5a4.5 4.5 0 0 0 0-9H17a5 5 0 0 1-5-5z'],
   smartphone: ['M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z', 'M12 18h.01'],
-  chevronUp: ['M18 15l-6-6-6 6']
+  chevronUp: ['M18 15l-6-6-6 6'],
+  messageSquare: ['M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z']
 };
 
 function createLucideIcon(name, size = 16) {
@@ -165,6 +166,63 @@ function decisionLabel(decision) {
   if (decision === 'changes_requested') return { text: 'Änderung gewünscht', cls: 'is-warn' };
   if (decision === 'pool_note') return { text: 'Bilderpool-Notiz', cls: '' };
   return { text: 'Offen zur Prüfung', cls: '' };
+}
+
+const REVIEWER_NAME_STORAGE_PREFIX = 'mxs_ads_reviewer_name:';
+
+const FIELD_SINGULAR = {
+  primary: 'Primärtext',
+  headline: 'Überschrift',
+  description: 'Beschreibung'
+};
+
+function loadSavedReviewerName(slug) {
+  try {
+    const raw = window.localStorage.getItem(`${REVIEWER_NAME_STORAGE_PREFIX}${slug}`);
+    return raw ? String(raw).slice(0, 80) : '';
+  } catch {
+    return '';
+  }
+}
+
+function saveReviewerName(slug, name) {
+  try {
+    const clean = String(name || '').slice(0, 80);
+    if (clean.trim()) {
+      window.localStorage.setItem(`${REVIEWER_NAME_STORAGE_PREFIX}${slug}`, clean);
+    } else {
+      window.localStorage.removeItem(`${REVIEWER_NAME_STORAGE_PREFIX}${slug}`);
+    }
+  } catch {
+    // Ignore storage errors (private mode / quota)
+  }
+}
+
+function extractEventAuthor(ev) {
+  const raw = ev?.selected_config?.author_name;
+  if (typeof raw !== 'string') return '';
+  return raw.trim().slice(0, 80);
+}
+
+function extractCopyNoteMeta(ev) {
+  const sc = ev?.selected_config;
+  if (!sc || typeof sc !== 'object' || sc.kind !== 'copy_note') return null;
+  if (!['primary', 'headline', 'description'].includes(sc.target_field)) return null;
+  const rawIdx = sc.target_index;
+  if (typeof rawIdx === 'boolean' || rawIdx === null || rawIdx === undefined || rawIdx === '') {
+    return null;
+  }
+  if (typeof rawIdx === 'string' && rawIdx.trim() === '') {
+    return null;
+  }
+  const idx = typeof rawIdx === 'number' ? rawIdx : Number(rawIdx);
+  if (!Number.isInteger(idx) || idx < 1 || idx > 5) return null;
+  return {
+    authorName: extractEventAuthor(ev),
+    targetField: sc.target_field,
+    targetLabel: FIELD_SINGULAR[sc.target_field],
+    targetIndex: idx
+  };
 }
 
 function sanitizeImageForExport(src, poolLookup, slug = '') {
@@ -323,7 +381,15 @@ async function initClientMode(slug) {
       events: [],
       isSubmitting: false,
       pendingRequests: new Map(),
-      lastMessage: null
+      lastMessage: null,
+      reviewerName: loadSavedReviewerName(slug),
+      openNoteKey: null,
+      drawerNeedsAuthorInput: false,
+      itemNoteDrafts: {},
+      itemNoteError: null,
+      generalError: null,
+      poolNoteDraft: '',
+      feedbackLoadSeq: 0
     }
   };
 
@@ -398,11 +464,14 @@ async function initClientMode(slug) {
   syncDesignerFromActiveAd();
 
   async function refreshFeedback() {
+    const seq = ++state.review.feedbackLoadSeq;
     try {
       const fb = await fetchJsonStrict(`/api/ads-review-feedback?slug=${encodeURIComponent(slug)}`);
+      if (seq !== state.review.feedbackLoadSeq) return;
       state.review.events = Array.isArray(fb.events) ? fb.events : [];
       state.review.adStatuses = (fb.ad_statuses && typeof fb.ad_statuses === 'object') ? fb.ad_statuses : {};
     } catch (err) {
+      if (seq !== state.review.feedbackLoadSeq) return;
       state.review.lastMessage = { type: 'err', text: `Feedback-Server nicht erreichbar: ${err.message}` };
     }
   }
@@ -425,10 +494,15 @@ async function initClientMode(slug) {
     return [...state.localDroppedPhotos, ...serverPool];
   }
 
-  async function submitFeedbackEvent({ adId, decision, comment, selectedConfig }) {
-    if (state.review.isSubmitting) return;
+  async function submitFeedbackEvent({ adId, decision, comment, selectedConfig, targetKey }) {
+    const allowedAdIds = new Set((studioData.ads || []).map((a) => a.id).concat(['__pool__']));
+    if (!allowedAdIds.has(adId)) {
+      state.review.lastMessage = { type: 'err', text: 'Ungültige Anzeigen-ID.' };
+      return false;
+    }
+    if (state.review.isSubmitting) return false;
     state.review.isSubmitting = true;
-    const reqKey = `${adId}::${decision}`;
+    const reqKey = `${adId}::${decision}::${targetKey || 'general'}`;
     let requestId = state.review.pendingRequests.get(reqKey);
     if (!requestId) {
       requestId = crypto.randomUUID();
@@ -454,6 +528,7 @@ async function initClientMode(slug) {
       state.review.pendingRequests.delete(reqKey);
       state.review.lastMessage = { type: 'ok', text: 'Rückmeldung sicher gespeichert.' };
       await refreshFeedback();
+      return true;
     } catch (err) {
       if (err.name === 'AbortError') {
         await refreshFeedback();
@@ -461,12 +536,13 @@ async function initClientMode(slug) {
         if (found) {
           state.review.pendingRequests.delete(reqKey);
           state.review.lastMessage = { type: 'ok', text: 'Verbindung war langsam – Rückmeldung wurde bereits verbucht.' };
-        } else {
-          state.review.lastMessage = { type: 'err', text: 'Zeitüberschreitung beim Speichern. Bitte erneut klicken (kein Duplikat).' };
+          return true;
         }
-      } else {
-        state.review.lastMessage = { type: 'err', text: `Speichern fehlgeschlagen: ${err.message}` };
+        state.review.lastMessage = { type: 'err', text: 'Zeitüberschreitung beim Speichern. Bitte erneut klicken (kein Duplikat).' };
+        return false;
       }
+      state.review.lastMessage = { type: 'err', text: `Speichern fehlgeschlagen: ${err.message}` };
+      return false;
     } finally {
       clearTimeout(timer);
       state.review.isSubmitting = false;
@@ -530,6 +606,11 @@ async function initClientMode(slug) {
     const noteInput = el('textarea', 'studio-textarea');
     noteInput.id = 'pool-note-input';
     noteInput.placeholder = 'z. B. «Foto vom neuen Fahrzeug folgt bis Freitag per WhatsApp.»';
+    noteInput.value = state.review.poolNoteDraft || '';
+    noteInput.addEventListener('input', () => {
+      state.review.poolNoteDraft = noteInput.value;
+      state.review.pendingRequests.delete('__pool__::pool_note::general');
+    });
     noteRow.appendChild(noteInput);
     const noteBtn = el('button', 'studio-btn studio-btn-primary', 'Bilderpool-Notiz speichern');
     noteBtn.type = 'button';
@@ -539,14 +620,25 @@ async function initClientMode(slug) {
       const txt = noteInput.value.trim();
       if (!txt) return;
       noteBtn.disabled = true;
-      await submitFeedbackEvent({
-        adId: '__pool__',
-        decision: 'pool_note',
-        comment: txt,
-        selectedConfig: { source: 'tab1_pool_note' }
-      });
-      noteInput.value = '';
-      renderPoolTab();
+      try {
+        const cleanAuthor = state.review.reviewerName.trim();
+        const ok = await submitFeedbackEvent({
+          adId: '__pool__',
+          decision: 'pool_note',
+          comment: txt,
+          selectedConfig: {
+            source: 'tab1_pool_note',
+            ...(cleanAuthor ? { author_name: cleanAuthor.slice(0, 80) } : {})
+          },
+          targetKey: 'general'
+        });
+        if (ok) {
+          state.review.poolNoteDraft = '';
+        }
+      } finally {
+        noteBtn.disabled = false;
+        renderPoolTab();
+      }
     });
     dropCard.appendChild(noteRow);
     dropCard.appendChild(noteBtn);
@@ -657,6 +749,10 @@ async function initClientMode(slug) {
         adBtn.addEventListener('click', () => {
           state.review.activeAdIndex = idx;
           state.review.expandedPrimary = false;
+          state.review.openNoteKey = null;
+          state.review.itemNoteError = null;
+          state.review.generalError = null;
+          state.review.lastMessage = null;
           syncDesignerFromActiveAd();
           renderDesignerTab();
         });
@@ -1055,6 +1151,10 @@ async function initClientMode(slug) {
       btn.addEventListener('click', () => {
         state.review.activeAdIndex = idx;
         state.review.expandedPrimary = false;
+        state.review.openNoteKey = null;
+        state.review.itemNoteError = null;
+        state.review.generalError = null;
+        state.review.lastMessage = null;
         syncDesignerFromActiveAd();
         renderReviewTab();
       });
@@ -1217,15 +1317,45 @@ async function initClientMode(slug) {
     phoneCard.appendChild(phoneFrame);
     grid.appendChild(phoneCard);
 
-    // Right: Decision Form + History + Clickable 5x5x5 Matrix
+    // Right: Decision Form + History + Read-Only 5x5x5 Matrix with Inline Copy Notes
     const rightCol = el('div');
 
     const decisionCard = el('div', 'studio-card');
     decisionCard.appendChild(el('span', 'studio-kicker', 'ABNAHME & RÜCKMELDUNG'));
     decisionCard.appendChild(el('h2', 'studio-section-heading', `${ad.hook_label || ad.id}: ${ad.title}`));
 
+    const authorField = el('div', 'studio-field');
+    const authorLabelRow = el('label', 'studio-label-row');
+    authorLabelRow.setAttribute('for', 'review-author-name');
+    authorLabelRow.appendChild(el('span', '', 'Dein Name'));
+    authorLabelRow.appendChild(el('span', 'studio-badge', 'Pflichtfeld'));
+    authorField.appendChild(authorLabelRow);
+    const authorInput = el('input', 'studio-input');
+    authorInput.type = 'text';
+    authorInput.id = 'review-author-name';
+    authorInput.maxLength = 80;
+    authorInput.placeholder = 'Dein Name (z. B. Jenny Ettle oder Martin Hochuli)';
+    authorInput.value = state.review.reviewerName || '';
+    authorInput.addEventListener('input', () => {
+      state.review.reviewerName = authorInput.value;
+      saveReviewerName(slug, authorInput.value);
+      if (state.review.reviewerName.trim().length >= 2) {
+        state.review.generalError = null;
+        const genErrEl = document.getElementById('review-general-error');
+        if (genErrEl) genErrEl.style.display = 'none';
+      }
+      const drawerAuthorEl = document.getElementById('matrix-note-author-input');
+      if (drawerAuthorEl && drawerAuthorEl.value !== authorInput.value) {
+        drawerAuthorEl.value = authorInput.value;
+      }
+    });
+    authorField.appendChild(authorInput);
+    decisionCard.appendChild(authorField);
+
     const commentField = el('div', 'studio-field');
-    commentField.appendChild(el('label', 'studio-label-row', 'Anmerkung oder Änderungswunsch (optional)'));
+    const commentLabel = el('label', 'studio-label-row', 'Anmerkung oder Änderungswunsch (optional)');
+    commentLabel.setAttribute('for', 'review-comment-input');
+    commentField.appendChild(commentLabel);
     const commentArea = el('textarea', 'studio-textarea');
     commentArea.id = 'review-comment-input';
     commentArea.maxLength = 2000;
@@ -1233,9 +1363,17 @@ async function initClientMode(slug) {
     commentArea.value = state.review.draftComments[ad.id] || '';
     commentArea.addEventListener('input', () => {
       state.review.draftComments[ad.id] = commentArea.value;
+      state.review.pendingRequests.delete(`${ad.id}::approved::general`);
+      state.review.pendingRequests.delete(`${ad.id}::changes_requested::general`);
     });
     commentField.appendChild(commentArea);
     decisionCard.appendChild(commentField);
+
+    const genErrBox = el('div', 'matrix-note-error', state.review.generalError || '');
+    genErrBox.id = 'review-general-error';
+    genErrBox.style.display = state.review.generalError ? 'block' : 'none';
+    genErrBox.style.marginBottom = '10px';
+    decisionCard.appendChild(genErrBox);
 
     const btnRow = el('div', 'studio-pill-row');
     const approveBtn = el('button', 'studio-btn studio-btn-ok', 'Anzeige freigeben');
@@ -1248,21 +1386,39 @@ async function initClientMode(slug) {
     changeBtn.prepend(createLucideIcon('alert', 16));
 
     const handleDecision = async (decision) => {
+      const cleanAuthor = state.review.reviewerName.trim();
+      if (cleanAuthor.length < 2) {
+        state.review.generalError = 'Bitte gib zuerst deinen Namen (mind. 2 Zeichen) ein.';
+        renderReviewTab();
+        const inp = document.getElementById('review-author-name');
+        if (inp) inp.focus();
+        return;
+      }
+      state.review.generalError = null;
       approveBtn.disabled = true;
       changeBtn.disabled = true;
-      await submitFeedbackEvent({
-        adId: ad.id,
-        decision,
-        comment: commentArea.value.trim(),
-        selectedConfig: {
-          format: state.review.format,
-          hero_style: ad.hero_style,
-          brand_color: studioData.brand_color,
-          selected_variants: sel
+      try {
+        const ok = await submitFeedbackEvent({
+          adId: ad.id,
+          decision,
+          comment: commentArea.value.trim(),
+          selectedConfig: {
+            author_name: cleanAuthor.slice(0, 80),
+            format: state.review.format,
+            hero_style: ad.hero_style,
+            brand_color: studioData.brand_color,
+            selected_variants: sel
+          },
+          targetKey: 'general'
+        });
+        if (ok) {
+          state.review.draftComments[ad.id] = '';
         }
-      });
-      state.review.draftComments[ad.id] = '';
-      renderReviewTab();
+      } finally {
+        approveBtn.disabled = false;
+        changeBtn.disabled = false;
+        renderReviewTab();
+      }
     };
     approveBtn.addEventListener('click', () => handleDecision('approved'));
     changeBtn.addEventListener('click', () => handleDecision('changes_requested'));
@@ -1291,11 +1447,16 @@ async function initClientMode(slug) {
         const row = el('div', 'feedback-event-row');
         const top = el('div', 'studio-label-row');
         const l = decisionLabel(ev.decision);
-        top.appendChild(el('span', `studio-badge ${l.cls}`, `${ev.ad_id} · ${l.text}`));
+        const meta = extractCopyNoteMeta(ev);
+        const author = extractEventAuthor(ev);
+        const badgeText = meta
+          ? `${ev.ad_id} · ${meta.targetLabel} #${meta.targetIndex}${meta.authorName ? ' · ' + meta.authorName : ''}`
+          : `${ev.ad_id} · ${l.text}${author ? ' · ' + author : ''}`;
+        top.appendChild(el('span', `studio-badge ${l.cls}`, badgeText));
         top.appendChild(el('span', 'studio-muted tabular-nums', formatDateCh(ev.created_at)));
         row.appendChild(top);
         if (ev.comment) {
-          row.appendChild(el('div', '', ev.comment));
+          row.appendChild(el('div', 'feedback-event-comment', ev.comment));
         }
         evList.appendChild(row);
       }
@@ -1303,10 +1464,24 @@ async function initClientMode(slug) {
     decisionCard.appendChild(evList);
     rightCol.appendChild(decisionCard);
 
-    // Clickable 5x5x5 Dynamic Creative Matrix
+    // Clickable Read-Only 5x5x5 Dynamic Creative Matrix + Inline Copy Notes
     const matrixCard = el('div', 'studio-card');
-    matrixCard.appendChild(el('span', 'studio-kicker', 'META DYNAMIC CREATIVE (5×5×5 VARIANTEN · ANKLICKBAR)'));
-    matrixCard.appendChild(el('h3', 'studio-section-heading', 'Text-Variante im Handy testen'));
+    matrixCard.appendChild(el('span', 'studio-kicker', 'META DYNAMIC CREATIVE (5×5×5 VARIANTEN · SCHREIBGESCHÜTZT)'));
+    matrixCard.appendChild(el('h3', 'studio-section-heading', 'Text-Variante im Handy testen & Anmerkung erfassen'));
+    const matrixHint = el('p', 'studio-muted', 'Texte sind schreibgeschützt. Klick auf einen Text lädt die Vorschau; über die Sprechblase rechts kannst du punktgenau eine Anmerkung hinterlassen.');
+    matrixHint.style.marginBottom = '12px';
+    matrixCard.appendChild(matrixHint);
+
+    if (state.review.events.length >= 100) {
+      const limitBanner = el(
+        'div',
+        'studio-status-banner is-warn',
+        'Hinweis: Maximal 100 neueste Rückmeldungen geladen – ältere Baustein-Notizen können ausgeblendet sein.'
+      );
+      limitBanner.id = 'matrix-events-limit-banner';
+      limitBanner.style.marginBottom = '14px';
+      matrixCard.appendChild(limitBanner);
+    }
 
     const renderGroup = (title, items, fieldKey) => {
       const lr = el('div', 'studio-label-row');
@@ -1318,6 +1493,17 @@ async function initClientMode(slug) {
       box.style.marginTop = '6px';
       (items || []).forEach((txt, i) => {
         const isSel = sel[fieldKey] === i;
+        const noteKey = `${ad.id}::${fieldKey}::${i + 1}`;
+        const isDrawerOpen = state.review.openNoteKey === noteKey;
+        const itemNotes = state.review.events.filter((ev) => {
+          if (ev.ad_id !== ad.id) return false;
+          const meta = extractCopyNoteMeta(ev);
+          return Boolean(meta && meta.targetField === fieldKey && meta.targetIndex === i + 1);
+        });
+
+        const entry = el('div', 'matrix-entry');
+        const rowWrap = el('div', 'matrix-item-wrap');
+
         const itemBtn = el('button', `matrix-item matrix-item-btn ${isSel ? 'is-selected' : ''}`, `${i + 1}. ${txt}`);
         itemBtn.type = 'button';
         itemBtn.dataset.group = fieldKey;
@@ -1330,7 +1516,193 @@ async function initClientMode(slug) {
           }
           renderReviewTab();
         });
-        box.appendChild(itemBtn);
+        rowWrap.appendChild(itemBtn);
+
+        const noteBtn = el(
+          'button',
+          `matrix-note-btn${itemNotes.length > 0 ? ' has-notes' : ''}${isDrawerOpen ? ' is-open' : ''}`
+        );
+        noteBtn.type = 'button';
+        noteBtn.dataset.noteKey = noteKey;
+        noteBtn.dataset.field = fieldKey;
+        noteBtn.dataset.index = String(i + 1);
+        noteBtn.setAttribute('aria-expanded', isDrawerOpen ? 'true' : 'false');
+        noteBtn.setAttribute('aria-label', `Anmerkung zu ${FIELD_SINGULAR[fieldKey]} #${i + 1}`);
+        noteBtn.setAttribute('title', `Anmerkung zu ${FIELD_SINGULAR[fieldKey]} #${i + 1}`);
+        noteBtn.appendChild(createLucideIcon('messageSquare', 15));
+        if (itemNotes.length > 0) {
+          noteBtn.appendChild(el('span', 'tabular-nums', String(itemNotes.length)));
+        }
+        noteBtn.addEventListener('click', () => {
+          if (state.review.openNoteKey === noteKey) {
+            state.review.openNoteKey = null;
+            state.review.itemNoteError = null;
+          } else {
+            state.review.openNoteKey = noteKey;
+            state.review.itemNoteError = null;
+            state.review.drawerNeedsAuthorInput = state.review.reviewerName.trim().length < 2;
+          }
+          renderReviewTab();
+          if (state.review.openNoteKey === noteKey) {
+            const focusEl = state.review.drawerNeedsAuthorInput
+              ? document.getElementById('matrix-note-author-input')
+              : document.querySelector('.matrix-note-drawer .matrix-note-textarea');
+            if (focusEl) focusEl.focus();
+          }
+        });
+        rowWrap.appendChild(noteBtn);
+        entry.appendChild(rowWrap);
+
+        if (itemNotes.length > 0) {
+          const notesList = el('div', 'matrix-inline-notes');
+          for (const ev of itemNotes) {
+            const meta = extractCopyNoteMeta(ev);
+            const noteCard = el('div', 'matrix-inline-note');
+            const metaRow = el('div', 'matrix-inline-note-meta');
+            metaRow.appendChild(el('strong', '', meta?.authorName || 'Rückmeldung'));
+            metaRow.appendChild(el('span', 'studio-muted tabular-nums', formatDateCh(ev.created_at)));
+            noteCard.appendChild(metaRow);
+            if (ev.comment) {
+              noteCard.appendChild(el('div', 'matrix-inline-note-text', ev.comment));
+            }
+            notesList.appendChild(noteCard);
+          }
+          entry.appendChild(notesList);
+        }
+
+        if (isDrawerOpen) {
+          const drawer = el('div', 'matrix-note-drawer');
+          drawer.dataset.noteKey = noteKey;
+          drawer.appendChild(
+            el('div', 'matrix-note-drawer-head', `Anmerkung zu ${FIELD_SINGULAR[fieldKey]} #${i + 1} (Text bleibt unverändert)`)
+          );
+
+          if (state.review.drawerNeedsAuthorInput) {
+            const drawerAuthorField = el('div', 'studio-field');
+            drawerAuthorField.style.marginBottom = '0';
+            const drawerAuthorLabel = el('label', 'studio-label-row', 'Dein Name');
+            drawerAuthorLabel.setAttribute('for', 'matrix-note-author-input');
+            drawerAuthorField.appendChild(drawerAuthorLabel);
+            const drawerAuthorInput = el('input', 'studio-input matrix-note-input');
+            drawerAuthorInput.type = 'text';
+            drawerAuthorInput.id = 'matrix-note-author-input';
+            drawerAuthorInput.maxLength = 80;
+            drawerAuthorInput.placeholder = 'Dein Name (z. B. Jenny Ettle oder Martin Hochuli)';
+            drawerAuthorInput.value = state.review.reviewerName || '';
+            drawerAuthorInput.addEventListener('input', () => {
+              state.review.reviewerName = drawerAuthorInput.value;
+              saveReviewerName(slug, drawerAuthorInput.value);
+              const topAuthorEl = document.getElementById('review-author-name');
+              if (topAuthorEl && topAuthorEl.value !== drawerAuthorInput.value) {
+                topAuthorEl.value = drawerAuthorInput.value;
+              }
+              if (state.review.reviewerName.trim().length >= 2) {
+                state.review.generalError = null;
+                const genErrEl = document.getElementById('review-general-error');
+                if (genErrEl) genErrEl.style.display = 'none';
+                const noteErrEl = drawer.querySelector('.matrix-note-error');
+                if (noteErrEl && noteArea.value.trim().length >= 2) {
+                  state.review.itemNoteError = null;
+                  noteErrEl.style.display = 'none';
+                }
+              }
+            });
+            drawerAuthorField.appendChild(drawerAuthorInput);
+            drawer.appendChild(drawerAuthorField);
+          }
+
+          const noteArea = el('textarea', 'studio-textarea matrix-note-textarea');
+          noteArea.maxLength = 1000;
+          noteArea.placeholder = 'Was soll an diesem Text angepasst werden?';
+          noteArea.value = state.review.itemNoteDrafts[noteKey] || '';
+          noteArea.addEventListener('input', () => {
+            state.review.itemNoteDrafts[noteKey] = noteArea.value;
+            state.review.pendingRequests.delete(`${ad.id}::changes_requested::${noteKey}`);
+            if (noteArea.value.trim().length >= 2 && state.review.reviewerName.trim().length >= 2) {
+              state.review.itemNoteError = null;
+              const noteErrEl = drawer.querySelector('.matrix-note-error');
+              if (noteErrEl) noteErrEl.style.display = 'none';
+            }
+          });
+          drawer.appendChild(noteArea);
+
+          if (state.review.itemNoteError) {
+            drawer.appendChild(el('div', 'matrix-note-error', state.review.itemNoteError));
+          }
+
+          const drawerActions = el('div', 'studio-pill-row');
+          const saveNoteBtn = el('button', 'studio-btn studio-btn-primary matrix-note-save-btn', 'Anmerkung speichern');
+          saveNoteBtn.type = 'button';
+          saveNoteBtn.prepend(createLucideIcon('check', 15));
+          const cancelNoteBtn = el('button', 'studio-btn studio-btn-ghost matrix-note-cancel-btn', 'Abbrechen');
+          cancelNoteBtn.type = 'button';
+
+          cancelNoteBtn.addEventListener('click', () => {
+            state.review.openNoteKey = null;
+            state.review.itemNoteError = null;
+            renderReviewTab();
+          });
+
+          saveNoteBtn.addEventListener('click', async () => {
+            const cleanAuthor = state.review.reviewerName.trim();
+            const cleanText = noteArea.value.trim();
+            if (cleanAuthor.length < 2) {
+              state.review.drawerNeedsAuthorInput = true;
+              state.review.itemNoteError = 'Bitte gib zuerst deinen Namen (mind. 2 Zeichen) ein.';
+              renderReviewTab();
+              const inp = document.getElementById('matrix-note-author-input');
+              if (inp) inp.focus();
+              return;
+            }
+            if (cleanText.length < 2) {
+              state.review.itemNoteError = 'Bitte schreibe eine kurze Anmerkung (mind. 2 Zeichen).';
+              renderReviewTab();
+              return;
+            }
+            state.review.itemNoteError = null;
+            saveNoteBtn.disabled = true;
+            cancelNoteBtn.disabled = true;
+            const startedNoteKey = noteKey;
+            const startedAdId = ad.id;
+            try {
+              const ok = await submitFeedbackEvent({
+                adId: startedAdId,
+                decision: 'changes_requested',
+                comment: cleanText.slice(0, 1000),
+                selectedConfig: {
+                  kind: 'copy_note',
+                  author_name: cleanAuthor.slice(0, 80),
+                  target_field: fieldKey,
+                  target_index: i + 1,
+                  target_snapshot: String(txt || '').slice(0, 500),
+                  format: state.review.format,
+                  selected_variants: sel
+                },
+                targetKey: startedNoteKey
+              });
+              if (ok) {
+                delete state.review.itemNoteDrafts[startedNoteKey];
+                if (state.review.openNoteKey === startedNoteKey && getActiveAd()?.id === startedAdId) {
+                  state.review.openNoteKey = null;
+                  state.review.itemNoteError = null;
+                }
+              } else {
+                state.review.itemNoteError = state.review.lastMessage?.text || 'Speichern fehlgeschlagen.';
+              }
+            } finally {
+              saveNoteBtn.disabled = false;
+              cancelNoteBtn.disabled = false;
+              renderReviewTab();
+            }
+          });
+
+          drawerActions.appendChild(saveNoteBtn);
+          drawerActions.appendChild(cancelNoteBtn);
+          drawer.appendChild(drawerActions);
+          entry.appendChild(drawer);
+        }
+
+        box.appendChild(entry);
       });
       matrixCard.appendChild(box);
     };

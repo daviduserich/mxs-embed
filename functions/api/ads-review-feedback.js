@@ -19,6 +19,7 @@ import {
 } from '../lib/ads-review-auth.js';
 
 const ALLOWED_DECISIONS = new Set(['approved', 'changes_requested', 'pool_note']);
+const ALLOWED_COPY_NOTE_FIELDS = new Set(['primary', 'headline', 'description']);
 
 function jsonRes(body, status = 200) {
   return withAdsSecurityHeaders(
@@ -118,9 +119,56 @@ export async function onRequest(context) {
   const decision = String(body?.decision || '').trim();
   const requestId = String(body?.request_id || '').trim();
   const comment = body?.comment == null ? '' : String(body.comment).slice(0, 2000);
-  const selectedConfig = (body?.selected_config && typeof body.selected_config === 'object')
-    ? body.selected_config
+  const rawSelectedConfig = body?.selected_config;
+  if (rawSelectedConfig !== undefined && rawSelectedConfig !== null && (typeof rawSelectedConfig !== 'object' || Array.isArray(rawSelectedConfig))) {
+    return jsonRes({ ok: false, error: 'selected_config must be an object or null' }, 400);
+  }
+  const selectedConfig = (rawSelectedConfig && typeof rawSelectedConfig === 'object')
+    ? rawSelectedConfig
     : null;
+
+  if (selectedConfig !== null) {
+    let scRaw = '';
+    try {
+      scRaw = JSON.stringify(selectedConfig);
+    } catch {
+      return jsonRes({ ok: false, error: 'Invalid selected_config' }, 400);
+    }
+    if (new TextEncoder().encode(scRaw).length > 8192) {
+      return jsonRes({ ok: false, error: 'selected_config exceeds 8192 bytes limit' }, 400);
+    }
+    if (selectedConfig.author_name !== undefined && selectedConfig.author_name !== null) {
+      if (typeof selectedConfig.author_name !== 'string' || selectedConfig.author_name.trim().length > 80) {
+        return jsonRes({ ok: false, error: 'Invalid author_name (max 80 chars)' }, 400);
+      }
+    }
+    if (selectedConfig.kind === 'copy_note') {
+      if (decision !== 'changes_requested') {
+        return jsonRes({ ok: false, error: 'copy_note requires decision changes_requested' }, 400);
+      }
+      if (typeof selectedConfig.author_name !== 'string' || selectedConfig.author_name.trim().length < 2 || selectedConfig.author_name.trim().length > 80) {
+        return jsonRes({ ok: false, error: 'copy_note requires author_name (2..80 chars)' }, 400);
+      }
+      if (!ALLOWED_COPY_NOTE_FIELDS.has(selectedConfig.target_field)) {
+        return jsonRes({ ok: false, error: 'Invalid target_field for copy_note' }, 400);
+      }
+      const rawIdx = selectedConfig.target_index;
+      const idx = typeof rawIdx === 'number'
+        ? rawIdx
+        : (typeof rawIdx === 'string' && rawIdx.trim() !== '' ? Number(rawIdx.trim()) : NaN);
+      if (!Number.isInteger(idx) || idx < 1 || idx > 5) {
+        return jsonRes({ ok: false, error: 'Invalid target_index for copy_note (integer 1..5 required)' }, 400);
+      }
+      if (typeof body?.comment !== 'string' || body.comment.trim().length < 2 || body.comment.trim().length > 1000) {
+        return jsonRes({ ok: false, error: 'copy_note requires comment (2..1000 chars)' }, 400);
+      }
+      if (selectedConfig.target_snapshot !== undefined && selectedConfig.target_snapshot !== null) {
+        if (typeof selectedConfig.target_snapshot !== 'string' || selectedConfig.target_snapshot.length > 500) {
+          return jsonRes({ ok: false, error: 'Invalid target_snapshot (max 500 chars)' }, 400);
+        }
+      }
+    }
+  }
 
   if (!isValidSlug(slug)) {
     return jsonRes({ ok: false, error: 'Invalid client_slug' }, 400);

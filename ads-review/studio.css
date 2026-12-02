@@ -788,6 +788,145 @@ input, textarea, select {
   color: #ffffff;
 }
 
+.matrix-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.matrix-item-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+
+.matrix-item-wrap .matrix-item-btn {
+  width: auto;
+  flex: 1 1 0%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.matrix-note-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0 11px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: #0d1119;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.matrix-note-btn:hover {
+  border-color: rgba(240, 133, 45, 0.6);
+  color: #ffffff;
+}
+
+.matrix-note-btn.has-notes {
+  border-color: rgba(240, 133, 45, 0.45);
+  background: rgba(240, 133, 45, 0.12);
+  color: var(--accent-text);
+}
+
+.matrix-note-btn.is-open {
+  border-color: var(--accent);
+  background: rgba(240, 133, 45, 0.22);
+  color: #ffffff;
+}
+
+.matrix-inline-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 10px;
+  border-left: 2px solid rgba(240, 133, 45, 0.38);
+  min-width: 0;
+}
+
+.matrix-inline-note {
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: rgba(240, 133, 45, 0.08);
+  border: 1px solid rgba(240, 133, 45, 0.22);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+}
+
+.matrix-inline-note-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 3px;
+  font-size: 11.5px;
+  color: var(--accent-text);
+}
+
+.matrix-inline-note-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.matrix-note-drawer {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: #131822;
+  border: 1px solid rgba(240, 133, 45, 0.35);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+}
+
+.matrix-note-drawer-head {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+.matrix-note-textarea {
+  min-height: 76px;
+}
+
+.matrix-note-error {
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  font-size: 12.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+#review-author-name,
+.matrix-note-input {
+  width: 100%;
+  min-width: 0;
+}
+
 .feedback-events-list {
   display: flex;
   flex-direction: column;
@@ -803,6 +942,21 @@ input, textarea, select {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+}
+
+.feedback-event-row .studio-badge {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.feedback-event-comment {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .studio-status-banner {
@@ -817,6 +971,12 @@ input, textarea, select {
   background: rgba(34, 197, 94, 0.14);
   border: 1px solid rgba(34, 197, 94, 0.35);
   color: #86efac;
+}
+
+.studio-status-banner.is-warn {
+  background: rgba(234, 179, 8, 0.14);
+  border: 1px solid rgba(234, 179, 8, 0.38);
+  color: #fde047;
 }
 
 .studio-status-banner.is-err {
@@ -1080,6 +1240,18 @@ input, textarea, select {
   }
   .studio-slider-group {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .matrix-item-wrap {
+    gap: 6px;
+  }
+  .matrix-note-btn {
+    padding: 0 9px;
+  }
+  .matrix-note-drawer {
+    padding: 10px;
+  }
+  .matrix-note-drawer .studio-pill-row .studio-btn {
+    flex: 1 1 auto;
   }
 }
 
