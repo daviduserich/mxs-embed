@@ -2800,7 +2800,7 @@
     // =========================================================================
     // META PIXEL & FIRST-PARTY CAPI ENGINE (Cloudflare Pages Edge)
     // =========================================================================
-    const ALLOWED_META_HOSTS = ["embed.magnet-xs.ch"];
+    const ALLOWED_META_HOSTS = ["embed.magnet-xs.ch", "www.unsere-stellen.ch"];
     const META_PIXEL_ID = "1140761922131157";
     const firedMetaStages = new Set();
     let cachedFbp = "";
@@ -2825,7 +2825,8 @@
 
     function writeCookieSafe(name, value, maxAgeSec) {
       try {
-        document.cookie = name + "=" + encodeURIComponent(value) + "; Path=/; Max-Age=" + maxAgeSec + "; SameSite=Lax";
+        const secureFlag = window.location.protocol === "https:" ? "; Secure" : "";
+        document.cookie = name + "=" + encodeURIComponent(value) + "; Path=/; Max-Age=" + maxAgeSec + "; SameSite=Lax" + secureFlag;
       } catch (e) {}
     }
 

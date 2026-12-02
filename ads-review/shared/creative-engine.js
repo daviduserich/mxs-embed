@@ -1,27 +1,31 @@
 /**
  * mXs Ads Studio – Shared Creative Engine (1:1 Browser Studio <-> Headless Chromium PNG)
  * Canary: UI-LAYOUT-2026-V1 | LANG-CH-2026-V1
- * - 5 gemessene COTRA-Slots
- * - WCAG-Kontrast-Automatik
+ * - Kundenneutrales CI-Farbbalken & Bänder System (4:5, 1:1, 9:16)
+ * - Scroll-Stopp-Hierarchie (Hook-Kicker oben links, Logo oben rechts, grosser Berufstitel im CI-Balken)
+ * - 9:16 Vollbild-Foto mit konfigurierbarem Safe-Zone-Schleier (kein Letterboxing)
+ * - WCAG-Kontrast-Automatik (#ffffff / #111111)
  * - Skalen-unabhaengiges Auto-Fit (scrollHeight/clientWidth, NIEMALS getBoundingClientRect)
- * - Safe-Zones 4:5 (240px), 1:1 (226px), 9:16 (Top 120px / Bottom 420px)
  * - 100 % textContent (0 innerHTML mit Nutzerdaten)
  */
 
-export const COTRA_FORMATS = {
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+export const CI_BAND_FORMATS = {
   '4x5': {
     key: '4x5',
     label: '4:5 Feed (1080×1350)',
     shortLabel: '4:5 Feed',
     width: 1080,
     height: 1350,
-    bottomBandHeight: 240,
+    bottomBandHeight: 256,
+    bottomOffset: 0,
     safeTop: 64,
     safeBottom: 0,
     safeSide: 64,
     headlineMaxPx: 72,
     headlineMinPx: 40,
-    headlineMaxHeightPx: 230
+    headlineMaxHeightPx: 84
   },
   '1x1': {
     key: '1x1',
@@ -29,13 +33,14 @@ export const COTRA_FORMATS = {
     shortLabel: '1:1 Quadrat',
     width: 1080,
     height: 1080,
-    bottomBandHeight: 226,
+    bottomBandHeight: 240,
+    bottomOffset: 0,
     safeTop: 52,
     safeBottom: 0,
     safeSide: 60,
-    headlineMaxPx: 64,
-    headlineMinPx: 36,
-    headlineMaxHeightPx: 196
+    headlineMaxPx: 72,
+    headlineMinPx: 40,
+    headlineMaxHeightPx: 84
   },
   '9x16': {
     key: '9x16',
@@ -43,60 +48,61 @@ export const COTRA_FORMATS = {
     shortLabel: '9:16 Story',
     width: 1080,
     height: 1920,
-    bottomBandHeight: 240,
-    safeTop: 120,
-    safeBottom: 420,
+    bottomBandHeight: 260,
+    bottomOffset: 460,
+    safeTop: 240,
+    safeBottom: 460,
     safeSide: 64,
-    headlineMaxPx: 78,
-    headlineMinPx: 42,
-    headlineMaxHeightPx: 280
+    headlineMaxPx: 72,
+    headlineMinPx: 40,
+    headlineMaxHeightPx: 84
   }
 };
 
 export const SLOT_LIMITS = {
-  kicker_ribbon: { label: 'Kicker-Ribbon (Top-Left)', min: 18, ideal: 32, max: 40, maxWidthPct: 72 },
-  sub_headline: { label: 'Sub-Headline (Dachzeile)', min: 14, ideal: 26, max: 36 },
-  main_headline: { label: 'Main-Headline', min: 25, ideal: 52, max: 62 },
-  fact_pills: { label: 'Fakten-Pills (max. 3)', maxCount: 3, maxTotalChars: 65 },
-  bottom_cta: { label: 'CI-Band-Botschaft (Unten)', min: 14, ideal: 28, max: 40 }
+  kicker_ribbon: { label: 'Hook / Kicker-Ribbon (Oben Links)', min: 10, ideal: 28, max: 42, maxWidthPct: 72 },
+  job_title: { label: 'Berufstitel (CI-Balken Gross)', min: 6, ideal: 24, max: 38 },
+  job_badge: { label: 'Titel-Zusatz (z. B. (EFZ))', min: 0, ideal: 6, max: 14 },
+  location_line: { label: 'Einsatzgebiet / Orte (Zeile 2)', min: 6, ideal: 45, max: 65 },
+  fact_pills: { label: 'Fakten-Punkte (max. 3)', maxCount: 3, maxTotalChars: 65 },
+  // Optionale Legacy-Metadaten fuer Abwaertskompatibilitaet
+  sub_headline: { label: 'Sub-Headline (Legacy)', min: 0, ideal: 26, max: 36 },
+  main_headline: { label: 'Main-Headline (Legacy)', min: 0, ideal: 40, max: 62 },
+  bottom_cta: { label: 'CI-Band-Botschaft (Legacy)', min: 0, ideal: 28, max: 40 }
 };
 
 export const HERO_STYLE_PRESETS = {
   'swiss-bau': {
     id: 'swiss-bau',
     name: 'Swiss Bau · Kräftiger CI-Balken',
-    description: 'Klarer Foto-Fokus, linksbündiger Kicker, massiver CI-Balken unten',
-    scrimGradient: 'linear-gradient(180deg, rgba(11,14,20,0.42) 0%, rgba(11,14,20,0.08) 32%, rgba(11,14,20,0.72) 66%, rgba(11,14,20,0.92) 100%)',
+    description: 'Klares Vollbild-Motiv, Hook-Kicker oben links, massiver CI-Balken unten',
+    scrimGradient: 'linear-gradient(180deg, rgba(11,14,20,0.40) 0%, rgba(11,14,20,0.02) 26%, rgba(11,14,20,0.00) 70%, rgba(11,14,20,0.28) 100%)',
     bandMode: 'solid-ci',
-    kickerMode: 'dark-glass',
-    quoteAccentBar: false
+    kickerMode: 'dark-glass'
   },
   'split-editorial': {
     id: 'split-editorial',
     name: 'Editorial · Klartext & Kontrast',
-    description: 'Tiefe Obsidian-Vignette mit feiner CI-Trennlinie im unteren Band',
-    scrimGradient: 'linear-gradient(180deg, rgba(11,14,20,0.48) 0%, rgba(11,14,20,0.14) 34%, rgba(11,14,20,0.84) 68%, rgba(11,14,20,0.96) 100%)',
+    description: 'Dunkler Balken mit CI-Akzentkante oben und CI-Hook oben links',
+    scrimGradient: 'linear-gradient(180deg, rgba(11,14,20,0.44) 0%, rgba(11,14,20,0.04) 28%, rgba(11,14,20,0.00) 72%, rgba(11,14,20,0.34) 100%)',
     bandMode: 'obsidian-accent-line',
-    kickerMode: 'ci-solid',
-    quoteAccentBar: false
+    kickerMode: 'ci-solid'
   },
   'zitat-klartext': {
     id: 'zitat-klartext',
-    name: 'Zitat-Karte · Persönlicher O-Ton',
-    description: 'Starker linker CI-Balken vor der Aussage, ruhiger Foto-Hintergrund',
-    scrimGradient: 'linear-gradient(180deg, rgba(11,14,20,0.52) 0%, rgba(11,14,20,0.28) 38%, rgba(11,14,20,0.88) 70%, rgba(11,14,20,0.97) 100%)',
+    name: 'Haltung · Kontrast & Logo-Fokus',
+    description: 'Kräftiger CI-Balken mit dezenter Kopf-Vignette für ruhige Team-Motive',
+    scrimGradient: 'linear-gradient(180deg, rgba(11,14,20,0.48) 0%, rgba(11,14,20,0.06) 30%, rgba(11,14,20,0.00) 70%, rgba(11,14,20,0.34) 100%)',
     bandMode: 'solid-ci',
-    kickerMode: 'dark-glass',
-    quoteAccentBar: true
+    kickerMode: 'dark-glass'
   },
   'deal-kontrast': {
     id: 'deal-kontrast',
     name: 'Ehrlicher Deal · Fakten-Fokus',
-    description: 'Kontraststarke Fakten-Karten über abgedunkeltem Arbeitsalltag',
-    scrimGradient: 'linear-gradient(180deg, rgba(11,14,20,0.46) 0%, rgba(11,14,20,0.18) 35%, rgba(11,14,20,0.82) 65%, rgba(11,14,20,0.95) 100%)',
+    description: 'Obsidian-Balken mit CI-Linie und markanter CI-Dachzeile oben links',
+    scrimGradient: 'linear-gradient(180deg, rgba(11,14,20,0.42) 0%, rgba(11,14,20,0.05) 28%, rgba(11,14,20,0.00) 72%, rgba(11,14,20,0.32) 100%)',
     bandMode: 'obsidian-accent-line',
-    kickerMode: 'ci-solid',
-    quoteAccentBar: true
+    kickerMode: 'ci-solid'
   }
 };
 
@@ -119,16 +125,28 @@ export function normalizeHexColor(hex, fallback = '#e30613') {
   return fallback;
 }
 
+function hexToRgbTuple(hex) {
+  const norm = normalizeHexColor(hex);
+  return [
+    parseInt(norm.slice(1, 3), 16),
+    parseInt(norm.slice(3, 5), 16),
+    parseInt(norm.slice(5, 7), 16)
+  ];
+}
+
+function hexToRgba(hex, alpha) {
+  const [r, g, b] = hexToRgbTuple(hex);
+  const a = Math.max(0, Math.min(1, Number(alpha)));
+  return `rgba(${r}, ${g}, ${b}, ${Number(a.toFixed(2))})`;
+}
+
 function linearizeChannel(c255) {
   const s = c255 / 255;
   return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
 }
 
 export function relativeLuminance(hexColor) {
-  const norm = normalizeHexColor(hexColor);
-  const r = parseInt(norm.slice(1, 3), 16);
-  const g = parseInt(norm.slice(3, 5), 16);
-  const b = parseInt(norm.slice(5, 7), 16);
+  const [r, g, b] = hexToRgbTuple(hexColor);
   return 0.2126 * linearizeChannel(r) + 0.7152 * linearizeChannel(g) + 0.0722 * linearizeChannel(b);
 }
 
@@ -143,13 +161,13 @@ export function contrastRatio(hexA, hexB) {
 export function computeContrastText(bgHex) {
   const clean = normalizeHexColor(bgHex);
   const whiteRatio = contrastRatio(clean, '#ffffff');
-  const darkRatio = contrastRatio(clean, '#0b0e14');
+  const darkRatio = contrastRatio(clean, '#111111');
   const useWhite = whiteRatio >= darkRatio;
   const ratio = Number((useWhite ? whiteRatio : darkRatio).toFixed(2));
   return {
     bgHex: clean,
-    textColor: useWhite ? '#ffffff' : '#0b0e14',
-    mutedColor: useWhite ? 'rgba(255,255,255,0.88)' : 'rgba(11,14,20,0.82)',
+    textColor: useWhite ? '#ffffff' : '#111111',
+    mutedColor: useWhite ? 'rgba(255,255,255,0.92)' : 'rgba(17,17,17,0.85)',
     pillBg: useWhite ? 'rgba(11,14,20,0.22)' : 'rgba(255,255,255,0.35)',
     ratio,
     wcagAA: ratio >= 4.5,
@@ -161,41 +179,41 @@ export function computeContrastText(bgHex) {
 export function validateSlotCounts(slots = {}) {
   const warnings = [];
   const kicker = String(slots.kicker_ribbon || '').trim();
-  const sub = String(slots.sub_headline || '').trim();
-  const main = String(slots.main_headline || '').trim();
+  const jobTitle = String(slots.job_title ?? slots.main_headline ?? '').trim();
+  const jobBadge = String(slots.job_badge || '').trim();
+  const locationLine = String(slots.location_line ?? slots.bottom_cta ?? '').trim();
   const pills = Array.isArray(slots.fact_pills)
     ? slots.fact_pills.map((p) => String(p || '').trim()).filter(Boolean)
     : [];
-  const cta = String(slots.bottom_cta || '').trim();
 
   if (kicker.length > SLOT_LIMITS.kicker_ribbon.max) {
-    warnings.push(`Kicker zu lang (${kicker.length}/${SLOT_LIMITS.kicker_ribbon.max})`);
+    warnings.push(`Hook / Kicker zu lang (${kicker.length}/${SLOT_LIMITS.kicker_ribbon.max})`);
   }
-  if (sub.length > SLOT_LIMITS.sub_headline.max) {
-    warnings.push(`Sub-Headline zu lang (${sub.length}/${SLOT_LIMITS.sub_headline.max})`);
+  if (jobTitle.length > SLOT_LIMITS.job_title.max) {
+    warnings.push(`Berufstitel zu lang (${jobTitle.length}/${SLOT_LIMITS.job_title.max})`);
   }
-  if (main.length > SLOT_LIMITS.main_headline.max) {
-    warnings.push(`Main-Headline zu lang (${main.length}/${SLOT_LIMITS.main_headline.max})`);
+  if (jobBadge.length > SLOT_LIMITS.job_badge.max) {
+    warnings.push(`Titel-Zusatz zu lang (${jobBadge.length}/${SLOT_LIMITS.job_badge.max})`);
+  }
+  if (locationLine.length > SLOT_LIMITS.location_line.max) {
+    warnings.push(`Einsatzgebiet zu lang (${locationLine.length}/${SLOT_LIMITS.location_line.max})`);
   }
   if (pills.length > SLOT_LIMITS.fact_pills.maxCount) {
-    warnings.push(`Maximal ${SLOT_LIMITS.fact_pills.maxCount} Fakten-Pills erlaubt`);
+    warnings.push(`Maximal ${SLOT_LIMITS.fact_pills.maxCount} Fakten-Punkte erlaubt`);
   }
   const pillsChars = pills.slice(0, SLOT_LIMITS.fact_pills.maxCount).join('').length;
   if (pillsChars > SLOT_LIMITS.fact_pills.maxTotalChars) {
-    warnings.push(`Fakten-Pills gesamt zu lang (${pillsChars}/${SLOT_LIMITS.fact_pills.maxTotalChars})`);
-  }
-  if (cta.length > SLOT_LIMITS.bottom_cta.max) {
-    warnings.push(`CI-Band-Botschaft zu lang (${cta.length}/${SLOT_LIMITS.bottom_cta.max})`);
+    warnings.push(`Fakten-Punkte gesamt zu lang (${pillsChars}/${SLOT_LIMITS.fact_pills.maxTotalChars})`);
   }
   return {
     warnings,
     counts: {
       kicker_ribbon: kicker.length,
-      sub_headline: sub.length,
-      main_headline: main.length,
+      job_title: jobTitle.length,
+      job_badge: jobBadge.length,
+      location_line: locationLine.length,
       fact_pills_count: pills.length,
-      fact_pills_chars: pillsChars,
-      bottom_cta: cta.length
+      fact_pills_chars: pillsChars
     }
   };
 }
@@ -206,8 +224,8 @@ export function validateSlotCounts(slots = {}) {
 export function fitHeadlineInElement(el, options = {}) {
   if (!el) return 0;
   const maxFontPx = Number(options.maxFontPx || 72);
-  const minFontPx = Number(options.minFontPx || 36);
-  const maxHeightPx = Number(options.maxHeightPx || 240);
+  const minFontPx = Number(options.minFontPx || 40);
+  const maxHeightPx = Number(options.maxHeightPx || 140);
   const stepPx = Number(options.stepPx || 2);
 
   el.style.maxHeight = 'none';
@@ -223,6 +241,32 @@ export function fitHeadlineInElement(el, options = {}) {
   }
   el.style.fontSize = `${minFontPx}px`;
   return minFontPx;
+}
+
+function createMapPinSvg() {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('width', '22');
+  svg.setAttribute('height', '22');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2.2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', 'mxs-creative-pin-svg');
+
+  const path = document.createElementNS(SVG_NS, 'path');
+  path.setAttribute('d', 'M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z');
+  svg.appendChild(path);
+
+  const circle = document.createElementNS(SVG_NS, 'circle');
+  circle.setAttribute('cx', '12');
+  circle.setAttribute('cy', '10');
+  circle.setAttribute('r', '3');
+  svg.appendChild(circle);
+
+  return svg;
 }
 
 export function getCreativeCss(fontBasePath = '/ads-review/shared/fonts') {
@@ -273,6 +317,25 @@ export function getCreativeCss(fontBasePath = '/ads-review/shared/fonts') {
 .mxs-creative-scrim {
   position: absolute;
   inset: 0;
+  z-index: 1;
+}
+.mxs-creative-veil-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 240px;
+  z-index: 2;
+  pointer-events: none;
+}
+.mxs-creative-veil-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 460px;
+  z-index: 2;
+  pointer-events: none;
 }
 .mxs-creative-top-row {
   position: absolute;
@@ -287,19 +350,19 @@ export function getCreativeCss(fontBasePath = '/ads-review/shared/fonts') {
 .mxs-creative-kicker {
   display: inline-block;
   max-width: 72%;
-  padding: 14px 24px;
-  border-radius: 4px;
-  font-family: 'Inter', sans-serif;
-  font-weight: 700;
-  font-size: 24px;
+  padding: 15px 26px;
+  border-radius: 6px;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-weight: 800;
+  font-size: 25px;
   line-height: 1.2;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
 }
 .mxs-creative-logo-box {
   flex: 0 0 auto;
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.96);
   padding: 12px 18px;
   border-radius: 8px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
@@ -314,105 +377,71 @@ export function getCreativeCss(fontBasePath = '/ads-review/shared/fonts') {
   max-width: 240px;
   object-fit: contain;
 }
-.mxs-creative-copy-zone {
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 4;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-.mxs-creative-copy-inner {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.mxs-creative-copy-inner.has-quote-bar {
-  border-left: 8px solid var(--ad-ci, #e30613);
-  padding-left: 28px;
-}
-.mxs-creative-sub {
-  font-family: 'Inter', sans-serif;
-  font-weight: 700;
-  font-size: 26px;
-  line-height: 1.25;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
-}
-.mxs-creative-headline {
-  margin: 0;
-  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  color: #ffffff;
-  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-}
-.mxs-creative-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 6px;
-}
-.mxs-creative-pill {
-  padding: 11px 20px;
-  border-radius: 4px;
-  background: rgba(11, 14, 20, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  font-family: 'Inter', sans-serif;
-  font-weight: 700;
-  font-size: 22px;
-  line-height: 1.2;
-  color: #ffffff;
-  backdrop-filter: blur(6px);
-}
 .mxs-creative-band {
   position: absolute;
   left: 0;
   right: 0;
   z-index: 4;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
 }
-.mxs-creative-band-cta {
+.mxs-creative-band-title-row {
+  width: 100%;
   font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-weight: 800;
-  font-size: 36px;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-align: center;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
-.mxs-creative-band-meta {
-  font-family: 'Inter', sans-serif;
-  font-weight: 700;
-  font-size: 22px;
-  line-height: 1.3;
-  margin-top: 6px;
+.mxs-creative-band-job-title {
+  display: inline;
+  font-weight: 800;
 }
-.mxs-creative-band-badge {
-  flex: 0 0 auto;
-  padding: 18px 28px;
-  border-radius: 8px;
-  font-family: 'Inter', sans-serif;
+.mxs-creative-band-job-badge {
+  display: inline-block;
+  font-size: 0.56em;
   font-weight: 700;
-  font-size: 24px;
   letter-spacing: 0.02em;
-  white-space: nowrap;
+  vertical-align: baseline;
+  margin-left: 14px;
+  opacity: 0.94;
 }
-.mxs-creative-story-footer-pad {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 420px;
-  background: linear-gradient(180deg, rgba(11, 14, 20, 0.88) 0%, rgba(11, 14, 20, 0.96) 100%);
-  z-index: 3;
+.mxs-creative-band-location {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 23px;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+}
+.mxs-creative-pin-svg {
+  flex: 0 0 auto;
+}
+.mxs-creative-band-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 1.25;
+}
+.mxs-creative-band-dot {
+  opacity: 0.72;
 }
 .mxs-creative-safezone-overlay {
   position: absolute;
@@ -442,19 +471,28 @@ export function getCreativeCss(fontBasePath = '/ads-review/shared/fonts') {
 }
 
 /**
- * Rendert ein vollständiges Creative-DOM in containerEl (strikt ueber textContent).
+ * Rendert ein vollstaendiges Creative-DOM in containerEl (strikt ueber textContent).
  */
 export function renderCreativeIntoContainer(containerEl, config = {}) {
   if (!containerEl) {
     throw new Error('renderCreativeIntoContainer requires containerEl');
   }
-  const formatKey = COTRA_FORMATS[config.format] ? config.format : '4x5';
-  const fmt = COTRA_FORMATS[formatKey];
+  const formatKey = CI_BAND_FORMATS[config.format] ? config.format : '4x5';
+  const fmt = CI_BAND_FORMATS[formatKey];
   const preset = HERO_STYLE_PRESETS[config.heroStyle] || HERO_STYLE_PRESETS['swiss-bau'];
   const ciHex = normalizeHexColor(config.brandColor || '#e30613');
   const contrast = computeContrastText(ciHex);
   const slots = config.slots || {};
   const slotValidation = validateSlotCounts(slots);
+
+  const bandOpacityPctRaw = Number(slots.band_opacity ?? 96);
+  const bandOpacityPct = Math.max(80, Math.min(100, Number.isFinite(bandOpacityPctRaw) ? bandOpacityPctRaw : 96));
+  const bandAlpha = bandOpacityPct / 100;
+
+  const veilOpacityPctRaw = Number(slots.bg_veil_opacity ?? 30);
+  const veilOpacityPct = Math.max(0, Math.min(80, Number.isFinite(veilOpacityPctRaw) ? veilOpacityPctRaw : 30));
+  const veilAlpha = veilOpacityPct / 100;
+  const veilTone = slots.bg_veil_tone === 'dark' ? 'dark' : 'light';
 
   while (containerEl.firstChild) {
     containerEl.removeChild(containerEl.firstChild);
@@ -468,7 +506,7 @@ export function renderCreativeIntoContainer(containerEl, config = {}) {
   stage.dataset.format = formatKey;
   stage.dataset.heroStyle = preset.id;
 
-  // 1. Background photo
+  // 1. Vollbild-Foto (auch in 9:16 100 % Full-Bleed ohne schwarze Balken)
   if (config.imageSrc) {
     const img = document.createElement('img');
     img.className = 'mxs-creative-bg';
@@ -480,16 +518,33 @@ export function renderCreativeIntoContainer(containerEl, config = {}) {
     stage.appendChild(img);
   }
 
-  // 2. Scrim overlay
+  // 2. Scrim overlay (sanft, damit Motiv im Zentrum strahlt)
   const scrim = document.createElement('div');
   scrim.className = 'mxs-creative-scrim';
   scrim.style.background = preset.scrimGradient;
   stage.appendChild(scrim);
 
-  // 3. Top row: Kicker-Ribbon (Top-Left <= 72%) + Logo (Top-Right)
+  // 3. 9:16 Konfigurierbarer Safe-Zone-Schleier (Top 240px & Bottom 460px)
+  if (formatKey === '9x16' && veilAlpha > 0) {
+    const veilRgba = veilTone === 'dark'
+      ? `rgba(11, 14, 20, ${Number(veilAlpha.toFixed(2))})`
+      : `rgba(255, 255, 255, ${Number(veilAlpha.toFixed(2))})`;
+
+    const veilTop = document.createElement('div');
+    veilTop.className = 'mxs-creative-veil-top';
+    veilTop.style.background = veilRgba;
+    stage.appendChild(veilTop);
+
+    const veilBottom = document.createElement('div');
+    veilBottom.className = 'mxs-creative-veil-bottom';
+    veilBottom.style.background = veilRgba;
+    stage.appendChild(veilBottom);
+  }
+
+  // 4. Top row: Hook Kicker-Ribbon (Top-Left <= 72%) + Logo-Pill (Top-Right)
   const topRow = document.createElement('div');
   topRow.className = 'mxs-creative-top-row';
-  topRow.style.top = `${fmt.safeTop}px`;
+  topRow.style.top = `${formatKey === '9x16' ? fmt.safeTop + 6 : fmt.safeTop}px`;
   topRow.style.paddingLeft = `${fmt.safeSide}px`;
   topRow.style.paddingRight = `${fmt.safeSide}px`;
 
@@ -500,9 +555,9 @@ export function renderCreativeIntoContainer(containerEl, config = {}) {
     kickerEl.style.background = ciHex;
     kickerEl.style.color = contrast.textColor;
   } else {
-    kickerEl.style.background = 'rgba(11, 14, 20, 0.84)';
+    kickerEl.style.background = 'rgba(11, 14, 20, 0.86)';
     kickerEl.style.color = '#ffffff';
-    kickerEl.style.border = `1px solid rgba(255,255,255,0.22)`;
+    kickerEl.style.border = '1px solid rgba(255,255,255,0.24)';
   }
   kickerEl.textContent = kickerText || 'REGIONAL · ECHT · FESTANSTELLUNG';
   topRow.appendChild(kickerEl);
@@ -519,105 +574,83 @@ export function renderCreativeIntoContainer(containerEl, config = {}) {
   }
   stage.appendChild(topRow);
 
-  // 4. Story/Reel Bottom 420px Safe-Zone Backdrop (bei 9:16)
-  if (formatKey === '9x16') {
-    const storyPad = document.createElement('div');
-    storyPad.className = 'mxs-creative-story-footer-pad';
-    stage.appendChild(storyPad);
-  }
-
-  // 5. Lower CI Band (4:5 = 240px, 1:1 = 226px, 9:16 = sits directly above 420px bottom safe-zone)
+  // 5. CI-Hauptbalken unten (Scroll-Stopp-Hierarchie: Zeile 1 Berufstitel + Zusatz, Zeile 2 Orte + Pin, Zeile 3 Fakten)
   const band = document.createElement('div');
   band.className = 'mxs-creative-band';
   band.style.height = `${fmt.bottomBandHeight}px`;
-  band.style.bottom = `${fmt.safeBottom}px`;
-  band.style.padding = `28px ${fmt.safeSide}px`;
+  band.style.bottom = `${fmt.bottomOffset ?? fmt.safeBottom ?? 0}px`;
+  band.style.padding = `18px ${fmt.safeSide}px`;
 
-  if (preset.bandMode === 'solid-ci') {
-    band.style.background = ciHex;
-    band.style.color = contrast.textColor;
-  } else {
-    band.style.background = '#0f172a';
+  const isObsidianAccent = preset.bandMode === 'obsidian-accent-line';
+  if (isObsidianAccent) {
+    band.style.background = hexToRgba('#0f172a', bandAlpha);
     band.style.color = '#ffffff';
     band.style.borderTop = `8px solid ${ciHex}`;
-  }
-
-  const bandTextWrap = document.createElement('div');
-  bandTextWrap.style.flex = '1 1 auto';
-  bandTextWrap.style.minWidth = '0';
-
-  const bandCta = document.createElement('div');
-  bandCta.className = 'mxs-creative-band-cta';
-  bandCta.textContent = String(slots.bottom_cta || '60-Sek.-Check ohne Lebenslauf');
-  bandTextWrap.appendChild(bandCta);
-
-  if (config.bandMetaText) {
-    const bandMeta = document.createElement('div');
-    bandMeta.className = 'mxs-creative-band-meta';
-    bandMeta.style.color = preset.bandMode === 'solid-ci' ? contrast.mutedColor : 'rgba(255,255,255,0.78)';
-    bandMeta.textContent = String(config.bandMetaText);
-    bandTextWrap.appendChild(bandMeta);
-  }
-  band.appendChild(bandTextWrap);
-
-  const badge = document.createElement('div');
-  badge.className = 'mxs-creative-band-badge';
-  if (preset.bandMode === 'solid-ci') {
-    badge.style.background = contrast.onDark ? '#ffffff' : '#0b0e14';
-    badge.style.color = contrast.onDark ? '#0b0e14' : '#ffffff';
   } else {
-    badge.style.background = ciHex;
-    badge.style.color = contrast.textColor;
-  }
-  badge.textContent = String(config.bandBadgeText || 'Jetzt ansehen');
-  band.appendChild(badge);
-
-  stage.appendChild(band);
-
-  // 6. Copy zone directly above CI band
-  const copyBottomOffset = fmt.safeBottom + fmt.bottomBandHeight + 44;
-  const copyZone = document.createElement('div');
-  copyZone.className = 'mxs-creative-copy-zone';
-  copyZone.style.bottom = `${copyBottomOffset}px`;
-  copyZone.style.paddingLeft = `${fmt.safeSide}px`;
-  copyZone.style.paddingRight = `${fmt.safeSide}px`;
-
-  const copyInner = document.createElement('div');
-  copyInner.className = preset.quoteAccentBar ? 'mxs-creative-copy-inner has-quote-bar' : 'mxs-creative-copy-inner';
-
-  const subText = String(slots.sub_headline || '').trim();
-  if (subText) {
-    const subEl = document.createElement('div');
-    subEl.className = 'mxs-creative-sub';
-    subEl.textContent = subText;
-    copyInner.appendChild(subEl);
+    band.style.background = hexToRgba(ciHex, bandAlpha);
+    band.style.color = contrast.textColor;
   }
 
-  const headlineEl = document.createElement('h2');
-  headlineEl.className = 'mxs-creative-headline';
-  headlineEl.textContent = String(slots.main_headline || '').trim() || 'Echtes Handwerk in der Region.';
-  copyInner.appendChild(headlineEl);
+  // Zeile 1: GROSS job_title + Inline-Zusatz job_badge
+  const resolvedJobTitle = String(slots.job_title ?? slots.main_headline ?? '').trim() || 'ZIMMERMANN / ZIMMERIN';
+  const resolvedJobBadge = String(slots.job_badge || '').trim();
 
-  copyZone.appendChild(copyInner);
+  const titleRow = document.createElement('div');
+  titleRow.className = 'mxs-creative-band-title-row';
+  const titleSpan = document.createElement('span');
+  titleSpan.className = 'mxs-creative-band-job-title';
+  titleSpan.textContent = resolvedJobTitle;
+  titleRow.appendChild(titleSpan);
 
+  if (resolvedJobBadge) {
+    const badgeSpan = document.createElement('span');
+    badgeSpan.className = 'mxs-creative-band-job-badge';
+    badgeSpan.textContent = resolvedJobBadge;
+    titleRow.appendChild(badgeSpan);
+  }
+  band.appendChild(titleRow);
+
+  // Zeile 2: Zentrierte location_line mit Lucide MapPin
+  const resolvedLocation = String(slots.location_line ?? config.bandMetaText ?? slots.bottom_cta ?? '').trim();
+  let locRow = null;
+  if (resolvedLocation) {
+    locRow = document.createElement('div');
+    locRow.className = 'mxs-creative-band-location';
+    locRow.style.color = isObsidianAccent ? 'rgba(255,255,255,0.92)' : contrast.mutedColor;
+    locRow.appendChild(createMapPinSvg());
+    const locSpan = document.createElement('span');
+    locSpan.textContent = resolvedLocation;
+    locRow.appendChild(locSpan);
+    band.appendChild(locRow);
+  }
+
+  // Zeile 3: Zentrierte fact_pills (max 3 Stichpunkte mit •)
   const pills = Array.isArray(slots.fact_pills)
     ? slots.fact_pills.map((p) => String(p || '').trim()).filter(Boolean).slice(0, SLOT_LIMITS.fact_pills.maxCount)
     : [];
+  let pillsRow = null;
   if (pills.length > 0) {
-    const pillsRow = document.createElement('div');
-    pillsRow.className = 'mxs-creative-pills';
-    for (const pillText of pills) {
-      const pillEl = document.createElement('div');
-      pillEl.className = 'mxs-creative-pill';
-      pillEl.textContent = pillText;
-      pillsRow.appendChild(pillEl);
-    }
-    copyZone.appendChild(pillsRow);
+    pillsRow = document.createElement('div');
+    pillsRow.className = 'mxs-creative-band-facts';
+    pillsRow.style.color = isObsidianAccent ? 'rgba(255,255,255,0.88)' : contrast.mutedColor;
+    pills.forEach((pillText, idx) => {
+      if (idx > 0) {
+        const dot = document.createElement('span');
+        dot.className = 'mxs-creative-band-dot';
+        dot.textContent = '•';
+        dot.setAttribute('aria-hidden', 'true');
+        pillsRow.appendChild(dot);
+      }
+      const item = document.createElement('span');
+      item.textContent = pillText;
+      pillsRow.appendChild(item);
+    });
+    band.appendChild(pillsRow);
   }
 
-  stage.appendChild(copyZone);
+  stage.appendChild(band);
 
-  // 7. Optional Safe-Zone Visual Guide Overlay (Studio Tab 2 Toggle)
+  // 6. Optional Safe-Zone Visual Guide Overlay (Studio Tab 2 Toggle)
   if (config.showSafeZones) {
     const sz = document.createElement('div');
     sz.className = 'mxs-creative-safezone-overlay';
@@ -628,24 +661,31 @@ export function renderCreativeIntoContainer(containerEl, config = {}) {
       topZone.textContent = `Top Safe-Zone (${fmt.safeTop}px)`;
       sz.appendChild(topZone);
     }
-    const bottomSafePx = formatKey === '9x16' ? 420 : fmt.bottomBandHeight;
+    const bottomSafePx = formatKey === '9x16' ? fmt.safeBottom : fmt.bottomBandHeight;
     const bottomZone = document.createElement('div');
     bottomZone.className = 'mxs-safezone-bottom';
     bottomZone.style.height = `${bottomSafePx}px`;
     bottomZone.textContent = formatKey === '9x16'
-      ? 'Meta Story / Reel Safe-Zone (420px frei von Text)'
-      : `CI-Band (${bottomSafePx}px)`;
+      ? `Meta Story / Reel Safe-Zone (${bottomSafePx}px · Schleier ${veilOpacityPct}% ${veilTone === 'dark' ? 'Dunkel' : 'Hell'})`
+      : `CI-Hauptbalken (${bottomSafePx}px · Deckkraft ${bandOpacityPct}%)`;
     sz.appendChild(bottomZone);
     stage.appendChild(sz);
   }
 
   containerEl.appendChild(stage);
 
-  // 8. Scale-independent auto-fit (after DOM insertion)
-  const fittedFontPx = fitHeadlineInElement(headlineEl, {
+  // 7. Scale-independent auto-fit gegen echtes Netto-Innenmass des CI-Balkens (nach DOM-Insert)
+  const borderTopPx = isObsidianAccent ? 8 : 0;
+  const bandVertPadPx = 36 + borderTopPx;
+  const locH = locRow ? locRow.scrollHeight : 0;
+  const pillsH = pillsRow ? pillsRow.scrollHeight : 0;
+  const gapCount = (locRow ? 1 : 0) + (pillsRow ? 1 : 0);
+  const nettoTitleMaxH = Math.max(44, fmt.bottomBandHeight - bandVertPadPx - locH - pillsH - gapCount * 10);
+
+  const fittedFontPx = fitHeadlineInElement(titleRow, {
     maxFontPx: fmt.headlineMaxPx,
     minFontPx: fmt.headlineMinPx,
-    maxHeightPx: fmt.headlineMaxHeightPx
+    maxHeightPx: Math.min(fmt.headlineMaxHeightPx, nettoTitleMaxH)
   });
 
   return {

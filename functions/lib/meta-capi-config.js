@@ -4,7 +4,7 @@
  * und functions/api/meta-capi.js importiert.
  */
 
-export const ALLOWED_HOSTS = ['embed.magnet-xs.ch'];
+export const ALLOWED_HOSTS = ['embed.magnet-xs.ch', 'www.unsere-stellen.ch'];
 
 export const GATE_COOKIE_NAME = 'mxs_capi_gate';
 export const GATE_TTL_SECONDS = 14400; // 4 Stunden
@@ -24,7 +24,7 @@ export const TENANT_REGISTRY = {
     tenant: 'hochuli-zimmermann',
     pixelId: '1140761922131157',
     tokenEnvKey: 'META_CAPI_TOKEN_HOCHULI',
-    pathPrefixes: ['/hochuli-zimmermann/']
+    pathPrefixes: ['/hochuli-zimmermann/', '/hochuli/zimmermann/']
   }
 };
 

@@ -558,9 +558,150 @@ export async function onRequest(context) {
   return applyEnterpriseSecurityHeaders(gatedResponse);
 }
 
+const UNSERE_STELLEN_ROUTES = {
+  '/hochuli/zimmermann': 'hochuli-zimmermann'
+};
+const UNSERE_STELLEN_ALLOWED_IMAGES_RE = /^\/images\/[a-zA-Z0-9._-]+\.(?:jpg|jpeg|png|webp)$/;
+
+function plain404NoStore(isHead) {
+  return new Response(isHead ? null : 'Not Found', {
+    status: 404,
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-store'
+    }
+  });
+}
+
+async function handleUnsereStellenRequest(context, url, hostname) {
+  const isHead = context.request.method === 'HEAD';
+  let decoded;
+  try {
+    decoded = decodeURIComponent(url.pathname || '/');
+  } catch {
+    return new Response(isHead ? null : 'Bad Request', {
+      status: 400,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'no-store'
+      }
+    });
+  }
+  if (decoded.includes('\x00') || decoded.includes('\\') || decoded.includes('//')) {
+    return new Response(isHead ? null : 'Bad Request', {
+      status: 400,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'no-store'
+      }
+    });
+  }
+  const segs = decoded.split('/').filter(Boolean);
+  for (const seg of segs) {
+    if (seg === '.' || seg === '..') {
+      return new Response(isHead ? null : 'Bad Request', {
+        status: 400,
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'no-store'
+        }
+      });
+    }
+  }
+
+  if (hostname === 'unsere-stellen.ch') {
+    return Response.redirect(`https://www.unsere-stellen.ch${url.pathname}${url.search}`, 301);
+  }
+
+  const lowerPath = decoded.toLowerCase();
+
+  // Striktes API-Perimeter: nur /api/meta-capi und /api/meta-capi-gate erlaubt
+  if (lowerPath === '/api' || lowerPath.startsWith('/api/')) {
+    if (lowerPath === '/api/meta-capi' || lowerPath === '/api/meta-capi-gate') {
+      return context.next();
+    }
+    return plain404NoStore(isHead);
+  }
+
+  if (lowerPath === '/') {
+    return Response.redirect('https://mxs-talent-solutions.com', 302);
+  }
+
+  let matchedPrefix = '';
+  let targetFolder = '';
+  for (const [prefix, folder] of Object.entries(UNSERE_STELLEN_ROUTES)) {
+    if (lowerPath === prefix || lowerPath.startsWith(`${prefix}/`)) {
+      matchedPrefix = prefix;
+      targetFolder = folder;
+      break;
+    }
+  }
+  if (!matchedPrefix || !targetFolder) {
+    return plain404NoStore(isHead);
+  }
+
+  const rest = decoded.slice(matchedPrefix.length);
+  const lowerRest = rest.toLowerCase();
+
+  if (lowerRest === '' || lowerRest === '/index.html') {
+    return Response.redirect(`${url.origin}${matchedPrefix}/${url.search}`, 302);
+  }
+
+  const cleanReqHeaders = new Headers(context.request.headers);
+  cleanReqHeaders.delete('if-none-match');
+  cleanReqHeaders.delete('if-modified-since');
+
+  if (lowerRest === '/') {
+    let assetRes = await context.env.ASSETS.fetch(new Request(new URL(`/${targetFolder}/`, url.origin), {
+      method: context.request.method,
+      headers: cleanReqHeaders
+    }));
+    for (let hop = 0; hop < 2 && [301, 302, 307, 308].includes(assetRes.status); hop++) {
+      const loc = assetRes.headers.get('location');
+      if (!loc) break;
+      const nextUrl = new URL(loc, url.origin);
+      nextUrl.search = url.search;
+      assetRes = await context.env.ASSETS.fetch(new Request(nextUrl, {
+        method: context.request.method,
+        headers: cleanReqHeaders
+      }));
+    }
+    if (assetRes.status === 404) {
+      return plain404NoStore(isHead);
+    }
+    return new Response(isHead ? null : assetRes.body, {
+      status: assetRes.status,
+      statusText: assetRes.statusText,
+      headers: assetRes.headers
+    });
+  }
+
+  if (UNSERE_STELLEN_ALLOWED_IMAGES_RE.test(lowerRest)) {
+    const assetRes = await context.env.ASSETS.fetch(new Request(new URL(`/${targetFolder}${rest}`, url.origin), {
+      method: context.request.method,
+      headers: cleanReqHeaders
+    }));
+    if (assetRes.status === 404) {
+      return plain404NoStore(isHead);
+    }
+    return new Response(isHead ? null : assetRes.body, {
+      status: assetRes.status,
+      statusText: assetRes.statusText,
+      headers: assetRes.headers
+    });
+  }
+
+  return plain404NoStore(isHead);
+}
+
 async function handleRequestCore(context) {
   const url = new URL(context.request.url);
   const hostname = url.hostname.toLowerCase();
+
+  // -1. Produktiv-Perimeter unsere-stellen.ch / www.unsere-stellen.ch (VOR /api/contact & /api/meta-capi*)
+  if (hostname === 'unsere-stellen.ch' || hostname === 'www.unsere-stellen.ch') {
+    return handleUnsereStellenRequest(context, url, hostname);
+  }
 
   // 0. Kontaktformular-Edge-Relay (/api/contact -> GCF_contact_form)
   if (url.pathname === '/api/contact') {

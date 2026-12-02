@@ -35,6 +35,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MIDDLEWARE_PATH = REPO_ROOT / "functions" / "_middleware.js"
 TENANT_REDIRECTS_PATH = REPO_ROOT / "functions" / "lib" / "tenant_redirects.js"
+META_CAPI_CONFIG_PATH = REPO_ROOT / "functions" / "lib" / "meta-capi-config.js"
 LIVE_CUSTOM_DOMAIN_FOLDERS = ("webpilot", "mxs-talent")
 
 SYSTEM_AND_RESERVED_FOLDERS = {
@@ -137,6 +138,7 @@ def run_routing_audit(
     root_404_override: str | None = None,
     live_domain_override: dict[tuple[str, str], str] | None = None,
     redirects_js_override: str | None = None,
+    meta_capi_config_override: str | None = None,
     quiet: bool = False,
 ) -> list[str]:
     errors: list[str] = []
@@ -377,6 +379,56 @@ def run_routing_audit(
         if "STATIC_ASSET_EXT_RE" in guard_fn_body:
             errors.append("[ADS-REVIEW-GUARD-GATE] Verbotener STATIC_ASSET_EXT_RE Asset-Bypass in enforceAdsReviewGuard() gefunden!")
 
+    # 9. Unsere-Stellen Routing-, API-Order- & Positiv-Allowlist-Gate
+    core_m = re.search(r"async\s+function\s+handleRequestCore\s*\([^)]*\)\s*\{([\s\S]*)", mw_text)
+    if not core_m:
+        errors.append("[UNSERE-STELLEN-GATE] Konnte handleRequestCore() in functions/_middleware.js nicht finden!")
+    else:
+        core_body = core_m.group(1)
+        pos_host = core_body.find("www.unsere-stellen.ch")
+        pos_contact = core_body.find("'/api/contact'")
+        if pos_host == -1:
+            errors.append("[UNSERE-STELLEN-GATE] Host-Block fuer 'www.unsere-stellen.ch' fehlt in handleRequestCore()!")
+        elif pos_contact == -1 or pos_host > pos_contact:
+            errors.append("[UNSERE-STELLEN-GATE] Host-Block fuer 'www.unsere-stellen.ch' muss VOR '/api/contact' in handleRequestCore() stehen!")
+
+    routes_m = re.search(r"const\s+UNSERE_STELLEN_ROUTES\s*=\s*\{([^}]*)\}", mw_text)
+    if not routes_m:
+        errors.append("[UNSERE-STELLEN-GATE] UNSERE_STELLEN_ROUTES fehlt in functions/_middleware.js!")
+        routes_map = {}
+    else:
+        routes_map = dict(re.findall(r"['\"]([^'\"]+)['\"]\s*:\s*['\"]([^'\"]+)['\"]", routes_m.group(1)))
+        if routes_map.get("/hochuli/zimmermann") != "hochuli-zimmermann":
+            errors.append("[UNSERE-STELLEN-GATE] UNSERE_STELLEN_ROUTES muss '/hochuli/zimmermann' -> 'hochuli-zimmermann' enthalten!")
+
+    allow_m = re.search(r"const\s+UNSERE_STELLEN_ALLOWED_IMAGES_RE\s*=\s*([^;\n]+);", mw_text)
+    if not allow_m:
+        errors.append("[UNSERE-STELLEN-GATE] UNSERE_STELLEN_ALLOWED_IMAGES_RE fehlt in functions/_middleware.js!")
+    else:
+        allow_expr = allow_m.group(1).lower()
+        for forbidden_ext in ("svg", "json", "html", "md"):
+            if forbidden_ext in allow_expr:
+                errors.append(f"[UNSERE-STELLEN-GATE] Verbotene Dateiendung '.{forbidden_ext}' in UNSERE_STELLEN_ALLOWED_IMAGES_RE gefunden!")
+
+    if meta_capi_config_override is not None:
+        mc_text = meta_capi_config_override
+    else:
+        mc_text = META_CAPI_CONFIG_PATH.read_text(encoding="utf-8", errors="ignore") if META_CAPI_CONFIG_PATH.is_file() else ""
+    if "'www.unsere-stellen.ch'" not in mc_text and '"www.unsere-stellen.ch"' not in mc_text:
+        errors.append("[UNSERE-STELLEN-GATE] 'www.unsere-stellen.ch' fehlt in ALLOWED_HOSTS (meta-capi-config.js)!")
+    for r_prefix in routes_map.keys():
+        slash_prefix = r_prefix.rstrip("/") + "/"
+        if slash_prefix not in mc_text:
+            errors.append(f"[UNSERE-STELLEN-GATE] '{slash_prefix}' fehlt in TENANT_REGISTRY pathPrefixes (meta-capi-config.js)!")
+
+    hochuli_html = REPO_ROOT / "hochuli-zimmermann" / "index.html"
+    if hochuli_html.is_file():
+        hh_txt = hochuli_html.read_text(encoding="utf-8", errors="ignore")
+        if "www.unsere-stellen.ch" not in hh_txt:
+            errors.append("[UNSERE-STELLEN-GATE] 'www.unsere-stellen.ch' fehlt in ALLOWED_META_HOSTS (hochuli-zimmermann/index.html)!")
+        if "; Secure" not in hh_txt:
+            errors.append("[UNSERE-STELLEN-GATE] '; Secure' Cookie-Flag fehlt in hochuli-zimmermann/index.html!")
+
     if not quiet:
         if errors:
             print("=" * 72, file=sys.stderr)
@@ -470,16 +522,41 @@ def run_selftest() -> bool:
     errs_9 = run_routing_audit(middleware_override=asset_bypass_mw, quiet=True)
     cond_9 = any("ADS-REVIEW-GUARD-GATE" in e for e in errs_9)
 
-    if cond_1 and cond_2 and cond_3 and cond_4 and cond_5 and cond_6 and cond_7 and cond_8 and cond_9:
+    # Test 10: Host-Block www.unsere-stellen.ch erst NACH /api/contact
+    reordered_mw = mw_text.replace(
+        "  // -1. Produktiv-Perimeter unsere-stellen.ch / www.unsere-stellen.ch (VOR /api/contact & /api/meta-capi*)\n  if (hostname === 'unsere-stellen.ch' || hostname === 'www.unsere-stellen.ch') {\n    return handleUnsereStellenRequest(context, url, hostname);\n  }",
+        "",
+        1,
+    ).replace(
+        "  // 0b. Meta CAPI & Gate-Refresh Edge-Endpunkte direkt durchlassen",
+        "  if (hostname === 'unsere-stellen.ch' || hostname === 'www.unsere-stellen.ch') {\n    return handleUnsereStellenRequest(context, url, hostname);\n  }\n  // 0b. Meta CAPI & Gate-Refresh Edge-Endpunkte direkt durchlassen",
+        1,
+    )
+    errs_10 = run_routing_audit(middleware_override=reordered_mw, quiet=True)
+    cond_10 = any("UNSERE-STELLEN-GATE" in e for e in errs_10)
+
+    # Test 11: Verbotene .svg-Erweiterung in UNSERE_STELLEN_ALLOWED_IMAGES_RE
+    svg_mw = mw_text.replace("(?:jpg|jpeg|png|webp)", "(?:jpg|jpeg|png|webp|svg)", 1)
+    errs_11 = run_routing_audit(middleware_override=svg_mw, quiet=True)
+    cond_11 = any("UNSERE-STELLEN-GATE" in e and "svg" in e for e in errs_11)
+
+    # Test 12: Fehlender /hochuli/zimmermann/ Prefix in meta-capi-config.js
+    mc_raw = META_CAPI_CONFIG_PATH.read_text(encoding="utf-8", errors="ignore")
+    broken_mc = mc_raw.replace(", '/hochuli/zimmermann/'", "").replace("'/hochuli/zimmermann/'", "")
+    errs_12 = run_routing_audit(meta_capi_config_override=broken_mc, quiet=True)
+    cond_12 = any("UNSERE-STELLEN-GATE" in e and "/hochuli/zimmermann/" in e for e in errs_12)
+
+    if cond_1 and cond_2 and cond_3 and cond_4 and cond_5 and cond_6 and cond_7 and cond_8 and cond_9 and cond_10 and cond_11 and cond_12:
         print(
-            "🧪 [verify_embed_routing_gate --self-test] PASS: Alle 9 Negativ-Proben "
-            "(Missing Folder + XFO DENY + Missing Resize + Missing WhatsApp + Shrink-Lock + GoLive SEO/404 + Redirect-Drift + Guard-First + Anti-Asset-Bypass) "
+            "🧪 [verify_embed_routing_gate --self-test] PASS: Alle 12 Negativ-Proben "
+            "(inkl. Host-Block vor /api/contact, keine .svg-Allowlist & UNSERE_STELLEN_ROUTES <-> meta-capi-config.js Sync) "
             "wurden hart blockiert."
         )
         return True
     print(
         f"🚨 [verify_embed_routing_gate --self-test] FAIL: cond_1={cond_1}, cond_2={cond_2}, cond_3={cond_3}, "
-        f"cond_4={cond_4}, cond_5={cond_5}, cond_6={cond_6}, cond_7={cond_7}, cond_8={cond_8}, cond_9={cond_9}",
+        f"cond_4={cond_4}, cond_5={cond_5}, cond_6={cond_6}, cond_7={cond_7}, cond_8={cond_8}, cond_9={cond_9}, "
+        f"cond_10={cond_10}, cond_11={cond_11}, cond_12={cond_12}",
         file=sys.stderr,
     )
     return False

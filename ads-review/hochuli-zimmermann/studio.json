@@ -8,7 +8,7 @@
   "logo": "pool/logo.png",
   "band_meta_text": "Schlossrued · Reinach · Sursee · Aarau · Olten",
   "band_badge_text": "60-Sek.-Check",
-  "destination_display": "embed.magnet-xs.ch/hochuli-zimmermann",
+  "destination_display": "www.unsere-stellen.ch/hochuli/zimmermann",
   "meta_page": {
     "page_id": "338147282708054",
     "page_name": "Unsere Stelle - Deine Story",
@@ -26,7 +26,7 @@
     "optimization_goal": "OFFSITE_CONVERSIONS",
     "pixel_id": "1140761922131157",
     "custom_event_type": "LEAD",
-    "destination_url": "https://embed.magnet-xs.ch/hochuli-zimmermann/",
+    "destination_url": "https://www.unsere-stellen.ch/hochuli/zimmermann/",
     "campaign_name": "Hochuli Zimmermann EFZ 2026",
     "adset_name": "Schlossrued 25km Employment",
     "targeting": {
@@ -158,8 +158,8 @@
   ],
   "ads": [
     {
-      "id": "hook-2-privatkunden",
-      "hook_label": "Hook 2 · Privatkunden",
+      "id": "ad-1-privatkunden",
+      "hook_label": "ANZEIGE 1 · PRIVATKUNDEN",
       "title": "Direkt für Privatkunden statt Elementbau-Fliessband",
       "hero_style": "swiss-bau",
       "image": "pool/ref-planung-aufstockung.jpg",
@@ -171,20 +171,23 @@
       "cta": "APPLY_NOW",
       "cta_label": "Jetzt bewerben",
       "slots": {
-        "kicker_ribbon": "ZIMMERMANN / ZIMMERIN EFZ",
-        "sub_headline": "DIREKT FÜR PRIVATKUNDEN",
-        "main_headline": "Echtes Handwerk statt Fliessband.",
+        "kicker_ribbon": "KEIN FLIESSBAND · PRIVATKUNDEN",
+        "job_title": "ZIMMERMANN / ZIMMERIN",
+        "job_badge": "(EFZ)",
+        "location_line": "Schlossrued – Reinach – Sursee – Aarau – Olten",
         "fact_pills": [
           "Alle 14 Tage neu",
           "Eigenes Ökosystem",
           "Zu zweit am Bau"
         ],
-        "bottom_cta": "60-Sek.-Check ohne Lebenslauf"
+        "bg_veil_opacity": 30,
+        "bg_veil_tone": "light",
+        "band_opacity": 96
       },
       "primary_texts": [
         "Wochenlang am selben Betonklotz stehen und nie mit dem Bauherrn reden? Bei Hochuli baust du direkt für Privatkunden.\n\nAlle 14 Tage startet ein neuer Umbau rund um Schlossrued: zu zweit selbständig Lösungen finden, ohne Ausschreibungs-Chaos und mit Handwerkern aus dem eigenen Haus.",
         "Jeden Tag dieselbe Wand am Hallenband tackern ist nicht dein Ding? Als Zimmermann / Zimmerin EFZ bei uns zählst du auf echten Baustellen.\n\nAbwechslungsreiche Aufstockungen und Sanierungen im Rueder- und Suhrental, kurze Wege statt Autobahn-Stau.",
-        "Direkt für Familien und Landwirte arbeiten, statt in anonymen Grossprojekten unterzugehen. Bei der Hochuli Schlossrued AG kennst du deine Spengler und Dachdecker persönlich.\n\nKurzer 60-Sekunden-Check ohne Lebenslauf direkt zu Stefan Hofmann.",
+        "Direkt für Privatkunden arbeiten, statt in anonymen Grossprojekten unterzugehen. Bei der Hochuli Schlossrued AG kennst du deine Spengler und Dachdecker persönlich.\n\nKurzer 60-Sekunden-Check ohne Lebenslauf direkt zu Stefan Hofmann.",
         "Du löst Probleme lieber selbständig auf der Baustelle als auf Freigaben von fremden Subunternehmern zu warten? Willkommen im eigenen Ökosystem mit 5 Sparten unter einem Dach.",
         "Gesucht: Zimmermann / Zimmerin EFZ mit Lust auf ehrliches Handwerk direkt für Privatkunden. Auch wer sich Richtung Vorarbeiter entwickeln will, findet hier klare Perspektiven."
       ],
@@ -204,8 +207,8 @@
       ]
     },
     {
-      "id": "hook-3-keine-samstagsarbeit",
-      "hook_label": "Hook 3 · Feierabend",
+      "id": "ad-2-feierabend",
+      "hook_label": "ANZEIGE 2 · FEIERABEND",
       "title": "Keine Samstagsarbeit & Freitag 16:30 Uhr Feierabend",
       "hero_style": "deal-kontrast",
       "image": "pool/ref-holzbau-webhaeuschen.jpg",
@@ -217,20 +220,23 @@
       "cta": "APPLY_NOW",
       "cta_label": "Jetzt bewerben",
       "slots": {
-        "kicker_ribbon": "42H-WOCHE · SCHLOSSRUED & UMGEBUNG",
-        "sub_headline": "PLANUNG IM EIGENEN HAUS",
-        "main_headline": "Keine Samstagsarbeit. Punkt.",
+        "kicker_ribbon": "KEIN SAMSTAG · 42H-WOCHE",
+        "job_title": "ZIMMERMANN / ZIMMERIN",
+        "job_badge": "(EFZ)",
+        "location_line": "Schlossrued – Reinach – Sursee – Aarau – Olten",
         "fact_pills": [
           "Freitag 16:30 Uhr",
           "80 % möglich",
           "Kein Pendler-Stau"
         ],
-        "bottom_cta": "In 60 Sek. direkt prüfen"
+        "bg_veil_opacity": 30,
+        "bg_veil_tone": "light",
+        "band_opacity": 96
       },
       "primary_texts": [
         "Freitag um 17:45 Uhr noch im Feierabend-Stau stecken und am Samstag trotzdem auf die Baustelle? Bei Hochuli planen wir sauber im eigenen Haus.\n\n42-Stunden-Woche, am Freitag um 16:30 Uhr Feierabend und grundsätzlich keine Samstagsarbeit. Auch ein 80-%-Pensum ist machbar.",
         "Nicht der Beruf als Zimmermann ermüdet, sondern schlechte Planung und ständige Überstunden. Weil unsere eigene Planungsabteilung vorarbeitet, stimmt der Feierabend.\n\nRegionale Baustellen rund um Schlossrued, Reinach, Sursee, Aarau und Olten.",
-        "Samstag gehört der Familie oder deinen Projekten – nicht der Baustelle. Bei der Hochuli Schlossrued AG gibt es keine Samstagsarbeit und keine Überzeit-Schlacht.\n\nStarte den 60-Sekunden-Check direkt am Handy ohne Papierkram.",
+        "Samstag gehört dir und deiner Freizeit – nicht der Baustelle. Bei der Hochuli Schlossrued AG gibt es keine Samstagsarbeit und keine Überzeit-Schlacht.\n\nStarte den 60-Sekunden-Check direkt am Handy ohne Papierkram.",
         "100 % oder 80 % Pensum als Zimmermann / Zimmerin EFZ? Bei uns geht beides, inklusive online einsehbarem Einsatzplan für maximale Planungssicherheit daheim.",
         "Kurze Anfahrten statt Autobahn-Stau: Unsere Teams arbeiten im engen Umkreis rund um Schlossrued – mit sauberem Feierabend am Freitag um 16:30 Uhr."
       ],
@@ -250,8 +256,8 @@
       ]
     },
     {
-      "id": "hook-5-arbeitssicherheit",
-      "hook_label": "Hook 5 · Haltung",
+      "id": "ad-3-arbeitssicherheit",
+      "hook_label": "ANZEIGE 3 · HALTUNG",
       "title": "100 % Arbeitssicherheit & 300-Franken-Maschinen-Regel",
       "hero_style": "zitat-klartext",
       "image": "pool/team-hauptfoto.jpg",
@@ -263,15 +269,18 @@
       "cta": "APPLY_NOW",
       "cta_label": "Jetzt bewerben",
       "slots": {
-        "kicker_ribbon": "SICHERHEIT & TEAM-RÜCKHALT",
-        "sub_headline": "KEIN PREISDUMPING AUF DEM DACH",
-        "main_headline": "Arbeitssicherheit vor Billigpreis.",
+        "kicker_ribbon": "SICHERHEIT VOR BILLIGPREIS",
+        "job_title": "ZIMMERMANN / ZIMMERIN",
+        "job_badge": "(EFZ)",
+        "location_line": "Schlossrued – Reinach – Sursee – Aarau – Olten",
         "fact_pills": [
           "100 % SUVA-Schutz",
           "Maschine sofort neu",
           "50 % Weiterbildung"
         ],
-        "bottom_cta": "Jetzt direkt kennenlernen"
+        "bg_veil_opacity": 30,
+        "bg_veil_tone": "light",
+        "band_opacity": 96
       },
       "primary_texts": [
         "Im Sommer klemmt draussen eine Maschine für 300 Franken und es heisst: erst beim Jahresgespräch im November? Bei Martin Hochuli wird sofort Ersatz geholt.\n\nDazu kommt unsere klare Haltung: Keine ungesicherten Neubau-Dumpingbaustellen – 100 % Arbeitssicherheit geht immer vor.",
