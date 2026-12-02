@@ -7,6 +7,16 @@ import {
   signGateCookie,
   buildGateSetCookieHeader
 } from './lib/meta-capi-config.js';
+import {
+  isAllowedAdsOriginHost,
+  isAuthConfigured,
+  isSharedStudioAssetPath,
+  isValidSlug,
+  normalizeAndValidateAdsPath,
+  renderLoginHtml,
+  verifySessionCookie,
+  withAdsSecurityHeaders
+} from './lib/ads-review-auth.js';
 
 const VORSCHAU_SLUG_TO_FOLDER = {
   // Clean Equipe GmbH · Karolina Fabic (5727 Oberkulm): Zeigeversion (-v2, -v1, ohne Suffix) -> preview-seit-v2 | Vollversion (-vollversion, -vv) -> preview-seit
@@ -362,7 +372,187 @@ async function maybeAttachMetaGateCookie(context, response) {
   });
 }
 
+async function enforceAdsReviewGuard(context) {
+  try {
+    const url = new URL(context.request.url);
+    const hostname = url.hostname.toLowerCase();
+    const isHead = context.request.method === 'HEAD';
+    const norm = normalizeAndValidateAdsPath(url.pathname);
+    if (!norm.ok) {
+      if (url.pathname.toLowerCase().includes('ads-review') || hostname === 'ads.magnet-xs.ch') {
+        return new Response(isHead ? null : 'Bad Request', {
+          status: 400,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
+      }
+      return null;
+    }
+
+    const isAdsPath = norm.lowerSegments[0] === 'ads-review' || norm.lowerPath.startsWith('/api/ads-review');
+
+    if (hostname === 'ads.magnet-xs.ch') {
+      if (norm.lowerSegments.length === 0) {
+        return new Response(null, {
+          status: 302,
+          headers: { 'Location': `${url.origin}/ads-review/` }
+        });
+      }
+      if (!isAdsPath) {
+        return new Response(isHead ? null : 'Not Found', {
+          status: 404,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
+      }
+    }
+
+    if (!isAdsPath) {
+      return null;
+    }
+
+    if (!isAllowedAdsOriginHost(hostname)) {
+      return new Response(isHead ? null : 'Not Found', {
+        status: 404,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      });
+    }
+
+    if (norm.lowerPath.startsWith('/api/ads-review')) {
+      return await context.next();
+    }
+
+    const accept = (context.request.headers.get('Accept') || '').toLowerCase();
+    const looksLikePage = (
+      norm.lowerPath === '/ads-review' ||
+      norm.lowerPath === '/ads-review/' ||
+      norm.lowerPath.endsWith('/') ||
+      norm.lowerPath.endsWith('.html') ||
+      (norm.lowerSegments.length === 2 && !norm.lowerSegments[1].includes('.')) ||
+      accept.includes('text/html')
+    ) && !isSharedStudioAssetPath(norm.lowerPath) && !norm.lowerPath.endsWith('.json') && !/\.(?:png|jpe?g|webp|gif|svg|css|js|ttf|woff2?)$/i.test(norm.lowerPath);
+
+    if (!isAuthConfigured(context.env)) {
+      if (looksLikePage) {
+        return new Response(isHead ? null : renderLoginHtml('admin', url.pathname, true), {
+          status: 503,
+          headers: { 'Content-Type': 'text/html; charset=utf-8' }
+        });
+      }
+      return new Response(isHead ? null : 'Service Unavailable', {
+        status: 503,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      });
+    }
+
+    const sess = await verifySessionCookie(context.request.headers.get('Cookie') || '', {
+      env: context.env,
+      url
+    });
+
+    if (!sess.valid) {
+      const slugHint = (norm.lowerSegments.length >= 2 && isValidSlug(norm.lowerSegments[1]))
+        ? norm.lowerSegments[1]
+        : 'admin';
+      if (looksLikePage) {
+        return new Response(isHead ? null : renderLoginHtml(slugHint, `${url.pathname}${url.search}`, false), {
+          status: 401,
+          headers: { 'Content-Type': 'text/html; charset=utf-8' }
+        });
+      }
+      return new Response(isHead ? null : 'Unauthorized', {
+        status: 401,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      });
+    }
+
+    // 3-Zonen-Freigabe ohne Asset-Bypass:
+    // Zone 1: Shared Assets (/ads-review/shared/*, studio.css, studio.js) -> jede gueltige Session
+    if (!isSharedStudioAssetPath(norm.lowerPath)) {
+      const isAdminZone = (
+        norm.lowerPath === '/ads-review' ||
+        norm.lowerPath === '/ads-review/' ||
+        norm.lowerPath === '/ads-review/index.html' ||
+        norm.lowerPath === '/ads-review/clients.json'
+      );
+      if (isAdminZone) {
+        if (sess.scope !== '*') {
+          return new Response(isHead ? null : 'Forbidden', {
+            status: 403,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+          });
+        }
+      } else {
+        const targetSlug = norm.lowerSegments[1] || '';
+        if (!isValidSlug(targetSlug)) {
+          return new Response(isHead ? null : 'Not Found', {
+            status: 404,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+          });
+        }
+        if (sess.scope !== '*' && sess.scope !== `client:${targetSlug}`) {
+          return new Response(isHead ? null : 'Forbidden', {
+            status: 403,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+          });
+        }
+      }
+    }
+
+    if ((norm.lowerSegments.length === 1 || (norm.lowerSegments.length === 2 && !norm.lowerSegments[1].includes('.'))) && !norm.lowerPath.endsWith('/')) {
+      return new Response(null, {
+        status: 302,
+        headers: { 'Location': `${url.origin}/${norm.lowerSegments.join('/')}/${url.search}` }
+      });
+    }
+
+    const tailSegments = norm.rawSegments.slice(2);
+    const rebuiltParts = ['ads-review'];
+    if (norm.lowerSegments[1]) {
+      rebuiltParts.push(norm.lowerSegments[1]);
+    }
+    for (const seg of tailSegments) rebuiltParts.push(seg);
+    let assetPath = '/' + rebuiltParts.join('/');
+    if (norm.lowerPath.endsWith('/')) {
+      assetPath += '/index.html';
+    }
+
+    const cleanHeaders = new Headers(context.request.headers);
+    cleanHeaders.delete('if-none-match');
+    cleanHeaders.delete('if-modified-since');
+
+    const assetUrl = new URL(assetPath, url.origin);
+    let assetRes = await context.env.ASSETS.fetch(new Request(assetUrl, {
+      method: isHead ? 'HEAD' : 'GET',
+      headers: cleanHeaders
+    }));
+
+    if (assetRes.status === 301 || assetRes.status === 302) {
+      const loc = assetRes.headers.get('location');
+      if (loc) {
+        assetRes = await context.env.ASSETS.fetch(new Request(new URL(loc, url.origin), {
+          method: isHead ? 'HEAD' : 'GET',
+          headers: cleanHeaders
+        }));
+      }
+    }
+
+    return new Response(isHead ? null : assetRes.body, {
+      status: assetRes.status,
+      statusText: assetRes.statusText,
+      headers: assetRes.headers
+    });
+  } catch (err) {
+    return new Response('Service Unavailable', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    });
+  }
+}
+
 export async function onRequest(context) {
+  const adsGuardResponse = await enforceAdsReviewGuard(context);
+  if (adsGuardResponse) {
+    return applyEnterpriseSecurityHeaders(withAdsSecurityHeaders(adsGuardResponse));
+  }
   const rawResponse = await handleRequestCore(context);
   const gatedResponse = await maybeAttachMetaGateCookie(context, rawResponse);
   return applyEnterpriseSecurityHeaders(gatedResponse);
@@ -634,7 +824,7 @@ async function handleRequestCore(context) {
     if (denyApp) return denyApp;
   }
 
-  const isReservedRoot = ['api', 'login', 'webpilot', 'boardroom', 'brand-gallery', 'client-preview', 'partner', 'partner-jobs', 'reports', 'images', 'css', 'js', 'fonts', 'favicon.ico', 'robots.txt'].includes(rootSegment);
+  const isReservedRoot = ['api', 'ads-review', 'login', 'webpilot', 'boardroom', 'brand-gallery', 'client-preview', 'partner', 'partner-jobs', 'reports', 'images', 'css', 'js', 'fonts', 'favicon.ico', 'robots.txt'].includes(rootSegment);
 
   // 2. Zero-Trust Edge Auth Guard fuer alle Cockpits (statische Read-Only-Vorschauen bleiben lesbar)
   if (rootSegment && (!isReservedRoot || rootSegment === 'webpilot')) {
@@ -671,7 +861,7 @@ async function handleRequestCore(context) {
     const DIRECT_ONLY_FOLDERS = ['zurbuchen', 'cotra', 'muster-holzbau', 'hochuli-zimmermann'];
     const DUAL_EMBED_AND_PREVIEW_FOLDERS = ['hiltbrand'];
     const match = url.pathname.match(/^\/([a-zA-Z0-9_-]+)(\/.*)?$/);
-    if (match && !['api', 'login', 'webpilot', 'boardroom', 'brand-gallery', 'client-preview', 'partner', 'partner-jobs', 'reports', 'mxs-talent', 'images', 'css', 'js', 'fonts'].includes(match[1])) {
+    if (match && !['api', 'ads-review', 'login', 'webpilot', 'boardroom', 'brand-gallery', 'client-preview', 'partner', 'partner-jobs', 'reports', 'mxs-talent', 'images', 'css', 'js', 'fonts'].includes(match[1])) {
       isClientPath = true;
       activeClientSlug = match[1].toLowerCase();
       const rest = match[2];

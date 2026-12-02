@@ -42,6 +42,7 @@ SYSTEM_AND_RESERVED_FOLDERS = {
     ".github",
     ".wrangler",
     "node_modules",
+    "ads-review",
     "artifacts",
     "boardroom",
     "brand-gallery",
@@ -350,6 +351,32 @@ def run_routing_audit(
             except Exception as exc:
                 errors.append(f"[REDIRECTS-SYNC-GATE] Ungueltiges JSON in tenant_redirects.js: {exc}")
 
+
+    # 8. Ads-Review Guard-First, Origin-Isolation & Anti-Asset-Bypass Gate
+    onreq_m = re.search(r"export\s+async\s+function\s+onRequest\s*\([^)]*\)\s*\{([\s\S]*?)\n\}", mw_text)
+    if not onreq_m:
+        errors.append("[ADS-REVIEW-GUARD-GATE] Konnte onRequest() in functions/_middleware.js nicht finden!")
+    else:
+        onreq_body = onreq_m.group(1)
+        guard_pos = onreq_body.find("enforceAdsReviewGuard")
+        first_ret = onreq_body.find("return ")
+        if guard_pos == -1:
+            errors.append("[ADS-REVIEW-GUARD-GATE] enforceAdsReviewGuard() wird in onRequest() nicht aufgerufen!")
+        elif first_ret != -1 and first_ret < guard_pos:
+            errors.append("[ADS-REVIEW-GUARD-GATE] Ein return-Statement steht in onRequest() VOR enforceAdsReviewGuard()!")
+        if "withAdsSecurityHeaders" not in onreq_body:
+            errors.append("[ADS-REVIEW-GUARD-GATE] withAdsSecurityHeaders() fehlt auf der Guard-Antwort in onRequest()!")
+
+    guard_fn_m = re.search(r"async\s+function\s+enforceAdsReviewGuard\s*\([^)]*\)\s*\{([\s\S]*?)\n\}\s*\n\s*export\s+async\s+function\s+onRequest", mw_text)
+    if not guard_fn_m:
+        errors.append("[ADS-REVIEW-GUARD-GATE] Konnte enforceAdsReviewGuard() Definition nicht parsen!")
+    else:
+        guard_fn_body = guard_fn_m.group(1)
+        if "isAllowedAdsOriginHost" not in guard_fn_body or "404" not in guard_fn_body:
+            errors.append("[ADS-REVIEW-GUARD-GATE] Origin-Isolation (isAllowedAdsOriginHost -> 404) fehlt in enforceAdsReviewGuard()!")
+        if "STATIC_ASSET_EXT_RE" in guard_fn_body:
+            errors.append("[ADS-REVIEW-GUARD-GATE] Verbotener STATIC_ASSET_EXT_RE Asset-Bypass in enforceAdsReviewGuard() gefunden!")
+
     if not quiet:
         if errors:
             print("=" * 72, file=sys.stderr)
@@ -425,16 +452,34 @@ def run_selftest() -> bool:
     )
     cond_7 = any("REDIRECTS-SYNC-GATE" in e for e in errs_7)
 
-    if cond_1 and cond_2 and cond_3 and cond_4 and cond_5 and cond_6 and cond_7:
+    # Test 8: Guard-First in onRequest() (fruehes return vor enforceAdsReviewGuard)
+    early_ret_mw = mw_text.replace(
+        "export async function onRequest(context) {\n  const adsGuardResponse = await enforceAdsReviewGuard(context);",
+        "export async function onRequest(context) {\n  return handleRequestCore(context);\n  const adsGuardResponse = await enforceAdsReviewGuard(context);",
+        1,
+    )
+    errs_8 = run_routing_audit(middleware_override=early_ret_mw, quiet=True)
+    cond_8 = any("ADS-REVIEW-GUARD-GATE" in e for e in errs_8)
+
+    # Test 9: Anti-Asset-Bypass in enforceAdsReviewGuard()
+    asset_bypass_mw = mw_text.replace(
+        "if (!isSharedStudioAssetPath(norm.lowerPath)) {",
+        "if (!STATIC_ASSET_EXT_RE.test(norm.lowerPath) && !isSharedStudioAssetPath(norm.lowerPath)) {",
+        1,
+    )
+    errs_9 = run_routing_audit(middleware_override=asset_bypass_mw, quiet=True)
+    cond_9 = any("ADS-REVIEW-GUARD-GATE" in e for e in errs_9)
+
+    if cond_1 and cond_2 and cond_3 and cond_4 and cond_5 and cond_6 and cond_7 and cond_8 and cond_9:
         print(
-            "🧪 [verify_embed_routing_gate --self-test] PASS: Alle 7 Negativ-Proben "
-            "(Missing Folder + XFO DENY + Missing Resize + Missing WhatsApp + Shrink-Lock + GoLive SEO/404 + Redirect-Drift) "
+            "🧪 [verify_embed_routing_gate --self-test] PASS: Alle 9 Negativ-Proben "
+            "(Missing Folder + XFO DENY + Missing Resize + Missing WhatsApp + Shrink-Lock + GoLive SEO/404 + Redirect-Drift + Guard-First + Anti-Asset-Bypass) "
             "wurden hart blockiert."
         )
         return True
     print(
         f"🚨 [verify_embed_routing_gate --self-test] FAIL: cond_1={cond_1}, cond_2={cond_2}, cond_3={cond_3}, "
-        f"cond_4={cond_4}, cond_5={cond_5}, cond_6={cond_6}, cond_7={cond_7}",
+        f"cond_4={cond_4}, cond_5={cond_5}, cond_6={cond_6}, cond_7={cond_7}, cond_8={cond_8}, cond_9={cond_9}",
         file=sys.stderr,
     )
     return False
