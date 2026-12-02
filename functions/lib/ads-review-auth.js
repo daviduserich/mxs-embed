@@ -308,6 +308,7 @@ export function renderLoginHtml(slug, redirectPath, configMissing = false) {
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>${heading}</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230b0e14%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%23e30613%22%2F%3E%3C%2Fsvg%3E">
   <style>
     body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b0e14;color:#f1f5f9;font-family:system-ui,-apple-system,sans-serif;padding:20px}
     .card{max-width:440px;width:100%;background:#131822;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:28px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.08)}
@@ -333,6 +334,7 @@ export function renderLoginHtml(slug, redirectPath, configMissing = false) {
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>${heading}</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230b0e14%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%23e30613%22%2F%3E%3C%2Fsvg%3E">
   <style>
     *{box-sizing:border-box}
     body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b0e14;color:#f1f5f9;font-family:system-ui,-apple-system,sans-serif;padding:20px}
