@@ -6,7 +6,7 @@ import {
   normalizeHexColor,
   renderCreativeIntoContainer,
   validateSlotCounts
-} from '/ads-review/shared/creative-engine.js?v=c2.2';
+} from '/ads-review/shared/creative-engine.js?v=c2.3';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -167,12 +167,22 @@ function decisionLabel(decision) {
   return { text: 'Offen zur Prüfung', cls: '' };
 }
 
-function sanitizeImageForExport(src, poolLookup) {
+function sanitizeImageForExport(src, poolLookup, slug = '') {
   const val = String(src || '');
-  if (!val.startsWith('blob:')) return val;
-  const hit = poolLookup.find((item) => item.src === val);
-  const fname = hit ? hit.filename : 'custom-upload.jpg';
-  return `pool/${fname.replace(/^.*[\\/]/, '')}`;
+  if (val.startsWith('blob:')) {
+    const hit = poolLookup.find((item) => item.src === val);
+    const fname = hit ? hit.filename : 'custom-upload.jpg';
+    return `pool/${fname.replace(/^.*[\\/]/, '')}`;
+  }
+  const prefix = slug ? `/ads-review/${encodeURIComponent(slug)}/` : '';
+  if (prefix && val.startsWith(prefix)) {
+    return val.slice(prefix.length);
+  }
+  const rawPrefix = slug ? `/ads-review/${slug}/` : '';
+  if (rawPrefix && val.startsWith(rawPrefix)) {
+    return val.slice(rawPrefix.length);
+  }
+  return val;
 }
 
 function attachScaledStage(wrapEl, creativeConfig, options = {}) {
@@ -331,28 +341,61 @@ async function initClientMode(slug) {
   const studioData = await fetchJsonStrict(`/ads-review/${encodeURIComponent(slug)}/studio.json`);
   state.studioData = studioData;
 
+  function resolveImageSrc(imgVal) {
+    const v = String(imgVal || '').trim();
+    if (!v) return '';
+    if (v.startsWith('blob:') || v.startsWith('http://') || v.startsWith('https://') || v.startsWith('/')) {
+      return v;
+    }
+    return `/ads-review/${slug}/${v}`;
+  }
+
+  for (const adItem of (studioData.ads || [])) {
+    const rawSlots = adItem.slots || {};
+    adItem.slots = {
+      ...rawSlots,
+      kicker_ribbon: rawSlots.kicker_ribbon || '',
+      job_title: rawSlots.job_title ?? rawSlots.main_headline ?? '',
+      job_badge: rawSlots.job_badge || '',
+      location_line: rawSlots.location_line ?? studioData.band_meta_text ?? '',
+      fact_pills: Array.isArray(rawSlots.fact_pills) ? [...rawSlots.fact_pills] : [],
+      show_logo: rawSlots.show_logo !== false,
+      bg_veil_opacity: Number(rawSlots.bg_veil_opacity ?? 30),
+      bg_veil_tone: rawSlots.bg_veil_tone === 'dark' ? 'dark' : 'light',
+      band_opacity: Number(rawSlots.band_opacity ?? 96)
+    };
+  }
+
+  const initialStudioSnapshot = JSON.parse(JSON.stringify({
+    brand_color: normalizeHexColor(studioData.brand_color || '#e30613'),
+    ads: studioData.ads || []
+  }));
+
   const titleEl = document.getElementById('client-title');
   const kickerEl = document.getElementById('client-kicker');
   if (titleEl) titleEl.textContent = studioData.client_name || slug;
   if (kickerEl) kickerEl.textContent = `${studioData.role_title || 'Recruiting Ads'} · MXS ADS STUDIO`;
 
-  // Designer-Defaults aus erstem Ad laden
-  const firstAd = (studioData.ads || [])[0];
-  state.designer.brandColor = normalizeHexColor(studioData.brand_color || '#e30613');
-  if (firstAd) {
-    state.designer.heroStyle = firstAd.hero_style || 'swiss-bau';
-    state.designer.imageSrc = firstAd.image ? `/ads-review/${slug}/${firstAd.image}` : '';
-    state.designer.slots = {
-      kicker_ribbon: firstAd.slots?.kicker_ribbon || '',
-      job_title: firstAd.slots?.job_title ?? firstAd.slots?.main_headline ?? '',
-      job_badge: firstAd.slots?.job_badge || '',
-      location_line: firstAd.slots?.location_line ?? studioData.band_meta_text ?? '',
-      fact_pills: [...(firstAd.slots?.fact_pills || [])],
-      bg_veil_opacity: Number(firstAd.slots?.bg_veil_opacity ?? 30),
-      bg_veil_tone: firstAd.slots?.bg_veil_tone === 'dark' ? 'dark' : 'light',
-      band_opacity: Number(firstAd.slots?.band_opacity ?? 96)
-    };
+  function getActiveAd() {
+    const adsList = studioData.ads || [];
+    if (adsList.length === 0) return null;
+    if (state.review.activeAdIndex < 0 || state.review.activeAdIndex >= adsList.length) {
+      state.review.activeAdIndex = 0;
+    }
+    return adsList[state.review.activeAdIndex];
   }
+
+  function syncDesignerFromActiveAd() {
+    const ad = getActiveAd();
+    state.designer.brandColor = normalizeHexColor(studioData.brand_color || '#e30613');
+    if (ad) {
+      state.designer.heroStyle = ad.hero_style || 'swiss-bau';
+      state.designer.imageSrc = resolveImageSrc(ad.image);
+      state.designer.slots = ad.slots;
+    }
+  }
+
+  syncDesignerFromActiveAd();
 
   async function refreshFeedback() {
     try {
@@ -565,6 +608,10 @@ async function initClientMode(slug) {
       useBtn.type = 'button';
       useBtn.prepend(createLucideIcon('palette', 15));
       useBtn.addEventListener('click', () => {
+        const activeAd = getActiveAd();
+        if (activeAd) {
+          activeAd.image = item.source === 'pool' ? `pool/${item.filename}` : item.src;
+        }
         state.designer.imageSrc = item.src;
         switchTab('designer');
       });
@@ -580,6 +627,9 @@ async function initClientMode(slug) {
   function renderDesignerTab() {
     const panel = document.getElementById('tab-designer');
     clearNode(panel);
+    syncDesignerFromActiveAd();
+    const activeAd = getActiveAd();
+    const adsList = studioData.ads || [];
 
     const grid = el('div', 'studio-grid-2');
 
@@ -587,6 +637,34 @@ async function initClientMode(slug) {
     const ctrlCard = el('div', 'studio-card');
     ctrlCard.appendChild(el('span', 'studio-kicker', 'CI-FARBBALKEN & BÄNDER'));
     ctrlCard.appendChild(el('h2', 'studio-section-heading', 'Scroll-Stopp-Hierarchie, Transparenz & Safe-Zones'));
+
+    // Anzeigen-Umschalter (synchron mit Tab 3)
+    if (adsList.length > 0) {
+      const adSelField = el('div', 'studio-field');
+      const adSelLr = el('div', 'studio-label-row');
+      adSelLr.appendChild(el('span', '', 'Aktive Anzeige (synchron mit Tab 3)'));
+      if (activeAd) {
+        adSelLr.appendChild(el('span', 'studio-badge', activeAd.id));
+      }
+      adSelField.appendChild(adSelLr);
+      const adSelRow = el('div', 'studio-pill-row');
+      adsList.forEach((adItem, idx) => {
+        const isAct = state.review.activeAdIndex === idx;
+        const adBtn = el('button', `studio-btn ${isAct ? 'studio-btn-primary' : ''}`, `Anzeige ${idx + 1}`);
+        adBtn.type = 'button';
+        adBtn.dataset.designerAdIndex = String(idx);
+        adBtn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+        adBtn.addEventListener('click', () => {
+          state.review.activeAdIndex = idx;
+          state.review.expandedPrimary = false;
+          syncDesignerFromActiveAd();
+          renderDesignerTab();
+        });
+        adSelRow.appendChild(adBtn);
+      });
+      adSelField.appendChild(adSelRow);
+      ctrlCard.appendChild(adSelField);
+    }
 
     // CI Color + WCAG
     const colorField = el('div', 'studio-field');
@@ -637,6 +715,29 @@ async function initClientMode(slug) {
       renderDesignerTab();
     });
     fmtRow.appendChild(szBtn);
+
+    const isLogoOn = state.designer.slots.show_logo !== false;
+    const logoBtn = el(
+      'button',
+      `studio-btn ${isLogoOn ? 'studio-btn-ok' : ''}`,
+      `Firmenlogo im Bild: ${isLogoOn ? 'An' : 'Aus'}`
+    );
+    logoBtn.type = 'button';
+    logoBtn.id = 'btn-toggle-show-logo';
+    logoBtn.setAttribute('aria-pressed', isLogoOn ? 'true' : 'false');
+    logoBtn.addEventListener('click', () => {
+      const nextVal = !(state.designer.slots.show_logo !== false);
+      state.designer.slots.show_logo = nextVal;
+      if (activeAd && activeAd.slots) {
+        activeAd.slots.show_logo = nextVal;
+      }
+      logoBtn.textContent = `Firmenlogo im Bild: ${nextVal ? 'An' : 'Aus'}`;
+      logoBtn.className = `studio-btn ${nextVal ? 'studio-btn-ok' : ''}`;
+      logoBtn.setAttribute('aria-pressed', nextVal ? 'true' : 'false');
+      updateDesignerPreview();
+    });
+    fmtRow.appendChild(logoBtn);
+
     fmtField.appendChild(fmtRow);
     ctrlCard.appendChild(fmtField);
 
@@ -734,6 +835,7 @@ async function initClientMode(slug) {
       pBtn.appendChild(el('span', 'studio-muted', preset.description));
       pBtn.addEventListener('click', () => {
         state.designer.heroStyle = preset.id;
+        if (activeAd) activeAd.hero_style = preset.id;
         renderDesignerTab();
       });
       presetGrid.appendChild(pBtn);
@@ -755,6 +857,9 @@ async function initClientMode(slug) {
     }
     imgSelect.addEventListener('change', () => {
       state.designer.imageSrc = imgSelect.value;
+      if (activeAd) {
+        activeAd.image = sanitizeImageForExport(imgSelect.value, getAllPoolItems(), slug);
+      }
       updateDesignerPreview();
     });
     imgField.appendChild(imgSelect);
@@ -807,20 +912,38 @@ async function initClientMode(slug) {
     pillsField.appendChild(pillsInp);
     ctrlCard.appendChild(pillsField);
 
-    // JSON Export (rewrites blob: to pool/<filename>)
+    // JSON Export (rewrites blob: to pool/<filename>) + Zuruecksetzen
+    const actionRow = el('div', 'studio-pill-row');
     const exportBtn = el('button', 'studio-btn studio-btn-primary', 'Konfiguration als JSON exportieren');
     exportBtn.type = 'button';
     exportBtn.id = 'btn-export-designer-json';
     exportBtn.prepend(createLucideIcon('download', 16));
+    const resetBtn = el('button', 'studio-btn studio-btn-ghost', 'Zurücksetzen');
+    resetBtn.type = 'button';
+    resetBtn.id = 'btn-reset-designer-ad';
+    resetBtn.addEventListener('click', () => {
+      const idx = state.review.activeAdIndex;
+      const origAd = (initialStudioSnapshot.ads || [])[idx];
+      studioData.brand_color = initialStudioSnapshot.brand_color;
+      if (origAd && studioData.ads && studioData.ads[idx]) {
+        studioData.ads[idx] = JSON.parse(JSON.stringify(origAd));
+      }
+      syncDesignerFromActiveAd();
+      renderDesignerTab();
+    });
+    actionRow.appendChild(exportBtn);
+    actionRow.appendChild(resetBtn);
+
     const exportOutput = document.createElement('pre');
     exportOutput.id = 'designer-export-output';
     exportOutput.className = 'matrix-item';
     exportOutput.style.display = 'none';
     exportOutput.style.marginTop = '12px';
     exportBtn.addEventListener('click', () => {
-      const safeImage = sanitizeImageForExport(state.designer.imageSrc, getAllPoolItems());
+      const safeImage = sanitizeImageForExport(state.designer.imageSrc, getAllPoolItems(), slug);
       const payload = {
         client_slug: slug,
+        ad_id: activeAd ? activeAd.id : '',
         brand_color: state.designer.brandColor,
         hero_style: state.designer.heroStyle,
         format: state.designer.format,
@@ -830,7 +953,7 @@ async function initClientMode(slug) {
       exportOutput.textContent = JSON.stringify(payload, null, 2);
       exportOutput.style.display = 'block';
     });
-    ctrlCard.appendChild(exportBtn);
+    ctrlCard.appendChild(actionRow);
     ctrlCard.appendChild(exportOutput);
 
     // Right column: Live Scaled Preview
@@ -857,6 +980,7 @@ async function initClientMode(slug) {
         heroStyle: state.designer.heroStyle,
         brandColor: state.designer.brandColor,
         brandName: studioData.client_name,
+        roleTitle: studioData.role_title || '',
         imageSrc: state.designer.imageSrc,
         logoSrc: studioData.logo ? `/ads-review/${slug}/${studioData.logo}` : '',
         bandMetaText: studioData.band_meta_text || '',
@@ -876,12 +1000,14 @@ async function initClientMode(slug) {
 
     picker.addEventListener('input', () => {
       state.designer.brandColor = normalizeHexColor(picker.value);
+      studioData.brand_color = state.designer.brandColor;
       hexInput.value = state.designer.brandColor;
       updateWcagBadge();
       updateDesignerPreview();
     });
     hexInput.addEventListener('change', () => {
       state.designer.brandColor = normalizeHexColor(hexInput.value, state.designer.brandColor);
+      studioData.brand_color = state.designer.brandColor;
       hexInput.value = state.designer.brandColor;
       picker.value = state.designer.brandColor;
       updateWcagBadge();
@@ -929,6 +1055,7 @@ async function initClientMode(slug) {
       btn.addEventListener('click', () => {
         state.review.activeAdIndex = idx;
         state.review.expandedPrimary = false;
+        syncDesignerFromActiveAd();
         renderReviewTab();
       });
       stepper.appendChild(btn);
@@ -973,6 +1100,10 @@ async function initClientMode(slug) {
 
     const phoneScreen = el('div', `phone-screen ${isStoryMode ? 'is-story' : 'is-feed'}`);
     phoneScreen.id = 'review-phone-screen';
+    if (!isStoryMode) {
+      phoneScreen.tabIndex = 0;
+      phoneScreen.setAttribute('aria-label', 'Scrollbare Smartphone-Feed-Vorschau');
+    }
     const phoneStageWrap = el('div', 'creative-scale-wrap');
     phoneStageWrap.id = 'review-phone-stage-wrap';
 
@@ -1063,9 +1194,8 @@ async function initClientMode(slug) {
       phoneScreen.appendChild(phoneStageWrap);
 
       const phFooter = el('div', 'meta-phone-footer');
-      const phFootTxt = el('div');
-      phFootTxt.style.minWidth = '0';
-      phFootTxt.appendChild(el('div', 'meta-phone-sponsored', studioData.destination_display || 'www.unsere-stellen.ch/hochuli/zimmermann'));
+      const phFootTxt = el('div', 'meta-phone-footer-text');
+      phFootTxt.appendChild(el('div', 'meta-phone-sponsored phone-feed-domain', studioData.destination_display || 'www.unsere-stellen.ch'));
       const hlEl = el('div', 'meta-phone-page', activeHeadline);
       hlEl.id = 'review-phone-headline';
       phFootTxt.appendChild(hlEl);
@@ -1220,7 +1350,8 @@ async function initClientMode(slug) {
         heroStyle: ad.hero_style || 'swiss-bau',
         brandColor: studioData.brand_color || '#e30613',
         brandName: studioData.client_name,
-        imageSrc: ad.image ? `/ads-review/${slug}/${ad.image}` : '',
+        roleTitle: studioData.role_title || '',
+        imageSrc: resolveImageSrc(ad.image),
         logoSrc: studioData.logo ? `/ads-review/${slug}/${studioData.logo}` : '',
         bandMetaText: studioData.band_meta_text || '',
         bandBadgeText: studioData.band_badge_text || '60-Sek.-Check',

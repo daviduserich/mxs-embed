@@ -60,7 +60,7 @@ export const CI_BAND_FORMATS = {
 };
 
 export const SLOT_LIMITS = {
-  kicker_ribbon: { label: 'Hook / Kicker-Ribbon (Oben Links)', min: 10, ideal: 28, max: 42, maxWidthPct: 72 },
+  kicker_ribbon: { label: 'Hook / Kicker-Ribbon (Oben Links)', min: 10, ideal: 28, max: 44, maxWidthPct: 72 },
   job_title: { label: 'Berufstitel (CI-Balken Gross)', min: 6, ideal: 24, max: 38 },
   job_badge: { label: 'Titel-Zusatz (z. B. (EFZ))', min: 0, ideal: 6, max: 14 },
   location_line: { label: 'Einsatzgebiet / Orte (Zeile 2)', min: 6, ideal: 45, max: 65 },
@@ -626,10 +626,12 @@ export function renderCreativeIntoContainer(containerEl, config = {}) {
     kickerEl.style.color = '#ffffff';
     kickerEl.style.border = '1px solid rgba(255,255,255,0.24)';
   }
-  kickerEl.textContent = kickerText || 'REGIONAL · ECHT · FESTANSTELLUNG';
+  kickerEl.textContent = kickerText || String(config.roleTitle || '').trim() || 'Direkt vom Arbeitgeber';
   topRow.appendChild(kickerEl);
 
-  if (config.logoSrc) {
+  const showLogo = slots.show_logo !== false;
+  const logoRendered = Boolean(showLogo && config.logoSrc);
+  if (logoRendered) {
     const logoBox = document.createElement('div');
     logoBox.className = 'mxs-creative-logo-box';
     const logoImg = document.createElement('img');
@@ -659,7 +661,7 @@ export function renderCreativeIntoContainer(containerEl, config = {}) {
   }
 
   // Zeile 1: GROSS job_title + Inline-Zusatz job_badge
-  const resolvedJobTitle = String(slots.job_title ?? slots.main_headline ?? '').trim() || 'ZIMMERMANN / ZIMMERIN';
+  const resolvedJobTitle = String(slots.job_title ?? slots.main_headline ?? '').trim() || String(config.roleTitle || config.brandName || 'OFFENE STELLE').trim().toUpperCase();
   const resolvedJobBadge = String(slots.job_badge || '').trim();
 
   const titleRow = document.createElement('div');
@@ -780,6 +782,7 @@ export function renderCreativeIntoContainer(containerEl, config = {}) {
     height: fmt.height,
     fittedFontPx,
     contrast,
-    slotValidation
+    slotValidation,
+    logoRendered
   };
 }
