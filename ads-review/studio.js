@@ -6,7 +6,7 @@ import {
   normalizeHexColor,
   renderCreativeIntoContainer,
   validateSlotCounts
-} from '/ads-review/shared/creative-engine.js?v=c2.5';
+} from '/ads-review/shared/creative-engine.js?v=c3.0';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -20,7 +20,10 @@ const LUCIDE_PATHS = {
   palette: ['M12 2a10 10 0 0 0 0 20 2 2 0 0 0 2-2v-.5a2 2 0 0 1 2-2h1.5a4.5 4.5 0 0 0 0-9H17a5 5 0 0 1-5-5z'],
   smartphone: ['M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z', 'M12 18h.01'],
   chevronUp: ['M18 15l-6-6-6 6'],
-  messageSquare: ['M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z']
+  messageSquare: ['M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'],
+  refresh: ['M23 4v6h-6', 'M1 20v-6h6', 'M3.51 9a9 9 0 0 1 14.85-3.36L23 10', 'M1 14l4.64 4.36A9 9 0 0 0 20.49 15'],
+  archive: ['M21 8v13H3V8', 'M1 3h22v5H1z', 'M10 12h4'],
+  shield: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z']
 };
 
 function createLucideIcon(name, size = 16) {
@@ -404,6 +407,15 @@ async function initClientMode(slug) {
       generalError: null,
       poolNoteDraft: '',
       feedbackLoadSeq: 0
+    },
+    releases: {
+      items: [],
+      filter: 'all',
+      isLoading: false,
+      error: null,
+      loadedOnce: false,
+      loadSeq: 0,
+      abortController: null
     }
   };
   const isAdminSession = () => state.sessionScope === '*';
@@ -488,6 +500,41 @@ async function initClientMode(slug) {
     } catch (err) {
       if (seq !== state.review.feedbackLoadSeq) return;
       state.review.lastMessage = { type: 'err', text: `Feedback-Server nicht erreichbar: ${err.message}` };
+    }
+  }
+
+  async function refreshReleases() {
+    if (state.releases.abortController) {
+      state.releases.abortController.abort();
+    }
+    const controller = new AbortController();
+    state.releases.abortController = controller;
+    const seq = ++state.releases.loadSeq;
+    state.releases.isLoading = true;
+    state.releases.error = null;
+    if (state.activeTab === 'releases') renderReleasesTab();
+
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const data = await fetchJsonStrict(
+        `/api/ads-review-releases?slug=${encodeURIComponent(slug)}&limit=50`,
+        { signal: controller.signal }
+      );
+      if (seq !== state.releases.loadSeq) return;
+      state.releases.items = Array.isArray(data?.releases) ? data.releases : [];
+      state.releases.loadedOnce = true;
+    } catch (err) {
+      if (seq !== state.releases.loadSeq) return;
+      state.releases.error = err?.name === 'AbortError'
+        ? 'Zeitüberschreitung beim Laden der Meta-Freigaben (8 Sek.). Bitte erneut versuchen.'
+        : `Meta-Freigaben konnten nicht geladen werden: ${err.message}`;
+    } finally {
+      clearTimeout(timer);
+      if (seq === state.releases.loadSeq) {
+        state.releases.isLoading = false;
+        state.releases.abortController = null;
+        if (state.activeTab === 'releases') renderReleasesTab();
+      }
     }
   }
 
@@ -2013,6 +2060,253 @@ async function initClientMode(slug) {
     );
   }
 
+  function releaseStatusMeta(status) {
+    if (status === 'live') return { text: 'Studio-Status: Live dokumentiert', cls: 'is-ok' };
+    if (status === 'archived') return { text: 'Studio-Status: Archiviert', cls: '' };
+    return { text: 'Studio-Status: Pausiert', cls: 'is-warn' };
+  }
+
+  function buildReleaseAssetUrl(relPath) {
+    if (!relPath || typeof relPath !== 'string') return '';
+    const clean = relPath.replace(/^\/+/, '');
+    if (!clean) return '';
+    const encodedTail = clean.split('/').map((seg) => encodeURIComponent(seg)).join('/');
+    return `/ads-review/${encodeURIComponent(slug)}/${encodedTail}`;
+  }
+
+  function pickPreviewAsset(frozenAssets) {
+    if (!frozenAssets || typeof frozenAssets !== 'object') return null;
+    for (const fmt of ['4x5', '1x1', '9x16']) {
+      if (frozenAssets[fmt] && typeof frozenAssets[fmt] === 'object') {
+        return { fmt, asset: frozenAssets[fmt] };
+      }
+    }
+    const keys = Object.keys(frozenAssets);
+    if (keys.length > 0 && frozenAssets[keys[0]] && typeof frozenAssets[keys[0]] === 'object') {
+      return { fmt: keys[0], asset: frozenAssets[keys[0]] };
+    }
+    return null;
+  }
+
+  function makeReleaseImgFallback(msg) {
+    const fb = el('div', 'release-img-fallback');
+    fb.appendChild(createLucideIcon('archive', 22));
+    fb.appendChild(el('span', '', msg));
+    return fb;
+  }
+
+  function renderReleasesTab() {
+    const panel = document.getElementById('tab-releases');
+    if (!panel) return;
+    clearNode(panel);
+
+    const allItems = Array.isArray(state.releases.items) ? state.releases.items : [];
+    const activePausedCount = allItems.filter((r) => r.status !== 'archived').length;
+    const archivedCount = allItems.filter((r) => r.status === 'archived').length;
+
+    const filtered = allItems.filter((r) => {
+      if (state.releases.filter === 'active_paused') return r.status !== 'archived';
+      if (state.releases.filter === 'archived') return r.status === 'archived';
+      return true;
+    });
+
+    const headCard = el('div', 'studio-card');
+    headCard.appendChild(el('span', 'studio-kicker', 'META ADS HISTORIE (NUR ANSICHT)'));
+    headCard.appendChild(el('h2', 'studio-section-heading', '4. Bei Meta & Archiv'));
+
+    const roleHint = isAdminSession()
+      ? 'Admin-Ansicht: Steuerung von Live-Schaltung und Archivierung erfolgt über CLI oder Chat durch magnet-Xs (0 Schreibzugriffe aus dem Browser).'
+      : 'Kunden-Ansicht (Nur Ansicht): Status-Pflege erfolgt durch magnet-Xs. Alle übergebenen Versionen bleiben unveränderlich dokumentiert.';
+    const notice = el('div', 'studio-status-banner', roleHint);
+    headCard.appendChild(notice);
+
+    const toolbar = el('div', 'releases-toolbar');
+    const filterRow = el('div', 'studio-pill-row');
+    const filters = [
+      { key: 'all', label: `Alle (${allItems.length})` },
+      { key: 'active_paused', label: `Aktiv & Pausiert (${activePausedCount})` },
+      { key: 'archived', label: `Archiv (${archivedCount})` }
+    ];
+    for (const f of filters) {
+      const btn = el('button', `studio-btn${state.releases.filter === f.key ? ' is-active' : ''}`, f.label);
+      btn.type = 'button';
+      btn.dataset.releaseFilter = f.key;
+      btn.addEventListener('click', () => {
+        state.releases.filter = f.key;
+        renderReleasesTab();
+      });
+      filterRow.appendChild(btn);
+    }
+    toolbar.appendChild(filterRow);
+
+    const refreshBtn = el('button', 'studio-btn', '');
+    refreshBtn.type = 'button';
+    refreshBtn.id = 'btn-refresh-releases';
+    refreshBtn.disabled = state.releases.isLoading;
+    refreshBtn.appendChild(createLucideIcon('refresh', 14));
+    refreshBtn.appendChild(el('span', '', state.releases.isLoading ? 'Lädt...' : 'Aktualisieren'));
+    refreshBtn.addEventListener('click', () => {
+      refreshReleases();
+    });
+    toolbar.appendChild(refreshBtn);
+    headCard.appendChild(toolbar);
+    panel.appendChild(headCard);
+
+    if (state.releases.error) {
+      panel.appendChild(el('div', 'studio-status-banner is-err', state.releases.error));
+    }
+
+    if (state.releases.isLoading && !state.releases.loadedOnce) {
+      const loadCard = el('div', 'studio-card');
+      loadCard.appendChild(el('p', 'studio-muted', 'Meta-Freigaben werden geladen...'));
+      panel.appendChild(loadCard);
+      return;
+    }
+
+    if (filtered.length === 0) {
+      const emptyCard = el('div', 'studio-card');
+      const emptyMsg = allItems.length === 0
+        ? 'Noch keine Werbeanzeigen an Meta übergeben. Sobald eine Anzeige per CLI übertragen wird, erscheint hier der unveränderliche Nachweis mit Meta-IDs, Budget, UTM-Tags und Bild-Prüfsumme.'
+        : 'Keine Einträge in diesem Filter.';
+      emptyCard.appendChild(el('p', 'studio-muted', emptyMsg));
+      panel.appendChild(emptyCard);
+      return;
+    }
+
+    const list = el('div', 'releases-list');
+    for (const rel of filtered) {
+      const card = el('article', 'release-card');
+      card.dataset.releaseKey = rel.release_key || '';
+
+      // Left media preview (content-addressed PNG)
+      const mediaBox = el('div', 'release-media-box');
+      const previewFrame = el('div', 'release-preview-frame');
+      const picked = pickPreviewAsset(rel.frozen_assets);
+      const imgUrl = picked ? buildReleaseAssetUrl(picked.asset.rel_path) : '';
+      if (imgUrl) {
+        const img = document.createElement('img');
+        img.className = 'release-preview-img';
+        img.src = imgUrl;
+        img.alt = `${rel.ad_id || 'Anzeige'} v${rel.version || 1} (${picked.fmt})`;
+        img.loading = 'lazy';
+        img.addEventListener('error', () => {
+          clearNode(previewFrame);
+          previewFrame.appendChild(makeReleaseImgFallback('Vorschaubild wird nach Deploy sichtbar.'));
+        });
+        previewFrame.appendChild(img);
+      } else {
+        previewFrame.appendChild(makeReleaseImgFallback('Bild direkt über Meta Image-Hash referenziert.'));
+      }
+      mediaBox.appendChild(previewFrame);
+      if (picked) {
+        const shaShort = picked.asset.sha256 ? `SHA ${String(picked.asset.sha256).slice(0, 12)}` : 'Meta-Hash';
+        mediaBox.appendChild(el('div', 'studio-muted tabular-nums', `${picked.fmt} · ${shaShort}`));
+      }
+      card.appendChild(mediaBox);
+
+      // Right details body
+      const body = el('div', 'release-body');
+      const head = el('div', 'release-card-head');
+      const titleWrap = el('div');
+      const payload = rel.frozen_payload && typeof rel.frozen_payload === 'object' ? rel.frozen_payload : {};
+      const kickerTxt = payload.hook_label || rel.ad_id || 'Anzeige';
+      titleWrap.appendChild(el('span', 'studio-kicker', kickerTxt));
+      titleWrap.appendChild(el('h3', 'release-card-title', payload.name || rel.meta_ad_name || rel.ad_id || 'Meta Release'));
+      head.appendChild(titleWrap);
+
+      const badges = el('div', 'release-badges');
+      badges.appendChild(el('span', 'studio-badge tabular-nums', `v${rel.version || 1}`));
+      const stMeta = releaseStatusMeta(rel.status);
+      badges.appendChild(el('span', `studio-badge ${stMeta.cls}`.trim(), stMeta.text));
+      head.appendChild(badges);
+      body.appendChild(head);
+
+      const budgetModeStr = String(rel.budget_mode || 'abo').toUpperCase();
+      const budgetChfStr = rel.daily_budget_chf != null
+        ? `CHF ${Number(rel.daily_budget_chf).toFixed(2)} / Tag`
+        : 'Kampagnen-Laufzeitbudget';
+      const metaEntries = [
+        { label: 'Release-Key', val: rel.release_key || '-' },
+        { label: 'Übergeben am', val: `${formatDateCh(rel.created_at) || '-'} · ${rel.deployed_by || 'cli'}` },
+        { label: 'Budget & Gebot', val: `${budgetModeStr} · ${budgetChfStr} · ${rel.bid_strategy || '-'}` },
+        { label: 'Region', val: rel.region_summary || '-' },
+        { label: 'Meta-Konto', val: rel.meta_account_id || '-' },
+        { label: 'Kampagne', val: `${rel.meta_campaign_name || '-'} (ID: ${rel.meta_campaign_id || '-'})` },
+        { label: 'AdSet', val: `${rel.meta_adset_name || '-'} (ID: ${rel.meta_adset_id || '-'})` },
+        { label: 'Creative / Ad ID', val: `Creative ${rel.meta_creative_id || '-'} / Ad ${rel.meta_ad_id || '-'}` },
+        { label: 'Ziel-URL', val: rel.destination_url || '-', wide: true },
+        { label: 'UTM-Tags', val: rel.url_tags || '-', wide: true },
+        { label: 'Manifest SHA-256', val: rel.manifest_sha256 || '-', wide: true }
+      ];
+
+      const metaGrid = el('div', 'release-meta-grid');
+      for (const m of metaEntries) {
+        const box = el('div', `release-meta-item${m.wide ? ' is-wide' : ''}`);
+        box.appendChild(el('span', 'release-meta-label', m.label));
+        box.appendChild(el('span', 'release-meta-value', m.val));
+        metaGrid.appendChild(box);
+      }
+      body.appendChild(metaGrid);
+
+      const details = el('details', 'release-details');
+      const summary = el('summary', '', '');
+      summary.appendChild(el('span', '', 'Eingefrorene 5×5×5-Texte, Slots & Datei-Hashes anzeigen'));
+      summary.appendChild(createLucideIcon('shield', 14));
+      details.appendChild(summary);
+
+      const dBody = el('div', 'release-details-body');
+      const addTextBlock = (title, arr) => {
+        if (!Array.isArray(arr) || arr.length === 0) return;
+        const blk = el('div');
+        blk.appendChild(el('h4', 'release-details-block-title', `${title} (${arr.length})`));
+        const ul = el('ol', 'release-details-list');
+        for (const item of arr) {
+          ul.appendChild(el('li', '', String(item)));
+        }
+        blk.appendChild(ul);
+        dBody.appendChild(blk);
+      };
+
+      addTextBlock('Primärtexte', payload.primary_texts);
+      addTextBlock('Überschriften', payload.headlines);
+      addTextBlock('Beschreibungen', payload.descriptions);
+
+      if (payload.slots && typeof payload.slots === 'object' && Object.keys(payload.slots).length > 0) {
+        const slotBlk = el('div');
+        slotBlk.appendChild(el('h4', 'release-details-block-title', 'Eingefrorene Creative-Slots'));
+        const slotUl = el('ul', 'release-details-list');
+        for (const [sk, sv] of Object.entries(payload.slots)) {
+          const valStr = Array.isArray(sv) ? sv.join(' · ') : String(sv);
+          slotUl.appendChild(el('li', 'tabular-nums', `${sk}: ${valStr}`));
+        }
+        slotBlk.appendChild(slotUl);
+        dBody.appendChild(slotBlk);
+      }
+
+      if (rel.frozen_assets && typeof rel.frozen_assets === 'object') {
+        const assetBlk = el('div');
+        assetBlk.appendChild(el('h4', 'release-details-block-title', 'Eingefrorene Bild-Assets & SHA-256'));
+        const assetUl = el('ul', 'release-details-list');
+        for (const [fmtKey, aObj] of Object.entries(rel.frozen_assets)) {
+          if (!aObj || typeof aObj !== 'object') continue;
+          const desc = aObj.rel_path
+            ? `${fmtKey}: ${aObj.rel_path} (SHA-256: ${aObj.sha256 || '-'})`
+            : `${fmtKey}: Meta Image-Hash ${aObj.meta_image_hash || '-'} (ohne lokales PNG)`;
+          assetUl.appendChild(el('li', 'tabular-nums', desc));
+        }
+        assetBlk.appendChild(assetUl);
+        dBody.appendChild(assetBlk);
+      }
+
+      details.appendChild(dBody);
+      body.appendChild(details);
+      card.appendChild(body);
+      list.appendChild(card);
+    }
+
+    panel.appendChild(list);
+  }
+
   function switchTab(tabKey) {
     state.activeTab = tabKey;
     state.review.lastMessage = null;
@@ -2025,6 +2319,12 @@ async function initClientMode(slug) {
     if (tabKey === 'pool') renderPoolTab();
     if (tabKey === 'designer') renderDesignerTab();
     if (tabKey === 'review') renderReviewTab();
+    if (tabKey === 'releases') {
+      renderReleasesTab();
+      if (!state.releases.loadedOnce && !state.releases.isLoading) {
+        refreshReleases();
+      }
+    }
   }
 
   document.querySelectorAll('.studio-tab').forEach((btn) => {
