@@ -12,3 +12,14 @@
 - `2026-11-28 18:29:55` · **🎬 Video-Upload gestartet:** `[autohauser] m6b-abort` (`dcecc20b4af4b7996b799776669892ec`)
 - `2026-11-28 18:30:47` · **PDF hochgeladen:** `assets/pdfs/m5-canary-test.pdf` (0.0 KB) | Commit `feat(assets): [preview-autohauser] upload pdf m5-canary-test.pdf (0.0 KB)`
 - `2026-11-28 18:30:50` · **PDF gelöscht:** `assets/pdfs/m5-canary-test.pdf` dauerhaft entfernt | Commit `feat(assets): [preview-autohauser] delete unused pdf m5-canary-test.pdf`
+- `2026-11-28 18:30:54` · **🎬 Video-Upload gestartet:** `[autohauser] m6b-abort` (`cb28848168450fe8b6dc7dc976050085`)
+- `2026-11-28 18:30:59` · **🗑️ Video entfernt:** `cb28848168450fe8b6dc7dc976050085` (only_pending=True)
+- `2026-11-28 18:31:01` · **🎬 Video-Upload gestartet:** `[autohauser] m6-canary` (`835d397331551c8bc0309b4906345057`)
+- `2026-11-28 18:31:10` · **🗑️ Video entfernt:** `835d397331551c8bc0309b4906345057` (only_pending=False)
+- `2026-11-28 18:31:13` · **🎬 Video-Upload gestartet:** `[autohauser] m7-rl-0` (`0b12f609bd0c9a98224c19a75d4abf91`)
+- `2026-11-28 18:31:15` · **🗑️ Video entfernt:** `0b12f609bd0c9a98224c19a75d4abf91` (only_pending=True)
+- `2026-11-28 18:31:17` · **🎬 Video-Upload gestartet:** `[autohauser] m7-rl-1` (`00becae1fedf18169a086bd243c82662`)
+- `2026-11-28 18:31:19` · **🗑️ Video entfernt:** `00becae1fedf18169a086bd243c82662` (only_pending=True)
+- `2026-11-28 18:31:21` · **🎬 Video-Upload gestartet:** `[autohauser] m7-rl-2` (`85bac9670def5efeb67e1f183c0a738e`)
+- `2026-11-28 18:31:23` · **🗑️ Video entfernt:** `85bac9670def5efeb67e1f183c0a738e` (only_pending=True)
+- `2026-12-03 09:26:02` · **Zeitreise ausgefuehrt:** Stand `ba7626f` (24.11.2026 08:46) wiederhergestellt | Umfang: `index.html` | [by:david.huegli@magnet-xs.com|platform_owner]
