@@ -415,6 +415,8 @@ document.addEventListener("keydown", function(e) {
     if (lm && lm.classList.contains("is-open")) acpToggleLogModal();
     var dvm = document.getElementById("designVibeModal");
     if (dvm && dvm.classList.contains("is-open")) acpCloseDesignVibeModal();
+    var hmod = document.getElementById("acp-history-modal");
+    if (hmod && hmod.classList.contains("is-open")) acpCloseHistoryModal();
   }
 });
 
@@ -6988,6 +6990,14 @@ function acpBootstrapAuthSession() {
         if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
       }
 
+      var histBtn = document.getElementById("acp-btn-open-history");
+      if (histBtn) {
+        var effRole = (matchedSite && matchedSite.effective_role) || me.highest_role || "";
+        var allowedRoles = ["platform_owner", "platform_staff", "agency_owner", "agency_staff", "client_owner"];
+        var canHistory = !acpIsLightMode() && allowedRoles.indexOf(effRole) !== -1;
+        histBtn.classList.toggle("is-role-hidden", !canHistory);
+      }
+
       var resolvedSiteSlug = (matchedSite && matchedSite.slug) ? matchedSite.slug : curSlug;
       var resolvedSiteName = (matchedSite && matchedSite.display_name) ? matchedSite.display_name : resolvedSiteSlug;
       var canManageThisSite = Boolean(
@@ -7048,6 +7058,402 @@ function acpBootstrapAuthSession() {
       }
     })
     .catch(function() {});
+}
+
+// =======================================================
+// [PAKET A] ZEITREISE, VERSIONIERUNG & 1-KLICK-ROLLBACK
+// =======================================================
+var acpHistoryListGen = 0;
+var acpHistoryListAbort = null;
+var acpHistoryPreviewGen = 0;
+var acpHistoryPreviewAbort = null;
+var acpHistoryRestoring = false;
+var acpHistoryItems = [];
+var acpHistoryHeadSha = "";
+var acpHistorySelectedSha = "";
+var acpHistorySelectedFile = "";
+var acpHistoryScope = "page";
+
+function acpGetHistoryClientSlug() {
+  var currentJob = (typeof getActiveJob === "function") ? getActiveJob() : null;
+  return (currentJob && currentJob.folder) ||
+    (window.ACP_CLIENT_PROFILE && window.ACP_CLIENT_PROFILE.slug) ||
+    (window.location.pathname.split("/")[1] || "");
+}
+
+function acpSetHistoryStatus(text, kind) {
+  var el = document.getElementById("acp-history-status-msg");
+  if (!el) return;
+  el.textContent = text || "";
+  el.classList.remove("is-error", "is-success");
+  if (kind === "error") el.classList.add("is-error");
+  if (kind === "success") el.classList.add("is-success");
+}
+
+function acpSetHistoryPreviewOverlay(text, visible) {
+  var ov = document.getElementById("acp-history-preview-overlay");
+  if (!ov) return;
+  if (typeof text === "string") ov.textContent = text;
+  ov.classList.toggle("is-visible", !!visible);
+}
+
+function acpClearHistoryIframe() {
+  var ifr = document.getElementById("acp-history-preview-iframe");
+  if (ifr) {
+    ifr.srcdoc = "";
+  }
+}
+
+function acpOpenHistoryModal() {
+  if (acpIsLightMode()) return;
+  var modal = document.getElementById("acp-history-modal");
+  if (!modal) return;
+  modal.classList.add("is-open");
+  acpUpdateBodyModalClass();
+  acpSetHistoryStatus("", "");
+  acpLoadHistoryList();
+}
+
+function acpCloseHistoryModal() {
+  if (acpHistoryListAbort) {
+    try { acpHistoryListAbort.abort(); } catch (_) {}
+    acpHistoryListAbort = null;
+  }
+  if (acpHistoryPreviewAbort) {
+    try { acpHistoryPreviewAbort.abort(); } catch (_) {}
+    acpHistoryPreviewAbort = null;
+  }
+  acpClearHistoryIframe();
+  var modal = document.getElementById("acp-history-modal");
+  if (modal) modal.classList.remove("is-open");
+  acpUpdateBodyModalClass();
+}
+
+function acpGetSelectedHistoryEntry() {
+  for (var i = 0; i < acpHistoryItems.length; i++) {
+    if (acpHistoryItems[i].sha === acpHistorySelectedSha) return acpHistoryItems[i];
+  }
+  return null;
+}
+
+function acpSelectHistoryScope(scope) {
+  acpHistoryScope = (scope === "site") ? "site" : "page";
+  var bPage = document.getElementById("acp-history-scope-page");
+  var bSite = document.getElementById("acp-history-scope-site");
+  if (bPage) bPage.classList.toggle("is-active", acpHistoryScope === "page");
+  if (bSite) bSite.classList.toggle("is-active", acpHistoryScope === "site");
+  acpUpdateHistoryRestoreBtn();
+}
+
+function acpUpdateHistoryRestoreBtn() {
+  var btn = document.getElementById("acp-btn-history-restore");
+  var lbl = document.getElementById("acp-btn-history-restore-lbl");
+  var pageNameEl = document.getElementById("acp-history-scope-page-name");
+  if (pageNameEl) {
+    pageNameEl.textContent = acpHistorySelectedFile || "index.html";
+  }
+  if (!btn || !lbl) return;
+
+  if (!acpHistoryItems || acpHistoryItems.length === 0) {
+    btn.disabled = true;
+    lbl.textContent = "Noch keine früheren Stände vorhanden";
+    return;
+  }
+  if (acpHistoryRestoring) {
+    btn.disabled = true;
+    lbl.textContent = "Stelle Stand wieder her...";
+    return;
+  }
+  var entry = acpGetSelectedHistoryEntry();
+  if (!entry) {
+    btn.disabled = true;
+    lbl.textContent = "Bitte Stand wählen";
+    return;
+  }
+  if (entry.is_current) {
+    btn.disabled = true;
+    lbl.textContent = "Aktueller Live-Stand";
+    return;
+  }
+  btn.disabled = false;
+  lbl.textContent = acpHistoryScope === "site"
+    ? "Ganze Website auf diesen Stand zurücksetzen"
+    : "Diese Seite auf diesen Stand wiederherstellen";
+}
+
+function acpRenderHistoryList() {
+  var listEl = document.getElementById("acp-history-list");
+  if (!listEl) return;
+  if (!acpHistoryItems || acpHistoryItems.length === 0) {
+    listEl.innerHTML = '<div style="padding:18px; border:1px solid rgba(255,255,255,0.08); border-radius:8px; color:#94a3b8; font-size:13px;">Noch keine früheren Stände vorhanden.</div>';
+    acpUpdateHistoryRestoreBtn();
+    return;
+  }
+
+  var htmlParts = [];
+  for (var i = 0; i < acpHistoryItems.length; i++) {
+    var item = acpHistoryItems[i];
+    var isSel = (item.sha === acpHistorySelectedSha);
+    var badgeHtml = item.is_current
+      ? '<span class="acp-history-badge is-live">Aktueller Live-Stand</span>'
+      : '<span class="acp-history-badge">' + acpEscapeHtml(item.short_sha || "") + '</span>';
+    var actorLabel = acpEscapeHtml(item.actor || "Agentur / System");
+    if (item.actor_role) {
+      actorLabel += " (" + acpEscapeHtml(item.actor_role) + ")";
+    }
+    var filesHtml = "";
+    if (Array.isArray(item.files)) {
+      for (var j = 0; j < item.files.length; j++) {
+        filesHtml += '<span class="acp-history-file-chip">' + acpEscapeHtml(item.files[j]) + '</span>';
+      }
+    }
+    htmlParts.push(
+      '<button type="button" class="acp-history-item' + (isSel ? ' is-selected' : '') + '" data-sha="' + acpEscapeHtml(item.sha) + '" onclick="acpSelectHistoryCommit(\'' + acpEscapeHtml(item.sha) + '\')">' +
+        '<div class="acp-history-item-top">' +
+          '<span class="acp-history-time">' + acpEscapeHtml(item.timestamp_label || item.timestamp || "") + '</span>' +
+          badgeHtml +
+        '</div>' +
+        '<div class="acp-history-actor">' + actorLabel + '</div>' +
+        '<div class="acp-history-summary">' + acpEscapeHtml(item.summary || "Website-Änderung") + '</div>' +
+        '<div class="acp-history-files">' + filesHtml + '</div>' +
+      '</button>'
+    );
+  }
+  listEl.innerHTML = htmlParts.join("");
+  acpUpdateHistoryRestoreBtn();
+}
+
+function acpLoadHistoryList() {
+  var listEl = document.getElementById("acp-history-list");
+  if (listEl && acpHistoryItems.length === 0) {
+    listEl.innerHTML = '<div style="padding:16px; color:#94a3b8; font-size:13px;">Verlauf wird geladen...</div>';
+  }
+  if (acpHistoryListAbort) {
+    try { acpHistoryListAbort.abort(); } catch (_) {}
+  }
+  acpHistoryListGen += 1;
+  var myGen = acpHistoryListGen;
+  acpHistoryListAbort = (typeof AbortController !== "undefined") ? new AbortController() : null;
+
+  var slug = acpGetHistoryClientSlug();
+  var fetchOpts = { method: "GET", credentials: "include" };
+  if (acpHistoryListAbort) fetchOpts.signal = acpHistoryListAbort.signal;
+
+  fetch("/api/publish-career/cockpit/history?client=" + encodeURIComponent(slug), fetchOpts)
+    .then(function(res) {
+      return res.json().then(function(data) { return { ok: res.ok, status: res.status, data: data }; });
+    })
+    .then(function(resp) {
+      if (myGen !== acpHistoryListGen) return;
+      if (!resp.ok || !resp.data || !resp.data.ok) {
+        var msg = (resp.data && resp.data.error) || "Verlauf konnte nicht geladen werden.";
+        if (listEl) {
+          listEl.innerHTML = '<div style="padding:16px; color:#fca5a5; font-size:13px;">' + acpEscapeHtml(msg) + '</div>';
+        }
+        acpSetHistoryStatus(msg, "error");
+        acpUpdateHistoryRestoreBtn();
+        return;
+      }
+      acpHistoryItems = Array.isArray(resp.data.entries) ? resp.data.entries : [];
+      acpHistoryHeadSha = resp.data.head_sha || "";
+      if (acpHistoryItems.length === 0) {
+        acpHistorySelectedSha = "";
+        acpClearHistoryIframe();
+        acpSetHistoryPreviewOverlay("Noch keine früheren Stände vorhanden.", true);
+        acpRenderHistoryList();
+        return;
+      }
+
+      var targetSha = acpHistorySelectedSha;
+      var stillExists = false;
+      for (var i = 0; i < acpHistoryItems.length; i++) {
+        if (acpHistoryItems[i].sha === targetSha) { stillExists = true; break; }
+      }
+      if (!stillExists) {
+        targetSha = (acpHistoryItems.length > 1) ? acpHistoryItems[1].sha : acpHistoryItems[0].sha;
+      }
+      acpSelectHistoryCommit(targetSha);
+    })
+    .catch(function(err) {
+      if (err && err.name === "AbortError") return;
+      if (myGen !== acpHistoryListGen) return;
+      acpSetHistoryStatus("Netzwerkfehler beim Laden des Verlaufs.", "error");
+    });
+}
+
+function acpSelectHistoryCommit(sha) {
+  acpHistorySelectedSha = sha || "";
+  var entry = acpGetSelectedHistoryEntry();
+  var metaEl = document.getElementById("acp-history-selected-meta");
+  if (metaEl) {
+    if (entry) {
+      metaEl.textContent = (entry.timestamp_label || "") + " (" + (entry.short_sha || "") + ") - " + (entry.actor || "Agentur / System");
+    } else {
+      metaEl.textContent = "Bitte Stand links wählen";
+    }
+  }
+  acpSetHistoryStatus("", "");
+  acpRenderHistoryList();
+
+  var currentJob = (typeof getActiveJob === "function") ? getActiveJob() : null;
+  var preferredFile = acpHistorySelectedFile || (currentJob && currentJob.datei) || "index.html";
+  if (entry && Array.isArray(entry.files)) {
+    var htmlChanged = [];
+    for (var i = 0; i < entry.files.length; i++) {
+      if (/\.html$/i.test(entry.files[i])) htmlChanged.push(entry.files[i]);
+    }
+    if (htmlChanged.length > 0 && htmlChanged.indexOf(preferredFile) === -1) {
+      preferredFile = htmlChanged[0];
+    }
+  }
+  acpLoadHistoryPreview(acpHistorySelectedSha, preferredFile);
+}
+
+function acpOnHistoryFileChange(newFile) {
+  if (!newFile || !acpHistorySelectedSha) return;
+  acpHistorySelectedFile = newFile;
+  acpUpdateHistoryRestoreBtn();
+  acpLoadHistoryPreview(acpHistorySelectedSha, newFile);
+}
+
+function acpLoadHistoryPreview(sha, file) {
+  if (!sha) return;
+  if (acpHistoryPreviewAbort) {
+    try { acpHistoryPreviewAbort.abort(); } catch (_) {}
+  }
+  acpHistoryPreviewGen += 1;
+  var myGen = acpHistoryPreviewGen;
+  acpHistoryPreviewAbort = (typeof AbortController !== "undefined") ? new AbortController() : null;
+
+  acpClearHistoryIframe();
+  acpSetHistoryPreviewOverlay("Sichere Vorschau wird geladen...", true);
+
+  var slug = acpGetHistoryClientSlug();
+  var reqFile = file || "index.html";
+  var fetchOpts = { method: "GET", credentials: "include" };
+  if (acpHistoryPreviewAbort) fetchOpts.signal = acpHistoryPreviewAbort.signal;
+
+  var url = "/api/publish-career/cockpit/history/preview?client=" + encodeURIComponent(slug) +
+    "&sha=" + encodeURIComponent(sha) +
+    "&file=" + encodeURIComponent(reqFile);
+
+  fetch(url, fetchOpts)
+    .then(function(res) {
+      return res.json().then(function(data) { return { ok: res.ok, status: res.status, data: data }; });
+    })
+    .then(function(resp) {
+      if (myGen !== acpHistoryPreviewGen) return;
+      if (!resp.ok || !resp.data || !resp.data.ok) {
+        var msg = (resp.data && resp.data.error) || "Vorschau konnte nicht geladen werden.";
+        acpClearHistoryIframe();
+        acpSetHistoryPreviewOverlay(msg, true);
+        return;
+      }
+      var selEl = document.getElementById("acp-history-file-select");
+      var htmlList = Array.isArray(resp.data.restorable_html_files) ? resp.data.restorable_html_files : [resp.data.file];
+      if (selEl) {
+        var opts = [];
+        for (var i = 0; i < htmlList.length; i++) {
+          var fname = htmlList[i];
+          opts.push('<option value="' + acpEscapeHtml(fname) + '"' + (fname === resp.data.file ? ' selected' : '') + '>' + acpEscapeHtml(fname) + '</option>');
+        }
+        selEl.innerHTML = opts.join("");
+      }
+      acpHistorySelectedFile = resp.data.file || reqFile;
+      acpUpdateHistoryRestoreBtn();
+
+      var ifr = document.getElementById("acp-history-preview-iframe");
+      if (ifr) {
+        ifr.srcdoc = resp.data.html || "";
+      }
+      acpSetHistoryPreviewOverlay("", false);
+    })
+    .catch(function(err) {
+      if (err && err.name === "AbortError") return;
+      if (myGen !== acpHistoryPreviewGen) return;
+      acpClearHistoryIframe();
+      acpSetHistoryPreviewOverlay("Netzwerkfehler beim Laden der Vorschau.", true);
+    });
+}
+
+function acpMakeIdempotencyKey() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return "idem-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+}
+
+function acpRestoreHistoryCommit() {
+  if (acpHistoryRestoring) return;
+  var entry = acpGetSelectedHistoryEntry();
+  if (!entry || entry.is_current) return;
+
+  acpHistoryRestoring = true;
+  acpUpdateHistoryRestoreBtn();
+  acpSetHistoryStatus("Stelle ausgewählten Stand wieder her...", "");
+
+  var slug = acpGetHistoryClientSlug();
+  var payload = {
+    client: slug,
+    sha: entry.sha,
+    scope: acpHistoryScope,
+    file: acpHistoryScope === "page" ? (acpHistorySelectedFile || "index.html") : "",
+    expected_head_sha: acpHistoryHeadSha,
+    idempotency_key: acpMakeIdempotencyKey()
+  };
+
+  fetch("/api/publish-career/cockpit/history/restore", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  })
+    .then(function(res) {
+      return res.json().then(function(data) { return { ok: res.ok, status: res.status, data: data }; });
+    })
+    .then(function(resp) {
+      if (resp.status === 409) {
+        var conflictMsg = (resp.data && resp.data.error) || "Inzwischen wurde eine neuere Änderung gespeichert. Verlauf wird aktualisiert.";
+        acpSetHistoryStatus(conflictMsg, "error");
+        acpShowToast("<strong>Konflikt erkannt:</strong> Verlauf wird aktualisiert.", 4500);
+        acpLoadHistoryList();
+        return;
+      }
+      if (!resp.ok || !resp.data || !resp.data.ok) {
+        var errMsg = (resp.data && resp.data.error) || "Wiederherstellung fehlgeschlagen.";
+        acpSetHistoryStatus(errMsg, "error");
+        acpShowToast("<strong>Wiederherstellung fehlgeschlagen:</strong> " + acpEscapeHtml(errMsg), 5000);
+        return;
+      }
+
+      var keptCount = Array.isArray(resp.data.kept_newer_files) ? resp.data.kept_newer_files.length : 0;
+      var okText = resp.data.message || "Stand erfolgreich wiederhergestellt.";
+      if (keptCount > 0) {
+        okText += " (" + keptCount + " neuere Unterseite(n)/Datei(en) blieben erhalten.)";
+      }
+      acpSetHistoryStatus(okText, "success");
+      acpShowToast("<strong>Zeitreise erfolgreich:</strong> " + acpEscapeHtml(okText), 5500);
+
+      // In-Place-Refresh des Vorschau-iFrames ohne F5
+      var vp = document.getElementById("acp-widget-viewport");
+      if (vp) {
+        var curSrc = vp.getAttribute("src") || "index.html?embed=true";
+        if (acpHistoryScope === "page" && acpHistorySelectedFile) {
+          curSrc = acpHistorySelectedFile + "?embed=true";
+        }
+        var cleanBase = curSrc.split("?")[0] || "index.html";
+        vp.src = cleanBase + "?embed=true&t=" + Date.now();
+      }
+      acpHistorySelectedSha = "";
+      acpLoadHistoryList();
+    })
+    .catch(function() {
+      acpSetHistoryStatus("Verbindungsfehler bei der Wiederherstellung. Bitte erneut versuchen.", "error");
+    })
+    .finally(function() {
+      acpHistoryRestoring = false;
+      acpUpdateHistoryRestoreBtn();
+    });
 }
 
 document.addEventListener("DOMContentLoaded", function() {

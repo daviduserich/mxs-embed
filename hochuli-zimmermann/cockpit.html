@@ -3802,6 +3802,259 @@ body {
 }
 
 
+/* PAKET A: ZEITREISE & 1-KLICK-WIEDERHERSTELLUNG (#UI-01, #UI-13) */
+#acp-btn-open-history.is-role-hidden {
+  display: none !important;
+}
+#acp-history-modal .acp-modal-head {
+  padding: 18px 24px !important;
+}
+#acp-history-modal .acp-modal-body {
+  padding: 20px 24px 32px 24px !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  min-height: 0 !important;
+}
+.acp-history-grid {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.acp-history-list-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  max-height: 68vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.acp-history-item {
+  width: 100%;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: #e2e8f0;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+  font-family: 'Inter', sans-serif;
+}
+.acp-history-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.acp-history-item.is-selected {
+  background: rgba(240, 133, 45, 0.12);
+  border-color: rgba(240, 133, 45, 0.55);
+}
+.acp-history-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.acp-history-time {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+.acp-history-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+}
+.acp-history-badge.is-live {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.40);
+  color: #34d399;
+}
+.acp-history-actor {
+  font-size: 11.5px;
+  color: #94a3b8;
+  margin-bottom: 5px;
+  word-break: break-word;
+}
+.acp-history-summary {
+  font-size: 12.5px;
+  color: #f1f5f9;
+  line-height: 1.4;
+  margin-bottom: 8px;
+  word-break: break-word;
+}
+.acp-history-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.acp-history-file-chip {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #cbd5e1;
+  font-family: 'JetBrains Mono', monospace;
+}
+.acp-history-stage-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.acp-history-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+}
+.acp-history-select {
+  font-size: 16px !important;
+  line-height: 1.3;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #070a12;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+  min-width: 210px;
+  max-width: 100%;
+}
+.acp-history-preview-wrap {
+  position: relative;
+  width: 100%;
+  height: 430px;
+  background: #0b0f17;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  overflow: hidden;
+}
+#acp-history-preview-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #ffffff;
+  display: block;
+}
+.acp-history-preview-overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+  background: rgba(7, 9, 14, 0.88);
+  color: #e2e8f0;
+  font-size: 13.5px;
+}
+.acp-history-preview-overlay.is-visible {
+  display: flex;
+}
+.acp-history-restore-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.acp-history-notice {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #cbd5e1;
+  background: rgba(240, 133, 45, 0.08);
+  border: 1px solid rgba(240, 133, 45, 0.25);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.acp-history-scope-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.acp-history-scope-btn {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+.acp-history-scope-btn.is-active {
+  background: rgba(240, 133, 45, 0.16);
+  border-color: rgba(240, 133, 45, 0.55);
+  color: #ffa858;
+}
+.acp-history-restore-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.acp-history-status-msg {
+  font-size: 12.5px;
+  color: #cbd5e1;
+  min-height: 18px;
+}
+.acp-history-status-msg.is-error {
+  color: #fca5a5;
+}
+.acp-history-status-msg.is-success {
+  color: #34d399;
+}
+@media (max-width: 768px) {
+  #acp-history-modal .acp-modal-head {
+    padding: 14px 16px !important;
+  }
+  #acp-history-modal .acp-modal-body {
+    padding: 14px 14px 88px 14px !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .acp-history-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .acp-history-list-col {
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  .acp-history-preview-wrap {
+    height: 280px;
+  }
+  .acp-history-select {
+    width: 100%;
+    font-size: 16px !important;
+  }
+}
+
 /* === COCKPIT v4.0 FULL-VIEW & 375px MODAL/DOCK HARDENING (#UI-01, #UI-06, #UI-13, #UI-14) === */
 body.acp-modal-open #acp-draft-widget,
 body.acp-dock-open #acp-draft-widget {
@@ -4947,6 +5200,10 @@ html.acp-cockpit-light-mode [onclick*="acpCopyActiveCode"],
 body.acp-cockpit-light-mode [onclick*="acpCopyActiveCode"],
 html.acp-cockpit-light-mode #acp-btn-live-log,
 body.acp-cockpit-light-mode #acp-btn-live-log,
+html.acp-cockpit-light-mode #acp-btn-open-history,
+body.acp-cockpit-light-mode #acp-btn-open-history,
+html.acp-cockpit-light-mode #acp-history-modal,
+body.acp-cockpit-light-mode #acp-history-modal,
 html.acp-cockpit-light-mode [onclick*="acpToggleHelpModal"],
 body.acp-cockpit-light-mode [onclick*="acpToggleHelpModal"],
 html.acp-cockpit-light-mode #acp-online-btn,
@@ -5360,9 +5617,13 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
         <span class="nav-icon" style="display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
         <span class="nav-label" id="acp-btn-copy-code-lbl">Code</span>
       </button>
-      <button type="button" class="acp-nav-btn acp-nav-btn-log" id="acp-btn-live-log" onclick="acpToggleLogModal()" title="Live-Aktivitäts-Protokoll &amp; Verlauf">
-        <span class="nav-icon" style="display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+      <button type="button" class="acp-nav-btn acp-nav-btn-history is-role-hidden" id="acp-btn-open-history" onclick="acpOpenHistoryModal()" title="Zeitreise: Frühere Website-Stände prüfen &amp; wiederherstellen">
+        <span class="nav-icon" style="display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span>
         <span class="nav-label">Verlauf</span>
+      </button>
+      <button type="button" class="acp-nav-btn acp-nav-btn-log" id="acp-btn-live-log" onclick="acpToggleLogModal()" title="Live-Aktivitäts-Protokoll">
+        <span class="nav-icon" style="display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+        <span class="nav-label">Protokoll</span>
         <span class="nav-badge" id="acp-log-count" style="display:none; background:#d97706; color:#fff; border-radius:4px; padding:1px 6px; font-size:10px; font-weight:700; margin-left:4px;">0</span>
       </button>
       <button type="button" class="acp-nav-btn" onclick="acpToggleHelpModal()" title="Anleitung &amp; Erklärung">
@@ -6811,6 +7072,84 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
   </div>
 </div>
 
+<!-- ======================================================= -->
+<!-- MODAL: ZEITREISE, VERSIONEN & 1-KLICK-WIEDERHERSTELLUNG -->
+<!-- ======================================================= -->
+<div id="acp-history-modal" class="acp-modal-backdrop" onclick="if(event.target===this)acpCloseHistoryModal()">
+  <div class="acp-modal acp-modal-fullscreen">
+    <div class="acp-modal-head">
+      <div>
+        <div class="acp-modal-kicker">WEBPILOT STUDIO · ZEITREISE &amp; VERSIONEN</div>
+        <h3 class="acp-modal-heading">Verlauf &amp; 1-Klick-Wiederherstellung</h3>
+        <p class="acp-modal-subline">Prüfe frühere Website-Stände in einer sicheren Vorschau und stelle Inhalte mit einem Klick wieder her.</p>
+      </div>
+      <div class="acp-modal-actions">
+        <button type="button" class="acp-btn-secondary" id="acp-btn-history-refresh" onclick="acpLoadHistoryList()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <span>Aktualisieren</span>
+        </button>
+        <button type="button" class="acp-btn-close" onclick="acpCloseHistoryModal()" title="Schliessen (ESC)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span>Schliessen</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="acp-modal-body">
+      <div class="acp-history-grid">
+        <div class="acp-history-list-col" id="acp-history-list">
+          <div style="padding:16px; color:#94a3b8; font-size:13px;">Verlauf wird geladen...</div>
+        </div>
+
+        <div class="acp-history-stage-col">
+          <div class="acp-history-toolbar">
+            <div style="display:flex; flex-direction:column; gap:3px; min-width:0;">
+              <span style="font-size:11px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:#94a3b8;">Ausgewählter Stand</span>
+              <span id="acp-history-selected-meta" style="font-size:13px; font-weight:600; color:#f8fafc;">Bitte Stand links wählen</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; max-width:100%;">
+              <label for="acp-history-file-select" style="font-size:12px; color:#cbd5e1; white-space:nowrap;">Seite:</label>
+              <select id="acp-history-file-select" class="acp-history-select" onchange="acpOnHistoryFileChange(this.value)"></select>
+            </div>
+          </div>
+
+          <div class="acp-history-preview-wrap">
+            <iframe id="acp-history-preview-iframe" sandbox="" title="Historische Seitenvorschau"></iframe>
+            <div id="acp-history-preview-overlay" class="acp-history-preview-overlay is-visible">
+              Wähle links einen früheren Stand, um die Vorschau sicher zu laden.
+            </div>
+          </div>
+
+          <div class="acp-history-restore-box">
+            <div class="acp-history-notice">
+              Stellt alle HTML-, CSS- und Firmendaten-Dateien aus diesem Zeitpunkt wieder her. Bilder, PDFs, Videos, dein Cockpit sowie später neu angelegte Unterseiten bleiben sicher erhalten.
+            </div>
+
+            <div class="acp-history-scope-group" role="radiogroup" aria-label="Wiederherstellungs-Umfang">
+              <button type="button" class="acp-history-scope-btn is-active" id="acp-history-scope-page" onclick="acpSelectHistoryScope('page')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>Nur diese Seite (<span id="acp-history-scope-page-name">index.html</span>)</span>
+              </button>
+              <button type="button" class="acp-history-scope-btn" id="acp-history-scope-site" onclick="acpSelectHistoryScope('site')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                <span>Ganze Website (alle Stände dieses Zeitpunkts)</span>
+              </button>
+            </div>
+
+            <div class="acp-history-restore-actions">
+              <div id="acp-history-status-msg" class="acp-history-status-msg"></div>
+              <button type="button" class="acp-btn-primary" id="acp-btn-history-restore" onclick="acpRestoreHistoryCommit()" disabled>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span id="acp-btn-history-restore-lbl">Aktueller Live-Stand</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="acp-toast"></div>
 
 <!-- ======================================================= -->
@@ -7094,7 +7433,7 @@ function acpFetchServerLog() {
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
 var ACP_COCKPIT_VERSION = "v4.0.0";
-var ACP_COCKPIT_BUILD = "2026-11-28 19:31";
+var ACP_COCKPIT_BUILD = "2026-12-03 10:26";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -7261,6 +7600,8 @@ document.addEventListener("keydown", function(e) {
     if (lm && lm.classList.contains("is-open")) acpToggleLogModal();
     var dvm = document.getElementById("designVibeModal");
     if (dvm && dvm.classList.contains("is-open")) acpCloseDesignVibeModal();
+    var hmod = document.getElementById("acp-history-modal");
+    if (hmod && hmod.classList.contains("is-open")) acpCloseHistoryModal();
   }
 });
 
@@ -13834,6 +14175,14 @@ function acpBootstrapAuthSession() {
         if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
       }
 
+      var histBtn = document.getElementById("acp-btn-open-history");
+      if (histBtn) {
+        var effRole = (matchedSite && matchedSite.effective_role) || me.highest_role || "";
+        var allowedRoles = ["platform_owner", "platform_staff", "agency_owner", "agency_staff", "client_owner"];
+        var canHistory = !acpIsLightMode() && allowedRoles.indexOf(effRole) !== -1;
+        histBtn.classList.toggle("is-role-hidden", !canHistory);
+      }
+
       var resolvedSiteSlug = (matchedSite && matchedSite.slug) ? matchedSite.slug : curSlug;
       var resolvedSiteName = (matchedSite && matchedSite.display_name) ? matchedSite.display_name : resolvedSiteSlug;
       var canManageThisSite = Boolean(
@@ -13894,6 +14243,402 @@ function acpBootstrapAuthSession() {
       }
     })
     .catch(function() {});
+}
+
+// =======================================================
+// [PAKET A] ZEITREISE, VERSIONIERUNG & 1-KLICK-ROLLBACK
+// =======================================================
+var acpHistoryListGen = 0;
+var acpHistoryListAbort = null;
+var acpHistoryPreviewGen = 0;
+var acpHistoryPreviewAbort = null;
+var acpHistoryRestoring = false;
+var acpHistoryItems = [];
+var acpHistoryHeadSha = "";
+var acpHistorySelectedSha = "";
+var acpHistorySelectedFile = "";
+var acpHistoryScope = "page";
+
+function acpGetHistoryClientSlug() {
+  var currentJob = (typeof getActiveJob === "function") ? getActiveJob() : null;
+  return (currentJob && currentJob.folder) ||
+    (window.ACP_CLIENT_PROFILE && window.ACP_CLIENT_PROFILE.slug) ||
+    (window.location.pathname.split("/")[1] || "");
+}
+
+function acpSetHistoryStatus(text, kind) {
+  var el = document.getElementById("acp-history-status-msg");
+  if (!el) return;
+  el.textContent = text || "";
+  el.classList.remove("is-error", "is-success");
+  if (kind === "error") el.classList.add("is-error");
+  if (kind === "success") el.classList.add("is-success");
+}
+
+function acpSetHistoryPreviewOverlay(text, visible) {
+  var ov = document.getElementById("acp-history-preview-overlay");
+  if (!ov) return;
+  if (typeof text === "string") ov.textContent = text;
+  ov.classList.toggle("is-visible", !!visible);
+}
+
+function acpClearHistoryIframe() {
+  var ifr = document.getElementById("acp-history-preview-iframe");
+  if (ifr) {
+    ifr.srcdoc = "";
+  }
+}
+
+function acpOpenHistoryModal() {
+  if (acpIsLightMode()) return;
+  var modal = document.getElementById("acp-history-modal");
+  if (!modal) return;
+  modal.classList.add("is-open");
+  acpUpdateBodyModalClass();
+  acpSetHistoryStatus("", "");
+  acpLoadHistoryList();
+}
+
+function acpCloseHistoryModal() {
+  if (acpHistoryListAbort) {
+    try { acpHistoryListAbort.abort(); } catch (_) {}
+    acpHistoryListAbort = null;
+  }
+  if (acpHistoryPreviewAbort) {
+    try { acpHistoryPreviewAbort.abort(); } catch (_) {}
+    acpHistoryPreviewAbort = null;
+  }
+  acpClearHistoryIframe();
+  var modal = document.getElementById("acp-history-modal");
+  if (modal) modal.classList.remove("is-open");
+  acpUpdateBodyModalClass();
+}
+
+function acpGetSelectedHistoryEntry() {
+  for (var i = 0; i < acpHistoryItems.length; i++) {
+    if (acpHistoryItems[i].sha === acpHistorySelectedSha) return acpHistoryItems[i];
+  }
+  return null;
+}
+
+function acpSelectHistoryScope(scope) {
+  acpHistoryScope = (scope === "site") ? "site" : "page";
+  var bPage = document.getElementById("acp-history-scope-page");
+  var bSite = document.getElementById("acp-history-scope-site");
+  if (bPage) bPage.classList.toggle("is-active", acpHistoryScope === "page");
+  if (bSite) bSite.classList.toggle("is-active", acpHistoryScope === "site");
+  acpUpdateHistoryRestoreBtn();
+}
+
+function acpUpdateHistoryRestoreBtn() {
+  var btn = document.getElementById("acp-btn-history-restore");
+  var lbl = document.getElementById("acp-btn-history-restore-lbl");
+  var pageNameEl = document.getElementById("acp-history-scope-page-name");
+  if (pageNameEl) {
+    pageNameEl.textContent = acpHistorySelectedFile || "index.html";
+  }
+  if (!btn || !lbl) return;
+
+  if (!acpHistoryItems || acpHistoryItems.length === 0) {
+    btn.disabled = true;
+    lbl.textContent = "Noch keine früheren Stände vorhanden";
+    return;
+  }
+  if (acpHistoryRestoring) {
+    btn.disabled = true;
+    lbl.textContent = "Stelle Stand wieder her...";
+    return;
+  }
+  var entry = acpGetSelectedHistoryEntry();
+  if (!entry) {
+    btn.disabled = true;
+    lbl.textContent = "Bitte Stand wählen";
+    return;
+  }
+  if (entry.is_current) {
+    btn.disabled = true;
+    lbl.textContent = "Aktueller Live-Stand";
+    return;
+  }
+  btn.disabled = false;
+  lbl.textContent = acpHistoryScope === "site"
+    ? "Ganze Website auf diesen Stand zurücksetzen"
+    : "Diese Seite auf diesen Stand wiederherstellen";
+}
+
+function acpRenderHistoryList() {
+  var listEl = document.getElementById("acp-history-list");
+  if (!listEl) return;
+  if (!acpHistoryItems || acpHistoryItems.length === 0) {
+    listEl.innerHTML = '<div style="padding:18px; border:1px solid rgba(255,255,255,0.08); border-radius:8px; color:#94a3b8; font-size:13px;">Noch keine früheren Stände vorhanden.</div>';
+    acpUpdateHistoryRestoreBtn();
+    return;
+  }
+
+  var htmlParts = [];
+  for (var i = 0; i < acpHistoryItems.length; i++) {
+    var item = acpHistoryItems[i];
+    var isSel = (item.sha === acpHistorySelectedSha);
+    var badgeHtml = item.is_current
+      ? '<span class="acp-history-badge is-live">Aktueller Live-Stand</span>'
+      : '<span class="acp-history-badge">' + acpEscapeHtml(item.short_sha || "") + '</span>';
+    var actorLabel = acpEscapeHtml(item.actor || "Agentur / System");
+    if (item.actor_role) {
+      actorLabel += " (" + acpEscapeHtml(item.actor_role) + ")";
+    }
+    var filesHtml = "";
+    if (Array.isArray(item.files)) {
+      for (var j = 0; j < item.files.length; j++) {
+        filesHtml += '<span class="acp-history-file-chip">' + acpEscapeHtml(item.files[j]) + '</span>';
+      }
+    }
+    htmlParts.push(
+      '<button type="button" class="acp-history-item' + (isSel ? ' is-selected' : '') + '" data-sha="' + acpEscapeHtml(item.sha) + '" onclick="acpSelectHistoryCommit(\'' + acpEscapeHtml(item.sha) + '\')">' +
+        '<div class="acp-history-item-top">' +
+          '<span class="acp-history-time">' + acpEscapeHtml(item.timestamp_label || item.timestamp || "") + '</span>' +
+          badgeHtml +
+        '</div>' +
+        '<div class="acp-history-actor">' + actorLabel + '</div>' +
+        '<div class="acp-history-summary">' + acpEscapeHtml(item.summary || "Website-Änderung") + '</div>' +
+        '<div class="acp-history-files">' + filesHtml + '</div>' +
+      '</button>'
+    );
+  }
+  listEl.innerHTML = htmlParts.join("");
+  acpUpdateHistoryRestoreBtn();
+}
+
+function acpLoadHistoryList() {
+  var listEl = document.getElementById("acp-history-list");
+  if (listEl && acpHistoryItems.length === 0) {
+    listEl.innerHTML = '<div style="padding:16px; color:#94a3b8; font-size:13px;">Verlauf wird geladen...</div>';
+  }
+  if (acpHistoryListAbort) {
+    try { acpHistoryListAbort.abort(); } catch (_) {}
+  }
+  acpHistoryListGen += 1;
+  var myGen = acpHistoryListGen;
+  acpHistoryListAbort = (typeof AbortController !== "undefined") ? new AbortController() : null;
+
+  var slug = acpGetHistoryClientSlug();
+  var fetchOpts = { method: "GET", credentials: "include" };
+  if (acpHistoryListAbort) fetchOpts.signal = acpHistoryListAbort.signal;
+
+  fetch("/api/publish-career/cockpit/history?client=" + encodeURIComponent(slug), fetchOpts)
+    .then(function(res) {
+      return res.json().then(function(data) { return { ok: res.ok, status: res.status, data: data }; });
+    })
+    .then(function(resp) {
+      if (myGen !== acpHistoryListGen) return;
+      if (!resp.ok || !resp.data || !resp.data.ok) {
+        var msg = (resp.data && resp.data.error) || "Verlauf konnte nicht geladen werden.";
+        if (listEl) {
+          listEl.innerHTML = '<div style="padding:16px; color:#fca5a5; font-size:13px;">' + acpEscapeHtml(msg) + '</div>';
+        }
+        acpSetHistoryStatus(msg, "error");
+        acpUpdateHistoryRestoreBtn();
+        return;
+      }
+      acpHistoryItems = Array.isArray(resp.data.entries) ? resp.data.entries : [];
+      acpHistoryHeadSha = resp.data.head_sha || "";
+      if (acpHistoryItems.length === 0) {
+        acpHistorySelectedSha = "";
+        acpClearHistoryIframe();
+        acpSetHistoryPreviewOverlay("Noch keine früheren Stände vorhanden.", true);
+        acpRenderHistoryList();
+        return;
+      }
+
+      var targetSha = acpHistorySelectedSha;
+      var stillExists = false;
+      for (var i = 0; i < acpHistoryItems.length; i++) {
+        if (acpHistoryItems[i].sha === targetSha) { stillExists = true; break; }
+      }
+      if (!stillExists) {
+        targetSha = (acpHistoryItems.length > 1) ? acpHistoryItems[1].sha : acpHistoryItems[0].sha;
+      }
+      acpSelectHistoryCommit(targetSha);
+    })
+    .catch(function(err) {
+      if (err && err.name === "AbortError") return;
+      if (myGen !== acpHistoryListGen) return;
+      acpSetHistoryStatus("Netzwerkfehler beim Laden des Verlaufs.", "error");
+    });
+}
+
+function acpSelectHistoryCommit(sha) {
+  acpHistorySelectedSha = sha || "";
+  var entry = acpGetSelectedHistoryEntry();
+  var metaEl = document.getElementById("acp-history-selected-meta");
+  if (metaEl) {
+    if (entry) {
+      metaEl.textContent = (entry.timestamp_label || "") + " (" + (entry.short_sha || "") + ") - " + (entry.actor || "Agentur / System");
+    } else {
+      metaEl.textContent = "Bitte Stand links wählen";
+    }
+  }
+  acpSetHistoryStatus("", "");
+  acpRenderHistoryList();
+
+  var currentJob = (typeof getActiveJob === "function") ? getActiveJob() : null;
+  var preferredFile = acpHistorySelectedFile || (currentJob && currentJob.datei) || "index.html";
+  if (entry && Array.isArray(entry.files)) {
+    var htmlChanged = [];
+    for (var i = 0; i < entry.files.length; i++) {
+      if (/\.html$/i.test(entry.files[i])) htmlChanged.push(entry.files[i]);
+    }
+    if (htmlChanged.length > 0 && htmlChanged.indexOf(preferredFile) === -1) {
+      preferredFile = htmlChanged[0];
+    }
+  }
+  acpLoadHistoryPreview(acpHistorySelectedSha, preferredFile);
+}
+
+function acpOnHistoryFileChange(newFile) {
+  if (!newFile || !acpHistorySelectedSha) return;
+  acpHistorySelectedFile = newFile;
+  acpUpdateHistoryRestoreBtn();
+  acpLoadHistoryPreview(acpHistorySelectedSha, newFile);
+}
+
+function acpLoadHistoryPreview(sha, file) {
+  if (!sha) return;
+  if (acpHistoryPreviewAbort) {
+    try { acpHistoryPreviewAbort.abort(); } catch (_) {}
+  }
+  acpHistoryPreviewGen += 1;
+  var myGen = acpHistoryPreviewGen;
+  acpHistoryPreviewAbort = (typeof AbortController !== "undefined") ? new AbortController() : null;
+
+  acpClearHistoryIframe();
+  acpSetHistoryPreviewOverlay("Sichere Vorschau wird geladen...", true);
+
+  var slug = acpGetHistoryClientSlug();
+  var reqFile = file || "index.html";
+  var fetchOpts = { method: "GET", credentials: "include" };
+  if (acpHistoryPreviewAbort) fetchOpts.signal = acpHistoryPreviewAbort.signal;
+
+  var url = "/api/publish-career/cockpit/history/preview?client=" + encodeURIComponent(slug) +
+    "&sha=" + encodeURIComponent(sha) +
+    "&file=" + encodeURIComponent(reqFile);
+
+  fetch(url, fetchOpts)
+    .then(function(res) {
+      return res.json().then(function(data) { return { ok: res.ok, status: res.status, data: data }; });
+    })
+    .then(function(resp) {
+      if (myGen !== acpHistoryPreviewGen) return;
+      if (!resp.ok || !resp.data || !resp.data.ok) {
+        var msg = (resp.data && resp.data.error) || "Vorschau konnte nicht geladen werden.";
+        acpClearHistoryIframe();
+        acpSetHistoryPreviewOverlay(msg, true);
+        return;
+      }
+      var selEl = document.getElementById("acp-history-file-select");
+      var htmlList = Array.isArray(resp.data.restorable_html_files) ? resp.data.restorable_html_files : [resp.data.file];
+      if (selEl) {
+        var opts = [];
+        for (var i = 0; i < htmlList.length; i++) {
+          var fname = htmlList[i];
+          opts.push('<option value="' + acpEscapeHtml(fname) + '"' + (fname === resp.data.file ? ' selected' : '') + '>' + acpEscapeHtml(fname) + '</option>');
+        }
+        selEl.innerHTML = opts.join("");
+      }
+      acpHistorySelectedFile = resp.data.file || reqFile;
+      acpUpdateHistoryRestoreBtn();
+
+      var ifr = document.getElementById("acp-history-preview-iframe");
+      if (ifr) {
+        ifr.srcdoc = resp.data.html || "";
+      }
+      acpSetHistoryPreviewOverlay("", false);
+    })
+    .catch(function(err) {
+      if (err && err.name === "AbortError") return;
+      if (myGen !== acpHistoryPreviewGen) return;
+      acpClearHistoryIframe();
+      acpSetHistoryPreviewOverlay("Netzwerkfehler beim Laden der Vorschau.", true);
+    });
+}
+
+function acpMakeIdempotencyKey() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return "idem-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+}
+
+function acpRestoreHistoryCommit() {
+  if (acpHistoryRestoring) return;
+  var entry = acpGetSelectedHistoryEntry();
+  if (!entry || entry.is_current) return;
+
+  acpHistoryRestoring = true;
+  acpUpdateHistoryRestoreBtn();
+  acpSetHistoryStatus("Stelle ausgewählten Stand wieder her...", "");
+
+  var slug = acpGetHistoryClientSlug();
+  var payload = {
+    client: slug,
+    sha: entry.sha,
+    scope: acpHistoryScope,
+    file: acpHistoryScope === "page" ? (acpHistorySelectedFile || "index.html") : "",
+    expected_head_sha: acpHistoryHeadSha,
+    idempotency_key: acpMakeIdempotencyKey()
+  };
+
+  fetch("/api/publish-career/cockpit/history/restore", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  })
+    .then(function(res) {
+      return res.json().then(function(data) { return { ok: res.ok, status: res.status, data: data }; });
+    })
+    .then(function(resp) {
+      if (resp.status === 409) {
+        var conflictMsg = (resp.data && resp.data.error) || "Inzwischen wurde eine neuere Änderung gespeichert. Verlauf wird aktualisiert.";
+        acpSetHistoryStatus(conflictMsg, "error");
+        acpShowToast("<strong>Konflikt erkannt:</strong> Verlauf wird aktualisiert.", 4500);
+        acpLoadHistoryList();
+        return;
+      }
+      if (!resp.ok || !resp.data || !resp.data.ok) {
+        var errMsg = (resp.data && resp.data.error) || "Wiederherstellung fehlgeschlagen.";
+        acpSetHistoryStatus(errMsg, "error");
+        acpShowToast("<strong>Wiederherstellung fehlgeschlagen:</strong> " + acpEscapeHtml(errMsg), 5000);
+        return;
+      }
+
+      var keptCount = Array.isArray(resp.data.kept_newer_files) ? resp.data.kept_newer_files.length : 0;
+      var okText = resp.data.message || "Stand erfolgreich wiederhergestellt.";
+      if (keptCount > 0) {
+        okText += " (" + keptCount + " neuere Unterseite(n)/Datei(en) blieben erhalten.)";
+      }
+      acpSetHistoryStatus(okText, "success");
+      acpShowToast("<strong>Zeitreise erfolgreich:</strong> " + acpEscapeHtml(okText), 5500);
+
+      // In-Place-Refresh des Vorschau-iFrames ohne F5
+      var vp = document.getElementById("acp-widget-viewport");
+      if (vp) {
+        var curSrc = vp.getAttribute("src") || "index.html?embed=true";
+        if (acpHistoryScope === "page" && acpHistorySelectedFile) {
+          curSrc = acpHistorySelectedFile + "?embed=true";
+        }
+        var cleanBase = curSrc.split("?")[0] || "index.html";
+        vp.src = cleanBase + "?embed=true&t=" + Date.now();
+      }
+      acpHistorySelectedSha = "";
+      acpLoadHistoryList();
+    })
+    .catch(function() {
+      acpSetHistoryStatus("Verbindungsfehler bei der Wiederherstellung. Bitte erneut versuchen.", "error");
+    })
+    .finally(function() {
+      acpHistoryRestoring = false;
+      acpUpdateHistoryRestoreBtn();
+    });
 }
 
 document.addEventListener("DOMContentLoaded", function() {
