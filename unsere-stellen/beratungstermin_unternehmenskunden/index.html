@@ -6,16 +6,16 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta http-equiv="X-Frame-Options" content="DENY">
   <meta http-equiv="X-XSS-Protection" content="1; mode=block">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="referrer" content="no-referrer">
   <title>Beratungstermin für Unternehmenskunden – unsere-stellen.ch</title>
-  <meta name="description" content="Buchen Sie direkt online Ihren unverbindlichen Beratungstermin für zielgerichtetes Social Media Recruiting auf unsere-stellen.ch.">
+  <meta name="description" content="Vereinbaren Sie direkt per Telefon (+41 62 511 21 06) oder E-Mail (welcome@magnet-xs.com) Ihr persönliches Recruiting-Erstgespräch mit David Hügli, magnet-Xs gmbh.">
   <link rel="canonical" href="https://www.unsere-stellen.ch/beratungstermin_unternehmenskunden/">
   <link rel="icon" type="image/png" href="/brand/mjs-logo-120.png">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_CH">
   <meta property="og:site_name" content="unsere-stellen.ch">
   <meta property="og:title" content="Beratungstermin für Unternehmenskunden – unsere-stellen.ch">
-  <meta property="og:description" content="Effizient, kompetent und pragmatisch – buchen Sie jetzt Ihr Erstgespräch für Social Media Recruiting.">
+  <meta property="og:description" content="Effizient, kompetent und pragmatisch – vereinbaren Sie direkt Ihr persönliches Erstgespräch für Social Media Recruiting.">
   <meta property="og:url" content="https://www.unsere-stellen.ch/beratungstermin_unternehmenskunden/">
   <meta property="og:image" content="https://www.unsere-stellen.ch/brand/unsere-stelle-deine-story-hero.webp">
   <meta name="twitter:card" content="summary_large_image">
@@ -32,8 +32,8 @@
       --accent-warm: #bf430a;
       --brand-red: #b91c1c;
       --brand-red-hover: #991b1b;
-      --btn-slate: #525b65;
-      --btn-slate-hover: #374151;
+      --btn-slate: #374151;
+      --btn-slate-hover: #1f2937;
       --border: #e5e7eb;
       --footer-bg: #d9dce0;
       --footer-bottom-bg: #bfc4ca;
@@ -124,10 +124,14 @@
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
     }
     .btn-header-cta:hover { background: var(--brand-red-hover); color: #ffffff; }
-    .btn-header-cta svg, .btn-direct-calendar svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .btn-header-cta svg, .btn-action-red svg, .btn-action-slate svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
 
-    main { flex: 1 0 auto; padding: 40px 0 64px; }
-    .back-row { margin-bottom: 20px; }
+    main { flex: 1 0 auto; padding: 44px 0 68px; }
+    .back-row { margin-bottom: 24px; }
     .back-link {
       display: inline-flex;
       align-items: center;
@@ -148,7 +152,7 @@
     .booking-intro {
       text-align: center;
       max-width: 880px;
-      margin: 0 auto 28px;
+      margin: 0 auto 32px;
     }
     .booking-intro h1 {
       margin: 0 0 12px;
@@ -165,61 +169,126 @@
       color: var(--accent-warm);
     }
 
-    .booking-embed-shell {
+    .contact-direct-shell {
       background: var(--bg-soft);
       border: 1px solid #d1d5db;
       border-radius: 8px;
-      padding: 24px;
+      padding: 36px;
     }
-    .booking-fallback-bar {
+    .contact-direct-header {
+      max-width: 780px;
+      margin: 0 0 28px;
+    }
+    .contact-direct-header h2 {
+      margin: 0 0 10px;
+      font-size: clamp(21px, 2.4vw, 26px);
+      line-height: 1.28;
+      font-weight: 700;
+      color: #1f2937;
+    }
+    .contact-direct-header p {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.62;
+      color: #374151;
+    }
+
+    .contact-direct-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .contact-channel-box {
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 18px 20px;
-      margin-bottom: 20px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+    }
+    .channel-top {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .channel-icon-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 4px;
+      background: #fee2e2;
+      color: var(--brand-red);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .channel-icon-badge svg { width: 20px; height: 20px; }
+    .contact-channel-box h3 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 700;
+      color: #1f2937;
+    }
+    .contact-channel-box p {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 1.6;
+      color: #374151;
+    }
+    .btn-action-red, .btn-action-slate {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 15.5px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 0.15s ease;
+    }
+    .btn-action-red {
+      background: var(--brand-red);
+      color: #ffffff;
+    }
+    .btn-action-red:hover {
+      background: var(--brand-red-hover);
+      color: #ffffff;
+    }
+    .btn-action-slate {
+      background: var(--btn-slate);
+      color: #ffffff;
+    }
+    .btn-action-slate:hover {
+      background: var(--btn-slate-hover);
+      color: #ffffff;
+    }
+
+    .contact-location-bar {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
-    .booking-fallback-copy {
+      gap: 12px;
       font-size: 14.5px;
       line-height: 1.55;
       color: #374151;
     }
-    .booking-fallback-copy strong {
-      display: block;
-      font-size: 15.5px;
-      color: #1f2937;
-      margin-bottom: 2px;
-    }
-    .btn-direct-calendar {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 42px;
-      padding: 10px 18px;
-      border-radius: 8px;
-      background: var(--brand-red);
-      color: #ffffff;
-      font-size: 14.5px;
-      font-weight: 600;
-      text-decoration: none;
-      white-space: nowrap;
+    .contact-location-bar svg {
+      width: 18px;
+      height: 18px;
+      color: var(--brand-red);
       flex-shrink: 0;
-    }
-    .btn-direct-calendar:hover { background: var(--brand-red-hover); color: #ffffff; }
-    .calendly-frame-wrap {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-    .calendly-inline-widget {
-      min-width: 280px;
-      width: 100%;
-      height: 700px;
     }
 
     .site-footer {
@@ -271,8 +340,7 @@
     .footer-disclaimer { max-width: 620px; text-align: right; color: #1f2937; }
 
     @media (max-width: 900px) {
-      .booking-fallback-bar { flex-direction: column; align-items: stretch; }
-      .btn-direct-calendar { width: 100%; white-space: normal; text-align: center; }
+      .contact-direct-grid { grid-template-columns: 1fr; gap: 20px; }
     }
     @media (max-width: 768px) {
       .container { padding: 0 16px; }
@@ -307,7 +375,10 @@
         text-align: center;
       }
       main { padding: 28px 0 48px; }
-      .booking-embed-shell { padding: 14px; }
+      .contact-direct-shell { padding: 22px 18px; }
+      .contact-channel-box { padding: 22px 18px; }
+      .btn-action-red, .btn-action-slate { white-space: normal; text-align: center; font-size: 15px; }
+      .contact-location-bar { align-items: flex-start; padding: 14px 16px; }
       .footer-grid { grid-template-columns: 1fr; gap: 24px; }
       .footer-col-center, .footer-col-right { text-align: left; }
       .footer-col-right .footer-link-list { align-items: flex-start; }
@@ -328,7 +399,7 @@
         <a href="/impressum/" class="nav-link">Impressum</a>
         <a href="/datenschutz/" class="nav-link">Datenschutz</a>
         <a href="#Beratungs_Unternehmenskunden" class="btn-header-cta" aria-current="page">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
           <span>Beratungstermin für Unternehmenskunden</span>
         </a>
       </nav>
@@ -349,23 +420,45 @@
         <p class="booking-lead">Effizient, kompetent und pragmatisch – Wir bringen Ihr Recruiting aufs nächste Level</p>
       </div>
 
-      <section id="Beratungs_Unternehmenskunden" class="booking-embed-shell" aria-label="Online-Terminkalender">
-        <div class="booking-fallback-bar">
-          <div class="booking-fallback-copy">
-            <strong>Direkte Terminauswahl für Ihr unverbindliches Erstgespräch</strong>
-            Hinweis: Die Terminkoordination erfolgt über den zentralen Kalender unserer Fachabteilung (DER RECRUITING COACH · magnet-Xs gmbh). Falls Ihr Browser eingebettete Kalender blockiert, öffnen Sie den Kalender direkt per Klick.
-          </div>
-          <a href="https://calendly.com/team_drc-termine/beratungsgesprach-fuer-unternehmen-mjs" target="_blank" rel="noopener noreferrer" class="btn-direct-calendar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-            <span>Kalender direkt öffnen</span>
-          </a>
+      <section id="Beratungs_Unternehmenskunden" class="contact-direct-shell" aria-labelledby="heading-direct-contact">
+        <div class="contact-direct-header">
+          <h2 id="heading-direct-contact">Persönliches Erstgespräch für Ihr Unternehmen</h2>
+          <p>Unverbindlich, pragmatisch und direkt mit David Hügli (magnet-Xs gmbh): Besprechen Sie Ihre offenen Stellen und Ihr Recruiting-Vorhaben ohne Umwege auf Ihrem bevorzugten Kanal.</p>
         </div>
 
-        <div class="calendly-frame-wrap">
-          <div
-            class="calendly-inline-widget"
-            data-url="https://calendly.com/team_drc-termine/beratungsgesprach-fuer-unternehmen-mjs?hide_event_type_details=1&amp;hide_gdpr_banner=1"
-          ></div>
+        <div class="contact-direct-grid">
+          <div class="contact-channel-box">
+            <div class="channel-top">
+              <div class="channel-icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              </div>
+              <h3>Direkt anrufen</h3>
+              <p>Greifen Sie direkt zum Hörer für einen kurzen, persönlichen Austausch zu Ihren gesuchten Berufsprofilen und den nächsten Schritten.</p>
+            </div>
+            <a href="tel:+41625112106" class="btn-action-red">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              <span>+41 62 511 21 06</span>
+            </a>
+          </div>
+
+          <div class="contact-channel-box">
+            <div class="channel-top">
+              <div class="channel-icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+              </div>
+              <h3>Per E-Mail anfragen</h3>
+              <p>Schreiben Sie uns kurz Ihr Anliegen und Ihr Wunsch-Zeitfenster. Wir melden uns zeitnah persönlich bei Ihnen mit konkreten Terminvorschlägen.</p>
+            </div>
+            <a href="mailto:welcome@magnet-xs.com?subject=Anfrage%20Recruiting-Erstgespr%C3%A4ch" class="btn-action-slate">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+              <span>welcome@magnet-xs.com</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="contact-location-bar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          <span><strong>magnet-Xs gmbh</strong> · David Hügli · Vordere Hauptgasse 104 · CH-4800 Zofingen · Telefonisch erreichbar Mo–Fr zu den üblichen Bürozeiten</span>
         </div>
       </section>
     </div>
@@ -407,6 +500,5 @@
       </div>
     </div>
   </footer>
-  <script src="https://assets.calendly.com/assets/external/widget.js" async></script>
 </body>
 </html>
