@@ -23,3 +23,4 @@
 - `2026-11-28 18:31:21` · **🎬 Video-Upload gestartet:** `[autohauser] m7-rl-2` (`85bac9670def5efeb67e1f183c0a738e`)
 - `2026-11-28 18:31:23` · **🗑️ Video entfernt:** `85bac9670def5efeb67e1f183c0a738e` (only_pending=True)
 - `2026-12-03 09:26:02` · **Zeitreise ausgefuehrt:** Stand `ba7626f` (24.11.2026 08:46) wiederhergestellt | Umfang: `index.html` | [by:david.huegli@magnet-xs.com|platform_owner]
+- `2026-12-03 09:26:06` · **Zeitreise ausgefuehrt:** Stand `ba7626f` (24.11.2026 08:46) wiederhergestellt | Umfang: `Ganze Website (9 Dateien)` | [by:david.huegli@magnet-xs.com|platform_owner]
