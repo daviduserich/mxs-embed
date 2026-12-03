@@ -2629,7 +2629,7 @@
                 <strong style="display:block;font-size:14.5px;color:#064e3b;margin-bottom:3px;">Nachricht in WhatsApp senden</strong>
                 <p id="danke-wa-desc">Deine Antworten sind bereits fertig vorbereitet. Tippe auf den Button, falls sich WhatsApp nicht von selbst geöffnet hat.</p>
               </div>
-              <a id="danke-wa-direct-btn" href="https://wa.me/41625112105" target="_blank" rel="noopener noreferrer" class="btn btn-wa">
+              <a id="danke-wa-direct-btn" href="https://wa.me/41796326505" target="_blank" rel="noopener noreferrer" class="btn btn-wa">
                 <span>WhatsApp öffnen</span>
               </a>
             </div>
@@ -2667,12 +2667,76 @@
     // HOCHULI ZIMMERMANN EFZ · 2-ZONEN HYBRID-KAPSEL & SAFE-SANDBOX ENGINE
     // =========================================================================
     const HOCHULI_INTEGRATION_CONFIG = {
-      LIVE_CONNECTIONS_ENABLED: false,
+      LIVE_CONNECTIONS_ENABLED: true,
       BEWERBER_SHEET_WEBHOOK_URL: "",
       TRACKER_SHEET_WEBHOOK_URL: "",
-      WHATSAPP_NUMBER: "41625112105",
+      WHATSAPP_NUMBER: "41796326505", // GO-LIVE SWITCH: Vor Scharfschaltung auf Stefans Nummer umstellen
       APPLICATION_EMAIL: "mail@hochuli-gruppe.ch"
     };
+
+    const UTM_STORAGE_KEY = "hochuli_utm_v1";
+    const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_adset", "utm_content"];
+    const UTM_SAFE_RE = /^[A-Za-z0-9_.\-]{1,80}$/;
+    let cachedUtm = {};
+
+    function sanitizeUtmVal(raw) {
+      if (typeof raw !== "string") return "";
+      const trimmed = raw.trim();
+      return UTM_SAFE_RE.test(trimmed) ? trimmed : "";
+    }
+
+    function captureUtmParams() {
+      let stored = {};
+      try {
+        const rawStored = window.sessionStorage.getItem(UTM_STORAGE_KEY);
+        if (rawStored) {
+          const parsed = JSON.parse(rawStored);
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+            UTM_KEYS.forEach(function (k) {
+              const v = sanitizeUtmVal(parsed[k]);
+              if (v) stored[k] = v;
+            });
+          }
+        }
+      } catch (e) {}
+
+      const fromUrl = {};
+      let hasUrlUtm = false;
+      try {
+        const params = new URLSearchParams(window.location.search || "");
+        UTM_KEYS.forEach(function (k) {
+          const v = sanitizeUtmVal(params.get(k));
+          if (v) {
+            fromUrl[k] = v;
+            hasUrlUtm = true;
+          }
+        });
+      } catch (e) {}
+
+      cachedUtm = hasUrlUtm ? fromUrl : stored;
+      if (hasUrlUtm) {
+        try {
+          window.sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(cachedUtm));
+        } catch (e) {}
+      }
+      return cachedUtm;
+    }
+
+    function getUtmParams() {
+      return Object.assign({}, cachedUtm);
+    }
+
+    function buildUtmChannel(baseChannel) {
+      const utm = getUtmParams();
+      const base = String(baseChannel || "whatsapp").trim() || "whatsapp";
+      return utm.utm_content ? (base + ":" + utm.utm_content).slice(0, 64) : base;
+    }
+
+    captureUtmParams();
+    (function syncInitialWhatsAppHref() {
+      const btn = document.getElementById("danke-wa-direct-btn");
+      if (btn) btn.href = "https://wa.me/" + HOCHULI_INTEGRATION_CONFIG.WHATSAPP_NUMBER;
+    })();
 
     const DISC_COLORS = {
       rot:   { name: "ROT",   hex: "#dc2626", label: "Dominant / Zielorientiert" },
@@ -3295,6 +3359,10 @@
         website: (document.getElementById("cb-website").value || ""),
         t: Date.now() - PAGE_LOADED_AT
       };
+      const cbUtm = getUtmParams();
+      ["utm_content", "utm_campaign", "utm_adset", "utm_source"].forEach(function (k) {
+        if (cbUtm[k]) payload[k] = cbUtm[k];
+      });
 
       const fallbackMsg = "Das hat leider nicht geklappt. Bitte ruf direkt an: 062 739 00 22.";
       const ctrl = new AbortController();
@@ -3321,7 +3389,7 @@
           const cbParts = name.split(/\s+/).filter(Boolean);
           const cbFn = cbParts[0] || "";
           const cbLn = cbParts.length > 1 ? cbParts.slice(1).join(" ") : "";
-          emitMetaEvent("Lead", { stageKey: "lead_cb", channel: "rueckruf", fn: cbFn, ln: cbLn, ph: phone });
+          emitMetaEvent("Lead", { stageKey: "lead_cb", channel: buildUtmChannel("rueckruf"), fn: cbFn, ln: cbLn, ph: phone });
         } else if (res.status === 400 && data && data.field === "name") {
           setCallbackError("Bitte gib deinen Namen an.");
         } else if (res.status === 400 && data && data.field === "phone") {
@@ -3492,7 +3560,7 @@
         const waLn = nameParts.length > 1 ? nameParts.slice(1).join(" ") : "";
         emitMetaEvent("Lead", {
           stageKey: "lead_wa",
-          channel: channel || "whatsapp",
+          channel: buildUtmChannel(channel || "whatsapp"),
           fn: waFn,
           ln: waLn,
           useBeacon: true
