@@ -48,8 +48,35 @@
             "radius": 25,
             "distance_unit": "kilometer"
           }
+        ],
+        "location_types": [
+          "home",
+          "recent"
         ]
-      }
+      },
+      "publisher_platforms": [
+        "facebook",
+        "instagram"
+      ],
+      "facebook_positions": [
+        "feed",
+        "story",
+        "facebook_reels",
+        "profile_feed"
+      ],
+      "instagram_positions": [
+        "stream",
+        "story",
+        "explore",
+        "reels",
+        "explore_home",
+        "profile_feed",
+        "profile_reels"
+      ],
+      "device_platforms": [
+        "mobile",
+        "desktop"
+      ]
     }
   },
   "requested_motives": [
