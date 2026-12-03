@@ -1,0 +1,7 @@
+# robots.txt – www.unsere-stellen.ch (magnet-Xs gmbh, CH-4800 Zofingen)
+User-agent: *
+Allow: /
+Disallow: /api/
+Content-Signal: search=yes, ai-train=no
+
+Sitemap: https://www.unsere-stellen.ch/sitemap.xml

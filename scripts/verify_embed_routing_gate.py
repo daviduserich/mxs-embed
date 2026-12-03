@@ -26,6 +26,7 @@ Canary: BACKEND-DB-2026-V1 | DEPLOY-MAP-2026-V1 | LANG-CH-2026-V1 (100 % ss stat
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -36,7 +37,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 MIDDLEWARE_PATH = REPO_ROOT / "functions" / "_middleware.js"
 TENANT_REDIRECTS_PATH = REPO_ROOT / "functions" / "lib" / "tenant_redirects.js"
 META_CAPI_CONFIG_PATH = REPO_ROOT / "functions" / "lib" / "meta-capi-config.js"
-LIVE_CUSTOM_DOMAIN_FOLDERS = ("webpilot", "mxs-talent")
+LIVE_CUSTOM_DOMAIN_FOLDERS = ("webpilot", "mxs-talent", "unsere-stellen")
 
 SYSTEM_AND_RESERVED_FOLDERS = {
     ".git",
@@ -60,6 +61,7 @@ SYSTEM_AND_RESERVED_FOLDERS = {
     "staging-mxs-talent",
     "team_submissions",
     "templates",
+    "unsere-stellen",
     "visual-dna",
     "webpilot",
     "images",
@@ -422,12 +424,81 @@ def run_routing_audit(
             errors.append(f"[UNSERE-STELLEN-GATE] '{slash_prefix}' fehlt in TENANT_REGISTRY pathPrefixes (meta-capi-config.js)!")
 
     hochuli_html = REPO_ROOT / "hochuli-zimmermann" / "index.html"
+    hochuli_efz = REPO_ROOT / "hochuli-zimmermann" / "hochuli_Zimmermann_EFZ.html"
+    forbidden_scheme_prefix = "https://" + "mxs-"
+    deprecated_us_email = "welcome@" + "unsere-stellen.ch"
+
+    plat_map_m = re.search(r"const\s+UNSERE_STELLEN_PLATFORM_HTML_MAP\s*=\s*\{([^}]*)\}", mw_text)
+    if not plat_map_m:
+        errors.append("[UNSERE-STELLEN-GATE] UNSERE_STELLEN_PLATFORM_HTML_MAP fehlt in functions/_middleware.js!")
+        plat_html_keys: list[str] = []
+    else:
+        plat_html_keys = [k for k, _ in re.findall(r"['\"]([^'\"]+)['\"]\s*:\s*['\"]([^'\"]+)['\"]", plat_map_m.group(1))]
+        for req_route in ("/", "/impressum/", "/datenschutz/", "/beratungstermin_unternehmenskunden/"):
+            if req_route not in plat_html_keys:
+                errors.append(f"[UNSERE-STELLEN-GATE] Pflicht-Route '{req_route}' fehlt in UNSERE_STELLEN_PLATFORM_HTML_MAP!")
+
+    brand_set_m = re.search(r"const\s+UNSERE_STELLEN_PLATFORM_BRAND_ASSETS\s*=\s*new\s+Set\(\[([^\]]*)\]\)", mw_text)
+    if not brand_set_m:
+        errors.append("[UNSERE-STELLEN-GATE] UNSERE_STELLEN_PLATFORM_BRAND_ASSETS fehlt in functions/_middleware.js!")
+
+    blocked_roots_m = re.search(r"const\s+BLOCKED_INTERNAL_ROOTS\s*=\s*new\s+Set\(\[([^\]]*)\]\)", mw_text)
+    if not blocked_roots_m or ("'unsere-stellen'" not in blocked_roots_m.group(1) and '"unsere-stellen"' not in blocked_roots_m.group(1)):
+        errors.append("[UNSERE-STELLEN-GATE] 'unsere-stellen' fehlt in BLOCKED_INTERNAL_ROOTS (functions/_middleware.js)!")
+
+    us_fn_m = re.search(
+        r"async\s+function\s+handleUnsereStellenRequest\s*\([^)]*\)\s*\{([\s\S]*?)\n\}\s*\n\s*async\s+function\s+handleRequestCore",
+        mw_text,
+    )
+    if not us_fn_m:
+        errors.append("[UNSERE-STELLEN-GATE] Konnte handleUnsereStellenRequest() in functions/_middleware.js nicht parsen!")
+    else:
+        us_fn_body = us_fn_m.group(1)
+        if "UNSERE_STELLEN_PLATFORM_HTML_MAP" not in us_fn_body or "UNSERE_STELLEN_PLATFORM_BRAND_ASSETS" not in us_fn_body:
+            errors.append("[UNSERE-STELLEN-GATE] handleUnsereStellenRequest() nutzt UNSERE_STELLEN_PLATFORM_HTML_MAP / BRAND_ASSETS nicht!")
+        if forbidden_scheme_prefix in us_fn_body:
+            errors.append("[UNSERE-STELLEN-GATE] Verbotener Fremd-Domain-Redirect in handleUnsereStellenRequest() gefunden!")
+        pos_capi = us_fn_body.find("'/api/meta-capi'")
+        pos_405 = us_fn_body.find("status: 405")
+        if pos_capi == -1 or pos_405 == -1 or pos_capi > pos_405:
+            errors.append("[UNSERE-STELLEN-GATE] '/api/meta-capi' muss in handleUnsereStellenRequest() zwingend VOR dem status: 405 Methoden-Guard stehen!")
+
+    capi_prefixes = re.findall(r"pathPrefixes\s*:\s*\[([^\]]*)\]", mc_text)
+    all_tenant_prefixes: list[str] = []
+    for grp in capi_prefixes:
+        all_tenant_prefixes.extend(re.findall(r"['\"]([^'\"]+)['\"]", grp))
+    for p_key in plat_html_keys:
+        for tp in all_tenant_prefixes:
+            if tp and p_key.startswith(tp):
+                errors.append(
+                    f"[UNSERE-STELLEN-GATE] Plattform-Route '{p_key}' ueberlappt mit TENANT_REGISTRY pathPrefix '{tp}' "
+                    f"(wuerde mxs_capi_gate Cookie auf Plattformseite setzen)!"
+                )
+
     if hochuli_html.is_file():
-        hh_txt = hochuli_html.read_text(encoding="utf-8", errors="ignore")
+        hh_bytes = hochuli_html.read_bytes()
+        hh_txt = hh_bytes.decode("utf-8", errors="ignore")
         if "www.unsere-stellen.ch" not in hh_txt:
             errors.append("[UNSERE-STELLEN-GATE] 'www.unsere-stellen.ch' fehlt in ALLOWED_META_HOSTS (hochuli-zimmermann/index.html)!")
         if "; Secure" not in hh_txt:
             errors.append("[UNSERE-STELLEN-GATE] '; Secure' Cookie-Flag fehlt in hochuli-zimmermann/index.html!")
+        for req_snippet in (
+            "https://www.unsere-stellen.ch/impressum/",
+            "https://www.unsere-stellen.ch/datenschutz/",
+            "Meta Platforms, Inc.",
+        ):
+            if req_snippet not in hh_txt:
+                errors.append(f"[UNSERE-STELLEN-GATE] '{req_snippet}' fehlt in hochuli-zimmermann/index.html!")
+        if forbidden_scheme_prefix in hh_txt:
+            errors.append("[UNSERE-STELLEN-GATE] Verbotener Fremd-Domain-Link in hochuli-zimmermann/index.html gefunden!")
+        if deprecated_us_email in hh_txt:
+            errors.append("[UNSERE-STELLEN-GATE] Veraltete E-Mail-Adresse in hochuli-zimmermann/index.html gefunden!")
+        if not hochuli_efz.is_file():
+            errors.append("[UNSERE-STELLEN-GATE] Spiegeldatei hochuli-zimmermann/hochuli_Zimmermann_EFZ.html fehlt!")
+        else:
+            efz_bytes = hochuli_efz.read_bytes()
+            if hashlib.sha256(hh_bytes).hexdigest() != hashlib.sha256(efz_bytes).hexdigest():
+                errors.append("[UNSERE-STELLEN-GATE] SHA-256 Drift zwischen hochuli-zimmermann/index.html und hochuli_Zimmermann_EFZ.html!")
 
     if not quiet:
         if errors:
@@ -546,17 +617,48 @@ def run_selftest() -> bool:
     errs_12 = run_routing_audit(meta_capi_config_override=broken_mc, quiet=True)
     cond_12 = any("UNSERE-STELLEN-GATE" in e and "/hochuli/zimmermann/" in e for e in errs_12)
 
-    if cond_1 and cond_2 and cond_3 and cond_4 and cond_5 and cond_6 and cond_7 and cond_8 and cond_9 and cond_10 and cond_11 and cond_12:
+    # Test 13: Unsere-Stellen Plattform-Gate (API-Reihenfolge vor 405, BLOCKED_INTERNAL_ROOTS & CAPI-Prefix-Isolation)
+    broken_order_mw = mw_text.replace(
+        "if (lowerPath === '/api' || lowerPath.startsWith('/api/')) {\n    if (lowerPath === '/api/meta-capi' || lowerPath === '/api/meta-capi-gate') {\n      return context.next();\n    }\n    return plain404NoStore(isHead);\n  }",
+        "",
+        1,
+    ) + "\n// '/api/meta-capi' verschoben"
+    broken_block_mw = mw_text.replace(", 'unsere-stellen'", "").replace("'unsere-stellen',", "")
+    overlap_mc = mc_raw.replace("['/hochuli-zimmermann/', '/hochuli/zimmermann/']", "['/hochuli-zimmermann/', '/hochuli/zimmermann/', '/impressum/']", 1)
+    errs_13a = run_routing_audit(middleware_override=broken_order_mw, quiet=True)
+    errs_13b = run_routing_audit(middleware_override=broken_block_mw, quiet=True)
+    errs_13c = run_routing_audit(meta_capi_config_override=overlap_mc, quiet=True)
+    cond_13 = (
+        any("UNSERE-STELLEN-GATE" in e and "VOR dem status: 405" in e for e in errs_13a)
+        and any("UNSERE-STELLEN-GATE" in e and "BLOCKED_INTERNAL_ROOTS" in e for e in errs_13b)
+        and any("UNSERE-STELLEN-GATE" in e and "/impressum/" in e for e in errs_13c)
+    )
+
+    if (
+        cond_1
+        and cond_2
+        and cond_3
+        and cond_4
+        and cond_5
+        and cond_6
+        and cond_7
+        and cond_8
+        and cond_9
+        and cond_10
+        and cond_11
+        and cond_12
+        and cond_13
+    ):
         print(
-            "🧪 [verify_embed_routing_gate --self-test] PASS: Alle 12 Negativ-Proben "
-            "(inkl. Host-Block vor /api/contact, keine .svg-Allowlist & UNSERE_STELLEN_ROUTES <-> meta-capi-config.js Sync) "
+            "🧪 [verify_embed_routing_gate --self-test] PASS: Alle 13 Negativ-Proben "
+            "(inkl. Host-Block vor /api/contact, CAPI vor 405-Guard, BLOCKED_INTERNAL_ROOTS & CAPI-Prefix-Isolation) "
             "wurden hart blockiert."
         )
         return True
     print(
         f"🚨 [verify_embed_routing_gate --self-test] FAIL: cond_1={cond_1}, cond_2={cond_2}, cond_3={cond_3}, "
         f"cond_4={cond_4}, cond_5={cond_5}, cond_6={cond_6}, cond_7={cond_7}, cond_8={cond_8}, cond_9={cond_9}, "
-        f"cond_10={cond_10}, cond_11={cond_11}, cond_12={cond_12}",
+        f"cond_10={cond_10}, cond_11={cond_11}, cond_12={cond_12}, cond_13={cond_13}",
         file=sys.stderr,
     )
     return False

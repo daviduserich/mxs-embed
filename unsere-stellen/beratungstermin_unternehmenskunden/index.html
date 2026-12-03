@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta http-equiv="X-XSS-Protection" content="1; mode=block">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Beratungstermin für Unternehmenskunden – unsere-stellen.ch</title>
+  <meta name="description" content="Buchen Sie direkt online Ihren unverbindlichen Beratungstermin für zielgerichtetes Social Media Recruiting auf unsere-stellen.ch.">
+  <link rel="canonical" href="https://www.unsere-stellen.ch/beratungstermin_unternehmenskunden/">
+  <link rel="icon" type="image/png" href="/brand/mjs-logo-120.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_CH">
+  <meta property="og:site_name" content="unsere-stellen.ch">
+  <meta property="og:title" content="Beratungstermin für Unternehmenskunden – unsere-stellen.ch">
+  <meta property="og:description" content="Effizient, kompetent und pragmatisch – buchen Sie jetzt Ihr Erstgespräch für Social Media Recruiting.">
+  <meta property="og:url" content="https://www.unsere-stellen.ch/beratungstermin_unternehmenskunden/">
+  <meta property="og:image" content="https://www.unsere-stellen.ch/brand/unsere-stelle-deine-story-hero.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      @view-transition { navigation: auto; }
+    }
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f8fafc;
+      --text: #1f2937;
+      --heading: #4b5563;
+      --muted: #4b5563;
+      --accent-warm: #bf430a;
+      --brand-red: #b91c1c;
+      --brand-red-hover: #991b1b;
+      --btn-slate: #525b65;
+      --btn-slate-hover: #374151;
+      --border: #e5e7eb;
+      --footer-bg: #d9dce0;
+      --footer-bottom-bg: #bfc4ca;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      font-family: var(--font-sans);
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    ::selection { background: #fde8e8; color: #7f1d1d; }
+    a { color: var(--brand-red); text-underline-offset: 3px; }
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--brand-red);
+      outline-offset: 2px;
+    }
+    .container {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .site-header {
+      background: #ffffff;
+      border-bottom: 2px solid #e5e7eb;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 82px;
+    }
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      min-height: 52px;
+    }
+    .brand-logo { width: 52px; height: 52px; display: block; flex-shrink: 0; }
+    .brand-wordmark { font-size: 16px; font-weight: 700; color: #374151; letter-spacing: -0.01em; }
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0 6px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #374151;
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-link:hover { color: var(--brand-red); }
+    .btn-header-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: var(--brand-red);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+    }
+    .btn-header-cta:hover { background: var(--brand-red-hover); color: #ffffff; }
+    .btn-header-cta svg, .btn-direct-calendar svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    main { flex: 1 0 auto; padding: 40px 0 64px; }
+    .back-row { margin-bottom: 20px; }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: #374151;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .back-link:hover { color: var(--brand-red); border-color: #cbd5e1; }
+    .back-link svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .booking-intro {
+      text-align: center;
+      max-width: 880px;
+      margin: 0 auto 28px;
+    }
+    .booking-intro h1 {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 3.4vw, 38px);
+      line-height: 1.2;
+      font-weight: 700;
+      color: var(--heading);
+    }
+    .booking-lead {
+      margin: 0;
+      font-size: clamp(16.5px, 1.9vw, 20px);
+      line-height: 1.45;
+      font-weight: 700;
+      color: var(--accent-warm);
+    }
+
+    .booking-embed-shell {
+      background: var(--bg-soft);
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 24px;
+    }
+    .booking-fallback-bar {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .booking-fallback-copy {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #374151;
+    }
+    .booking-fallback-copy strong {
+      display: block;
+      font-size: 15.5px;
+      color: #1f2937;
+      margin-bottom: 2px;
+    }
+    .btn-direct-calendar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      background: var(--brand-red);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-direct-calendar:hover { background: var(--brand-red-hover); color: #ffffff; }
+    .calendly-frame-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .calendly-inline-widget {
+      min-width: 280px;
+      width: 100%;
+      height: 700px;
+    }
+
+    .site-footer {
+      background: var(--footer-bg);
+      color: #1f2937;
+      border-top: 1px solid #cbd5e1;
+    }
+    .footer-top { padding: 40px 0 34px; }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px;
+    }
+    .footer-col h4 { margin: 0 0 12px; font-size: 14.5px; font-weight: 700; color: #374151; }
+    .footer-col p { margin: 0; font-size: 14.5px; line-height: 1.65; color: #374151; }
+    .footer-col-center { text-align: center; }
+    .footer-col-right { text-align: right; }
+    .footer-link-list { display: flex; flex-direction: column; gap: 4px; }
+    .footer-col-right .footer-link-list { align-items: flex-end; }
+    .footer-contact-link, .footer-legal-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      font-size: 14.5px;
+      text-decoration: none;
+    }
+    .footer-contact-link { color: #374151; font-weight: 500; }
+    .footer-contact-link:hover { color: #111827; text-decoration: underline; }
+    .footer-legal-link { color: #991b1b; font-weight: 600; }
+    .footer-legal-link:hover { color: #7f1d1d; text-decoration: underline; }
+    .footer-contact-link svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .footer-bottom {
+      background: var(--footer-bottom-bg);
+      border-top: 1px solid #aeb4bc;
+      padding: 20px 0;
+    }
+    .footer-bottom-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #1f2937;
+    }
+    .footer-copy { font-weight: 500; }
+    .footer-disclaimer { max-width: 620px; text-align: right; color: #1f2937; }
+
+    @media (max-width: 900px) {
+      .booking-fallback-bar { flex-direction: column; align-items: stretch; }
+      .btn-direct-calendar { width: 100%; white-space: normal; text-align: center; }
+    }
+    @media (max-width: 768px) {
+      .container { padding: 0 16px; }
+      .header-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding-top: 12px;
+        padding-bottom: 14px;
+      }
+      .brand-link { justify-content: center; }
+      .main-nav {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .nav-link {
+        justify-content: center;
+        min-height: 38px;
+        font-size: 13.5px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 0 8px;
+      }
+      .btn-header-cta {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-height: 42px;
+        font-size: 14px;
+        white-space: normal;
+        text-align: center;
+      }
+      main { padding: 28px 0 48px; }
+      .booking-embed-shell { padding: 14px; }
+      .footer-grid { grid-template-columns: 1fr; gap: 24px; }
+      .footer-col-center, .footer-col-right { text-align: left; }
+      .footer-col-right .footer-link-list { align-items: flex-start; }
+      .footer-bottom-inner { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .footer-disclaimer { text-align: left; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand-link" aria-label="unsere-stellen.ch Startseite">
+        <img src="/brand/mjs-logo-120.png" alt="unsere-stellen.ch Markenlogo" width="120" height="120" class="brand-logo">
+        <span class="brand-wordmark">unsere-stellen.ch</span>
+      </a>
+      <nav class="main-nav" aria-label="Hauptnavigation">
+        <a href="/" class="nav-link">Startseite</a>
+        <a href="/impressum/" class="nav-link">Impressum</a>
+        <a href="/datenschutz/" class="nav-link">Datenschutz</a>
+        <a href="#Beratungs_Unternehmenskunden" class="btn-header-cta" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          <span>Beratungstermin für Unternehmenskunden</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="back-row">
+        <a href="/" class="back-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          <span>Zurück zur Startseite</span>
+        </a>
+      </div>
+
+      <div class="booking-intro">
+        <h1>Beratungsgespräch für Unternehmenskunden</h1>
+        <p class="booking-lead">Effizient, kompetent und pragmatisch – Wir bringen Ihr Recruiting aufs nächste Level</p>
+      </div>
+
+      <section id="Beratungs_Unternehmenskunden" class="booking-embed-shell" aria-label="Online-Terminkalender">
+        <div class="booking-fallback-bar">
+          <div class="booking-fallback-copy">
+            <strong>Direkte Terminauswahl für Ihr unverbindliches Erstgespräch</strong>
+            Hinweis: Die Terminkoordination erfolgt über den zentralen Kalender unserer Fachabteilung (DER RECRUITING COACH · magnet-Xs gmbh). Falls Ihr Browser eingebettete Kalender blockiert, öffnen Sie den Kalender direkt per Klick.
+          </div>
+          <a href="https://calendly.com/team_drc-termine/beratungsgesprach-fuer-unternehmen-mjs" target="_blank" rel="noopener noreferrer" class="btn-direct-calendar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            <span>Kalender direkt öffnen</span>
+          </a>
+        </div>
+
+        <div class="calendly-frame-wrap">
+          <div
+            class="calendly-inline-widget"
+            data-url="https://calendly.com/team_drc-termine/beratungsgesprach-fuer-unternehmen-mjs?hide_event_type_details=1&amp;hide_gdpr_banner=1"
+          ></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-top">
+      <div class="container footer-grid">
+        <div class="footer-col">
+          <h4>E-Mail &amp; Kontakt</h4>
+          <div class="footer-link-list">
+            <a href="mailto:welcome@magnet-xs.com" class="footer-contact-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+              <span>welcome@magnet-xs.com</span>
+            </a>
+            <a href="tel:+41625112106" class="footer-contact-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              <span>+41 62 511 21 06</span>
+            </a>
+          </div>
+        </div>
+        <div class="footer-col footer-col-center">
+          <h4>Adresse</h4>
+          <p>unsere-stellen.ch by magnet-Xs gmbh<br>Vordere Hauptgasse 104<br>CH-4800 Zofingen</p>
+        </div>
+        <div class="footer-col footer-col-right">
+          <h4>Impressum &amp; Datenschutz</h4>
+          <div class="footer-link-list">
+            <a href="/impressum/" class="footer-legal-link">Impressum</a>
+            <a href="/datenschutz/" class="footer-legal-link">Datenschutz</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <div class="footer-copy">© 2026 unsere-stellen.ch · magnet-Xs gmbh · Alle Rechte vorbehalten</div>
+        <div class="footer-disclaimer">Diese Website ist kein Teil der Facebook-Website oder von Meta Platforms, Inc. Darüber hinaus wird diese Website in keiner Weise von Facebook oder Meta unterstützt. Facebook und Instagram sind Marken von Meta Platforms, Inc.</div>
+      </div>
+    </div>
+  </footer>
+  <script src="https://assets.calendly.com/assets/external/widget.js" async></script>
+</body>
+</html>

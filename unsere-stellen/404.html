@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta http-equiv="X-XSS-Protection" content="1; mode=block">
+  <meta name="referrer" content="no-referrer">
+  <title>Seite nicht gefunden (404) – unsere-stellen.ch</title>
+  <link rel="icon" type="image/png" href="/brand/mjs-logo-120.png">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f8fafc;
+      --text: #1f2937;
+      --heading: #374151;
+      --muted: #4b5563;
+      --brand-red: #b91c1c;
+      --brand-red-hover: #991b1b;
+      --btn-slate: #525b65;
+      --btn-slate-hover: #374151;
+      --border: #e5e7eb;
+      --footer-bg: #d9dce0;
+      --footer-bottom-bg: #bfc4ca;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      font-family: var(--font-sans);
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a { color: var(--brand-red); text-underline-offset: 3px; }
+    a:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
+    .container {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .site-header {
+      background: #ffffff;
+      border-bottom: 2px solid #e5e7eb;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 82px;
+    }
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      min-height: 52px;
+    }
+    .brand-logo { width: 52px; height: 52px; display: block; flex-shrink: 0; }
+    .brand-wordmark { font-size: 16px; font-weight: 700; color: #374151; letter-spacing: -0.01em; }
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0 6px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #374151;
+      text-decoration: none;
+    }
+    .nav-link:hover { color: var(--brand-red); }
+    .btn-header-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: var(--btn-slate);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .btn-header-cta:hover { background: var(--btn-slate-hover); color: #ffffff; }
+    .btn-header-cta svg, .btn-primary svg, .btn-secondary svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    main {
+      flex: 1 0 auto;
+      display: flex;
+      align-items: center;
+      padding: 64px 0;
+    }
+    .error-box {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 40px 36px;
+      text-align: center;
+    }
+    .error-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .error-box h1 {
+      margin: 0 0 12px;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.25;
+      color: var(--heading);
+    }
+    .error-box p {
+      margin: 0 0 28px;
+      font-size: 16px;
+      color: var(--muted);
+    }
+    .error-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .btn-primary, .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--brand-red); color: #ffffff; }
+    .btn-primary:hover { background: var(--brand-red-hover); color: #ffffff; }
+    .btn-secondary { background: #ffffff; border: 1px solid #cbd5e1; color: #374151; }
+    .btn-secondary:hover { border-color: #94a3b8; color: #111827; }
+
+    .site-footer {
+      background: var(--footer-bg);
+      color: #1f2937;
+      border-top: 1px solid #cbd5e1;
+    }
+    .footer-top { padding: 40px 0 34px; }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px;
+    }
+    .footer-col h4 { margin: 0 0 12px; font-size: 14.5px; font-weight: 700; color: #374151; }
+    .footer-col p { margin: 0; font-size: 14.5px; line-height: 1.65; color: #374151; }
+    .footer-col-center { text-align: center; }
+    .footer-col-right { text-align: right; }
+    .footer-link-list { display: flex; flex-direction: column; gap: 4px; }
+    .footer-col-right .footer-link-list { align-items: flex-end; }
+    .footer-contact-link, .footer-legal-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      font-size: 14.5px;
+      text-decoration: none;
+    }
+    .footer-contact-link { color: #374151; font-weight: 500; }
+    .footer-contact-link:hover { color: #111827; text-decoration: underline; }
+    .footer-legal-link { color: #991b1b; font-weight: 600; }
+    .footer-legal-link:hover { color: #7f1d1d; text-decoration: underline; }
+    .footer-contact-link svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .footer-bottom {
+      background: var(--footer-bottom-bg);
+      border-top: 1px solid #aeb4bc;
+      padding: 20px 0;
+    }
+    .footer-bottom-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #1f2937;
+    }
+    .footer-copy { font-weight: 500; }
+    .footer-disclaimer { max-width: 620px; text-align: right; color: #1f2937; }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 16px; }
+      .header-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding-top: 12px;
+        padding-bottom: 14px;
+      }
+      .brand-link { justify-content: center; }
+      .main-nav {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .nav-link {
+        justify-content: center;
+        min-height: 38px;
+        font-size: 13.5px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 0 8px;
+      }
+      .btn-header-cta {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-height: 42px;
+        font-size: 14px;
+        white-space: normal;
+        text-align: center;
+      }
+      main { padding: 40px 0; }
+      .error-box { padding: 28px 20px; }
+      .error-actions { flex-direction: column; align-items: stretch; }
+      .btn-primary, .btn-secondary { width: 100%; }
+      .footer-grid { grid-template-columns: 1fr; gap: 24px; }
+      .footer-col-center, .footer-col-right { text-align: left; }
+      .footer-col-right .footer-link-list { align-items: flex-start; }
+      .footer-bottom-inner { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .footer-disclaimer { text-align: left; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand-link" aria-label="unsere-stellen.ch Startseite">
+        <img src="/brand/mjs-logo-120.png" alt="unsere-stellen.ch Markenlogo" width="120" height="120" class="brand-logo">
+        <span class="brand-wordmark">unsere-stellen.ch</span>
+      </a>
+      <nav class="main-nav" aria-label="Hauptnavigation">
+        <a href="/" class="nav-link">Startseite</a>
+        <a href="/impressum/" class="nav-link">Impressum</a>
+        <a href="/datenschutz/" class="nav-link">Datenschutz</a>
+        <a href="/beratungstermin_unternehmenskunden/#Beratungs_Unternehmenskunden" class="btn-header-cta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          <span>Beratungstermin für Unternehmenskunden – hier buchen</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="error-box">
+        <div class="error-badge">Status 404</div>
+        <h1>Diese Seite wurde nicht gefunden</h1>
+        <p>Das gesuchte Stellenangebot ist möglicherweise bereits besetzt oder die aufgerufene Adresse existiert nicht mehr. Kehren Sie direkt zur Startseite zurück oder vereinbaren Sie als Unternehmen ein Beratungsgespräch.</p>
+        <div class="error-actions">
+          <a href="/" class="btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span>Zur Startseite</span>
+          </a>
+          <a href="/beratungstermin_unternehmenskunden/#Beratungs_Unternehmenskunden" class="btn-secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <span>Beratungstermin buchen</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-top">
+      <div class="container footer-grid">
+        <div class="footer-col">
+          <h4>E-Mail &amp; Kontakt</h4>
+          <div class="footer-link-list">
+            <a href="mailto:welcome@magnet-xs.com" class="footer-contact-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+              <span>welcome@magnet-xs.com</span>
+            </a>
+            <a href="tel:+41625112106" class="footer-contact-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              <span>+41 62 511 21 06</span>
+            </a>
+          </div>
+        </div>
+        <div class="footer-col footer-col-center">
+          <h4>Adresse</h4>
+          <p>unsere-stellen.ch by magnet-Xs gmbh<br>Vordere Hauptgasse 104<br>CH-4800 Zofingen</p>
+        </div>
+        <div class="footer-col footer-col-right">
+          <h4>Impressum &amp; Datenschutz</h4>
+          <div class="footer-link-list">
+            <a href="/impressum/" class="footer-legal-link">Impressum</a>
+            <a href="/datenschutz/" class="footer-legal-link">Datenschutz</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <div class="footer-copy">© 2026 unsere-stellen.ch · magnet-Xs gmbh · Alle Rechte vorbehalten</div>
+        <div class="footer-disclaimer">Diese Website ist kein Teil der Facebook-Website oder von Meta Platforms, Inc. Darüber hinaus wird diese Website in keiner Weise von Facebook oder Meta unterstützt. Facebook und Instagram sind Marken von Meta Platforms, Inc.</div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

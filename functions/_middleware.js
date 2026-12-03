@@ -563,6 +563,27 @@ const UNSERE_STELLEN_ROUTES = {
 };
 const UNSERE_STELLEN_ALLOWED_IMAGES_RE = /^\/images\/[a-zA-Z0-9._-]+\.(?:jpg|jpeg|png|webp)$/;
 
+const UNSERE_STELLEN_PLATFORM_HTML_MAP = {
+  '/': '/unsere-stellen/',
+  '/impressum/': '/unsere-stellen/impressum/',
+  '/datenschutz/': '/unsere-stellen/datenschutz/',
+  '/beratungstermin_unternehmenskunden/': '/unsere-stellen/beratungstermin_unternehmenskunden/'
+};
+const UNSERE_STELLEN_PLATFORM_SLASH_REDIRECTS = new Set([
+  '/impressum',
+  '/datenschutz',
+  '/beratungstermin_unternehmenskunden'
+]);
+const UNSERE_STELLEN_PLATFORM_ROOT_FILES = new Set([
+  '/robots.txt',
+  '/sitemap.xml',
+  '/llms.txt'
+]);
+const UNSERE_STELLEN_PLATFORM_BRAND_ASSETS = new Set([
+  '/brand/mjs-logo-120.png',
+  '/brand/unsere-stelle-deine-story-hero.webp'
+]);
+
 function plain404NoStore(isHead) {
   return new Response(isHead ? null : 'Not Found', {
     status: 404,
@@ -570,6 +591,64 @@ function plain404NoStore(isHead) {
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'no-store'
     }
+  });
+}
+
+async function serveUnsereStellen404(context, url, isHead) {
+  const cleanReqHeaders = new Headers();
+  let errRes = await context.env.ASSETS.fetch(new Request(new URL('/unsere-stellen/404.html', url.origin), {
+    method: 'GET',
+    headers: cleanReqHeaders
+  }));
+  for (let hop = 0; hop < 2 && [301, 302, 307, 308].includes(errRes.status); hop++) {
+    const loc = errRes.headers.get('location');
+    if (!loc) break;
+    errRes = await context.env.ASSETS.fetch(new Request(new URL(loc, url.origin), {
+      method: 'GET',
+      headers: cleanReqHeaders
+    }));
+  }
+  const bodyText = errRes && errRes.status === 200 ? await errRes.text() : '404 Not Found';
+  return new Response(isHead ? null : bodyText, {
+    status: 404,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex, nofollow',
+      'X-Frame-Options': 'DENY'
+    }
+  });
+}
+
+async function fetchUnsereStellenAsset(context, url, assetPath, isHead, { frameDeny = false } = {}) {
+  const cleanReqHeaders = new Headers(context.request.headers);
+  cleanReqHeaders.delete('if-none-match');
+  cleanReqHeaders.delete('if-modified-since');
+
+  let assetRes = await context.env.ASSETS.fetch(new Request(new URL(assetPath, url.origin), {
+    method: isHead ? 'HEAD' : 'GET',
+    headers: cleanReqHeaders
+  }));
+  for (let hop = 0; hop < 2 && [301, 302, 307, 308].includes(assetRes.status); hop++) {
+    const loc = assetRes.headers.get('location');
+    if (!loc) break;
+    const nextUrl = new URL(loc, url.origin);
+    assetRes = await context.env.ASSETS.fetch(new Request(nextUrl, {
+      method: isHead ? 'HEAD' : 'GET',
+      headers: cleanReqHeaders
+    }));
+  }
+  if (assetRes.status === 404) {
+    return frameDeny ? serveUnsereStellen404(context, url, isHead) : plain404NoStore(isHead);
+  }
+  const headers = new Headers(assetRes.headers);
+  if (frameDeny) {
+    headers.set('X-Frame-Options', 'DENY');
+  }
+  return new Response(isHead ? null : assetRes.body, {
+    status: assetRes.status,
+    statusText: assetRes.statusText,
+    headers
   });
 }
 
@@ -615,7 +694,7 @@ async function handleUnsereStellenRequest(context, url, hostname) {
 
   const lowerPath = decoded.toLowerCase();
 
-  // Striktes API-Perimeter: nur /api/meta-capi und /api/meta-capi-gate erlaubt
+  // Striktes API-Perimeter VOR dem Methoden-Guard: nur /api/meta-capi und /api/meta-capi-gate erlaubt
   if (lowerPath === '/api' || lowerPath.startsWith('/api/')) {
     if (lowerPath === '/api/meta-capi' || lowerPath === '/api/meta-capi-gate') {
       return context.next();
@@ -623,8 +702,37 @@ async function handleUnsereStellenRequest(context, url, hostname) {
     return plain404NoStore(isHead);
   }
 
-  if (lowerPath === '/') {
-    return Response.redirect('https://mxs-talent-solutions.com', 302);
+  // Methoden-Guard fuer alle statischen Plattform- & Mandanten-Routen auf www.unsere-stellen.ch
+  if (context.request.method !== 'GET' && context.request.method !== 'HEAD') {
+    return new Response(null, {
+      status: 405,
+      headers: {
+        'Allow': 'GET, HEAD',
+        'Cache-Control': 'no-store'
+      }
+    });
+  }
+
+  // Kanonische 301-Normalisierung (erhaelt url.search vollstaendig)
+  if (lowerPath === '/index.html') {
+    return Response.redirect(`${url.origin}/${url.search}`, 301);
+  }
+  if (UNSERE_STELLEN_PLATFORM_SLASH_REDIRECTS.has(lowerPath)) {
+    return Response.redirect(`${url.origin}${lowerPath}/${url.search}`, 301);
+  }
+  if (lowerPath.endsWith('/index.html')) {
+    const parentSlash = lowerPath.slice(0, -'index.html'.length);
+    if (Object.prototype.hasOwnProperty.call(UNSERE_STELLEN_PLATFORM_HTML_MAP, parentSlash)) {
+      return Response.redirect(`${url.origin}${parentSlash}${url.search}`, 301);
+    }
+  }
+
+  // Auslieferung statische Plattform-HTMLs (X-Frame-Options: DENY) & Root-/Brand-Assets
+  if (Object.prototype.hasOwnProperty.call(UNSERE_STELLEN_PLATFORM_HTML_MAP, lowerPath)) {
+    return fetchUnsereStellenAsset(context, url, UNSERE_STELLEN_PLATFORM_HTML_MAP[lowerPath], isHead, { frameDeny: true });
+  }
+  if (UNSERE_STELLEN_PLATFORM_ROOT_FILES.has(lowerPath) || UNSERE_STELLEN_PLATFORM_BRAND_ASSETS.has(lowerPath)) {
+    return fetchUnsereStellenAsset(context, url, `/unsere-stellen${lowerPath}`, isHead, { frameDeny: false });
   }
 
   let matchedPrefix = '';
@@ -637,7 +745,7 @@ async function handleUnsereStellenRequest(context, url, hostname) {
     }
   }
   if (!matchedPrefix || !targetFolder) {
-    return plain404NoStore(isHead);
+    return serveUnsereStellen404(context, url, isHead);
   }
 
   const rest = decoded.slice(matchedPrefix.length);
@@ -667,7 +775,7 @@ async function handleUnsereStellenRequest(context, url, hostname) {
       }));
     }
     if (assetRes.status === 404) {
-      return plain404NoStore(isHead);
+      return serveUnsereStellen404(context, url, isHead);
     }
     return new Response(isHead ? null : assetRes.body, {
       status: assetRes.status,
@@ -691,7 +799,7 @@ async function handleUnsereStellenRequest(context, url, hostname) {
     });
   }
 
-  return plain404NoStore(isHead);
+  return serveUnsereStellen404(context, url, isHead);
 }
 
 async function handleRequestCore(context) {
@@ -926,7 +1034,7 @@ async function handleRequestCore(context) {
   const lowerRoot = rootSegment.toLowerCase();
   const BLOCKED_INTERNAL_ROOTS = new Set([
     'scripts', 'templates', 'config', 'artifacts', 'leads',
-    'team_submissions', 'visual-dna', 'partner-jobs', 'staging-mxs-talent',
+    'team_submissions', 'visual-dna', 'partner-jobs', 'staging-mxs-talent', 'unsere-stellen',
     'functions', 'version', 'version.json', '_headers', 'bilder.json', 'stellen.json'
   ]);
   if (

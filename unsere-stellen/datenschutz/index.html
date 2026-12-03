@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta http-equiv="X-XSS-Protection" content="1; mode=block">
+  <meta name="referrer" content="no-referrer">
+  <title>Datenschutzerklärung – unsere-stellen.ch</title>
+  <meta name="description" content="Datenschutzerklärung gemäss Schweizer Datenschutzgesetz (revDSG) für www.unsere-stellen.ch – magnet-Xs gmbh, CH-4800 Zofingen.">
+  <link rel="canonical" href="https://www.unsere-stellen.ch/datenschutz/">
+  <link rel="icon" type="image/png" href="/brand/mjs-logo-120.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_CH">
+  <meta property="og:site_name" content="unsere-stellen.ch">
+  <meta property="og:title" content="Datenschutzerklärung – unsere-stellen.ch">
+  <meta property="og:description" content="Transparente Informationen zum Umgang mit Personendaten auf www.unsere-stellen.ch gemäss Schweizer revDSG.">
+  <meta property="og:url" content="https://www.unsere-stellen.ch/datenschutz/">
+  <meta property="og:image" content="https://www.unsere-stellen.ch/brand/unsere-stelle-deine-story-hero.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      @view-transition { navigation: auto; }
+    }
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f8fafc;
+      --text: #1f2937;
+      --heading: #374151;
+      --muted: #4b5563;
+      --brand-red: #b91c1c;
+      --brand-red-hover: #991b1b;
+      --btn-slate: #525b65;
+      --btn-slate-hover: #374151;
+      --border: #e5e7eb;
+      --footer-bg: #d9dce0;
+      --footer-bottom-bg: #bfc4ca;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      font-family: var(--font-sans);
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.65;
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    ::selection { background: #fde8e8; color: #7f1d1d; }
+    a { color: var(--brand-red); text-underline-offset: 3px; }
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--brand-red);
+      outline-offset: 2px;
+    }
+    .container {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .site-header {
+      background: #ffffff;
+      border-bottom: 2px solid #e5e7eb;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 82px;
+    }
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      min-height: 52px;
+    }
+    .brand-logo { width: 52px; height: 52px; display: block; flex-shrink: 0; }
+    .brand-wordmark { font-size: 16px; font-weight: 700; color: #374151; letter-spacing: -0.01em; }
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0 6px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #374151;
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-link:hover { color: var(--brand-red); }
+    .nav-link[aria-current="page"] {
+      color: var(--brand-red);
+      border-bottom-color: var(--brand-red);
+    }
+    .btn-header-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: var(--btn-slate);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+    }
+    .btn-header-cta:hover { background: var(--btn-slate-hover); color: #ffffff; }
+    .btn-header-cta svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    main { flex: 1 0 auto; padding: 48px 0 64px; }
+    .back-row { margin-bottom: 24px; }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: #374151;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .back-link:hover { color: var(--brand-red); border-color: #cbd5e1; }
+    .back-link svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .page-header { margin-bottom: 28px; }
+    .page-header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 3.4vw, 38px);
+      line-height: 1.2;
+      font-weight: 700;
+      color: var(--heading);
+    }
+    .updated-meta {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .toc-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px 28px;
+      margin-bottom: 32px;
+    }
+    .toc-box h2 {
+      margin: 0 0 14px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .toc-link {
+      display: flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: #374151;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .toc-link:hover { color: var(--brand-red); border-color: #cbd5e1; }
+    .toc-list li:last-child { grid-column: 1 / -1; }
+
+    .privacy-section {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 28px;
+      margin-bottom: 22px;
+    }
+    .privacy-section h2 {
+      margin: 0 0 14px;
+      font-size: 21px;
+      line-height: 1.3;
+      font-weight: 700;
+      color: #1f2937;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .privacy-section h3 {
+      margin: 22px 0 8px;
+      font-size: 17px;
+      line-height: 1.35;
+      font-weight: 700;
+      color: #1f2937;
+    }
+    .privacy-section h4 {
+      margin: 16px 0 6px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #374151;
+    }
+    .privacy-section p {
+      margin: 0 0 12px;
+      font-size: 15.5px;
+      line-height: 1.68;
+      color: #374151;
+    }
+    .privacy-section p:last-child { margin-bottom: 0; }
+    .privacy-section ul {
+      margin: 0 0 14px;
+      padding-left: 20px;
+      color: #374151;
+      font-size: 15.5px;
+      line-height: 1.65;
+    }
+    .privacy-section li { margin-bottom: 6px; }
+    .action-chip-row {
+      margin: 10px 0 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .action-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 4px;
+      background: var(--bg-soft);
+      border: 1px solid #cbd5e1;
+      color: #991b1b;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .action-chip:hover { background: #fef2f2; border-color: #991b1b; }
+    .action-chip svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    .site-footer {
+      background: var(--footer-bg);
+      color: #1f2937;
+      border-top: 1px solid #cbd5e1;
+    }
+    .footer-top { padding: 40px 0 34px; }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px;
+    }
+    .footer-col h4 { margin: 0 0 12px; font-size: 14.5px; font-weight: 700; color: #374151; }
+    .footer-col p { margin: 0; font-size: 14.5px; line-height: 1.65; color: #374151; }
+    .footer-col-center { text-align: center; }
+    .footer-col-right { text-align: right; }
+    .footer-link-list { display: flex; flex-direction: column; gap: 4px; }
+    .footer-col-right .footer-link-list { align-items: flex-end; }
+    .footer-contact-link, .footer-legal-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      font-size: 14.5px;
+      text-decoration: none;
+    }
+    .footer-contact-link { color: #374151; font-weight: 500; }
+    .footer-contact-link:hover { color: #111827; text-decoration: underline; }
+    .footer-legal-link { color: #991b1b; font-weight: 600; }
+    .footer-legal-link:hover { color: #7f1d1d; text-decoration: underline; }
+    .footer-contact-link svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .footer-bottom {
+      background: var(--footer-bottom-bg);
+      border-top: 1px solid #aeb4bc;
+      padding: 20px 0;
+    }
+    .footer-bottom-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #1f2937;
+    }
+    .footer-copy { font-weight: 500; }
+    .footer-disclaimer { max-width: 620px; text-align: right; color: #1f2937; }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 16px; }
+      .header-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding-top: 12px;
+        padding-bottom: 14px;
+      }
+      .brand-link { justify-content: center; }
+      .main-nav {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .nav-link {
+        justify-content: center;
+        min-height: 38px;
+        font-size: 13.5px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 0 8px;
+      }
+      .nav-link[aria-current="page"] {
+        border-color: var(--brand-red);
+        background: #fef2f2;
+      }
+      .btn-header-cta {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-height: 42px;
+        font-size: 14px;
+        white-space: normal;
+        text-align: center;
+      }
+      main { padding: 32px 0 48px; }
+      .toc-box, .privacy-section { padding: 22px 20px; }
+      .toc-list { grid-template-columns: 1fr; }
+      .toc-list li:last-child { grid-column: auto; }
+      .footer-grid { grid-template-columns: 1fr; gap: 24px; }
+      .footer-col-center, .footer-col-right { text-align: left; }
+      .footer-col-right .footer-link-list { align-items: flex-start; }
+      .footer-bottom-inner { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .footer-disclaimer { text-align: left; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand-link" aria-label="unsere-stellen.ch Startseite">
+        <img src="/brand/mjs-logo-120.png" alt="unsere-stellen.ch Markenlogo" width="120" height="120" class="brand-logo">
+        <span class="brand-wordmark">unsere-stellen.ch</span>
+      </a>
+      <nav class="main-nav" aria-label="Hauptnavigation">
+        <a href="/" class="nav-link">Startseite</a>
+        <a href="/impressum/" class="nav-link">Impressum</a>
+        <a href="/datenschutz/" class="nav-link" aria-current="page">Datenschutz</a>
+        <a href="/beratungstermin_unternehmenskunden/#Beratungs_Unternehmenskunden" class="btn-header-cta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          <span>Beratungstermin für Unternehmenskunden – hier buchen</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="back-row">
+        <a href="/" class="back-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          <span>Zurück zur Startseite</span>
+        </a>
+      </div>
+
+      <div class="page-header">
+        <h1>Datenschutzerklärung</h1>
+        <p class="updated-meta">Stand: Dezember 2026 · magnet-Xs gmbh, CH-4800 Zofingen</p>
+      </div>
+
+      <nav class="toc-box" aria-label="Inhaltsübersicht Datenschutz">
+        <h2>Inhaltsübersicht</h2>
+        <ul class="toc-list">
+          <li><a href="#sec-1" class="toc-link">1. Was tun wir?</a></li>
+          <li><a href="#sec-2" class="toc-link">2. Über was informieren wir?</a></li>
+          <li><a href="#sec-3" class="toc-link">3. Begriffsdefinitionen</a></li>
+          <li><a href="#sec-4" class="toc-link">4. Wie können Sie mit uns in Kontakt treten?</a></li>
+          <li><a href="#sec-5" class="toc-link">5. Bleibt unsere Datenschutzerklärung immer gleich?</a></li>
+          <li><a href="#sec-6" class="toc-link">6. Allgemeine Grundsätze</a></li>
+          <li><a href="#sec-7" class="toc-link">7. Einzelne Datenverarbeitungsvorgänge</a></li>
+        </ul>
+      </nav>
+
+      <section id="sec-1" class="privacy-section">
+        <h2>1. Was tun wir?</h2>
+        <p>Die <strong>magnet-Xs gmbh</strong> (Vordere Hauptgasse 104, CH-4800 Zofingen) betreibt die Website <strong>www.unsere-stellen.ch</strong> (nachfolgend als «wir» bezeichnet). Auf dieser Website können Sie sich über unsere Organisation und ausgewählte Arbeitgeber-Stellenangebote informieren, unsere Online-Services in Anspruch nehmen und mit uns oder den jeweils genannten Arbeitgeber-Unternehmen in Kontakt treten.</p>
+        <p>Der Schutz Ihrer persönlichen Daten ist uns ein grosses Anliegen. Wir informieren Sie in dieser Datenschutzerklärung gemäss dem Schweizer Datenschutzgesetz (revDSG) transparent und verständlich darüber, welche Daten wir über unsere Website sammeln und wie wir damit umgehen.</p>
+      </section>
+
+      <section id="sec-2" class="privacy-section">
+        <h2>2. Über was informieren wir?</h2>
+        <ul>
+          <li>Welche Daten auf der Website www.unsere-stellen.ch gesammelt werden;</li>
+          <li>Unter welchen Voraussetzungen wir Ihre Daten bearbeiten und zu welchem Zweck;</li>
+          <li>Wie lange wir Ihre Daten aufbewahren;</li>
+          <li>Wann eine Weitergabe an Dritte oder an ausschreibende Arbeitgeber-Unternehmen zulässig ist;</li>
+          <li>Wie wir Ihre Daten bearbeiten («einzelne Datenbearbeitungsvorgänge»);</li>
+          <li>Wann und wie Sie einer Datenbearbeitung widersprechen können;</li>
+          <li>Welche Rechte Sie haben und wie Sie diese geltend machen können.</li>
+        </ul>
+      </section>
+
+      <section id="sec-3" class="privacy-section">
+        <h2>3. Begriffsdefinitionen</h2>
+        <h3>3.1 Was sind personenbezogene Daten?</h3>
+        <p>Personenbezogene Daten (Personendaten) sind alle Angaben, die sich auf eine bestimmte oder bestimmbare natürliche Person beziehen. Dazu gehören beispielsweise Name, Adresse, Geburtsdatum, E-Mail-Adresse oder Telefonnummer. Auch Angaben zum beruflichen Werdegang oder zur Verfügbarkeit zählen zu den Personendaten.</p>
+
+        <h3>3.2 Was sind besonders schützenswerte Personendaten?</h3>
+        <p>Daten über religiöse, weltanschauliche, politische oder gewerkschaftliche Ansichten oder Tätigkeiten, Daten über die Gesundheit und gegebenenfalls Angaben zu administrativen oder strafrechtlichen Verfolgungen und Sanktionen sowie Daten über Massnahmen der sozialen Hilfe gelten als besonders schützenswerte Personendaten. Auf unseren Bewerbungs-Schnell-Checks fragen wir grundsätzlich keine besonders schützenswerten Personendaten ab.</p>
+
+        <h3>3.3 Was ist das Bearbeiten von Personendaten?</h3>
+        <p>Bearbeiten ist jeder Umgang mit Personendaten, unabhängig von den angewandten Mitteln und Verfahren, insbesondere das Beschaffen, Speichern, Aufbewahren, Verwenden, Verändern, Bekanntgeben, Archivieren, Löschen oder Vernichten von Daten.</p>
+
+        <h3>3.4 Was ist das Bekanntgeben von Personendaten?</h3>
+        <p>Dies ist das Übermitteln oder Zugänglichmachen von Personendaten, beispielsweise die Weitergabe Ihrer Kontaktanfrage an das auf einer Stellenseite ausdrücklich genannte Arbeitgeber-Unternehmen oder die Verarbeitung durch beauftragte IT-Dienstleister.</p>
+      </section>
+
+      <section id="sec-4" class="privacy-section">
+        <h2>4. Wie können Sie mit uns in Kontakt treten?</h2>
+        <p>Bei Fragen oder Anliegen zum Schutz Ihrer Daten durch uns erreichen Sie unsere Datenschutzstelle jederzeit per E-Mail:</p>
+        <div class="action-chip-row">
+          <a href="mailto:datenschutz@magnet-xs.com" class="action-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+            <span>datenschutz@magnet-xs.com</span>
+          </a>
+        </div>
+        <p>Verantwortlich für die Datenbearbeitungen, die über den Plattformbetrieb dieser Website erfolgen, ist:<br>
+        <strong>David Hügli · magnet-Xs gmbh · Vordere Hauptgasse 104 · CH-4800 Zofingen · Schweiz</strong></p>
+        <p>Für die Weiterbearbeitung von Bewerbungsanfragen im Rahmen eines konkreten Stellenangebots ist nach Übermittlung jeweils das auf der betreffenden Stellenseite ausdrücklich genannte Arbeitgeber-Unternehmen eigenständig verantwortlich.</p>
+      </section>
+
+      <section id="sec-5" class="privacy-section">
+        <h2>5. Bleibt unsere Datenschutzerklärung immer gleich?</h2>
+        <p>Wir können diese Datenschutzerklärung jederzeit anpassen, wenn sich rechtliche Vorgaben oder unsere Online-Services ändern. Die jeweils aktuelle Fassung wird direkt auf <strong>www.unsere-stellen.ch/datenschutz/</strong> veröffentlicht.</p>
+      </section>
+
+      <section id="sec-6" class="privacy-section">
+        <h2>6. Allgemeine Grundsätze</h2>
+
+        <h3>6.1 Welche Daten sammeln wir von Ihnen und von wem erhalten wir diese Daten?</h3>
+        <p>In erster Linie bearbeiten wir Personendaten, die Sie uns aktiv übermitteln oder die beim sicheren technischen Betrieb unserer Website anfallen. Das können folgende Kategorien sein:</p>
+        <ul>
+          <li>Personenstammdaten und Qualifikationsangaben (Name, Wohnregion, Berufserfahrung im Schnell-Check);</li>
+          <li>Kontaktdaten (Telefonnummer, Mobilnummer, E-Mail-Adresse, erreichbare Zeiten);</li>
+          <li>Onlinekennungen und technische Zugriffsdaten (Cookie-Kennungen auf Kampagnenseiten, IP-Adresse, Kampagnenparameter);</li>
+          <li>Kommunikationsinhalte aus E-Mails, Terminbuchungen oder Rückrufwünschen.</li>
+        </ul>
+
+        <h3>6.2 Unter welchen Voraussetzungen bearbeiten wir Ihre Daten?</h3>
+        <p>Wir bearbeiten Ihre Daten nach Treu und Glauben und nach den in dieser Datenschutzerklärung festgelegten Zwecken. Wir achten dabei auf eine transparente und verhältnismässige Bearbeitung. Als Rechtfertigungsgründe dienen namentlich:</p>
+        <ul>
+          <li>Ihre freiwillige Einwilligung (z. B. beim Absenden eines Bewerbungs-Schnell-Checks oder einer Terminbuchung);</li>
+          <li>die Durchführung eines Vertrages oder vorvertraglicher Massnahmen (z. B. Kontaktaufnahme im Hinblick auf eine Stelle oder ein Beratungsgespräch);</li>
+          <li>unsere überwiegenden berechtigten Interessen an einem sicheren, stabilen und wirtschaftlichen Betrieb unserer Plattform.</li>
+        </ul>
+
+        <h3>6.3 Wie können Sie Ihre Einwilligung widerrufen?</h3>
+        <p>Haben Sie uns eine Einwilligung zur Bearbeitung Ihrer personenbezogenen Daten für bestimmte Zwecke erteilt, können Sie diese Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen. Senden Sie hierzu einfach eine kurze Mitteilung an unsere Datenschutz-Kontaktadresse:</p>
+        <div class="action-chip-row">
+          <a href="mailto:datenschutz@magnet-xs.com" class="action-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+            <span>Widerruf an datenschutz@magnet-xs.com</span>
+          </a>
+        </div>
+        <p>Bereits vor dem Widerruf rechtmässig erfolgte Datenbearbeitungen bleiben davon unberührt.</p>
+
+        <h3>6.4 In welchen Fällen können wir Ihre Daten an Dritte weitergeben?</h3>
+        <h4>a. Auftragsbearbeiter</h4>
+        <p>Wir setzen für Hosting, Webauslieferung, IT-Sicherheit, Terminplanung und Kampagnenmessung sorgfältig ausgewählte Dienstleister (Auftragsbearbeiter) ein. Kategorien der Empfänger sind namentlich:</p>
+        <ul>
+          <li>IT-, Cloud- und Webhosting-Dienstleister (z. B. Cloudflare für die sichere Auslieferung und Abwehr von Angriffen);</li>
+          <li>Terminbuchungs-Dienstleister (Calendly auf der Unternehmenskunden-Buchungsseite);</li>
+          <li>Buchhaltungs-, Treuhand- und Rechtsberatungsunternehmen;</li>
+          <li>Anbieter von Reichweiten- und Kampagnenmessung auf aktiven Stellenseiten (Meta Platforms).</li>
+        </ul>
+        <h4>b. Weitergabe an das ausschreibende Arbeitgeber-Unternehmen</h4>
+        <p>Wenn Sie auf einer konkreten Stellenseite unter www.unsere-stellen.ch den Bewerbungs-Schnell-Check absenden oder um Rückruf bitten, übermitteln wir Ihre Angaben gezielt an das auf dieser Stellenseite ausdrücklich genannte Arbeitgeber-Unternehmen. Eine Weitergabe an unbeteiligte Drittfirmen findet nicht statt. Nach der Übermittlung ist das jeweilige Arbeitgeber-Unternehmen für das weitere Bewerbungsverfahren datenschutzrechtlich verantwortlich.</p>
+        <h4>c. Besuch von Social-Media-Kanälen</h4>
+        <p>Wenn Sie von Social-Media-Plattformen (wie Facebook oder Instagram) auf unsere Stellenseiten gelangen oder externe Social-Media-Links anklicken, erfahren die jeweiligen Plattformbetreiber, dass Sie die entsprechende Seite aufgerufen haben. Für die Datenbearbeitung auf den Plattformen gelten die Datenschutzbestimmungen der jeweiligen Betreiber.</p>
+        <h4>d. Bekanntgabe ins Ausland</h4>
+        <p>Einzelne eingesetzte IT-, Terminbuchungs- oder Werbedienstleister (wie Cloudflare, Calendly oder Meta Platforms) können Daten auch im Europäischen Wirtschaftsraum (EWR) oder in den USA bearbeiten. Befindet sich ein Empfänger in einem Staat ohne angemessenes gesetzliches Datenschutzniveau gemäss Bundesratsliste, stellen wir den Schutz über anerkannte Garantien sicher, namentlich über eine Zertifizierung nach dem Swiss-U.S. Data Privacy Framework oder die aktuellen Standardvertragsklauseln der EU-Kommission (mit Schweizer Anpassungen).</p>
+
+        <h3>6.5 Wie lange bewahren wir Ihre Daten auf?</h3>
+        <p>Wir speichern personenbezogene Daten nur so lange, wie dies erforderlich ist, um die jeweiligen Zwecke zu erfüllen oder gesetzlichen Aufbewahrungspflichten nachzukommen. Technische Sicherheits- und Zugriffsprotokolle werden kurzfristig gelöscht; geschäftliche und vertragsrelevante Unterlagen bewahren wir im Rahmen der gesetzlichen Pflichten (bis zu 10 Jahre gemäss Schweizer Obligationenrecht) gesichert auf.</p>
+
+        <h3>6.6 Wie schützen wir Ihre Daten?</h3>
+        <p>Wir treffen angemessene technische und organisatorische Sicherheitsmassnahmen (TOM), um Ihre Daten vor Verlust, unbefugtem Zugriff, Missbrauch oder Veränderung zu schützen. Unsere Website nutzt durchgehend eine verschlüsselte HTTPS-/TLS-Übertragung (inklusive Strict-Transport-Security).</p>
+
+        <h3>6.7 Vertraulichkeit der Mitarbeitenden und Partner</h3>
+        <p>Unsere Mitarbeitenden sowie beauftragte Vertragspartner, die im Rahmen ihrer Aufgaben Zugang zu Personendaten erhalten, sind vertraglich zur Vertraulichkeit und zur strikten Einhaltung der datenschutzrechtlichen Vorgaben verpflichtet.</p>
+
+        <h3>6.8 Welche Rechte haben Sie?</h3>
+        <h4>a. Auskunfts- und Herausgaberecht</h4>
+        <p>Sie können jederzeit Auskunft über die von uns über Sie bearbeiteten Personendaten verlangen sowie unter den gesetzlichen Voraussetzungen die Herausgabe Ihrer Daten in einem gängigen elektronischen Format beanspruchen. Bitte richten Sie Ihr Gesuch (gegebenenfalls mit einem geeigneten Identitätsnachweis) an:</p>
+        <div class="action-chip-row">
+          <a href="mailto:datenschutz@magnet-xs.com" class="action-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+            <span>Auskunftsgesuch an datenschutz@magnet-xs.com</span>
+          </a>
+        </div>
+        <p>Die Bearbeitung Ihres Gesuchs erfolgt in der Regel innerhalb der gesetzlichen Frist von 30 Tagen.</p>
+        <h4>b. Berichtigung, Löschung und Widerspruch</h4>
+        <p>Sie haben jederzeit die Möglichkeit, die Berichtigung unrichtiger Daten, die Einschränkung der Bearbeitung oder die Löschung Ihrer Personendaten zu verlangen, sofern keine gesetzlichen Aufbewahrungspflichten oder überwiegenden berechtigten Interessen entgegenstehen.</p>
+        <h4>c. Rechtsweg und Aufsichtsbehörde</h4>
+        <p>Sind Sie von der Bearbeitung personenbezogener Daten betroffen, steht Ihnen das Recht zu, Ihre Ansprüche gerichtlich durchzusetzen oder beim Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB) eine Anzeige einzureichen:</p>
+        <div class="action-chip-row">
+          <a href="https://www.edoeb.admin.ch" target="_blank" rel="noopener noreferrer" class="action-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            <span>Eidgenössischer Datenschutz- und Öffentlichkeitsbeauftragter (edoeb.admin.ch)</span>
+          </a>
+        </div>
+      </section>
+
+      <section id="sec-7" class="privacy-section">
+        <h2>7. Einzelne Datenverarbeitungsvorgänge</h2>
+
+        <h3>7.1 Bereitstellen der Website und Erstellung von Server-Logfiles</h3>
+        <p>Beim Besuch von <strong>www.unsere-stellen.ch</strong> werden durch unsere Hosting- und Sicherheitsinfrastruktur (Cloudflare, Inc.) automatisch technische Verbindungsdaten verarbeitet, die Ihr Browser übermittelt. Dazu gehören insbesondere IP-Adresse, Datum und Uhrzeit des Abrufs, aufgerufene URL, HTTP-Statuscode, Browsertyp, Betriebssystem sowie die verweisende Seite (Referrer). Diese Verarbeitung ist technisch erforderlich, um die Website schnell und zuverlässig auszuliefern und Angriffe abzuwehren (berechtigtes Interesse).</p>
+
+        <h3>7.2 Zählpixel und Web-Beacons</h3>
+        <p>Auf aktiven Kampagnen-Stellenseiten können Zählpixel (Web-Beacons) eingesetzt werden, um nachzuvollziehen, ob eine Kampagnenseite über eine geschaltete Stellenanzeige aufgerufen wurde (Details siehe Ziff. 7.9). Auf den allgemeinen Informations- und Rechtsseiten von www.unsere-stellen.ch werden keine Werbe-Zählpixel geladen.</p>
+
+        <h3>7.3 Auswertungen zur Kampagnenoptimierung</h3>
+        <p>Um Stellenanzeigen unserer Unternehmenskunden in sozialen Medien den passenden Berufsgruppen und Regionen anzuzeigen, werten wir aggregierte Reichweiten- und Interaktionskennzahlen aus. Es findet dabei keine automatisierte Einzelentscheidung über Bewerberinnen oder Bewerber statt; jede Bewerbungsanfrage wird persönlich vom jeweiligen Arbeitgeber-Unternehmen geprüft.</p>
+
+        <h3>7.4 Kontaktaufnahme per E-Mail oder Telefon</h3>
+        <p>Nehmen Sie per E-Mail oder Telefon Kontakt mit uns auf, bearbeiten wir Ihre E-Mail-Adresse bzw. Telefonnummer, den Inhalt Ihrer Nachricht sowie die von Ihnen mitgeteilten Kontaktdaten ausschliesslich zur Beantwortung Ihres Anliegens und für allfällige Rückfragen (vorvertragliche Massnahmen bzw. berechtigtes Interesse). Bitte beachten Sie, dass unverschlüsselte E-Mails auf dem Übertragungsweg Sicherheitsrisiken aufweisen können.</p>
+
+        <h3>7.5 Erfolgs- und Reichweitenmessung in Mitteilungen</h3>
+        <p>Geschäftliche Benachrichtigungen können technische Links enthalten, mit denen wir feststellen können, ob eine Mitteilung zugestellt wurde, um unseren Kommunikationsservice zuverlässig und nutzerfreundlich bereitzustellen.</p>
+
+        <h3>7.6 Cookies und lokaler Browserspeicher</h3>
+        <p>Unsere allgemeinen Plattformseiten kommen ohne Tracking-Cookies aus. Auf spezifischen Mandanten-Stellenseiten setzen wir technisch-funktionale Sitzungsspeicher (sessionStorage für den Erhalt Ihrer Eingaben während des Schnell-Checks) sowie ein zeitlich begrenztes Sicherheits-Cookie (mxs_capi_gate, Gültigkeit 4 Stunden, HttpOnly, Secure) zur Missbrauchsabwehr der Kampagnenmessung ein. Sie können Cookies in Ihren Browsereinstellungen jederzeit löschen oder einschränken.</p>
+
+        <h3>7.7 Lokale System-Schriften und Online-Terminbuchung (Calendly)</h3>
+        <p>Zum Schutz Ihrer Privatsphäre lädt die Plattform www.unsere-stellen.ch <strong>keine externen Schriftarten von Google-Servern</strong>, sondern nutzt lokal auf Ihrem Endgerät vorhandene System-Schriften. Auf der Unterseite für Unternehmenskunden (/beratungstermin_unternehmenskunden/) binden wir zur komfortablen Online-Terminvereinbarung den Kalenderdienst <strong>Calendly</strong> (Calendly LLC, Georgia, USA) ein. Wenn Sie dort einen Beratungstermin buchen, werden Ihre eingegebenen Kontaktdaten und Ihr Wunschtermin zur Terminorganisation verarbeitet.</p>
+
+        <h3>7.8 Bewerbungs-Schnell-Check, WhatsApp-Kontaktaufnahme und Rückruf-Service</h3>
+        <p>Auf ausgewählten Stellenseiten unserer Unternehmenskunden unter www.unsere-stellen.ch können Interessentinnen und Interessenten in wenigen Klicks einen freiwilligen Eignungs- und Bedürfnis-Check durchlaufen (ohne Pflicht zum Hochladen kompletter Bewerbungsdossiers) und anschliessend wählen, wie sie mit dem Arbeitgeber in Kontakt treten möchten:</p>
+        <ul>
+          <li><strong>Direkte Rückruf- oder Kontaktanfrage:</strong> Ihre gewählten Antworten aus dem Schnell-Check sowie Ihre Kontaktdaten (z. B. Vor- und Nachname, Telefonnummer, E-Mail-Adresse, gewünschtes Zeitfenster) werden verschlüsselt entgegengenommen und ausschliesslich an das auf der Stellenseite genannte Arbeitgeber-Unternehmen zur persönlichen Kontaktaufnahme weitergeleitet.</li>
+          <li><strong>Freiwillige Kontaktaufnahme via WhatsApp:</strong> Wenn Sie aktiv auf den WhatsApp-Button klicken, öffnet sich WhatsApp (ein Dienst der WhatsApp Ireland Limited / Meta Platforms) mit einem vorbereiteten Textentwurf, den Sie vor dem Absenden selbst prüfen, anpassen oder verwerfen können. Erst wenn Sie die Nachricht in WhatsApp selbst absenden, werden Ihre Mobilnummer und der Nachrichtentext über WhatsApp an den zuständigen Ansprechpartner übermittelt.</li>
+        </ul>
+        <p>Rechtsgrundlage dieser Bearbeitung sind vorvertragliche Massnahmen im Hinblick auf ein mögliches Arbeitsverhältnis sowie Ihre freiwillige Einwilligung. Auskunfts- oder Löschwünsche können Sie jederzeit an <strong>datenschutz@magnet-xs.com</strong> oder direkt an das auf der Stellenseite genannte Arbeitgeber-Unternehmen richten.</p>
+
+        <h3>7.9 Kampagnenmessung auf Stellenseiten (Meta Pixel &amp; First-Party Conversions API)</h3>
+        <p>Ausschliesslich auf aktiven Recruiting-Kampagnenseiten für Stellenangebote (unter der Meta-Kategorie «Special Ad Category: Employment») nutzen wir im Auftrag des werbenden Arbeitgebers das <strong>Meta Pixel</strong> sowie die serverseitige <strong>First-Party Conversions API (CAPI)</strong> der Meta Platforms Ireland Limited (4 Grand Canal Square, Dublin 2, Irland) bzw. Meta Platforms, Inc. (USA).</p>
+        <p>Hierbei werden technische Kampagnen- und Ereignisdaten (wie Aufruf der Stellenseite, Start des Schnell-Checks oder Klick auf eine Kontaktoption, URL-Kampagnenparameter wie utm_* oder fbclid, Browser-Kennung, maskierte/gehashte Netzwerkmerkmale sowie das kurzlebige Sicherheits-Gate-Cookie mxs_capi_gate) über unseren eigenen First-Party-Serverendpunkt an Meta übermittelt, um den Erfolg geschalteter Stellenanzeigen auf Facebook und Instagram statistisch zu messen und Streuverluste zu reduzieren. <strong>Inhaltliche Antworten aus Ihrem Bewerbungs-Schnell-Check werden nicht zu Werbezwecken verwendet.</strong></p>
+        <p>Sie können der personalisierten Anzeigenausspielung jederzeit in Ihren Kontoeinstellungen bei Facebook und Instagram sowie durch Blockieren von Cookies/Skripten in Ihrem Browser widersprechen oder sich bei Fragen direkt an <strong>datenschutz@magnet-xs.com</strong> wenden.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-top">
+      <div class="container footer-grid">
+        <div class="footer-col">
+          <h4>E-Mail &amp; Kontakt</h4>
+          <div class="footer-link-list">
+            <a href="mailto:welcome@magnet-xs.com" class="footer-contact-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+              <span>welcome@magnet-xs.com</span>
+            </a>
+            <a href="tel:+41625112106" class="footer-contact-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              <span>+41 62 511 21 06</span>
+            </a>
+          </div>
+        </div>
+        <div class="footer-col footer-col-center">
+          <h4>Adresse</h4>
+          <p>unsere-stellen.ch by magnet-Xs gmbh<br>Vordere Hauptgasse 104<br>CH-4800 Zofingen</p>
+        </div>
+        <div class="footer-col footer-col-right">
+          <h4>Impressum &amp; Datenschutz</h4>
+          <div class="footer-link-list">
+            <a href="/impressum/" class="footer-legal-link">Impressum</a>
+            <a href="/datenschutz/" class="footer-legal-link">Datenschutz</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <div class="footer-copy">© 2026 unsere-stellen.ch · magnet-Xs gmbh · Alle Rechte vorbehalten</div>
+        <div class="footer-disclaimer">Diese Website ist kein Teil der Facebook-Website oder von Meta Platforms, Inc. Darüber hinaus wird diese Website in keiner Weise von Facebook oder Meta unterstützt. Facebook und Instagram sind Marken von Meta Platforms, Inc.</div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
