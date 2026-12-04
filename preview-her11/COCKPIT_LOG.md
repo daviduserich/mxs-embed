@@ -135,3 +135,5 @@
 - `2026-12-04 20:53:41` · **⚡ Sektion aktualisiert:** `[zielgruppen-split]` in `ausbildung.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [zielgruppen-split] in ausbildung.html at 2026-12-04 20:53:37 [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-04 20:55:59` · **Saison-Sektionen & Aktions-Störer aktualisiert:** (3 Sektionen, Störer `seal` aktiv=`True`).
 - `2026-12-04 21:11:47` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (115.7 ms).
+- `2026-12-04 21:11:50` · **⚡ Sektion aktualisiert:** `[impressum-datenschutz]` in `kontakt.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [impressum-datenschutz] in kontakt.html at 2026-12-04 21:11:47 [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-04 21:11:52` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (123.7 ms).
