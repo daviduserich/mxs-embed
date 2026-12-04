@@ -4091,22 +4091,6 @@ body {
     width: 100%;
     font-size: 16px !important;
   }
-  .acp-history-savebar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .acp-history-snap-input {
-    flex: 0 0 auto;
-    width: 100%;
-    height: auto;
-  }
-  #acp-btn-snapshot-save-current {
-    width: 100%;
-    justify-content: center;
-  }
-  .acp-history-list-col {
-    max-height: 300px;
-  }
 }
 /* PAKET A+: GEMERKTE STAENDE UI */
 .acp-history-warn-banner {
@@ -4258,6 +4242,29 @@ body {
   color: #f8fafc;
   font-family: 'Inter', sans-serif;
   box-sizing: border-box;
+}
+@media (max-width: 768px) {
+  .acp-history-savebar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .acp-history-snap-input {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+  #acp-btn-snapshot-save-current {
+    width: 100%;
+    justify-content: center;
+  }
+  .acp-history-rename-input {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+  .acp-history-list-col {
+    max-height: 300px;
+  }
 }
 
 /* === COCKPIT v4.0 FULL-VIEW & 375px MODAL/DOCK HARDENING (#UI-01, #UI-06, #UI-13, #UI-14) === */
