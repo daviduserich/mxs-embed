@@ -7,7 +7,7 @@ import {
   normalizeHexColor,
   renderCreativeIntoContainer,
   validateSlotCounts
-} from '/ads-review/shared/creative-engine.js?v=c3.1';
+} from '/ads-review/shared/creative-engine.js?v=c3.2';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -1562,7 +1562,7 @@ async function initClientMode(slug) {
   }
 
   function buildTargetingCompassCard(options = {}) {
-    const mode = options.mode === 'compact' ? 'compact' : 'full';
+    const mode = options.mode === 'compact' ? 'compact' : (options.mode === 'tab' ? 'tab' : 'full');
     const rerenderFn = typeof options.rerenderFn === 'function' ? options.rerenderFn : () => {};
     const adsList = Array.isArray(studioData.ads) ? studioData.ads : [];
     const adsCount = adsList.length;
@@ -1768,11 +1768,12 @@ async function initClientMode(slug) {
       return compCard;
     }
 
-    // Vollwertige, einklappbare Schweizer Präzisionskarte für Tab 3
-    const isExpanded = Boolean(state.ui.compassExpanded);
+    // Vollwertige Schweizer Präzisionskarte (im eigenen Tab 4 immer aufgeklappt)
+    const isTabMode = mode === 'tab';
+    const isExpanded = isTabMode ? true : Boolean(state.ui.compassExpanded);
     const card = el('div', 'studio-card compass-card');
     card.id = 'review-compass-card';
-    card.dataset.compassMode = 'full';
+    card.dataset.compassMode = mode;
     card.dataset.compassExpanded = isExpanded ? 'true' : 'false';
 
     const bar = el('div', 'compass-bar');
@@ -1791,20 +1792,22 @@ async function initClientMode(slug) {
     }
     bar.appendChild(barLeft);
 
-    const toggleBtn = el(
-      'button',
-      'studio-btn compass-toggle-btn',
-      isExpanded ? 'Karte ausblenden' : 'Karte anzeigen'
-    );
-    toggleBtn.type = 'button';
-    toggleBtn.id = 'btn-toggle-compass';
-    toggleBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
-    toggleBtn.appendChild(createLucideIcon(isExpanded ? 'chevronUp' : 'chevron-down', 15));
-    toggleBtn.addEventListener('click', () => {
-      state.ui.compassExpanded = !state.ui.compassExpanded;
-      rerenderFn();
-    });
-    bar.appendChild(toggleBtn);
+    if (!isTabMode) {
+      const toggleBtn = el(
+        'button',
+        'studio-btn compass-toggle-btn',
+        isExpanded ? 'Karte ausblenden' : 'Karte anzeigen'
+      );
+      toggleBtn.type = 'button';
+      toggleBtn.id = 'btn-toggle-compass';
+      toggleBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+      toggleBtn.appendChild(createLucideIcon(isExpanded ? 'chevronUp' : 'chevron-down', 15));
+      toggleBtn.addEventListener('click', () => {
+        state.ui.compassExpanded = !state.ui.compassExpanded;
+        rerenderFn();
+      });
+      bar.appendChild(toggleBtn);
+    }
     card.appendChild(bar);
 
     if (!isExpanded) {
@@ -2207,8 +2210,6 @@ async function initClientMode(slug) {
       panel.appendChild(el('div', 'studio-card', 'Keine Anzeigen konfiguriert.'));
       return;
     }
-
-    panel.appendChild(buildTargetingCompassCard({ mode: 'full', rerenderFn: renderReviewTab }));
 
     // Stepper mit Server-Status (ad_statuses)
     const stepper = el('div', 'review-stepper');
@@ -2855,12 +2856,64 @@ async function initClientMode(slug) {
     return fb;
   }
 
+  function renderTargetingTab() {
+    const panel = document.getElementById('tab-targeting');
+    if (!panel) return;
+    clearNode(panel);
+
+    panel.appendChild(buildTargetingCompassCard({ mode: 'tab', rerenderFn: renderTargetingTab }));
+
+    const ads = studioData.ads || [];
+    const defaults = studioData.meta_defaults && typeof studioData.meta_defaults === 'object'
+      ? studioData.meta_defaults
+      : {};
+    const rawDaily = Number(defaults.daily_budget_chf);
+    const dailyChf = Number.isFinite(rawDaily) && rawDaily > 0 ? rawDaily : 0;
+    const budgetMode = String(defaults.budget_mode || 'abo').toLowerCase() === 'cbo' ? 'cbo' : 'abo';
+
+    const adsetsCard = el('div', 'studio-card compass-adsets-card');
+    adsetsCard.appendChild(el('span', 'studio-kicker', 'KAMPAGNEN-AUFTEILUNG'));
+    adsetsCard.appendChild(el('h3', 'studio-section-heading', 'Aufteilung nach Anzeigengruppen'));
+    if (ads.length === 0) {
+      adsetsCard.appendChild(el('p', 'studio-muted', 'Keine Anzeigen konfiguriert.'));
+    } else {
+      const list = el('div', 'compass-adsets-list');
+      ads.forEach((ad, idx) => {
+        const row = el('div', 'compass-adset-item');
+        const left = el('div', 'compass-adset-left');
+        left.appendChild(el('span', 'studio-kicker', ad.hook_label || `Anzeige ${idx + 1}`));
+        left.appendChild(el('strong', '', ad.title || ad.id));
+        row.appendChild(left);
+
+        const right = el('div', 'compass-adset-right');
+        const bText = dailyChf > 0
+          ? (budgetMode === 'abo' ? `${formatChfCompact(dailyChf)}/Tag` : `CBO (${formatChfCompact(dailyChf)}/Tag gesamt)`)
+          : 'Nach Freigabe';
+        right.appendChild(el('span', 'studio-badge is-ok tabular-nums', bText));
+
+        const jumpBtn = el('button', 'studio-btn studio-btn-ghost compass-adset-btn', 'In Vorschau öffnen');
+        jumpBtn.type = 'button';
+        jumpBtn.dataset.adIndex = String(idx);
+        jumpBtn.prepend(createLucideIcon('eye', 14));
+        jumpBtn.addEventListener('click', () => {
+          state.review.activeAdIndex = idx;
+          state.review.expandedPrimary = false;
+          state.review.openNoteKey = null;
+          switchTab('review');
+        });
+        right.appendChild(jumpBtn);
+        row.appendChild(right);
+        list.appendChild(row);
+      });
+      adsetsCard.appendChild(list);
+    }
+    panel.appendChild(adsetsCard);
+  }
+
   function renderReleasesTab() {
     const panel = document.getElementById('tab-releases');
     if (!panel) return;
     clearNode(panel);
-
-    panel.appendChild(buildTargetingCompassCard({ mode: 'compact', rerenderFn: renderReleasesTab }));
 
     const allItems = Array.isArray(state.releases.items) ? state.releases.items : [];
     const activePausedCount = allItems.filter((r) => r.status !== 'archived').length;
@@ -2874,7 +2927,7 @@ async function initClientMode(slug) {
 
     const headCard = el('div', 'studio-card');
     headCard.appendChild(el('span', 'studio-kicker', 'META ADS HISTORIE (NUR ANSICHT)'));
-    headCard.appendChild(el('h2', 'studio-section-heading', '4. Bei Meta & Archiv'));
+    headCard.appendChild(el('h2', 'studio-section-heading', '5. Bei Meta & Archiv'));
 
     const roleHint = isAdminSession()
       ? 'Admin-Ansicht: Steuerung von Live-Schaltung und Archivierung erfolgt über CLI oder Chat durch magnet-Xs (0 Schreibzugriffe aus dem Browser).'
@@ -3081,6 +3134,7 @@ async function initClientMode(slug) {
     if (tabKey === 'pool') renderPoolTab();
     if (tabKey === 'designer') renderDesignerTab();
     if (tabKey === 'review') renderReviewTab();
+    if (tabKey === 'targeting') renderTargetingTab();
     if (tabKey === 'releases') {
       renderReleasesTab();
       if (!state.releases.loadedOnce && !state.releases.isLoading) {
