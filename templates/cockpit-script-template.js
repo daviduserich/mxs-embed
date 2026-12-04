@@ -416,7 +416,13 @@ document.addEventListener("keydown", function(e) {
     var dvm = document.getElementById("designVibeModal");
     if (dvm && dvm.classList.contains("is-open")) acpCloseDesignVibeModal();
     var hmod = document.getElementById("acp-history-modal");
-    if (hmod && hmod.classList.contains("is-open")) acpCloseHistoryModal();
+    if (hmod && hmod.classList.contains("is-open")) {
+      if (acpHistoryRenamingSha || acpHistoryNamingCommitSha) {
+        acpCancelSnapshotInlineEditors();
+        return;
+      }
+      acpCloseHistoryModal();
+    }
   }
 });
 
@@ -6723,7 +6729,7 @@ function acpOpenTeamModal(siteSlug, siteName) {
   var hL = document.createElement("div");
   var hT = document.createElement("h3");
   hT.style.cssText = "margin:0;font-size:18px;font-weight:700;color:#ffffff;";
-  hT.textContent = "👥 Team & Zugänge";
+  hT.textContent = "Team & Zugänge";
   var hS = document.createElement("div");
   hS.style.cssText = "margin-top:4px;font-size:13px;color:#94a3b8;word-break:break-word;";
   hS.textContent = (siteName || siteSlug) + " (" + siteSlug + ")";
@@ -7007,12 +7013,15 @@ function acpBootstrapAuthSession() {
         )
       );
 
-      // Kompakte User-/SSO-/Logout-Pill in der Topbar
-      var barRight = document.querySelector(".acp-cockpit-right");
+      // Kompakte User-/SSO-/Logout-Pill in Zeile 1 (#acp-topbar-account-slot, Fallback .acp-cockpit-right)
+      var accountSlot = document.getElementById("acp-topbar-account-slot");
+      var barRight = accountSlot || document.querySelector(".acp-cockpit-right");
       if (barRight && !document.getElementById("wp-auth-topbar-cluster")) {
         var cluster = document.createElement("div");
         cluster.id = "wp-auth-topbar-cluster";
-        cluster.style.cssText = "display:inline-flex;align-items:center;gap:6px;margin-left:4px;padding-left:8px;border-left:1px solid rgba(255,255,255,0.12);";
+        cluster.style.cssText = accountSlot
+          ? "display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;"
+          : "display:inline-flex;align-items:center;gap:6px;margin-left:4px;padding-left:8px;border-left:1px solid rgba(255,255,255,0.12);";
 
         var userTag = document.createElement("span");
         userTag.id = "wp-auth-user-pill";
@@ -7027,7 +7036,39 @@ function acpBootstrapAuthSession() {
           teamBtn.className = "acp-nav-btn";
           teamBtn.id = "wp-auth-team-btn";
           teamBtn.title = "Benutzer, Mitarbeiter & Cockpit-Modus dieser Website verwalten";
-          teamBtn.textContent = "👥 Team";
+          var tIconSpan = document.createElement("span");
+          tIconSpan.className = "nav-icon";
+          tIconSpan.style.cssText = "display:inline-flex;align-items:center;";
+          var tSvgNs = "http://www.w3.org/2000/svg";
+          var tSvg = document.createElementNS(tSvgNs, "svg");
+          tSvg.setAttribute("width", "14");
+          tSvg.setAttribute("height", "14");
+          tSvg.setAttribute("viewBox", "0 0 24 24");
+          tSvg.setAttribute("fill", "none");
+          tSvg.setAttribute("stroke", "currentColor");
+          tSvg.setAttribute("stroke-width", "2");
+          tSvg.setAttribute("stroke-linecap", "round");
+          tSvg.setAttribute("stroke-linejoin", "round");
+          var tp1 = document.createElementNS(tSvgNs, "path");
+          tp1.setAttribute("d", "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2");
+          var tc1 = document.createElementNS(tSvgNs, "circle");
+          tc1.setAttribute("cx", "9");
+          tc1.setAttribute("cy", "7");
+          tc1.setAttribute("r", "4");
+          var tp2 = document.createElementNS(tSvgNs, "path");
+          tp2.setAttribute("d", "M22 21v-2a4 4 0 0 0-3-3.87");
+          var tp3 = document.createElementNS(tSvgNs, "path");
+          tp3.setAttribute("d", "M16 3.13a4 4 0 0 1 0 7.75");
+          tSvg.appendChild(tp1);
+          tSvg.appendChild(tc1);
+          tSvg.appendChild(tp2);
+          tSvg.appendChild(tp3);
+          tIconSpan.appendChild(tSvg);
+          var tLblSpan = document.createElement("span");
+          tLblSpan.className = "nav-label";
+          tLblSpan.textContent = "Team";
+          teamBtn.appendChild(tIconSpan);
+          teamBtn.appendChild(tLblSpan);
           teamBtn.addEventListener("click", function() {
             acpOpenTeamModal(resolvedSiteSlug, resolvedSiteName);
           });
@@ -7061,18 +7102,23 @@ function acpBootstrapAuthSession() {
 }
 
 // =======================================================
-// [PAKET A] ZEITREISE, VERSIONIERUNG & 1-KLICK-ROLLBACK
+// [PAKET A+] ZEITREISE, GEMERKTE STÄNDE & 1-KLICK-ROLLBACK
 // =======================================================
 var acpHistoryListGen = 0;
 var acpHistoryListAbort = null;
 var acpHistoryPreviewGen = 0;
 var acpHistoryPreviewAbort = null;
 var acpHistoryRestoring = false;
+var acpHistorySnapSaving = false;
 var acpHistoryItems = [];
+var acpHistorySnapshots = [];
+var acpHistorySnapshotsWarning = "";
 var acpHistoryHeadSha = "";
 var acpHistorySelectedSha = "";
 var acpHistorySelectedFile = "";
 var acpHistoryScope = "page";
+var acpHistoryRenamingSha = "";
+var acpHistoryNamingCommitSha = "";
 
 function acpGetHistoryClientSlug() {
   var currentJob = (typeof getActiveJob === "function") ? getActiveJob() : null;
@@ -7104,10 +7150,80 @@ function acpClearHistoryIframe() {
   }
 }
 
+function acpMakeSnapshotIcon(kind) {
+  var ns = "http://www.w3.org/2000/svg";
+  var svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("width", "12");
+  svg.setAttribute("height", "12");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  if (kind === "bookmark") {
+    var p = document.createElementNS(ns, "path");
+    p.setAttribute("d", "M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z");
+    svg.appendChild(p);
+  } else if (kind === "pencil") {
+    var p1 = document.createElementNS(ns, "path");
+    p1.setAttribute("d", "M12 20h9");
+    var p2 = document.createElementNS(ns, "path");
+    p2.setAttribute("d", "M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z");
+    svg.appendChild(p1);
+    svg.appendChild(p2);
+  } else if (kind === "trash") {
+    var pol = document.createElementNS(ns, "polyline");
+    pol.setAttribute("points", "3 6 5 6 21 6");
+    var pa = document.createElementNS(ns, "path");
+    pa.setAttribute("d", "M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6");
+    var pb = document.createElementNS(ns, "path");
+    pb.setAttribute("d", "M10 11v6");
+    var pc = document.createElementNS(ns, "path");
+    pc.setAttribute("d", "M14 11v6");
+    svg.appendChild(pol);
+    svg.appendChild(pa);
+    svg.appendChild(pb);
+    svg.appendChild(pc);
+  }
+  return svg;
+}
+
+function acpUpdateSnapshotControls() {
+  var warnEl = document.getElementById("acp-history-snapshots-warning");
+  if (warnEl) {
+    warnEl.textContent = acpHistorySnapshotsWarning || "";
+    warnEl.classList.toggle("is-visible", Boolean(acpHistorySnapshotsWarning));
+  }
+  var locked = Boolean(acpHistorySnapshotsWarning) || acpHistorySnapSaving || acpHistoryRestoring;
+  var inp = document.getElementById("acp-snapshot-name-input");
+  var btn = document.getElementById("acp-btn-snapshot-save-current");
+  if (inp) inp.disabled = locked;
+  if (btn) btn.disabled = locked;
+}
+
+function acpCancelSnapshotInlineEditors() {
+  acpHistoryRenamingSha = "";
+  acpHistoryNamingCommitSha = "";
+  acpRenderHistoryList();
+}
+
 function acpOpenHistoryModal() {
   if (acpIsLightMode()) return;
   var modal = document.getElementById("acp-history-modal");
   if (!modal) return;
+  acpHistoryItems = [];
+  acpHistorySnapshots = [];
+  acpHistorySnapshotsWarning = "";
+  acpHistoryHeadSha = "";
+  acpHistorySelectedSha = "";
+  acpHistorySelectedFile = "";
+  acpHistoryRenamingSha = "";
+  acpHistoryNamingCommitSha = "";
+  var inp = document.getElementById("acp-snapshot-name-input");
+  if (inp) inp.value = "";
+  acpUpdateSnapshotControls();
+  acpClearHistoryIframe();
   modal.classList.add("is-open");
   acpUpdateBodyModalClass();
   acpSetHistoryStatus("", "");
@@ -7123,6 +7239,8 @@ function acpCloseHistoryModal() {
     try { acpHistoryPreviewAbort.abort(); } catch (_) {}
     acpHistoryPreviewAbort = null;
   }
+  acpHistoryRenamingSha = "";
+  acpHistoryNamingCommitSha = "";
   acpClearHistoryIframe();
   var modal = document.getElementById("acp-history-modal");
   if (modal) modal.classList.remove("is-open");
@@ -7132,6 +7250,17 @@ function acpCloseHistoryModal() {
 function acpGetSelectedHistoryEntry() {
   for (var i = 0; i < acpHistoryItems.length; i++) {
     if (acpHistoryItems[i].sha === acpHistorySelectedSha) return acpHistoryItems[i];
+  }
+  for (var j = 0; j < acpHistorySnapshots.length; j++) {
+    if (acpHistorySnapshots[j].sha === acpHistorySelectedSha) return acpHistorySnapshots[j];
+  }
+  return null;
+}
+
+function acpFindSnapshotBySha(sha) {
+  if (!sha || !Array.isArray(acpHistorySnapshots)) return null;
+  for (var i = 0; i < acpHistorySnapshots.length; i++) {
+    if (acpHistorySnapshots[i].sha === sha) return acpHistorySnapshots[i];
   }
   return null;
 }
@@ -7154,7 +7283,8 @@ function acpUpdateHistoryRestoreBtn() {
   }
   if (!btn || !lbl) return;
 
-  if (!acpHistoryItems || acpHistoryItems.length === 0) {
+  var hasAny = (acpHistoryItems && acpHistoryItems.length > 0) || (acpHistorySnapshots && acpHistorySnapshots.length > 0);
+  if (!hasAny) {
     btn.disabled = true;
     lbl.textContent = "Noch keine früheren Stände vorhanden";
     return;
@@ -7164,10 +7294,20 @@ function acpUpdateHistoryRestoreBtn() {
     lbl.textContent = "Stelle Stand wieder her...";
     return;
   }
+  if (acpHistorySnapSaving) {
+    btn.disabled = true;
+    lbl.textContent = "Gemerkten Stand speichern...";
+    return;
+  }
   var entry = acpGetSelectedHistoryEntry();
   if (!entry) {
     btn.disabled = true;
     lbl.textContent = "Bitte Stand wählen";
+    return;
+  }
+  if (entry.commit_exists === false) {
+    btn.disabled = true;
+    lbl.textContent = "Stand nicht mehr in Git verfügbar";
     return;
   }
   if (entry.is_current) {
@@ -7181,52 +7321,321 @@ function acpUpdateHistoryRestoreBtn() {
     : "Diese Seite auf diesen Stand wiederherstellen";
 }
 
+function acpBuildFileChipsRow(files) {
+  var wrap = document.createElement("div");
+  wrap.className = "acp-history-files";
+  if (Array.isArray(files)) {
+    for (var j = 0; j < files.length; j++) {
+      var chip = document.createElement("span");
+      chip.className = "acp-history-file-chip";
+      chip.textContent = String(files[j] || "");
+      wrap.appendChild(chip);
+    }
+  }
+  return wrap;
+}
+
+function acpBuildInlineNameForm(initialVal, onSave, onCancel, isDisabled) {
+  var wrap = document.createElement("div");
+  wrap.className = "acp-history-rename-wrap";
+  wrap.addEventListener("click", function(ev) { ev.stopPropagation(); });
+
+  var inputEl = document.createElement("input");
+  inputEl.type = "text";
+  inputEl.className = "acp-history-rename-input";
+  inputEl.maxLength = 80;
+  inputEl.placeholder = "Namen eingeben (2–80 Zeichen)...";
+  inputEl.value = initialVal || "";
+  inputEl.disabled = !!isDisabled;
+  inputEl.addEventListener("click", function(ev) { ev.stopPropagation(); });
+  inputEl.addEventListener("keydown", function(ev) {
+    ev.stopPropagation();
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      onSave(inputEl.value);
+    } else if (ev.key === "Escape") {
+      ev.preventDefault();
+      onCancel();
+    }
+  });
+  wrap.appendChild(inputEl);
+
+  var saveBtn = document.createElement("button");
+  saveBtn.type = "button";
+  saveBtn.className = "acp-history-mini-btn is-primary";
+  saveBtn.textContent = "Speichern";
+  saveBtn.disabled = !!isDisabled;
+  saveBtn.addEventListener("click", function(ev) {
+    ev.stopPropagation();
+    onSave(inputEl.value);
+  });
+  wrap.appendChild(saveBtn);
+
+  var cancelBtn = document.createElement("button");
+  cancelBtn.type = "button";
+  cancelBtn.className = "acp-history-mini-btn";
+  cancelBtn.textContent = "Abbrechen";
+  cancelBtn.disabled = !!isDisabled;
+  cancelBtn.addEventListener("click", function(ev) {
+    ev.stopPropagation();
+    onCancel();
+  });
+  wrap.appendChild(cancelBtn);
+
+  return { wrap: wrap, inputEl: inputEl };
+}
+
 function acpRenderHistoryList() {
   var listEl = document.getElementById("acp-history-list");
   if (!listEl) return;
-  if (!acpHistoryItems || acpHistoryItems.length === 0) {
-    listEl.innerHTML = '<div style="padding:18px; border:1px solid rgba(255,255,255,0.08); border-radius:8px; color:#94a3b8; font-size:13px;">Noch keine früheren Stände vorhanden.</div>';
-    acpUpdateHistoryRestoreBtn();
-    return;
+  listEl.textContent = "";
+  acpUpdateSnapshotControls();
+
+  var activeInlineInput = null;
+  var editLocked = Boolean(acpHistorySnapshotsWarning) || acpHistorySnapSaving || acpHistoryRestoring;
+
+  // 1. Sektion: Gemerkte Staende
+  var snapHeader = document.createElement("div");
+  snapHeader.className = "acp-history-section-label";
+  snapHeader.textContent = "Gemerkte Stände (" + (acpHistorySnapshots ? acpHistorySnapshots.length : 0) + ")";
+  listEl.appendChild(snapHeader);
+
+  if (!acpHistorySnapshots || acpHistorySnapshots.length === 0) {
+    var emptySnap = document.createElement("div");
+    emptySnap.className = "acp-history-empty-box";
+    emptySnap.textContent = "Noch keine gemerkten Stände. Gib oben einen Namen ein oder klicke bei einem Stand in der Chronik auf «Merken».";
+    listEl.appendChild(emptySnap);
+  } else {
+    for (var sIdx = 0; sIdx < acpHistorySnapshots.length; sIdx++) {
+      (function(snap) {
+        var isSel = (snap.sha === acpHistorySelectedSha);
+        var card = document.createElement("div");
+        card.className = "acp-history-item acp-history-snap-item" + (isSel ? " is-selected" : "") + (snap.commit_exists === false ? " is-missing" : "");
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("data-sha", snap.sha || "");
+        card.addEventListener("click", function() {
+          acpSelectHistoryCommit(snap.sha);
+        });
+        card.addEventListener("keydown", function(ev) {
+          if (ev.target === card && (ev.key === "Enter" || ev.key === " ")) {
+            ev.preventDefault();
+            acpSelectHistoryCommit(snap.sha);
+          }
+        });
+
+        var topRow = document.createElement("div");
+        topRow.className = "acp-history-item-top";
+
+        var titleEl = document.createElement("span");
+        titleEl.className = "acp-history-snap-title";
+        titleEl.textContent = snap.name || "";
+        topRow.appendChild(titleEl);
+
+        var badgeEl = document.createElement("span");
+        if (snap.commit_exists === false) {
+          badgeEl.className = "acp-history-badge is-missing";
+          badgeEl.textContent = "Stand nicht in Git";
+        } else if (snap.is_current) {
+          badgeEl.className = "acp-history-badge is-live";
+          badgeEl.textContent = "Aktueller Live-Stand";
+        } else {
+          badgeEl.className = "acp-history-badge is-saved";
+          badgeEl.textContent = snap.short_sha || "";
+        }
+        topRow.appendChild(badgeEl);
+        card.appendChild(topRow);
+
+        var metaTime = document.createElement("div");
+        metaTime.className = "acp-history-actor";
+        metaTime.textContent = "Stand vom " + (snap.commit_timestamp_label || snap.short_sha || "") + " · Gemerkt am " + (snap.created_at_label || "");
+        card.appendChild(metaTime);
+
+        var metaBy = document.createElement("div");
+        metaBy.className = "acp-history-actor";
+        metaBy.textContent = "Gemerkt von: " + (snap.created_by || "Agentur / System") + (snap.created_role ? (" (" + snap.created_role + ")") : "");
+        card.appendChild(metaBy);
+
+        card.appendChild(acpBuildFileChipsRow(snap.files));
+
+        if (acpHistoryRenamingSha === snap.sha) {
+          var inlineForm = acpBuildInlineNameForm(
+            snap.name || "",
+            function(newVal) { acpSaveSnapshot(snap.sha, newVal, { isRename: true }); },
+            function() { acpCancelSnapshotInlineEditors(); },
+            editLocked
+          );
+          card.appendChild(inlineForm.wrap);
+          activeInlineInput = inlineForm.inputEl;
+        } else {
+          var actionsRow = document.createElement("div");
+          actionsRow.className = "acp-history-snap-actions";
+
+          var renameBtn = document.createElement("button");
+          renameBtn.type = "button";
+          renameBtn.className = "acp-history-mini-btn";
+          renameBtn.disabled = editLocked;
+          renameBtn.appendChild(acpMakeSnapshotIcon("pencil"));
+          var renLbl = document.createElement("span");
+          renLbl.textContent = "Umbenennen";
+          renameBtn.appendChild(renLbl);
+          renameBtn.addEventListener("click", function(ev) {
+            ev.stopPropagation();
+            if (editLocked) return;
+            acpHistoryRenamingSha = snap.sha || "";
+            acpHistoryNamingCommitSha = "";
+            acpRenderHistoryList();
+          });
+          actionsRow.appendChild(renameBtn);
+
+          var delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "acp-history-mini-btn is-danger";
+          delBtn.disabled = editLocked;
+          delBtn.appendChild(acpMakeSnapshotIcon("trash"));
+          var delLbl = document.createElement("span");
+          delLbl.textContent = "Entfernen";
+          delBtn.appendChild(delLbl);
+          delBtn.addEventListener("click", function(ev) {
+            ev.stopPropagation();
+            if (editLocked) return;
+            acpDeleteSnapshot(snap.sha);
+          });
+          actionsRow.appendChild(delBtn);
+
+          card.appendChild(actionsRow);
+        }
+
+        listEl.appendChild(card);
+      })(acpHistorySnapshots[sIdx]);
+    }
   }
 
-  var htmlParts = [];
-  for (var i = 0; i < acpHistoryItems.length; i++) {
-    var item = acpHistoryItems[i];
-    var isSel = (item.sha === acpHistorySelectedSha);
-    var badgeHtml = item.is_current
-      ? '<span class="acp-history-badge is-live">Aktueller Live-Stand</span>'
-      : '<span class="acp-history-badge">' + acpEscapeHtml(item.short_sha || "") + '</span>';
-    var actorLabel = acpEscapeHtml(item.actor || "Agentur / System");
-    if (item.actor_role) {
-      actorLabel += " (" + acpEscapeHtml(item.actor_role) + ")";
+  // 2. Sektion: Chronik (Letzte 30 Aenderungen)
+  var chronikHeader = document.createElement("div");
+  chronikHeader.className = "acp-history-section-label is-chronik";
+  chronikHeader.textContent = "Chronik (Letzte 30 Änderungen)";
+  listEl.appendChild(chronikHeader);
+
+  if (!acpHistoryItems || acpHistoryItems.length === 0) {
+    var emptyHist = document.createElement("div");
+    emptyHist.className = "acp-history-empty-box";
+    emptyHist.textContent = "Noch keine früheren Stände vorhanden.";
+    listEl.appendChild(emptyHist);
+  } else {
+    for (var i = 0; i < acpHistoryItems.length; i++) {
+      (function(item) {
+        var isSel = (item.sha === acpHistorySelectedSha);
+        var card = document.createElement("div");
+        card.className = "acp-history-item" + (isSel ? " is-selected" : "");
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("data-sha", item.sha || "");
+        card.addEventListener("click", function() {
+          acpSelectHistoryCommit(item.sha);
+        });
+        card.addEventListener("keydown", function(ev) {
+          if (ev.target === card && (ev.key === "Enter" || ev.key === " ")) {
+            ev.preventDefault();
+            acpSelectHistoryCommit(item.sha);
+          }
+        });
+
+        var topRow = document.createElement("div");
+        topRow.className = "acp-history-item-top";
+
+        var timeEl = document.createElement("span");
+        timeEl.className = "acp-history-time";
+        timeEl.textContent = item.timestamp_label || item.timestamp || "";
+        topRow.appendChild(timeEl);
+
+        var badgeEl = document.createElement("span");
+        if (item.is_current) {
+          badgeEl.className = "acp-history-badge is-live";
+          badgeEl.textContent = "Aktueller Live-Stand";
+        } else {
+          badgeEl.className = "acp-history-badge";
+          badgeEl.textContent = item.short_sha || "";
+        }
+        topRow.appendChild(badgeEl);
+        card.appendChild(topRow);
+
+        var actorEl = document.createElement("div");
+        actorEl.className = "acp-history-actor";
+        actorEl.textContent = (item.actor || "Agentur / System") + (item.actor_role ? (" (" + item.actor_role + ")") : "");
+        card.appendChild(actorEl);
+
+        var sumEl = document.createElement("div");
+        sumEl.className = "acp-history-summary";
+        sumEl.textContent = item.summary || "Website-Änderung";
+        card.appendChild(sumEl);
+
+        card.appendChild(acpBuildFileChipsRow(item.files));
+
+        var existingSnap = acpFindSnapshotBySha(item.sha);
+        if (acpHistoryNamingCommitSha === item.sha) {
+          var nameForm = acpBuildInlineNameForm(
+            existingSnap ? (existingSnap.name || "") : "",
+            function(newVal) { acpSaveSnapshot(item.sha, newVal, { isRename: Boolean(existingSnap) }); },
+            function() { acpCancelSnapshotInlineEditors(); },
+            editLocked
+          );
+          card.appendChild(nameForm.wrap);
+          activeInlineInput = nameForm.inputEl;
+        } else {
+          var cActions = document.createElement("div");
+          cActions.className = "acp-history-snap-actions";
+
+          if (existingSnap) {
+            var savedPill = document.createElement("span");
+            savedPill.className = "acp-history-badge is-saved";
+            savedPill.textContent = "Gemerkt: " + (existingSnap.name || "");
+            cActions.appendChild(savedPill);
+          }
+
+          var markBtn = document.createElement("button");
+          markBtn.type = "button";
+          markBtn.className = "acp-history-mini-btn";
+          markBtn.disabled = editLocked;
+          markBtn.appendChild(acpMakeSnapshotIcon("bookmark"));
+          var markLbl = document.createElement("span");
+          markLbl.textContent = existingSnap ? "Namen ändern" : "Merken";
+          markBtn.appendChild(markLbl);
+          markBtn.addEventListener("click", function(ev) {
+            ev.stopPropagation();
+            if (editLocked) return;
+            acpHistoryNamingCommitSha = item.sha || "";
+            acpHistoryRenamingSha = "";
+            acpRenderHistoryList();
+          });
+          cActions.appendChild(markBtn);
+          card.appendChild(cActions);
+        }
+
+        listEl.appendChild(card);
+      })(acpHistoryItems[i]);
     }
-    var filesHtml = "";
-    if (Array.isArray(item.files)) {
-      for (var j = 0; j < item.files.length; j++) {
-        filesHtml += '<span class="acp-history-file-chip">' + acpEscapeHtml(item.files[j]) + '</span>';
-      }
-    }
-    htmlParts.push(
-      '<button type="button" class="acp-history-item' + (isSel ? ' is-selected' : '') + '" data-sha="' + acpEscapeHtml(item.sha) + '" onclick="acpSelectHistoryCommit(\'' + acpEscapeHtml(item.sha) + '\')">' +
-        '<div class="acp-history-item-top">' +
-          '<span class="acp-history-time">' + acpEscapeHtml(item.timestamp_label || item.timestamp || "") + '</span>' +
-          badgeHtml +
-        '</div>' +
-        '<div class="acp-history-actor">' + actorLabel + '</div>' +
-        '<div class="acp-history-summary">' + acpEscapeHtml(item.summary || "Website-Änderung") + '</div>' +
-        '<div class="acp-history-files">' + filesHtml + '</div>' +
-      '</button>'
-    );
   }
-  listEl.innerHTML = htmlParts.join("");
+
   acpUpdateHistoryRestoreBtn();
+  if (activeInlineInput) {
+    setTimeout(function() {
+      try {
+        activeInlineInput.focus();
+        activeInlineInput.select();
+      } catch (_) {}
+    }, 0);
+  }
 }
 
 function acpLoadHistoryList() {
   var listEl = document.getElementById("acp-history-list");
-  if (listEl && acpHistoryItems.length === 0) {
-    listEl.innerHTML = '<div style="padding:16px; color:#94a3b8; font-size:13px;">Verlauf wird geladen...</div>';
+  if (listEl && acpHistoryItems.length === 0 && acpHistorySnapshots.length === 0) {
+    listEl.textContent = "";
+    var loadingBox = document.createElement("div");
+    loadingBox.style.cssText = "padding:16px; color:#94a3b8; font-size:13px;";
+    loadingBox.textContent = "Verlauf wird geladen...";
+    listEl.appendChild(loadingBox);
   }
   if (acpHistoryListAbort) {
     try { acpHistoryListAbort.abort(); } catch (_) {}
@@ -7248,15 +7657,23 @@ function acpLoadHistoryList() {
       if (!resp.ok || !resp.data || !resp.data.ok) {
         var msg = (resp.data && resp.data.error) || "Verlauf konnte nicht geladen werden.";
         if (listEl) {
-          listEl.innerHTML = '<div style="padding:16px; color:#fca5a5; font-size:13px;">' + acpEscapeHtml(msg) + '</div>';
+          listEl.textContent = "";
+          var errBox = document.createElement("div");
+          errBox.style.cssText = "padding:16px; color:#fca5a5; font-size:13px;";
+          errBox.textContent = msg;
+          listEl.appendChild(errBox);
         }
         acpSetHistoryStatus(msg, "error");
         acpUpdateHistoryRestoreBtn();
         return;
       }
       acpHistoryItems = Array.isArray(resp.data.entries) ? resp.data.entries : [];
+      acpHistorySnapshots = Array.isArray(resp.data.snapshots) ? resp.data.snapshots : [];
+      acpHistorySnapshotsWarning = (typeof resp.data.snapshots_warning === "string") ? resp.data.snapshots_warning : "";
       acpHistoryHeadSha = resp.data.head_sha || "";
-      if (acpHistoryItems.length === 0) {
+      acpUpdateSnapshotControls();
+
+      if (acpHistoryItems.length === 0 && acpHistorySnapshots.length === 0) {
         acpHistorySelectedSha = "";
         acpClearHistoryIframe();
         acpSetHistoryPreviewOverlay("Noch keine früheren Stände vorhanden.", true);
@@ -7270,7 +7687,18 @@ function acpLoadHistoryList() {
         if (acpHistoryItems[i].sha === targetSha) { stillExists = true; break; }
       }
       if (!stillExists) {
-        targetSha = (acpHistoryItems.length > 1) ? acpHistoryItems[1].sha : acpHistoryItems[0].sha;
+        for (var j = 0; j < acpHistorySnapshots.length; j++) {
+          if (acpHistorySnapshots[j].sha === targetSha) { stillExists = true; break; }
+        }
+      }
+      if (!stillExists) {
+        if (acpHistoryItems.length > 1) {
+          targetSha = acpHistoryItems[1].sha;
+        } else if (acpHistoryItems.length > 0) {
+          targetSha = acpHistoryItems[0].sha;
+        } else {
+          targetSha = acpHistorySnapshots[0].sha;
+        }
       }
       acpSelectHistoryCommit(targetSha);
     })
@@ -7287,13 +7715,23 @@ function acpSelectHistoryCommit(sha) {
   var metaEl = document.getElementById("acp-history-selected-meta");
   if (metaEl) {
     if (entry) {
-      metaEl.textContent = (entry.timestamp_label || "") + " (" + (entry.short_sha || "") + ") - " + (entry.actor || "Agentur / System");
+      if (entry.name) {
+        metaEl.textContent = entry.name + " · " + (entry.commit_timestamp_label || entry.short_sha || "") + " (" + (entry.short_sha || "") + ")";
+      } else {
+        metaEl.textContent = (entry.timestamp_label || "") + " (" + (entry.short_sha || "") + ") - " + (entry.actor || "Agentur / System");
+      }
     } else {
       metaEl.textContent = "Bitte Stand links wählen";
     }
   }
   acpSetHistoryStatus("", "");
   acpRenderHistoryList();
+
+  if (entry && entry.commit_exists === false) {
+    acpClearHistoryIframe();
+    acpSetHistoryPreviewOverlay("Dieser gemerkte Stand ist in der Git-Historie nicht mehr vorhanden. Du kannst ihn links entfernen.", true);
+    return;
+  }
 
   var currentJob = (typeof getActiveJob === "function") ? getActiveJob() : null;
   var preferredFile = acpHistorySelectedFile || (currentJob && currentJob.datei) || "index.html";
@@ -7307,6 +7745,149 @@ function acpSelectHistoryCommit(sha) {
     }
   }
   acpLoadHistoryPreview(acpHistorySelectedSha, preferredFile);
+}
+
+function acpSaveCurrentSnapshot() {
+  var inp = document.getElementById("acp-snapshot-name-input");
+  var rawVal = inp ? inp.value : "";
+  acpSaveSnapshot("current", rawVal, { clearTopInput: true });
+}
+
+function acpSaveSnapshot(sha, rawName, opts) {
+  if (acpHistorySnapSaving || acpHistoryRestoring || acpHistorySnapshotsWarning) return;
+  var cleanedName = String(rawName || "").replace(/\s+/g, " ").trim();
+  if (cleanedName.length < 2 || cleanedName.length > 80) {
+    acpSetHistoryStatus("Bitte einen Namen mit 2 bis 80 Zeichen eingeben.", "error");
+    return;
+  }
+  if (/[<>&"'`]/.test(cleanedName)) {
+    acpSetHistoryStatus("Name darf keine Sonderzeichen (<, >, &, \", ', `) enthalten.", "error");
+    return;
+  }
+
+  var reqSlug = acpGetHistoryClientSlug();
+  acpHistorySnapSaving = true;
+  acpUpdateSnapshotControls();
+  acpUpdateHistoryRestoreBtn();
+  acpSetHistoryStatus("Speichere gemerkten Stand...", "");
+
+  fetch("/api/cockpit/history/snapshots", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      client: reqSlug,
+      sha: sha || "current",
+      name: cleanedName
+    })
+  })
+    .then(function(res) {
+      return res.json()
+        .catch(function() { return { ok: false, error: "Server-Antwort konnte nicht gelesen werden (HTTP " + res.status + ")." }; })
+        .then(function(data) { return { ok: res.ok, status: res.status, data: data }; });
+    })
+    .then(function(resp) {
+      if (reqSlug !== acpGetHistoryClientSlug()) return;
+      if (!resp.ok || !resp.data || !resp.data.ok) {
+        var errMsg = (resp.data && resp.data.error) || "Stand konnte nicht gemerkt werden.";
+        if (resp.status === 404) {
+          errMsg = "Speicher-Endpunkt aktuell nicht verfügbar. Bitte später erneut versuchen.";
+        }
+        acpSetHistoryStatus(errMsg, "error");
+        return;
+      }
+      acpHistorySnapshots = Array.isArray(resp.data.snapshots) ? resp.data.snapshots : acpHistorySnapshots;
+      if (resp.data.head_sha) acpHistoryHeadSha = resp.data.head_sha;
+      acpHistoryRenamingSha = "";
+      acpHistoryNamingCommitSha = "";
+      if (opts && opts.clearTopInput) {
+        var inp = document.getElementById("acp-snapshot-name-input");
+        if (inp) inp.value = "";
+      }
+      var savedSha = (resp.data.snapshot && resp.data.snapshot.sha) || "";
+      if (savedSha) {
+        acpHistorySelectedSha = savedSha;
+      }
+      acpSelectHistoryCommit(acpHistorySelectedSha);
+      var msgText = (opts && opts.isRename)
+        ? "Name des gemerkten Stands aktualisiert."
+        : "Stand «" + cleanedName + "» sicher gemerkt.";
+      acpSetHistoryStatus(msgText, "success");
+      acpShowToast(acpEscapeHtml(msgText), 4000);
+    })
+    .catch(function() {
+      if (reqSlug !== acpGetHistoryClientSlug()) return;
+      acpSetHistoryStatus("Netzwerkfehler beim Speichern des gemerkten Stands.", "error");
+    })
+    .finally(function() {
+      acpHistorySnapSaving = false;
+      acpUpdateSnapshotControls();
+      acpUpdateHistoryRestoreBtn();
+      acpRenderHistoryList();
+    });
+}
+
+function acpDeleteSnapshot(sha) {
+  if (acpHistorySnapSaving || acpHistoryRestoring || acpHistorySnapshotsWarning) return;
+  if (!sha) return;
+
+  var reqSlug = acpGetHistoryClientSlug();
+  acpHistorySnapSaving = true;
+  acpUpdateSnapshotControls();
+  acpUpdateHistoryRestoreBtn();
+  acpSetHistoryStatus("Entferne gemerkten Stand...", "");
+
+  fetch("/api/cockpit/history/snapshots/delete", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      client: reqSlug,
+      sha: sha
+    })
+  })
+    .then(function(res) {
+      return res.json()
+        .catch(function() { return { ok: false, error: "Server-Antwort konnte nicht gelesen werden (HTTP " + res.status + ")." }; })
+        .then(function(data) { return { ok: res.ok, status: res.status, data: data }; });
+    })
+    .then(function(resp) {
+      if (reqSlug !== acpGetHistoryClientSlug()) return;
+      if (!resp.ok || !resp.data || !resp.data.ok) {
+        var errMsg = (resp.data && resp.data.error) || "Gemerkter Stand konnte nicht entfernt werden.";
+        acpSetHistoryStatus(errMsg, "error");
+        return;
+      }
+      acpHistorySnapshots = Array.isArray(resp.data.snapshots) ? resp.data.snapshots : [];
+      if (resp.data.head_sha) acpHistoryHeadSha = resp.data.head_sha;
+      if (acpHistoryRenamingSha === sha) acpHistoryRenamingSha = "";
+      if (acpHistorySelectedSha === sha && !acpGetSelectedHistoryEntry()) {
+        if (acpHistoryItems.length > 0) {
+          acpHistorySelectedSha = acpHistoryItems[0].sha;
+        } else if (acpHistorySnapshots.length > 0) {
+          acpHistorySelectedSha = acpHistorySnapshots[0].sha;
+        } else {
+          acpHistorySelectedSha = "";
+          acpClearHistoryIframe();
+        }
+      }
+      if (acpHistorySelectedSha) {
+        acpSelectHistoryCommit(acpHistorySelectedSha);
+      } else {
+        acpRenderHistoryList();
+      }
+      acpSetHistoryStatus("Gemerkter Stand entfernt.", "success");
+    })
+    .catch(function() {
+      if (reqSlug !== acpGetHistoryClientSlug()) return;
+      acpSetHistoryStatus("Netzwerkfehler beim Entfernen des gemerkten Stands.", "error");
+    })
+    .finally(function() {
+      acpHistorySnapSaving = false;
+      acpUpdateSnapshotControls();
+      acpUpdateHistoryRestoreBtn();
+      acpRenderHistoryList();
+    });
 }
 
 function acpOnHistoryFileChange(newFile) {
@@ -7352,12 +7933,15 @@ function acpLoadHistoryPreview(sha, file) {
       var selEl = document.getElementById("acp-history-file-select");
       var htmlList = Array.isArray(resp.data.restorable_html_files) ? resp.data.restorable_html_files : [resp.data.file];
       if (selEl) {
-        var opts = [];
+        selEl.textContent = "";
         for (var i = 0; i < htmlList.length; i++) {
-          var fname = htmlList[i];
-          opts.push('<option value="' + acpEscapeHtml(fname) + '"' + (fname === resp.data.file ? ' selected' : '') + '>' + acpEscapeHtml(fname) + '</option>');
+          var fname = String(htmlList[i] || "");
+          var opt = document.createElement("option");
+          opt.value = fname;
+          opt.textContent = fname;
+          if (fname === resp.data.file) opt.selected = true;
+          selEl.appendChild(opt);
         }
-        selEl.innerHTML = opts.join("");
       }
       acpHistorySelectedFile = resp.data.file || reqFile;
       acpUpdateHistoryRestoreBtn();
@@ -7384,11 +7968,12 @@ function acpMakeIdempotencyKey() {
 }
 
 function acpRestoreHistoryCommit() {
-  if (acpHistoryRestoring) return;
+  if (acpHistoryRestoring || acpHistorySnapSaving) return;
   var entry = acpGetSelectedHistoryEntry();
-  if (!entry || entry.is_current) return;
+  if (!entry || entry.is_current || entry.commit_exists === false) return;
 
   acpHistoryRestoring = true;
+  acpUpdateSnapshotControls();
   acpUpdateHistoryRestoreBtn();
   acpSetHistoryStatus("Stelle ausgewählten Stand wieder her...", "");
 
@@ -7412,6 +7997,7 @@ function acpRestoreHistoryCommit() {
       return res.json().then(function(data) { return { ok: res.ok, status: res.status, data: data }; });
     })
     .then(function(resp) {
+      if (slug !== acpGetHistoryClientSlug()) return;
       if (resp.status === 409) {
         var conflictMsg = (resp.data && resp.data.error) || "Inzwischen wurde eine neuere Änderung gespeichert. Verlauf wird aktualisiert.";
         acpSetHistoryStatus(conflictMsg, "error");
@@ -7448,10 +8034,12 @@ function acpRestoreHistoryCommit() {
       acpLoadHistoryList();
     })
     .catch(function() {
+      if (slug !== acpGetHistoryClientSlug()) return;
       acpSetHistoryStatus("Verbindungsfehler bei der Wiederherstellung. Bitte erneut versuchen.", "error");
     })
     .finally(function() {
       acpHistoryRestoring = false;
+      acpUpdateSnapshotControls();
       acpUpdateHistoryRestoreBtn();
     });
 }

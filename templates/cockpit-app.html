@@ -1645,7 +1645,7 @@ body.acp-modal-open {
   height: auto !important;
   display: flex !important;
   align-items: center !important;
-  padding: 8px 20px !important;
+  padding: 8px 16px !important;
   box-sizing: border-box !important;
 }
 .acp-cockpit-inner {
@@ -1655,7 +1655,7 @@ body.acp-modal-open {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 10px 16px !important;
+  gap: 8px 12px !important;
   flex-wrap: wrap !important;
 }
 .picker-title {
@@ -1667,8 +1667,18 @@ body.acp-modal-open {
 .acp-cockpit-left {
   display: flex !important;
   align-items: center !important;
-  gap: 12px !important;
+  gap: 10px !important;
   min-width: 0 !important;
+  flex: 1 1 100% !important;
+  width: 100% !important;
+  flex-wrap: wrap !important;
+}
+.acp-topbar-account-slot {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  max-width: 100%;
 }
 .acp-brand-cluster {
   display: flex !important;
@@ -3114,6 +3124,25 @@ html, body {
 }
 .acp-cockpit-right {
   flex-wrap: wrap !important;
+  flex: 1 1 100% !important;
+  width: 100% !important;
+  gap: 5px !important;
+  justify-content: flex-start !important;
+}
+@media (min-width: 769px) {
+  .acp-cockpit-right .acp-nav-btn {
+    padding: 5px 8px !important;
+    font-size: 11.5px !important;
+    gap: 4px !important;
+    min-height: 30px !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+  }
+  .acp-cockpit-right .acp-device-btn {
+    padding: 4px 8px !important;
+    font-size: 11.5px !important;
+    min-height: 28px !important;
+  }
 }
 .acp-nav-btn,
 .acp-brand-badge,
@@ -3154,6 +3183,11 @@ html, body {
     width: 100% !important;
     flex-wrap: wrap !important;
     gap: 6px !important;
+  }
+  .acp-topbar-account-slot {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
   }
   .acp-topbar-divider {
     display: none !important;
@@ -4053,6 +4087,171 @@ body {
     width: 100%;
     font-size: 16px !important;
   }
+  .acp-history-savebar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .acp-history-snap-input {
+    width: 100%;
+  }
+  #acp-btn-snapshot-save-current {
+    width: 100%;
+    justify-content: center;
+  }
+  .acp-history-list-col {
+    max-height: 300px;
+  }
+}
+/* PAKET A+: GEMERKTE STAENDE UI */
+.acp-history-warn-banner {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: 8px;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fecaca;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.acp-history-warn-banner.is-visible {
+  display: flex;
+}
+.acp-history-savebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+}
+.acp-history-snap-input {
+  flex: 1 1 260px;
+  min-width: 0;
+  font-size: 16px !important;
+  line-height: 1.35;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #070a12;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+  font-family: 'Inter', sans-serif;
+  box-sizing: border-box;
+}
+.acp-history-snap-input:focus {
+  outline: none;
+  border-color: rgba(240, 133, 45, 0.7);
+}
+.acp-history-section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffa858;
+  margin: 2px 0 2px 0;
+}
+.acp-history-section-label.is-chronik {
+  color: #94a3b8;
+  margin-top: 10px;
+}
+.acp-history-empty-box {
+  padding: 12px 14px;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  color: #94a3b8;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.acp-history-snap-item {
+  border-left: 3px solid rgba(240, 133, 45, 0.65);
+}
+.acp-history-snap-item.is-missing {
+  border-left-color: rgba(239, 68, 68, 0.65);
+}
+.acp-history-snap-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.35;
+  word-break: break-word;
+}
+.acp-history-badge.is-missing {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+}
+.acp-history-badge.is-saved {
+  background: rgba(240, 133, 45, 0.15);
+  border-color: rgba(240, 133, 45, 0.38);
+  color: #ffa858;
+}
+.acp-history-snap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.acp-history-mini-btn {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'Inter', sans-serif;
+}
+.acp-history-mini-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+.acp-history-mini-btn.is-primary {
+  background: rgba(240, 133, 45, 0.2);
+  border-color: rgba(240, 133, 45, 0.5);
+  color: #ffa858;
+}
+.acp-history-mini-btn.is-danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fecaca;
+}
+.acp-history-mini-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.acp-history-rename-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  width: 100%;
+}
+.acp-history-rename-input {
+  flex: 1 1 180px;
+  min-width: 0;
+  font-size: 16px !important;
+  line-height: 1.3;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #070a12;
+  border: 1px solid rgba(240, 133, 45, 0.55);
+  color: #f8fafc;
+  font-family: 'Inter', sans-serif;
+  box-sizing: border-box;
 }
 
 /* === COCKPIT v4.0 FULL-VIEW & 375px MODAL/DOCK HARDENING (#UI-01, #UI-06, #UI-13, #UI-14) === */
@@ -5246,23 +5445,33 @@ body.acp-cockpit-light-mode #acp-inline-edit-dock {
   html.acp-cockpit-light-mode .acp-cockpit-inner,
   body.acp-cockpit-light-mode .acp-cockpit-inner {
     max-width: 1420px !important;
-    flex-wrap: nowrap !important;
+    flex-wrap: wrap !important;
     justify-content: space-between !important;
-    gap: 10px !important;
+    gap: 8px 12px !important;
   }
   html.acp-cockpit-light-mode .acp-cockpit-left,
-  body.acp-cockpit-light-mode .acp-cockpit-left,
+  body.acp-cockpit-light-mode .acp-cockpit-left {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    flex-wrap: wrap !important;
+    gap: 8px 10px !important;
+    min-width: 0 !important;
+  }
   html.acp-cockpit-light-mode .acp-cockpit-right,
   body.acp-cockpit-light-mode .acp-cockpit-right {
-    flex-wrap: nowrap !important;
-    width: auto !important;
-    gap: 8px !important;
-    flex-shrink: 0 !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    min-width: 0 !important;
   }
   html.acp-cockpit-light-mode .acp-light-mode-hint-badge,
   body.acp-cockpit-light-mode .acp-light-mode-hint-badge {
     font-size: 11.5px !important;
     padding: 5px 10px !important;
+    max-width: 100% !important;
+    white-space: normal !important;
   }
 }
 
@@ -5586,6 +5795,7 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
         <span>Direkt-Redaktion aktiv: Klicke auf einen Text in der Vorschau, um ihn zu ändern</span>
       </div>
+      <div class="acp-topbar-account-slot" id="acp-topbar-account-slot"></div>
     </div>
 
     <div class="acp-cockpit-right">
@@ -5603,7 +5813,7 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
       </button>
       <button type="button" class="acp-nav-btn acp-nav-btn-vibe" id="acp-btn-open-design-vibe" onclick="acpOpenDesignVibeModal()" title="Farben (Hex-Code / Farbtabelle), Stil-Welten &amp; KI Vibe-Coding to CSS">
         <span class="nav-icon" style="display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></span>
-        <span class="nav-label">Farben &amp; KI-Design («Vibe-Coding»)</span>
+        <span class="nav-label">Farben &amp; KI-Design</span>
       </button>
       <button type="button" class="acp-nav-btn" id="acp-btn-open-media" onclick="acpToggleImagesModal()" title="Bilder, PDFs &amp; Videos verwalten">
         <span class="nav-icon" style="display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
@@ -7096,6 +7306,14 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
     </div>
 
     <div class="acp-modal-body">
+      <div id="acp-history-snapshots-warning" class="acp-history-warn-banner" role="alert"></div>
+      <div class="acp-history-savebar">
+        <input type="text" id="acp-snapshot-name-input" class="acp-history-snap-input" maxlength="80" placeholder="Namen für aktuellen Stand eingeben (z. B. Abnahme Startseite)..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();acpSaveCurrentSnapshot();}">
+        <button type="button" class="acp-btn-primary" id="acp-btn-snapshot-save-current" onclick="acpSaveCurrentSnapshot()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span>Aktuellen Stand merken</span>
+        </button>
+      </div>
       <div class="acp-history-grid">
         <div class="acp-history-list-col" id="acp-history-list">
           <div style="padding:16px; color:#94a3b8; font-size:13px;">Verlauf wird geladen...</div>
