@@ -1,0 +1,33 @@
+{
+  "updated_at": "2026-12-04 20:55:59",
+  "client": "preview-her11",
+  "sections": [
+    {
+      "id": "begleitung-hero",
+      "hidden": true,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "begleitung-bereiche",
+      "hidden": true,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "dein-weg",
+      "hidden": true,
+      "visible_from": "",
+      "visible_until": ""
+    }
+  ],
+  "stoerer": {
+    "active": true,
+    "style": "seal",
+    "theme": "brand",
+    "line1": "FRÜHLINGS-HIGHLIGHT",
+    "line2": "Bluescht-Beiz",
+    "line3": "Ostern bis 1. Mai ↓",
+    "target": "#begleitung-hero"
+  }
+}

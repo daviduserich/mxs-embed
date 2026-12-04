@@ -132,3 +132,5 @@
 - `2026-12-04 20:53:33` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (123.7 ms).
 - `2026-12-04 20:53:37` · **⚡ Sektion aktualisiert:** `[ausbildungspartner-cta]` in `ausbildung.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [ausbildungspartner-cta] in ausbildung.html at 2026-12-04 20:53:33 [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-04 20:53:37` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (149.0 ms).
+- `2026-12-04 20:53:41` · **⚡ Sektion aktualisiert:** `[zielgruppen-split]` in `ausbildung.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [zielgruppen-split] in ausbildung.html at 2026-12-04 20:53:37 [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-04 20:55:59` · **Saison-Sektionen & Aktions-Störer aktualisiert:** (3 Sektionen, Störer `seal` aktiv=`True`).
