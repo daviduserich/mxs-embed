@@ -20,3 +20,6 @@
 - `2026-11-21 10:14:53` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (106.4 ms).
 - `2026-11-21 10:14:56` · **⚡ Sektion aktualisiert:** `[footer]` in `index.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [footer] in index.html at 2026-11-21 10:14:53`
 - `2026-11-21 10:36:51` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (135.0 ms).
+- `2026-11-21 10:36:53` · **⚡ Sektion aktualisiert:** `[footer]` in `index.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [footer] in index.html at 2026-11-21 10:36:51`
+- `2026-12-04 19:00:18` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (234.9 ms).
+- `2026-12-04 19:00:18` · **Farben, Menü & KI-Design gespeichert:** `Individuelle Konfiguration` + 7 Menüpunkte (underline) auf allen Unterseiten (7 Dateien) aktiviert.
