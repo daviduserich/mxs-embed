@@ -2184,7 +2184,7 @@
 
           <div class="video-feature-grid">
             <div class="video-player-frame">
-              <video id="patrick-team-video" playsinline preload="metadata" poster="images/patrick-video-poster.jpg" width="1080" height="1920">
+              <video id="patrick-team-video" playsinline preload="metadata" poster="images/patrick-video-poster.jpg?v=2" width="1080" height="1920">
                 <source src="https://storage.googleapis.com/pro-0396-video-uploads/hochuli-zimmermann/preview/patrick_mueller_zimmermann_v3.mp4" type="video/mp4">
               </video>
               <button id="patrick-play-overlay" type="button" class="video-play-overlay" aria-label="Video von Patrick Müller abspielen">
@@ -3755,6 +3755,8 @@
         overlay.classList.add("is-hidden");
       });
       vid.addEventListener("ended", function () {
+        vid.controls = false;
+        vid.load();
         overlay.classList.remove("is-hidden");
       });
     })();
