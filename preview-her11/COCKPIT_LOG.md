@@ -50,3 +50,5 @@
 - `2026-12-04 19:47:32` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (111.6 ms).
 - `2026-12-04 19:47:35` · **⚡ Sektion aktualisiert:** `[footer]` in `index.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [footer] in index.html at 2026-12-04 19:47:32 [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-04 19:47:52` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (110.7 ms).
+- `2026-12-04 19:47:58` · **🖼️ Foto hochgeladen:** `ruhiges-portraet-einer-sportlerin-im-abendlicht.png` (2006.5 KB) | Bereit für 1-Klick-Tausch | 🚀 Commit `feat(assets): [preview-her11] upload image ruhiges-portraet-einer-sportlerin-im-abendlicht.png (2006.5 KB) [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-04 19:48:07` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (127.5 ms).
