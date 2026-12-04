@@ -34,3 +34,5 @@
 - `2026-12-04 19:39:03` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (121.7 ms).
 - `2026-12-04 19:39:07` · **🖼️ Foto hochgeladen:** `active-mint-89dfc1.png` (128.9 KB) | Bereit für 1-Klick-Tausch | 🚀 Commit `feat(assets): [preview-her11] upload image active-mint-89dfc1.png (128.9 KB) [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-04 19:39:23` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (135.9 ms).
+- `2026-12-04 19:39:27` · **🖼️ Bildtausch:** `logo-her11.webp` ➔ `active-mint-89dfc1.png` in `index.html` | ✅ 100% grün | 🚀 Commit `feat(swap): [preview-her11] image in index.html swapped (logo-her11.webp -> active-mint-89dfc1.png) at 2026-12-04 19:39:24 [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-04 19:39:43` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (111.4 ms).
