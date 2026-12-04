@@ -27,7 +27,13 @@ const LUCIDE_PATHS = {
   messageSquare: ['M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'],
   refresh: ['M23 4v6h-6', 'M1 20v-6h6', 'M3.51 9a9 9 0 0 1 14.85-3.36L23 10', 'M1 14l4.64 4.36A9 9 0 0 0 20.49 15'],
   archive: ['M21 8v13H3V8', 'M1 3h22v5H1z', 'M10 12h4'],
-  shield: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z']
+  shield: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
+  users: ['M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2', 'M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z', 'M23 21v-2a4 4 0 0 0-3-3.87', 'M16 3.13a4 4 0 0 1 0 7.75'],
+  userPlus: ['M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2', 'M12.5 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z', 'M20 8v6', 'M23 11h-6'],
+  key: ['M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4'],
+  copy: ['M9 9h13v13H9z', 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'],
+  x: ['M18 6L6 18', 'M6 6l12 12'],
+  lock: ['M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z', 'M7 11V7a5 5 0 0 1 10 0v4']
 };
 
 function createLucideIcon(name, size = 16) {
@@ -246,6 +252,10 @@ function saveReviewerName(slug, name) {
 }
 
 function extractEventAuthor(ev) {
+  const authName = ev?.selected_config?.authenticated_user?.display_name;
+  if (typeof authName === 'string' && authName.trim()) {
+    return authName.trim().slice(0, 80);
+  }
   const raw = ev?.selected_config?.author_name;
   if (typeof raw !== 'string') return '';
   return raw.trim().slice(0, 80);
@@ -370,22 +380,611 @@ function wireLogoutButton() {
   });
 }
 
+function generateSecurePassword(length = 16) {
+  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const lower = 'abcdefghijkmnopqrstuvwxyz';
+  const digits = '23456789';
+  const symbols = '!@#$%&*-_';
+  const all = upper + lower + digits + symbols;
+  const targetLen = Math.max(12, Number(length) || 16);
+  const rand = new Uint32Array(targetLen + 4);
+  crypto.getRandomValues(rand);
+  const chars = [
+    upper[rand[0] % upper.length],
+    lower[rand[1] % lower.length],
+    digits[rand[2] % digits.length],
+    symbols[rand[3] % symbols.length]
+  ];
+  for (let i = 4; i < targetLen; i++) {
+    chars.push(all[rand[i] % all.length]);
+  }
+  const shuffleRand = new Uint32Array(chars.length);
+  crypto.getRandomValues(shuffleRand);
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = shuffleRand[i] % (i + 1);
+    const tmp = chars[i];
+    chars[i] = chars[j];
+    chars[j] = tmp;
+  }
+  return chars.join('');
+}
+
+function openUsersManagementModal(clientsLoader) {
+  const existing = document.getElementById('ads-users-modal');
+  if (existing) existing.remove();
+
+  let isSaving = false;
+  let usersLoadSeq = 0;
+  let getAbortController = null;
+  let oneTimeCredentials = null;
+  let users = [];
+  let currentUserId = null;
+  let clientChoices = Array.isArray(clientsLoader) ? clientsLoader : [];
+
+  const backdrop = el('div', 'studio-modal-backdrop');
+  backdrop.id = 'ads-users-modal';
+  backdrop.setAttribute('role', 'dialog');
+  backdrop.setAttribute('aria-modal', 'true');
+  backdrop.setAttribute('aria-labelledby', 'ads-users-modal-title');
+
+  const modal = el('div', 'studio-modal');
+  backdrop.appendChild(modal);
+
+  const header = el('div', 'studio-modal-header');
+  const titleWrap = el('div');
+  titleWrap.appendChild(el('span', 'studio-kicker', 'SUPERUSER-VERWALTUNG'));
+  const titleEl = el('h2', 'studio-section-heading', 'Zugänge & Passwörter');
+  titleEl.id = 'ads-users-modal-title';
+  titleEl.style.marginBottom = '0';
+  titleWrap.appendChild(titleEl);
+  header.appendChild(titleWrap);
+
+  const closeBtn = el('button', 'studio-btn studio-btn-ghost studio-modal-close', 'Schliessen');
+  closeBtn.type = 'button';
+  closeBtn.id = 'btn-close-users-modal';
+  closeBtn.prepend(createLucideIcon('x', 16));
+  header.appendChild(closeBtn);
+  modal.appendChild(header);
+
+  // Create form
+  const form = el('form', 'users-create-form');
+  form.id = 'users-create-form';
+  form.appendChild(el('span', 'studio-kicker', 'NEUEN ZUGANG ANLEGEN'));
+
+  const formGrid = el('div', 'users-form-grid');
+
+  const nameField = el('div', 'studio-field');
+  const nameLabel = el('label', 'studio-label-row');
+  nameLabel.setAttribute('for', 'user-create-display-name');
+  nameLabel.appendChild(el('span', '', 'Anzeigename'));
+  nameField.appendChild(nameLabel);
+  const nameInput = el('input', 'studio-input');
+  nameInput.type = 'text';
+  nameInput.id = 'user-create-display-name';
+  nameInput.maxLength = 80;
+  nameInput.required = true;
+  nameInput.placeholder = 'z. B. Jenny Ettle';
+  nameField.appendChild(nameInput);
+  formGrid.appendChild(nameField);
+
+  const userField = el('div', 'studio-field');
+  const userLabel = el('label', 'studio-label-row');
+  userLabel.setAttribute('for', 'user-create-username');
+  userLabel.appendChild(el('span', '', 'Benutzername oder E-Mail'));
+  userField.appendChild(userLabel);
+  const usernameInput = el('input', 'studio-input');
+  usernameInput.type = 'text';
+  usernameInput.id = 'user-create-username';
+  usernameInput.maxLength = 80;
+  usernameInput.required = true;
+  usernameInput.autocomplete = 'off';
+  usernameInput.placeholder = 'z. B. jenny.ettle oder jenny@je-mi.ch';
+  userField.appendChild(usernameInput);
+  formGrid.appendChild(userField);
+
+  const roleField = el('div', 'studio-field');
+  const roleLabel = el('label', 'studio-label-row');
+  roleLabel.setAttribute('for', 'user-create-role');
+  roleLabel.appendChild(el('span', '', 'Rolle'));
+  roleField.appendChild(roleLabel);
+  const roleSelect = el('select', 'studio-select');
+  roleSelect.id = 'user-create-role';
+  const optClient = el('option', '', 'Kunde (Mandanten-Studio)');
+  optClient.value = 'client';
+  const optAdmin = el('option', '', 'Alle (Superuser / Admin)');
+  optAdmin.value = 'admin';
+  roleSelect.appendChild(optClient);
+  roleSelect.appendChild(optAdmin);
+  roleField.appendChild(roleSelect);
+  formGrid.appendChild(roleField);
+
+  const slugField = el('div', 'studio-field');
+  const slugLabel = el('label', 'studio-label-row');
+  slugLabel.setAttribute('for', 'user-create-slug');
+  slugLabel.appendChild(el('span', '', 'Mandant'));
+  slugField.appendChild(slugLabel);
+  const slugSelect = el('select', 'studio-select');
+  slugSelect.id = 'user-create-slug';
+  slugField.appendChild(slugSelect);
+  formGrid.appendChild(slugField);
+
+  const pwField = el('div', 'studio-field users-form-field-full');
+  const pwLabel = el('label', 'studio-label-row');
+  pwLabel.setAttribute('for', 'user-create-password');
+  pwLabel.appendChild(el('span', '', 'Passwort (mind. 10 Zeichen)'));
+  pwField.appendChild(pwLabel);
+  const pwRow = el('div', 'users-pw-row');
+  const pwInput = el('input', 'studio-input');
+  pwInput.type = 'text';
+  pwInput.id = 'user-create-password';
+  pwInput.maxLength = 128;
+  pwInput.required = true;
+  pwInput.autocomplete = 'off';
+  pwInput.placeholder = 'Mindestens 10 Zeichen oder Zufalls-Passwort erzeugen';
+  pwRow.appendChild(pwInput);
+  const genPwBtn = el('button', 'studio-btn', 'Zufalls-Passwort');
+  genPwBtn.type = 'button';
+  genPwBtn.id = 'btn-generate-password';
+  genPwBtn.prepend(createLucideIcon('key', 16));
+  pwRow.appendChild(genPwBtn);
+  pwField.appendChild(pwRow);
+  formGrid.appendChild(pwField);
+
+  form.appendChild(formGrid);
+
+  const formActions = el('div', 'users-form-actions');
+  formActions.appendChild(el('span', 'studio-muted', 'Der Benutzername «admin» bleibt für den Notfall-Zugang reserviert.'));
+  const createBtn = el('button', 'studio-btn studio-btn-primary', 'Benutzer anlegen');
+  createBtn.type = 'submit';
+  createBtn.id = 'btn-create-user';
+  createBtn.prepend(createLucideIcon('userPlus', 16));
+  formActions.appendChild(createBtn);
+  form.appendChild(formActions);
+  modal.appendChild(form);
+
+  const statusBox = el('div', 'studio-status-banner');
+  statusBox.id = 'users-modal-status';
+  statusBox.style.display = 'none';
+  statusBox.style.marginBottom = '14px';
+  modal.appendChild(statusBox);
+
+  const credsBox = el('div', 'credentials-copy-box');
+  credsBox.id = 'users-credentials-box';
+  credsBox.style.display = 'none';
+  modal.appendChild(credsBox);
+
+  const listWrap = el('div', 'users-table-wrap');
+  listWrap.id = 'users-list-wrap';
+  modal.appendChild(listWrap);
+
+  function showStatus(type, text) {
+    statusBox.className = `studio-status-banner ${type === 'ok' ? 'is-ok' : 'is-err'}`;
+    statusBox.textContent = text;
+    statusBox.style.display = 'block';
+  }
+
+  function clearStatus() {
+    statusBox.style.display = 'none';
+    statusBox.textContent = '';
+  }
+
+  function populateSlugOptions() {
+    const prev = slugSelect.value;
+    clearNode(slugSelect);
+    const list = clientChoices.length > 0
+      ? clientChoices
+      : [{ slug: 'hochuli-zimmermann', name: 'Hochuli Schlossrued AG' }];
+    for (const c of list) {
+      if (!c || !c.slug) continue;
+      const opt = el('option', '', `${c.name ? c.name + ' (' + c.slug + ')' : c.slug}`);
+      opt.value = c.slug;
+      slugSelect.appendChild(opt);
+    }
+    if (prev && Array.from(slugSelect.options).some((o) => o.value === prev)) {
+      slugSelect.value = prev;
+    } else if (slugSelect.options.length > 0) {
+      slugSelect.value = slugSelect.options[0].value;
+    }
+  }
+
+  function syncRoleSlugState() {
+    if (roleSelect.value === 'admin') {
+      slugSelect.value = '';
+      slugSelect.disabled = true;
+    } else {
+      slugSelect.disabled = false;
+      if (!slugSelect.value && slugSelect.options.length > 0) {
+        slugSelect.value = slugSelect.options[0].value;
+      }
+    }
+  }
+
+  function syncControlsDisabled() {
+    closeBtn.disabled = isSaving;
+    createBtn.disabled = isSaving;
+    genPwBtn.disabled = isSaving;
+    modal.querySelectorAll('button[data-user-action]').forEach((b) => {
+      if (b.dataset.selfProtected === 'true') {
+        b.disabled = true;
+      } else {
+        b.disabled = isSaving;
+      }
+    });
+  }
+
+  function renderCredentialsBox() {
+    clearNode(credsBox);
+    if (!oneTimeCredentials) {
+      credsBox.style.display = 'none';
+      return;
+    }
+    credsBox.style.display = 'block';
+    const top = el('div', 'credentials-copy-header');
+    const titlePart = el('div');
+    titlePart.appendChild(el('span', 'studio-kicker', 'EINMALIGE ZUGANGSDATEN'));
+    titlePart.appendChild(el('strong', '', `${oneTimeCredentials.displayName} (${oneTimeCredentials.actionLabel})`));
+    top.appendChild(titlePart);
+
+    const copyBtn = el('button', 'studio-btn studio-btn-ok users-btn-sm', 'Zugangsdaten kopieren');
+    copyBtn.type = 'button';
+    copyBtn.id = 'btn-copy-credentials';
+    copyBtn.prepend(createLucideIcon('copy', 15));
+    copyBtn.addEventListener('click', async () => {
+      const copyPayload = [
+        `mXs Ads Studio – Zugangsdaten für ${oneTimeCredentials.displayName}`,
+        `Login-URL: ${oneTimeCredentials.loginUrl}`,
+        `Benutzername: ${oneTimeCredentials.username}`,
+        `Passwort: ${oneTimeCredentials.password}`
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(copyPayload);
+        copyBtn.textContent = 'Kopiert';
+        copyBtn.prepend(createLucideIcon('check', 15));
+      } catch {
+        showStatus('ok', 'Zugangsdaten sind oben markiert und bereit zum manuellen Kopieren.');
+      }
+    });
+    top.appendChild(copyBtn);
+    credsBox.appendChild(top);
+
+    const grid = el('div', 'credentials-grid');
+    grid.appendChild(el('span', 'credentials-label', 'Login-URL'));
+    grid.appendChild(el('code', 'credentials-mono', oneTimeCredentials.loginUrl));
+    grid.appendChild(el('span', 'credentials-label', 'Benutzername'));
+    grid.appendChild(el('code', 'credentials-mono', oneTimeCredentials.username));
+    grid.appendChild(el('span', 'credentials-label', 'Passwort'));
+    const pwCode = el('code', 'credentials-mono', oneTimeCredentials.password);
+    pwCode.id = 'credentials-plain-password';
+    grid.appendChild(pwCode);
+    credsBox.appendChild(grid);
+  }
+
+  function renderUsersTable() {
+    clearNode(listWrap);
+    if (!Array.isArray(users) || users.length === 0) {
+      listWrap.appendChild(el('p', 'studio-muted', 'Noch keine individuellen Benutzer angelegt.'));
+      return;
+    }
+    const table = el('table', 'users-table');
+    const thead = el('thead');
+    const headRow = el('tr');
+    for (const h of ['Name', 'Benutzername', 'Mandant / Rolle', 'Letzter Login', 'Status', 'Aktionen']) {
+      headRow.appendChild(el('th', '', h));
+    }
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    const tbody = el('tbody');
+    for (const u of users) {
+      const isSelf = Boolean(currentUserId && u.id === currentUserId);
+      const tr = el('tr');
+      tr.dataset.userId = u.id;
+
+      const tdName = el('td', '', u.display_name || '');
+      tdName.setAttribute('data-label', 'Name');
+      tr.appendChild(tdName);
+
+      const tdUser = el('td', '', u.username || '');
+      tdUser.setAttribute('data-label', 'Benutzername');
+      tr.appendChild(tdUser);
+
+      const tdScope = el('td', '', u.role === 'admin' ? 'Alle (Admin)' : (u.client_slug || '–'));
+      tdScope.setAttribute('data-label', 'Mandant / Rolle');
+      tr.appendChild(tdScope);
+
+      const tdLogin = el('td', 'tabular-nums', u.last_login_at ? formatDateCh(u.last_login_at) : 'Noch nie');
+      tdLogin.setAttribute('data-label', 'Letzter Login');
+      tr.appendChild(tdLogin);
+
+      const tdStatus = el('td');
+      tdStatus.setAttribute('data-label', 'Status');
+      tdStatus.appendChild(el('span', `studio-badge ${u.is_active ? 'is-ok' : 'is-danger'}`, u.is_active ? 'Aktiv' : 'Gesperrt'));
+      tr.appendChild(tdStatus);
+
+      const tdAct = el('td');
+      tdAct.setAttribute('data-label', 'Aktionen');
+      const actWrap = el('div', 'users-actions-cell');
+
+      const resetBtn = el('button', 'studio-btn users-btn-sm', 'Passwort neu');
+      resetBtn.type = 'button';
+      resetBtn.dataset.userAction = 'reset-password';
+      if (isSelf) resetBtn.dataset.selfProtected = 'true';
+      resetBtn.disabled = isSelf || isSaving;
+      resetBtn.prepend(createLucideIcon('key', 14));
+      resetBtn.addEventListener('click', () => handleResetPassword(u));
+      actWrap.appendChild(resetBtn);
+
+      const toggleBtn = el('button', `studio-btn users-btn-sm ${u.is_active ? 'studio-btn-warn' : 'studio-btn-ok'}`, u.is_active ? 'Sperren' : 'Entsperren');
+      toggleBtn.type = 'button';
+      toggleBtn.dataset.userAction = 'toggle-active';
+      if (isSelf) toggleBtn.dataset.selfProtected = 'true';
+      toggleBtn.disabled = isSelf || isSaving;
+      toggleBtn.prepend(createLucideIcon('lock', 14));
+      toggleBtn.addEventListener('click', () => handleToggleActive(u));
+      actWrap.appendChild(toggleBtn);
+
+      tdAct.appendChild(actWrap);
+      tr.appendChild(tdAct);
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    listWrap.appendChild(table);
+  }
+
+  async function loadUsers() {
+    if (getAbortController) {
+      getAbortController.abort();
+    }
+    const controller = new AbortController();
+    getAbortController = controller;
+    const seq = ++usersLoadSeq;
+    try {
+      const data = await fetchJsonStrict('/api/ads-review-users', { signal: controller.signal });
+      if (seq !== usersLoadSeq) return;
+      users = Array.isArray(data?.users) ? data.users : [];
+      currentUserId = data?.current_user_id || null;
+      renderUsersTable();
+    } catch (err) {
+      if (err?.name === 'AbortError' || seq !== usersLoadSeq) return;
+      showStatus('err', err.message || 'Benutzerliste konnte nicht geladen werden.');
+    } finally {
+      if (seq === usersLoadSeq) {
+        getAbortController = null;
+      }
+    }
+  }
+
+  async function handleResetPassword(u) {
+    if (isSaving) return;
+    clearStatus();
+    const newPassword = generateSecurePassword(16);
+    isSaving = true;
+    syncControlsDisabled();
+    try {
+      const res = await fetchJsonStrict('/api/ads-review-users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'reset_password',
+          user_id: u.id,
+          password: newPassword
+        })
+      });
+      const updated = res.user || u;
+      oneTimeCredentials = {
+        actionLabel: 'Neues Passwort gesetzt',
+        displayName: updated.display_name || u.display_name,
+        username: updated.username || u.username,
+        loginUrl: `${window.location.origin}/ads-review/${updated.client_slug ? updated.client_slug + '/' : ''}`,
+        password: newPassword
+      };
+      renderCredentialsBox();
+      showStatus('ok', `Passwort für «${updated.username}» zurückgesetzt. Bisherige Sitzungen wurden sofort beendet.`);
+      await loadUsers();
+    } catch (err) {
+      showStatus('err', err.message || 'Passwort konnte nicht zurückgesetzt werden.');
+    } finally {
+      isSaving = false;
+      syncControlsDisabled();
+    }
+  }
+
+  async function handleToggleActive(u) {
+    if (isSaving) return;
+    clearStatus();
+    isSaving = true;
+    syncControlsDisabled();
+    try {
+      const nextActive = !u.is_active;
+      await fetchJsonStrict('/api/ads-review-users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'set_active',
+          user_id: u.id,
+          is_active: nextActive
+        })
+      });
+      showStatus('ok', nextActive ? `Zugang «${u.username}» wieder freigeschaltet.` : `Zugang «${u.username}» sofort gesperrt.`);
+      await loadUsers();
+    } catch (err) {
+      showStatus('err', err.message || 'Status konnte nicht geändert werden.');
+    } finally {
+      isSaving = false;
+      syncControlsDisabled();
+    }
+  }
+
+  function closeModal() {
+    if (isSaving) return;
+    if (getAbortController) {
+      getAbortController.abort();
+      getAbortController = null;
+    }
+    oneTimeCredentials = null;
+    clearNode(credsBox);
+    pwInput.value = '';
+    document.removeEventListener('keydown', onKeyDown);
+    backdrop.remove();
+  }
+
+  function onKeyDown(e) {
+    if (e.key === 'Escape') {
+      closeModal();
+    }
+  }
+
+  closeBtn.addEventListener('click', closeModal);
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) closeModal();
+  });
+  document.addEventListener('keydown', onKeyDown);
+
+  roleSelect.addEventListener('change', syncRoleSlugState);
+  genPwBtn.addEventListener('click', () => {
+    pwInput.value = generateSecurePassword(16);
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (isSaving) return;
+    clearStatus();
+    const displayName = nameInput.value.trim();
+    const username = usernameInput.value.trim().toLowerCase();
+    const role = roleSelect.value;
+    const clientSlug = role === 'client' ? slugSelect.value.trim().toLowerCase() : null;
+    const rawPassword = pwInput.value;
+
+    if (displayName.length < 2) {
+      showStatus('err', 'Bitte einen Anzeigenamen (mind. 2 Zeichen) eingeben.');
+      nameInput.focus();
+      return;
+    }
+    if (username.length < 3 || username === 'admin') {
+      showStatus('err', username === 'admin'
+        ? 'Der Benutzername «admin» ist für den Notfall-Zugang reserviert.'
+        : 'Bitte einen gültigen Benutzernamen (mind. 3 Zeichen) eingeben.');
+      usernameInput.focus();
+      return;
+    }
+    if (rawPassword.length < 10) {
+      showStatus('err', 'Das Passwort muss mindestens 10 Zeichen umfassen.');
+      pwInput.focus();
+      return;
+    }
+    if (role === 'client' && !clientSlug) {
+      showStatus('err', 'Bitte einen Mandanten auswählen.');
+      slugSelect.focus();
+      return;
+    }
+
+    isSaving = true;
+    syncControlsDisabled();
+    try {
+      const res = await fetchJsonStrict('/api/ads-review-users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'create',
+          display_name: displayName,
+          username,
+          role,
+          client_slug: clientSlug,
+          password: rawPassword
+        })
+      });
+      const created = res.user;
+      oneTimeCredentials = {
+        actionLabel: 'Neu angelegt',
+        displayName: created.display_name,
+        username: created.username,
+        loginUrl: `${window.location.origin}/ads-review/${created.client_slug ? created.client_slug + '/' : ''}`,
+        password: rawPassword
+      };
+      renderCredentialsBox();
+      nameInput.value = '';
+      usernameInput.value = '';
+      pwInput.value = '';
+      showStatus('ok', `Zugang «${created.username}» angelegt. Zugangsdaten einmalig kopieren.`);
+      await loadUsers();
+    } catch (err) {
+      showStatus('err', err.message || 'Benutzer konnte nicht angelegt werden.');
+    } finally {
+      isSaving = false;
+      syncControlsDisabled();
+    }
+  });
+
+  populateSlugOptions();
+  syncRoleSlugState();
+  document.body.appendChild(backdrop);
+
+  if (typeof clientsLoader === 'function') {
+    Promise.resolve(clientsLoader()).then((list) => {
+      if (Array.isArray(list) && list.length > 0) {
+        clientChoices = list;
+        populateSlugOptions();
+        syncRoleSlugState();
+      }
+    }).catch(() => {});
+  }
+
+  loadUsers();
+}
+
+function wireManageUsersButton(clientsLoader) {
+  const btn = document.getElementById('btn-manage-users');
+  if (!btn) return null;
+  if (!btn.dataset.wired) {
+    btn.dataset.wired = 'true';
+    btn.addEventListener('click', () => {
+      openUsersManagementModal(clientsLoader);
+    });
+  }
+  return btn;
+}
+
+function setManageUsersVisibility(visible, clientsLoader) {
+  const btn = wireManageUsersButton(clientsLoader);
+  if (!btn) return;
+  if (visible) {
+    btn.hidden = false;
+    if (!btn.querySelector('svg')) {
+      btn.prepend(createLucideIcon('users', 16));
+    }
+  } else {
+    btn.hidden = true;
+  }
+}
+
 async function initAdminMode() {
   wireLogoutButton();
   const grid = document.getElementById('admin-clients-grid');
   const scopeBadge = document.getElementById('session-scope-badge');
+  let adminClients = [];
+  const loadClientsList = async () => {
+    if (adminClients.length > 0) return adminClients;
+    const data = await fetchJsonStrict('/ads-review/clients.json');
+    adminClients = Array.isArray(data?.clients) ? data.clients : [];
+    return adminClients;
+  };
   try {
     const sess = await fetchJsonStrict('/api/ads-review-auth');
-    if (scopeBadge && sess.scope) {
-      scopeBadge.textContent = sess.scope === '*' ? 'Admin (Vollzugriff)' : sess.scope;
+    if (scopeBadge) {
+      const displayName = sess?.user?.display_name ? `${sess.user.display_name} · ` : '';
+      scopeBadge.textContent = sess?.scope === '*' ? `${displayName}Admin (Vollzugriff)` : (sess?.scope || 'Admin');
     }
-  } catch {
-    // Ignoriere, falls Middleware bereits geregelt hat
+    setManageUsersVisibility(sess?.scope === '*', loadClientsList);
+  } catch (err) {
+    if (err?.status === 401) {
+      window.location.reload();
+      return;
+    }
   }
   try {
-    const data = await fetchJsonStrict('/ads-review/clients.json');
+    const clients = await loadClientsList();
     clearNode(grid);
-    for (const c of (data.clients || [])) {
+    for (const c of clients) {
       const card = el('div', 'studio-card');
       card.appendChild(el('span', 'studio-kicker', c.location || 'Mandant'));
       card.appendChild(el('h3', 'studio-section-heading', c.name || c.slug));
@@ -409,6 +1008,7 @@ async function initClientMode(slug) {
   const state = {
     slug,
     sessionScope: `client:${slug}`,
+    sessionUser: null,
     studioData: null,
     activeTab: 'pool',
     localDroppedPhotos: [],
@@ -474,13 +1074,32 @@ async function initClientMode(slug) {
   try {
     const sess = await fetchJsonStrict('/api/ads-review-auth');
     if (sess && sess.scope) state.sessionScope = sess.scope;
-  } catch {
-    // Fallback
+    state.sessionUser = sess?.user || null;
+    if (typeof sess?.user?.display_name === 'string' && sess.user.display_name.trim()) {
+      state.review.reviewerName = sess.user.display_name.trim().slice(0, 80);
+    }
+  } catch (err) {
+    if (err?.status === 401) {
+      window.location.reload();
+      return;
+    }
   }
   const scopeBadge = document.getElementById('session-scope-badge');
   if (scopeBadge) {
-    scopeBadge.textContent = isAdminSession() ? 'Admin (Alle Mandanten)' : 'Kunden-Freigabe';
+    const displayName = state.sessionUser?.display_name ? `${state.sessionUser.display_name} · ` : '';
+    scopeBadge.textContent = isAdminSession()
+      ? `${displayName}Admin (Alle Mandanten)`
+      : `${displayName}Kunden-Freigabe`;
   }
+  setManageUsersVisibility(isAdminSession(), async () => {
+    try {
+      const data = await fetchJsonStrict('/ads-review/clients.json');
+      if (Array.isArray(data?.clients) && data.clients.length > 0) return data.clients;
+    } catch {
+      // Fallback
+    }
+    return [{ slug, name: state.studioData?.client_name || slug }];
+  });
 
   const studioData = await fetchJsonStrict(`/ads-review/${encodeURIComponent(slug)}/studio.json`);
   state.studioData = studioData;

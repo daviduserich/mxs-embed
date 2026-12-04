@@ -1,10 +1,10 @@
 /**
  * mXs Ads Studio – Read-Only Edge API fuer unveraenderliche Meta-Releases (/api/ads-review-releases)
- * Canary: BACKEND-DB-2026-V1
+ * Canary: BACKEND-DB-2026-V1 | LANG-CH-2026-V1
  */
 
 import {
-  SUPABASE_RPC_TIMEOUT_MS,
+  callSupabaseAdsRpc,
   isAllowedAdsOriginHost,
   isAuthConfigured,
   isValidSlug,
@@ -23,31 +23,6 @@ function jsonRes(body, status = 200) {
   );
 }
 
-async function callSupabaseGetReleases(env, slug, limit) {
-  const rpcUrl = `${env.SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/rpc/get_ads_releases`;
-  const res = await fetch(rpcUrl, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'apikey': env.SUPABASE_ANON_KEY,
-      'Authorization': `Bearer ${env.SUPABASE_ANON_KEY}`
-    },
-    body: JSON.stringify({
-      p_ingest_key: env.ADS_REVIEW_INGEST_KEY,
-      p_client_slug: slug,
-      p_limit: limit
-    }),
-    signal: AbortSignal.timeout(SUPABASE_RPC_TIMEOUT_MS)
-  });
-  const data = await res.json().catch(() => null);
-  if (!res.ok) {
-    const err = new Error((data && (data.message || data.error)) || `Supabase RPC HTTP ${res.status}`);
-    err.status = res.status;
-    throw err;
-  }
-  return data;
-}
-
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -64,8 +39,15 @@ export async function onRequest(context) {
     return jsonRes({ ok: false, error: 'Method not allowed' }, 405);
   }
 
-  const sess = await verifySessionCookie(request.headers.get('Cookie') || '', { env, url });
+  const sess = await verifySessionCookie(request.headers.get('Cookie') || '', {
+    env,
+    url,
+    liveCheck: true
+  });
   if (!sess.valid) {
+    if (sess.reason === 'session_check_failed') {
+      return jsonRes({ ok: false, error: 'Session verification unavailable', reason: sess.reason }, 503);
+    }
     return jsonRes({ ok: false, error: 'Unauthorized', reason: sess.reason }, 401);
   }
 
@@ -81,7 +63,11 @@ export async function onRequest(context) {
   const limit = Number.isInteger(rawLimit) ? Math.min(Math.max(rawLimit, 1), 100) : 50;
 
   try {
-    const data = await callSupabaseGetReleases(env, slug, limit);
+    const data = await callSupabaseAdsRpc(env, 'get_ads_releases', {
+      p_ingest_key: env.ADS_REVIEW_INGEST_KEY,
+      p_client_slug: slug,
+      p_limit: limit
+    });
     return jsonRes({
       ok: true,
       releases: Array.isArray(data?.releases) ? data.releases : []

@@ -1,6 +1,6 @@
 /**
- * mXs Ads Studio – Origin-Isolation, Subkey Session Signing, IPv6-/64 & CSRF Guard
- * Canary: BACKEND-DB-2026-V1 | UI-LAYOUT-2026-V1
+ * mXs Ads Studio – Origin-Isolation, PBKDF2-Auth, Subkey v2-Session Signing & Live-Revocation
+ * Canary: BACKEND-DB-2026-V1 | UI-LAYOUT-2026-V1 | LANG-CH-2026-V1
  */
 
 import {
@@ -11,15 +11,102 @@ import {
 } from './meta-capi-config.js';
 
 export const ALLOWED_ADS_HOSTS = new Set(['ads.magnet-xs.ch', '127.0.0.1']);
-export const SLUG_RE = /^[a-z0-9-]{2,64}$/;
+export const SLUG_RE = /^[a-z0-9-]{2,56}$/;
 export const AD_ID_RE = /^[a-z0-9_-]{2,64}$/;
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+export const USERNAME_RE = /^[a-z0-9._@+-]{3,80}$/;
+export const SESSION_EPOCH_RE = /^[0-9a-f]{24}$/i;
+export const PBKDF2_ITERATIONS = 100000;
+export const PBKDF2_HASH_RE = /^pbkdf2_sha256\$100000\$([0-9a-f]{32})\$([0-9a-f]{64})$/i;
 export const MASTER_TTL_SECONDS = 7200;   // 2h fuer Admin (*)
 export const CLIENT_TTL_SECONDS = 43200;  // 12h fuer Mandant
+export const ASSET_CACHE_TTL_SECONDS = 30;
+export const ASSET_CACHE_MAX_ENTRIES = 500;
 export const SUPABASE_RPC_TIMEOUT_MS = 4000;
+
+const TEXT_ENCODER = new TextEncoder();
+const DUMMY_PBKDF2_SALT_HEX = '00112233445566778899aabbccddeeff';
+const sessionVerifyCache = new Map();
+
+export function bytesToHex(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let out = '';
+  for (let i = 0; i < bytes.length; i++) {
+    out += bytes[i].toString(16).padStart(2, '0');
+  }
+  return out;
+}
+
+export function hexToBytes(hex) {
+  if (typeof hex !== 'string' || hex.length === 0 || hex.length % 2 !== 0 || !/^[0-9a-f]+$/i.test(hex)) {
+    throw new Error('Invalid hex string');
+  }
+  const out = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < out.length; i++) {
+    out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return out;
+}
+
+export async function derivePbkdf2Hex(password, saltBytes) {
+  const keyMaterial = await crypto.subtle.importKey(
+    'raw',
+    TEXT_ENCODER.encode(String(password || '')),
+    'PBKDF2',
+    false,
+    ['deriveBits']
+  );
+  const bits = await crypto.subtle.deriveBits(
+    {
+      name: 'PBKDF2',
+      salt: saltBytes,
+      iterations: PBKDF2_ITERATIONS,
+      hash: 'SHA-256'
+    },
+    keyMaterial,
+    256
+  );
+  return bytesToHex(new Uint8Array(bits));
+}
+
+export async function hashPasswordPbkdf2(password) {
+  if (typeof password !== 'string' || password.length < 1) {
+    throw new Error('Password required for hashing');
+  }
+  const saltBytes = new Uint8Array(16);
+  crypto.getRandomValues(saltBytes);
+  const hashHex = await derivePbkdf2Hex(password, saltBytes);
+  return `pbkdf2_sha256$${PBKDF2_ITERATIONS}$${bytesToHex(saltBytes)}$${hashHex}`;
+}
+
+export async function runDummyPbkdf2Verify(password) {
+  const dummySalt = hexToBytes(DUMMY_PBKDF2_SALT_HEX);
+  await derivePbkdf2Hex(String(password || 'dummy_password_timing_parity'), dummySalt);
+  return false;
+}
+
+export async function verifyPasswordPbkdf2(password, storedHash) {
+  if (typeof password !== 'string' || password.length === 0 || typeof storedHash !== 'string') {
+    await runDummyPbkdf2Verify(password);
+    return false;
+  }
+  const match = PBKDF2_HASH_RE.exec(storedHash.trim());
+  if (!match) {
+    await runDummyPbkdf2Verify(password);
+    return false;
+  }
+  const saltBytes = hexToBytes(match[1]);
+  const expectedHex = match[2].toLowerCase();
+  const actualHex = await derivePbkdf2Hex(password, saltBytes);
+  return constantTimeEqual(actualHex, expectedHex);
+}
 
 export function isValidSlug(slug) {
   return typeof slug === 'string' && SLUG_RE.test(slug);
+}
+
+export function isValidUsername(username) {
+  return typeof username === 'string' && USERNAME_RE.test(username);
 }
 
 export function isAllowedAdsOriginHost(hostname) {
@@ -85,7 +172,7 @@ export function isOriginAllowed(request, url) {
 
 export function parseClientPasswords(env) {
   const raw = env?.ADS_REVIEW_PASSWORDS_JSON;
-  if (!raw || typeof raw !== 'string') return { ok: false, map: {} };
+  if (!raw || typeof raw !== 'string') return { ok: true, map: {} };
   try {
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
@@ -110,8 +197,6 @@ export function isAuthConfigured(env) {
   if (typeof env.ADS_REVIEW_MASTER_PASSWORD !== 'string' || env.ADS_REVIEW_MASTER_PASSWORD.length < 20) return false;
   if (typeof env.SUPABASE_URL !== 'string' || !env.SUPABASE_URL.startsWith('https://')) return false;
   if (typeof env.SUPABASE_ANON_KEY !== 'string' || env.SUPABASE_ANON_KEY.length < 20) return false;
-  const parsedPw = parseClientPasswords(env);
-  if (!parsedPw.ok) return false;
   return true;
 }
 
@@ -177,12 +262,6 @@ export async function computePasswordFingerprint(pwFpKey, scope, env) {
     }
     return (await hmacSha256Hex(pwFpKey, `master:${env.ADS_REVIEW_MASTER_PASSWORD}`)).slice(0, 24);
   }
-  if (typeof scope === 'string' && scope.startsWith('client:')) {
-    const slug = scope.slice(7);
-    const parsed = parseClientPasswords(env);
-    if (!parsed.ok || !parsed.map[slug]) return null;
-    return (await hmacSha256Hex(pwFpKey, `client:${slug}:${parsed.map[slug]}`)).slice(0, 24);
-  }
   return null;
 }
 
@@ -202,15 +281,91 @@ export function buildSessionClearCookieHeader(url) {
   return buildSessionSetCookieHeader(url, '', 0);
 }
 
-export async function signSessionToken({ env, scope, nowSeconds }) {
+export async function callSupabaseAdsRpc(env, fnName, payload) {
+  const rpcUrl = `${env.SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/rpc/${fnName}`;
+  let res;
+  try {
+    res = await fetch(rpcUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': env.SUPABASE_ANON_KEY,
+        'Authorization': `Bearer ${env.SUPABASE_ANON_KEY}`
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(SUPABASE_RPC_TIMEOUT_MS)
+    });
+  } catch (networkErr) {
+    const err = new Error(networkErr?.message || 'Supabase RPC network error');
+    err.status = 503;
+    err.isUpstreamError = true;
+    throw err;
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const err = new Error((data && (data.message || data.error)) || `Supabase RPC HTTP ${res.status}`);
+    err.status = res.status;
+    err.code = data?.code || null;
+    err.isUpstreamError = res.status >= 500 || res.status === 429;
+    throw err;
+  }
+  return data;
+}
+
+export function invalidateCachedUserSession(userId) {
+  if (!userId) return;
+  const prefix = `${String(userId).trim().toLowerCase()}:`;
+  for (const key of sessionVerifyCache.keys()) {
+    if (key.startsWith(prefix)) {
+      sessionVerifyCache.delete(key);
+    }
+  }
+}
+
+export function clearSessionVerifyCache() {
+  sessionVerifyCache.clear();
+}
+
+function setCachedUserSession(cacheKey, entry) {
+  if (sessionVerifyCache.has(cacheKey)) {
+    sessionVerifyCache.delete(cacheKey);
+  }
+  while (sessionVerifyCache.size >= ASSET_CACHE_MAX_ENTRIES) {
+    const oldestKey = sessionVerifyCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    sessionVerifyCache.delete(oldestKey);
+  }
+  sessionVerifyCache.set(cacheKey, entry);
+}
+
+export async function signSessionToken({ env, scope, userId = null, sessionEpoch = null, nowSeconds }) {
+  if (scope !== '*' && !(typeof scope === 'string' && scope.startsWith('client:') && isValidSlug(scope.slice(7)))) {
+    throw new Error('Invalid scope for session token');
+  }
   const subkeys = await deriveSubkeys(env.ADS_REVIEW_SESSION_SECRET);
-  const pwFp = await computePasswordFingerprint(subkeys.pwFpKey, scope, env);
-  if (!pwFp) {
-    throw new Error('Cannot compute pwFp for scope');
+  let subject;
+  let fp;
+  if (userId) {
+    const cleanId = String(userId).trim().toLowerCase();
+    const cleanEpoch = String(sessionEpoch || '').trim().toLowerCase();
+    if (!UUID_RE.test(cleanId) || !SESSION_EPOCH_RE.test(cleanEpoch)) {
+      throw new Error('Invalid userId or sessionEpoch');
+    }
+    subject = cleanId;
+    fp = cleanEpoch;
+  } else {
+    if (scope !== '*') {
+      throw new Error('Master fallback session requires * scope');
+    }
+    fp = await computePasswordFingerprint(subkeys.pwFpKey, '*', env);
+    if (!fp) {
+      throw new Error('Cannot compute pwFp for master scope');
+    }
+    subject = 'master';
   }
   const ts = Math.floor(typeof nowSeconds === 'number' ? nowSeconds : Date.now() / 1000);
   const jti = generateRandomHex(16);
-  const payload = `${ts}.${jti}.${scope}.${pwFp}`;
+  const payload = `${ts}.${jti}.${scope}.${subject}.${fp}`;
   const sig = await hmacSha256Hex(subkeys.sessionKey, payload);
   return {
     token: `${payload}.${sig}`,
@@ -220,7 +375,7 @@ export async function signSessionToken({ env, scope, nowSeconds }) {
   };
 }
 
-export async function verifySessionCookie(cookieHeader, { env, url, nowSeconds }) {
+export async function verifySessionCookie(cookieHeader, { env, url, nowSeconds, liveCheck = true } = {}) {
   if (!isAuthConfigured(env)) {
     return { valid: false, reason: 'auth_unconfigured' };
   }
@@ -230,11 +385,15 @@ export async function verifySessionCookie(cookieHeader, { env, url, nowSeconds }
     return { valid: false, reason: 'missing_cookie' };
   }
   const parts = rawToken.split('.');
-  if (parts.length !== 5) {
+  if (parts.length === 5) {
+    return { valid: false, reason: 'legacy_token_revoked' };
+  }
+  if (parts.length !== 6) {
     return { valid: false, reason: 'malformed_cookie' };
   }
-  const [tsStr, jti, scope, pwFp, sig] = parts;
-  if (!/^\d{10,12}$/.test(tsStr) || !/^[0-9a-f]{16,64}$/i.test(jti) || !/^[0-9a-f]{24}$/i.test(pwFp) || !/^[0-9a-f]{64}$/i.test(sig)) {
+
+  const [tsStr, jti, scope, subject, fp, sig] = parts;
+  if (!/^\d{10,12}$/.test(tsStr) || !/^[0-9a-f]{16,64}$/i.test(jti) || !SESSION_EPOCH_RE.test(fp) || !/^[0-9a-f]{64}$/i.test(sig)) {
     return { valid: false, reason: 'malformed_cookie' };
   }
   if (scope !== '*' && !(scope.startsWith('client:') && isValidSlug(scope.slice(7)))) {
@@ -249,18 +408,109 @@ export async function verifySessionCookie(cookieHeader, { env, url, nowSeconds }
   }
 
   const subkeys = await deriveSubkeys(env.ADS_REVIEW_SESSION_SECRET);
-  const payload = `${tsStr}.${jti}.${scope}.${pwFp}`;
+  const payload = `${tsStr}.${jti}.${scope}.${subject}.${fp}`;
   const expectedSig = await hmacSha256Hex(subkeys.sessionKey, payload);
   if (!constantTimeEqual(sig, expectedSig)) {
     return { valid: false, reason: 'invalid_signature' };
   }
 
-  const expectedPwFp = await computePasswordFingerprint(subkeys.pwFpKey, scope, env);
-  if (!expectedPwFp || !constantTimeEqual(pwFp, expectedPwFp)) {
-    return { valid: false, reason: 'password_revoked' };
+  if (subject === 'master') {
+    if (scope !== '*') {
+      return { valid: false, reason: 'invalid_scope' };
+    }
+    const expectedPwFp = await computePasswordFingerprint(subkeys.pwFpKey, '*', env);
+    if (!expectedPwFp || !constantTimeEqual(fp, expectedPwFp)) {
+      return { valid: false, reason: 'password_revoked' };
+    }
+    return {
+      valid: true,
+      scope: '*',
+      authMode: 'master_fallback',
+      ts,
+      jti,
+      user: {
+        id: null,
+        username: 'admin',
+        display_name: 'David Hügli (Admin)',
+        role: 'admin',
+        client_slug: null
+      }
+    };
   }
 
-  return { valid: true, scope, ts, jti };
+  const cleanUserId = subject.toLowerCase();
+  const cleanEpoch = fp.toLowerCase();
+  if (!UUID_RE.test(cleanUserId)) {
+    return { valid: false, reason: 'malformed_cookie' };
+  }
+
+  const cacheKey = `${cleanUserId}:${cleanEpoch}`;
+  if (liveCheck === 'asset-cache') {
+    const cached = sessionVerifyCache.get(cacheKey);
+    if (cached) {
+      if (cached.expiresAt > now) {
+        if (cached.scope !== scope) {
+          sessionVerifyCache.delete(cacheKey);
+          return { valid: false, reason: 'scope_mismatch' };
+        }
+        return {
+          valid: true,
+          scope: cached.scope,
+          authMode: 'db_user',
+          ts,
+          jti,
+          user: cached.user
+        };
+      }
+      sessionVerifyCache.delete(cacheKey);
+    }
+  }
+
+  let rpcData;
+  try {
+    rpcData = await callSupabaseAdsRpc(env, 'verify_ads_review_user_session', {
+      p_ingest_key: env.ADS_REVIEW_INGEST_KEY,
+      p_user_id: cleanUserId,
+      p_session_epoch: cleanEpoch
+    });
+  } catch (err) {
+    if (err.status === 400) {
+      sessionVerifyCache.delete(cacheKey);
+      return { valid: false, reason: 'session_revoked' };
+    }
+    return { valid: false, reason: 'session_check_failed' };
+  }
+
+  if (!rpcData || rpcData.valid !== true || !rpcData.user) {
+    sessionVerifyCache.delete(cacheKey);
+    return { valid: false, reason: 'session_revoked' };
+  }
+
+  const user = rpcData.user;
+  if (user.role === 'client' && !isValidSlug(user.client_slug)) {
+    sessionVerifyCache.delete(cacheKey);
+    return { valid: false, reason: 'session_revoked' };
+  }
+  const dbScope = user.role === 'admin' ? '*' : `client:${user.client_slug}`;
+  if (scope !== dbScope) {
+    sessionVerifyCache.delete(cacheKey);
+    return { valid: false, reason: 'scope_mismatch' };
+  }
+
+  setCachedUserSession(cacheKey, {
+    expiresAt: now + ASSET_CACHE_TTL_SECONDS,
+    scope: dbScope,
+    user
+  });
+
+  return {
+    valid: true,
+    scope: dbScope,
+    authMode: 'db_user',
+    ts,
+    jti,
+    user
+  };
 }
 
 export function withAdsSecurityHeaders(response) {
@@ -297,7 +547,7 @@ export function renderLoginHtml(slug, redirectPath, configMissing = false) {
   const safeSlug = isValidSlug(slug) ? slug : 'admin';
   const safeRedirect = escapeHtmlAttr(redirectPath || '/ads-review/');
   const heading = safeSlug === 'admin'
-    ? 'mXs Ads Studio – Admin-Anmeldung'
+    ? 'mXs Ads Studio – Anmeldung'
     : 'mXs Ads Studio – Kunden-Zugang';
 
   if (configMissing) {
@@ -306,6 +556,10 @@ export function renderLoginHtml(slug, redirectPath, configMissing = false) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta http-equiv="X-XSS-Protection" content="1; mode=block">
+  <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
   <title>${heading}</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230b0e14%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%23e30613%22%2F%3E%3C%2Fsvg%3E">
@@ -332,6 +586,10 @@ export function renderLoginHtml(slug, redirectPath, configMissing = false) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta http-equiv="X-XSS-Protection" content="1; mode=block">
+  <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
   <title>${heading}</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230b0e14%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%23e30613%22%2F%3E%3C%2Fsvg%3E">
@@ -354,10 +612,12 @@ export function renderLoginHtml(slug, redirectPath, configMissing = false) {
   <main class="card" id="ads-login-root" data-slug="${escapeHtmlAttr(safeSlug)}" data-redirect="${safeRedirect}">
     <div class="kicker">MAGNET-XS ADS STUDIO</div>
     <h1>${heading}</h1>
-    <p>Bitte Passwort eingeben, um die Werbeanzeigen und den Bilderpool zu prüfen.</p>
+    <p>Bitte mit Benutzername und Passwort anmelden, um die Werbeanzeigen und den Bilderpool zu prüfen.</p>
     <form id="ads-login-form">
-      <label for="ads-pw-input">Zugangs-Passwort</label>
-      <input id="ads-pw-input" name="password" type="password" autocomplete="current-password" required autofocus>
+      <label for="ads-user-input">Benutzername oder E-Mail</label>
+      <input id="ads-user-input" name="username" type="text" autocomplete="username" required autofocus>
+      <label for="ads-pw-input">Passwort</label>
+      <input id="ads-pw-input" name="password" type="password" autocomplete="current-password" required>
       <button id="ads-login-btn" type="submit">Studio öffnen</button>
     </form>
     <div id="ads-login-err" class="err" role="alert"></div>

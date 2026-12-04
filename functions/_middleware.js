@@ -443,12 +443,24 @@ async function enforceAdsReviewGuard(context) {
       });
     }
 
+    const useAssetCache = (
+      !looksLikePage
+      && !norm.lowerPath.endsWith('.json')
+      && /\.(?:png|jpe?g|webp|gif|svg|css|js|ttf|woff2?)$/i.test(norm.lowerPath)
+    );
     const sess = await verifySessionCookie(context.request.headers.get('Cookie') || '', {
       env: context.env,
-      url
+      url,
+      liveCheck: useAssetCache ? 'asset-cache' : true
     });
 
     if (!sess.valid) {
+      if (sess.reason === 'session_check_failed') {
+        return new Response(isHead ? null : 'Service Unavailable', {
+          status: 503,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
+      }
       const slugHint = (norm.lowerSegments.length >= 2 && isValidSlug(norm.lowerSegments[1]))
         ? norm.lowerSegments[1]
         : 'admin';
@@ -475,6 +487,19 @@ async function enforceAdsReviewGuard(context) {
       );
       if (isAdminZone) {
         if (sess.scope !== '*') {
+          if (
+            sess.scope.startsWith('client:')
+            && (
+              norm.lowerPath === '/ads-review'
+              || norm.lowerPath === '/ads-review/'
+              || norm.lowerPath === '/ads-review/index.html'
+            )
+          ) {
+            return new Response(null, {
+              status: 302,
+              headers: { 'Location': `${url.origin}/ads-review/${sess.scope.slice(7)}/${url.search}` }
+            });
+          }
           return new Response(isHead ? null : 'Forbidden', {
             status: 403,
             headers: { 'Content-Type': 'text/plain; charset=utf-8' }

@@ -1,13 +1,13 @@
 /**
  * mXs Ads Studio – Edge Auth API (/api/ads-review-auth)
- * Canary: BACKEND-DB-2026-V1
+ * Canary: BACKEND-DB-2026-V1 | LANG-CH-2026-V1
  */
 
-import { constantTimeEqual } from '../lib/meta-capi-config.js';
+import { constantTimeEqual, hmacSha256Hex } from '../lib/meta-capi-config.js';
 import {
-  SUPABASE_RPC_TIMEOUT_MS,
   buildSessionClearCookieHeader,
   buildSessionSetCookieHeader,
+  callSupabaseAdsRpc,
   computeIpHash,
   deriveSubkeys,
   getClientIp,
@@ -15,8 +15,9 @@ import {
   isAuthConfigured,
   isOriginAllowed,
   isValidSlug,
-  parseClientPasswords,
+  runDummyPbkdf2Verify,
   signSessionToken,
+  verifyPasswordPbkdf2,
   verifySessionCookie,
   withAdsSecurityHeaders
 } from '../lib/ads-review-auth.js';
@@ -25,10 +26,11 @@ const LOGIN_JS_BODY = `
 (function () {
   var root = document.getElementById('ads-login-root');
   var form = document.getElementById('ads-login-form');
+  var userInput = document.getElementById('ads-user-input');
   var pwInput = document.getElementById('ads-pw-input');
   var btn = document.getElementById('ads-login-btn');
   var errBox = document.getElementById('ads-login-err');
-  if (!root || !form || !pwInput || !btn || !errBox) return;
+  if (!root || !form || !userInput || !pwInput || !btn || !errBox) return;
 
   var slug = root.getAttribute('data-slug') || 'admin';
   var redirectTarget = root.getAttribute('data-redirect') || '/ads-review/';
@@ -42,7 +44,11 @@ const LOGIN_JS_BODY = `
       var res = await fetch('/api/ads-review-auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug: slug, password: pwInput.value || '' })
+        body: JSON.stringify({
+          slug: slug,
+          username: (userInput.value || '').trim(),
+          password: pwInput.value || ''
+        })
       });
       var data = await res.json().catch(function () { return null; });
       if (!res.ok || !data || !data.ok) {
@@ -51,7 +57,11 @@ const LOGIN_JS_BODY = `
         btn.disabled = false;
         return;
       }
-      window.location.assign(redirectTarget);
+      var nextUrl = redirectTarget;
+      if (data && typeof data.redirect === 'string' && data.redirect.indexOf('/ads-review/') === 0 && data.redirect.indexOf('//') !== 0) {
+        nextUrl = data.redirect;
+      }
+      window.location.assign(nextUrl);
     } catch (err) {
       errBox.textContent = 'Netzwerkfehler bei der Anmeldung.';
       errBox.style.display = 'block';
@@ -74,26 +84,12 @@ function jsonRes(body, status = 200, extraHeaders = {}) {
 }
 
 async function callAuthRateRpc(env, { ipHash, slug, action }) {
-  const rpcUrl = `${env.SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/rpc/check_and_record_ads_review_auth`;
-  const res = await fetch(rpcUrl, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'apikey': env.SUPABASE_ANON_KEY,
-      'Authorization': `Bearer ${env.SUPABASE_ANON_KEY}`
-    },
-    body: JSON.stringify({
-      p_ingest_key: env.ADS_REVIEW_INGEST_KEY,
-      p_ip_hash: ipHash,
-      p_slug: slug,
-      p_action: action
-    }),
-    signal: AbortSignal.timeout(SUPABASE_RPC_TIMEOUT_MS)
+  return await callSupabaseAdsRpc(env, 'check_and_record_ads_review_auth', {
+    p_ingest_key: env.ADS_REVIEW_INGEST_KEY,
+    p_ip_hash: ipHash,
+    p_slug: slug,
+    p_action: action
   });
-  if (!res.ok) {
-    throw new Error(`RPC HTTP ${res.status}`);
-  }
-  return await res.json();
 }
 
 export async function onRequest(context) {
@@ -119,11 +115,24 @@ export async function onRequest(context) {
     if (!isAuthConfigured(env)) {
       return jsonRes({ ok: false, error: 'Auth configuration incomplete' }, 503);
     }
-    const sess = await verifySessionCookie(request.headers.get('Cookie') || '', { env, url });
+    const sess = await verifySessionCookie(request.headers.get('Cookie') || '', {
+      env,
+      url,
+      liveCheck: true
+    });
     if (!sess.valid) {
+      if (sess.reason === 'session_check_failed') {
+        return jsonRes({ ok: false, authenticated: false, reason: sess.reason }, 503);
+      }
       return jsonRes({ ok: false, authenticated: false, reason: sess.reason }, 401);
     }
-    return jsonRes({ ok: true, authenticated: true, scope: sess.scope }, 200);
+    return jsonRes({
+      ok: true,
+      authenticated: true,
+      scope: sess.scope,
+      auth_mode: sess.authMode,
+      user: sess.user
+    }, 200);
   }
 
   if (request.method === 'DELETE') {
@@ -161,37 +170,36 @@ export async function onRequest(context) {
     return jsonRes({ ok: false, error: 'Invalid JSON body' }, 400);
   }
 
-  const rawSlug = String(body?.slug || 'admin').trim().toLowerCase();
-  const password = typeof body?.password === 'string' ? body.password : '';
-  if (!password) {
-    return jsonRes({ ok: false, error: 'Passwort erforderlich.' }, 400);
+  if (typeof body?.username !== 'string' || typeof body?.password !== 'string') {
+    return jsonRes({ ok: false, error: 'Benutzername und Passwort erforderlich.' }, 400);
   }
+
+  const username = body.username.trim().toLowerCase();
+  const password = body.password;
+  if (username.length < 1 || username.length > 80 || password.length < 1 || password.length > 256) {
+    return jsonRes({ ok: false, error: 'Benutzername und Passwort erforderlich.' }, 400);
+  }
+
+  const rawSlug = typeof body?.slug === 'string'
+    ? body.slug.trim().toLowerCase()
+    : 'admin';
 
   const clientIp = getClientIp(request, url);
   if (!clientIp) {
     return jsonRes({ ok: false, error: 'Client IP unavailable' }, 503);
   }
 
-  const parsedPasswords = parseClientPasswords(env);
-  if (!parsedPasswords.ok) {
-    return jsonRes({ ok: false, error: 'Auth configuration invalid' }, 503);
-  }
-
-  let rateSlug = '_unknown';
-  if (rawSlug === 'admin') {
-    rateSlug = '_admin';
-  } else if (isValidSlug(rawSlug) && Object.prototype.hasOwnProperty.call(parsedPasswords.map, rawSlug)) {
-    rateSlug = rawSlug;
-  }
-
   const subkeys = await deriveSubkeys(env.ADS_REVIEW_SESSION_SECRET);
   const ipHash = await computeIpHash(subkeys.ipHashKey, clientIp);
+  const rateSlug = username === 'admin'
+    ? '_admin'
+    : 'u_' + (await hmacSha256Hex(subkeys.ipHashKey, `user:${username}`)).slice(0, 28);
 
   // Atomarer Rate-Limit-Check VOR jedem Passwortvergleich (fail-closed 503)
   let rateResult;
   try {
     rateResult = await callAuthRateRpc(env, { ipHash, slug: rateSlug, action: 'attempt' });
-  } catch (err) {
+  } catch {
     return jsonRes({ ok: false, error: 'Rate-Limit-Dienst nicht erreichbar' }, 503);
   }
 
@@ -203,20 +211,87 @@ export async function onRequest(context) {
     );
   }
 
-  let matchedScope = null;
-  if (constantTimeEqual(password, env.ADS_REVIEW_MASTER_PASSWORD)) {
-    matchedScope = '*';
-  } else if (isValidSlug(rawSlug) && Object.prototype.hasOwnProperty.call(parsedPasswords.map, rawSlug)) {
-    if (constantTimeEqual(password, parsedPasswords.map[rawSlug])) {
-      matchedScope = `client:${rawSlug}`;
+  if (username === 'admin') {
+    const masterOk = constantTimeEqual(password, env.ADS_REVIEW_MASTER_PASSWORD);
+    if (!masterOk) {
+      await runDummyPbkdf2Verify(password);
+      return jsonRes({ ok: false, error: 'Benutzername oder Passwort ungültig.' }, 401);
     }
-  } else {
-    // Konstanter Dummy-Vergleich fuer unbekannte Slugs
-    constantTimeEqual(password, 'dummy_constant_time_parity_secret_value');
+
+    try {
+      await callAuthRateRpc(env, { ipHash, slug: rateSlug, action: 'reset' });
+    } catch {
+      return jsonRes({ ok: false, error: 'Rate-Limit-Reset fehlgeschlagen' }, 503);
+    }
+
+    const signed = await signSessionToken({ env, scope: '*' });
+    const redirect = (rawSlug !== 'admin' && isValidSlug(rawSlug))
+      ? `/ads-review/${rawSlug}/`
+      : '/ads-review/';
+
+    return jsonRes(
+      {
+        ok: true,
+        scope: '*',
+        auth_mode: 'master_fallback',
+        user: {
+          id: null,
+          username: 'admin',
+          display_name: 'David Hügli (Admin)',
+          role: 'admin',
+          client_slug: null
+        },
+        redirect
+      },
+      200,
+      { 'Set-Cookie': buildSessionSetCookieHeader(url, signed.token, signed.maxAgeSeconds) }
+    );
   }
 
-  if (!matchedScope) {
-    return jsonRes({ ok: false, error: 'Passwort ungültig.' }, 401);
+  let lookup;
+  try {
+    lookup = await callSupabaseAdsRpc(env, 'get_ads_review_user_for_login', {
+      p_ingest_key: env.ADS_REVIEW_INGEST_KEY,
+      p_username: username
+    });
+  } catch {
+    return jsonRes({ ok: false, error: 'Anmelde-Dienst nicht erreichbar' }, 503);
+  }
+
+  const dbUser = lookup && lookup.found && lookup.user ? lookup.user : null;
+  if (!dbUser || dbUser.is_active !== true) {
+    await runDummyPbkdf2Verify(password);
+    return jsonRes({ ok: false, error: 'Benutzername oder Passwort ungültig.' }, 401);
+  }
+
+  const pwOk = await verifyPasswordPbkdf2(password, dbUser.password_hash);
+  if (!pwOk) {
+    return jsonRes({ ok: false, error: 'Benutzername oder Passwort ungültig.' }, 401);
+  }
+
+  // Zero-Oracle Tenant-Gate: falscher Mandanten-Slug liefert identisches generisches 401
+  if (dbUser.role === 'client' && rawSlug !== 'admin' && rawSlug !== dbUser.client_slug) {
+    return jsonRes({ ok: false, error: 'Benutzername oder Passwort ungültig.' }, 401);
+  }
+
+  if (dbUser.role === 'client' && !isValidSlug(dbUser.client_slug)) {
+    return jsonRes({ ok: false, error: 'Benutzerkonfiguration ungültig.' }, 503);
+  }
+
+  const matchedScope = dbUser.role === 'admin' ? '*' : `client:${dbUser.client_slug}`;
+
+  let recRes;
+  try {
+    recRes = await callSupabaseAdsRpc(env, 'record_ads_review_user_login', {
+      p_ingest_key: env.ADS_REVIEW_INGEST_KEY,
+      p_user_id: dbUser.id
+    });
+  } catch {
+    return jsonRes({ ok: false, error: 'Anmelde-Dienst nicht erreichbar' }, 503);
+  }
+
+  if (!recRes || recRes.recorded !== true) {
+    return jsonRes({ ok: false, error: 'Benutzername oder Passwort ungültig.' }, 401);
   }
 
   try {
@@ -225,9 +300,31 @@ export async function onRequest(context) {
     return jsonRes({ ok: false, error: 'Rate-Limit-Reset fehlgeschlagen' }, 503);
   }
 
-  const signed = await signSessionToken({ env, scope: matchedScope });
+  const signed = await signSessionToken({
+    env,
+    scope: matchedScope,
+    userId: dbUser.id,
+    sessionEpoch: dbUser.session_epoch
+  });
+
+  const redirect = dbUser.role === 'client'
+    ? `/ads-review/${dbUser.client_slug}/`
+    : ((rawSlug !== 'admin' && isValidSlug(rawSlug)) ? `/ads-review/${rawSlug}/` : '/ads-review/');
+
   return jsonRes(
-    { ok: true, scope: matchedScope },
+    {
+      ok: true,
+      scope: matchedScope,
+      auth_mode: 'db_user',
+      user: {
+        id: dbUser.id,
+        username: dbUser.username,
+        display_name: dbUser.display_name,
+        role: dbUser.role,
+        client_slug: dbUser.client_slug
+      },
+      redirect
+    },
     200,
     { 'Set-Cookie': buildSessionSetCookieHeader(url, signed.token, signed.maxAgeSeconds) }
   );
