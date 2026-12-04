@@ -1583,6 +1583,8 @@
 /* === WEBPILOT-PARTNER-ATTRIBUTION-CSS-END === */
   </style>
 <style id="wp-custom-design-vibe">
+/* WP_STYLE_MATRIX:{"archetype":"custom","surface":"tonal","rhythm":"original","heroLayout":"original","typo":"craft_grotesk"} */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
 /* === 1. FARBTABELLE (HEX & COLOR-PICKER) === */
 :root {
   --primary: #89dfc1 !important;
@@ -1598,8 +1600,8 @@
   --pink-hover: #89dfc1 !important;
   --bg-page: #ffffff !important;
   --holz-hell: #ffffff !important;
-  --bg-Warm: #ffffff !important;
-  --bg-alt: #ffffff !important;
+  --bg-Warm: #0b1a3b !important;
+  --bg-alt: #0b1a3b !important;
 }
 body { background-color: #ffffff !important; }
 .btn-cta-gold, .btn-cta-primary, .btn-primary, .btn-haupt, .nav-cta, .sticky-cta a, .form-submit { background-color: #89dfc1 !important; border-color: #89dfc1 !important; color: #ffffff !important; }
@@ -1607,11 +1609,11 @@ body { background-color: #ffffff !important; }
 .hero-tag { background-color: #89dfc1 !important; color: #ffffff !important; }
 
 .hero-badge-card, .contact-direct-item { border-left-color: #89dfc1 !important; }
-.hero-section, .hero, .page-hero, .hero-wrap, [data-section='hero'] { background: #0c1a3b !important; background-color: #0c1a3b !important; color: #ffffff !important; }
+.hero-section, .hero, .page-hero, .hero-wrap, [data-section='hero'] { background: #0b1a3b !important; background-color: #0b1a3b !important; color: #ffffff !important; }
 .hero-section h1, .hero-section .hero-title, .hero-section .hero-lead, .page-hero h1, .page-hero p, .hero-trust-item, .hero-badge-lbl, .hero h1, .hero .hero-sub, .hero p, .hero-wrap h1 { color: #ffffff !important; }
-.hero-media-caption, .hero-quickbar { background-color: #0c1a3b !important; color: #ffffff !important; }
+.hero-media-caption, .hero-quickbar { background-color: #0b1a3b !important; color: #ffffff !important; }
 .hero-media-caption * { color: #ffffff !important; }
-.content-card, .pillar-card, .testimonial-card, .card, .vorteil-karte, .stimme-karte, .bento-card, .grund { background-color: #ffffff !important; }
+.content-card, .pillar-card, .testimonial-card, .card, .vorteil-karte, .stimme-karte, .bento-card, .grund { background-color: #0b1a3b !important; }
 .site-footer, footer { background-color: #071128 !important; color: #94a3b8 !important; }
 .site-footer .footer-title, .site-footer a, .site-footer p, .site-footer .footer-bottom, .site-footer div, footer p, footer a { color: #94a3b8 !important; }
 
@@ -1638,6 +1640,21 @@ body { background-color: #ffffff !important; }
     border-bottom-color: #89dfc1 !important;
   }
 }
+
+/* === 2. STIL- & HANDSCHRIFT-MATRIX === */
+@media (min-width: 769px) {
+  .card-badge-row { min-height: 64px !important; align-items: flex-start !important; align-content: flex-start !important; }
+  .card h3, .content-card h3, .bento-card h3, .service-card h3, .feature-card h3, .pillar-card h3, .grund h3, .vorteil-karte h3 { min-height: 2.55em !important; }
+}
+section:not(.dark-section):not(.hero-section):not(.hero):not(.page-hero):not(.cta-band):not(.blitz) :is(.content-card, .pillar-card, .testimonial-card, .founder-card, .card, .vorteil-karte, .stimme-karte, .bento-card, .grund, .service-card, .feature-card) {
+  border: none !important; box-shadow: none !important; border-radius: 8px !important;
+  background-color: var(--bg-Warm, var(--bg-alt, #f6f2ed)) !important;
+}
+section[style*='bg-Warm'] :is(.content-card, .pillar-card, .testimonial-card, .founder-card, .card, .vorteil-karte, .stimme-karte, .bento-card, .grund, .service-card, .feature-card), section[style*='--surface'] :is(.content-card, .pillar-card, .testimonial-card, .founder-card, .card, .vorteil-karte, .stimme-karte, .bento-card, .grund, .service-card, .feature-card) { background-color: #ffffff !important; }
+.pillar-img-wrap, .hero-media-card, .founder-portrait, .btn-cta, .btn, .form-input, .form-textarea, .wp-role-tile { border-radius: 8px !important; box-shadow: none !important; }
+.hero-badge-card { background-color: rgba(255, 255, 255, 0.72) !important; border: none !important; border-left: 3px solid var(--primary, var(--gold-dark, currentColor)) !important; box-shadow: none !important; border-radius: 8px !important; }
+body { font-family: 'Inter', -apple-system, sans-serif !important; }
+h1, h2, h3, h4, .section-title, .hero-title, .brand-name, .nav-link, .btn-cta { font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif !important; letter-spacing: -0.02em !important; }
   </style>
   <!-- WP-SEO-AUTOPILOT-START -->
   <link rel="apple-touch-icon" href="images/logo-her11.png">
@@ -1883,7 +1900,7 @@ body { background-color: #ffffff !important; }
       "name": "Über uns · Weil jede Spielerin ihren eigenen Weg hat | HER11",
       "description": "HER11 · Ihr Weg. Ihr Spiel. Ihre Zukunft. Ausbildung und Karrierebegleitung für junge Fussballerinnen in der Schweiz.",
       "inLanguage": "de-CH",
-      "dateModified": "2026-12-04T19:01:12+00:00",
+      "dateModified": "2026-12-04T19:04:05+00:00",
       "isPartOf": {
         "@id": "https://vorschau.magnet-xs.ch/her11-v2/#website"
       },
@@ -1942,7 +1959,7 @@ body { background-color: #ffffff !important; }
   </script>
   <!-- WP-SEO-AUTOPILOT-END -->
 </head>
-<body>
+<body data-wp-archetype="custom" data-wp-surface="tonal" data-wp-rhythm="original" data-wp-hero="original" data-wp-typo="craft_grotesk">
 
   <!-- TOP SLOGAN & KONTAKT STRIP -->
   <div class="trust-strip" data-section-id="top-strip" data-section="top-strip" data-section-label="Oberes Infoband">
