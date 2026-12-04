@@ -12,6 +12,7 @@
   <meta name="description" content="Zimmermann / Zimmerin EFZ bei der Hochuli Schlossrued AG (100 %, auch 80 % möglich, Perspektive Vorarbeiter / Baustellenleiter). In der Regel alle ein bis zwei Wochen eine neue Baustelle. 5 Sparten unter einem Dach, Sicherheit vor Preis.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://storage.googleapis.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <script>
     (function () {
@@ -840,6 +841,23 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .video-play-btn .icon-spinner {
+      display: none;
+    }
+
+    .video-play-overlay.is-loading .icon-play {
+      display: none;
+    }
+
+    .video-play-overlay.is-loading .icon-spinner {
+      display: block;
+      animation: patrickSpin 0.8s linear infinite;
+    }
+
+    @keyframes patrickSpin {
+      to { transform: rotate(360deg); }
     }
 
     .video-story-panel {
@@ -2173,7 +2191,7 @@
           </span>
         </div>
 
-        <!-- Echter Mitarbeiter-Einblick: Patrick Müller (9:16 Video v3) -->
+        <!-- Echter Mitarbeiter-Einblick: Patrick Müller (9:16 Video v4 · Web-Mobile) -->
         <div class="video-section-box">
           <div class="video-section-head">
             <div>
@@ -2184,12 +2202,13 @@
 
           <div class="video-feature-grid">
             <div class="video-player-frame">
-              <video id="patrick-team-video" playsinline preload="metadata" poster="images/patrick-video-poster.jpg?v=2" width="1080" height="1920">
-                <source src="https://storage.googleapis.com/pro-0396-video-uploads/hochuli-zimmermann/preview/patrick_mueller_zimmermann_v3.mp4" type="video/mp4">
+              <video id="patrick-team-video" playsinline preload="metadata" poster="images/patrick-video-poster.jpg?v=3" width="720" height="1280">
+                <source src="https://storage.googleapis.com/pro-0396-video-uploads/hochuli-zimmermann/preview/patrick_mueller_zimmermann_v4.mp4" type="video/mp4">
               </video>
               <button id="patrick-play-overlay" type="button" class="video-play-overlay" aria-label="Video von Patrick Müller abspielen">
                 <span class="video-play-btn" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  <svg class="icon-play" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  <svg class="icon-spinner" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
                 </span>
               </button>
             </div>
@@ -2200,7 +2219,7 @@
                 <h4>Patrick Müller</h4>
                 <p class="video-story-role">Zimmermann EFZ · Hochuli Schlossrued AG</p>
 
-                <blockquote class="video-story-quote">«Beim Hochuli halten wir zusammen. Komm zu uns ins Team – wir freuen uns auf dich.»</blockquote>
+                <blockquote class="video-story-quote">«Bei Hochuli halten wir zusammen. Komm zu uns ins Team – wir freuen uns auf dich.»</blockquote>
 
                 <ul class="video-story-checks">
                   <li>
@@ -3746,18 +3765,33 @@
       const overlay = document.getElementById("patrick-play-overlay");
       if (!vid || !overlay) return;
       overlay.addEventListener("click", function () {
+        overlay.classList.add("is-loading");
+        overlay.setAttribute("aria-busy", "true");
         vid.controls = true;
         const p = vid.play();
-        if (p && typeof p.catch === "function") p.catch(function () {});
+        if (p && typeof p.catch === "function") {
+          p.catch(function () {
+            overlay.classList.remove("is-loading");
+            overlay.removeAttribute("aria-busy");
+            vid.controls = false;
+          });
+        }
       });
-      vid.addEventListener("play", function () {
+      vid.addEventListener("playing", function () {
         vid.controls = true;
+        overlay.classList.remove("is-loading");
+        overlay.removeAttribute("aria-busy");
         overlay.classList.add("is-hidden");
+      });
+      vid.addEventListener("error", function () {
+        overlay.classList.remove("is-loading");
+        overlay.removeAttribute("aria-busy");
       });
       vid.addEventListener("ended", function () {
         vid.controls = false;
         vid.load();
-        overlay.classList.remove("is-hidden");
+        overlay.classList.remove("is-loading", "is-hidden");
+        overlay.removeAttribute("aria-busy");
       });
     })();
 
