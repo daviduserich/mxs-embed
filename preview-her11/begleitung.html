@@ -1829,6 +1829,7 @@ h1, h2, .section-title, .hero-title { letter-spacing: -0.025em !important; }
         "Beratung und Begleitung für Eltern sowie Vereine im Nachwuchs- und Frauenfussball",
         "Partner-Netzwerk für Schweizer Unternehmen zur Gewinnung disziplinierter Nachwuchstalente",
         "Lehrbetriebe",
+        "Finde deinen leistungssportfreundlichen Lehrbetrieb",
         "mach mit!",
         "FUSSBALL",
         "AUSBILDUNG & BERUF",
@@ -1901,7 +1902,7 @@ h1, h2, .section-title, .hero-title { letter-spacing: -0.025em !important; }
       "name": "Begleitung · Du stehst im Mittelpunkt | HER11",
       "description": "HER11 · Ihr Weg. Ihr Spiel. Ihre Zukunft. Ausbildung und Karrierebegleitung für junge Fussballerinnen in der Schweiz.",
       "inLanguage": "de-CH",
-      "dateModified": "2026-12-04T21:30:15+00:00",
+      "dateModified": "2026-12-04T21:39:59+00:00",
       "isPartOf": {
         "@id": "https://vorschau.magnet-xs.ch/her11-v2/#website"
       },
@@ -2136,6 +2137,76 @@ h1, h2, .section-title, .hero-title { letter-spacing: -0.025em !important; }
       </div>
     </div>
   </section>
+
+<section data-section="lehrbetrieb-form" class="lehrbetrieb-suche">
+
+    <h2>Finde deinen leistungssportfreundlichen Lehrbetrieb</h2>
+
+    <p>
+        Finde einen passenden Lehrbetrieb, der dich bei der
+        Vereinbarkeit von Berufsausbildung und Leistungssport unterstützt.
+    </p>
+
+    <form id="lehrbetrieb-form">
+
+        <div class="suchfilter">
+
+            <!-- Kanton -->
+            <div class="filtergruppe">
+                <label for="kanton">Kanton</label>
+                <select id="kanton">
+                    <option value="">Alle Kantone</option>
+                    <option value="Zürich">Zürich</option>
+                    <option value="Aargau">Aargau</option>
+                </select>
+            </div>
+
+            <!-- Sportart -->
+            <div class="filtergruppe">
+                <label for="sportart">Sportart</label>
+                <select id="sportart">
+                    <option value="">Alle Sportarten</option>
+                    <option value="Frauenfussball">Frauenfussball</option>
+                </select>
+            </div>
+
+            <!-- Beruf -->
+            <div class="filtergruppe">
+                <label for="beruf">Beruf</label>
+                <select id="beruf">
+                    <option value="">Alle Berufe</option>
+                    <option value="Kauffrau EFZ">Kauffrau EFZ</option>
+                    <option value="Fachfrau Betreuung EFZ">
+                        Fachfrau Betreuung EFZ
+                    </option>
+                    <option value="Fachfrau Gesundheit EFZ">
+                        Fachfrau Gesundheit EFZ
+                    </option>
+                    <option value="Floristin EFZ">Floristin EFZ</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="suchbuttons">
+            <button type="submit" class="suchen">
+                &#128269; Lehrbetriebe suchen
+            </button>
+
+            <button type="reset" class="reset">
+                Filter zurücksetzen
+            </button>
+        </div>
+
+    </form>
+
+    <!-- Suchergebnisse -->
+    <div class="suchergebnisse" aria-live="polite">
+        <h3 id="trefferanzahl"></h3>
+        <div id="ergebnisliste" class="ergebnisliste"></div>
+    </div>
+
+</section>
 
   <!-- DEIN WEG MIT HER11 (SEITE 6) -->
   <section class="section-wrap section-surface" id="dein-weg" data-section-id="dein-weg" data-section="dein-weg" data-section-label="Dein Weg mit HER11: Erstgespräch anfragen" data-wp-hidden="true">
