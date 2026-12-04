@@ -2184,7 +2184,7 @@
 
           <div class="video-feature-grid">
             <div class="video-player-frame">
-              <video id="patrick-team-video" controls playsinline preload="metadata" poster="images/patrick-video-poster.jpg" width="1080" height="1920">
+              <video id="patrick-team-video" playsinline preload="metadata" poster="images/patrick-video-poster.jpg" width="1080" height="1920">
                 <source src="https://storage.googleapis.com/pro-0396-video-uploads/hochuli-zimmermann/preview/patrick_mueller_zimmermann_v3.mp4" type="video/mp4">
               </video>
               <button id="patrick-play-overlay" type="button" class="video-play-overlay" aria-label="Video von Patrick Müller abspielen">
@@ -2219,7 +2219,7 @@
               </div>
 
               <div>
-                <a href="#quiz-1" class="btn-primary">In 60 Sekunden unverbindlich prüfen</a>
+                <a href="#quiz-1" class="btn btn-primary">In 60 Sekunden unverbindlich prüfen</a>
               </div>
             </div>
           </div>
@@ -3746,10 +3746,12 @@
       const overlay = document.getElementById("patrick-play-overlay");
       if (!vid || !overlay) return;
       overlay.addEventListener("click", function () {
+        vid.controls = true;
         const p = vid.play();
         if (p && typeof p.catch === "function") p.catch(function () {});
       });
       vid.addEventListener("play", function () {
+        vid.controls = true;
         overlay.classList.add("is-hidden");
       });
       vid.addEventListener("ended", function () {
