@@ -139,3 +139,5 @@
 - `2026-12-04 21:11:52` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (123.7 ms).
 - `2026-12-04 21:11:55` · **⚡ Sektion aktualisiert:** `[kontaktformular]` in `kontakt.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [kontaktformular] in kontakt.html at 2026-12-04 21:11:52 [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-04 21:11:56` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (141.8 ms).
+- `2026-12-04 21:11:59` · **⚡ Sektion aktualisiert:** `[kontakt-hero]` in `kontakt.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [kontakt-hero] in kontakt.html at 2026-12-04 21:11:56 [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-04 21:12:23` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (121.5 ms).
