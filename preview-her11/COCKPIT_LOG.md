@@ -43,3 +43,4 @@
 - `2026-12-04 19:43:08` · **🖼️ Bildtausch:** `perspektive-alpen-see.webp` ➔ `lehrvertrag-im-her11-buero.png` in `index.html` | ✅ 100% grün | 🚀 Commit `feat(swap): [preview-her11] image in index.html swapped (perspektive-alpen-see.webp -> lehrvertrag-im-her11-buero.png) at 2026-12-04 19:43:05 [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-04 19:43:38` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (182.3 ms).
 - `2026-12-04 19:43:38` · **Farben, Menü & KI-Design gespeichert:** `Individuelle Konfiguration` + 7 Menüpunkte (underline) auf allen Unterseiten (7 Dateien) aktiviert.
+- `2026-12-04 19:45:40` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (137.7 ms).
