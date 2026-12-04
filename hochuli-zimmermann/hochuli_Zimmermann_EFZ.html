@@ -751,7 +751,7 @@
       color: var(--muted);
     }
 
-    /* Compact 9:16 Video Placeholders */
+    /* Echter Team-Einblick: 9:16 Video + Story-Karte */
     .video-section-box {
       background: var(--bg-alt);
       border: 1px solid var(--border);
@@ -779,64 +779,91 @@
       color: var(--muted);
     }
 
-    .video-placeholders-row {
+    .video-feature-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      max-width: 588px;
-      margin: 0 auto;
-      gap: 28px;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 32px;
+      align-items: stretch;
     }
 
-    .video-placeholder-card {
+    .video-player-frame {
       position: relative;
-      aspect-ratio: 9 / 14;
+      aspect-ratio: 9 / 16;
+      width: 100%;
+      max-width: 300px;
+      margin: 0 auto;
       border-radius: var(--radius);
       overflow: hidden;
-      background: var(--schiefer);
+      background: #0f172a;
       border: 1px solid #334155;
       box-shadow: var(--shadow);
+    }
+
+    .video-player-frame video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      background: #0f172a;
+    }
+
+    .video-play-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.22);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: background 0.18s ease, opacity 0.18s ease;
+    }
+
+    .video-play-overlay:hover {
+      background: rgba(15, 23, 42, 0.36);
+    }
+
+    .video-play-overlay.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .video-play-btn {
+      width: 62px;
+      height: 62px;
+      border-radius: var(--radius);
+      background: rgba(227, 6, 19, 0.94);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .video-story-panel {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 16px;
-      color: #ffffff;
-    }
-
-    .video-placeholder-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      filter: brightness(0.42) contrast(1.05);
-      z-index: 0;
-    }
-
-    video.video-placeholder-bg { filter: brightness(0.9) contrast(1.05); }
-
-    .video-placeholder-grad {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.55) 0%, rgba(15, 23, 42, 0.2) 45%, rgba(15, 23, 42, 0.92) 100%);
-      z-index: 1;
-    }
-
-    .video-placeholder-top,
-    .video-placeholder-center,
-    .video-placeholder-bottom {
-      position: relative;
-      z-index: 2;
+      gap: 20px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
     }
 
     .video-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(15, 23, 42, 0.88);
-      color: #fde68a;
-      border: 1px solid rgba(251, 191, 36, 0.55);
+      background: #f1f5f9;
+      color: var(--schiefer);
+      border: 1px solid var(--border);
       font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.05em;
       text-transform: uppercase;
@@ -844,45 +871,54 @@
       border-radius: var(--radius-sm);
     }
 
-    .video-placeholder-center {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .video-story-panel h4 {
+      margin-top: 12px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--schiefer);
     }
 
-    .video-play-btn {
-      width: 58px;
-      height: 58px;
-      border-radius: var(--radius);
-      background: rgba(227, 6, 19, 0.92);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    .video-story-role {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
-    .video-placeholder-bottom {
-      min-height: 152px;
+    .video-story-quote {
+      margin: 18px 0;
+      padding: 14px 16px;
+      border-left: 3px solid var(--rot);
+      background: var(--bg-alt);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--schiefer);
+    }
+
+    .video-story-checks {
+      list-style: none;
+      margin: 0;
+      padding: 0;
       display: flex;
       flex-direction: column;
-      justify-content: flex-start;
+      gap: 10px;
     }
 
-    .video-placeholder-bottom h4 {
-      color: #ffffff;
-      font-size: 15.5px;
-      font-weight: 700;
-      line-height: 1.3;
-      min-height: 3.9em;
-      margin-bottom: 6px;
+    .video-story-checks li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: var(--schiefer);
     }
 
-    .video-placeholder-bottom p {
-      color: #cbd5e1;
-      font-size: 12.5px;
-      line-height: 1.4;
+    .video-story-checks svg {
+      flex: 0 0 auto;
+      margin-top: 2px;
+      color: var(--gruen);
     }
 
     /* HONEST DEAL 2-COLUMN */
@@ -1848,11 +1884,17 @@
         height: 220px;
       }
 
-      .video-placeholders-row {
-        grid-template-columns: 1fr;
-        max-width: 300px;
-        margin: 0 auto;
-        gap: 18px;
+      .video-section-box {
+        padding: 20px 16px;
+      }
+
+      .video-feature-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+      }
+
+      .video-story-panel {
+        padding: 20px 18px;
       }
 
       .blitz-card {
@@ -2131,58 +2173,56 @@
           </span>
         </div>
 
-                <!-- 2 Mitarbeiter-Video-Platzhalter mit Name und Kurzaussage -->
+        <!-- Echter Mitarbeiter-Einblick: Patrick Müller (9:16 Video v3) -->
         <div class="video-section-box">
           <div class="video-section-head">
             <div>
-              <h3>Zwei Stimmen aus der Zimmerei</h3>
-              <p>Hier erzählen zwei Zimmerleute in kurzen Videos, was ihnen bei uns gefällt.</p>
+              <h3>Eine Stimme aus der Zimmerei</h3>
+              <p>Patrick Müller (Zimmermann EFZ) gibt dir in 38 Sekunden einen echten Einblick in unseren Alltag in Schlossrued.</p>
             </div>
           </div>
 
-          <div class="video-placeholders-row swipe-track">
-            <div class="video-placeholder-card" role="group" aria-label="Video-Platzhalter Mitarbeiter-Stimme 1" style="background: linear-gradient(165deg, #1e293b 0%, #0f172a 100%);">
-              <div class="video-placeholder-top">
-                <span class="video-badge">Video folgt</span>
-              </div>
-              <div class="video-placeholder-center">
+          <div class="video-feature-grid">
+            <div class="video-player-frame">
+              <video id="patrick-team-video" controls playsinline preload="metadata" poster="images/patrick-video-poster.jpg" width="1080" height="1920">
+                <source src="https://storage.googleapis.com/pro-0396-video-uploads/hochuli-zimmermann/preview/patrick_mueller_zimmermann_v3.mp4" type="video/mp4">
+              </video>
+              <button id="patrick-play-overlay" type="button" class="video-play-overlay" aria-label="Video von Patrick Müller abspielen">
                 <span class="video-play-btn" aria-hidden="true">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                 </span>
-              </div>
-              <div class="video-placeholder-bottom">
-                <h4>Dominik Steiner</h4>
-                <p style="font-weight:600;color:#cbd5e1;margin-bottom:8px;">Zimmermann EFZ</p>
-                <p>«Mir gefällt es hier, weil Abwechslung grossgeschrieben wird.»</p>
-              </div>
+              </button>
             </div>
 
-            <div class="video-placeholder-card" role="group" aria-label="Video-Platzhalter Mitarbeiter-Stimme 2" style="background: linear-gradient(165deg, #1e293b 0%, #0f172a 100%);">
-              <div class="video-placeholder-top">
-                <span class="video-badge">Video folgt</span>
+            <div class="video-story-panel">
+              <div>
+                <span class="video-badge">38 Sek. Einblick · Werkhof Schlossrued</span>
+                <h4>Patrick Müller</h4>
+                <p class="video-story-role">Zimmermann EFZ · Hochuli Schlossrued AG</p>
+
+                <blockquote class="video-story-quote">«Beim Hochuli halten wir zusammen. Komm zu uns ins Team – wir freuen uns auf dich.»</blockquote>
+
+                <ul class="video-story-checks">
+                  <li>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Echter Alltag direkt vom Werkhof Schlossrued – ungeschminkt und aus erster Hand.</span>
+                  </li>
+                  <li>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Abwechslungsreiche Holzbau- und Umbauprojekte für Privatkunden in der Region.</span>
+                  </li>
+                  <li>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Kollegialer Zusammenhalt unter fünf Fachbereichen und direkter Draht zu Stefan Hofmann.</span>
+                  </li>
+                </ul>
               </div>
-              <div class="video-placeholder-center">
-                <span class="video-play-btn" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                </span>
-              </div>
-              <div class="video-placeholder-bottom">
-                <h4>Reto Bachmann</h4>
-                <p style="font-weight:600;color:#cbd5e1;margin-bottom:8px;">Zimmermann EFZ</p>
-                <p>«Ich bin froh, dass ich Werkzeug sofort bekomme, wenn ich es brauche.»</p>
+
+              <div>
+                <a href="#quiz-1" class="btn-primary">In 60 Sekunden unverbindlich prüfen</a>
               </div>
             </div>
           </div>
-        <div class="swipe-hint" aria-hidden="true">
-          <span class="swipe-hint-lbl">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-            <span>Karte <span class="swipe-idx tabular">1</span> von 2</span>
-          </span>
-          <span class="swipe-dots">
-            <span class="swipe-dot is-active"></span>
-            <span class="swipe-dot"></span>
-          </span>
-        </div>
         </div>
       </div>
     </section>
@@ -3699,6 +3739,23 @@
     }
     window.addEventListener("load", function () { notifyParentHeight(true); });
     window.addEventListener("resize", function () { notifyParentHeight(true); });
+
+    // Team-Video Overlay-Steuerung (Patrick Müller)
+    (function bindTeamVideo() {
+      const vid = document.getElementById("patrick-team-video");
+      const overlay = document.getElementById("patrick-play-overlay");
+      if (!vid || !overlay) return;
+      overlay.addEventListener("click", function () {
+        const p = vid.play();
+        if (p && typeof p.catch === "function") p.catch(function () {});
+      });
+      vid.addEventListener("play", function () {
+        overlay.classList.add("is-hidden");
+      });
+      vid.addEventListener("ended", function () {
+        overlay.classList.remove("is-hidden");
+      });
+    })();
 
     // Telefon-Direktklick (#alt-tel -> Meta Contact)
     (function bindTelTracking() {

@@ -219,8 +219,8 @@ input, textarea, select {
 
 .studio-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
   margin-bottom: 20px;
 }
 
@@ -229,13 +229,14 @@ input, textarea, select {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 14px;
+  padding: 11px 10px;
+  white-space: nowrap;
   border-radius: var(--radius-md);
   background: var(--surface);
   border: 1px solid var(--border);
   box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   text-align: center;
@@ -1526,10 +1527,16 @@ input, textarea, select {
   border-color: var(--accent);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1020px) {
   .studio-tabs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .studio-tab {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 900px) {
   .release-card {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1761,5 +1768,68 @@ input, textarea, select {
   }
   .compass-title-inline {
     font-size: 14px;
+  }
+}
+
+.compass-adsets-card {
+  padding: 18px 20px;
+}
+
+.compass-adsets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.compass-adset-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: #0d1119;
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  min-width: 0;
+}
+
+.compass-adset-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.compass-adset-left strong {
+  font-size: 14px;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.compass-adset-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+}
+
+.compass-adset-btn {
+  padding: 7px 11px;
+  font-size: 12.5px;
+}
+
+@media (max-width: 600px) {
+  .compass-adsets-card {
+    padding: 14px;
+  }
+  .compass-adset-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .compass-adset-right {
+    justify-content: space-between;
   }
 }
