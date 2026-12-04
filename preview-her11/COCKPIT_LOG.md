@@ -40,3 +40,6 @@
 - `2026-12-04 19:42:46` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (120.1 ms).
 - `2026-12-04 19:42:51` · **🖼️ Foto hochgeladen:** `lehrvertrag-im-her11-buero.png` (2080.3 KB) | Bereit für 1-Klick-Tausch | 🚀 Commit `feat(assets): [preview-her11] upload image lehrvertrag-im-her11-buero.png (2080.3 KB) [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-04 19:43:04` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (112.5 ms).
+- `2026-12-04 19:43:08` · **🖼️ Bildtausch:** `perspektive-alpen-see.webp` ➔ `lehrvertrag-im-her11-buero.png` in `index.html` | ✅ 100% grün | 🚀 Commit `feat(swap): [preview-her11] image in index.html swapped (perspektive-alpen-see.webp -> lehrvertrag-im-her11-buero.png) at 2026-12-04 19:43:05 [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-04 19:43:38` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (182.3 ms).
+- `2026-12-04 19:43:38` · **Farben, Menü & KI-Design gespeichert:** `Individuelle Konfiguration` + 7 Menüpunkte (underline) auf allen Unterseiten (7 Dateien) aktiviert.
