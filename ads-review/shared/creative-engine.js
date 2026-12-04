@@ -125,6 +125,20 @@ export function normalizeHexColor(hex, fallback = '#e30613') {
   return fallback;
 }
 
+export function normalizeBgFocus(slots = {}) {
+  const safeSlots = slots && typeof slots === 'object' ? slots : {};
+  const hasX = safeSlots.bg_pos_x !== '' && safeSlots.bg_pos_x !== null && safeSlots.bg_pos_x !== undefined && typeof safeSlots.bg_pos_x !== 'boolean';
+  const hasY = safeSlots.bg_pos_y !== '' && safeSlots.bg_pos_y !== null && safeSlots.bg_pos_y !== undefined && typeof safeSlots.bg_pos_y !== 'boolean';
+  const hasCustom = hasX || hasY;
+  const parsedX = Number(safeSlots.bg_pos_x);
+  const parsedY = Number(safeSlots.bg_pos_y);
+  return {
+    hasCustom,
+    x: Math.max(0, Math.min(100, hasX && Number.isFinite(parsedX) ? parsedX : 50)),
+    y: Math.max(0, Math.min(100, hasY && Number.isFinite(parsedY) ? parsedY : 35))
+  };
+}
+
 function hexToRgbTuple(hex) {
   const norm = normalizeHexColor(hex);
   return [
@@ -575,12 +589,15 @@ export function renderCreativeIntoContainer(containerEl, config = {}) {
   stage.dataset.heroStyle = preset.id;
 
   // 1. Vollbild-Foto (auch in 9:16 100 % Full-Bleed ohne schwarze Balken)
+  const bgFocus = normalizeBgFocus(slots);
   if (config.imageSrc) {
     const img = document.createElement('img');
     img.className = 'mxs-creative-bg';
     img.src = config.imageSrc;
     img.alt = String(config.imageAlt || config.brandName || 'Recruiting Ad');
-    if (config.objectPosition) {
+    if (bgFocus.hasCustom) {
+      img.style.objectPosition = `${bgFocus.x}% ${bgFocus.y}%`;
+    } else if (config.objectPosition) {
       img.style.objectPosition = config.objectPosition;
     }
     stage.appendChild(img);
@@ -784,6 +801,7 @@ export function renderCreativeIntoContainer(containerEl, config = {}) {
     fittedFontPx,
     contrast,
     slotValidation,
-    logoRendered
+    logoRendered,
+    bgFocus
   };
 }

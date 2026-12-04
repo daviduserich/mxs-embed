@@ -29,23 +29,41 @@
     "instagram_user_id": "17841466964981080",
     "special_ad_category": "EMPLOYMENT",
     "country": "CH",
-    "daily_budget_chf": 35.0,
+    "daily_budget_chf": 10.0,
     "objective": "OUTCOME_LEADS",
     "optimization_goal": "OFFSITE_CONVERSIONS",
     "pixel_id": "1140761922131157",
     "custom_event_type": "LEAD",
     "destination_url": "https://www.unsere-stellen.ch/hochuli/zimmermann/",
     "campaign_name": "Hochuli Zimmermann EFZ 2026",
-    "adset_name": "Schlossrued 25km Employment",
+    "adset_name": "Korridor 4x15km (CHF 10)",
     "targeting": {
       "age_min": 18,
       "age_max": 65,
       "geo_locations": {
         "custom_locations": [
           {
-            "latitude": 47.2914,
-            "longitude": 8.0956,
-            "radius": 25,
+            "latitude": 47.2715,
+            "longitude": 8.046,
+            "radius": 15,
+            "distance_unit": "kilometer"
+          },
+          {
+            "latitude": 47.2725,
+            "longitude": 8.098,
+            "radius": 15,
+            "distance_unit": "kilometer"
+          },
+          {
+            "latitude": 47.269,
+            "longitude": 8.188,
+            "radius": 15,
+            "distance_unit": "kilometer"
+          },
+          {
+            "latitude": 47.256,
+            "longitude": 8.282,
+            "radius": 15,
             "distance_unit": "kilometer"
           }
         ],
@@ -77,7 +95,352 @@
         "mobile",
         "desktop"
       ]
-    }
+    },
+    "budget_mode": "abo"
+  },
+  "targeting_compass": {
+    "strategy_badge": "COTRA-Strategie · 5 separate Anzeigengruppen",
+    "bbox": {
+      "min_lat": 47.1,
+      "max_lat": 47.46,
+      "min_lon": 7.82,
+      "max_lon": 8.56
+    },
+    "circles_meta": [
+      {
+        "code": "K1",
+        "short_label": "K1 West",
+        "name": "K1 West (Brittnau / Uerkheim)",
+        "color": "#ef4444"
+      },
+      {
+        "code": "K2",
+        "short_label": "K2 Mitte-West",
+        "name": "K2 Mitte-West (Schlossrued-Süd)",
+        "color": "#f97316"
+      },
+      {
+        "code": "K3",
+        "short_label": "K3 Mitte-Ost",
+        "name": "K3 Mitte-Ost (Reinach / Beinwil)",
+        "color": "#eab308"
+      },
+      {
+        "code": "K4",
+        "short_label": "K4 Ost",
+        "name": "K4 Ost (Aesch LU / Seetal)",
+        "color": "#22c55e"
+      }
+    ],
+    "lakes": [
+      {
+        "name": "Hallwilersee",
+        "pts": [
+          [
+            47.32,
+            8.198
+          ],
+          [
+            47.295,
+            8.212
+          ],
+          [
+            47.257,
+            8.228
+          ],
+          [
+            47.255,
+            8.212
+          ],
+          [
+            47.292,
+            8.195
+          ]
+        ]
+      },
+      {
+        "name": "Baldeggersee",
+        "pts": [
+          [
+            47.224,
+            8.252
+          ],
+          [
+            47.185,
+            8.273
+          ],
+          [
+            47.182,
+            8.26
+          ],
+          [
+            47.22,
+            8.24
+          ]
+        ]
+      },
+      {
+        "name": "Sempachersee",
+        "pts": [
+          [
+            47.172,
+            8.122
+          ],
+          [
+            47.142,
+            8.185
+          ],
+          [
+            47.128,
+            8.172
+          ],
+          [
+            47.158,
+            8.108
+          ]
+        ]
+      },
+      {
+        "name": "Zugersee",
+        "pts": [
+          [
+            47.18,
+            8.462
+          ],
+          [
+            47.168,
+            8.512
+          ],
+          [
+            47.115,
+            8.505
+          ],
+          [
+            47.12,
+            8.468
+          ]
+        ]
+      },
+      {
+        "name": "Vierwaldstättersee",
+        "pts": [
+          [
+            47.098,
+            8.405
+          ],
+          [
+            47.082,
+            8.425
+          ],
+          [
+            47.054,
+            8.375
+          ],
+          [
+            47.05,
+            8.312
+          ],
+          [
+            47.07,
+            8.308
+          ],
+          [
+            47.068,
+            8.358
+          ]
+        ]
+      }
+    ],
+    "highways": [
+      {
+        "name": "A1",
+        "pts": [
+          [
+            47.295,
+            7.78
+          ],
+          [
+            47.316,
+            7.93
+          ],
+          [
+            47.365,
+            8.05
+          ],
+          [
+            47.392,
+            8.18
+          ],
+          [
+            47.445,
+            8.31
+          ],
+          [
+            47.415,
+            8.48
+          ]
+        ]
+      },
+      {
+        "name": "A2",
+        "pts": [
+          [
+            47.33,
+            7.84
+          ],
+          [
+            47.316,
+            7.93
+          ],
+          [
+            47.25,
+            7.97
+          ],
+          [
+            47.172,
+            8.1
+          ],
+          [
+            47.13,
+            8.19
+          ],
+          [
+            47.065,
+            8.28
+          ]
+        ]
+      }
+    ],
+    "places": [
+      {
+        "name": "Schlossrued",
+        "lat": 47.2914,
+        "lon": 8.0956,
+        "type": "hq",
+        "dx": 0,
+        "dy": -11
+      },
+      {
+        "name": "Olten",
+        "lat": 47.3499,
+        "lon": 7.9033,
+        "type": "target",
+        "dx": -8,
+        "dy": -9
+      },
+      {
+        "name": "Aarau",
+        "lat": 47.3925,
+        "lon": 8.0442,
+        "type": "target",
+        "dx": 0,
+        "dy": -9
+      },
+      {
+        "name": "Zofingen",
+        "lat": 47.2877,
+        "lon": 7.9472,
+        "type": "target",
+        "dx": -8,
+        "dy": 13
+      },
+      {
+        "name": "Sursee",
+        "lat": 47.1714,
+        "lon": 8.1102,
+        "type": "target",
+        "dx": -10,
+        "dy": 14
+      },
+      {
+        "name": "Reinach AG",
+        "lat": 47.2568,
+        "lon": 8.1834,
+        "type": "target",
+        "dx": 8,
+        "dy": 14
+      },
+      {
+        "name": "Lenzburg",
+        "lat": 47.3874,
+        "lon": 8.1802,
+        "type": "target",
+        "dx": 0,
+        "dy": -9
+      },
+      {
+        "name": "Muri AG",
+        "lat": 47.2747,
+        "lon": 8.3385,
+        "type": "target",
+        "dx": 8,
+        "dy": -8
+      },
+      {
+        "name": "Wohlen AG",
+        "lat": 47.3517,
+        "lon": 8.2783,
+        "type": "target",
+        "dx": 8,
+        "dy": -7
+      },
+      {
+        "name": "Hünenberg",
+        "lat": 47.1764,
+        "lon": 8.4269,
+        "type": "target",
+        "dx": 0,
+        "dy": 15
+      },
+      {
+        "name": "Sempach",
+        "lat": 47.1365,
+        "lon": 8.1906,
+        "type": "target",
+        "dx": 9,
+        "dy": 12
+      },
+      {
+        "name": "Zug",
+        "lat": 47.1662,
+        "lon": 8.5155,
+        "type": "excluded",
+        "dx": 8,
+        "dy": 4
+      },
+      {
+        "name": "Luzern",
+        "lat": 47.068,
+        "lon": 8.3093,
+        "type": "excluded",
+        "dx": 8,
+        "dy": -4
+      },
+      {
+        "name": "Zürich",
+        "lat": 47.3769,
+        "lon": 8.5417,
+        "type": "excluded",
+        "dx": -6,
+        "dy": -8
+      },
+      {
+        "name": "Baden",
+        "lat": 47.46,
+        "lon": 8.3059,
+        "type": "excluded",
+        "dx": 8,
+        "dy": 4
+      },
+      {
+        "name": "Brugg",
+        "lat": 47.468,
+        "lon": 8.2087,
+        "type": "excluded",
+        "dx": -8,
+        "dy": 4
+      }
+    ]
   },
   "requested_motives": [
     {
@@ -94,6 +457,70 @@
     }
   ],
   "pool": [
+    {
+      "filename": "patrick-holzlager-portraet.jpg",
+      "path": "pool/patrick-holzlager-portraet.jpg",
+      "width": 2400,
+      "height": 2400,
+      "label": "Patrick im Holzlager vor Fichtenbalken",
+      "mood": "Hauptbild Anzeige 2 (2400×2400 px, scharf in 4:5, 1:1 und 9:16)"
+    },
+    {
+      "filename": "werkstatt-dewalt-schrauber.jpg",
+      "path": "pool/werkstatt-dewalt-schrauber.jpg",
+      "width": 2400,
+      "height": 1121,
+      "label": "DeWalt Brushless Akkuschrauber in Reihe",
+      "mood": "Hauptbild Anzeige 3 (2400×1121 px, starker Werkzeug-Kontrast)"
+    },
+    {
+      "filename": "werkstatt-kappsaege-spaene.jpg",
+      "path": "pool/werkstatt-kappsaege-spaene.jpg",
+      "width": 2400,
+      "height": 1121,
+      "label": "Graule-Kappsäge mit Rollenbahn & Holzspänen",
+      "mood": "Hauptbild Anzeige 4 (2400×1121 px, echtes Abbund-Handwerk)"
+    },
+    {
+      "filename": "patrick-hochuli-bus-front.jpg",
+      "path": "pool/patrick-hochuli-bus-front.jpg",
+      "width": 2400,
+      "height": 2400,
+      "label": "Patrick vor Hochuli-Firmenbus im Werkhof",
+      "mood": "Hauptbild Anzeige 5 (2400×2400 px, volle Schärfe auch in 9:16)"
+    },
+    {
+      "filename": "patrick-daemmlager-portraet.jpg",
+      "path": "pool/patrick-daemmlager-portraet.jpg",
+      "width": 2400,
+      "height": 2400,
+      "label": "Patrick im Dämm- & Folienlager",
+      "mood": "Reserve-Porträt (2400×2400 px, sofort für alle 3 Formate bereit)"
+    },
+    {
+      "filename": "werkstatt-makita-radio.jpg",
+      "path": "pool/werkstatt-makita-radio.jpg",
+      "width": 2400,
+      "height": 1121,
+      "label": "Makita DAB+ Baustellenradio auf Werkbank",
+      "mood": "Reserve-Motiv Werkhof-Alltag (2400×1121 px)"
+    },
+    {
+      "filename": "werkstatt-dewalt-koffer.jpg",
+      "path": "pool/werkstatt-dewalt-koffer.jpg",
+      "width": 2400,
+      "height": 1121,
+      "label": "Geordnetes Werkstattregal mit DeWalt-Koffer",
+      "mood": "Reserve-Motiv Ordnung & Ausrüstung (2400×1121 px)"
+    },
+    {
+      "filename": "werkstatt-schubladen-ordnung.jpg",
+      "path": "pool/werkstatt-schubladen-ordnung.jpg",
+      "width": 2400,
+      "height": 1121,
+      "label": "Holzschubladen & Systemregale im Werkhof",
+      "mood": "Reserve-Motiv Struktur & Sauberkeit (2400×1121 px)"
+    },
     {
       "filename": "social-ausbildungstag.jpg",
       "path": "pool/social-ausbildungstag.jpg",
@@ -218,7 +645,9 @@
         ],
         "bg_veil_opacity": 30,
         "bg_veil_tone": "light",
-        "band_opacity": 96
+        "band_opacity": 96,
+        "bg_pos_x": 50,
+        "bg_pos_y": 40
       },
       "primary_texts": [
         "Wochenlang am selben Betonklotz stehen und nie mit der Bauherrschaft reden? Bei Hochuli baust du für Privatkunden.\n\nAlle 14 Tage startet ein neuer Umbau rund um Schlossrued: zu zweit selbständig lösen, ohne Ausschreibungs-Chaos.",
@@ -247,7 +676,7 @@
       "hook_label": "ANZEIGE 2 · FEIERABEND",
       "title": "Keine Samstagsarbeit & Freitag 16:30 Uhr Feierabend",
       "hero_style": "deal-kontrast",
-      "image": "pool/ref-holzbau-webhaeuschen.jpg",
+      "image": "pool/patrick-holzlager-portraet.jpg",
       "formats": [
         "4x5",
         "1x1",
@@ -268,7 +697,9 @@
         ],
         "bg_veil_opacity": 30,
         "bg_veil_tone": "light",
-        "band_opacity": 96
+        "band_opacity": 96,
+        "bg_pos_x": 58,
+        "bg_pos_y": 32
       },
       "primary_texts": [
         "Freitag um 17:45 Uhr noch im Autobahn-Stau stecken und am Samstag trotzdem raus? Bei Hochuli planen wir sauber vor.\n\n42-Stunden-Woche, am Freitag um 16:30 Uhr Feierabend und grundsätzlich keine Samstagsarbeit.",
@@ -294,10 +725,10 @@
     },
     {
       "id": "ad-3-arbeitssicherheit",
-      "hook_label": "ANZEIGE 3 · HALTUNG",
+      "hook_label": "ANZEIGE 3 · WERKZEUG & SICHERHEIT",
       "title": "100 % Arbeitssicherheit & 300-Franken-Maschinen-Regel",
-      "hero_style": "zitat-klartext",
-      "image": "pool/team-hauptfoto.jpg",
+      "hero_style": "split-editorial",
+      "image": "pool/werkstatt-dewalt-schrauber.jpg",
       "formats": [
         "4x5",
         "1x1",
@@ -306,7 +737,7 @@
       "cta": "APPLY_NOW",
       "cta_label": "Jetzt bewerben",
       "slots": {
-        "show_logo": false,
+        "show_logo": true,
         "kicker_ribbon": "Sichere Baustellen statt Preisdruck",
         "job_title": "ZIMMERMANN / ZIMMERIN",
         "job_badge": "(EFZ)",
@@ -318,7 +749,9 @@
         ],
         "bg_veil_opacity": 30,
         "bg_veil_tone": "light",
-        "band_opacity": 96
+        "band_opacity": 96,
+        "bg_pos_x": 57,
+        "bg_pos_y": 55
       },
       "primary_texts": [
         "Draussen klemmt eine Maschine für CHF 300.– und du wirst auf das Jahresgespräch vertröstet? Bei uns wird sofort ersetzt.\n\nMartin Hochuli will Rückmeldungen sofort lösen – damit du sicher und sauber arbeiten kannst.",
@@ -340,6 +773,110 @@
         "Monatlicher Team-Rapport",
         "Vorarbeiter-Perspektive",
         "Direktkontakt ohne HR-Umweg"
+      ]
+    },
+    {
+      "id": "ad-4-handwerk",
+      "hook_label": "ANZEIGE 4 · ECHTES HANDWERK",
+      "title": "Echter Abbund & Umbau statt Hallen-Monotonie",
+      "hero_style": "swiss-bau",
+      "image": "pool/werkstatt-kappsaege-spaene.jpg",
+      "formats": [
+        "4x5",
+        "1x1",
+        "9x16"
+      ],
+      "cta": "APPLY_NOW",
+      "cta_label": "Jetzt bewerben",
+      "slots": {
+        "show_logo": true,
+        "kicker_ribbon": "Echtes Holzbau-Handwerk statt Hallenband",
+        "job_title": "ZIMMERMANN / ZIMMERIN",
+        "job_badge": "(EFZ)",
+        "location_line": "Werkhof Schlossrued (AG) · Region Aarau / Sursee",
+        "fact_pills": [
+          "Eigene Abbundhalle",
+          "Umbau & Aufstockung",
+          "6 ausgerüstete Teams"
+        ],
+        "bg_pos_x": 50,
+        "bg_pos_y": 48,
+        "bg_veil_opacity": 30,
+        "bg_veil_tone": "light",
+        "band_opacity": 96
+      },
+      "primary_texts": [
+        "Jeden Tag dieselbe Wandplatte in der Werkhalle schrauben, ohne das fertige Dach je draussen zu richten?\n\nBei Hochuli kombinierst du sauberen Abbund im Werkhof Schlossrued mit echten Umbauten und Sanierungen vor Ort.",
+        "Nicht das Zimmerhandwerk wird eintönig, sondern industrielle Serienfertigung ohne eigenen Gestaltungsspielraum.\n\nUnsere eigene Planung bereitet sauber vor – draussen löst du knifflige Details im bestehenden Wohnbau selbständig.",
+        "Gutes Handwerk braucht gepflegte Maschinen, scharfes Werkzeug und Kollegen, auf die auf dem Dach Verlass ist.\n\nLerne Leiter Holzbau Stefan Hofmann im 60-Sekunden-Check direkt am Smartphone kennen – ganz ohne Bewerbungsdossier.",
+        "Sechs voll ausgerüstete Arbeitsgruppen, Cadwork-Planung im Haus und Werkstattnutzung auch für private Projekte.\n\nDazu 42-Stunden-Woche, CHF 500.– extra Feriengeld, fünf Wochen Ferien (ab 51 sechs) und null Samstagsarbeit.",
+        "Echter Holzbau statt Hallenband: Zimmermann / Zimmerin EFZ in Schlossrued gesucht. Jetzt 60-Sek.-Check ohne Lebenslauf."
+      ],
+      "headlines": [
+        "Echter Holzbau statt Hallenband",
+        "Umbau, Sanierung & eigener Abbund",
+        "Zimmermann / Zimmerin EFZ gesucht",
+        "Gepflegter Werkhof in Schlossrued",
+        "In 60 Sekunden ohne Lebenslauf"
+      ],
+      "descriptions": [
+        "6 ausgerüstete Arbeitsgruppen",
+        "Eigene Planung & Spenglerei",
+        "Region Aarau / Sursee / Olten",
+        "Kein Submissions-Preisdumping",
+        "Direkt zu Stefan Hofmann"
+      ]
+    },
+    {
+      "id": "ad-5-team-kultur",
+      "hook_label": "ANZEIGE 5 · TEAM & RÜCKHALT",
+      "title": "Eingespieltes Holzbau-Team & Führung in 3. Generation",
+      "hero_style": "zitat-klartext",
+      "image": "pool/patrick-hochuli-bus-front.jpg",
+      "formats": [
+        "4x5",
+        "1x1",
+        "9x16"
+      ],
+      "cta": "APPLY_NOW",
+      "cta_label": "Jetzt bewerben",
+      "slots": {
+        "show_logo": false,
+        "kicker_ribbon": "Ein Team, das zusammenhält und mitdenkt",
+        "job_title": "ZIMMERMANN / ZIMMERIN",
+        "job_badge": "(EFZ)",
+        "location_line": "Werkhof Schlossrued (AG) · Region Aarau / Sursee",
+        "fact_pills": [
+          "33 Profis im Holzbau",
+          "Note 5.7 von 6.0",
+          "Offene Fehlerkultur"
+        ],
+        "bg_pos_x": 72,
+        "bg_pos_y": 35,
+        "bg_veil_opacity": 30,
+        "bg_veil_tone": "light",
+        "band_opacity": 96
+      },
+      "primary_texts": [
+        "Schuldzuweisungen auf der Baustelle und jeden Montag ein fremder Subunternehmer auf dem Gerüst? Nicht bei Hochuli.\n\nBei uns ziehen Holzbau, Spenglerei, Bedachung, Planung und Solar mit rund 60 Fachleuten am selben Strang.",
+        "Gute Berufsleute kündigen selten wegen des Holzes – sondern wegen schlechter Stimmung und fehlender Wertschätzung.\n\nInhaber Martin Hochuli führt in 3. Generation offen: mit Einblick in die Nachkalkulation und ehrlicher Fehlerkultur.",
+        "Im Bereich Holzbau und Bedachung stehen 33 Kolleginnen, Kollegen und neun Lernende hinter dir – ohne Versteckspiel.\n\nMach in 60 Sekunden den Kurz-Check am Handy und sprich direkt auf Augenhöhe mit Bereichsleiter Stefan Hofmann.",
+        "Kundenbewertung 5.7 von 6.0, gepflegte Firmenbusse, gratis Kaffee und Znüni-Äpfel sowie 15 Tage Vaterschaftsurlaub.\n\nDazu gibt es CHF 500.– extra Feriengeld, zusätzliche Treue-Ferientage ab fünf Jahren und ein faires 80-100 % Pensum.",
+        "Starker Rückhalt im Holzbau-Team Schlossrued (Note 5.7/6.0): Zimmermann / Zimmerin EFZ gesucht. 60-Sek.-Check starten."
+      ],
+      "headlines": [
+        "33 Holzbau-Profis am selben Strang",
+        "Familienbetrieb in 3. Generation",
+        "Ehrliche Kultur statt Schuldsuche",
+        "Zimmermann / Zimmerin EFZ (80-100 %)",
+        "Kurz-Check direkt am Smartphone"
+      ],
+      "descriptions": [
+        "Kundenbewertung 5.7 von 6.0",
+        "Saubere Fahrzeuge & Werkhof",
+        "Gratis Kaffee & Znüni-Äpfel",
+        "Einblick in Nachkalkulation",
+        "Ohne Lebenslauf kennenlernen"
       ]
     }
   ]

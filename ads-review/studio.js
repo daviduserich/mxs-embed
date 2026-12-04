@@ -3,10 +3,11 @@ import {
   HERO_STYLE_PRESETS,
   SLOT_LIMITS,
   computeContrastText,
+  normalizeBgFocus,
   normalizeHexColor,
   renderCreativeIntoContainer,
   validateSlotCounts
-} from '/ads-review/shared/creative-engine.js?v=c3.0';
+} from '/ads-review/shared/creative-engine.js?v=c3.1';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -20,6 +21,9 @@ const LUCIDE_PATHS = {
   palette: ['M12 2a10 10 0 0 0 0 20 2 2 0 0 0 2-2v-.5a2 2 0 0 1 2-2h1.5a4.5 4.5 0 0 0 0-9H17a5 5 0 0 1-5-5z'],
   smartphone: ['M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z', 'M12 18h.01'],
   chevronUp: ['M18 15l-6-6-6 6'],
+  'chevron-down': ['M6 9l6 6 6-6'],
+  'map-pin': ['M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z', 'M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'],
+  layers: ['M12 2L2 7l10 5 10-5-10-5z', 'M2 17l10 5 10-5', 'M2 12l10 5 10-5'],
   messageSquare: ['M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'],
   refresh: ['M23 4v6h-6', 'M1 20v-6h6', 'M3.51 9a9 9 0 0 1 14.85-3.36L23 10', 'M1 14l4.64 4.36A9 9 0 0 0 20.49 15'],
   archive: ['M21 8v13H3V8', 'M1 3h22v5H1z', 'M10 12h4'],
@@ -121,6 +125,46 @@ function clearNode(node) {
   while (node && node.firstChild) {
     node.removeChild(node.firstChild);
   }
+}
+
+function svgEl(tag, attrs = {}, textContent) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v !== undefined && v !== null) {
+      node.setAttribute(k, String(v));
+    }
+  }
+  if (textContent !== undefined && textContent !== null) {
+    node.textContent = String(textContent);
+  }
+  return node;
+}
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const la1 = Number(lat1);
+  const lo1 = Number(lon1);
+  const la2 = Number(lat2);
+  const lo2 = Number(lon2);
+  if (!Number.isFinite(la1) || !Number.isFinite(lo1) || !Number.isFinite(la2) || !Number.isFinite(lo2)) {
+    return Infinity;
+  }
+  const R = 6371.0;
+  const p1 = (la1 * Math.PI) / 180;
+  const p2 = (la2 * Math.PI) / 180;
+  const dp = ((la2 - la1) * Math.PI) / 180;
+  const dl = ((lo2 - lo1) * Math.PI) / 180;
+  const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(Math.max(0, a))));
+}
+
+function formatChfCompact(amount) {
+  const num = Number(amount);
+  if (!Number.isFinite(num)) return 'CHF 0.\u2013';
+  const rounded = Math.round(num * 100) / 100;
+  if (Math.abs(rounded - Math.round(rounded)) < 0.005) {
+    return `CHF ${Math.round(rounded)}.\u2013`;
+  }
+  return `CHF ${rounded.toFixed(2)}`;
 }
 
 function evaluateImageMinDim(w, h) {
@@ -368,6 +412,11 @@ async function initClientMode(slug) {
     studioData: null,
     activeTab: 'pool',
     localDroppedPhotos: [],
+    ui: {
+      compassExpanded: typeof window !== 'undefined' ? window.innerWidth >= 960 : true,
+      activeCircleIdx: null,
+      selectedPlaceName: null
+    },
     designer: {
       brandColor: '#e30613',
       heroStyle: 'swiss-bau',
@@ -380,6 +429,8 @@ async function initClientMode(slug) {
         job_badge: '',
         location_line: '',
         fact_pills: [],
+        bg_pos_x: 50,
+        bg_pos_y: 35,
         bg_veil_opacity: 30,
         bg_veil_tone: 'light',
         band_opacity: 96
@@ -445,6 +496,7 @@ async function initClientMode(slug) {
 
   for (const adItem of (studioData.ads || [])) {
     const rawSlots = adItem.slots || {};
+    const normFocus = normalizeBgFocus(rawSlots);
     adItem.slots = {
       ...rawSlots,
       kicker_ribbon: rawSlots.kicker_ribbon || '',
@@ -453,6 +505,8 @@ async function initClientMode(slug) {
       location_line: rawSlots.location_line ?? studioData.band_meta_text ?? '',
       fact_pills: Array.isArray(rawSlots.fact_pills) ? [...rawSlots.fact_pills] : [],
       show_logo: rawSlots.show_logo !== false,
+      bg_pos_x: normFocus.x,
+      bg_pos_y: normFocus.y,
       bg_veil_opacity: Number(rawSlots.bg_veil_opacity ?? 30),
       bg_veil_tone: rawSlots.bg_veil_tone === 'dark' ? 'dark' : 'light',
       band_opacity: Number(rawSlots.band_opacity ?? 96)
@@ -484,7 +538,14 @@ async function initClientMode(slug) {
     if (ad) {
       state.designer.heroStyle = ad.hero_style || 'swiss-bau';
       state.designer.imageSrc = resolveImageSrc(ad.image);
+      const normFocus = normalizeBgFocus(ad.slots);
+      ad.slots.bg_pos_x = normFocus.x;
+      ad.slots.bg_pos_y = normFocus.y;
       state.designer.slots = ad.slots;
+    } else {
+      const normFocus = normalizeBgFocus(state.designer.slots);
+      state.designer.slots.bg_pos_x = normFocus.x;
+      state.designer.slots.bg_pos_y = normFocus.y;
     }
   }
 
@@ -1077,6 +1138,62 @@ async function initClientMode(slug) {
       sliderBox.appendChild(veilField);
       ctrlCard.appendChild(sliderBox);
 
+      // Bildfokus-Regler (Horizontal X & Vertikal Y, 0..100%)
+      const focusBox = el('div', 'studio-slider-group');
+      const curFocus = normalizeBgFocus(state.designer.slots);
+
+      const focusXField = el('div', 'studio-field');
+      focusXField.style.marginBottom = '0';
+      const focusXRow = el('div', 'studio-label-row');
+      focusXRow.appendChild(el('span', '', 'Bildfokus Horizontal (X)'));
+      const focusXBadge = el('span', 'studio-badge tabular-nums', `${curFocus.x} %`);
+      focusXBadge.id = 'designer-bg-pos-x-badge';
+      focusXRow.appendChild(focusXBadge);
+      focusXField.appendChild(focusXRow);
+      const focusXRange = document.createElement('input');
+      focusXRange.type = 'range';
+      focusXRange.min = '0';
+      focusXRange.max = '100';
+      focusXRange.step = '1';
+      focusXRange.value = String(curFocus.x);
+      focusXRange.className = 'studio-range';
+      focusXRange.id = 'designer-bg-pos-x-range';
+      focusXRange.addEventListener('input', () => {
+        const nextX = Math.max(0, Math.min(100, Number(focusXRange.value)));
+        state.designer.slots.bg_pos_x = nextX;
+        focusXBadge.textContent = `${nextX} %`;
+        updateDesignerPreview();
+      });
+      focusXField.appendChild(focusXRange);
+      focusBox.appendChild(focusXField);
+
+      const focusYField = el('div', 'studio-field');
+      focusYField.style.marginBottom = '0';
+      const focusYRow = el('div', 'studio-label-row');
+      focusYRow.appendChild(el('span', '', 'Bildfokus Vertikal (Y)'));
+      const focusYBadge = el('span', 'studio-badge tabular-nums', `${curFocus.y} %`);
+      focusYBadge.id = 'designer-bg-pos-y-badge';
+      focusYRow.appendChild(focusYBadge);
+      focusYField.appendChild(focusYRow);
+      const focusYRange = document.createElement('input');
+      focusYRange.type = 'range';
+      focusYRange.min = '0';
+      focusYRange.max = '100';
+      focusYRange.step = '1';
+      focusYRange.value = String(curFocus.y);
+      focusYRange.className = 'studio-range';
+      focusYRange.id = 'designer-bg-pos-y-range';
+      focusYRange.addEventListener('input', () => {
+        const nextY = Math.max(0, Math.min(100, Number(focusYRange.value)));
+        state.designer.slots.bg_pos_y = nextY;
+        focusYBadge.textContent = `${nextY} %`;
+        updateDesignerPreview();
+      });
+      focusYField.appendChild(focusYRange);
+      focusBox.appendChild(focusYField);
+
+      ctrlCard.appendChild(focusBox);
+
       // Hero-Style Presets
       const presetField = el('div', 'studio-field');
       presetField.appendChild(el('div', 'studio-label-row', 'Stil-Preset (4 Varianten)'));
@@ -1246,6 +1363,8 @@ async function initClientMode(slug) {
       addRoRow('Standort', state.designer.slots.location_line);
       addRoRow('Faktenpunkte', (state.designer.slots.fact_pills || []).join(' · '));
       addRoRow('Logo im Bild', state.designer.slots.show_logo !== false ? 'An' : 'Aus');
+      const roFocus = normalizeBgFocus(state.designer.slots);
+      addRoRow('Bildfokus', `${roFocus.x} % horizontal · ${roFocus.y} % vertikal`);
       ctrlCard.appendChild(roList);
       leftCol.appendChild(ctrlCard);
 
@@ -1442,6 +1561,643 @@ async function initClientMode(slug) {
     return state.review.selectedIndices[adId];
   }
 
+  function buildTargetingCompassCard(options = {}) {
+    const mode = options.mode === 'compact' ? 'compact' : 'full';
+    const rerenderFn = typeof options.rerenderFn === 'function' ? options.rerenderFn : () => {};
+    const adsList = Array.isArray(studioData.ads) ? studioData.ads : [];
+    const adsCount = adsList.length;
+    const defaults = studioData.meta_defaults && typeof studioData.meta_defaults === 'object'
+      ? studioData.meta_defaults
+      : {};
+    const budgetMode = String(defaults.budget_mode || 'abo').toLowerCase() === 'cbo' ? 'cbo' : 'abo';
+    const rawDaily = Number(defaults.daily_budget_chf);
+    const dailyBudgetChf = Number.isFinite(rawDaily) && rawDaily > 0 ? rawDaily : 0;
+    const totalDailyChf = budgetMode === 'abo' ? Math.max(1, adsCount) * dailyBudgetChf : dailyBudgetChf;
+
+    let budgetBadgeText = 'Budget nach Freigabe';
+    if (dailyBudgetChf > 0) {
+      if (budgetMode === 'abo' && adsCount > 1) {
+        budgetBadgeText = `${adsCount}× ${formatChfCompact(dailyBudgetChf)}/Tag (Total ${formatChfCompact(totalDailyChf)})`;
+      } else {
+        budgetBadgeText = `${formatChfCompact(dailyBudgetChf)}/Tag (${budgetMode.toUpperCase()})`;
+      }
+    }
+
+    const rawLocs = defaults?.targeting?.geo_locations?.custom_locations;
+    const validLocs = Array.isArray(rawLocs)
+      ? rawLocs
+          .filter((l) => l && typeof l === 'object')
+          .map((l) => ({
+            lat: Number(l.latitude),
+            lon: Number(l.longitude),
+            radius: Number(l.radius)
+          }))
+          .filter((l) => Number.isFinite(l.lat) && Number.isFinite(l.lon) && Number.isFinite(l.radius) && l.radius > 0)
+      : [];
+
+    if (
+      state.ui.activeCircleIdx !== null &&
+      (!Number.isInteger(state.ui.activeCircleIdx) || state.ui.activeCircleIdx < 0 || state.ui.activeCircleIdx >= validLocs.length)
+    ) {
+      state.ui.activeCircleIdx = null;
+    }
+
+    let radiusBadgeText = 'Regionales Zielgebiet';
+    if (validLocs.length > 0) {
+      const firstRad = validLocs[0].radius;
+      const sameRad = validLocs.every((l) => Math.abs(l.radius - firstRad) < 0.05);
+      radiusBadgeText = sameRad
+        ? `${validLocs.length}× ${firstRad} km Korridor`
+        : `${validLocs.length} Suchkreise`;
+    } else {
+      const countries = Array.isArray(defaults?.targeting?.geo_locations?.countries)
+        ? defaults.targeting.geo_locations.countries.filter(Boolean).join(', ')
+        : String(defaults.country || 'CH');
+      radiusBadgeText = `Region ${countries || 'CH'}`;
+    }
+
+    const destText = String(defaults.destination_url || studioData.destination_display || '').trim();
+    const compass = studioData.targeting_compass && typeof studioData.targeting_compass === 'object'
+      ? studioData.targeting_compass
+      : null;
+
+    // Sauberer Fallback für Mandanten ohne targeting_compass oder ohne custom_locations
+    if (!compass || validLocs.length === 0) {
+      const fbCard = el('div', 'studio-card compass-card is-fallback');
+      fbCard.dataset.compassMode = 'fallback';
+      const bar = el('div', 'compass-bar');
+      const barLeft = el('div', 'compass-bar-left');
+      const titleSpan = el('span', 'compass-title-inline', 'Ausspielungs-Strategie & Zielgebiet');
+      titleSpan.prepend(createLucideIcon('map-pin', 16));
+      barLeft.appendChild(titleSpan);
+      barLeft.appendChild(el('span', 'studio-badge is-ok tabular-nums', budgetBadgeText));
+      barLeft.appendChild(el('span', 'studio-badge tabular-nums', radiusBadgeText));
+      if (destText) {
+        barLeft.appendChild(el('span', 'studio-badge', destText));
+      }
+      bar.appendChild(barLeft);
+      fbCard.appendChild(bar);
+      return fbCard;
+    }
+
+    const defaultColors = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#38bdf8', '#a855f7'];
+    const rawCirclesMeta = Array.isArray(compass.circles_meta) ? compass.circles_meta : [];
+    const circles = validLocs.map((loc, idx) => {
+      const m = rawCirclesMeta[idx] && typeof rawCirclesMeta[idx] === 'object' ? rawCirclesMeta[idx] : {};
+      const code = String(m.code || `K${idx + 1}`).trim();
+      return {
+        idx,
+        code,
+        shortLabel: String(m.short_label || code).trim(),
+        name: String(m.name || `${code} (${loc.radius} km)`).trim(),
+        color: normalizeHexColor(m.color, defaultColors[idx % defaultColors.length]),
+        lat: loc.lat,
+        lon: loc.lon,
+        radius: loc.radius
+      };
+    });
+
+    const rawPlaces = Array.isArray(compass.places) ? compass.places : [];
+    const places = rawPlaces
+      .filter((p) => p && typeof p === 'object')
+      .map((p) => ({
+        name: String(p.name || '').trim(),
+        lat: Number(p.lat),
+        lon: Number(p.lon),
+        type: String(p.type || 'target').toLowerCase(),
+        dx: Number.isFinite(Number(p.dx)) ? Number(p.dx) : 0,
+        dy: Number.isFinite(Number(p.dy)) ? Number(p.dy) : -9
+      }))
+      .filter((p) => p.name && Number.isFinite(p.lat) && Number.isFinite(p.lon));
+
+    const evaluatePlace = (pl, circleFilterIdx) => {
+      const subset = circleFilterIdx === null ? circles : [circles[circleFilterIdx]].filter(Boolean);
+      let bestCircle = subset[0] || circles[0];
+      let bestMargin = -Infinity;
+      let bestDist = Infinity;
+      let coverCount = 0;
+      for (const c of subset) {
+        const dist = haversineKm(pl.lat, pl.lon, c.lat, c.lon);
+        const margin = c.radius - dist;
+        if (margin >= 0) coverCount += 1;
+        if (margin > bestMargin) {
+          bestMargin = margin;
+          bestDist = dist;
+          bestCircle = c;
+        }
+      }
+      return {
+        inside: bestMargin >= 0,
+        marginKm: Number.isFinite(bestMargin) ? bestMargin : -99,
+        distKm: Number.isFinite(bestDist) ? bestDist : 99,
+        bestCircle,
+        coverCount
+      };
+    };
+
+    // Kompakte Zusammenfassung für Tab 4 (4. Bei Meta & Archiv)
+    if (mode === 'compact') {
+      const compCard = el('div', 'studio-card compass-card is-compact');
+      compCard.dataset.compassMode = 'compact';
+      const bar = el('div', 'compass-bar');
+      const barLeft = el('div', 'compass-bar-left');
+      const titleSpan = el('span', 'compass-title-inline', 'Ausspielungs-Strategie & Suchkorridor');
+      titleSpan.prepend(createLucideIcon('layers', 16));
+      barLeft.appendChild(titleSpan);
+      barLeft.appendChild(el('span', 'studio-badge is-ok tabular-nums', budgetBadgeText));
+      barLeft.appendChild(el('span', 'studio-badge tabular-nums', radiusBadgeText));
+      bar.appendChild(barLeft);
+
+      const jumpBtn = el('button', 'studio-btn compass-toggle-btn', 'Präzisionskarte in Tab 3');
+      jumpBtn.type = 'button';
+      jumpBtn.dataset.action = 'open-compass-tab3';
+      jumpBtn.prepend(createLucideIcon('map-pin', 14));
+      jumpBtn.addEventListener('click', () => {
+        state.ui.compassExpanded = true;
+        switchTab('review');
+      });
+      bar.appendChild(jumpBtn);
+      compCard.appendChild(bar);
+
+      const cGrid = el('div', 'compass-compact-grid');
+
+      const b1 = el('div', 'compass-compact-box');
+      b1.appendChild(el('span', 'release-meta-label', 'Kampagnen-Architektur'));
+      b1.appendChild(
+        el(
+          'span',
+          'release-meta-value',
+          `${compass.strategy_badge || 'ABO-Architektur'} · ${defaults.campaign_name || slug}`
+        )
+      );
+      cGrid.appendChild(b1);
+
+      const b2 = el('div', 'compass-compact-box');
+      b2.appendChild(el('span', 'release-meta-label', `${circles.length} Überlappende Suchkreise`));
+      b2.appendChild(
+        el(
+          'span',
+          'release-meta-value',
+          circles.map((c) => `${c.shortLabel} (${c.radius} km)`).join(' · ')
+        )
+      );
+      cGrid.appendChild(b2);
+
+      const rimHighlights = places
+        .filter((p) => p.type === 'target')
+        .map((p) => ({ name: p.name, ev: evaluatePlace(p, null) }))
+        .filter((x) => x.ev.inside)
+        .sort((a, b) => a.ev.marginKm - b.ev.marginKm)
+        .slice(0, 4)
+        .map((x) => `${x.name} (${x.ev.marginKm.toFixed(1)} km vor Rand)`);
+      if (rimHighlights.length > 0) {
+        const b3 = el('div', 'compass-compact-box');
+        b3.appendChild(el('span', 'release-meta-label', 'Geprüfte Rand-Reserve (Live Haversine)'));
+        b3.appendChild(el('span', 'release-meta-value', rimHighlights.join(' · ')));
+        cGrid.appendChild(b3);
+      }
+
+      if (destText) {
+        const b4 = el('div', 'compass-compact-box');
+        b4.appendChild(el('span', 'release-meta-label', 'Ziel-Landingpage'));
+        b4.appendChild(el('span', 'release-meta-value', destText));
+        cGrid.appendChild(b4);
+      }
+
+      compCard.appendChild(cGrid);
+      return compCard;
+    }
+
+    // Vollwertige, einklappbare Schweizer Präzisionskarte für Tab 3
+    const isExpanded = Boolean(state.ui.compassExpanded);
+    const card = el('div', 'studio-card compass-card');
+    card.id = 'review-compass-card';
+    card.dataset.compassMode = 'full';
+    card.dataset.compassExpanded = isExpanded ? 'true' : 'false';
+
+    const bar = el('div', 'compass-bar');
+    const barLeft = el('div', 'compass-bar-left');
+    const titleSpan = el(
+      'span',
+      'compass-title-inline',
+      isExpanded ? 'Ausspielungs-Strategie & Schweizer Suchkorridor' : 'Suchkorridor & Budget'
+    );
+    titleSpan.prepend(createLucideIcon('map-pin', 16));
+    barLeft.appendChild(titleSpan);
+    barLeft.appendChild(el('span', 'studio-badge is-ok tabular-nums', budgetBadgeText));
+    barLeft.appendChild(el('span', 'studio-badge tabular-nums', radiusBadgeText));
+    if (isExpanded && compass.strategy_badge) {
+      barLeft.appendChild(el('span', 'studio-badge', String(compass.strategy_badge)));
+    }
+    bar.appendChild(barLeft);
+
+    const toggleBtn = el(
+      'button',
+      'studio-btn compass-toggle-btn',
+      isExpanded ? 'Karte ausblenden' : 'Karte anzeigen'
+    );
+    toggleBtn.type = 'button';
+    toggleBtn.id = 'btn-toggle-compass';
+    toggleBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+    toggleBtn.appendChild(createLucideIcon(isExpanded ? 'chevronUp' : 'chevron-down', 15));
+    toggleBtn.addEventListener('click', () => {
+      state.ui.compassExpanded = !state.ui.compassExpanded;
+      rerenderFn();
+    });
+    bar.appendChild(toggleBtn);
+    card.appendChild(bar);
+
+    if (!isExpanded) {
+      return card;
+    }
+
+    const body = el('div', 'compass-body');
+
+    // Linke Spalte: Massstabsgetreues Inline-SVG (1 km X == 1 km Y)
+    const mapWrap = el('div', 'compass-map-wrap');
+    const rawBbox = compass.bbox && typeof compass.bbox === 'object' ? compass.bbox : {};
+    let minLat = Number(rawBbox.min_lat);
+    let maxLat = Number(rawBbox.max_lat);
+    let minLon = Number(rawBbox.min_lon);
+    let maxLon = Number(rawBbox.max_lon);
+    if (
+      !Number.isFinite(minLat) ||
+      !Number.isFinite(maxLat) ||
+      !Number.isFinite(minLon) ||
+      !Number.isFinite(maxLon) ||
+      maxLon - minLon <= 0.001 ||
+      maxLat - minLat <= 0.001
+    ) {
+      const lats = circles.map((c) => c.lat);
+      const lons = circles.map((c) => c.lon);
+      minLat = Math.min(...lats) - 0.18;
+      maxLat = Math.max(...lats) + 0.18;
+      minLon = Math.min(...lons) - 0.28;
+      maxLon = Math.max(...lons) + 0.28;
+    }
+
+    const centerLat = (minLat + maxLat) / 2;
+    const centerLon = (minLon + maxLon) / 2;
+    const kmPerDegLat = 111.19;
+    const kmPerDegLon = Math.max(10, 111.19 * Math.cos((centerLat * Math.PI) / 180));
+    const svgW = 640;
+    const svgH = 410;
+    const padX = 52;
+    const padTop = 30;
+    const padBottom = 46;
+    const spanLonKm = Math.max(8, (maxLon - minLon) * kmPerDegLon + 8);
+    const spanLatKm = Math.max(8, (maxLat - minLat) * kmPerDegLat + 10);
+    const pxPerKm = Math.min((svgW - padX * 2) / spanLonKm, (svgH - padTop - padBottom) / spanLatKm);
+    const cx = svgW / 2;
+    const cy = padTop + (svgH - padTop - padBottom) / 2;
+
+    const projectPt = (lat, lon) => {
+      const la = Number(lat);
+      const lo = Number(lon);
+      if (!Number.isFinite(la) || !Number.isFinite(lo) || !Number.isFinite(pxPerKm) || pxPerKm <= 0) {
+        return [cx, cy];
+      }
+      const x = cx + (lo - centerLon) * kmPerDegLon * pxPerKm;
+      const y = cy - (la - centerLat) * kmPerDegLat * pxPerKm;
+      return [Number(x.toFixed(1)), Number(y.toFixed(1))];
+    };
+
+    const svg = svgEl('svg', {
+      viewBox: `0 0 ${svgW} ${svgH}`,
+      class: 'compass-svg',
+      id: 'review-compass-svg',
+      role: 'img',
+      'aria-label': 'Schweizer Präzisionskarte der Meta-Suchkreise'
+    });
+
+    // Dezentrale 10-km-Rasterlinien
+    const step10Px = Math.max(24, 10 * pxPerKm);
+    for (let gx = (cx % step10Px); gx < svgW; gx += step10Px) {
+      svg.appendChild(
+        svgEl('line', {
+          x1: gx.toFixed(1),
+          y1: '0',
+          x2: gx.toFixed(1),
+          y2: String(svgH),
+          stroke: 'rgba(255,255,255,0.05)',
+          'stroke-width': '1'
+        })
+      );
+    }
+    for (let gy = (cy % step10Px); gy < svgH - 32; gy += step10Px) {
+      svg.appendChild(
+        svgEl('line', {
+          x1: '0',
+          y1: gy.toFixed(1),
+          x2: String(svgW),
+          y2: gy.toFixed(1),
+          stroke: 'rgba(255,255,255,0.05)',
+          'stroke-width': '1'
+        })
+      );
+    }
+
+    // Schweizer Seen-Polygone
+    const lakes = Array.isArray(compass.lakes) ? compass.lakes : [];
+    for (const lk of lakes) {
+      if (!lk || !Array.isArray(lk.pts) || lk.pts.length < 3) continue;
+      const ptsStr = lk.pts
+        .filter((pt) => Array.isArray(pt) && pt.length >= 2 && Number.isFinite(Number(pt[0])) && Number.isFinite(Number(pt[1])))
+        .map((pt) => projectPt(pt[0], pt[1]).join(','))
+        .join(' ');
+      if (ptsStr) {
+        svg.appendChild(
+          svgEl('polygon', {
+            points: ptsStr,
+            fill: '#38bdf8',
+            'fill-opacity': '0.24',
+            stroke: '#0284c7',
+            'stroke-opacity': '0.50',
+            'stroke-width': '1'
+          })
+        );
+      }
+    }
+
+    // Autobahnen A1 / A2
+    const highways = Array.isArray(compass.highways) ? compass.highways : [];
+    for (const hw of highways) {
+      if (!hw || !Array.isArray(hw.pts) || hw.pts.length < 2) continue;
+      const validPts = hw.pts.filter(
+        (pt) => Array.isArray(pt) && pt.length >= 2 && Number.isFinite(Number(pt[0])) && Number.isFinite(Number(pt[1]))
+      );
+      if (validPts.length < 2) continue;
+      const d = validPts
+        .map((pt, idx) => `${idx === 0 ? 'M' : 'L'}${projectPt(pt[0], pt[1]).join(',')}`)
+        .join(' ');
+      svg.appendChild(
+        svgEl('path', {
+          d,
+          fill: 'none',
+          stroke: '#94a3b8',
+          'stroke-opacity': '0.32',
+          'stroke-width': '2',
+          'stroke-dasharray': '5,4'
+        })
+      );
+      if (hw.name) {
+        const [hx, hy] = projectPt(validPts[0][0], validPts[0][1]);
+        svg.appendChild(
+          svgEl(
+            'text',
+            {
+              x: (hx + 6).toFixed(1),
+              y: (hy - 5).toFixed(1),
+              'font-size': '10',
+              'font-weight': '700',
+              fill: '#64748b'
+            },
+            String(hw.name)
+          )
+        );
+      }
+    }
+
+    // 4 überlappende 15-km-Kreise direkt aus meta_defaults.targeting
+    const activeCircleIdx = state.ui.activeCircleIdx;
+    for (const c of circles) {
+      const isShown = activeCircleIdx === null || activeCircleIdx === c.idx;
+      const [px, py] = projectPt(c.lat, c.lon);
+      const radPx = Math.max(2, c.radius * pxPerKm);
+      svg.appendChild(
+        svgEl('circle', {
+          cx: px.toFixed(1),
+          cy: py.toFixed(1),
+          r: radPx.toFixed(1),
+          fill: c.color,
+          'fill-opacity': isShown ? '0.14' : '0.02',
+          stroke: c.color,
+          'stroke-opacity': isShown ? '0.88' : '0.16',
+          'stroke-width': isShown ? '2' : '1'
+        })
+      );
+      if (isShown) {
+        svg.appendChild(
+          svgEl('circle', {
+            cx: px.toFixed(1),
+            cy: py.toFixed(1),
+            r: '3',
+            fill: c.color
+          })
+        );
+      }
+    }
+
+    // Live-Auslesezeile vorbereiten
+    const readoutEl = el('div', 'compass-readout');
+    readoutEl.id = 'compass-live-readout';
+
+    const formatReadoutForPlace = (pl) => {
+      const ev = evaluatePlace(pl, activeCircleIdx);
+      const scopeLabel = activeCircleIdx === null ? `${ev.coverCount}× gedeckt` : `Kreis ${ev.bestCircle.code}`;
+      if (ev.inside) {
+        return `${pl.name}: DRIN · ${ev.marginKm.toFixed(1)} km Reserve zum Rand (${ev.distKm.toFixed(1)}/${ev.bestCircle.radius} km zu ${ev.bestCircle.code}, ${scopeLabel})`;
+      }
+      return `${pl.name}: DRAUSSEN · ${Math.abs(ev.marginKm).toFixed(1)} km ausserhalb von ${ev.bestCircle.code} (Streuverlust vermieden)`;
+    };
+
+    const selectedPlaceObj = places.find((p) => p.name === state.ui.selectedPlaceName) || null;
+    if (selectedPlaceObj) {
+      readoutEl.textContent = formatReadoutForPlace(selectedPlaceObj);
+    } else if (activeCircleIdx !== null && circles[activeCircleIdx]) {
+      const ac = circles[activeCircleIdx];
+      readoutEl.textContent = `${ac.name}: Zentrum ${ac.lat.toFixed(4)}° N, ${ac.lon.toFixed(4)}° E · Radius ${ac.radius} km`;
+    } else {
+      readoutEl.textContent = `Live aus Meta-Targeting: ${circles.length}× ${circles[0].radius} km Suchkorridor · Ort antippen für exakte Rand-Reserve`;
+    }
+
+    // Referenzorte auf der Karte
+    for (const pl of places) {
+      const [tx, ty] = projectPt(pl.lat, pl.lon);
+      const ev = evaluatePlace(pl, activeCircleIdx);
+      const isHq = pl.type === 'hq';
+      const g = svgEl('g', { style: 'cursor:pointer' });
+
+      let dotColor = '#64748b';
+      let dotR = 3.8;
+      if (isHq) {
+        dotColor = '#ef4444';
+        dotR = 5.8;
+        g.appendChild(
+          svgEl('circle', {
+            cx: tx.toFixed(1),
+            cy: ty.toFixed(1),
+            r: '9.5',
+            fill: '#ef4444',
+            'fill-opacity': '0.24'
+          })
+        );
+      } else if (ev.inside) {
+        dotColor = '#22c55e';
+        dotR = 4.6;
+      }
+
+      g.appendChild(
+        svgEl('circle', {
+          cx: tx.toFixed(1),
+          cy: ty.toFixed(1),
+          r: String(dotR),
+          fill: dotColor,
+          stroke: '#090d14',
+          'stroke-width': '1.4'
+        })
+      );
+
+      const anchor = pl.dx < -4 ? 'end' : (pl.dx > 4 ? 'start' : 'middle');
+      const labelText = isHq ? `${pl.name} (HQ)` : pl.name;
+      g.appendChild(
+        svgEl(
+          'text',
+          {
+            x: (tx + pl.dx).toFixed(1),
+            y: (ty + pl.dy).toFixed(1),
+            'text-anchor': anchor,
+            'font-family': 'Inter, system-ui, sans-serif',
+            'font-size': isHq ? '12' : '11',
+            'font-weight': isHq || ev.inside ? '700' : '500',
+            fill: isHq ? '#ffffff' : (ev.inside ? '#f1f5f9' : '#64748b')
+          },
+          labelText
+        )
+      );
+
+      g.addEventListener('click', () => {
+        state.ui.selectedPlaceName = pl.name;
+        rerenderFn();
+      });
+      svg.appendChild(g);
+    }
+
+    // Massstabsbalken unten links (15 km Meta Mindest-Radius)
+    const refKm = circles[0].radius || 15;
+    const barPx = Math.min(180, Math.max(40, refKm * pxPerKm));
+    const scaleY = svgH - 16;
+    svg.appendChild(svgEl('line', { x1: '16', y1: String(scaleY), x2: (16 + barPx).toFixed(1), y2: String(scaleY), stroke: '#cbd5e1', 'stroke-width': '2' }));
+    svg.appendChild(svgEl('line', { x1: '16', y1: String(scaleY - 4), x2: '16', y2: String(scaleY + 4), stroke: '#cbd5e1', 'stroke-width': '2' }));
+    svg.appendChild(svgEl('line', { x1: (16 + barPx).toFixed(1), y1: String(scaleY - 4), x2: (16 + barPx).toFixed(1), y2: String(scaleY + 4), stroke: '#cbd5e1', 'stroke-width': '2' }));
+    svg.appendChild(
+      svgEl(
+        'text',
+        {
+          x: (16 + barPx / 2).toFixed(1),
+          y: String(scaleY - 7),
+          'text-anchor': 'middle',
+          'font-family': 'Inter, system-ui, sans-serif',
+          'font-size': '10.5',
+          'font-weight': '700',
+          fill: '#cbd5e1'
+        },
+        `${refKm} km (Meta Min.-Radius)`
+      )
+    );
+
+    // Legende unten rechts
+    svg.appendChild(svgEl('circle', { cx: String(svgW - 224), cy: String(scaleY - 1), r: '4.5', fill: '#22c55e' }));
+    svg.appendChild(
+      svgEl(
+        'text',
+        {
+          x: String(svgW - 215),
+          y: String(scaleY + 3),
+          'font-family': 'Inter, system-ui, sans-serif',
+          'font-size': '10.5',
+          fill: '#cbd5e1'
+        },
+        'Zielort (drin)'
+      )
+    );
+    svg.appendChild(svgEl('circle', { cx: String(svgW - 122), cy: String(scaleY - 1), r: '4', fill: '#64748b' }));
+    svg.appendChild(
+      svgEl(
+        'text',
+        {
+          x: String(svgW - 113),
+          y: String(scaleY + 3),
+          'font-family': 'Inter, system-ui, sans-serif',
+          'font-size': '10.5',
+          fill: '#94a3b8'
+        },
+        'Grossraum (draussen)'
+      )
+    );
+
+    mapWrap.appendChild(svg);
+    mapWrap.appendChild(readoutEl);
+    body.appendChild(mapWrap);
+
+    // Rechte Spalte: Kreis-Filter (Alle + K1..K4) & Live-Orts-Chips
+    const side = el('div', 'compass-side');
+    side.appendChild(el('span', 'studio-kicker', 'SUCHKREISE FILTERN (META CUSTOM LOCATIONS)'));
+
+    const filterGrid = el('div', 'compass-filter-grid');
+    const allBtn = el(
+      'button',
+      `compass-filter-btn is-span-all ${activeCircleIdx === null ? 'is-active' : ''}`,
+      `Alle ${circles.length} Kreise (je ${circles[0].radius} km)`
+    );
+    allBtn.type = 'button';
+    allBtn.dataset.circleFilter = 'all';
+    allBtn.setAttribute('aria-pressed', activeCircleIdx === null ? 'true' : 'false');
+    allBtn.prepend(createLucideIcon('layers', 14));
+    allBtn.addEventListener('click', () => {
+      state.ui.activeCircleIdx = null;
+      rerenderFn();
+    });
+    filterGrid.appendChild(allBtn);
+
+    for (const c of circles) {
+      const isAct = activeCircleIdx === c.idx;
+      const cBtn = el('button', `compass-filter-btn ${isAct ? 'is-active' : ''}`);
+      cBtn.type = 'button';
+      cBtn.dataset.circleFilter = String(c.idx);
+      cBtn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+      const dot = el('span', 'compass-dot');
+      dot.style.background = c.color;
+      cBtn.appendChild(dot);
+      cBtn.appendChild(el('span', '', c.name));
+      cBtn.addEventListener('click', () => {
+        state.ui.activeCircleIdx = c.idx;
+        rerenderFn();
+      });
+      filterGrid.appendChild(cBtn);
+    }
+    side.appendChild(filterGrid);
+
+    if (places.length > 0) {
+      side.appendChild(el('span', 'studio-kicker', 'RAND-RESERVE PRO ORT (LIVE BERECHNET)'));
+      const chipsWrap = el('div', 'compass-places-grid');
+      for (const pl of places) {
+        const ev = evaluatePlace(pl, activeCircleIdx);
+        const isHq = pl.type === 'hq';
+        const isSel = state.ui.selectedPlaceName === pl.name;
+        const cls = isHq ? 'is-hq' : (ev.inside ? 'is-inside' : 'is-outside');
+        const chipTxt = isHq
+          ? `${pl.name} · HQ (${ev.marginKm.toFixed(1)} km)`
+          : (ev.inside
+            ? `${pl.name} · ${ev.marginKm.toFixed(1)} km vor Rand`
+            : `${pl.name} · ${Math.abs(ev.marginKm).toFixed(1)} km draussen`);
+        const chip = el('button', `compass-place-chip ${cls}${isSel ? ' is-selected' : ''}`, chipTxt);
+        chip.type = 'button';
+        chip.dataset.placeName = pl.name;
+        chip.addEventListener('click', () => {
+          state.ui.selectedPlaceName = pl.name;
+          rerenderFn();
+        });
+        chipsWrap.appendChild(chip);
+      }
+      side.appendChild(chipsWrap);
+    }
+
+    body.appendChild(side);
+    card.appendChild(body);
+    return card;
+  }
+
   function renderReviewTab() {
     const panel = document.getElementById('tab-review');
     clearNode(panel);
@@ -1451,6 +2207,8 @@ async function initClientMode(slug) {
       panel.appendChild(el('div', 'studio-card', 'Keine Anzeigen konfiguriert.'));
       return;
     }
+
+    panel.appendChild(buildTargetingCompassCard({ mode: 'full', rerenderFn: renderReviewTab }));
 
     // Stepper mit Server-Status (ad_statuses)
     const stepper = el('div', 'review-stepper');
@@ -1534,7 +2292,9 @@ async function initClientMode(slug) {
       // Oberes Story-Overlay (<= 12.5 %)
       const topOverlay = el('div', 'story-overlay-top');
       const progTrack = el('div', 'story-progress-track');
-      for (let s = 0; s < 3; s++) {
+      const storySegCount = Math.max(1, ads.length);
+      progTrack.style.gridTemplateColumns = `repeat(${storySegCount}, minmax(0, 1fr))`;
+      for (let s = 0; s < storySegCount; s++) {
         progTrack.appendChild(el('div', `story-progress-seg ${s <= state.review.activeAdIndex ? 'is-done' : ''}`));
       }
       topOverlay.appendChild(progTrack);
@@ -2099,6 +2859,8 @@ async function initClientMode(slug) {
     const panel = document.getElementById('tab-releases');
     if (!panel) return;
     clearNode(panel);
+
+    panel.appendChild(buildTargetingCompassCard({ mode: 'compact', rerenderFn: renderReleasesTab }));
 
     const allItems = Array.isArray(state.releases.items) ? state.releases.items : [];
     const activePausedCount = allItems.filter((r) => r.status !== 'archived').length;
