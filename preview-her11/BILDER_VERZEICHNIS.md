@@ -5,7 +5,7 @@
 > **Lokaler Ordner (VPS & Git):** `preview-her11/`  
 > **Cloudflare-Basis-URL:** [vorschau.magnet-xs.ch/her11/](https://vorschau.magnet-xs.ch/her11/)  
 > **Bestand:** **36 Assets** (29.65 MB gesamt) · **🟢 19 aktiv im HTML** · **⚪ 17 frei im Bild-Pool** · **Externe Hotlinks: 0**  
-> **Letzte Aktualisierung:** 04.12.2026 20:18 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
+> **Letzte Aktualisierung:** 04.12.2026 20:21 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
 
 ---
 
