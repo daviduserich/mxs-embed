@@ -44,3 +44,5 @@
 - `2026-12-04 19:43:38` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (182.3 ms).
 - `2026-12-04 19:43:38` · **Farben, Menü & KI-Design gespeichert:** `Individuelle Konfiguration` + 7 Menüpunkte (underline) auf allen Unterseiten (7 Dateien) aktiviert.
 - `2026-12-04 19:45:40` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (137.7 ms).
+- `2026-12-04 19:45:45` · **🖼️ Foto hochgeladen:** `sportlerin-steigt-in-die-strassenbahn.png` (1995.1 KB) | Bereit für 1-Klick-Tausch | 🚀 Commit `feat(assets): [preview-her11] upload image sportlerin-steigt-in-die-strassenbahn.png (1995.1 KB) [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-04 19:46:08` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (115.5 ms).
