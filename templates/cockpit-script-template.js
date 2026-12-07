@@ -4087,7 +4087,7 @@ function acpCleanSectionElementForExport(secEl, secId) {
     }
     imgs[k].removeAttribute("data-acp-image");
     imgs[k].removeAttribute("data-acp-current-src");
-    imgs[k].classList.remove("acp-img-selected");
+    imgs[k].classList.remove("acp-img-selected", "acp-img-warn-quality", "acp-img-low-quality");
   }
   clone.classList.remove("acp-inline-dirty-section");
   clone.removeAttribute("data-acp-editable");
@@ -5089,6 +5089,26 @@ function acpApplyInlineEditToIframe(doc) {
       '  outline-offset: 3px !important;' +
       '  box-shadow: 0 0 16px rgba(16, 185, 129, 0.45) !important;' +
       '}' +
+      '[data-acp-image="true"].acp-img-selected.acp-img-warn-quality {' +
+      '  outline: 3px solid #f59e0b !important;' +
+      '  box-shadow: 0 0 16px rgba(245, 158, 11, 0.45) !important;' +
+      '}' +
+      '[data-acp-image="true"].acp-img-selected.acp-img-low-quality {' +
+      '  outline: 3px solid #ef4444 !important;' +
+      '  box-shadow: 0 0 20px rgba(239, 68, 68, 0.65) !important;' +
+      '}' +
+      '.acp-image-toolbar.acp-tb-two-row {' +
+      '  flex-direction: column !important;' +
+      '  align-items: stretch !important;' +
+      '  gap: 6px !important;' +
+      '  padding: 7px 10px !important;' +
+      '}' +
+      '.acp-tb-row {' +
+      '  display: flex;' +
+      '  align-items: center;' +
+      '  flex-wrap: wrap;' +
+      '  gap: 5px;' +
+      '}' +
       '.acp-image-toolbar {' +
       '  position: absolute !important;' +
       '  z-index: 999999 !important;' +
@@ -5300,13 +5320,72 @@ function acpApplyInlineEditToIframe(doc) {
     return { x: x, y: y };
   }
 
+  function acpParseImageZoom(img) {
+    if (!img || !img.style) return 1;
+    var tf = String(img.style.transform || "");
+    var m = tf.match(/scale\(([0-9.]+)\)/i);
+    if (!m) return 1;
+    var z = parseFloat(m[1]);
+    return (isNaN(z) || z < 1) ? 1 : Math.min(2.5, z);
+  }
+
+  function acpApplyZoomClip(img, zoom, xPct, yPct) {
+    var z = Math.max(1, Math.min(2.5, Math.round(zoom * 100) / 100));
+    var cx = Math.max(0, Math.min(100, Math.round(xPct)));
+    var cy = Math.max(0, Math.min(100, Math.round(yPct)));
+    if (z <= 1.001) {
+      img.style.transform = "";
+      img.style.transformOrigin = "";
+      img.style.clipPath = "";
+      return 1;
+    }
+    var factor = 1 - (1 / z);
+    var tIns = (cy * factor).toFixed(2);
+    var rIns = ((100 - cx) * factor).toFixed(2);
+    var bIns = ((100 - cy) * factor).toFixed(2);
+    var lIns = (cx * factor).toFixed(2);
+    var br = "0px";
+    try {
+      if (doc.defaultView && doc.defaultView.getComputedStyle) {
+        br = doc.defaultView.getComputedStyle(img).borderRadius || "0px";
+      }
+    } catch (_) {}
+    img.style.transformOrigin = cx + "% " + cy + "%";
+    img.style.transform = "scale(" + z.toFixed(2) + ")";
+    img.style.clipPath = "inset(" + tIns + "% " + rIns + "% " + bIns + "% " + lIns + "% round " + br + ")";
+    return z;
+  }
+
+  function acpEvaluateImageQuality(img) {
+    var nw = img.naturalWidth || 0;
+    var nh = img.naturalHeight || 0;
+    var rw = img.offsetWidth || 1;
+    var rh = img.offsetHeight || 1;
+    var z = acpParseImageZoom(img);
+    if (!nw || !nh) return { level: "ok", ratio: 2, label: "Scharf", detail: "" };
+    var fit = (img.style.objectFit || "").toLowerCase();
+    if (!fit && doc.defaultView && doc.defaultView.getComputedStyle) {
+      try { fit = (doc.defaultView.getComputedStyle(img).objectFit || "cover").toLowerCase(); } catch (_) {}
+    }
+    var baseRatio = (fit === "contain") ? Math.max(nw / rw, nh / rh) : Math.min(nw / rw, nh / rh);
+    var eff = baseRatio / z;
+    var detail = "Original " + nw + "×" + nh + " px · Effektive Dichte " + eff.toFixed(2) + "×";
+    if (eff < 1.0) {
+      return { level: "low", ratio: eff, label: "Achtung: Qualität zu tief!", detail: detail };
+    }
+    if (eff < 1.4) {
+      return { level: "warn", ratio: eff, label: "Limit (" + eff.toFixed(1) + "×)", detail: detail };
+    }
+    return { level: "ok", ratio: eff, label: "Scharf", detail: detail };
+  }
+
   function acpDeselectImage() {
     if (typeof currentImagePanCleanup === "function") {
       try { currentImagePanCleanup(); } catch (_) {}
       currentImagePanCleanup = null;
     }
     if (currentSelectedImg) {
-      currentSelectedImg.classList.remove("acp-img-selected");
+      currentSelectedImg.classList.remove("acp-img-selected", "acp-img-warn-quality", "acp-img-low-quality");
       if (currentSelectedImg.style && (currentSelectedImg.style.cursor === "grab" || currentSelectedImg.style.cursor === "grabbing")) {
         currentSelectedImg.style.cursor = "";
       }
@@ -5330,6 +5409,38 @@ function acpApplyInlineEditToIframe(doc) {
     var panReadout = tb.querySelector(".acp-tb-pan-readout");
     if (panReadout) {
       panReadout.textContent = pos.x + "% · " + pos.y + "%";
+    }
+    var zVal = acpParseImageZoom(img);
+    var zoomReadout = tb.querySelector(".acp-tb-zoom-val");
+    if (zoomReadout) {
+      zoomReadout.textContent = Math.round(zVal * 100) + "%";
+    }
+    var fitBtn = tb.querySelector('[data-action="fit-toggle"]');
+    if (fitBtn) {
+      var isContain = ((img.style.objectFit || "").toLowerCase() === "contain");
+      fitBtn.classList.toggle("is-active", isContain);
+      fitBtn.textContent = isContain ? "Ganz zeigen ✓" : "Ganz zeigen";
+    }
+    var qual = acpEvaluateImageQuality(img);
+    img.classList.toggle("acp-img-low-quality", qual.level === "low");
+    img.classList.toggle("acp-img-warn-quality", qual.level === "warn");
+    var qBadge = tb.querySelector(".acp-tb-quality-badge");
+    if (qBadge) {
+      qBadge.textContent = qual.label;
+      qBadge.title = qual.detail || "Live-Qualitätsprüfung anhand der echten Original-Auflösung";
+      if (qual.level === "low") {
+        qBadge.style.background = "rgba(239,68,68,0.22)";
+        qBadge.style.borderColor = "rgba(239,68,68,0.65)";
+        qBadge.style.color = "#fecaca";
+      } else if (qual.level === "warn") {
+        qBadge.style.background = "rgba(245,158,11,0.18)";
+        qBadge.style.borderColor = "rgba(245,158,11,0.5)";
+        qBadge.style.color = "#fde68a";
+      } else {
+        qBadge.style.background = "rgba(16,185,129,0.16)";
+        qBadge.style.borderColor = "rgba(16,185,129,0.38)";
+        qBadge.style.color = "#6ee7b7";
+      }
     }
 
     var buttons = tb.querySelectorAll("button");
@@ -5407,27 +5518,39 @@ function acpApplyInlineEditToIframe(doc) {
 
     var tb = doc.createElement("div");
     tb.id = "acp-active-image-toolbar";
-    tb.className = "acp-image-toolbar";
+    tb.className = "acp-image-toolbar acp-tb-two-row";
     tb.innerHTML =
-      '<span style="color:#34d399; font-weight:800; font-size:11px; display:inline-flex; align-items:center; gap:4px;"><span>BILD</span></span>' +
-      '<button type="button" class="tb-btn-swap-forward" data-action="swap-forward" title="Foto direkt aus der Mediathek tauschen" style="background:linear-gradient(135deg,#f0852d 0%,#d4651a 100%) !important; border-color:rgba(255,255,255,0.28) !important; color:#ffffff !important; display:inline-flex !important; align-items:center !important; gap:4px !important;">' + acpSwapImgSvg + '<span>Foto tauschen</span></button>' +
-      '<span class="tb-sep"></span>' +
-      '<span style="color:#94a3b8; font-size:10px; font-weight:700;">HÖHE:</span>' +
-      '<button type="button" data-action="size" data-val="260" title="Kompakte Höhe (260px)">S · 260</button>' +
-      '<button type="button" data-action="size" data-val="360" title="Mittlere Höhe (360px)">M · 360</button>' +
-      '<button type="button" data-action="size" data-val="480" title="Grosse Höhe (480px)">L · 480</button>' +
-      '<span style="display:inline-flex;align-items:center;gap:3px;margin-left:2px;" title="Exakte Höhe in Pixel eintippen (80 bis 900)">' +
-        '<input type="number" class="acp-tb-height-input" min="80" max="900" step="10" value="' + Math.round(img.offsetHeight || 300) + '" aria-label="Exakte Höhe in Pixel" style="width:58px;height:24px;padding:0 5px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:rgba(15,23,42,0.85);color:#ffffff;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;outline:none;">' +
-        '<span style="color:#94a3b8;font-size:10px;font-weight:700;">px</span>' +
-      '</span>' +
-      '<span class="tb-sep"></span>' +
-      '<span style="color:#94a3b8; font-size:10px; font-weight:700;" title="Bild direkt mit der Maus packen & in alle 4 Richtungen ziehen oder Pfeiltasten nutzen">AUSSCHNITT:</span>' +
-      '<button type="button" data-action="focus" data-val="50% 0%" title="Oben fokussieren (50% 0%)" style="display:inline-flex;align-items:center;gap:3px;">' + acpArrowUpSvg + '<span>Oben</span></button>' +
-      '<button type="button" data-action="focus" data-val="50% 50%" title="Mitte zurücksetzen (50% 50%)" style="display:inline-flex;align-items:center;gap:3px;">' + acpTargetSvg + '<span>Mitte</span></button>' +
-      '<button type="button" data-action="focus" data-val="50% 100%" title="Unten fokussieren (50% 100%)" style="display:inline-flex;align-items:center;gap:3px;">' + acpArrowDownSvg + '<span>Unten</span></button>' +
-      '<span class="acp-tb-pan-readout" title="Bild mit Maus in alle 4 Richtungen ziehen oder Pfeiltasten (Shift = 10%)" style="color:#34d399;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;padding:2px 6px;border-radius:4px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.3);white-space:nowrap;">50% · 50%</span>' +
-      '<span class="tb-sep"></span>' +
-      '<button type="button" data-action="close" title="Schliessen (ESC)" style="background:rgba(239,68,68,0.2) !important; border-color:rgba(239,68,68,0.4) !important; color:#fca5a5 !important; padding:3px 7px !important;">×</button>';
+      '<div class="acp-tb-row">' +
+        '<span style="color:#34d399; font-weight:800; font-size:11px; display:inline-flex; align-items:center; gap:4px;"><span>BILD</span></span>' +
+        '<button type="button" class="tb-btn-swap-forward" data-action="swap-forward" title="Foto direkt aus der Mediathek tauschen" style="background:linear-gradient(135deg,#f0852d 0%,#d4651a 100%) !important; border-color:rgba(255,255,255,0.28) !important; color:#ffffff !important; display:inline-flex !important; align-items:center !important; gap:4px !important;">' + acpSwapImgSvg + '<span>Foto tauschen</span></button>' +
+        '<span class="tb-sep"></span>' +
+        '<span style="color:#94a3b8; font-size:10px; font-weight:700;">HÖHE:</span>' +
+        '<button type="button" data-action="size" data-val="260" title="Kompakte Höhe (260px)">S · 260</button>' +
+        '<button type="button" data-action="size" data-val="360" title="Mittlere Höhe (360px)">M · 360</button>' +
+        '<button type="button" data-action="size" data-val="480" title="Grosse Höhe (480px)">L · 480</button>' +
+        '<span style="display:inline-flex;align-items:center;gap:3px;margin-left:2px;" title="Exakte Höhe in Pixel eintippen (80 bis 900)">' +
+          '<input type="number" class="acp-tb-height-input" min="80" max="900" step="10" value="' + Math.round(img.offsetHeight || 300) + '" aria-label="Exakte Höhe in Pixel" style="width:58px;height:24px;padding:0 5px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:rgba(15,23,42,0.85);color:#ffffff;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;outline:none;">' +
+          '<span style="color:#94a3b8;font-size:10px;font-weight:700;">px</span>' +
+        '</span>' +
+        '<span class="tb-sep"></span>' +
+        '<button type="button" data-action="fit-toggle" title="Komplettes Foto ohne Beschnitt einpassen (object-fit: contain)">Ganz zeigen</button>' +
+        '<button type="button" data-action="close" title="Schliessen (ESC)" style="margin-left:auto; background:rgba(239,68,68,0.2) !important; border-color:rgba(239,68,68,0.4) !important; color:#fca5a5 !important; padding:3px 7px !important;">×</button>' +
+      '</div>' +
+      '<div class="acp-tb-row">' +
+        '<span style="color:#94a3b8; font-size:10px; font-weight:700;" title="Zoom per Buttons oder Strg/Cmd + Mausrad direkt auf dem Bild">ZOOM:</span>' +
+        '<button type="button" data-action="zoom-step" data-val="-0.1" title="Herauszoomen (-10 % oder Strg + Mausrad)" style="padding:3px 8px !important;font-weight:800;">−</button>' +
+        '<span class="acp-tb-zoom-val" title="Strg/Cmd + Mausrad auf dem Bild zum Zoomen" style="color:#f8fafc;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;min-width:36px;text-align:center;">100%</span>' +
+        '<button type="button" data-action="zoom-step" data-val="0.1" title="Hineinzoomen (+10 % oder Strg + Mausrad)" style="padding:3px 8px !important;font-weight:800;">+</button>' +
+        '<button type="button" data-action="zoom-reset" title="Zoom auf 100 % zurücksetzen">100%</button>' +
+        '<span class="tb-sep"></span>' +
+        '<span style="color:#94a3b8; font-size:10px; font-weight:700;" title="Bild mit Maus packen & in alle 4 Richtungen ziehen oder Pfeiltasten nutzen">AUSSCHNITT:</span>' +
+        '<button type="button" data-action="focus" data-val="50% 0%" title="Oben fokussieren" style="display:inline-flex;align-items:center;gap:3px;">' + acpArrowUpSvg + '<span>Oben</span></button>' +
+        '<button type="button" data-action="focus" data-val="50% 50%" title="Mitte zurücksetzen" style="display:inline-flex;align-items:center;gap:3px;">' + acpTargetSvg + '<span>Mitte</span></button>' +
+        '<button type="button" data-action="focus" data-val="50% 100%" title="Unten fokussieren" style="display:inline-flex;align-items:center;gap:3px;">' + acpArrowDownSvg + '<span>Unten</span></button>' +
+        '<span class="acp-tb-pan-readout" title="Maus-Ziehen oder Pfeiltasten (Shift = 10%)" style="color:#94a3b8;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;padding:2px 6px;border-radius:4px;background:rgba(148,163,184,0.12);border:1px solid rgba(148,163,184,0.25);white-space:nowrap;">50% · 50%</span>' +
+        '<span class="tb-sep"></span>' +
+        '<span class="acp-tb-quality-badge" title="Live-Qualitätsprüfung anhand der echten Original-Auflösung" style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:4px;border:1px solid rgba(16,185,129,0.38);background:rgba(16,185,129,0.16);color:#6ee7b7;white-space:nowrap;">Scharf</span>' +
+      '</div>';
 
     function markImgSectionDirty() {
       var secInfo = acpResolveInlineSection(img);
@@ -5458,8 +5581,22 @@ function acpApplyInlineEditToIframe(doc) {
     function applyPanXY(xPct, yPct) {
       var cx = Math.max(0, Math.min(100, Math.round(xPct)));
       var cy = Math.max(0, Math.min(100, Math.round(yPct)));
-      img.style.objectFit = "cover";
+      if ((img.style.objectFit || "").toLowerCase() !== "contain") {
+        img.style.objectFit = "cover";
+      }
       img.style.objectPosition = cx + "% " + cy + "%";
+      var curZ = acpParseImageZoom(img);
+      if (curZ > 1.001) acpApplyZoomClip(img, curZ, cx, cy);
+      acpUpdateImageToolbarActiveStates(tb, img);
+      markImgSectionDirty();
+    }
+
+    function applyZoomLevel(nextZoom) {
+      var pos = acpParseObjectPosition(img);
+      var z = acpApplyZoomClip(img, nextZoom, pos.x, pos.y);
+      if (z > 1.001 && (img.style.objectFit || "").toLowerCase() === "contain") {
+        img.style.objectFit = "cover";
+      }
       acpUpdateImageToolbarActiveStates(tb, img);
       markImgSectionDirty();
     }
@@ -5502,6 +5639,27 @@ function acpApplyInlineEditToIframe(doc) {
       } else if (action === "focus") {
         img.style.objectFit = "cover";
         img.style.objectPosition = val;
+        var posAfter = acpParseObjectPosition(img);
+        var curZAfter = acpParseImageZoom(img);
+        if (curZAfter > 1.001) acpApplyZoomClip(img, curZAfter, posAfter.x, posAfter.y);
+        acpUpdateImageToolbarActiveStates(tb, img);
+        markImgSectionDirty();
+      } else if (action === "zoom-step") {
+        var deltaZ = parseFloat(val) || 0;
+        applyZoomLevel(acpParseImageZoom(img) + deltaZ);
+      } else if (action === "zoom-reset") {
+        applyZoomLevel(1);
+      } else if (action === "fit-toggle") {
+        var curFit = (img.style.objectFit || "").toLowerCase();
+        if (curFit === "contain") {
+          img.style.objectFit = "cover";
+          img.style.backgroundColor = "";
+        } else {
+          applyZoomLevel(1);
+          img.style.objectFit = "contain";
+          img.style.objectPosition = "50% 50%";
+          img.style.backgroundColor = "#f8fafc";
+        }
         acpUpdateImageToolbarActiveStates(tb, img);
         markImgSectionDirty();
       }
@@ -5540,6 +5698,8 @@ function acpApplyInlineEditToIframe(doc) {
         var ny = Math.max(0, Math.min(100, Math.round(panStartY - (dy / refH) * 100)));
         img.style.objectFit = "cover";
         img.style.objectPosition = nx + "% " + ny + "%";
+        var panZ = acpParseImageZoom(img);
+        if (panZ > 1.001) acpApplyZoomClip(img, panZ, nx, ny);
         var pr = tb.querySelector(".acp-tb-pan-readout");
         if (pr) pr.textContent = nx + "% · " + ny + "%";
         if (handle) handle.innerHTML = acpResizeSvg + ' <span>Ausschnitt: ' + nx + '% · ' + ny + '%</span>';
@@ -5583,11 +5743,21 @@ function acpApplyInlineEditToIframe(doc) {
       else if (e.key === "ArrowDown") { e.preventDefault(); applyPanXY(cur.x, cur.y + step); }
     }
 
+    function onImgWheelZoom(e) {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var stepZ = e.deltaY < 0 ? 0.1 : -0.1;
+      applyZoomLevel(acpParseImageZoom(img) + stepZ);
+    }
+
     img.addEventListener("mousedown", onImgMouseDown);
+    img.addEventListener("wheel", onImgWheelZoom, { passive: false });
     doc.addEventListener("keydown", onArrowKeyPan);
     try { window.addEventListener("keydown", onArrowKeyPan); } catch (_) {}
     currentImagePanCleanup = function() {
       img.removeEventListener("mousedown", onImgMouseDown);
+      img.removeEventListener("wheel", onImgWheelZoom);
       doc.removeEventListener("keydown", onArrowKeyPan);
       try { window.removeEventListener("keydown", onArrowKeyPan); } catch (_) {}
     };
@@ -5790,7 +5960,7 @@ function acpRemoveInlineEditFromIframe(doc) {
   var imgs = doc.querySelectorAll('[data-acp-image="true"]');
   for (var k = 0; k < imgs.length; k++) {
     imgs[k].removeAttribute("data-acp-image");
-    imgs[k].classList.remove("acp-img-selected");
+    imgs[k].classList.remove("acp-img-selected", "acp-img-warn-quality", "acp-img-low-quality");
     if (imgs[k].style && (imgs[k].style.cursor === "grab" || imgs[k].style.cursor === "grabbing")) imgs[k].style.cursor = "";
   }
   var dirtySecs = doc.querySelectorAll('.acp-inline-dirty-section');
