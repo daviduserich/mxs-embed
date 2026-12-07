@@ -5,7 +5,7 @@
 > **Lokaler Ordner (VPS & Git):** `preview-autohauser/`  
 > **Cloudflare-Basis-URL:** [vorschau.magnet-xs.ch/autohauser-vollversion/](https://vorschau.magnet-xs.ch/autohauser-vollversion/)  
 > **Bestand:** **67 Assets** (9.30 MB gesamt) · **🟢 41 aktiv im HTML** · **⚪ 26 frei im Bild-Pool** · **Externe Hotlinks: 0**  
-> **Letzte Aktualisierung:** 07.12.2026 19:51 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
+> **Letzte Aktualisierung:** 07.12.2026 19:52 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
 
 ---
 
@@ -13,7 +13,7 @@
 
 | Nr. | Dateiname (Lokal) | Kategorie | Auflösung & Grösse | Verwendet auf Seite(n) | SEO/GEO Alt-Text | Direkt-Link auf Cloudflare |
 |---:|---|---|---|---|---|---|
-| 1 | `images/blind-portait.jpg` | Referenz, Projekt & Angebot (`ref`) | 600×600 px · 17.3 KB (JPG) | 🟢 Aktiv in `beschriftung.html`, `classics.html`, `index.html`, `karriere.html`, `ratgeber.html`, `schaden-kontakt.html`, `team-unternehmen.html` | Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Blind Portait: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) | [vorschau.magnet-xs.ch/autohauser-vollversion/images/blind-portait.jpg](https://vorschau.magnet-xs.ch/autohauser-vollversion/images/blind-portait.jpg) |
+| 1 | `images/blind-portait.jpg` | Referenz, Projekt & Angebot (`ref`) | 600×600 px · 17.3 KB (JPG) | 🟢 Aktiv in `beschriftung.html`, `classics.html`, `index.html`, `karriere.html`, `ratgeber.html`, `schaden-kontakt.html`, `team-unternehmen.html` | Ihr Platz im Team? | [vorschau.magnet-xs.ch/autohauser-vollversion/images/blind-portait.jpg](https://vorschau.magnet-xs.ch/autohauser-vollversion/images/blind-portait.jpg) |
 | 2 | `images/dominik-zussner-portrait-600x600-vorab.jpg` | Team, Porträt & Kader (`team`) | 600×600 px · 123.9 KB (JPG) | 🟢 Aktiv in `team-unternehmen.html` | Dominik Zussner – Schadenmanager | [vorschau.magnet-xs.ch/autohauser-vollversion/images/dominik-zussner-portrait-600x600-vorab.jpg](https://vorschau.magnet-xs.ch/autohauser-vollversion/images/dominik-zussner-portrait-600x600-vorab.jpg) |
 | 3 | `assets/20190618_tatjana-klein.jpeg` | Referenz, Projekt & Angebot (`ref`) | 231×300 px · 14.1 KB (JPG) | 🟢 Aktiv in `team-unternehmen.html` | Tatjana de Rose – Administration &amp; Rechnungswesen (Kauffrau EFZ) | [vorschau.magnet-xs.ch/autohauser-vollversion/assets/20190618_tatjana-klein.jpeg](https://vorschau.magnet-xs.ch/autohauser-vollversion/assets/20190618_tatjana-klein.jpeg) |
 | 4 | `assets/20220609_javi-klein.jpeg` | Referenz, Projekt & Angebot (`ref`) | 243×300 px · 16.0 KB (JPG) | 🟢 Aktiv in `team-unternehmen.html` | Javier Jimenez – Betriebsleiter · Schadenmanager | [vorschau.magnet-xs.ch/autohauser-vollversion/assets/20220609_javi-klein.jpeg](https://vorschau.magnet-xs.ch/autohauser-vollversion/assets/20220609_javi-klein.jpeg) |

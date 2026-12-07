@@ -33,3 +33,5 @@
 - `2026-12-07 19:49:49` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (159.1 ms).
 - `2026-12-07 19:49:52` · **⚡ Sektion aktualisiert:** `[team-ansprechpersonen]` in `team-unternehmen.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-autohauser] update [team-ansprechpersonen] in team-unternehmen.html at 2026-12-07 19:49:49 [by:david.huegli@magnet-xs.com|platform_owner]`
 - `2026-12-07 19:51:18` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (190.4 ms).
+- `2026-12-07 19:51:21` · **🖼️ Foto hochgeladen:** `blind-portait.jpg` (17.3 KB) | Bereit für 1-Klick-Tausch | 🚀 Commit `feat(assets): [preview-autohauser] upload image blind-portait.jpg (17.3 KB) [by:david.huegli@magnet-xs.com|platform_owner]`
+- `2026-12-07 19:52:20` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+1), `llms.txt` & `sitemap.xml` automatisch aktualisiert (161.2 ms).
