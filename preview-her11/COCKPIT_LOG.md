@@ -167,3 +167,5 @@
 - `2026-12-07 18:38:40` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (136.1 ms).
 - `2026-12-07 18:38:44` · **⚡ Sektion aktualisiert:** `[ueber-hero]` in `ueber-uns.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [ueber-hero] in ueber-uns.html at 2026-12-07 18:38:40 [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-07 18:40:31` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (139.3 ms).
+- `2026-12-07 18:40:34` · **⚡ Sektion aktualisiert:** `[top-bar]` in `ausbildung.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [top-bar] in ausbildung.html at 2026-12-07 18:40:31 [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-07 18:40:34` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (123.0 ms).
