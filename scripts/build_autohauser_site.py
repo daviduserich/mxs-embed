@@ -151,6 +151,7 @@ h1, h2, h3, h4 {
   margin: 0 0 12px 0;
   line-height: 1.18;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 h1 { font-size: clamp(1.85rem, 3.4vw, 2.7rem); font-weight: 800; }
 h2 { font-size: clamp(1.45rem, 2.5vw, 2.05rem); font-weight: 800; }
@@ -182,8 +183,15 @@ img { max-width: 100%; height: auto; display: block; }
   padding: 0;
 }
 .section-head {
-  max-width: 720px;
-  margin-bottom: 36px;
+  max-width: none;
+  margin-bottom: 40px;
+}
+.section-head h2 {
+  max-width: 100%;
+}
+.section-head p {
+  max-width: 64ch;
+  text-wrap: pretty;
 }
 .section { padding: 72px 0; }
 .section-alt { background: var(--bg-alt); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
@@ -404,8 +412,8 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 40px;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 24px;
   align-items: stretch;
 }
 .hero-grid > div:first-child {
@@ -486,7 +494,19 @@ img { max-width: 100%; height: auto; display: block; }
 /* Grids & Cards (Kompatibel mit Stil- & Handschrift-Matrix + S-31) */
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+section[data-section="leistungen"] .card {
+  background: transparent;
+  border: none;
+  border-top: 2px solid var(--navy);
+  border-radius: 0;
+  padding: 24px 0 8px 0;
+  box-shadow: none;
+}
+section[data-section="leistungen"] .grid-2 {
+  column-gap: 24px;
+  row-gap: 40px;
+}
 
 .card, .content-card, .service-card, .feature-card, .founder-card {
   background: var(--surface);
