@@ -7664,7 +7664,7 @@ function acpFetchServerLog() {
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
 var ACP_COCKPIT_VERSION = "v4.0.0";
-var ACP_COCKPIT_BUILD = "2026-12-04 21:08";
+var ACP_COCKPIT_BUILD = "2026-12-07 16:41";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -9835,9 +9835,14 @@ function acpHandleSlotClick(data) {
 
   var targetHint = document.getElementById("acp-swap-target-hint");
   var actionsBox = document.getElementById("acp-swap-actions");
-  var cleanOld = acpTargetSwapSlot.currentSrc.split('/').pop() || acpTargetSwapSlot.slot;
-  var cleanNew = acpSelectedSwapImage.filename;
-  acpLog("swap", "Tauschziel im Inserat gewählt: " + cleanOld + " → " + cleanNew, "Datei: " + activeFile + " · Slot: " + acpTargetSwapSlot.slot);
+  var cleanOld = (acpTargetSwapSlot.currentSrc.split('/').pop() || acpTargetSwapSlot.slot).split('?')[0].trim();
+  var cleanNew = (acpSelectedSwapImage.filename || '').split('?')[0].trim();
+  if (cleanOld && cleanNew && cleanOld === cleanNew) {
+    acpLog("info", "Bild bereits aktiv: " + cleanNew, "Kein erneuter Tausch nötig.");
+    acpShowToast('<strong>Dieses Bild ist bereits aktiv.</strong><br><small>Tausch-Modus wurde automatisch beendet.</small>', 4500);
+    acpCancelSwap(true);
+    return;
+  }
 
   if (targetHint) {
     targetHint.innerHTML = '<span style="color:#22c55e; font-weight:700;">Tausche:</span> ' +
@@ -10013,6 +10018,7 @@ function acpExecuteDirectSwap() {
             }
           }
           if (targetEl) {
+            targetEl.setAttribute("data-acp-current-src", payload.new_path);
             if (safePreviewSrc && (safePreviewSrc.startsWith("blob:") || safePreviewSrc.startsWith("data:"))) {
               if (targetEl.tagName === "IMG") {
                 targetEl.src = safePreviewSrc;
@@ -12036,22 +12042,61 @@ function acpSaveInlineEdits() {
     var oldHandle = clone.querySelector("#acp-active-image-handle");
     if (oldHandle) oldHandle.remove();
 
-    var editables = clone.querySelectorAll("[contenteditable]");
-    for (var i = 0; i < editables.length; i++) {
-      var edEl = editables[i];
-      if ((edEl.tagName || "").toLowerCase() === "a") {
-        var hrefVal = edEl.getAttribute("href") || "";
-        var txtVal = (edEl.textContent || "").trim();
-        if (hrefVal.indexOf("tel:") === 0) {
-          var cleanTel = txtVal.replace(/[^+0-9]/g, "");
-          if (cleanTel.length >= 7) edEl.setAttribute("href", "tel:" + cleanTel);
-        } else if (hrefVal.indexOf("mailto:") === 0 && txtVal.indexOf("@") !== -1) {
-          var mailMatch = txtVal.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
-          if (mailMatch) edEl.setAttribute("href", "mailto:" + mailMatch[0]);
+    // Browser-Extension-Müll (Monica, Grammarly, LanguageTool, LastPass) deterministisch strippen
+    var extNodes = clone.querySelectorAll('[id^="monica-"], [class*="monica-"], grammarly-desktop-integration, grammarly-extension, [data-grammarly-shadow-root], lt-mirror, lt-highlighter, [id^="lastpass-"], [data-lastpass-icon-root]');
+    for (var eIdx = 0; eIdx < extNodes.length; eIdx++) {
+      if (extNodes[eIdx] && extNodes[eIdx].parentNode) extNodes[eIdx].parentNode.removeChild(extNodes[eIdx]);
+    }
+    var allNodes = clone.querySelectorAll("*");
+    for (var nIdx = 0; nIdx < allNodes.length; nIdx++) {
+      var attrs = Array.from(allNodes[nIdx].attributes || []);
+      for (var aIdx = 0; aIdx < attrs.length; aIdx++) {
+        var aName = (attrs[aIdx].name || "").toLowerCase();
+        if (aName.indexOf("data-listener-added_") === 0 || aName.indexOf("data-gramm") === 0 || aName.indexOf("data-lt-") === 0 || aName === "spellcheck") {
+          allNodes[nIdx].removeAttribute(attrs[aIdx].name);
         }
       }
-      edEl.removeAttribute("contenteditable");
-      edEl.removeAttribute("data-acp-editable");
+    }
+
+    // Alle <a>-Links im gesamten Clone synchronisieren (auch wenn ein <span> innerhalb von <a> bearbeitet wurde oder Gmail-Compose-Extensions href umgeschrieben haben)
+    var allLinks = clone.querySelectorAll("a[href]");
+    for (var lIdx = 0; lIdx < allLinks.length; lIdx++) {
+      var aEl = allLinks[lIdx];
+      var hrefVal = (aEl.getAttribute("href") || "").trim();
+      var txtVal = (aEl.textContent || "").trim();
+      if (hrefVal.indexOf("tel:") === 0) {
+        var cleanTel = txtVal.replace(/[^+0-9]/g, "");
+        if (cleanTel.length >= 7) aEl.setAttribute("href", "tel:" + cleanTel);
+      } else if ((hrefVal.indexOf("mailto:") === 0 || /mail\.google\.com\/mail\//i.test(hrefVal)) && txtVal.indexOf("@") !== -1) {
+        var mailMatch = txtVal.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+        if (mailMatch) {
+          aEl.setAttribute("href", "mailto:" + mailMatch[0]);
+          if (/mail\.google\.com\/mail\//i.test(hrefVal)) aEl.removeAttribute("target");
+        }
+      }
+    }
+
+    // Team-Porträt alt-Attribut mit geänderter Karten-Überschrift (Name) synchron halten
+    var teamPortraits = clone.querySelectorAll("img.team-portrait");
+    for (var tpIdx = 0; tpIdx < teamPortraits.length; tpIdx++) {
+      var tpImg = teamPortraits[tpIdx];
+      var tpCard = tpImg.closest("article, .card, .team-card, .member-card, div");
+      var tpHeading = tpCard ? tpCard.querySelector("h2, h3, h4") : null;
+      if (tpHeading) {
+        var tpName = (tpHeading.textContent || "").trim();
+        var tpAlt = (tpImg.getAttribute("alt") || "").trim();
+        if (tpName && tpAlt && tpAlt.toLowerCase().indexOf(tpName.toLowerCase()) === -1) {
+          var tpRole = tpCard.querySelector(".team-role, .member-role, .role");
+          var roleTxt = tpRole ? (tpRole.textContent || "").trim() : "";
+          tpImg.setAttribute("alt", roleTxt ? (tpName + " – " + roleTxt) : tpName);
+        }
+      }
+    }
+
+    var editables = clone.querySelectorAll("[contenteditable]");
+    for (var i = 0; i < editables.length; i++) {
+      editables[i].removeAttribute("contenteditable");
+      editables[i].removeAttribute("data-acp-editable");
     }
     var imgs = clone.querySelectorAll("img");
     for (var k = 0; k < imgs.length; k++) {
