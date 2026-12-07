@@ -1806,6 +1806,171 @@
   ]
 }
   </script>
+  <style id="wp-lightbox-css">
+    img.wp-lb-zoomable{cursor:zoom-in;transition:filter .18s ease;}
+    img.wp-lb-zoomable:hover{filter:brightness(1.04);}
+    #wpLightboxOverlay{position:fixed;inset:0;z-index:99998;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;box-sizing:border-box;background:rgba(9,13,22,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#f8fafc;font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;}
+    #wpLightboxOverlay[hidden]{display:none !important;}
+    .wp-lb-top{width:min(1280px,100%);display:flex;align-items:center;justify-content:space-between;gap:12px;}
+    .wp-lb-counter{font-size:.85rem;font-weight:600;font-variant-numeric:tabular-nums;padding:6px 12px;border-radius:4px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);color:#e2e8f0;}
+    .wp-lb-counter[hidden]{visibility:hidden;}
+    .wp-lb-btn{width:44px;height:44px;min-width:44px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(15,23,42,.72);color:#ffffff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .15s ease;}
+    .wp-lb-btn:hover{background:rgba(255,255,255,.18);}
+    .wp-lb-btn[hidden]{display:none !important;}
+    .wp-lb-stage{width:min(1280px,100%);flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:14px;}
+    .wp-lb-figure{margin:0;flex:1;min-width:0;max-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;}
+    #wpLbImg{max-width:min(88vw,1160px);max-height:72vh;width:auto;height:auto;object-fit:contain;border-radius:8px;box-shadow:0 24px 64px rgba(0,0,0,.55);background:#0b1120;}
+    #wpLbCaption{font-size:.9rem;line-height:1.45;color:#cbd5e1;text-align:center;max-width:72ch;margin:0;}
+    .wp-lb-thumbs{width:min(920px,100%);display:flex;align-items:center;justify-content:center;gap:8px;overflow-x:auto;padding:4px 2px;scrollbar-width:thin;}
+    .wp-lb-thumbs[hidden]{display:none !important;}
+    .wp-lb-thumb{width:60px;height:44px;flex-shrink:0;padding:0;border:2px solid transparent;border-radius:4px;overflow:hidden;background:#0f172a;cursor:pointer;opacity:.55;transition:opacity .15s ease,border-color .15s ease;}
+    .wp-lb-thumb:hover,.wp-lb-thumb.active{opacity:1;border-color:#ffffff;}
+    .wp-lb-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+    @media (max-width:640px){#wpLightboxOverlay{padding:12px;gap:10px;}.wp-lb-stage{position:relative;gap:0;}#wpLbImg{max-width:94vw;max-height:66vh;}.wp-lb-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:40px;height:40px;min-width:40px;}.wp-lb-prev{left:4px;}.wp-lb-next{right:4px;}}
+  </style>
+  <script id="wp-lightbox-js">
+    (function(){
+      if (window.__wpLightboxInit) return;
+      window.__wpLightboxInit = true;
+      var LOGO_RE = /(^|[-_/.])(logo|icon|badge|favicon|signet|wappen|emblem|siegel|partner-logo|sponsor)/i;
+      var state = { items: [], idx: 0, prevOverflow: "", lastFocus: null };
+      var overlay = null, imgEl = null, capEl = null, cntEl = null, prevBtn = null, nextBtn = null, thumbsEl = null, touchX = null;
+      function isCockpitEditing(){
+        return Boolean(document.getElementById("acp-inline-edit-styles") || document.getElementById("acp-swap-spotlight-css") || (document.body && document.body.classList.contains("acp-swap-mode-active")) || document.querySelector("[contenteditable=true]"));
+      }
+      function isZoomable(img){
+        if (!img || img.tagName !== "IMG") return false;
+        if (img.hasAttribute("data-no-lightbox") || img.hasAttribute("data-acp-image")) return false;
+        if (img.closest("header, nav, footer, .site-header, .site-footer, #wpLightboxOverlay, a[href], button, [onclick]")) return false;
+        var src = String(img.getAttribute("src") || img.currentSrc || "");
+        if (!src || /\.svg(?:\?|#|$)/i.test(src) || src.indexOf("data:image/svg") === 0) return false;
+        var cls = String(img.className || "");
+        if (LOGO_RE.test(src) || LOGO_RE.test(cls)) return false;
+        var r = img.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && (r.width < 44 || r.height < 44)) return false;
+        return true;
+      }
+      function markZoomables(){
+        var root = document.querySelector("main") || document.body;
+        if (!root) return;
+        var imgs = root.querySelectorAll("img");
+        for (var i = 0; i < imgs.length; i++) {
+          if (isZoomable(imgs[i])) imgs[i].classList.add("wp-lb-zoomable");
+        }
+      }
+      function collectGroup(target){
+        var box = target.closest("[data-wp-gallery], [data-gallery], .gallery, .photo-gallery, .classic-gallery, .card, article, .vehicle-card, .project-card");
+        if (!box) {
+          var grid = target.closest("[class*=gallery], .grid, .grid-2, .grid-3, .grid-4");
+          if (grid && !grid.querySelector(".card, article")) box = grid;
+        }
+        var candidates = box ? Array.prototype.slice.call(box.querySelectorAll("img")).filter(isZoomable) : [target];
+        var seen = Object.create(null), items = [], activeIdx = 0;
+        for (var i = 0; i < candidates.length; i++) {
+          var im = candidates[i];
+          var s = im.currentSrc || im.src || im.getAttribute("src") || "";
+          if (!s || seen[s]) { if (im === target && seen[s]) activeIdx = seen[s] - 1; continue; }
+          seen[s] = items.length + 1;
+          if (im === target) activeIdx = items.length;
+          items.push({ src: s, alt: String(im.getAttribute("alt") || "").trim() });
+        }
+        if (!items.length) items.push({ src: target.currentSrc || target.src, alt: String(target.getAttribute("alt") || "").trim() });
+        return { items: items, idx: activeIdx };
+      }
+      function svgIcon(d){
+        var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        s.setAttribute("width", "22"); s.setAttribute("height", "22"); s.setAttribute("viewBox", "0 0 24 24");
+        s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "2");
+        s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); s.setAttribute("aria-hidden", "true");
+        var p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); s.appendChild(p);
+        return s;
+      }
+      function ensureOverlay(){
+        if (overlay) return;
+        overlay = document.createElement("div"); overlay.id = "wpLightboxOverlay"; overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true"); overlay.setAttribute("aria-label", "Bildansicht"); overlay.hidden = true;
+        var top = document.createElement("div"); top.className = "wp-lb-top";
+        cntEl = document.createElement("span"); cntEl.className = "wp-lb-counter";
+        var closeBtn = document.createElement("button"); closeBtn.type = "button"; closeBtn.className = "wp-lb-btn"; closeBtn.setAttribute("aria-label", "Schliessen"); closeBtn.appendChild(svgIcon("M18 6 6 18M6 6l12 12"));
+        closeBtn.addEventListener("click", closeLightbox);
+        top.appendChild(cntEl); top.appendChild(closeBtn);
+        var stage = document.createElement("div"); stage.className = "wp-lb-stage";
+        prevBtn = document.createElement("button"); prevBtn.type = "button"; prevBtn.className = "wp-lb-btn wp-lb-nav wp-lb-prev"; prevBtn.setAttribute("aria-label", "Vorheriges Bild"); prevBtn.appendChild(svgIcon("m15 18-6-6 6-6"));
+        prevBtn.addEventListener("click", function(e){ e.stopPropagation(); step(-1); });
+        nextBtn = document.createElement("button"); nextBtn.type = "button"; nextBtn.className = "wp-lb-btn wp-lb-nav wp-lb-next"; nextBtn.setAttribute("aria-label", "Nächstes Bild"); nextBtn.appendChild(svgIcon("m9 18 6-6-6-6"));
+        nextBtn.addEventListener("click", function(e){ e.stopPropagation(); step(1); });
+        var fig = document.createElement("figure"); fig.className = "wp-lb-figure";
+        imgEl = document.createElement("img"); imgEl.id = "wpLbImg"; imgEl.alt = "";
+        capEl = document.createElement("figcaption"); capEl.id = "wpLbCaption";
+        fig.appendChild(imgEl); fig.appendChild(capEl);
+        stage.appendChild(prevBtn); stage.appendChild(fig); stage.appendChild(nextBtn);
+        thumbsEl = document.createElement("div"); thumbsEl.className = "wp-lb-thumbs";
+        overlay.appendChild(top); overlay.appendChild(stage); overlay.appendChild(thumbsEl);
+        overlay.addEventListener("click", function(e){ if (e.target === overlay || e.target === stage || e.target === fig) closeLightbox(); });
+        overlay.addEventListener("touchstart", function(e){ if (e.touches && e.touches.length === 1) touchX = e.touches[0].clientX; }, { passive: true });
+        overlay.addEventListener("touchend", function(e){ if (touchX === null || !e.changedTouches || !e.changedTouches.length) return; var dx = e.changedTouches[0].clientX - touchX; touchX = null; if (Math.abs(dx) >= 40 && state.items.length > 1) step(dx < 0 ? 1 : -1); }, { passive: true });
+        document.body.appendChild(overlay);
+      }
+      function render(){
+        var item = state.items[state.idx]; if (!item) return;
+        var multi = state.items.length > 1;
+        imgEl.src = item.src; imgEl.alt = item.alt;
+        capEl.textContent = item.alt; capEl.hidden = !item.alt;
+        cntEl.textContent = (state.idx + 1) + " / " + state.items.length; cntEl.hidden = !multi;
+        prevBtn.hidden = !multi; nextBtn.hidden = !multi; thumbsEl.hidden = !multi;
+        if (multi) {
+          var btns = thumbsEl.querySelectorAll(".wp-lb-thumb");
+          for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("active", i === state.idx);
+        }
+      }
+      function step(delta){
+        if (state.items.length < 2) return;
+        state.idx = (state.idx + delta + state.items.length) % state.items.length;
+        render();
+      }
+      function openLightbox(target){
+        ensureOverlay();
+        var grp = collectGroup(target);
+        state.items = grp.items; state.idx = grp.idx; state.lastFocus = document.activeElement;
+        thumbsEl.textContent = "";
+        if (state.items.length > 1) {
+          for (var i = 0; i < state.items.length; i++) {
+            (function(index){
+              var tb = document.createElement("button"); tb.type = "button"; tb.className = "wp-lb-thumb"; tb.setAttribute("aria-label", "Bild " + (index + 1));
+              var ti = document.createElement("img"); ti.src = state.items[index].src; ti.alt = "";
+              tb.appendChild(ti);
+              tb.addEventListener("click", function(e){ e.stopPropagation(); state.idx = index; render(); });
+              thumbsEl.appendChild(tb);
+            })(i);
+          }
+        }
+        state.prevOverflow = document.documentElement.style.overflow;
+        document.documentElement.style.overflow = "hidden";
+        overlay.hidden = false;
+        render();
+      }
+      function closeLightbox(){
+        if (!overlay || overlay.hidden) return;
+        overlay.hidden = true;
+        document.documentElement.style.overflow = state.prevOverflow || "";
+        if (state.lastFocus && typeof state.lastFocus.focus === "function") { try { state.lastFocus.focus(); } catch(e){} }
+      }
+      document.addEventListener("click", function(e){
+        if (isCockpitEditing()) return;
+        var img = e.target && e.target.closest ? e.target.closest("img") : null;
+        if (!img || !isZoomable(img)) return;
+        e.preventDefault();
+        openLightbox(img);
+      });
+      document.addEventListener("keydown", function(e){
+        if (!overlay || overlay.hidden) return;
+        if (e.key === "Escape") closeLightbox();
+        else if (e.key === "ArrowLeft") step(-1);
+        else if (e.key === "ArrowRight") step(1);
+      });
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", markZoomables);
+      else markZoomables();
+    })();
+  </script>
   <script type="application/ld+json" id="wp-seo-schema">
 {
   "@context": "https://schema.org",
@@ -1964,7 +2129,7 @@
       "name": "Clean Equipe GmbH · Oberkulm (Zeigeversion / Vorschau-Entwurf)",
       "description": "Clean Equipe GmbH in 5727 Oberkulm (Zeigeversion): Zuverlässige Unterhaltsreinigung, Büroreinigung, Fenster & Storen sowie Baureinigung mit Karolina Fabic.",
       "inLanguage": "de-CH",
-      "dateModified": "2026-11-24T08:43:20+00:00",
+      "dateModified": "2026-12-07T20:53:04+00:00",
       "isPartOf": {
         "@id": "https://vorschau.magnet-xs.ch/seit-v2/#website"
       },

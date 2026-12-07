@@ -2055,7 +2055,7 @@ def build_pages(out_dir: Path, scraped: dict, dims: dict, pdfs: list, pdf_meta: 
       <div class="grid-2" style="margin-bottom:32px;">
         <div class="card content-card stimme-card">
           <div class="stimme-header-row" style="display:flex;gap:16px;align-items:flex-start;">
-            {img_tag(dims, "iwan-hunziker_2.jpeg", "Iwan Hunziker mit seinem reparierten Suzuki SX4", extra_style="width:84px;height:84px;object-fit:cover;border-radius:8px;flex-shrink:0;")}
+            {img_tag(dims, "iwan-hunziker_2.jpeg", "Iwan Hunziker mit seinem reparierten Suzuki SX4", extra_style="width:112px;height:112px;object-fit:cover;border-radius:8px;flex-shrink:0;")}
             <div>
               <h3 style="margin-bottom:4px;">«Bei einem Carrosserieschaden gibt es für mich nur autohauser»</h3>
               <p style="font-size:0.84rem;margin:0;">Iwan Hunziker, Oftringen · Suzuki SX4 Parkschaden</p>
@@ -2065,7 +2065,7 @@ def build_pages(out_dir: Path, scraped: dict, dims: dict, pdfs: list, pdf_meta: 
         </div>
         <div class="card content-card stimme-card">
           <div class="stimme-header-row" style="display:flex;gap:16px;align-items:flex-start;">
-            {img_tag(dims, "dsc_4668klein.jpeg", "Christian Guidi Porsche GT3 RS Steinschlagschutz", extra_style="width:84px;height:84px;object-fit:cover;border-radius:8px;flex-shrink:0;")}
+            {img_tag(dims, "dsc_4668klein.jpeg", "Christian Guidi Porsche GT3 RS Steinschlagschutz", extra_style="width:112px;height:112px;object-fit:cover;border-radius:8px;flex-shrink:0;")}
             <div>
               <h3 style="margin-bottom:4px;">Porsche GT3 RS Steinschlagschutz</h3>
               <p style="font-size:0.84rem;margin:0;">Christian Guidi · Frontpartie Steinschlagschutz-Folie</p>
