@@ -850,31 +850,31 @@
   <style id="wp-lightbox-css">
     img.wp-lb-zoomable{cursor:zoom-in;transition:filter .18s ease;}
     img.wp-lb-zoomable:hover{filter:brightness(1.04);}
-    #wpLightboxOverlay{position:fixed;inset:0;z-index:99998;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;box-sizing:border-box;background:rgba(9,13,22,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#f8fafc;font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;}
+    #wpLightboxOverlay{position:fixed;inset:0;width:100%;height:100dvh;z-index:99998;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;box-sizing:border-box;overflow:hidden;background:rgba(9,13,22,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#f8fafc;font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;}
     #wpLightboxOverlay[hidden]{display:none !important;}
-    .wp-lb-top{width:min(1280px,100%);display:flex;align-items:center;justify-content:space-between;gap:12px;}
+    .wp-lb-top{width:min(1360px,100%);flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;}
     .wp-lb-counter{font-size:.85rem;font-weight:600;font-variant-numeric:tabular-nums;padding:6px 12px;border-radius:4px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);color:#e2e8f0;}
     .wp-lb-counter[hidden]{visibility:hidden;}
-    .wp-lb-btn{width:44px;height:44px;min-width:44px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(15,23,42,.72);color:#ffffff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .15s ease;}
-    .wp-lb-btn:hover{background:rgba(255,255,255,.18);}
+    .wp-lb-btn{width:44px;height:44px;min-width:44px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(15,23,42,.78);color:#ffffff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .15s ease;}
+    .wp-lb-btn:hover{background:rgba(255,255,255,.2);}
     .wp-lb-btn[hidden]{display:none !important;}
-    .wp-lb-stage{width:min(1280px,100%);flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:14px;}
-    .wp-lb-figure{margin:0;flex:1;min-width:0;max-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;}
-    #wpLbImg{max-width:min(88vw,1160px);max-height:72vh;width:auto;height:auto;object-fit:contain;border-radius:8px;box-shadow:0 24px 64px rgba(0,0,0,.55);background:#0b1120;}
-    #wpLbCaption{font-size:.9rem;line-height:1.45;color:#cbd5e1;text-align:center;max-width:72ch;margin:0;}
-    .wp-lb-thumbs{width:min(920px,100%);display:flex;align-items:center;justify-content:center;gap:8px;overflow-x:auto;padding:4px 2px;scrollbar-width:thin;}
+    .wp-lb-stage{width:min(1360px,100%);flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;gap:16px;}
+    .wp-lb-figure{margin:0;flex:1 1 auto;min-width:0;height:100%;max-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;}
+    #wpLbImg{width:min(82vw,1120px);max-width:100%;max-height:calc(100% - 34px);height:auto;object-fit:contain;border-radius:8px;box-shadow:0 24px 64px rgba(0,0,0,.6);background:transparent;}
+    #wpLbCaption{font-size:.9rem;line-height:1.4;color:#cbd5e1;text-align:center;max-width:72ch;margin:0;flex:0 0 auto;}
+    .wp-lb-thumbs{width:min(960px,100%);flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;overflow-x:auto;padding:4px 2px;scrollbar-width:thin;}
     .wp-lb-thumbs[hidden]{display:none !important;}
-    .wp-lb-thumb{width:60px;height:44px;flex-shrink:0;padding:0;border:2px solid transparent;border-radius:4px;overflow:hidden;background:#0f172a;cursor:pointer;opacity:.55;transition:opacity .15s ease,border-color .15s ease;}
+    .wp-lb-thumb{width:64px;height:46px;flex-shrink:0;padding:0;border:2px solid transparent;border-radius:4px;overflow:hidden;background:#0f172a;cursor:pointer;opacity:.55;transition:opacity .15s ease,border-color .15s ease;}
     .wp-lb-thumb:hover,.wp-lb-thumb.active{opacity:1;border-color:#ffffff;}
     .wp-lb-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
-    @media (max-width:640px){#wpLightboxOverlay{padding:12px;gap:10px;}.wp-lb-stage{position:relative;gap:0;}#wpLbImg{max-width:94vw;max-height:66vh;}.wp-lb-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:40px;height:40px;min-width:40px;}.wp-lb-prev{left:4px;}.wp-lb-next{right:4px;}}
+    @media (max-width:640px){#wpLightboxOverlay{padding:12px;gap:10px;}.wp-lb-stage{position:relative;gap:0;}#wpLbImg{width:94vw;max-height:calc(100% - 32px);}.wp-lb-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:40px;height:40px;min-width:40px;}.wp-lb-prev{left:4px;}.wp-lb-next{right:4px;}}
   </style>
   <script id="wp-lightbox-js">
     (function(){
       if (window.__wpLightboxInit) return;
       window.__wpLightboxInit = true;
       var LOGO_RE = /(^|[-_/.])(logo|icon|badge|favicon|signet|wappen|emblem|siegel|partner-logo|sponsor)/i;
-      var state = { items: [], idx: 0, prevOverflow: "", lastFocus: null };
+      var state = { items: [], idx: 0, prevHtmlOverflow: "", prevBodyOverflow: "", prevParentOverflow: null, parentDoc: null, lastFocus: null };
       var overlay = null, imgEl = null, capEl = null, cntEl = null, prevBtn = null, nextBtn = null, thumbsEl = null, touchX = null;
       function isCockpitEditing(){
         return Boolean(document.getElementById("acp-inline-edit-styles") || document.getElementById("acp-swap-spotlight-css") || (document.body && document.body.classList.contains("acp-swap-mode-active")) || document.querySelector("[contenteditable=true]"));
@@ -925,6 +925,26 @@
         s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); s.setAttribute("aria-hidden", "true");
         var p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); s.appendChild(p);
         return s;
+      }
+      function syncOverlayViewport(){
+        if (!overlay) return;
+        try {
+          if (window.self !== window.top && window.frameElement && window.top && window.top.innerHeight && window.innerHeight > window.top.innerHeight + 80) {
+            var fr = window.frameElement.getBoundingClientRect();
+            var visTop = Math.max(0, Math.round(-fr.top));
+            var visH = Math.max(360, Math.round(window.top.innerHeight - Math.max(0, fr.top)));
+            overlay.style.position = "absolute";
+            overlay.style.top = visTop + "px";
+            overlay.style.left = "0px";
+            overlay.style.right = "0px";
+            overlay.style.bottom = "auto";
+            overlay.style.height = visH + "px";
+            return;
+          }
+        } catch(e) {}
+        overlay.style.position = "fixed";
+        overlay.style.top = "0"; overlay.style.left = "0"; overlay.style.right = "0"; overlay.style.bottom = "0";
+        overlay.style.height = "100dvh";
       }
       function ensureOverlay(){
         if (overlay) return;
@@ -984,15 +1004,30 @@
             })(i);
           }
         }
-        state.prevOverflow = document.documentElement.style.overflow;
+        syncOverlayViewport();
+        state.prevHtmlOverflow = document.documentElement.style.overflow;
+        state.prevBodyOverflow = document.body ? document.body.style.overflow : "";
         document.documentElement.style.overflow = "hidden";
+        if (document.body) document.body.style.overflow = "hidden";
+        try {
+          if (window.self !== window.top && window.top && window.top.document && window.top.document.documentElement) {
+            state.parentDoc = window.top.document;
+            state.prevParentOverflow = state.parentDoc.documentElement.style.overflow;
+            state.parentDoc.documentElement.style.overflow = "hidden";
+          }
+        } catch(e) { state.parentDoc = null; }
         overlay.hidden = false;
         render();
       }
       function closeLightbox(){
         if (!overlay || overlay.hidden) return;
         overlay.hidden = true;
-        document.documentElement.style.overflow = state.prevOverflow || "";
+        document.documentElement.style.overflow = state.prevHtmlOverflow || "";
+        if (document.body) document.body.style.overflow = state.prevBodyOverflow || "";
+        if (state.parentDoc && state.parentDoc.documentElement) {
+          try { state.parentDoc.documentElement.style.overflow = state.prevParentOverflow || ""; } catch(e) {}
+          state.parentDoc = null;
+        }
         if (state.lastFocus && typeof state.lastFocus.focus === "function") { try { state.lastFocus.focus(); } catch(e){} }
       }
       document.addEventListener("click", function(e){
@@ -1008,6 +1043,7 @@
         else if (e.key === "ArrowLeft") step(-1);
         else if (e.key === "ArrowRight") step(1);
       });
+      window.addEventListener("resize", function(){ if (overlay && !overlay.hidden) syncOverlayViewport(); });
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", markZoomables);
       else markZoomables();
     })();
@@ -1170,7 +1206,7 @@
       "name": "Über uns & Team · Hiltbrand Gebäudehüllen AG | Krattigen",
       "description": "Lernen Sie das Team der Hiltbrand Gebäudehüllen AG kennen. Geschäftsleitung, persönliche Ansprechpartner im Verkauf und 15 Fachhandwerker in Krattigen am Thunersee.",
       "inLanguage": "de-CH",
-      "dateModified": "2026-12-07T20:53:02+00:00",
+      "dateModified": "2026-12-07T21:09:07+00:00",
       "isPartOf": {
         "@id": "https://vorschau.magnet-xs.ch/hiltbrand-v2/#website"
       },

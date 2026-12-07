@@ -7829,7 +7829,7 @@ function acpSetSimulatorDevice(mode) {
 function acpGetActivePreviewUrl() {
   var iframe = document.getElementById("acp-widget-viewport");
   var profileSlug = (typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.slug) ? ACP_CLIENT_PROFILE.slug : "";
-  var clientSlug = window.ACP_CURRENT_CLIENT || profileSlug || (window.location.pathname.split("/")[1] || "preview-birchmeier");
+  var clientSlug = acpResolveActiveClientSlug() || profileSlug;
   var cleanClient = (window.location.origin.indexOf("vorschau.magnet-xs.ch") !== -1) ? acpGetVorschauClientSlug(clientSlug) : clientSlug.replace("preview-", "");
 
   var targetFile = "index.html";
@@ -7935,8 +7935,8 @@ function acpClearClientLog() {
 }
 
 function acpFetchServerLog() {
-  var currentJob = getActiveJob();
-  var clientSlug = (currentJob && currentJob.folder) || (window.ACP_CLIENT_PROFILE && window.ACP_CLIENT_PROFILE.slug) || 'preview-birchmeier';
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug) { acpLog('error', 'Mandanten-Kennung fehlt (fail-closed).'); return; }
   acpLog('info', ' Frage Server-Logbuch ab...', 'Mandant: ' + clientSlug);
   fetch('/api/publish-career/logs?client=' + encodeURIComponent(clientSlug))
     .then(function(res) { return res.json(); })
@@ -7957,7 +7957,7 @@ function acpFetchServerLog() {
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
 var ACP_COCKPIT_VERSION = "v4.0.0";
-var ACP_COCKPIT_BUILD = "2026-12-07 22:04";
+var ACP_COCKPIT_BUILD = "2026-12-07 22:07";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -8038,6 +8038,130 @@ var acpPdfsAbortCtrl = null;
 var acpMediaPickerContext = null;
 var acpInlineSaving = false;
 var acpSectionBaseHashes = {};
+var acpCurrentPageLoadGen = 0;
+var acpReplaceSectionInFlight = false;
+var acpReplaceUserEdited = false;
+var acpActiveReplacePageGen = 0;
+var acpReplaceAbortCtrl = null;
+var acpNewSectionInFlight = false;
+var acpNewAbortCtrl = null;
+
+function acpResolveActiveClientSlug() {
+  var explicitRaw = (typeof window !== "undefined" && window.ACP_CURRENT_CLIENT != null)
+    ? String(window.ACP_CURRENT_CLIENT).trim()
+    : "";
+  if (explicitRaw) {
+    if (explicitRaw === "__CLIENT_SLUG__" || !/^[a-z0-9-]+$/i.test(explicitRaw)) {
+      return "";
+    }
+    return explicitRaw.toLowerCase();
+  }
+  var siteParam = "";
+  try {
+    var usp = new URLSearchParams(window.location.search || "");
+    siteParam = (usp.get("site") || "").replace(/^sites\//, "").trim();
+  } catch (_) {}
+  if (siteParam) {
+    if (!/^[a-z0-9-]+$/i.test(siteParam)) {
+      return "";
+    }
+    return siteParam.toLowerCase();
+  }
+  var activeJob = (typeof getActiveJob === "function") ? getActiveJob() : null;
+  var activeJobSlug = (activeJob && activeJob.folder) ? String(activeJob.folder).trim() : "";
+  var profileSlug = (typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE && ACP_CLIENT_PROFILE.slug)
+    ? String(ACP_CLIENT_PROFILE.slug).trim()
+    : ((window.ACP_CLIENT_PROFILE && window.ACP_CLIENT_PROFILE.slug) ? String(window.ACP_CLIENT_PROFILE.slug).trim() : "");
+  var pathSeg = "";
+  try {
+    var segs = (window.location.pathname || "").split("/").filter(Boolean);
+    if (segs.length > 0 && segs[0] !== "cockpit-app.html" && segs[0] !== "webpilot") {
+      pathSeg = segs[0];
+    }
+  } catch (_) {}
+  var cand = activeJobSlug || profileSlug || pathSeg;
+  if (!cand || cand === "__CLIENT_SLUG__" || !/^[a-z0-9-]+$/i.test(cand)) {
+    return "";
+  }
+  return cand.toLowerCase();
+}
+
+function acpBuildAirbagCorrectionPrompt(validation) {
+  var tagPart = (validation && validation.tagName) ? ("<" + validation.tagName + ">") : "unerlaubter Code";
+  var linePart = (validation && validation.lineNumber) ? (" auf Zeile " + validation.lineNumber) : "";
+  return (
+    "Der WebPilot-Sicherheits-Airbag hat deine letzte HTML-Antwort" + linePart + " wegen " + tagPart + " blockiert.\n" +
+    "Bitte gib mir denselben Abschnitt noch einmal komplett als reinen <section ...>...</section>-Block aus:\n" +
+    "- STRIKT VERBOTEN: <style>, <script>, <!DOCTYPE>, <html>, <head>, <body>, <iframe>, <link>, <meta> sowie Inline-Event-Handler (onload/onerror/onclick).\n" +
+    "- Nutze ausschliesslich bestehende CSS-Klassen und relative Bild-/Linkpfade ohne Auslassungs-Kommentare."
+  );
+}
+
+function acpRenderAirbagStatusMessage(statusEl, kind, titlePrefix, messageText, validationObj, tipText) {
+  if (!statusEl) return;
+  statusEl.style.display = "block";
+  statusEl.style.padding = "10px 14px";
+  statusEl.style.borderRadius = "8px";
+  if (kind === "error") {
+    statusEl.style.color = "#ef4444";
+    statusEl.style.background = "rgba(239, 68, 68, 0.1)";
+    statusEl.style.border = "1px solid rgba(239, 68, 68, 0.3)";
+  } else if (kind === "warn") {
+    statusEl.style.color = "#fbbf24";
+    statusEl.style.background = "rgba(245, 158, 11, 0.1)";
+    statusEl.style.border = "1px solid rgba(245, 158, 11, 0.3)";
+  } else {
+    statusEl.style.color = "#4ade80";
+    statusEl.style.background = "rgba(34, 197, 94, 0.1)";
+    statusEl.style.border = "1px solid rgba(34, 197, 94, 0.3)";
+  }
+  statusEl.innerHTML = "";
+  var msgWrap = document.createElement("div");
+  var strongEl = document.createElement("strong");
+  strongEl.textContent = titlePrefix ? (titlePrefix + " ") : "";
+  var txtSpan = document.createElement("span");
+  txtSpan.textContent = String(messageText || "");
+  msgWrap.appendChild(strongEl);
+  msgWrap.appendChild(txtSpan);
+  statusEl.appendChild(msgWrap);
+
+  if (tipText) {
+    var tipDiv = document.createElement("div");
+    tipDiv.style.fontSize = "11.5px";
+    tipDiv.style.color = "#cbd5e1";
+    tipDiv.style.marginTop = "4px";
+    tipDiv.textContent = tipText;
+    statusEl.appendChild(tipDiv);
+  }
+
+  if (validationObj && (validationObj.code === "FORBIDDEN_TAG" || validationObj.code === "FORBIDDEN_EVENT")) {
+    var btnRow = document.createElement("div");
+    btnRow.style.marginTop = "8px";
+    var fixBtn = document.createElement("button");
+    fixBtn.type = "button";
+    fixBtn.className = "acp-btn-secondary";
+    fixBtn.style.fontSize = "12px";
+    fixBtn.style.padding = "6px 12px";
+    fixBtn.textContent = "Korrektur-Hinweis für KI kopieren";
+    fixBtn.addEventListener("click", function() {
+      var fixPrompt = acpBuildAirbagCorrectionPrompt(validationObj);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fixPrompt).then(function() {
+          fixBtn.textContent = "Korrektur-Hinweis kopiert";
+          if (typeof acpShowToast === "function") {
+            acpShowToast("Korrektur-Hinweis für ChatGPT / Claude kopiert.");
+          }
+        }).catch(function() {
+          window.prompt("Kopiere diesen Korrektur-Hinweis für die KI:", fixPrompt);
+        });
+      } else {
+        window.prompt("Kopiere diesen Korrektur-Hinweis für die KI:", fixPrompt);
+      }
+    });
+    btnRow.appendChild(fixBtn);
+    statusEl.appendChild(btnRow);
+  }
+}
 var acpSelectedInlineLink = null;
 var acpInlineLinkOrigHref = "";
 var acpInlineCurrentDoc = null;
@@ -8453,6 +8577,9 @@ function acpSyncCockpitToIframeLocation(frame) {
   var prevJobId = activeJobId;
   acpScannedSections = [];
   if (matchedJob.id !== prevJobId) {
+    acpCurrentPageLoadGen++;
+    if (acpReplaceAbortCtrl) { try { acpReplaceAbortCtrl.abort(); } catch(_) {} acpReplaceAbortCtrl = null; }
+    if (acpNewAbortCtrl) { try { acpNewAbortCtrl.abort(); } catch(_) {} acpNewAbortCtrl = null; }
     activeJobId = matchedJob.id;
     renderJobPicker();
     acpUpdateStageForJob(matchedJob);
@@ -8468,6 +8595,9 @@ function acpSyncCockpitToIframeLocation(frame) {
 }
 
 function acpSwitchJob(jobId, forceReload) {
+  acpCurrentPageLoadGen++;
+  if (acpReplaceAbortCtrl) { try { acpReplaceAbortCtrl.abort(); } catch(_) {} acpReplaceAbortCtrl = null; }
+  if (acpNewAbortCtrl) { try { acpNewAbortCtrl.abort(); } catch(_) {} acpNewAbortCtrl = null; }
   if (acpMediaPickerContext && typeof acpCloseImagesModal === "function") acpCloseImagesModal();
   if (typeof acpDeselectInlineLink === "function") acpDeselectInlineLink();
   if (acpSyncPollTimer) {
@@ -9066,8 +9196,8 @@ function acpUploadImageFile(file) {
     console.warn("Konnte Blob-Preview nicht erstellen:", blobErr);
   }
 
-  var currentJob = getActiveJob();
-  var clientSlug = (currentJob && currentJob.folder) || (window.ACP_CLIENT_PROFILE && window.ACP_CLIENT_PROFILE.slug) || "preview-birchmeier";
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug) { if (statusBox) statusBox.classList.remove("is-active"); acpShowToast("Mandanten-Kennung ungültig – Upload blockiert."); return; }
 
   var fd = new FormData();
   fd.append("file", file);
@@ -9143,8 +9273,8 @@ function acpDeleteImage(relPath, filename, isUsed) {
   if (statusBox) statusBox.classList.add("is-active");
   if (statusText) statusText.textContent = "Foto '" + filename + "' wird gelöscht...";
 
-  var currentJob = getActiveJob();
-  var clientSlug = (currentJob && currentJob.folder) || (window.ACP_CLIENT_PROFILE && window.ACP_CLIENT_PROFILE.slug) || "preview-birchmeier";
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug) { if (statusBox) statusBox.classList.remove("is-active"); acpShowToast("Mandanten-Kennung ungültig – Löschen blockiert."); return; }
 
   fetch("/api/publish-career/delete-image", {
     method: "POST",
@@ -9189,8 +9319,7 @@ function acpDeleteImage(relPath, filename, isUsed) {
 // [2b] 3-TYPEN-MEDIATHEK: PDF-DOKUMENTE & STREAM-VIDEOS
 // -------------------------------------------------------
 function acpGetMediaClientSlug() {
-  var currentJob = getActiveJob();
-  return (currentJob && currentJob.folder) || (window.ACP_CLIENT_PROFILE && window.ACP_CLIENT_PROFILE.slug) || "preview-birchmeier";
+  return acpResolveActiveClientSlug();
 }
 
 function acpShowMediaError(kind, msg) {
@@ -10472,8 +10601,10 @@ function acpExecuteDirectSwap() {
 
   acpShowToast('<strong>Bildtausch gestartet:</strong> Tausche ' + cleanOld + ' → ' + cleanNew + '...<br><small>Cloudflare Pages aktualisiert den Edge-Cache...</small>', 8000);
 
+  var swapClientSlug = acpResolveActiveClientSlug();
+  if (!swapClientSlug) { acpShowToast('Mandanten-Kennung ungültig – Bildtausch blockiert.'); if (btn) { btn.disabled = false; btn.textContent = 'Bild jetzt tauschen'; } return; }
   var payload = {
-    client: (currentJob && currentJob.folder) || (window.ACP_CLIENT_PROFILE && window.ACP_CLIENT_PROFILE.slug) || 'preview-birchmeier',
+    client: swapClientSlug,
     file: activeFile,
     old_path: acpTargetSwapSlot.currentSrc.split('?')[0].trim(),
     new_path: acpSelectedSwapImage.rel_path.split('?')[0].trim(),
@@ -11437,7 +11568,7 @@ function acpBuildSectionCoachPrompt(targetSecId) {
 "- STRIKTE AIRBAG-REGEL: NIEMALS <style>, <script>, <iframe>, <link> oder <meta> Tags innerhalb der <section> ausgeben! Diese werden vom WebPilot-Sicherheits-Airbag blockiert. Nutze ausschliesslich bestehende CSS-Klassen; falls eine zentrale Layout-/Stylesheet-Änderung nötig wäre, weise im Text klar darauf hin, statt einen <style>-Block in die Sektion zu schreiben.\n\n" +
 
 "================================================================================\n" +
-"GESAMT-KONTEXT DER SEITE (FÜR TONALITÄT, ROTEN FADEN & DESIGN-FLOW):\n" +
+"GESAMT-KONTEXT DER SEITE (NUR ZUR ORIENTIERUNG – NICHT MIT-AUSGEBEN):\n" +
 "================================================================================\n" +
 "- Alle Abschnitte dieser Seite im Überblick:\n" + sectionsOutline + "\n\n" +
 "- Position dieser Sektion im Fluss der Seite:\n" +
@@ -11458,7 +11589,13 @@ promptRules + "\n" +
 "================================================================================\n" +
 "AKTUELLER QUELLTEXT DIESER SEKTION (ZUR ANALYSE):\n" +
 "================================================================================\n" +
-targetSec.outerHTML;
+targetSec.outerHTML +
+"\n\n================================================================================\n" +
+"VERBINDLICHER CODE-EXPORT-VERTRAG (WENN DU DEN CODE AUSGIBST):\n" +
+"================================================================================\n" +
+"- Gib AUSSCHLIESSLICH diesen einen HTML-Block (<section ...>...</section> bzw. <header>...</header> / <footer>...</footer>) zurück.\n" +
+"- STRIKT VERBOTEN: <style>, <script>, <!DOCTYPE>, <html>, <head>, <body>, <iframe>, <link>, <meta> – diese Tags werden vom WebPilot-Airbag blockiert!\n" +
+"- Nutze ausschliesslich bestehende CSS-Klassen und relative Pfade (keine Platzhalter-Kommentare).";
 
   return prompt;
 }
@@ -11501,7 +11638,7 @@ function acpShowCoachPromptSuccessModal(secId) {
     '</p>' +
     '<div style="display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;">' +
       '<a href="https://chatgpt.com/" target="_blank" rel="noopener" class="acp-btn-secondary" style="flex:1; min-width:130px; font-size:12px; padding:8px 12px;">' +
-        '<span>ChatGPT öffnen ↗</span>' +
+        '<span>ChatGPT öffnen (dann Strg + V) ↗</span>' +
       '</a>' +
       '<a href="https://claude.ai/" target="_blank" rel="noopener" class="acp-btn-secondary" style="flex:1; min-width:130px; font-size:12px; padding:8px 12px;">' +
         '<span>Claude öffnen ↗</span>' +
@@ -11555,9 +11692,178 @@ promptRules + "\n" +
   });
 }
 
+function acpMarkReplaceUserEdited() {
+  acpReplaceUserEdited = true;
+}
+
+function acpFindSectionElementInDoc(doc, secId) {
+  if (!doc || !secId) return null;
+  return (
+    doc.querySelector('[data-section="' + secId + '"]') ||
+    doc.getElementById(secId) ||
+    ((secId === "header" || secId === "top-bar") ? (doc.querySelector("header.top-bar") || doc.querySelector("header.site-header") || doc.querySelector("header")) : null) ||
+    ((secId === "footer" || secId === "site-footer") ? (doc.querySelector("footer.site-footer") || doc.querySelector("footer")) : null)
+  );
+}
+
+function acpCleanSectionElementForExport(secEl, secId) {
+  if (!secEl) return "";
+  var clone = secEl.cloneNode(true);
+  var oldTb = clone.querySelector("#acp-active-image-toolbar");
+  if (oldTb) oldTb.remove();
+  var oldHandle = clone.querySelector("#acp-active-image-handle");
+  if (oldHandle) oldHandle.remove();
+
+  var editBadges = clone.querySelectorAll(".acp-sec-edit-trigger");
+  for (var bIdx = 0; bIdx < editBadges.length; bIdx++) {
+    if (editBadges[bIdx] && editBadges[bIdx].parentNode) editBadges[bIdx].parentNode.removeChild(editBadges[bIdx]);
+  }
+
+  // Browser-Extension-Müll (Monica, Grammarly, LanguageTool, LastPass) deterministisch strippen
+  var extNodes = clone.querySelectorAll('[id^="monica-"], [class*="monica-"], grammarly-desktop-integration, grammarly-extension, [data-grammarly-shadow-root], lt-mirror, lt-highlighter, [id^="lastpass-"], [data-lastpass-icon-root]');
+  for (var eIdx = 0; eIdx < extNodes.length; eIdx++) {
+    if (extNodes[eIdx] && extNodes[eIdx].parentNode) extNodes[eIdx].parentNode.removeChild(extNodes[eIdx]);
+  }
+  var allNodes = clone.querySelectorAll("*");
+  for (var nIdx = 0; nIdx < allNodes.length; nIdx++) {
+    var attrs = Array.from(allNodes[nIdx].attributes || []);
+    for (var aIdx = 0; aIdx < attrs.length; aIdx++) {
+      var aName = (attrs[aIdx].name || "").toLowerCase();
+      if (aName.indexOf("data-listener-added_") === 0 || aName.indexOf("data-gramm") === 0 || aName.indexOf("data-lt-") === 0 || aName === "spellcheck") {
+        allNodes[nIdx].removeAttribute(attrs[aIdx].name);
+      }
+    }
+  }
+
+  // Alle <a>-Links im gesamten Clone synchronisieren (respektiert data-wp-href-locked / data-acp-href-explicit dauerhaft)
+  var allLinks = clone.querySelectorAll("a[href]");
+  for (var lIdx = 0; lIdx < allLinks.length; lIdx++) {
+    var aEl = allLinks[lIdx];
+    aEl.classList.remove("acp-link-selected");
+    var isLockedHref = aEl.getAttribute("data-wp-href-locked") === "true" || aEl.getAttribute("data-acp-href-explicit") === "1";
+    if (isLockedHref) {
+      continue;
+    }
+    var hrefVal = (aEl.getAttribute("href") || "").trim();
+    var txtVal = (aEl.textContent || "").trim();
+    if (hrefVal.indexOf("tel:") === 0) {
+      var cleanTel = txtVal.replace(/[^+0-9]/g, "");
+      if (cleanTel.length >= 7) aEl.setAttribute("href", "tel:" + cleanTel);
+    } else if ((hrefVal.indexOf("mailto:") === 0 || /mail\.google\.com\/mail\//i.test(hrefVal)) && txtVal.indexOf("@") !== -1) {
+      var mailMatch = txtVal.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+      if (mailMatch) {
+        aEl.setAttribute("href", "mailto:" + mailMatch[0]);
+        if (/mail\.google\.com\/mail\//i.test(hrefVal)) aEl.removeAttribute("target");
+      }
+    }
+  }
+
+  // Team-Porträt alt-Attribut mit geänderter Karten-Überschrift (Name) synchron halten
+  var teamPortraits = clone.querySelectorAll("img.team-portrait");
+  for (var tpIdx = 0; tpIdx < teamPortraits.length; tpIdx++) {
+    var tpImg = teamPortraits[tpIdx];
+    var tpCard = tpImg.closest("article, .card, .team-card, .member-card, div");
+    var tpHeading = tpCard ? tpCard.querySelector("h2, h3, h4") : null;
+    if (tpHeading) {
+      var tpName = (tpHeading.textContent || "").trim();
+      var tpAlt = (tpImg.getAttribute("alt") || "").trim();
+      if (tpName && tpAlt && tpAlt.toLowerCase().indexOf(tpName.toLowerCase()) === -1) {
+        var tpRole = tpCard.querySelector(".team-role, .member-role, .role");
+        var roleTxt = tpRole ? (tpRole.textContent || "").trim() : "";
+        tpImg.setAttribute("alt", roleTxt ? (tpName + " – " + roleTxt) : tpName);
+      }
+    }
+  }
+
+  var editables = clone.querySelectorAll("[contenteditable]");
+  for (var i = 0; i < editables.length; i++) {
+    editables[i].removeAttribute("contenteditable");
+    editables[i].removeAttribute("data-acp-editable");
+  }
+  var extraEditables = clone.querySelectorAll("[data-acp-editable]");
+  for (var j = 0; j < extraEditables.length; j++) {
+    extraEditables[j].removeAttribute("data-acp-editable");
+  }
+  var imgs = clone.querySelectorAll("img");
+  for (var k = 0; k < imgs.length; k++) {
+    var persistSrc = imgs[k].getAttribute("data-acp-persist-src");
+    if (persistSrc) {
+      imgs[k].setAttribute("src", persistSrc);
+      imgs[k].removeAttribute("data-acp-persist-src");
+    } else if ((imgs[k].getAttribute("src") || "").indexOf("blob:") === 0) {
+      var origSrc = imgs[k].getAttribute("data-original-src") || imgs[k].getAttribute("data-acp-current-src") || "";
+      if (origSrc) imgs[k].setAttribute("src", origSrc);
+    }
+    imgs[k].removeAttribute("data-acp-image");
+    imgs[k].removeAttribute("data-acp-current-src");
+    imgs[k].classList.remove("acp-img-selected");
+  }
+  clone.classList.remove("acp-inline-dirty-section");
+  clone.removeAttribute("data-acp-editable");
+  clone.removeAttribute("contenteditable");
+  return clone.outerHTML;
+}
+
+function acpLoadCurrentSectionCodeIntoModal() {
+  var textarea = document.getElementById("acp-replace-code-input");
+  var status = document.getElementById("acp-replace-airbag-status");
+  if (!textarea) return;
+  if (acpReplaceUserEdited && textarea.value.trim().length > 0) {
+    if (!confirm("Du hast im Eingabefeld bereits Text bearbeitet. Wirklich mit dem aktuellen Sektions-Code aus der Vorschau überschreiben?")) {
+      return;
+    }
+  }
+  var secId = acpActiveEditSectionId;
+  var cleanCode = "";
+  var iframe = document.getElementById("acp-widget-viewport");
+  var doc = iframe ? (iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document)) : null;
+  if (doc && secId) {
+    var liveEl = acpFindSectionElementInDoc(doc, secId);
+    if (liveEl) {
+      cleanCode = acpCleanSectionElementForExport(liveEl, secId);
+    }
+  }
+  if (!cleanCode && secId && Array.isArray(acpScannedSections)) {
+    var scanned = acpScannedSections.find(function(s) { return s.id === secId; });
+    if (scanned && scanned.outerHTML) cleanCode = scanned.outerHTML;
+  }
+  if (!cleanCode) {
+    acpRenderAirbagStatusMessage(status, "error", "Hinweis:", "Aktueller Sektions-Code konnte nicht aus der Vorschau gelesen werden.");
+    return;
+  }
+  textarea.value = cleanCode;
+  acpReplaceUserEdited = false;
+  if (status) {
+    status.style.display = "none";
+    status.innerHTML = "";
+  }
+  acpUpdateReplaceTextFeedback();
+  textarea.focus();
+}
+
+function acpClearReplaceCodeInput() {
+  var textarea = document.getElementById("acp-replace-code-input");
+  var status = document.getElementById("acp-replace-airbag-status");
+  var feedback = document.getElementById("acp-replace-live-feedback");
+  var counter = document.getElementById("acp-replace-char-counter");
+  if (textarea) textarea.value = "";
+  acpReplaceUserEdited = false;
+  if (status) {
+    status.style.display = "none";
+    status.innerHTML = "";
+  }
+  if (counter) counter.textContent = "0 Zeichen";
+  if (feedback) {
+    feedback.innerHTML = '<span style="color:#94a3b8;">Noch kein Inhalt eingefügt. Füge deinen Text mit Strg + V ein.</span>';
+  }
+  if (textarea) textarea.focus();
+}
+
 function acpOpenReplaceSectionModal(secId) {
   if (acpIsLightMode()) return;
   acpActiveEditSectionId = secId;
+  acpReplaceUserEdited = false;
+  acpActiveReplacePageGen = acpCurrentPageLoadGen;
   var modal = document.getElementById("acp-replace-section-modal");
   var title = document.getElementById("acp-replace-modal-title");
   var textarea = document.getElementById("acp-replace-code-input");
@@ -11567,7 +11873,6 @@ function acpOpenReplaceSectionModal(secId) {
 
   if (title) {
     var targetSec = (acpScannedSections || []).find(function(s) { return s.id === secId; });
-    var secTitle = targetSec && targetSec.title ? (' «' + targetSec.title + '»') : '';
     title.textContent = (targetSec && targetSec.title ? targetSec.title : ("Abschnitt " + secId)) + " – Inhalt oder Code einsetzen";
   }
   if (textarea) {
@@ -11590,7 +11895,6 @@ function acpOpenReplaceSectionModal(secId) {
     modal.style.display = "flex";
   }
   acpUpdateBodyModalClass();
-  acpUpdateBodyModalClass();
 
   // Fokus sofort ins Eingabefeld
   setTimeout(function() {
@@ -11604,7 +11908,6 @@ function acpCloseReplaceSectionModal() {
     modal.classList.remove("is-open");
     modal.style.display = "none";
   }
-  acpUpdateBodyModalClass();
   acpUpdateBodyModalClass();
 }
 
@@ -11630,10 +11933,10 @@ function acpUpdateReplaceTextFeedback() {
   var words = val.split(/\s+/).filter(Boolean).length;
   var chars = val.length;
 
-  feedback.innerHTML = 
+  feedback.innerHTML =
     '<span style="display:inline-flex; align-items:center; gap:8px; color:#10b981; font-weight:700;">' +
       '<span style="font-size:16px;"></span>' +
-      '<span>Text ist drin! ' + lines + ' Zeilen • ' + words + ' Wörter • ' + chars + ' Zeichen erkannt. Bereit zum Absenden!</span>' +
+      '<span>Text ist drin! ' + lines + ' Zeilen · ' + words + ' Wörter · ' + chars + ' Zeichen erkannt. Bereit zum Absenden!</span>' +
     '</span>';
 }
 
@@ -11649,7 +11952,6 @@ function acpNormalizeAndValidateSection(rawInput, secId) {
   if (fenceMatch && fenceMatch[1].trim()) {
     clean = fenceMatch[1].trim();
   } else {
-    // Falls vor dem ersten Sektions-Tag Begleittext steht, abschneiden
     var tagStart = clean.search(/<(section|div|header|footer)\b/i);
     if (tagStart > 0) {
       var allCloses = clean.match(/<\/(section|div|header|footer)>/gi);
@@ -11663,11 +11965,9 @@ function acpNormalizeAndValidateSection(rawInput, secId) {
     }
   }
 
-  // Stray Sprach-Header wie "html\n" entfernen
   clean = clean.replace(/^(?:html|xml)\s*\n?/i, "").trim();
 
   // 1b. Destruktive Inline-Grid-Styles auf Kachel-Containern automatisch neutralisieren
-  // Schützt Smartphones vor 2-Spalten-Quetschung und überlässt das Layout dem fluiden WebPilot-CSS!
   clean = clean.replace(/(class=["'][^"']*(?:service-cards|teaser-grid|blog-grid|benefits-grid|value-cards|team-grid|jobs-grid)[^"']*["'][^>]*?)style="([^"]*)"/gi, function(match, pre, styleContent) {
     var newStyle = styleContent
       .replace(/display\s*:\s*grid\s*;?/gi, "")
@@ -11679,11 +11979,19 @@ function acpNormalizeAndValidateSection(rawInput, secId) {
     return pre + 'style="' + newStyle + '"';
   });
 
-  // 2. Sicherheits-Check: Keine ausführbaren Skripte oder iframes
-  var forbiddenTags = /<(script|iframe|object|embed|meta|base|style)\b[^>]*>/i;
-  var mTag = clean.match(forbiddenTags);
+  // 2. Sicherheits-Check: Keine ausführbaren Skripte oder iframes (mit 1-basierter Zeilennummer)
+  var forbiddenTags = /<(script|iframe|object|embed|meta|base|style)(?:\s|>|$)/i;
+  var mTag = forbiddenTags.exec(clean);
   if (mTag) {
-    return { ok: false, error: "Sicherheits-Schranke: Ausführbare Tags (&lt;" + mTag[1] + "&gt;) sind in Inhalts-Sektionen verboten." };
+    var lineNo = clean.slice(0, mTag.index).split(/\r?\n/).length;
+    var tagName = String(mTag[1] || "").toLowerCase();
+    return {
+      ok: false,
+      code: "FORBIDDEN_TAG",
+      tagName: tagName,
+      lineNumber: lineNo,
+      error: "Sicherheits-Schranke (Zeile " + lineNo + "): Ausführbare Tags (<" + tagName + ">) sind in Inhalts-Sektionen verboten."
+    };
   }
 
   // Whitelist für legitime WebPilot-System-Handler (Navigation, Formulare, Stellen-Auswahl)
@@ -11693,11 +12001,24 @@ function acpNormalizeAndValidateSection(rawInput, secId) {
   while ((evMatch = evRegex.exec(clean)) !== null) {
     var evName = (evMatch[1] || "").toLowerCase();
     var evBody = (evMatch[2] || evMatch[3] || evMatch[4] || "").trim();
+    var evLine = clean.slice(0, evMatch.index).split(/\r?\n/).length;
     if (evName === "onerror" || evName === "onload" || evName === "onunload" || evName.indexOf("onmouse") === 0 || evName.indexOf("onkey") === 0) {
-      return { ok: false, error: "Sicherheits-Schranke: Gefährlicher Event-Handler " + evName + " ist verboten." };
+      return {
+        ok: false,
+        code: "FORBIDDEN_EVENT",
+        tagName: evName,
+        lineNumber: evLine,
+        error: "Sicherheits-Schranke (Zeile " + evLine + "): Gefährlicher Event-Handler " + evName + " ist verboten."
+      };
     }
     if (!allowedHandlers.test(evBody)) {
-      return { ok: false, error: "Sicherheits-Schranke: Nicht genehmigter Inline-JavaScript-Code in " + evName + " (\"" + evBody + "\")." };
+      return {
+        ok: false,
+        code: "FORBIDDEN_EVENT",
+        tagName: evName,
+        lineNumber: evLine,
+        error: "Sicherheits-Schranke (Zeile " + evLine + "): Nicht genehmigter Inline-JavaScript-Code in " + evName + "."
+      };
     }
   }
 
@@ -11713,24 +12034,21 @@ function acpNormalizeAndValidateSection(rawInput, secId) {
   var isAlreadySection = /^<(section|header|footer|div)\b[^>]*>/i.test(clean) && /<\/(section|header|footer|div)>$/i.test(clean);
 
   if (!isAlreadySection) {
-    // Wenn HTML-Tags enthalten sind:
     if (/<[a-z][\s\S]*>/i.test(clean)) {
       clean = '<section class="section-wrap" id="' + secId + '" data-section="' + secId + '">\n  <div class="section-inner">\n' + clean + '\n  </div>\n</section>';
     } else {
-      // Reiner Text: Absätze in <p> wrappen
       var paragraphs = clean.split(/\n\s*\n/).map(function(p) {
-        return '    <p class="section-desc">' + p.trim().replace(/\n/g, '<br>') + '</p>';
+        return '    <p class="section-desc">' + acpEscapeHtml(p.trim()).replace(/\n/g, '<br>') + '</p>';
       }).join('\n');
       clean = '<section class="section-wrap" id="' + secId + '" data-section="' + secId + '">\n  <div class="section-inner">\n' + paragraphs + '\n  </div>\n</section>';
     }
   } else {
-    // Sicherstellen, dass data-section gesetzt ist
     if (!clean.includes('data-section=')) {
       clean = clean.replace(/^<(section|header|footer|div)\b/i, '<$1 data-section="' + (detectedSecId || secId) + '"');
     }
   }
 
-  // 4. Tag-Balancierung (mit sicherem [\\s>]-Match und maskierten Fehlermeldungen)
+  // 4. Tag-Balancierung (mit sicherem [\s>]-Match)
   var checkTags = ["section", "header", "footer", "div", "p", "span", "a", "h1", "h2", "h3", "h4", "ul", "ol", "li"];
   for (var i = 0; i < checkTags.length; i++) {
     var tag = checkTags[i];
@@ -11739,9 +12057,9 @@ function acpNormalizeAndValidateSection(rawInput, secId) {
     var openCount = (clean.match(openRegex) || []).length;
     var closeCount = (clean.match(closeRegex) || []).length;
     if (openCount !== closeCount) {
-      return { 
-        ok: false, 
-        error: "Tag-Fehler bei &lt;" + tag + "&gt;: Wurde " + openCount + "x geöffnet, aber " + closeCount + "x geschlossen. Bitte schliesse alle &lt;" + tag + "&gt; Tags sauber ab." 
+      return {
+        ok: false,
+        error: "Tag-Fehler bei <" + tag + ">: Wurde " + openCount + "x geöffnet, aber " + closeCount + "x geschlossen. Bitte schliesse alle <" + tag + "> Tags sauber ab."
       };
     }
   }
@@ -11750,33 +12068,31 @@ function acpNormalizeAndValidateSection(rawInput, secId) {
 }
 
 function acpSubmitReplaceSection() {
+  if (acpIsLightMode()) return;
+  if (acpReplaceSectionInFlight) return;
+
   var textarea = document.getElementById("acp-replace-code-input");
   var status = document.getElementById("acp-replace-airbag-status");
   var applyBtn = document.getElementById("acp-btn-apply-replace");
-  if (!textarea || !textarea.value) {
-    if (status) {
-      status.style.display = "block";
-      status.style.color = "#ef4444";
-      status.style.background = "rgba(239, 68, 68, 0.1)";
-      status.style.padding = "10px 14px";
-      status.style.borderRadius = "8px";
-      status.style.border = "1px solid rgba(239, 68, 68, 0.3)";
-      status.innerHTML = "<strong>Bitte zuerst Text einfügen:</strong> Das Feld ist noch leer.";
-    }
+  if (!textarea || !textarea.value || !textarea.value.trim()) {
+    acpRenderAirbagStatusMessage(status, "error", "Bitte zuerst Text einfügen:", "Das Feld ist noch leer.");
+    return;
+  }
+
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug) {
+    acpRenderAirbagStatusMessage(status, "error", "Sicherheits-Sperre:", "Mandanten-Kennung ungültig oder nicht geladen – Speichern aus Sicherheitsgründen blockiert.");
+    return;
+  }
+
+  if (acpActiveReplacePageGen && acpActiveReplacePageGen !== acpCurrentPageLoadGen) {
+    acpRenderAirbagStatusMessage(status, "error", "Seitenwechsel erkannt:", "Die Seite im Simulator wurde inzwischen gewechselt. Bitte schliesse das Modal und öffne es auf der aktuellen Seite neu.");
     return;
   }
 
   var validation = acpNormalizeAndValidateSection(textarea.value, acpActiveEditSectionId);
   if (!validation.ok) {
-    if (status) {
-      status.style.display = "block";
-      status.style.color = "#ef4444";
-      status.style.background = "rgba(239, 68, 68, 0.1)";
-      status.style.padding = "10px 14px";
-      status.style.borderRadius = "8px";
-      status.style.border = "1px solid rgba(239, 68, 68, 0.3)";
-      status.innerHTML = "<strong>Airbag-Schranke:</strong> " + validation.error;
-    }
+    acpRenderAirbagStatusMessage(status, "error", "Airbag-Schranke:", validation.error, validation);
     return;
   }
 
@@ -11787,51 +12103,67 @@ function acpSubmitReplaceSection() {
 
   var iframe = document.getElementById("acp-widget-viewport");
   var targetFile = iframe ? acpGetActualIframeFile(iframe) : "index.html";
+  var reqGen = acpCurrentPageLoadGen;
+  var hashKey = targetFile + "::" + targetSecId;
 
-  var clientSlug = window.ACP_CURRENT_CLIENT || (window.location.pathname.split("/")[1] || "preview-birchmeier");
+  acpReplaceSectionInFlight = true;
+  if (acpReplaceAbortCtrl) { try { acpReplaceAbortCtrl.abort(); } catch(_) {} }
+  acpReplaceAbortCtrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
 
   if (applyBtn) {
     applyBtn.disabled = true;
     applyBtn.innerHTML = "<span>Speichere &amp; Edge CDN synchronisieren...</span>";
   }
 
-  if (status) {
-    status.style.display = "block";
-    status.style.color = "#fbbf24";
-    status.style.background = "rgba(245, 158, 11, 0.1)";
-    status.style.padding = "10px 14px";
-    status.style.borderRadius = "8px";
-    status.style.border = "1px solid rgba(245, 158, 11, 0.3)";
-    status.innerHTML = "<strong>Airbag grün:</strong> Sende neue Sektion [" + targetSecId + "] an Cloudflare Edge CDN...";
-  }
+  acpRenderAirbagStatusMessage(status, "warn", "Airbag grün:", "Prüfe Hash & sende Sektion [" + targetSecId + "] an Cloudflare Edge CDN...");
 
-  var payload = {
-    client: clientSlug,
-    file: targetFile,
-    section_id: targetSecId,
-    content: validation.html
-  };
+  var ensureHashPromise = acpSectionBaseHashes[hashKey]
+    ? Promise.resolve(acpSectionBaseHashes[hashKey])
+    : acpFetchSectionHashes(targetFile, true).then(function() {
+        return acpSectionBaseHashes[hashKey] || "";
+      });
 
-  fetch("/api/publish-career/replace-section", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
+  ensureHashPromise
+  .then(function(expectedSha) {
+    if (reqGen !== acpCurrentPageLoadGen) {
+      throw new Error("Vorgang durch Seitenwechsel abgebrochen.");
+    }
+    if (!expectedSha || !/^[0-9a-f]{64}$/i.test(expectedSha)) {
+      throw new Error("Sicherheits-Hash für [" + targetSecId + "] in '" + targetFile + "' fehlt. Bitte Vorschau neu laden.");
+    }
+    var payload = {
+      client: clientSlug,
+      file: targetFile,
+      section_id: targetSecId,
+      content: validation.html,
+      expected_section_sha256: expectedSha
+    };
+    return fetch("/api/publish-career/replace-section", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: acpReplaceAbortCtrl ? acpReplaceAbortCtrl.signal : undefined
+    });
   })
   .then(function(res) {
-    if (!res.ok) {
-      return res.json().then(function(j) { throw new Error(j.error || ("HTTP " + res.status)); });
-    }
-    return res.json();
+    return res.json().then(function(j) {
+      if (!res.ok) {
+        var errObj = new Error((j && j.error) ? j.error : ("HTTP " + res.status));
+        errObj.status = res.status;
+        throw errObj;
+      }
+      return j;
+    });
   })
   .then(function(data) {
-    if (applyBtn) {
-      applyBtn.disabled = false;
-      applyBtn.innerHTML = "<span>Änderung jetzt absenden &amp; live speichern</span>";
+    if (data && data.section_sha256) {
+      acpSectionBaseHashes[hashKey] = data.section_sha256;
     }
+    acpReplaceUserEdited = false;
     acpCloseReplaceSectionModal();
 
     if (typeof acpAutoSyncViewport === "function") {
-      acpAutoSyncViewport("Sektion [" + targetSecId + "] aktualisiert");
+      acpAutoSyncViewport(targetFile, "", (typeof getActiveJob === "function" && getActiveJob()) ? getActiveJob().id : null);
     } else if (iframe) {
       var curSrc = iframe.src.split("?")[0];
       iframe.src = curSrc + "?t=" + Date.now();
@@ -11841,7 +12173,6 @@ function acpSubmitReplaceSection() {
       acpScanAndRenderSections();
     }, 1500);
 
-    // Toast feedback
     var toast = document.createElement("div");
     toast.style.position = "fixed";
     toast.style.bottom = "30px";
@@ -11858,24 +12189,21 @@ function acpSubmitReplaceSection() {
     toast.style.display = "flex";
     toast.style.alignItems = "center";
     toast.style.gap = "10px";
-    toast.innerHTML = "<span></span><span>Sektion [" + targetSecId + "] erfolgreich dauerhaft gespeichert und bereitgestellt!</span>";
+    toast.textContent = "Sektion [" + targetSecId + "] erfolgreich dauerhaft gespeichert und bereitgestellt!";
     document.body.appendChild(toast);
     setTimeout(function() { toast.remove(); }, 5000);
   })
   .catch(function(err) {
+    if (err && err.name === "AbortError") return;
     console.error("Fehler beim Ersetzen der Sektion:", err);
+    acpRenderAirbagStatusMessage(status, "error", "Server-Fehler:", (err && err.message) ? err.message : String(err));
+  })
+  .finally(function() {
+    acpReplaceSectionInFlight = false;
+    acpReplaceAbortCtrl = null;
     if (applyBtn) {
       applyBtn.disabled = false;
-      applyBtn.innerHTML = "<span>Änderung jetzt absenden &amp; live speichern</span>";
-    }
-    if (status) {
-      status.style.display = "block";
-      status.style.color = "#ef4444";
-      status.style.background = "rgba(239, 68, 68, 0.1)";
-      status.style.padding = "10px 14px";
-      status.style.borderRadius = "8px";
-      status.style.border = "1px solid rgba(239, 68, 68, 0.3)";
-      status.innerHTML = "<strong>Server-Fehler:</strong> " + err.message;
+      applyBtn.innerHTML = "<span>Änderung jetzt live speichern</span>";
     }
   });
 }
@@ -11919,21 +12247,37 @@ function acpResolveInlineSection(el) {
   return { el: sec, id: secId };
 }
 
+function acpFetchSectionHashes(targetFile, forceRefresh) {
+  if (window.location.protocol !== "http:" && window.location.protocol !== "https:") {
+    return Promise.reject(new Error("Hash-Prüfung erfordert HTTP/HTTPS."));
+  }
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug || !targetFile) {
+    return Promise.reject(new Error("Mandanten- oder Seiten-Kontext fehlt."));
+  }
+  return fetch("/api/publish-career/section-hashes?client=" + encodeURIComponent(clientSlug) + "&file=" + encodeURIComponent(targetFile), {
+    cache: forceRefresh ? "no-store" : "default"
+  })
+    .then(function(res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
+    .then(function(data) {
+      if (!data || !data.ok || !data.hashes) {
+        throw new Error("Ungültige Hash-Antwort vom Server.");
+      }
+      var keys = Object.keys(data.hashes);
+      for (var i = 0; i < keys.length; i++) {
+        acpSectionBaseHashes[targetFile + "::" + keys[i]] = data.hashes[keys[i]];
+      }
+      return data.hashes;
+    });
+}
+
 function acpLoadSectionBaseHashes(targetFile) {
   if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
   if (!targetFile) return;
-  var clientSlug = window.ACP_CURRENT_CLIENT || (window.location.pathname.split("/")[1] || "preview-birchmeier");
-  fetch("/api/publish-career/section-hashes?client=" + encodeURIComponent(clientSlug) + "&file=" + encodeURIComponent(targetFile))
-    .then(function(res) { return res.ok ? res.json() : null; })
-    .then(function(data) {
-      if (data && data.ok && data.hashes) {
-        var keys = Object.keys(data.hashes);
-        for (var i = 0; i < keys.length; i++) {
-          acpSectionBaseHashes[targetFile + "::" + keys[i]] = data.hashes[keys[i]];
-        }
-      }
-    })
-    .catch(function() {});
+  acpFetchSectionHashes(targetFile, false).catch(function() {});
 }
 
 function acpClassifyLinkHref(href) {
@@ -13234,7 +13578,11 @@ function acpSaveInlineEdits() {
   if (!doc) return;
 
   var targetFile = acpGetActualIframeFile(iframe);
-  var clientSlug = window.ACP_CURRENT_CLIENT || (window.location.pathname.split("/")[1] || "preview-birchmeier");
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug) {
+    acpShowToast("<strong>Fehler beim Speichern:</strong> Mandanten-Kennung ungültig – Speichern blockiert.", 6000);
+    return;
+  }
   var saveBtn = document.getElementById("acp-btn-save-inline");
   var saveLbl = document.getElementById("acp-btn-save-inline-lbl");
 
@@ -13243,96 +13591,13 @@ function acpSaveInlineEdits() {
 
   var sectionsToSave = Array.from(acpDirtySections);
   var savePromises = sectionsToSave.map(function(secId) {
-    var secEl = doc.querySelector('[data-section="' + secId + '"]') || doc.getElementById(secId) || (secId === "header" ? (doc.querySelector("header.site-header") || doc.querySelector("header")) : null) || (secId === "footer" ? (doc.querySelector("footer.site-footer") || doc.querySelector("footer")) : null);
+    var secEl = acpFindSectionElementInDoc(doc, secId);
     if (!secEl) {
       console.warn("[WebPilot Studio] Sektion nicht im DOM gefunden:", secId);
       return Promise.reject(new Error("Sektion '" + secId + "' nicht im Dokument gefunden."));
     }
 
-    var clone = secEl.cloneNode(true);
-    var oldTb = clone.querySelector("#acp-active-image-toolbar");
-    if (oldTb) oldTb.remove();
-    var oldHandle = clone.querySelector("#acp-active-image-handle");
-    if (oldHandle) oldHandle.remove();
-
-    // Browser-Extension-Müll (Monica, Grammarly, LanguageTool, LastPass) deterministisch strippen
-    var extNodes = clone.querySelectorAll('[id^="monica-"], [class*="monica-"], grammarly-desktop-integration, grammarly-extension, [data-grammarly-shadow-root], lt-mirror, lt-highlighter, [id^="lastpass-"], [data-lastpass-icon-root]');
-    for (var eIdx = 0; eIdx < extNodes.length; eIdx++) {
-      if (extNodes[eIdx] && extNodes[eIdx].parentNode) extNodes[eIdx].parentNode.removeChild(extNodes[eIdx]);
-    }
-    var allNodes = clone.querySelectorAll("*");
-    for (var nIdx = 0; nIdx < allNodes.length; nIdx++) {
-      var attrs = Array.from(allNodes[nIdx].attributes || []);
-      for (var aIdx = 0; aIdx < attrs.length; aIdx++) {
-        var aName = (attrs[aIdx].name || "").toLowerCase();
-        if (aName.indexOf("data-listener-added_") === 0 || aName.indexOf("data-gramm") === 0 || aName.indexOf("data-lt-") === 0 || aName === "spellcheck") {
-          allNodes[nIdx].removeAttribute(attrs[aIdx].name);
-        }
-      }
-    }
-
-    // Alle <a>-Links im gesamten Clone synchronisieren (respektiert data-wp-href-locked / data-acp-href-explicit dauerhaft)
-    var allLinks = clone.querySelectorAll("a[href]");
-    for (var lIdx = 0; lIdx < allLinks.length; lIdx++) {
-      var aEl = allLinks[lIdx];
-      aEl.classList.remove("acp-link-selected");
-      var isLockedHref = aEl.getAttribute("data-wp-href-locked") === "true" || aEl.getAttribute("data-acp-href-explicit") === "1";
-      if (isLockedHref) {
-        continue;
-      }
-      var hrefVal = (aEl.getAttribute("href") || "").trim();
-      var txtVal = (aEl.textContent || "").trim();
-      if (hrefVal.indexOf("tel:") === 0) {
-        var cleanTel = txtVal.replace(/[^+0-9]/g, "");
-        if (cleanTel.length >= 7) aEl.setAttribute("href", "tel:" + cleanTel);
-      } else if ((hrefVal.indexOf("mailto:") === 0 || /mail\.google\.com\/mail\//i.test(hrefVal)) && txtVal.indexOf("@") !== -1) {
-        var mailMatch = txtVal.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
-        if (mailMatch) {
-          aEl.setAttribute("href", "mailto:" + mailMatch[0]);
-          if (/mail\.google\.com\/mail\//i.test(hrefVal)) aEl.removeAttribute("target");
-        }
-      }
-    }
-
-    // Team-Porträt alt-Attribut mit geänderter Karten-Überschrift (Name) synchron halten
-    var teamPortraits = clone.querySelectorAll("img.team-portrait");
-    for (var tpIdx = 0; tpIdx < teamPortraits.length; tpIdx++) {
-      var tpImg = teamPortraits[tpIdx];
-      var tpCard = tpImg.closest("article, .card, .team-card, .member-card, div");
-      var tpHeading = tpCard ? tpCard.querySelector("h2, h3, h4") : null;
-      if (tpHeading) {
-        var tpName = (tpHeading.textContent || "").trim();
-        var tpAlt = (tpImg.getAttribute("alt") || "").trim();
-        if (tpName && tpAlt && tpAlt.toLowerCase().indexOf(tpName.toLowerCase()) === -1) {
-          var tpRole = tpCard.querySelector(".team-role, .member-role, .role");
-          var roleTxt = tpRole ? (tpRole.textContent || "").trim() : "";
-          tpImg.setAttribute("alt", roleTxt ? (tpName + " – " + roleTxt) : tpName);
-        }
-      }
-    }
-
-    var editables = clone.querySelectorAll("[contenteditable]");
-    for (var i = 0; i < editables.length; i++) {
-      editables[i].removeAttribute("contenteditable");
-      editables[i].removeAttribute("data-acp-editable");
-    }
-    var imgs = clone.querySelectorAll("img");
-    for (var k = 0; k < imgs.length; k++) {
-      var persistSrc = imgs[k].getAttribute("data-acp-persist-src");
-      if (persistSrc) {
-        imgs[k].setAttribute("src", persistSrc);
-        imgs[k].removeAttribute("data-acp-persist-src");
-      } else if ((imgs[k].getAttribute("src") || "").indexOf("blob:") === 0) {
-        var origSrc = imgs[k].getAttribute("data-original-src") || imgs[k].getAttribute("data-acp-current-src") || "";
-        if (origSrc) imgs[k].setAttribute("src", origSrc);
-      }
-      imgs[k].removeAttribute("data-acp-image");
-      imgs[k].removeAttribute("data-acp-current-src");
-      imgs[k].classList.remove("acp-img-selected");
-      if (imgs[k].style && (imgs[k].style.cursor === "grab" || imgs[k].style.cursor === "grabbing")) imgs[k].style.cursor = "";
-    }
-    clone.classList.remove("acp-inline-dirty-section");
-    var cleanHtml = clone.outerHTML;
+    var cleanHtml = acpCleanSectionElementForExport(secEl, secId);
 
     var validation = acpNormalizeAndValidateSection(cleanHtml, secId);
     if (!validation.ok) {
@@ -13489,9 +13754,14 @@ function acpCopyGeneratedNewSectionPrompt() {
 "ERST NACH MEINER FREIGABE:\n" +
 "Erst wenn ich dir Feedback gebe, generierst du den fertigen HTML-Code von <section class=\"section-wrap\" data-section=\"" + slug + "\" id=\"" + slug + "\"> bis </section>.\n" +
 "- Schweizer Typografie: .section-wrap, .section-inner, freistehender .section-kicker, .section-title, .section-desc.\n" +
-"- STRIKTE AIRBAG-REGEL: NIEMALS <style>, <script>, <iframe>, <link> oder <meta> Tags innerhalb von <section> ausgeben (wird vom WebPilot-Airbag blockiert). Nutze bestehende Klassen, keine inline grid-template-columns.\n" +
 "- Sprache: Schweizer Hochdeutsch (100% 'ss' statt Eszett, keine englischen Gedankenstriche '—').\n" +
-promptRules;
+promptRules + "\n\n" +
+"================================================================================\n" +
+"VERBINDLICHER CODE-EXPORT-VERTRAG (WENN DU DEN CODE AUSGIBST):\n" +
+"================================================================================\n" +
+"- Gib AUSSCHLIESSLICH diesen einen <section ...>...</section>-Block zurück.\n" +
+"- STRIKT VERBOTEN: <style>, <script>, <!DOCTYPE>, <html>, <head>, <body>, <iframe>, <link>, <meta> – diese Tags werden vom WebPilot-Airbag blockiert!\n" +
+"- Nutze ausschliesslich bestehende CSS-Klassen und relative Pfade, keine inline grid-template-columns.";
 
   navigator.clipboard.writeText(prompt).then(function() {
     alert("Neuer Coach-Prompt für zusätzlichen Abschnitt kopiert!\n\nJetzt in ChatGPT oder Claude einfügen.");
@@ -13501,36 +13771,24 @@ promptRules;
 }
 
 function acpSubmitNewSection() {
+  if (acpIsLightMode()) return;
+  if (acpNewSectionInFlight) return;
+
   var select = document.getElementById("acp-new-sec-position");
   var topicInput = document.getElementById("acp-new-sec-topic");
   var textarea = document.getElementById("acp-new-sec-code-input");
   var status = document.getElementById("acp-new-airbag-status");
   var applyBtn = document.getElementById("acp-btn-apply-new");
 
-  function showStatus(kind, htmlMsg) {
-    if (!status) return;
-    status.style.display = "block";
-    status.style.padding = "10px 14px";
-    status.style.borderRadius = "8px";
-    if (kind === "error") {
-      status.style.color = "#ef4444";
-      status.style.background = "rgba(239, 68, 68, 0.1)";
-      status.style.border = "1px solid rgba(239, 68, 68, 0.3)";
-    } else if (kind === "warn") {
-      status.style.color = "#fbbf24";
-      status.style.background = "rgba(245, 158, 11, 0.1)";
-      status.style.border = "1px solid rgba(245, 158, 11, 0.3)";
-    } else {
-      status.style.color = "#4ade80";
-      status.style.background = "rgba(34, 197, 94, 0.1)";
-      status.style.border = "1px solid rgba(34, 197, 94, 0.3)";
-    }
-    status.innerHTML = htmlMsg;
-  }
-
   var rawVal = textarea ? (textarea.value || "").trim() : "";
   if (!rawVal) {
-    showStatus("error", "<strong>Bitte zuerst Code einfügen:</strong> Das Feld in Schritt B ist noch leer.");
+    acpRenderAirbagStatusMessage(status, "error", "Bitte zuerst Code einfügen:", "Das Feld in Schritt B ist noch leer.");
+    return;
+  }
+
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug) {
+    acpRenderAirbagStatusMessage(status, "error", "Sicherheits-Sperre:", "Mandanten-Kennung ungültig oder nicht geladen – Einfügen blockiert.");
     return;
   }
 
@@ -13544,11 +13802,10 @@ function acpSubmitNewSection() {
     .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || ("sektion-" + Date.now().toString().slice(-4));
 
-  // Falls KI eine komplette HTML-Seite (<head>/<style>/<body>) statt nur <section> geliefert hat:
   var cleanedInput = rawVal;
   var fenceM = cleanedInput.match(/```(?:html|xml)?\s*([\s\S]*?)```/i);
   if (fenceM && fenceM[1]) cleanedInput = fenceM[1].trim();
-  if (/<(html|head|body|style)\b/i.test(cleanedInput)) {
+  if (/<(html|head|body)\b/i.test(cleanedInput)) {
     var secOnlyM = cleanedInput.match(/<section\b[\s\S]*?<\/section>/i);
     if (secOnlyM && secOnlyM[0]) {
       cleanedInput = secOnlyM[0].trim();
@@ -13557,21 +13814,31 @@ function acpSubmitNewSection() {
 
   var validation = acpNormalizeAndValidateSection(cleanedInput, slug);
   if (!validation.ok) {
-    showStatus("error", "<strong>Airbag-Schranke:</strong> " + validation.error + "<br><span style=\"font-size:11.5px;color:#cbd5e1;\">Tipp: Bitte nur den reinen &lt;section&gt;...&lt;/section&gt;-Block der KI einfügen (ohne &lt;style&gt; oder &lt;script&gt;).</span>");
+    acpRenderAirbagStatusMessage(
+      status,
+      "error",
+      "Airbag-Schranke:",
+      validation.error,
+      validation,
+      "Tipp: Bitte nur den reinen <section>...</section>-Block der KI einfügen (ohne <style> oder <script>)."
+    );
     return;
   }
 
   var finalSecId = validation.detectedSecId || slug;
   var iframe = document.getElementById("acp-widget-viewport");
   var targetFile = iframe ? acpGetActualIframeFile(iframe) : "index.html";
+  var reqGen = acpCurrentPageLoadGen;
 
-  var clientSlug = window.ACP_CURRENT_CLIENT || (window.location.pathname.split("/")[1] || "preview-birchmeier");
+  acpNewSectionInFlight = true;
+  if (acpNewAbortCtrl) { try { acpNewAbortCtrl.abort(); } catch(_) {} }
+  acpNewAbortCtrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
 
   if (applyBtn) {
     applyBtn.disabled = true;
     applyBtn.innerHTML = "<span>Sektion wird eingehängt &amp; live gespeichert...</span>";
   }
-  showStatus("warn", "<strong>Airbag grün:</strong> Füge neue Sektion [" + finalSecId + "] nach [" + insertAfter + "] in " + targetFile + " ein...");
+  acpRenderAirbagStatusMessage(status, "warn", "Airbag grün:", "Füge neue Sektion [" + finalSecId + "] nach [" + insertAfter + "] in " + targetFile + " ein...");
 
   fetch("/api/publish-career/replace-section", {
     method: "POST",
@@ -13582,7 +13849,8 @@ function acpSubmitNewSection() {
       section_id: finalSecId,
       insert_after: insertAfter,
       content: validation.html
-    })
+    }),
+    signal: acpNewAbortCtrl ? acpNewAbortCtrl.signal : undefined
   })
   .then(function(res) {
     if (!res.ok) {
@@ -13591,15 +13859,12 @@ function acpSubmitNewSection() {
     return res.json();
   })
   .then(function() {
-    if (applyBtn) {
-      applyBtn.disabled = false;
-      applyBtn.innerHTML = "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><polyline points=\"20 6 9 17 4 12\"/></svg><span>Neue Sektion einhängen &amp; aktivieren</span>";
-    }
+    if (reqGen !== acpCurrentPageLoadGen) return;
     if (textarea) textarea.value = "";
     acpCloseNewSectionModal();
 
     if (typeof acpAutoSyncViewport === "function") {
-      acpAutoSyncViewport("Neue Sektion [" + finalSecId + "] eingehängt");
+      acpAutoSyncViewport(targetFile, "", (typeof getActiveJob === "function" && getActiveJob()) ? getActiveJob().id : null);
     } else if (iframe) {
       var curSrc = iframe.src.split("?")[0];
       iframe.src = curSrc + "?t=" + Date.now();
@@ -13609,11 +13874,16 @@ function acpSubmitNewSection() {
     }, 1500);
   })
   .catch(function(err) {
+    if (err && err.name === "AbortError") return;
+    acpRenderAirbagStatusMessage(status, "error", "Fehler beim Einhängen:", (err && err.message) ? err.message : String(err));
+  })
+  .finally(function() {
+    acpNewSectionInFlight = false;
+    acpNewAbortCtrl = null;
     if (applyBtn) {
       applyBtn.disabled = false;
       applyBtn.innerHTML = "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><polyline points=\"20 6 9 17 4 12\"/></svg><span>Neue Sektion einhängen &amp; aktivieren</span>";
     }
-    showStatus("error", "<strong>Fehler beim Einhängen:</strong> " + (err && err.message ? err.message : String(err)));
   });
 }
 
@@ -13635,7 +13905,11 @@ function acpRemoveSection(secId) {
   var viewportIframe = document.getElementById("acp-widget-viewport");
   if (viewportIframe) {
     viewportIframe.addEventListener("load", function() {
+      acpCurrentPageLoadGen++;
       viewportIframe.style.opacity = "1";
+      if (typeof acpGetActualIframeFile === "function") {
+        acpLoadSectionBaseHashes(acpGetActualIframeFile(viewportIframe));
+      }
       if (typeof acpSyncCockpitToIframeLocation === "function") {
         acpSyncCockpitToIframeLocation(viewportIframe);
       }
@@ -13796,6 +14070,66 @@ function acpShowVibeBanner(msg, isError) {
   banner.innerHTML = '<span>' + msg + '</span>';
 }
 
+function acpNormalizeStrictHexJs(val) {
+  var s = String(val || "").trim();
+  if (!s) return "";
+  if (s[0] !== "#") s = "#" + s;
+  if (!/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(s)) return "";
+  if (s.length === 4) {
+    return ("#" + s[1] + s[1] + s[2] + s[2] + s[3] + s[3]).toLowerCase();
+  }
+  return s.toLowerCase();
+}
+
+function acpWcagRelativeLuminance(hexColor) {
+  var norm = acpNormalizeStrictHexJs(hexColor);
+  if (!norm) return 0;
+  var r = parseInt(norm.slice(1, 3), 16) / 255;
+  var g = parseInt(norm.slice(3, 5), 16) / 255;
+  var b = parseInt(norm.slice(5, 7), 16) / 255;
+  function lin(c) { return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+function acpWcagContrastDetails(hexColor) {
+  var norm = acpNormalizeStrictHexJs(hexColor) || "#8c6747";
+  var lum = acpWcagRelativeLuminance(norm);
+  var ratioWhite = 1.05 / (lum + 0.05);
+  var lumDark = acpWcagRelativeLuminance("#0b1a3b");
+  var ratioDark = (Math.max(lum, lumDark) + 0.05) / (Math.min(lum, lumDark) + 0.05);
+  var ink = "#ffffff";
+  var ratio = ratioWhite;
+  if (ratioWhite >= 4.5) {
+    ink = "#ffffff";
+    ratio = ratioWhite;
+  } else if (ratioDark >= 4.5 && ratioDark > ratioWhite) {
+    ink = "#0b1a3b";
+    ratio = ratioDark;
+  } else if (ratioWhite >= 3.0) {
+    ink = "#ffffff";
+    ratio = ratioWhite;
+  } else if (ratioDark > ratioWhite) {
+    ink = "#0b1a3b";
+    ratio = ratioDark;
+  }
+  var level = ratio >= 7.0 ? "AAA" : (ratio >= 4.5 ? "AA" : (ratio >= 3.0 ? "AA Gross" : "Niedrig"));
+  return { hex: norm, ink: ink, ratio: ratio, level: level };
+}
+
+function acpWcagPrimaryInk(hexColor) {
+  return acpWcagContrastDetails(hexColor).ink;
+}
+
+function acpUpdatePrimaryContrastBadge(hexColor) {
+  var badge = document.getElementById("acp-primary-contrast-badge");
+  if (!badge) return;
+  var info = acpWcagContrastDetails(hexColor || (acpCurrentDesignState && acpCurrentDesignState.colors && acpCurrentDesignState.colors.primary));
+  badge.textContent = "Buttontext: " + info.ink + " (Kontrast " + info.ratio.toFixed(1) + ":1 · " + info.level + ")";
+  badge.style.background = info.hex;
+  badge.style.color = info.ink;
+  badge.style.borderColor = (info.ink === "#0b1a3b") ? "rgba(11,26,59,0.35)" : "rgba(255,255,255,0.28)";
+}
+
 function acpSyncColorInputsFromState() {
   var keys = ["primary", "heroBg", "heroText", "bodyBg", "cardBg", "footerBg", "footerText"];
   for (var i = 0; i < keys.length; i++) {
@@ -13806,6 +14140,7 @@ function acpSyncColorInputsFromState() {
     if (picker && /^#[0-9a-fA-F]{6}$/.test(val)) picker.value = val;
     if (hexInp) hexInp.value = val;
   }
+  acpUpdatePrimaryContrastBadge(acpCurrentDesignState.colors.primary);
 }
 
 function acpReadCurrentColorsFromIframe() {
@@ -14575,7 +14910,9 @@ function acpBuildClientSideColorCss() {
     }
     lines.push("/* === 1. FARBTABELLE (HEX & COLOR-PICKER) === */");
     lines.push(":root {");
+    var primaryInk = acpWcagPrimaryInk(c.primary);
     lines.push("  --primary: " + c.primary + " !important;");
+    lines.push("  --primary-ink: " + primaryInk + " !important;");
     lines.push("  --rot: " + c.primary + " !important;");
     lines.push("  --rot-dunkel: " + c.primary + " !important;");
     lines.push("  --accent: " + c.primary + " !important;");
@@ -14592,9 +14929,20 @@ function acpBuildClientSideColorCss() {
     lines.push("  --bg-alt: " + c.cardBg + " !important;");
     lines.push("}");
     lines.push("body { background-color: " + c.bodyBg + " !important; }");
-    lines.push(".btn-cta-gold, .btn-cta-primary, .btn-primary, .btn-haupt, .nav-cta, .sticky-cta a, .form-submit { background-color: " + c.primary + " !important; border-color: " + c.primary + " !important; color: #ffffff !important; }");
+    var primaryBtnSelectors = ".btn-cta-gold, .btn-cta-primary, .btn-cta-pink, .btn-desk-cta, .btn-primary, .btn-haupt, .nav-cta, .header-cta, .sticky-cta a, .form-submit, .thumb-btn-pink";
+    var primaryHoverSelectors = primaryBtnSelectors.split(",").map(function(s) {
+      var t = s.trim();
+      return t + ":hover, " + t + ":focus-visible";
+    }).join(", ");
+    var primaryChildSelectors = primaryBtnSelectors.split(",").map(function(s) {
+      var t = s.trim();
+      return t + " > span, " + t + " > svg";
+    }).join(", ");
+    lines.push(primaryBtnSelectors + " { background-color: " + c.primary + " !important; border-color: " + c.primary + " !important; color: var(--primary-ink, " + primaryInk + ") !important; }");
+    lines.push(primaryHoverSelectors + " { color: var(--primary-ink, " + primaryInk + ") !important; }");
+    lines.push(primaryChildSelectors + " { color: var(--primary-ink, " + primaryInk + ") !important; }");
     lines.push(".section-kicker, .section-eyebrow, .hero-eyebrow, .kicker, .hero-title span, .hero-badge-val, .sektion-label, .hero h1 em, .hero h1 span { color: " + c.primary + " !important; }");
-    lines.push(".hero-tag { background-color: " + c.primary + " !important; color: #ffffff !important; }");
+    lines.push(".hero-tag { background-color: " + c.primary + " !important; color: var(--primary-ink, " + primaryInk + ") !important; }");
     lines.push("");
     lines.push(".hero-badge-card, .contact-direct-item { border-left-color: " + c.primary + " !important; }");
     lines.push(".hero-section, .hero, .page-hero, .hero-wrap, [data-section='hero'] { " + heroBgRule + "color: " + c.heroText + " !important; }");
@@ -14661,15 +15009,15 @@ function acpOnColorInput(key, val) {
   }
   var hexInp = document.getElementById("acp-col-hex-" + key);
   if (hexInp) hexInp.value = val.toLowerCase();
+  if (key === "primary") acpUpdatePrimaryContrastBadge(val.toLowerCase());
   var css = acpBuildClientSideColorCss();
   acpInjectLiveDesignCss(css);
 }
 
 function acpOnHexInput(key, val) {
   if (!val) return;
-  var clean = val.trim().toLowerCase();
-  if (clean && clean[0] !== "#") clean = "#" + clean;
-  if (/^#[0-9a-f]{6}$/.test(clean)) {
+  var clean = acpNormalizeStrictHexJs(val);
+  if (clean) {
     acpCurrentDesignState.colorsTouched = true;
     acpCurrentDesignState.colors[key] = clean;
     if (key === "heroBg") {
@@ -14678,6 +15026,7 @@ function acpOnHexInput(key, val) {
     }
     var picker = document.getElementById("acp-col-picker-" + key);
     if (picker) picker.value = clean;
+    if (key === "primary") acpUpdatePrimaryContrastBadge(clean);
     var css = acpBuildClientSideColorCss();
     acpInjectLiveDesignCss(css);
   }
@@ -14756,8 +15105,8 @@ function acpRunVibeCssTest() {
   if (btn) btn.disabled = true;
   if (lbl) lbl.textContent = "KI übersetzt Wunsch in CSS...";
 
-  var currentJob = (typeof getActiveJob === "function") ? getActiveJob() : null;
-  var clientSlug = (currentJob && currentJob.folder) || (window.ACP_CLIENT_PROFILE && window.ACP_CLIENT_PROFILE.slug) || "__CLIENT_SLUG__";
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug) { if (btn) btn.disabled = false; if (lbl) lbl.textContent = "KI-Design-Wunsch jetzt live testen"; acpShowVibeBanner("Mandanten-Kennung ungültig – Design-Test blockiert.", true); return; }
 
   fetch("/api/publish-career/cockpit/vibe-css", {
     method: "POST",
@@ -14811,6 +15160,7 @@ function acpResetDesignVibe() {
     acpApplyStyleMatrixAttributesToDoc(doc, acpCurrentDesignState.styleMatrix);
   }
   acpReadCurrentColorsFromIframe();
+  acpUpdatePrimaryContrastBadge(acpCurrentDesignState.colors.primary);
   acpSyncStyleMatrixUI();
   acpShowVibeBanner("Alle temporären Design-, Stil-Matrix- & Farb-Änderungen im Simulator zurückgesetzt.", false);
 }
@@ -14821,8 +15171,8 @@ function acpSaveDesignVibe() {
   var promptInp = document.getElementById("acp-vibe-prompt-input");
   var vibePrompt = promptInp ? promptInp.value.trim() : "";
 
-  var currentJob = (typeof getActiveJob === "function") ? getActiveJob() : null;
-  var clientSlug = (currentJob && currentJob.folder) || (window.ACP_CLIENT_PROFILE && window.ACP_CLIENT_PROFILE.slug) || "__CLIENT_SLUG__";
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug) { acpShowVibeBanner("Mandanten-Kennung ungültig – Design-Speicherung blockiert.", true); return; }
 
   var btnTop = document.getElementById("acp-btn-save-design-top");
   var btnBot = document.getElementById("acp-btn-save-design-bottom");
@@ -15326,9 +15676,8 @@ function acpSaveSeasonalStoerer() {
   if (btn) btn.disabled = true;
   if (lbl) lbl.textContent = "Speichere & schalte live...";
 
-  var urlParams = new URLSearchParams(window.location.search);
-  var siteParam = urlParams.get("site") || "";
-  var clientSlug = siteParam || (typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.slug) || window.ACP_CURRENT_CLIENT || (window.location.pathname.split("/")[1] || "preview-holz-susi");
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug) { if (btn) btn.disabled = false; if (lbl) lbl.textContent = "Speichern & Live schalten"; if (statusEl) statusEl.textContent = "Mandanten-Kennung ungültig – Speichern blockiert."; return; }
 
   var payload = {
     site: clientSlug,
