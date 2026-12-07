@@ -7946,7 +7946,7 @@ function acpFetchServerLog() {
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
 var ACP_COCKPIT_VERSION = "v4.0.0";
-var ACP_COCKPIT_BUILD = "2026-12-07 19:17";
+var ACP_COCKPIT_BUILD = "2026-12-07 21:17";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -11423,7 +11423,7 @@ function acpBuildSectionCoachPrompt(targetSecId) {
 "Erst wenn wir die Änderungen gemeinsam besprochen haben und ich sage «Ja, bitte den Code ausgeben» oder «Erstelle den HTML-Code», gibst du mir den vollständigen, sauberen HTML-Codeblock von <section ...> bis </section> aus.\n" +
 "- 100% syntaktisch sauber: Alle Tags (<section>, <div>, <span>, <p>) vollständig geschlossen.\n" +
 "- Keine Code-Auslassungen (keine Platzhalter wie '... restlicher Code ...')!\n" +
-"- Keine <script> oder <iframe> Tags in der Sektion.\n\n" +
+"- STRIKTE AIRBAG-REGEL: NIEMALS <style>, <script>, <iframe>, <link> oder <meta> Tags innerhalb der <section> ausgeben! Diese werden vom WebPilot-Sicherheits-Airbag blockiert. Nutze ausschliesslich bestehende CSS-Klassen; falls eine zentrale Layout-/Stylesheet-Änderung nötig wäre, weise im Text klar darauf hin, statt einen <style>-Block in die Sektion zu schreiben.\n\n" +
 
 "================================================================================\n" +
 "GESAMT-KONTEXT DER SEITE (FÜR TONALITÄT, ROTEN FADEN & DESIGN-FLOW):\n" +
@@ -11439,7 +11439,7 @@ function acpBuildSectionCoachPrompt(targetSecId) {
 "- Sprache: Authentisches Schweizer Hochdeutsch (100% Verbot von \"\u00df\", verwende immer \"ss\").\n" +
 promptRules + "\n" +
 "- Schweizer Typografie: Nutze die Klassen (.section-wrap, .section-inner, .section-kicker, .section-title, .section-desc).\n" +
-"- Kicker-Regel: <span class=\"section-kicker\">● Kicker-Text</span> ist 100% freistehend in JetBrains Mono (niemals in einer Box oder einem Badge-Rahmen).\n" +
+"- Kicker- & Sprach-Regel: <span class=\"section-kicker\">Kicker-Text</span> ist 100% freistehend, linksbündig in der Marken-Schriftart (ohne Box, ohne Vor-Strich, ohne JetBrains Mono). Keine englischen Gedankenstriche (—), sondern Komma, Doppelpunkt oder kurzer Schweizer Halbgeviertstrich (–).\n" +
 "- FLUIDE GRID-DOKTRIN (KEINE INLINE-GRIDS): Verwende NIEMALS inline style=\"grid-template-columns: ...\"! Das WebPilot-Design-System nutzt automatische fluide Grids 'repeat(auto-fit, minmax(300px, 1fr))'. Ob du 1, 2, 3 oder 4 Kacheln hast – das System verteilt sie auf Desktop automatisch gleichmässig über die volle Breite und bricht auf Smartphones automatisch sauber auf 1 Spalte um. Inline-Grids zerstören das Mobile-Layout!\n" +
 "- Fluchtlinie: max-width 1100px mit margin 0 auto.\n" +
 "- Bilder: Relative Pfade wie \"images/[dateiname.jpg]\".\n\n" +
@@ -13304,7 +13304,8 @@ function acpCopyGeneratedNewSectionPrompt() {
 "ERST NACH MEINER FREIGABE:\n" +
 "Erst wenn ich dir Feedback gebe, generierst du den fertigen HTML-Code von <section class=\"section-wrap\" data-section=\"" + slug + "\" id=\"" + slug + "\"> bis </section>.\n" +
 "- Schweizer Typografie: .section-wrap, .section-inner, freistehender .section-kicker, .section-title, .section-desc.\n" +
-"- Sprache: Schweizer Hochdeutsch (Verbot von scharfem S, nur 'ss').\n" +
+"- STRIKTE AIRBAG-REGEL: NIEMALS <style>, <script>, <iframe>, <link> oder <meta> Tags innerhalb von <section> ausgeben (wird vom WebPilot-Airbag blockiert). Nutze bestehende Klassen, keine inline grid-template-columns.\n" +
+"- Sprache: Schweizer Hochdeutsch (100% 'ss' statt Eszett, keine englischen Gedankenstriche '—').\n" +
 promptRules;
 
   navigator.clipboard.writeText(prompt).then(function() {

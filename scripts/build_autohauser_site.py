@@ -420,10 +420,15 @@ img { max-width: 100%; height: auto; display: block; }
   max-width: 60ch;
 }
 .hero-actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin-top: 20px;
+}
+.hero-actions .btn {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
 }
 .hero-metrics {
   display: grid;
@@ -457,16 +462,16 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .hero-media-img {
   width: 100%;
-  aspect-ratio: 16 / 10;
+  min-height: 220px;
+  flex: 1;
   object-fit: cover;
 }
 .hero-media-body {
   padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  flex: 1;
-  justify-content: space-between;
+  gap: 14px;
+  flex: 0 0 auto;
 }
 .hero-contact-strip {
   display: flex;
@@ -853,7 +858,7 @@ img { max-width: 100%; height: auto; display: block; }
   .container { padding: 0 16px; }
   .section { padding: 48px 0; }
   .hero-section { padding: 32px 0 40px; }
-  .hero-metrics, .wp-tile-grid-2, .wp-form-grid { grid-template-columns: 1fr; }
+  .hero-actions, .hero-metrics, .wp-tile-grid-2, .wp-form-grid { grid-template-columns: 1fr; }
   .ah-sparten-bar { font-size: 0.76rem; }
   .wp-wizard-card { padding: 18px; }
 }

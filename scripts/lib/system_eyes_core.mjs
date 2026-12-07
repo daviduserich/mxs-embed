@@ -16,7 +16,7 @@
  *     Mobile-Menues und Cockpit-Modals zur verpflichtenden Sichtabnahme per read_file.
  */
 
-export const SYSTEM_EYES_VERSION = '2.6.0';
+export const SYSTEM_EYES_VERSION = '2.7.0';
 
 export const SYSTEM_EYES_ZONES = [
   { name: 'mobile_375x667', width: 375, height: 667, label: 'Zone 1 Smartphone (375×667)' },
@@ -62,7 +62,8 @@ export const SYSTEM_EYES_SENSORS = [
   { id: 'S-33', code: 'P2_FULLBLEED_IMAGE_GAP', severity: 'P2', rule: '#UI-02/#UI-14', desc: 'Vollflaechige Kartenbilder mit negativem Seitenrand (.card-img-top) muessen den gesamten horizontalen Kartenrahmen bis zum rechten Rand fuellen (max-width: none, Toleranz <= 8px)' },
   { id: 'S-34', code: 'P2_CARD_CTA_STAIRCASE', severity: 'P2', rule: '#UI-02/#UI-14', desc: 'In nebeneinanderliegenden Karten derselben Zeile muessen untere CTA-Buttons auf derselben vertikalen Linie sitzen (topDiff <= 4px) und duerfen nicht asymmetrisch in einer Karte 1-zeilig und in der Nachbarkarte 2-zeilig umbrechen' },
   { id: 'S-35', code: 'P2_EMBED_STICKY_OR_CLIP', severity: 'P2', rule: '#UI-13/#UI-14', desc: 'Im ?embed=true-Iframe duerfen keine position:fixed Bottom-Sticky-Bars aktiv bleiben und auf schmalen Mobile-/Embed-Ansichten (<=375px) darf kein Inhalts-Container ohne data-allow-x-scroll horizontal ueberlaufen' },
-  { id: 'S-36', code: 'P2_SINGLE_CARD_ASYMMETRY', severity: 'P2', rule: '#UI-02/#UI-14', desc: 'Einzelne gerahmte Inhalts- oder Formularkarten in Desktop-Sektionen (>= 900px) duerfen nicht asymmetrisch an einer Seite kleben (|leftGap - rightGap| <= 100px)' }
+  { id: 'S-36', code: 'P2_SINGLE_CARD_ASYMMETRY', severity: 'P2', rule: '#UI-02/#UI-14', desc: 'Einzelne gerahmte Inhalts- oder Formularkarten in Desktop-Sektionen (>= 900px) duerfen nicht asymmetrisch an einer Seite kleben (|leftGap - rightGap| <= 100px)' },
+  { id: 'S-37', code: 'P2_FLEX_AVATAR_SQUASH', severity: 'P2', rule: '#UI-02/#UI-14', desc: 'Teamfotos und Avatare in horizontalen Flex-Containern muessen mit flex-shrink: 0 gegen horizontales Zusammendruecken durch lange Titel gesichert sein (renderedWidth vs. height/Siblings)' }
 ];
 
 /**
@@ -1536,6 +1537,58 @@ export function evaluateSystemEyesInPage({ relPage, zone, options = {} }) {
     }
   }
 
+  // S-37: P2_FLEX_AVATAR_SQUASH (Flexbox drueckt Teamfoto/Avatar neben langem Text schmaler als seine Zielbreite)
+  if (!isCockpit) {
+    const allImgs = Array.from(queryRoot.querySelectorAll('img')).filter(isVisible);
+    const flexAvatarGroups = new Map();
+    for (const img of allImgs) {
+      const parent = img.parentElement;
+      if (!parent) continue;
+      const pcs = window.getComputedStyle(parent);
+      if (!pcs.display.includes('flex') || !pcs.flexDirection.startsWith('row')) continue;
+      const cs = window.getComputedStyle(img);
+      const rect = img.getBoundingClientRect();
+      if (rect.height < 40 || rect.height > 180 || rect.width < 16) continue;
+      const isPortraitLike = cs.objectFit === 'cover' || /(portrait|avatar|team|member|person)/i.test(String(img.className || ''));
+      if (!isPortraitLike) continue;
+      const flexShrink = parseFloat(cs.flexShrink);
+      const key = (img.className || 'img') + '|' + Math.round(rect.height / 4);
+      if (!flexAvatarGroups.has(key)) flexAvatarGroups.set(key, []);
+      flexAvatarGroups.get(key).push({ img, rect, flexShrink, cs });
+      if (!Number.isNaN(flexShrink) && flexShrink > 0 && rect.width < rect.height - 6 && Math.abs(parseFloat(cs.height) - rect.height) <= 4) {
+        // Prüfen, ob CSS-Zielbreite eigentlich quadratisch oder >= height war (z. B. 84x84 ohne flex-shrink:0)
+        // Wenn das Bild gestaucht ist (width deutlich kleiner als height trotz flex-shrink > 0) und ein Nachbarelement im Flex-Parent existiert:
+        const visibleSiblings = Array.from(parent.children).filter(c => c !== img && isVisible(c));
+        if (visibleSiblings.length > 0 && rect.width / rect.height < 0.88) {
+          addFinding(
+            'P2',
+            'P2_FLEX_AVATAR_SQUASH',
+            getLabel(img),
+            getCssPath(img),
+            `Flex-Avatar/Teamfoto wird neben Text zusammengedrueckt (${Math.round(rect.width)}x${Math.round(rect.height)}px, flex-shrink=${cs.flexShrink} — flex-shrink: 0 fehlt)`
+          );
+        }
+      }
+    }
+    // Gruppen-Abgleich: Gleiche Klasse/Hoehe, aber inkonsistente Breite > 8px
+    for (const items of flexAvatarGroups.values()) {
+      if (items.length < 2) continue;
+      const widths = items.map(it => it.rect.width);
+      const maxW = Math.max(...widths);
+      for (const it of items) {
+        if (maxW - it.rect.width > 8 && it.flexShrink > 0) {
+          addFinding(
+            'P2',
+            'P2_FLEX_AVATAR_SQUASH',
+            getLabel(it.img),
+            getCssPath(it.img),
+            `Teamfoto ist schmaler als Geschwister-Avatare (${Math.round(it.rect.width)}px vs. ${Math.round(maxW)}px, flex-shrink=${it.cs.flexShrink} — flex-shrink: 0 fehlt)`
+          );
+        }
+      }
+    }
+  }
+
   return findings;
 }
 
@@ -1724,11 +1777,32 @@ if (
       const s36CenteredFalsePos = s36Findings.some(f => f.code === 'P2_SINGLE_CARD_ASYMMETRY' && f.selector.includes('good-centered-card'));
       const s36SplitFalsePos = s36Findings.some(f => f.code === 'P2_SINGLE_CARD_ASYMMETRY' && f.selector.includes('good-split-card'));
 
-      const ok = Boolean(s17Hit && s30Hit && !s30FalsePositive && s30Lang06Hit && s32CareerCaught && s32ServiceCaught && !s32FalsePositive && s33GapCaught && !s33FalsePositive && s34Caught && !s34FalsePositive && s35StickyCaught && s35ClipCaught && s35CleanAllowed && s36Caught && !s36CenteredFalsePos && !s36SplitFalsePos);
+      // S-37 Positiv- & Negativ-Probe (Teamfoto ohne vs. mit flex-shrink: 0 neben langem Titel)
+      const svgPx = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="222" height="300"><rect width="222" height="300" fill="#0067b2"/></svg>');
+      await page.setContent(`<!DOCTYPE html><html lang="de"><head><style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        .card{width:260px;display:flex;gap:12px;align-items:flex-start;border:1px solid #ddd;padding:12px;margin:12px;}
+        .bad-avatar{width:84px;height:84px;object-fit:cover;}
+        .good-avatar{width:84px;height:84px;flex-shrink:0;object-fit:cover;}
+      </style></head><body>
+        <div class="card"><img class="bad-avatar" src="${svgPx}" alt="Bad"><div><h3>Thomas Hauser</h3><p>Geschaeftsleitung | dipl. Masch. Ing. HTL | Wirtschaftsing. STV M-V</p></div></div>
+        <div class="card"><img class="good-avatar" src="${svgPx}" alt="Good"><div><h3>Thomas Hauser</h3><p>Geschaeftsleitung | dipl. Masch. Ing. HTL | Wirtschaftsing. STV M-V</p></div></div>
+      </body></html>`);
+      const s37Findings = await page.evaluate(evaluateSystemEyesInPage, {
+        relPage: 'test/team.html',
+        zone: SYSTEM_EYES_ZONES[2],
+        options: {}
+      });
+      const s37Caught = s37Findings.some(f => f.code === 'P2_FLEX_AVATAR_SQUASH' && f.selector.includes('bad-avatar'));
+      const s37CleanAllowed = !s37Findings.some(f => f.code === 'P2_FLEX_AVATAR_SQUASH' && f.selector.includes('good-avatar'));
+
+      const ok = Boolean(s17Hit && s30Hit && !s30FalsePositive && s30Lang06Hit && s32CareerCaught && s32ServiceCaught && !s32FalsePositive && s33GapCaught && !s33FalsePositive && s34Caught && !s34FalsePositive && s35StickyCaught && s35ClipCaught && s35CleanAllowed && s36Caught && !s36CenteredFalsePos && !s36SplitFalsePos && s37Caught && s37CleanAllowed);
       console.log(JSON.stringify({
         ok,
         system_eyes_version: SYSTEM_EYES_VERSION,
         sensors_count: SYSTEM_EYES_SENSORS.length,
+        s37_flex_avatar_squash_caught: s37Caught,
+        s37_flex_shrink_zero_allowed: s37CleanAllowed,
         s17_kicker_before_caught: Boolean(s17Hit),
         s30_em_dash_caught: Boolean(s30Hit),
         s30_chf_price_allowed: !s30FalsePositive,
