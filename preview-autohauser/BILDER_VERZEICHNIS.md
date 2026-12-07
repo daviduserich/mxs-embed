@@ -5,7 +5,7 @@
 > **Lokaler Ordner (VPS & Git):** `preview-autohauser/`  
 > **Cloudflare-Basis-URL:** [vorschau.magnet-xs.ch/autohauser-vollversion/](https://vorschau.magnet-xs.ch/autohauser-vollversion/)  
 > **Bestand:** **65 Assets** (9.16 MB gesamt) · **🟢 41 aktiv im HTML** · **⚪ 24 frei im Bild-Pool** · **Externe Hotlinks: 0**  
-> **Letzte Aktualisierung:** 24.11.2026 11:15 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
+> **Letzte Aktualisierung:** 07.12.2026 15:17 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
 
 ---
 
