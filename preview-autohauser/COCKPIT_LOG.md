@@ -30,3 +30,4 @@
 - `2026-12-07 15:34:02` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (213.9 ms).
 - `2026-12-07 15:34:07` · **🖼️ Foto hochgeladen:** `dominik-zussner-portrait-600x600-vorab.jpg` (123.9 KB) | Bereit für 1-Klick-Tausch | 🚀 Commit `feat(assets): [preview-autohauser] upload image dominik-zussner-portrait-600x600-vorab.jpg (123.9 KB) [by:david.huegli@magnet-xs.com|platform_owner]`
 - `2026-12-07 15:35:10` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (150.6 ms).
+- `2026-12-07 19:49:49` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (159.1 ms).
