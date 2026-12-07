@@ -354,7 +354,7 @@ function acpSubmitReplaceSection() {
     }
   }
 
-  var clientSlug = window.ACP_CURRENT_CLIENT || (window.location.pathname.split("/")[1] || "preview-birchmeier");
+  var clientSlug = window.ACP_CURRENT_CLIENT || (window.location.pathname.split("/")[1] || "");
 
   if (applyBtn) {
     applyBtn.disabled = true;
