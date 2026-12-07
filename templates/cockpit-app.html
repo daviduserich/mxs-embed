@@ -3064,7 +3064,8 @@ a.badge-live:hover {
 /* FOKUSSIERTE DIALOG-MODALE (Z-INDEX 5000 ÜBER FULLSCREEN) */
 /* ======================================================= */
 #acp-replace-section-modal,
-#acp-new-section-modal {
+#acp-new-section-modal,
+#acp-new-page-modal {
   position: fixed !important;
   inset: 0 !important;
   width: 100vw !important;
@@ -3083,13 +3084,15 @@ a.badge-live:hover {
 }
 
 #acp-replace-section-modal.is-open,
-#acp-new-section-modal.is-open {
+#acp-new-section-modal.is-open,
+#acp-new-page-modal.is-open {
   display: flex !important;
   opacity: 1 !important;
 }
 
 #acp-replace-section-modal .acp-modal,
-#acp-new-section-modal .acp-modal {
+#acp-new-section-modal .acp-modal,
+#acp-new-page-modal .acp-modal {
   width: 100% !important;
   max-width: 780px !important;
   min-height: auto !important;
@@ -3622,6 +3625,7 @@ body {
 .acp-pipeline-card,
 #acp-replace-section-modal .acp-modal,
 #acp-new-section-modal .acp-modal,
+#acp-new-page-modal .acp-modal,
 #acp-log-modal .acp-modal {
   background: linear-gradient(180deg, rgba(22, 27, 38, 0.85) 0%, rgba(14, 18, 26, 0.95) 100%) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
@@ -3766,12 +3770,12 @@ body {
   display: flex !important;
   align-items: center !important;
   gap: 8px !important;
-  flex-wrap: nowrap !important;
+  flex-wrap: wrap !important;
   padding-top: 14px !important;
   border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 .acp-sec-actions .acp-btn-secondary {
-  flex: 1 1 auto !important;
+  flex: 1 1 120px !important;
   padding: 8px 10px !important;
   font-size: 12px !important;
   white-space: nowrap !important;
@@ -3811,6 +3815,108 @@ body {
   border-color: rgba(240, 133, 45, 0.45) !important;
   color: #ffa858 !important;
   box-shadow: none !important;
+}
+
+/* PAKET 2: SEKTIONS-REORDER & NEUE UNTERSEITE (#UI-01, #UI-13) */
+.acp-sec-reorder-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.acp-btn-reorder {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #cbd5e1 !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 8px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 6px 8px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+  flex-shrink: 0 !important;
+}
+.acp-btn-reorder:hover:not(:disabled) {
+  background: rgba(240, 133, 45, 0.16) !important;
+  border-color: rgba(240, 133, 45, 0.45) !important;
+  color: #ffa858 !important;
+}
+.acp-btn-reorder:disabled {
+  opacity: 0.32 !important;
+  cursor: not-allowed !important;
+}
+#acp-new-page-modal .acp-modal {
+  max-width: 780px !important;
+  width: calc(100% - 24px) !important;
+  max-height: 90vh !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  margin: auto !important;
+  padding: 24px !important;
+  box-sizing: border-box !important;
+}
+#acp-new-page-modal input[type="text"],
+#acp-new-page-modal input[type="search"],
+#acp-new-page-modal select,
+#acp-new-page-modal textarea {
+  width: 100%;
+  background: #07090e;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  color: #f8fafc;
+  padding: 10px 12px;
+  font-size: 16px !important;
+  line-height: 1.45;
+  box-sizing: border-box;
+  outline: none;
+}
+#acp-new-page-modal input:focus,
+#acp-new-page-modal textarea:focus {
+  border-color: rgba(240, 133, 45, 0.65);
+}
+.acp-np-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.acp-np-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+.acp-np-mode-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.15s ease;
+}
+.acp-np-mode-btn.is-active {
+  background: rgba(240, 133, 45, 0.16);
+  border-color: rgba(240, 133, 45, 0.50);
+  color: #ffa858;
+}
+@media (max-width: 768px) {
+  .acp-np-grid,
+  .acp-np-mode-tabs {
+    grid-template-columns: 1fr !important;
+  }
+  #acp-new-page-modal .acp-modal {
+    padding: 16px !important;
+    max-height: 92dvh !important;
+  }
 }
 
 @media (max-width: 768px) {
@@ -5437,6 +5543,12 @@ html.acp-cockpit-light-mode #acp-images-modal,
 body.acp-cockpit-light-mode #acp-images-modal,
 html.acp-cockpit-light-mode #mediaPoolModal,
 body.acp-cockpit-light-mode #mediaPoolModal,
+html.acp-cockpit-light-mode #acp-new-page-modal,
+body.acp-cockpit-light-mode #acp-new-page-modal,
+html.acp-cockpit-light-mode #acp-btn-open-new-page,
+body.acp-cockpit-light-mode #acp-btn-open-new-page,
+html.acp-cockpit-light-mode .acp-btn-reorder,
+body.acp-cockpit-light-mode .acp-btn-reorder,
 html.acp-cockpit-light-mode #acp-directory-modal,
 body.acp-cockpit-light-mode #acp-directory-modal,
 html.acp-cockpit-light-mode #acp-help-modal,
@@ -6410,6 +6522,91 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
   </div>
 </div>
 
+<!-- MODAL: NEUE UNTERSEITE ANLEGEN (STARTER ODER KI-PROMPT) -->
+<div id="acp-new-page-modal" class="acp-modal-backdrop" onclick="if(event.target===this)acpCloseNewPageModal()" style="display:none; z-index:5000;">
+  <div class="acp-modal">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:14px; margin-bottom:16px; gap:12px;">
+      <div>
+        <span class="acp-modal-kicker">WEBPILOT STUDIO · NEUE UNTERSEITE ANLEGEN</span>
+        <h3 style="color:#fff; font-size:19px; margin:2px 0 0 0; font-weight:700; font-family:'Plus Jakarta Sans','Inter',sans-serif;">Neue Seite anlegen</h3>
+        <p style="font-size:12.5px; color:#94a3b8; margin:4px 0 0 0;">Übernimmt automatisch Kopfzeile, Design und Fusszeile deines Webauftritts.</p>
+      </div>
+      <button type="button" class="acp-btn-close" onclick="acpCloseNewPageModal()" title="Schliessen (ESC)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span>Schliessen</span>
+      </button>
+    </div>
+
+    <div class="acp-np-grid">
+      <div>
+        <label for="acp-np-title" style="display:block; font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:6px;">Seitentitel *</label>
+        <input type="text" id="acp-np-title" placeholder="z. B. Referenzen &amp; Projekte" oninput="acpOnNewPageTitleInput()">
+      </div>
+      <div>
+        <label for="acp-np-slug" style="display:block; font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:6px;">URL-Slug *</label>
+        <input type="text" id="acp-np-slug" placeholder="z. B. referenzen" oninput="acpOnNewPageSlugInput()">
+        <div id="acp-np-slug-preview" style="font-size:11.5px; color:#94a3b8; margin-top:4px; font-family:'JetBrains Mono',monospace;">Datei: neue-seite.html</div>
+      </div>
+      <div>
+        <label for="acp-np-kicker" style="display:block; font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:6px;">Dachzeile / Kicker (optional)</label>
+        <input type="text" id="acp-np-kicker" placeholder="z. B. PROJEKTE">
+      </div>
+      <div>
+        <label for="acp-np-nav-label" style="display:block; font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:6px;">Menü-Bezeichnung (optional)</label>
+        <input type="text" id="acp-np-nav-label" placeholder="Wie Seitentitel">
+      </div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <label for="acp-np-description" style="display:block; font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:6px;">Kurzbeschreibung (optional, für Google &amp; Einstieg)</label>
+      <input type="text" id="acp-np-description" placeholder="z. B. Ausgewählte Projekte und Referenzen aus unserer Region.">
+    </div>
+
+    <label style="display:flex; align-items:center; gap:10px; margin-top:14px; padding:10px 12px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; cursor:pointer; font-size:13px; color:#e2e8f0;">
+      <input type="checkbox" id="acp-np-add-nav" style="width:18px; height:18px; accent-color:#f0852d; flex-shrink:0;">
+      <span>Link automatisch ins Hauptmenü dieser Variante aufnehmen</span>
+    </label>
+
+    <div class="acp-np-mode-tabs" role="tablist" aria-label="Inhaltsmodus wählen">
+      <button type="button" class="acp-np-mode-btn is-active" id="acp-np-tab-starter" onclick="acpSwitchNewPageMode('starter')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+        <span>Sofort-Start (Starter-Seite)</span>
+      </button>
+      <button type="button" class="acp-np-mode-btn" id="acp-np-tab-ai" onclick="acpSwitchNewPageMode('ai')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+        <span>Mit KI-Prompt befüllen</span>
+      </button>
+    </div>
+
+    <div id="acp-np-panel-starter" style="margin-top:14px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:14px; font-size:13px; color:#cbd5e1; line-height:1.5;">
+      <strong style="color:#ffffff;">Sofort editierbare Starter-Seite:</strong> Erstellt eine saubere Unterseite mit Einstiegs-Bühne, 3 Schwerpunkten und Kontakt-Aufruf im Design deines Betriebs. Danach kannst du jeden Abschnitt direkt im Simulator anpassen.
+    </div>
+
+    <div id="acp-np-panel-ai" style="display:none; margin-top:14px;">
+      <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:12px 14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <span style="font-size:13px; color:#cbd5e1;">Schritt A: Prompt mit echten Design-Klassen für ChatGPT / Claude kopieren:</span>
+        <button type="button" class="acp-btn-secondary" id="acp-np-copy-prompt-btn" onclick="acpCopyNewPageCoachPrompt()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>KI-Prompt kopieren</span>
+        </button>
+      </div>
+      <label for="acp-np-sections-code" style="display:block; font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:6px;">Schritt B: Erstellte &lt;section&gt;-Blöcke hier einfügen:</label>
+      <textarea id="acp-np-sections-code" rows="7" oninput="acpUpdateNewPageCodeFeedback()" placeholder="<section class=&quot;section-wrap&quot; data-section=&quot;intro&quot; id=&quot;intro&quot;>&#10;  ...&#10;</section>" style="font-family:'JetBrains Mono',monospace;"></textarea>
+      <div id="acp-np-code-feedback" style="margin-top:8px; font-size:12.5px; color:#94a3b8;">Noch keine Sektionen eingefügt.</div>
+    </div>
+
+    <div id="acp-np-airbag-status" style="margin-top:12px; font-size:12.5px; display:none;"></div>
+
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.08); flex-wrap:wrap;">
+      <button type="button" class="acp-btn-secondary" onclick="acpCloseNewPageModal()">Abbrechen</button>
+      <button type="button" class="acp-btn-primary" id="acp-btn-apply-new-page" onclick="acpSubmitNewPage()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>Seite anlegen &amp; live schalten</span>
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- ======================================================= -->
 <!-- MODAL: 3-TYPEN-MEDIATHEK (BILDER, PDFS & VIDEOS)        -->
 <!-- ======================================================= -->
@@ -6702,6 +6899,10 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
         </p>
       </div>
       <div class="acp-modal-actions">
+        <button type="button" class="acp-btn-primary" id="acp-btn-open-new-page" onclick="acpOpenNewPageModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Neue Seite anlegen</span>
+        </button>
         <button type="button" class="acp-btn-close" onclick="acpToggleDirectoryModal()" title="Schliessen (ESC)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           <span>Schliessen</span>

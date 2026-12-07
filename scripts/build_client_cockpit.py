@@ -284,7 +284,7 @@ def scan_stellen(client_dir: Path, slug: str, name: str, profile: dict = None):
             "datenschutz.html": 9,
         }
         return (order_map.get(n, 6), n)
-    html_files = sorted([f for f in client_dir.glob("*.html") if f.name not in ("cockpit.html", "onboarding.html")], key=_page_sort_key)
+    html_files = sorted([f for f in client_dir.glob("*.html") if f.name not in ("cockpit.html", "onboarding.html", "404.html", "team-update.html")], key=_page_sort_key)
     stellen = []
     
     for f in html_files:

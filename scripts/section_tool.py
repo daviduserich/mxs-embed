@@ -118,6 +118,70 @@ def validate_airbag(html_chunk: str) -> tuple[bool, str]:
     return True, "OK"
 
 
+FIXED_SECTION_IDS = {
+    "top-strip",
+    "pikett-bar",
+    "trust-strip",
+    "top-bar",
+    "header",
+    "site-header",
+    "footer",
+    "site-footer",
+}
+
+
+def get_movable_sections(html: str) -> list[dict]:
+    """Liefert alle nicht-verschachtelten beweglichen Top-Level-Sektionen (section oder div[data-section])."""
+    sections = sorted(parse_sections(html), key=lambda s: s["start"])
+    movable = []
+    outer_end = -1
+    for s in sections:
+        if s["start"] < outer_end:
+            continue
+        outer_end = s["end"]
+        sec_id_low = str(s.get("id") or "").strip().lower()
+        if not sec_id_low or sec_id_low in FIXED_SECTION_IDS:
+            continue
+        tag = str(s.get("tag") or "").lower()
+        is_explicit_div_sec = (
+            tag == "div"
+            and bool(re.match(r"<div\b[^>]*\bdata-section\s*=", s.get("raw") or "", re.I))
+        )
+        if tag == "section" or is_explicit_div_sec:
+            movable.append(s)
+    return movable
+
+
+def reorder_section_in_html(html: str, section_id: str, direction: str) -> tuple[bool, str, str]:
+    """Tauscht zwei benachbarte bewegliche Sektionen deterministisch im HTML (ohne feste/Grenz-Container zu brechen)."""
+    sec_id = str(section_id or "").strip()
+    dir_clean = str(direction or "").strip().lower()
+    if dir_clean not in ("up", "down"):
+        return False, "Ungueltige Richtung (nur 'up' oder 'down' erlaubt).", "INVALID_DIRECTION"
+    if not sec_id:
+        return False, "section_id fehlt.", "MISSING_SECTION_ID"
+    if sec_id.lower() in FIXED_SECTION_IDS:
+        return False, f"Sektion [{sec_id}] ist fest verankert und kann nicht verschoben werden.", "FIXED_SECTION"
+
+    movable = get_movable_sections(html)
+    idx = next((i for i, s in enumerate(movable) if s["id"] == sec_id), -1)
+    if idx == -1:
+        return False, f"Bewegliche Sektion [{sec_id}] nicht gefunden.", "SECTION_NOT_FOUND"
+    if dir_clean == "up" and idx == 0:
+        return False, f"Sektion [{sec_id}] steht bereits an erster Stelle.", "BOUNDARY_TOP"
+    if dir_clean == "down" and idx == len(movable) - 1:
+        return False, f"Sektion [{sec_id}] steht bereits an letzter Stelle.", "BOUNDARY_BOTTOM"
+
+    first = movable[idx - 1] if dir_clean == "up" else movable[idx]
+    second = movable[idx] if dir_clean == "up" else movable[idx + 1]
+    between = html[first["end"]:second["start"]]
+    if re.search(r"<main\b|</main>|<script\b", between, re.I):
+        return False, "Verschieben blockiert: Zwischen den Sektionen liegt eine <main>- oder <script>-Grenze.", "BOUNDARY_CONTAINER"
+
+    new_html = html[:first["start"]] + second["raw"] + between + first["raw"] + html[second["end"]:]
+    return True, new_html, "OK"
+
+
 def git_commit_push(site_name: str, message: str):
     """Führt einen deterministischen Git Commit und Push aus."""
     print("Führe automatischen Git-Push nach Cloudflare Pages aus...")

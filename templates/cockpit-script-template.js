@@ -329,6 +329,22 @@ var acpPdfsAbortCtrl = null;
 var acpMediaPickerContext = null;
 var acpInlineSaving = false;
 var acpSectionBaseHashes = {};
+var acpPageBaseHashes = {};
+var acpSectionReordering = false;
+var acpNewPageInFlight = false;
+var acpNewPageMode = "starter";
+var acpNewPageSlugManual = false;
+var acpNewPageAbortCtrl = null;
+var ACP_FIXED_SECTION_IDS = {
+  "top-strip": true,
+  "pikett-bar": true,
+  "trust-strip": true,
+  "top-bar": true,
+  "header": true,
+  "site-header": true,
+  "footer": true,
+  "site-footer": true
+};
 var acpCurrentPageLoadGen = 0;
 var acpReplaceSectionInFlight = false;
 var acpReplaceUserEdited = false;
@@ -498,7 +514,7 @@ function acpHandleThumbError(imgEl, originalSrc) {
 // Body Scroll-Lock Manager (Verhindert doppelte Scrollbalken im Vollbildmodus)
 function acpUpdateBodyModalClass() {
   var isAnyOpen = false;
-  var modals = document.querySelectorAll(".acp-modal-backdrop, #acp-replace-section-modal, #acp-new-section-modal");
+  var modals = document.querySelectorAll(".acp-modal-backdrop, #acp-replace-section-modal, #acp-new-section-modal, #acp-new-page-modal");
   for (var i = 0; i < modals.length; i++) {
     if (modals[i].classList.contains("is-open") || modals[i].style.display === "flex") {
       isAnyOpen = true;
@@ -545,6 +561,11 @@ document.addEventListener("keydown", function(e) {
     if (sm && sm.classList.contains("is-open")) acpToggleSectionsModal();
     var rm = document.getElementById("acp-replace-section-modal");
     if (rm && rm.style.display !== "none") acpCloseReplaceSectionModal();
+    var npm = document.getElementById("acp-new-page-modal");
+    if (npm && npm.style.display !== "none" && npm.classList.contains("is-open")) {
+      acpCloseNewPageModal();
+      return;
+    }
     var nm = document.getElementById("acp-new-section-modal");
     if (nm && nm.style.display !== "none") acpCloseNewSectionModal();
     var vpo = document.getElementById("acp-video-preview-overlay");
@@ -3014,6 +3035,8 @@ function acpCopyCombinedPrompt() {
 // -------------------------------------------------------
 function acpToggleDirectoryModal() {
   if (acpIsLightMode()) return;
+  var npBtn = document.getElementById("acp-btn-open-new-page");
+  if (npBtn) npBtn.style.display = acpIsLightMode() ? "none" : "";
   var modal = document.getElementById("acp-directory-modal");
   if (!modal) return;
   var isOpen = modal.classList.contains("is-open");
@@ -3479,7 +3502,9 @@ var ACP_ICONS = {
   briefcase: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
   send: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
   check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
-  x: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+  x: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  arrowUp: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>',
+  arrowDown: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>'
 };
 
 var acpSectionsModalOpen = false;
@@ -3686,12 +3711,21 @@ function acpScanAndRenderSections() {
     var seenEls = [];
     secElements.forEach(function(el) {
       if (seenEls.indexOf(el) !== -1) return;
+      var isNested = false;
+      for (var si = 0; si < seenEls.length; si++) {
+        if (seenEls[si] && typeof seenEls[si].contains === "function" && seenEls[si].contains(el)) {
+          isNested = true;
+          break;
+        }
+      }
+      if (isNested) return;
       seenEls.push(el);
+      var hadExplicitDataSection = el.hasAttribute("data-section");
       var secId = el.getAttribute("data-section") || el.getAttribute("id") || el.tagName.toLowerCase();
-      if (!el.getAttribute("data-section")) {
+      if (!hadExplicitDataSection) {
         el.setAttribute("data-section", secId);
       }
-      rawNodes.push({ el: el, id: secId });
+      rawNodes.push({ el: el, id: secId, hadExplicitDataSection: hadExplicitDataSection });
     });
 
     rawNodes.forEach(function(item, idx) {
@@ -3716,20 +3750,27 @@ function acpScanAndRenderSections() {
       editBadges.forEach(function(b) { b.remove(); });
 
       var analysis = acpAnalyzeSectionContent(clone);
+      var secTag = el.tagName.toLowerCase();
+      var isFixed = !!ACP_FIXED_SECTION_IDS[String(secId || "").toLowerCase()];
+      var isMovable = !isFixed && (secTag === "section" || (secTag === "div" && !!item.hadExplicitDataSection));
       var secObj = {
         id: secId,
-        tag: el.tagName.toLowerCase(),
+        tag: secTag,
         kicker: kicker,
         title: rawTitle,
         desc: desc,
         outerHTML: clone.outerHTML,
         analysis: analysis,
+        isMovable: isMovable,
         index: idx
       };
       secObj.title = acpHumanizeSectionTitle(secObj);
       acpScannedSections.push(secObj);
     });
   }
+
+  var movableSecs = acpScannedSections.filter(function(s) { return !!s.isMovable; });
+  var showReorderBtns = !acpIsLightMode() && movableSecs.length > 1;
 
   if (badge) {
     badge.textContent = acpScannedSections.length + " Abschnitte auf dieser Seite";
@@ -3787,22 +3828,40 @@ function acpScanAndRenderSections() {
         '</div>' +
       '</div>' +
 
-      '<div class="acp-sec-actions">' +
-        '<button type="button" class="acp-btn-secondary acp-btn-card-ai" onclick="acpCopySectionPrompt(\'' + sec.id + '\')" title="Kopiert den abgestimmten KI-Prompt für ChatGPT oder Claude">' +
-          ACP_ICONS.sparkles +
-          '<span>Mit KI anpassen</span>' +
-        '</button>' +
-        '<button type="button" class="acp-btn-secondary" onclick="acpOpenReplaceSectionModal(\'' + sec.id + '\')" title="Neuen Text oder HTML-Code einfügen und speichern">' +
-          ACP_ICONS.edit +
-          '<span>Text / Code</span>' +
-        '</button>' +
-        '<button type="button" class="acp-btn-icon" onclick="acpScrollToSectionInViewport(\'' + sec.id + '\')" title="Im Simulator direkt zu diesem Abschnitt springen">' +
-          ACP_ICONS.eye +
-        '</button>' +
-        '<button type="button" class="acp-btn-icon" onclick="acpOpenStoererModal()" title="Sichtbarkeit / Schlummer-Modus &amp; Aktions-Störer verwalten">' +
-          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>' +
-        '</button>' +
-      '</div>';
+      (function() {
+        var reorderHtml = '';
+        if (showReorderBtns && sec.isMovable) {
+          var mIdx = movableSecs.findIndex(function(m) { return m.id === sec.id; });
+          var disUp = (mIdx <= 0 || acpSectionReordering) ? ' disabled' : '';
+          var disDn = (mIdx === -1 || mIdx >= movableSecs.length - 1 || acpSectionReordering) ? ' disabled' : '';
+          reorderHtml =
+            '<span class="acp-sec-reorder-group">' +
+              '<button type="button" class="acp-btn-reorder" data-reorder-dir="up" data-section-id="' + sec.id + '"' + disUp + ' onclick="acpReorderSection(\'' + sec.id + '\', \'up\')" title="Sektion nach oben verschieben" aria-label="Hoch">' +
+                ACP_ICONS.arrowUp +
+              '</button>' +
+              '<button type="button" class="acp-btn-reorder" data-reorder-dir="down" data-section-id="' + sec.id + '"' + disDn + ' onclick="acpReorderSection(\'' + sec.id + '\', \'down\')" title="Sektion nach unten verschieben" aria-label="Runter">' +
+                ACP_ICONS.arrowDown +
+              '</button>' +
+            '</span>';
+        }
+        return '<div class="acp-sec-actions">' +
+          '<button type="button" class="acp-btn-secondary acp-btn-card-ai" onclick="acpCopySectionPrompt(\'' + sec.id + '\')" title="Kopiert den abgestimmten KI-Prompt für ChatGPT oder Claude">' +
+            ACP_ICONS.sparkles +
+            '<span>Mit KI anpassen</span>' +
+          '</button>' +
+          '<button type="button" class="acp-btn-secondary" onclick="acpOpenReplaceSectionModal(\'' + sec.id + '\')" title="Neuen Text oder HTML-Code einfügen und speichern">' +
+            ACP_ICONS.edit +
+            '<span>Text / Code</span>' +
+          '</button>' +
+          '<button type="button" class="acp-btn-icon" onclick="acpScrollToSectionInViewport(\'' + sec.id + '\')" title="Im Simulator direkt zu diesem Abschnitt springen">' +
+            ACP_ICONS.eye +
+          '</button>' +
+          '<button type="button" class="acp-btn-icon" onclick="acpOpenStoererModal()" title="Sichtbarkeit / Schlummer-Modus &amp; Aktions-Störer verwalten">' +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>' +
+          '</button>' +
+          reorderHtml +
+        '</div>';
+      })();
 
     grid.appendChild(card);
   });
@@ -4560,6 +4619,9 @@ function acpFetchSectionHashes(targetFile, forceRefresh) {
       var keys = Object.keys(data.hashes);
       for (var i = 0; i < keys.length; i++) {
         acpSectionBaseHashes[targetFile + "::" + keys[i]] = data.hashes[keys[i]];
+      }
+      if (data.page_sha256) {
+        acpPageBaseHashes[targetFile] = String(data.page_sha256).toLowerCase();
       }
       return data.hashes;
     });
@@ -9781,3 +9843,555 @@ document.addEventListener("DOMContentLoaded", function() {
     setTimeout(acpOpenStoererModal, 450);
   }
 });
+
+/* ======================================================= */
+/* PAKET 2: SEKTIONEN VERSCHIEBEN & NEUE UNTERSEITE        */
+/* ======================================================= */
+function acpSetReorderButtonsDisabled(disabled) {
+  var btns = document.querySelectorAll("#acp-sections-grid .acp-btn-reorder");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].disabled = !!disabled || btns[i].hasAttribute("data-boundary-disabled");
+  }
+}
+
+function acpReorderSection(secId, direction) {
+  if (acpIsLightMode()) return;
+  if (acpSectionReordering) return;
+  if (!secId || (direction !== "up" && direction !== "down")) return;
+
+  if (typeof acpDirtySections !== "undefined" && acpDirtySections && acpDirtySections.size > 0) {
+    var okDiscard = window.confirm(
+      "Es gibt ungespeicherte Direkt-Bearbeitungen. Beim Verschieben wird die Seite neu geladen und ungespeicherte Änderungen verfallen. Fortfahren?"
+    );
+    if (!okDiscard) return;
+  }
+
+  var iframe = document.getElementById("acp-widget-viewport");
+  var targetFile = iframe ? acpGetActualIframeFile(iframe) : "index.html";
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug || !targetFile) {
+    if (typeof acpShowToast === "function") acpShowToast("Mandanten- oder Seiten-Kontext fehlt.", 5000);
+    return;
+  }
+
+  acpSectionReordering = true;
+  var allBtns = document.querySelectorAll("#acp-sections-grid .acp-btn-reorder");
+  for (var bi = 0; bi < allBtns.length; bi++) {
+    allBtns[bi].disabled = true;
+  }
+
+  var reqGen = acpCurrentPageLoadGen;
+  var abortCtrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var timeoutId = setTimeout(function() {
+    if (abortCtrl) { try { abortCtrl.abort(); } catch(_) {} }
+  }, 25000);
+
+  acpFetchSectionHashes(targetFile, true)
+  .then(function() {
+    if (reqGen !== acpCurrentPageLoadGen) {
+      throw new Error("Vorgang durch Seitenwechsel abgebrochen.");
+    }
+    var pageSha = acpPageBaseHashes[targetFile] || "";
+    if (!/^[0-9a-f]{64}$/i.test(pageSha)) {
+      throw new Error("Seiten-Hash fehlt. Bitte Vorschau neu laden.");
+    }
+    return fetch("/api/publish-career/reorder-section", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        client: clientSlug,
+        file: targetFile,
+        section_id: secId,
+        direction: direction,
+        expected_page_sha256: pageSha
+      }),
+      signal: abortCtrl ? abortCtrl.signal : undefined
+    });
+  })
+  .then(function(res) {
+    return res.json().then(function(j) {
+      if (!res.ok) {
+        var err = new Error((j && j.error) ? j.error : ("HTTP " + res.status));
+        err.status = res.status;
+        throw err;
+      }
+      return j;
+    });
+  })
+  .then(function(data) {
+    if (data && data.page_sha256) {
+      acpPageBaseHashes[targetFile] = String(data.page_sha256).toLowerCase();
+    }
+    if (data && data.hashes) {
+      var hKeys = Object.keys(data.hashes);
+      for (var k = 0; k < hKeys.length; k++) {
+        acpSectionBaseHashes[targetFile + "::" + hKeys[k]] = data.hashes[hKeys[k]];
+      }
+    }
+    if (typeof acpDirtySections !== "undefined" && acpDirtySections && typeof acpDirtySections.clear === "function") {
+      acpDirtySections.clear();
+      if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
+    }
+    if (typeof acpShowToast === "function") {
+      acpShowToast(acpEscapeHtml((data && data.message) ? data.message : ("Sektion [" + secId + "] verschoben.")), 4000);
+    }
+    if (iframe) {
+      var onReloaded = function() {
+        iframe.removeEventListener("load", onReloaded);
+        if (acpSectionsModalOpen) {
+          acpScanAndRenderSections();
+        }
+      };
+      iframe.addEventListener("load", onReloaded);
+      var cleanSrc = (iframe.getAttribute("src") || iframe.src || "").split(/[?&]t=/)[0];
+      if (cleanSrc) {
+        iframe.src = cleanSrc + (cleanSrc.indexOf("?") === -1 ? "?" : "&") + "t=" + Date.now();
+      }
+    }
+  })
+  .catch(function(err) {
+    console.error("[WebPilot Studio] Fehler beim Verschieben:", err);
+    var msg = (err && err.name === "AbortError")
+      ? "Zeitüberschreitung beim Verschieben (25s). Bitte erneut versuchen."
+      : ((err && err.message) ? err.message : String(err));
+    if (typeof acpShowToast === "function") {
+      acpShowToast("<strong>Verschieben fehlgeschlagen:</strong> " + acpEscapeHtml(msg), 6000);
+    } else {
+      alert(msg);
+    }
+  })
+  .finally(function() {
+    clearTimeout(timeoutId);
+    acpSectionReordering = false;
+    if (acpSectionsModalOpen) {
+      acpScanAndRenderSections();
+    }
+  });
+}
+
+function acpSlugifyClient(str) {
+  return String(str || "")
+    .trim()
+    .toLowerCase()
+    .replace(/ä/g, "ae")
+    .replace(/ö/g, "oe")
+    .replace(/ü/g, "ue")
+    .replace(/\u00df/g, "ss")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/-{2,}/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function acpOpenNewPageModal() {
+  if (acpIsLightMode()) return;
+  var modal = document.getElementById("acp-new-page-modal");
+  var statusEl = document.getElementById("acp-np-airbag-status");
+  if (statusEl) {
+    statusEl.style.display = "none";
+    statusEl.innerHTML = "";
+  }
+  acpNewPageSlugManual = false;
+  acpOnNewPageTitleInput();
+  acpSwitchNewPageMode(acpNewPageMode || "starter");
+  if (modal) {
+    modal.classList.add("is-open");
+    modal.style.display = "flex";
+  }
+  acpUpdateBodyModalClass();
+  setTimeout(function() {
+    var tEl = document.getElementById("acp-np-title");
+    if (tEl) tEl.focus();
+  }, 60);
+}
+
+function acpCloseNewPageModal() {
+  if (acpNewPageAbortCtrl) {
+    try { acpNewPageAbortCtrl.abort(); } catch(_) {}
+    acpNewPageAbortCtrl = null;
+  }
+  var modal = document.getElementById("acp-new-page-modal");
+  if (modal) {
+    modal.classList.remove("is-open");
+    modal.style.display = "none";
+  }
+  acpUpdateBodyModalClass();
+}
+
+function acpOnNewPageTitleInput() {
+  var titleEl = document.getElementById("acp-np-title");
+  var slugEl = document.getElementById("acp-np-slug");
+  var prevEl = document.getElementById("acp-np-slug-preview");
+  var titleVal = titleEl ? titleEl.value : "";
+  if (slugEl && !acpNewPageSlugManual) {
+    slugEl.value = acpSlugifyClient(titleVal);
+  }
+  var curSlug = slugEl ? acpSlugifyClient(slugEl.value) : "";
+  if (prevEl) {
+    prevEl.textContent = "Datei: " + (curSlug || "neue-seite") + ".html";
+  }
+}
+
+function acpOnNewPageSlugInput() {
+  acpNewPageSlugManual = true;
+  var slugEl = document.getElementById("acp-np-slug");
+  var prevEl = document.getElementById("acp-np-slug-preview");
+  var curSlug = slugEl ? acpSlugifyClient(slugEl.value) : "";
+  if (prevEl) {
+    prevEl.textContent = "Datei: " + (curSlug || "neue-seite") + ".html";
+  }
+}
+
+function acpSwitchNewPageMode(mode) {
+  acpNewPageMode = (mode === "ai") ? "ai" : "starter";
+  var tabS = document.getElementById("acp-np-tab-starter");
+  var tabA = document.getElementById("acp-np-tab-ai");
+  var panS = document.getElementById("acp-np-panel-starter");
+  var panA = document.getElementById("acp-np-panel-ai");
+  if (tabS) tabS.classList.toggle("is-active", acpNewPageMode === "starter");
+  if (tabA) tabA.classList.toggle("is-active", acpNewPageMode === "ai");
+  if (panS) panS.style.display = (acpNewPageMode === "starter") ? "block" : "none";
+  if (panA) panA.style.display = (acpNewPageMode === "ai") ? "block" : "none";
+}
+
+function acpExtractClientCssContextFromIframe() {
+  var classSet = {};
+  var tokensList = [];
+  var iframe = document.getElementById("acp-widget-viewport");
+  var doc = null;
+  try {
+    doc = iframe ? (iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document)) : null;
+  } catch (_) {}
+
+  var interestingRe = /(?:section|container|inner|wrap|kicker|title|desc|lead|card|grid|btn|cta|hero|pillar|teaser)/i;
+  if (doc && doc.body) {
+    var els = doc.querySelectorAll("[class]");
+    for (var i = 0; i < els.length && Object.keys(classSet).length < 40; i++) {
+      var clsAttr = els[i].getAttribute("class") || "";
+      var parts = clsAttr.split(/\s+/);
+      for (var p = 0; p < parts.length; p++) {
+        var c = parts[p].trim();
+        if (c && c.indexOf("acp-") !== 0 && interestingRe.test(c)) {
+          classSet["." + c] = true;
+        }
+      }
+    }
+    var styleTags = doc.querySelectorAll("style");
+    var varSeen = {};
+    for (var s = 0; s < styleTags.length; s++) {
+      var cssTxt = styleTags[s].textContent || "";
+      var mVar;
+      var varRe = /(--[a-zA-Z0-9_-]+)\s*:\s*([^;}{\n]+)/g;
+      while ((mVar = varRe.exec(cssTxt)) !== null && tokensList.length < 12) {
+        var vn = mVar[1];
+        if (!varSeen[vn] && /bg|accent|primary|text|ink|surface|border|font/i.test(vn)) {
+          varSeen[vn] = true;
+          tokensList.push(vn + ": " + mVar[2].trim());
+        }
+      }
+    }
+  }
+  var classes = Object.keys(classSet);
+  if (classes.length === 0) {
+    classes = [".section-wrap", ".section-inner", ".section-kicker", ".section-title", ".section-desc", ".content-card", ".btn-cta"];
+  }
+  return {
+    classes: classes.slice(0, 28),
+    tokens: tokensList
+  };
+}
+
+function acpCopyNewPageCoachPrompt() {
+  var titleEl = document.getElementById("acp-np-title");
+  var slugEl = document.getElementById("acp-np-slug");
+  var kickerEl = document.getElementById("acp-np-kicker");
+  var descEl = document.getElementById("acp-np-description");
+
+  var pageTitle = (titleEl && titleEl.value.trim()) ? titleEl.value.trim() : "Neue Unterseite";
+  var slug = (slugEl && slugEl.value.trim()) ? acpSlugifyClient(slugEl.value) : acpSlugifyClient(pageTitle);
+  var kicker = (kickerEl && kickerEl.value.trim()) ? kickerEl.value.trim() : "ÜBERBLICK";
+  var desc = (descEl && descEl.value.trim()) ? descEl.value.trim() : "";
+
+  var profile = window.ACP_CLIENT_PROFILE || {};
+  var companyName = profile.company_name || profile.name || "unser Betrieb";
+  var industryLabel = profile.industry_label || "Schweizer Unternehmens-Website";
+  var promptRules = (profile.prompt_rules && profile.prompt_rules.length > 0)
+    ? profile.prompt_rules.join("\n")
+    : "- Schweizer Hochdeutsch (100% 'ss' statt Eszett, keine englischen Gedankenstriche '\u2014').";
+
+  var cssCtx = acpExtractClientCssContextFromIframe();
+  var classesLine = cssCtx.classes.join(", ");
+  var tokensLine = cssCtx.tokens.length > 0 ? ("\nVORHANDENE CSS-TOKENS:\n- " + cssCtx.tokens.join("\n- ") + "\n") : "";
+
+  var prompt =
+"================================================================================\n" +
+"AUFGABE: NEUE WEBPILOT-UNTERSEITE ERSTELLEN (" + pageTitle + " / " + (slug || "neue-seite") + ".html)\n" +
+"================================================================================\n\n" +
+"Du bist mein persönlicher WebPilot Seiten-Coach für " + companyName + " (" + industryLabel + ").\n" +
+"Erstelle den vollständigen Inhaltsbereich (2 bis 4 eigenständige <section>-Blöcke) für unsere neue Unterseite:\n" +
+"- Seitentitel: " + pageTitle + "\n" +
+"- Kicker: " + kicker + "\n" +
+(desc ? ("- Kurzbeschreibung: " + desc + "\n") : "") +
+"\n" +
+"ECHTE CSS-KLASSEN DIESER KUNDEN-WEBSITE (DIREKT NUTZEN):\n" +
+classesLine + "\n" +
+tokensLine + "\n" +
+"SPRACH- & DESIGN-DOKTRIN:\n" +
+promptRules + "\n" +
+"- Maximal 1 <h1> in der ersten Sektion, alle weiteren Sektionen nutzen <h2>/<h3>.\n" +
+"- Jede Sektion benötigt ein eindeutiges data-section=\"...\" und id=\"...\" Attribut.\n" +
+"- Keine Header-, Nav- oder Footer-Blöcke ausgeben – diese klont WebPilot automatisch!\n\n" +
+"================================================================================\n" +
+"VERBINDLICHER CODE-EXPORT-VERTRAG (WENN DU DEN CODE AUSGIBST):\n" +
+"================================================================================\n" +
+"- Gib AUSSCHLIESSLICH einen oder mehrere saubere <section data-section=\"...\" id=\"...\">...</section>-Blöcke zurück.\n" +
+"- STRIKT VERBOTEN: <style>, <script>, <!DOCTYPE>, <html>, <head>, <body>, <iframe>, <link>, <meta>, <header>, <footer> sowie Inline-Event-Handler (onload/onerror/onclick) – diese werden vom WebPilot-Airbag blockiert!\n" +
+"- Nutze ausschliesslich die oben genannten bestehenden CSS-Klassen und relative Pfade (z. B. kontakt.html), keine inline grid-template-columns.";
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(prompt).then(function() {
+      if (typeof acpShowToast === "function") {
+        acpShowToast("KI-Prompt für neue Unterseite mit echten Kunden-Klassen kopiert!", 4000);
+      }
+    }).catch(function() {
+      window.prompt("Kopiere diesen Prompt:", prompt);
+    });
+  } else {
+    window.prompt("Kopiere diesen Prompt:", prompt);
+  }
+}
+
+function acpNormalizeAndValidateMultiSections(rawInput, baseSlug) {
+  if (!rawInput || !String(rawInput).trim()) {
+    return { ok: false, error: "Das Code-Feld ist noch leer. Bitte füge mindestens eine <section> ein." };
+  }
+  var clean = String(rawInput).trim();
+  var fenceMatch = clean.match(/```(?:html|xml)?\s*([\s\S]*?)```/i);
+  if (fenceMatch && fenceMatch[1].trim()) {
+    clean = fenceMatch[1].trim();
+  } else {
+    var tagStart = clean.search(/<(section|div)\b/i);
+    if (tagStart > 0) {
+      var prefixTxt = clean.slice(0, tagStart);
+      if (!/<(script|style|iframe|object|embed|meta|base|link|!doctype|html|head|body)\b/i.test(prefixTxt)) {
+        var allCloses = clean.match(/<\/(section|div)>/gi);
+        if (allCloses && allCloses.length > 0) {
+          var lastClose = allCloses[allCloses.length - 1];
+          var lastIdx = clean.lastIndexOf(lastClose);
+          if (lastIdx > tagStart) {
+            clean = clean.substring(tagStart, lastIdx + lastClose.length).trim();
+          }
+        }
+      }
+    }
+  }
+  clean = clean.replace(/^(?:html|xml)\s*\n?/i, "").trim();
+
+  var forbiddenTags = /<(script|iframe|object|embed|meta|base|style|link|html|head|body|header|footer)(?:\s|>|$)|<!doctype/i;
+  var mTag = forbiddenTags.exec(clean);
+  if (mTag) {
+    var lineNo = clean.slice(0, mTag.index).split(/\r?\n/).length;
+    var tagName = String(mTag[1] || "doctype").toLowerCase();
+    return {
+      ok: false,
+      code: "FORBIDDEN_TAG",
+      tagName: tagName,
+      lineNumber: lineNo,
+      error: "Sicherheits-Schranke (Zeile " + lineNo + "): <" + tagName + "> ist im Seiten-Inhalt verboten."
+    };
+  }
+
+  var evRegex = /\s(on[a-zA-Z]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
+  var evMatch;
+  while ((evMatch = evRegex.exec(clean)) !== null) {
+    var evName = (evMatch[1] || "").toLowerCase();
+    var evLine = clean.slice(0, evMatch.index).split(/\r?\n/).length;
+    return {
+      ok: false,
+      code: "FORBIDDEN_EVENT",
+      tagName: evName,
+      lineNumber: evLine,
+      error: "Sicherheits-Schranke (Zeile " + evLine + "): Inline-Event-Handler " + evName + " ist verboten."
+    };
+  }
+
+  if (/(href|src|action|formaction)\s*=\s*["'\s]*javascript:/i.test(clean)) {
+    return { ok: false, error: "Sicherheits-Schranke: javascript:... Links sind verboten." };
+  }
+
+  var checkTags = ["section", "div", "p", "span", "a", "h1", "h2", "h3", "h4", "ul", "ol", "li"];
+  for (var i = 0; i < checkTags.length; i++) {
+    var tag = checkTags[i];
+    var openCount = (clean.match(new RegExp("<" + tag + "([\\s>])", "gi")) || []).length;
+    var closeCount = (clean.match(new RegExp("</" + tag + ">", "gi")) || []).length;
+    if (openCount !== closeCount) {
+      return {
+        ok: false,
+        error: "Tag-Fehler bei <" + tag + ">: Wurde " + openCount + "x geöffnet, aber " + closeCount + "x geschlossen."
+      };
+    }
+  }
+
+  var secCount = (clean.match(/<section\b/gi) || []).length;
+  var divSecCount = (clean.match(/<div\b[^>]*data-section=/gi) || []).length;
+  if (secCount + divSecCount === 0) {
+    return { ok: false, error: "Bitte mindestens einen <section data-section=\"...\">...</section>-Block einfügen." };
+  }
+  return { ok: true, html: clean, sectionCount: secCount + divSecCount };
+}
+
+function acpUpdateNewPageCodeFeedback() {
+  var ta = document.getElementById("acp-np-sections-code");
+  var fb = document.getElementById("acp-np-code-feedback");
+  var statusEl = document.getElementById("acp-np-airbag-status");
+  if (!ta || !fb) return;
+  var val = ta.value.trim();
+  if (!val) {
+    fb.style.color = "#94a3b8";
+    fb.textContent = "Noch keine Sektionen eingefügt.";
+    if (statusEl) { statusEl.style.display = "none"; statusEl.innerHTML = ""; }
+    return;
+  }
+  var res = acpNormalizeAndValidateMultiSections(val, "seite");
+  if (!res.ok) {
+    fb.style.color = "#ef4444";
+    fb.textContent = res.error;
+    if (statusEl) {
+      acpRenderAirbagStatusMessage(statusEl, "error", "Airbag-Schranke:", res.error, res);
+    }
+  } else {
+    fb.style.color = "#10b981";
+    fb.textContent = res.sectionCount + " gültige Sektion(en) erkannt (" + val.length + " Zeichen). Bereit zum Anlegen.";
+    if (statusEl) { statusEl.style.display = "none"; statusEl.innerHTML = ""; }
+  }
+}
+
+function acpSubmitNewPage() {
+  if (acpIsLightMode()) return;
+  if (acpNewPageInFlight) return;
+
+  var titleEl = document.getElementById("acp-np-title");
+  var slugEl = document.getElementById("acp-np-slug");
+  var kickerEl = document.getElementById("acp-np-kicker");
+  var descEl = document.getElementById("acp-np-description");
+  var addNavEl = document.getElementById("acp-np-add-nav");
+  var navLblEl = document.getElementById("acp-np-nav-label");
+  var codeEl = document.getElementById("acp-np-sections-code");
+  var statusEl = document.getElementById("acp-np-airbag-status");
+  var applyBtn = document.getElementById("acp-btn-apply-new-page");
+
+  var title = titleEl ? titleEl.value.trim() : "";
+  var slugRaw = slugEl ? slugEl.value.trim() : "";
+  var slug = acpSlugifyClient(slugRaw || title);
+  var kicker = kickerEl ? kickerEl.value.trim() : "";
+  var description = descEl ? descEl.value.trim() : "";
+  var addToNav = !!(addNavEl && addNavEl.checked);
+  var navLabel = (navLblEl && navLblEl.value.trim()) ? navLblEl.value.trim() : title;
+
+  if (!title || title.length < 2) {
+    acpRenderAirbagStatusMessage(statusEl, "error", "Eingabe fehlt:", "Bitte einen Seitentitel (mindestens 2 Zeichen) eingeben.");
+    return;
+  }
+  if (!/^[a-z0-9][a-z0-9-]{1,48}$/.test(slug)) {
+    acpRenderAirbagStatusMessage(statusEl, "error", "Ungültiger Slug:", "Bitte einen gültigen URL-Slug (nur Kleinbuchstaben, Zahlen, Bindestrich) angeben.");
+    return;
+  }
+
+  var sectionsHtml = "";
+  if (acpNewPageMode === "ai") {
+    var rawCode = codeEl ? codeEl.value.trim() : "";
+    var val = acpNormalizeAndValidateMultiSections(rawCode, slug);
+    if (!val.ok) {
+      acpRenderAirbagStatusMessage(statusEl, "error", "Airbag-Schranke:", val.error, val);
+      return;
+    }
+    sectionsHtml = val.html;
+  }
+
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug) {
+    acpRenderAirbagStatusMessage(statusEl, "error", "Sicherheits-Sperre:", "Mandanten-Kennung ungültig oder nicht geladen.");
+    return;
+  }
+
+  acpNewPageInFlight = true;
+  if (acpNewPageAbortCtrl) { try { acpNewPageAbortCtrl.abort(); } catch(_) {} }
+  acpNewPageAbortCtrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var timeoutId = setTimeout(function() {
+    if (acpNewPageAbortCtrl) { try { acpNewPageAbortCtrl.abort(); } catch(_) {} }
+  }, 35000);
+
+  if (applyBtn) {
+    applyBtn.disabled = true;
+    applyBtn.innerHTML = "<span>Seite wird erstellt &amp; live geschaltet...</span>";
+  }
+  acpRenderAirbagStatusMessage(statusEl, "warn", "Erstellung läuft:", "Klone Kunden-Design und speichere " + slug + ".html...");
+
+  fetch("/api/publish-career/create-page", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      client: clientSlug,
+      title: title,
+      slug: slug,
+      kicker: kicker,
+      description: description,
+      add_to_nav: addToNav,
+      nav_label: navLabel,
+      sections_html: sectionsHtml
+    }),
+    signal: acpNewPageAbortCtrl ? acpNewPageAbortCtrl.signal : undefined
+  })
+  .then(function(res) {
+    return res.json().then(function(j) {
+      if (!res.ok) {
+        var err = new Error((j && j.error) ? j.error : ("HTTP " + res.status));
+        err.status = res.status;
+        throw err;
+      }
+      return j;
+    });
+  })
+  .then(function(data) {
+    if (!data || !data.ok || !data.page) {
+      throw new Error("Ungültige Server-Antwort beim Erstellen der Seite.");
+    }
+    if (typeof ACP_STELLEN !== "undefined" && Array.isArray(ACP_STELLEN)) {
+      var exists = ACP_STELLEN.some(function(it) { return it && it.id === data.page.id; });
+      if (!exists) ACP_STELLEN.push(data.page);
+    }
+    acpCloseNewPageModal();
+    var dirModal = document.getElementById("acp-directory-modal");
+    if (dirModal && dirModal.classList.contains("is-open")) {
+      acpToggleDirectoryModal();
+    }
+    if (typeof renderJobPicker === "function") renderJobPicker();
+    if (typeof renderDirectoryTable === "function") renderDirectoryTable();
+    acpSwitchJob(data.page.id, true);
+
+    var toastMsg = data.message || ("Unterseite '" + data.page.datei + "' angelegt.");
+    if (data.nav_note && !data.nav_added) {
+      toastMsg += " (" + data.nav_note + ")";
+    }
+    if (typeof acpShowToast === "function") {
+      acpShowToast(acpEscapeHtml(toastMsg), 5500);
+    }
+  })
+  .catch(function(err) {
+    if (err && err.name === "AbortError") {
+      acpRenderAirbagStatusMessage(statusEl, "error", "Zeitüberschreitung:", "Anfrage nach 35s abgebrochen. Bitte erneut versuchen.");
+      return;
+    }
+    acpRenderAirbagStatusMessage(statusEl, "error", "Fehler:", (err && err.message) ? err.message : String(err));
+  })
+  .finally(function() {
+    clearTimeout(timeoutId);
+    acpNewPageInFlight = false;
+    acpNewPageAbortCtrl = null;
+    if (applyBtn) {
+      applyBtn.disabled = false;
+      applyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Seite anlegen &amp; live schalten</span>';
+    }
+  });
+}
