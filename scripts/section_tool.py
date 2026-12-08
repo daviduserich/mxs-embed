@@ -129,6 +129,80 @@ FIXED_SECTION_IDS = {
     "site-footer",
 }
 
+PRE_HEADER_FIXED_IDS = {"top-strip", "pikett-bar", "trust-strip"}
+HEADER_SECTION_IDS = {"top-bar", "header", "site-header"}
+FOOTER_SECTION_IDS = {"footer", "site-footer"}
+
+
+def _count_raw_section_id_occurrences(html: str, anchor_id: str) -> int:
+    """Zaehlt alle Sektions-/Landmark-Tags im HTML, die exakt anchor_id tragen (auch bei Duplikaten)."""
+    count = 0
+    pattern = re.compile(r"<(section|div|header|footer)\b([^>]*)>", re.I)
+    for m in pattern.finditer(html):
+        tag = m.group(1).lower()
+        attrs = m.group(2)
+        if "acp-cockpit" in attrs or "acp-cockpit" in tag:
+            continue
+        sec_id = None
+        ds_match = re.search(r"""data-section=["']([a-zA-Z0-9_-]+)["']""", attrs, re.I)
+        if ds_match:
+            sec_id = ds_match.group(1)
+        elif tag in ("section", "header", "footer"):
+            id_match = re.search(r"""id=["']([a-zA-Z0-9_-]+)["']""", attrs, re.I)
+            if id_match:
+                sec_id = id_match.group(1)
+            elif "hero" in attrs.lower():
+                sec_id = "hero"
+            elif tag == "header":
+                sec_id = "header"
+            elif tag == "footer":
+                sec_id = "footer"
+        if sec_id == anchor_id:
+            count += 1
+    return count
+
+
+def validate_insert_after_anchor(html: str, anchor_id: str) -> tuple[bool, str, str]:
+    """Prueft, ob nach anchor_id eine neue Inhalts-Sektion eingefuegt werden darf (niemals vor Header oder ab Footer)."""
+    aid = str(anchor_id or "").strip()
+    if not aid:
+        return False, "Anker-Sektion fuer insert_after fehlt.", "INVALID_INSERT_ANCHOR"
+
+    sections = sorted(parse_sections(html), key=lambda s: s["start"])
+    matches = [i for i, s in enumerate(sections) if s["id"] == aid]
+    if not matches:
+        return False, f"Anker-Sektion '{aid}' nicht gefunden.", "ANCHOR_NOT_FOUND"
+    if len(matches) > 1 or _count_raw_section_id_occurrences(html, aid) > 1:
+        return False, f"Anker-Sektion '{aid}' ist im HTML mehrfach vorhanden.", "INVALID_INSERT_ANCHOR"
+    anchor_idx = matches[0]
+
+    anchor_sec = sections[anchor_idx]
+    aid_low = aid.lower()
+    tag_low = str(anchor_sec.get("tag") or "").lower()
+
+    header_indices = [
+        i for i, s in enumerate(sections)
+        if str(s.get("tag") or "").lower() == "header" or str(s.get("id") or "").lower() in HEADER_SECTION_IDS
+    ]
+    header_idx = max(header_indices) if header_indices else None
+
+    footer_indices = [
+        i for i, s in enumerate(sections)
+        if str(s.get("tag") or "").lower() == "footer" or str(s.get("id") or "").lower() in FOOTER_SECTION_IDS
+    ]
+    footer_idx = min(footer_indices) if footer_indices else None
+
+    if aid_low in PRE_HEADER_FIXED_IDS:
+        return False, f"Neue Sektionen duerfen nicht nach '{aid}' oberhalb der Hauptnavigation eingefuegt werden.", "INVALID_INSERT_ANCHOR"
+    if aid_low in FOOTER_SECTION_IDS or tag_low == "footer":
+        return False, f"Neue Sektionen duerfen nicht nach der Fusszeile '{aid}' eingefuegt werden.", "INVALID_INSERT_ANCHOR"
+    if header_idx is not None and anchor_idx < header_idx:
+        return False, f"Neue Sektionen duerfen nicht oberhalb der Hauptnavigation (nach '{aid}') eingefuegt werden.", "INVALID_INSERT_ANCHOR"
+    if footer_idx is not None and anchor_idx >= footer_idx:
+        return False, f"Neue Sektionen duerfen nicht innerhalb oder nach der Fusszeile (nach '{aid}') eingefuegt werden.", "INVALID_INSERT_ANCHOR"
+
+    return True, "OK", "OK"
+
 
 def get_movable_sections(html: str) -> list[dict]:
     """Liefert alle nicht-verschachtelten beweglichen Top-Level-Sektionen (section oder div[data-section])."""
@@ -473,9 +547,15 @@ WICHTIGE REGELN:
             print("Fehler: Für --insert-after wird --file oder --content benötigt.")
             sys.exit(1)
 
-        sec = next((s for s in sections if s["id"] == args.insert_after), None)
+        insert_after_clean = str(args.insert_after or "").strip()
+        ok_anchor, anchor_err, _ = validate_insert_after_anchor(html, insert_after_clean)
+        if not ok_anchor:
+            print(f"ANKER ABBRUCH: {anchor_err}")
+            sys.exit(1)
+
+        sec = next((s for s in sections if s["id"] == insert_after_clean), None)
         if not sec:
-            print(f"Fehler: Bezugs-Sektion '{args.insert_after}' nicht gefunden.")
+            print(f"Fehler: Bezugs-Sektion '{insert_after_clean}' nicht gefunden.")
             sys.exit(1)
 
         valid, err = validate_airbag(new_chunk)

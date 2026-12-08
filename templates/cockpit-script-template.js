@@ -345,6 +345,20 @@ var ACP_FIXED_SECTION_IDS = {
   "footer": true,
   "site-footer": true
 };
+function acpGetFixedHandleTooltip(sec) {
+  var sidLow = String((sec && sec.id) || "").toLowerCase();
+  var tagLow = String((sec && sec.tag) || "").toLowerCase();
+  if (sidLow === "top-bar" || sidLow === "header" || sidLow === "site-header" || tagLow === "header") {
+    return "Fixiert: Hauptnavigation bleibt immer oben";
+  }
+  if (sidLow === "footer" || sidLow === "site-footer" || tagLow === "footer") {
+    return "Fixiert: Fusszeile bleibt immer ganz unten";
+  }
+  if (sidLow === "top-strip" || sidLow === "pikett-bar" || sidLow === "trust-strip") {
+    return "Fixiert: Oberes Infoband bleibt immer oben";
+  }
+  return "Fixierter Seiten-Bereich";
+}
 var acpCurrentPageLoadGen = 0;
 var acpReplaceSectionInFlight = false;
 var acpReplaceUserEdited = false;
@@ -4305,7 +4319,8 @@ function acpScanAndRenderSections(options) {
       if (showReorderBtns && sec.isMovable) {
         handleHtml = '<span class="acp-sec-drag-handle" title="Ziehen zum Umsortieren" aria-label="Zeile ziehen">' + ACP_ICONS.grip + '</span>';
       } else if (!sec.isMovable) {
-        handleHtml = '<span class="acp-sec-fixed-handle" title="Fester Seiten-Bereich" aria-label="Fixiert">' + ACP_ICONS.lock + '</span>';
+        var lockTip = acpGetFixedHandleTooltip(sec);
+        handleHtml = '<span class="acp-sec-fixed-handle" title="' + acpEscapeHtml(lockTip) + '" aria-label="' + acpEscapeHtml(lockTip) + '">' + ACP_ICONS.lock + '</span>';
       }
     }
 
@@ -7400,6 +7415,7 @@ function acpOpenNewSectionModal() {
   if (!acpConfirmDiscardPendingOrder("eine neue Sektion zu erstellen")) return;
   var modal = document.getElementById("acp-new-section-modal");
   var select = document.getElementById("acp-new-sec-position");
+  var applyBtn = document.getElementById("acp-btn-apply-new");
   var status = document.getElementById("acp-new-airbag-status");
   if (status) status.style.display = "none";
 
@@ -7418,39 +7434,75 @@ function acpOpenNewSectionModal() {
   if (select) {
     var prevSelected = select.value;
     select.innerHTML = "";
+    var headerIdx = -1;
+    var footerIdx = -1;
+    for (var hi = 0; hi < acpScannedSections.length; hi++) {
+      var hSec = acpScannedSections[hi];
+      var hSidLow = String((hSec && hSec.id) || "").toLowerCase();
+      var hTagLow = String((hSec && hSec.tag) || "").toLowerCase();
+      if (hTagLow === "header" || hSidLow === "top-bar" || hSidLow === "header" || hSidLow === "site-header") {
+        headerIdx = hi;
+      }
+      if (footerIdx === -1 && (hTagLow === "footer" || hSidLow === "footer" || hSidLow === "site-footer")) {
+        footerIdx = hi;
+      }
+    }
     var numbered = [];
     for (var i = 0; i < acpScannedSections.length; i++) {
       var sc = acpScannedSections[i];
-      var sidLow = String(sc.id || "").toLowerCase();
-      if (ACP_FIXED_SECTION_IDS[sidLow] || sc.tag === "header" || sc.tag === "footer") continue;
+      var sidLow = String((sc && sc.id) || "").toLowerCase();
+      var tagLow = String((sc && sc.tag) || "").toLowerCase();
+      if (!sidLow) continue;
+      if (ACP_FIXED_SECTION_IDS[sidLow] || tagLow === "header" || tagLow === "footer") continue;
+      if (headerIdx !== -1 && i <= headerIdx) continue;
+      if (footerIdx !== -1 && i >= footerIdx) continue;
       numbered.push({ sec: sc, posNum: String(i + 1).padStart(2, "0") });
     }
     if (numbered.length === 0) {
       for (var j = 0; j < acpScannedSections.length; j++) {
-        if (String(acpScannedSections[j].id || "").toLowerCase() !== "footer") {
-          numbered.push({ sec: acpScannedSections[j], posNum: String(j + 1).padStart(2, "0") });
+        var fsc = acpScannedSections[j];
+        var fSidLow = String((fsc && fsc.id) || "").toLowerCase();
+        var fTagLow = String((fsc && fsc.tag) || "").toLowerCase();
+        if (!fSidLow) continue;
+        if (fSidLow === "top-strip" || fSidLow === "pikett-bar" || fSidLow === "trust-strip" || fSidLow === "footer" || fSidLow === "site-footer" || fTagLow === "footer") continue;
+        if (footerIdx !== -1 && j >= footerIdx) continue;
+        var isSafeHeader = (j === headerIdx && (footerIdx === -1 || j < footerIdx));
+        var isSafeContent = (!ACP_FIXED_SECTION_IDS[fSidLow] && (headerIdx === -1 || j > headerIdx));
+        if (isSafeHeader || isSafeContent) {
+          numbered.push({ sec: fsc, posNum: String(j + 1).padStart(2, "0") });
         }
       }
     }
-    var defaultHeroId = "";
-    numbered.forEach(function(item) {
-      var opt = document.createElement("option");
-      opt.value = item.sec.id;
-      opt.textContent = "Nach " + item.posNum + " – " + item.sec.title;
-      select.appendChild(opt);
-      if (!defaultHeroId) {
-        var lowId = String(item.sec.id || "").toLowerCase();
-        var arch = acpGetSectionArchetype(item.sec);
-        if (lowId.indexOf("hero") !== -1 || (arch && arch.isPrimary)) {
-          defaultHeroId = item.sec.id;
+    if (numbered.length === 0) {
+      var emptyOpt = document.createElement("option");
+      emptyOpt.value = "";
+      emptyOpt.textContent = "Kein gültiger Einfügepunkt vorhanden";
+      emptyOpt.disabled = true;
+      emptyOpt.selected = true;
+      select.appendChild(emptyOpt);
+    } else {
+      var defaultHeroId = "";
+      numbered.forEach(function(item) {
+        var opt = document.createElement("option");
+        opt.value = item.sec.id;
+        opt.textContent = "Nach " + item.posNum + " – " + item.sec.title;
+        select.appendChild(opt);
+        if (!defaultHeroId) {
+          var lowId = String(item.sec.id || "").toLowerCase();
+          var arch = acpGetSectionArchetype(item.sec);
+          if (lowId.indexOf("hero") !== -1 || (arch && arch.isPrimary)) {
+            defaultHeroId = item.sec.id;
+          }
         }
+      });
+      if (prevSelected && numbered.some(function(n) { return n.sec.id === prevSelected; })) {
+        select.value = prevSelected;
+      } else if (defaultHeroId) {
+        select.value = defaultHeroId;
       }
-    });
-    if (prevSelected && numbered.some(function(n) { return n.sec.id === prevSelected; })) {
-      select.value = prevSelected;
-    } else if (defaultHeroId) {
-      select.value = defaultHeroId;
     }
+    select.disabled = (numbered.length === 0);
+    if (applyBtn) applyBtn.disabled = (numbered.length === 0);
   }
   if (modal) { modal.classList.add("is-open"); modal.style.display = "flex"; }
   acpUpdateBodyModalClass();
@@ -7600,10 +7652,43 @@ function acpSubmitNewSection() {
     return;
   }
 
-  var insertAfter = select ? select.value : "";
+  var insertAfter = (select && select.value) ? String(select.value).trim() : "";
   if (!insertAfter && acpScannedSections && acpScannedSections.length > 0) {
-    var firstMov = acpScannedSections.find(function(s) { return !!s.isMovable; });
-    insertAfter = firstMov ? firstMov.id : acpScannedSections[0].id;
+    var appHeaderIdx = -1;
+    var appFooterIdx = -1;
+    for (var ahi = 0; ahi < acpScannedSections.length; ahi++) {
+      var ahSec = acpScannedSections[ahi];
+      var ahSid = String((ahSec && ahSec.id) || "").toLowerCase();
+      var ahTag = String((ahSec && ahSec.tag) || "").toLowerCase();
+      if (ahTag === "header" || ahSid === "top-bar" || ahSid === "header" || ahSid === "site-header") {
+        appHeaderIdx = ahi;
+      }
+      if (appFooterIdx === -1 && (ahTag === "footer" || ahSid === "footer" || ahSid === "site-footer")) {
+        appFooterIdx = ahi;
+      }
+    }
+    var safeMov = acpScannedSections.find(function(s, idx) {
+      var sLow = String((s && s.id) || "").toLowerCase();
+      var tLow = String((s && s.tag) || "").toLowerCase();
+      if (!sLow || !s.isMovable) return false;
+      if (ACP_FIXED_SECTION_IDS[sLow] || tLow === "header" || tLow === "footer") return false;
+      if (appHeaderIdx !== -1 && idx <= appHeaderIdx) return false;
+      if (appFooterIdx !== -1 && idx >= appFooterIdx) return false;
+      return true;
+    });
+    if (safeMov) {
+      insertAfter = safeMov.id;
+    } else if (appHeaderIdx !== -1 && (appFooterIdx === -1 || appHeaderIdx < appFooterIdx)) {
+      var hdrSec = acpScannedSections[appHeaderIdx];
+      var hdrIdLow = String((hdrSec && hdrSec.id) || "").toLowerCase();
+      if (hdrIdLow && hdrIdLow !== "top-strip" && hdrIdLow !== "pikett-bar" && hdrIdLow !== "trust-strip" && hdrIdLow !== "footer" && hdrIdLow !== "site-footer") {
+        insertAfter = hdrSec.id;
+      }
+    }
+  }
+  if (!insertAfter) {
+    acpRenderAirbagStatusMessage(status, "error", "Airbag-Schranke:", "Kein gültiger Einfügepunkt (unterhalb der Hauptnavigation) vorhanden – Einfügen blockiert.");
+    return;
   }
 
   var topic = topicInput && topicInput.value ? topicInput.value.trim() : "neuer-abschnitt";
@@ -7741,7 +7826,7 @@ function acpSubmitNewSection() {
     acpNewSectionInFlight = false;
     acpNewAbortCtrl = null;
     if (applyBtn) {
-      applyBtn.disabled = false;
+      applyBtn.disabled = (!select || !select.value);
       applyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Neue Sektion online stellen</span>';
     }
   });

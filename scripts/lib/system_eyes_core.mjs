@@ -194,7 +194,7 @@ export function evaluateSystemEyesInPage({ relPage, zone, options = {} }) {
       if (!isVisible(btn)) continue;
       const r = btn.getBoundingClientRect();
       if (r.bottom > VH - 2 || r.top < 2) {
-        addFinding('P1', 'P1_UNREACHABLE_OFFSCREEN', selectorFor(btn), textOf(btn), `Dialog button clipped vertically in viewport (top=${Math.round(r.top)}px, bottom=${Math.round(r.bottom)}px vs VH=${VH}px)`);
+        addFinding('P1', 'P1_UNREACHABLE_OFFSCREEN', getCssPath(btn), getLabel(btn), `Dialog button clipped vertically in viewport (top=${Math.round(r.top)}px, bottom=${Math.round(r.bottom)}px vs VH=${VH}px)`);
       }
     }
   }

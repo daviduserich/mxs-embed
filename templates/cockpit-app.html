@@ -5272,7 +5272,7 @@ body.acp-dock-open #acp-draft-widget {
   }
   #acp-replace-section-modal,
   #acp-new-section-modal {
-    padding: 8px !important;
+    padding: 6px 8px !important;
   }
   #acp-replace-section-modal .acp-modal,
   #acp-new-section-modal .acp-modal {
@@ -5281,12 +5281,35 @@ body.acp-dock-open #acp-draft-widget {
     margin: auto !important;
     max-height: calc(100vh - 16px) !important;
   }
-  #acp-replace-section-modal .acp-modal > div,
-  #acp-new-section-modal .acp-modal > div {
+  #acp-new-section-modal .acp-modal {
+    padding: 10px 12px !important;
+    gap: 4px !important;
+    max-height: calc(100vh - 12px) !important;
+  }
+  #acp-replace-section-modal .acp-modal > div {
     margin-top: 0 !important;
     margin-bottom: 0 !important;
     padding-top: 6px !important;
     padding-bottom: 6px !important;
+  }
+  #acp-new-section-modal .acp-modal > div {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
+  }
+  #acp-new-section-modal #acp-new-sec-active-page-badge {
+    margin-top: 4px !important;
+    padding: 2px 8px !important;
+    font-size: 11px !important;
+  }
+  #acp-new-section-modal select,
+  #acp-new-section-modal input {
+    padding: 7px 10px !important;
+  }
+  #acp-new-section-modal label {
+    margin-bottom: 3px !important;
+    font-size: 12px !important;
   }
   #acp-replace-section-modal h3,
   #acp-new-section-modal h3 {
@@ -5294,14 +5317,18 @@ body.acp-dock-open #acp-draft-widget {
   }
   .acp-new-sec-grid {
     grid-template-columns: 1fr !important;
-    gap: 6px !important;
+    gap: 4px !important;
     margin-bottom: 0 !important;
   }
-  #acp-replace-code-input,
-  #acp-new-sec-code-input {
+  #acp-replace-code-input {
     height: 76px !important;
     min-height: 70px !important;
     padding: 8px 10px !important;
+  }
+  #acp-new-sec-code-input {
+    height: 54px !important;
+    min-height: 50px !important;
+    padding: 6px 10px !important;
   }
   #acp-log-modal .acp-modal {
     width: 96% !important;
