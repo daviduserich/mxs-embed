@@ -1609,7 +1609,6 @@ body { background-color: #ffffff !important; }
 .btn-cta-gold > span, .btn-cta-gold > svg, .btn-cta-primary > span, .btn-cta-primary > svg, .btn-cta-pink > span, .btn-cta-pink > svg, .btn-desk-cta > span, .btn-desk-cta > svg, .btn-primary > span, .btn-primary > svg, .btn-haupt > span, .btn-haupt > svg, .nav-cta > span, .nav-cta > svg, .header-cta > span, .header-cta > svg, .sticky-cta a > span, .sticky-cta a > svg, .form-submit > span, .form-submit > svg, .thumb-btn-pink > span, .thumb-btn-pink > svg { color: var(--primary-ink, #0b1a3b) !important; }
 .section-kicker, .section-eyebrow, .hero-eyebrow, .kicker, .hero-title span, .hero-badge-val, .sektion-label, .hero h1 em, .hero h1 span { color: #89dfc1 !important; }
 .hero-tag { background-color: #89dfc1 !important; color: var(--primary-ink, #0b1a3b) !important; }
-.section-kicker::before { background-color: #89dfc1 !important; }
 .hero-badge-card, .contact-direct-item { border-left-color: #89dfc1 !important; }
 .hero-section, .hero, .page-hero, .hero-wrap, [data-section='hero'] { background-color: #0b1a3b !important; }
 .hero-section, .hero, .page-hero, .hero-wrap, [data-section='hero'], .hero-section h1, .hero-section .hero-title, .hero-section .hero-lead, .page-hero h1, .page-hero p, .hero-trust-item, .hero h1, .hero .hero-sub, .hero p, .hero-wrap h1 { color: #ffffff !important; }
@@ -2101,7 +2100,7 @@ h1, h2, .section-title, .hero-title { letter-spacing: -0.025em !important; }
       "name": "Über uns · Weil jede Spielerin ihren eigenen Weg hat | HER11",
       "description": "HER11 · Ihr Weg. Ihr Spiel. Ihre Zukunft. Ausbildung und Karrierebegleitung für junge Fussballerinnen in der Schweiz.",
       "inLanguage": "de-CH",
-      "dateModified": "2026-12-07T21:09:07+00:00",
+      "dateModified": "2026-12-08T21:17:36+00:00",
       "isPartOf": {
         "@id": "https://vorschau.magnet-xs.ch/her11-v2/#website"
       },
@@ -2175,7 +2174,7 @@ h1, h2, .section-title, .hero-title { letter-spacing: -0.025em !important; }
       <div class="trust-strip-group">
         <a href="mailto:team@her11.ch" class="trust-strip-link" aria-label="E-Mail an info@her11.ch">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
-          <span data-slot="email">team@her11.ch</span>
+          <span data-slot="email">info@her11.ch</span>
         </a>
         <a href="ausbildung.html" class="trust-strip-link" aria-label="Sportfreundliche Lehrstellen">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
@@ -2185,7 +2184,84 @@ h1, h2, .section-title, .hero-title { letter-spacing: -0.025em !important; }
     </div>
   </div>
 
-<section class="section-wrap" data-section="ber-uns" id="ber-uns">
+  <!-- HAUPTNAVIGATION -->
+  <header class="top-bar" id="top-bar" data-section-id="top-bar" data-section="top-bar" data-section-label="Kopfzeile &amp; Navigation">
+    <div class="top-bar-inner">
+      <a href="index.html" class="brand-logo-wrap" aria-label="HER11 Startseite">
+        <img src="images/active-mint-89dfc1.png" alt="HER11 Offizielles Emblem" class="brand-emblem-img" data-slot="brand_logo" width="500" height="500" decoding="async">
+        <div class="brand-wordmark-box">
+          <div class="brand-wordmark" data-slot="brand_wordmark">HER<span>11</span></div>
+          <div class="brand-subclaim" data-slot="brand_subclaim">dein talent. deine zukunft. dein weg</div>
+        </div>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Hauptnavigation">
+        <a href="index.html" class="desk-nav-link" data-slot="nav_startseite">Startseite</a>
+          <a href="ueber-uns.html" class="desk-nav-link active" data-slot="nav_ueber-uns" aria-current="page">Über uns</a>
+          <a href="ausbildung.html" class="desk-nav-link" data-slot="nav_ausbildung">Für Spielerinnen</a>
+          <a href="begleitung.html" class="desk-nav-link" data-slot="nav_begleitung">Für Lehrbetriebe</a>
+          <a href="mach-mit.html" class="desk-nav-link" data-slot="nav_mach-mit">Netzwerk</a>
+          <a href="kontakt.html" class="desk-nav-link" data-slot="nav_kontakt">Kontakt</a>
+        <a href="mach-mit.html" class="btn-desk-cta" data-slot="nav_cta_btn" data-wp-href-locked="true">
+          <span>starte mit uns</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </a>
+      </nav>
+
+      <button type="button" class="nav-burger" id="navBurgerBtn" aria-label="Menü öffnen" onclick="document.getElementById('mobileNavDrawer').classList.toggle('open')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="nav-drawer" id="mobileNavDrawer">
+    <a href="index.html" class="drawer-nav-link" data-slot="drawer_startseite"><span>Startseite</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
+      <a href="ueber-uns.html" class="drawer-nav-link active" data-slot="drawer_ueber-uns" aria-current="page"><span>Über uns</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
+      <a href="ausbildung.html" class="drawer-nav-link" data-slot="drawer_ausbildung"><span>Für Spielerinnen</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
+      <a href="begleitung.html" class="drawer-nav-link" data-slot="drawer_begleitung"><span>Für Lehrbetriebe</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
+      <a href="mach-mit.html" class="drawer-nav-link" data-slot="drawer_mach-mit"><span>Netzwerk</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
+      <a href="kontakt.html" class="drawer-nav-link" data-slot="drawer_kontakt"><span>Kontakt</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
+    <a href="kontakt.html" class="btn-cta btn-cta-pink" style="margin-top: 8px;" data-slot="drawer_cta">
+      <span>Jetzt Kontakt aufnehmen</span>
+    </a>
+  </div>
+
+
+  <!-- HERO SECTION (02 | ÜBER UNS) -->
+  <section class="hero-wrap" id="ueber-hero" data-section-id="ueber-hero" data-section="ueber-hero" data-section-label="02 | Über uns: Weil jede Spielerin ihren eigenen Weg hat">
+    <div class="hero-inner">
+      <div>
+        <span class="hero-kicker" data-slot="ueber_hero_kicker">ÜBER UNS · deine beratungsstelle</span>
+        <h1 class="hero-title" data-slot="ueber_hero_title">WEIL JEDE SPIELERIN IHREN <span>EIGENEN WEG</span> HAT.</h1>
+        <div class="hero-subheadline" data-slot="ueber_hero_sub">HER11 stellt die Spielerin ins Zentrum.</div>
+        <p class="hero-lead" data-slot="ueber_hero_p1">
+          Der Frauenfussball wächst. Die Möglichkeiten für junge Talente entwickeln sich weiter. Gleichzeitig steigen die Anforderungen an Spielerinnen und ihre Familien. Training, Schule, Beruf, Gesundheit und persönliche Entwicklung müssen miteinander vereinbart werden.
+        </p>
+        <p class="hero-lead" data-slot="ueber_hero_p2">
+          HER11 ist eine unabhängige Anlaufstelle für ambitionierte junge Fussballerinnen und ihre Familien. Wir setzen uns dafür ein, dass sportliche Träume nicht an fehlenden Ausbildungs- und Unterstützungsmöglichkeiten scheitern.
+        </p>
+        <div class="hero-actions">
+          <a href="kontakt.html?thema=beratung" class="btn-cta btn-cta-pink" data-slot="ueber_hero_cta1">
+            <span>Persönliches Gespräch anfragen</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </a>
+          <a href="begleitung.html" class="btn-cta btn-cta-outline-light" data-slot="ueber_hero_cta2">
+            <span>Unsere Begleitung entdecken</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-visual-card">
+        <img src="images/selbstbewusste-fussballspielerin-vor-dem-stadion.png" alt="Junge Spielerin mit Fussball am Spielfeldrand" class="hero-visual-img" data-slot="ueber_hero_img" width="1536" height="1024" fetchpriority="high" decoding="async">
+        <div class="hero-visual-caption">
+          <span style="font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif; font-variant-numeric: tabular-nums; font-weight: 700; color: #FF0066;" data-slot="ueber_cap_tag">UNABHÄNGIG &amp; PERSÖNLICH</span>
+          <span data-slot="ueber_cap_text">WIR UNTERSTÜTZEN DICH</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-wrap" data-section="ber-uns" id="ber-uns">
 
   <div class="section-inner">
 
@@ -2305,83 +2381,6 @@ h1, h2, .section-title, .hero-title { letter-spacing: -0.025em !important; }
   </div>
 
 </section>
-
-  <!-- HAUPTNAVIGATION -->
-  <header class="top-bar" id="top-bar" data-section-id="top-bar" data-section="top-bar" data-section-label="Kopfzeile &amp; Navigation">
-    <div class="top-bar-inner">
-      <a href="index.html" class="brand-logo-wrap" aria-label="HER11 Startseite">
-        <img src="images/active-mint-89dfc1.png" alt="HER11 Offizielles Emblem" class="brand-emblem-img" data-slot="brand_logo" width="500" height="500" decoding="async">
-        <div class="brand-wordmark-box">
-          <div class="brand-wordmark" data-slot="brand_wordmark">HER<span>11</span></div>
-          <div class="brand-subclaim" data-slot="brand_subclaim">dein talent. deine zukunft. dein weg</div>
-        </div>
-      </a>
-
-      <nav class="desktop-nav" aria-label="Hauptnavigation">
-        <a href="index.html" class="desk-nav-link" data-slot="nav_startseite">Startseite</a>
-          <a href="ueber-uns.html" class="desk-nav-link active" data-slot="nav_ueber-uns" aria-current="page">Über uns</a>
-          <a href="ausbildung.html" class="desk-nav-link" data-slot="nav_ausbildung">Für Spielerinnen</a>
-          <a href="begleitung.html" class="desk-nav-link" data-slot="nav_begleitung">Für Lehrbetriebe</a>
-          <a href="mach-mit.html" class="desk-nav-link" data-slot="nav_mach-mit">Netzwerk</a>
-          <a href="kontakt.html" class="desk-nav-link" data-slot="nav_kontakt">Kontakt</a>
-        <a href="mach-mit.html" class="btn-desk-cta" data-slot="nav_cta_btn" data-wp-href-locked="true">
-          <span>starte mit uns</span>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-        </a>
-      </nav>
-
-      <button type="button" class="nav-burger" id="navBurgerBtn" aria-label="Menü öffnen" onclick="document.getElementById('mobileNavDrawer').classList.toggle('open')">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-      </button>
-    </div>
-  </header>
-
-  <div class="nav-drawer" id="mobileNavDrawer">
-    <a href="index.html" class="drawer-nav-link" data-slot="drawer_startseite"><span>Startseite</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
-      <a href="ueber-uns.html" class="drawer-nav-link active" data-slot="drawer_ueber-uns" aria-current="page"><span>Über uns</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
-      <a href="ausbildung.html" class="drawer-nav-link" data-slot="drawer_ausbildung"><span>Für Spielerinnen</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
-      <a href="begleitung.html" class="drawer-nav-link" data-slot="drawer_begleitung"><span>Für Lehrbetriebe</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
-      <a href="mach-mit.html" class="drawer-nav-link" data-slot="drawer_mach-mit"><span>Netzwerk</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
-      <a href="kontakt.html" class="drawer-nav-link" data-slot="drawer_kontakt"><span>Kontakt</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
-    <a href="kontakt.html" class="btn-cta btn-cta-pink" style="margin-top: 8px;" data-slot="drawer_cta">
-      <span>Jetzt Kontakt aufnehmen</span>
-    </a>
-  </div>
-
-
-  <!-- HERO SECTION (02 | ÜBER UNS) -->
-  <section class="hero-wrap" id="ueber-hero" data-section-id="ueber-hero" data-section="ueber-hero" data-section-label="02 | Über uns: Weil jede Spielerin ihren eigenen Weg hat">
-    <div class="hero-inner">
-      <div>
-        <span class="hero-kicker" data-slot="ueber_hero_kicker">ÜBER UNS · deine beratungsstelle</span>
-        <h1 class="hero-title" data-slot="ueber_hero_title">WEIL JEDE SPIELERIN IHREN <span>EIGENEN WEG</span> HAT.</h1>
-        <div class="hero-subheadline" data-slot="ueber_hero_sub">HER11 stellt die Spielerin ins Zentrum.</div>
-        <p class="hero-lead" data-slot="ueber_hero_p1">
-          Der Frauenfussball wächst. Die Möglichkeiten für junge Talente entwickeln sich weiter. Gleichzeitig steigen die Anforderungen an Spielerinnen und ihre Familien. Training, Schule, Beruf, Gesundheit und persönliche Entwicklung müssen miteinander vereinbart werden.
-        </p>
-        <p class="hero-lead" data-slot="ueber_hero_p2">
-          HER11 ist eine unabhängige Anlaufstelle für ambitionierte junge Fussballerinnen und ihre Familien. Wir setzen uns dafür ein, dass sportliche Träume nicht an fehlenden Ausbildungs- und Unterstützungsmöglichkeiten scheitern.
-        </p>
-        <div class="hero-actions">
-          <a href="kontakt.html?thema=beratung" class="btn-cta btn-cta-pink" data-slot="ueber_hero_cta1">
-            <span>Persönliches Gespräch anfragen</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-          </a>
-          <a href="begleitung.html" class="btn-cta btn-cta-outline-light" data-slot="ueber_hero_cta2">
-            <span>Unsere Begleitung entdecken</span>
-          </a>
-        </div>
-      </div>
-
-      <div class="hero-visual-card">
-        <img src="images/selbstbewusste-fussballspielerin-vor-dem-stadion.png" alt="Junge Spielerin mit Fussball am Spielfeldrand" class="hero-visual-img" data-slot="ueber_hero_img" width="1536" height="1024" fetchpriority="high" decoding="async">
-        <div class="hero-visual-caption">
-          <span style="font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif; font-variant-numeric: tabular-nums; font-weight: 700; color: #FF0066;" data-slot="ueber_cap_tag">UNABHÄNGIG &amp; PERSÖNLICH</span>
-          <span data-slot="ueber_cap_text">WIR UNTERSTÜTZEN DICH</span>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <!-- UNSERE VISION -->
   <section class="section-wrap" id="vision" data-section-id="vision" data-section="vision" data-section-label="Unsere Vision">
@@ -2596,11 +2595,11 @@ h1, h2, .section-title, .hero-title { letter-spacing: -0.025em !important; }
       <div data-slot="copyright">© 2026 HER11 · Ihr Weg. Ihr Spiel. Ihre Zukunft. Alle Rechte vorbehalten.</div>
       <div style="display: inline-flex; align-items: center; gap: 8px;">
         <span style="display: inline-block; width: 6px; height: 6px; border-radius: 4px; background: #FF0066;"></span>
-        <span data-slot="hosting_status">Live-Betrieb &amp; Hosting: Schweizer Edge · WebPilot Studio v3.4.1</span>
+        <span data-slot="hosting_status">Live-Betrieb & Hosting: Schweizer Edge · WebPilot Studio v3.4.1</span>
       </div>
       <!-- === WEBPILOT-PARTNER-FOOTER-START === -->
         <button type="button" class="wp-partner-footer-btn" data-studio-ignore="true" onclick="wpOpenPartnerModal('footer')">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
           <span>Powered by WebPilot · Partner: Jenny Ettle (JE-MI) · Kontakt &amp; Infos</span>
         </button>
         <!-- === WEBPILOT-PARTNER-FOOTER-END === -->
