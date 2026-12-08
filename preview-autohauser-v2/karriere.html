@@ -1534,7 +1534,7 @@ body.is-embedded .site-header { position: static; }
         "Carrosserie-Techniker / Carrosseriespengler EFZ (m/w)",
         "Gestalter/in Werbetechnik EFZ (m/w)",
         "Verkaufsberater/in Telematik YellowFox® (m/w)",
-        "60-Sekunden-Kurzbewerbung an Daniela Dähler",
+        "60-Sekunden-Kurzbewerbung an Thomas Hauser",
         "Formular wird geladen",
         "WebPilot Partner-Kontakt · Eigene Webseite oder Smart-Anfrage modernisieren"
       ],
@@ -1567,7 +1567,7 @@ body.is-embedded .site-header { position: static; }
             "@type": "Offer",
             "itemOffered": {
               "@type": "Service",
-              "name": "60-Sekunden-Kurzbewerbung an Daniela Dähler"
+              "name": "60-Sekunden-Kurzbewerbung an Thomas Hauser"
             }
           },
           {
@@ -1747,7 +1747,7 @@ body.is-embedded .site-header { position: static; }
       <div class="section-head">
         <span class="section-kicker">KARRIERE BEI AUTOHAUSER® &amp; YELLOWFOX®</span>
         <h1>Offene Stellen in Oftringen</h1>
-        <p>Kollegiales Team, moderne Werkstatt und spannende Fahrzeuge: Wählen Sie eine Stelle für das vollständige Inserat oder bewerben Sie sich direkt in 60 Sekunden bei Daniela Dähler (Leiterin HR).</p>
+        <p>Kollegiales Team, moderne Werkstatt und spannende Fahrzeuge: Wählen Sie eine Stelle für das vollständige Inserat oder bewerben Sie sich direkt in 60 Sekunden bei Thomas Hauser.</p>
       </div>
       <div class="grid-3">
         <article class="card service-card ah-job-card">
@@ -1823,8 +1823,8 @@ body.is-embedded .site-header { position: static; }
         <div class="wp-progress-seg" id="wpCProg2"></div>
         <div class="wp-progress-seg" id="wpCProg3"></div>
       </div>
-      <h3 data-slot="wizard_title">60-Sekunden-Kurzbewerbung an Daniela Dähler</h3>
-      <p style="font-size:0.9rem;margin-bottom:18px;" data-slot="wizard_sub">Kein kompliziertes Portal nötig: Wählen Sie Ihre Wunschposition und hinterlegen Sie Ihre Kontaktdaten – Frau Daniela Dähler (Leiterin HR) meldet sich persönlich bei Ihnen.</p>
+      <h3 data-slot="wizard_title">60-Sekunden-Kurzbewerbung an Thomas Hauser</h3>
+      <p style="font-size:0.9rem;margin-bottom:18px;" data-slot="wizard_sub">Kein kompliziertes Portal nötig: Wählen Sie Ihre Wunschposition und hinterlegen Sie Ihre Kontaktdaten – Thomas Hauser (Geschäftsleitung) meldet sich persönlich bei Ihnen.</p>
 
       <form id="wpCareerForm" onsubmit="return wpSubmitCareer(event)" novalidate toolname="autohauser_kurzbewerbung" tooldescription="Erfasst eine unverbindliche Kurzbewerbung für offene Stellen bei Jakob Hauser AG (autohauser) in Oftringen.">
         <input type="text" name="website_url" id="wpCareerHoneypot" value="" style="display:none !important;" tabindex="-1" autocomplete="off" form="wpTrapDetached">
@@ -1931,7 +1931,7 @@ body.is-embedded .site-header { position: static; }
           <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;">
             <button type="button" class="btn btn-outline" onclick="wpCareerGoStep(2)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg><span>Zurück</span></button>
             <button type="submit" class="btn btn-primary" id="wpCareerSubmitBtn">
-              <span id="wpCareerSubmitTxt">Kurzbewerbung an Daniela Dähler absenden</span>
+              <span id="wpCareerSubmitTxt">Kurzbewerbung an Thomas Hauser absenden</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </button>
           </div>
@@ -1944,7 +1944,7 @@ body.is-embedded .site-header { position: static; }
           <span>Vielen Dank, Ihre Kurzbewerbung ist eingegangen <span id="wpCResRef"></span></span>
         </div>
         <p style="color:#0f172a;font-size:0.9rem;margin-bottom:10px;">
-          <strong>Ansprechperson:</strong> <span id="wpCResAssignee">Daniela Dähler</span><br>
+          <strong>Ansprechperson:</strong> <span id="wpCResAssignee">Thomas Hauser</span><br>
           <strong>Rückmeldung:</strong> <span id="wpCResWindow">Wir melden uns persönlich bei Ihnen</span><br>
           <strong>Bestätigung gesendet:</strong> Ihre Kurzbewerbung inklusive PDF-Zusammenfassung wurde soeben an die angegebene E-Mail-Adresse übermittelt.
         </p>
@@ -2115,7 +2115,7 @@ body.is-embedded .site-header { position: static; }
         .then(function(r) { return r.json(); })
         .then(function(res) {
           if (btn) btn.disabled = false;
-          if (btnTxt) btnTxt.textContent = 'Kurzbewerbung an Daniela Dähler absenden';
+          if (btnTxt) btnTxt.textContent = 'Kurzbewerbung an Thomas Hauser absenden';
           if (!res || !res.ok) {
             if (err) {
               err.textContent = (res && res.error) ? res.error : 'Übermittlung fehlgeschlagen.';
@@ -2125,7 +2125,7 @@ body.is-embedded .site-header { position: static; }
           }
           document.getElementById('wpCareerForm').style.display = 'none';
           document.getElementById('wpCResRef').textContent = res.ref_code || '#WP-2026';
-          document.getElementById('wpCResAssignee').textContent = res.assigned_to || 'Daniela Dähler';
+          document.getElementById('wpCResAssignee').textContent = res.assigned_to || 'Thomas Hauser';
           document.getElementById('wpCResWindow').textContent = res.callback_window || 'Zeitnah';
           var pdfA = document.getElementById('wpCResPdfUrl');
           if (pdfA && res.pdf_url) {
@@ -2139,9 +2139,9 @@ body.is-embedded .site-header { position: static; }
         })
         .catch(function() {
           if (btn) btn.disabled = false;
-          if (btnTxt) btnTxt.textContent = 'Kurzbewerbung an Daniela Dähler absenden';
+          if (btnTxt) btnTxt.textContent = 'Kurzbewerbung an Thomas Hauser absenden';
           if (err) {
-            err.textContent = 'Verbindungsfehler. Bitte versuchen Sie es telefonisch unter +41 62 789 33 54.';
+            err.textContent = 'Verbindungsfehler. Bitte versuchen Sie es telefonisch unter +41 62 789 33 32.';
             err.style.display = 'block';
           }
         });
@@ -2175,7 +2175,7 @@ body.is-embedded .site-header { position: static; }
           <h4>Wissen &amp; Unternehmen</h4>
           <ul class="footer-list">
             <li><a href="ratgeber.html">Ratgeber &amp; Merkblätter</a></li>
-            <li><a href="team-unternehmen.html">Team &amp; 6 Ansprechpersonen</a></li>
+            <li><a href="team-unternehmen.html">Team &amp; Ansprechpersonen</a></li>
             <li><a href="karriere.html">Offene Stellen</a></li>
             <li><a href="team-unternehmen.html#rechtliches">Impressum, Datenschutz &amp; AGB</a></li>
             
