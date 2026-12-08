@@ -12,6 +12,8 @@ import os
 import re
 import time
 import json
+import base64
+import uuid
 import secrets
 import smtplib
 import urllib.parse
@@ -42,12 +44,25 @@ def _load_supabase_creds() -> tuple[str, str]:
 
 SUPABASE_URL, SUPABASE_KEY = _load_supabase_creds()
 
+DEFAULT_STAGE_A_FROM = "anfrage@webpilot-mail.ch"
+MAX_RESEND_PDF_BYTES = 4 * 1024 * 1024
+_SYNTHETIC_DOMAINS = (
+    "example.com",
+    "example.ch",
+    "example.org",
+    "test.ch",
+    "test.local",
+    "invalid",
+    "localhost",
+)
+
 _lead_rate_limits = {}
 _smtp_cfg_cache = {"data": None, "ts": 0}
+_last_401_invalidate_ts = 0.0
 
 
 def get_smtp_config() -> dict:
-    """Laedt SMTP- & E-Mail-Konfiguration inkl. Backup-SMTP aus Supabase system_config (300s Cache)."""
+    """Laedt SMTP- & Resend-E-Mail-Konfiguration inkl. Backup-SMTP aus Supabase system_config (300s Cache)."""
     now_ts = time.time()
     if _smtp_cfg_cache["data"] and (now_ts - _smtp_cfg_cache["ts"] < 300):
         return _smtp_cfg_cache["data"]
@@ -55,7 +70,7 @@ def get_smtp_config() -> dict:
         keys = (
             "smtp_host,smtp_port,smtp_user,smtp_pass,smtp_from,"
             "smtp_backup_host,smtp_backup_port,smtp_backup_user,smtp_backup_pass,smtp_backup_from,"
-            "notify_email,resend_api_key"
+            "notify_email,resend_api_key,webpilot_form_from"
         )
         url = f"{SUPABASE_URL}/rest/v1/system_config?key=in.({keys})&select=key,value"
         headers = {"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}"}
@@ -68,6 +83,89 @@ def get_smtp_config() -> dict:
     except Exception:
         pass
     return _smtp_cfg_cache["data"] or {}
+
+
+def _sanitize_header_text(val: str, fallback: str = "WebPilot") -> str:
+    """Bereinigt Display-Namen strikt gegen RFC-5322-Header-Injection und Umlaut-Altlasten."""
+    s = str(val or "").replace("\u00df", "ss")
+    s = re.sub(r'[\r\n\x00<>",;:@\\]+', " ", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return s or fallback
+
+
+def _is_valid_email(addr: str) -> bool:
+    """Prueft eine einzelne E-Mail-Adresse strikt ohne Whitespace, Steuerzeichen oder Mehrfach-Adressen."""
+    if not isinstance(addr, str):
+        return False
+    s = addr.strip()
+    if not s or len(s) > 254:
+        return False
+    if any(ord(ch) < 33 or ord(ch) == 127 for ch in s):
+        return False
+    if s.count("@") != 1:
+        return False
+    local, domain = s.split("@", 1)
+    if not local or not domain or len(local) > 64:
+        return False
+    if "." not in domain or domain.startswith(".") or domain.endswith(".") or ".." in domain:
+        return False
+    if not re.match(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+$", local):
+        return False
+    if not re.match(r"^[A-Za-z0-9.-]+$", domain):
+        return False
+    return True
+
+
+def _resolve_sender_config(brand_cfg: dict, smtp_cfg: dict, suffix: str = "") -> tuple[str, str, str]:
+    """Ermittelt Stufe-B-Absender (optional), Stufe-A-Absender und bereinigten Display-Namen."""
+    raw_stage_a = str(
+        (smtp_cfg or {}).get("webpilot_form_from")
+        or os.environ.get("WEBPILOT_FORM_FROM")
+        or DEFAULT_STAGE_A_FROM
+    ).strip()
+    stage_a_email = raw_stage_a if _is_valid_email(raw_stage_a) else DEFAULT_STAGE_A_FROM
+
+    raw_stage_b = str((brand_cfg or {}).get("sender_email") or "").strip()
+    stage_b_email = raw_stage_b if _is_valid_email(raw_stage_b) else ""
+
+    base_display = _sanitize_header_text(
+        (brand_cfg or {}).get("sender_display_name")
+        or (brand_cfg or {}).get("company_name")
+        or "WebPilot",
+        fallback="WebPilot",
+    )
+    clean_suffix = _sanitize_header_text(suffix, fallback="") if suffix else ""
+    display_name = f"{base_display} {clean_suffix}".strip() if clean_suffix else base_display
+    return stage_b_email, stage_a_email, display_name
+
+
+def _resolve_customer_confirmation_policy(
+    brand_cfg: dict,
+    selected_route: dict,
+    live_routing_enabled: bool,
+    preview_safe_mode: bool,
+) -> tuple[bool, str]:
+    """Tri-State-Steuerung fuer Kunden-Eingangsbestaetigungen (fail-closed wenn nicht live)."""
+    if not live_routing_enabled:
+        return False, ("skipped_preview_mode" if preview_safe_mode else "skipped_not_live")
+
+    raw_flag = None
+    if (
+        isinstance(selected_route, dict)
+        and "send_customer_confirmation" in selected_route
+        and selected_route.get("send_customer_confirmation") is not None
+    ):
+        raw_flag = selected_route.get("send_customer_confirmation")
+    else:
+        raw_flag = (brand_cfg or {}).get("send_customer_confirmation")
+
+    if (
+        raw_flag is False
+        or raw_flag == 0
+        or (isinstance(raw_flag, str) and raw_flag.strip().lower() in ("false", "0", "no", "off"))
+    ):
+        return False, "skipped_opt_out"
+    return True, "enabled"
 
 
 def load_lead_routing() -> dict:
@@ -188,6 +286,255 @@ def _smtp_deliver_message(host: str, port: int, user: str, password: str, msg: E
             server.send_message(msg, to_addrs=to_addrs)
 
 
+def _send_via_resend(
+    api_key: str,
+    from_header: str,
+    to_emails: list[str],
+    subject: str,
+    html_body: str,
+    text_body: str,
+    idempotency_key: str,
+    reply_to: str = "",
+    cc_emails: list[str] | None = None,
+    pdf_path: Path | None = None,
+    pdf_filename: str = "",
+    log_fn=None,
+) -> tuple[bool, int, str]:
+    """Sendet eine E-Mail ueber die Resend REST-API (timeout=12, PDF <= 4 MB, max. 1 Retry bei 429)."""
+    global _last_401_invalidate_ts
+    payload = {
+        "from": from_header,
+        "to": list(to_emails),
+        "subject": subject,
+        "html": html_body,
+        "text": text_body,
+    }
+    if cc_emails:
+        payload["cc"] = list(cc_emails)
+    if reply_to and _is_valid_email(reply_to):
+        payload["reply_to"] = reply_to.strip()
+
+    if pdf_path and Path(pdf_path).exists():
+        pdf_bytes = Path(pdf_path).read_bytes()
+        if len(pdf_bytes) <= MAX_RESEND_PDF_BYTES:
+            payload["attachments"] = [
+                {
+                    "filename": pdf_filename or Path(pdf_path).name,
+                    "content": base64.b64encode(pdf_bytes).decode("ascii"),
+                }
+            ]
+        elif log_fn:
+            log_fn(
+                "webpilot-lead",
+                "RESEND_PDF_SKIP",
+                "WARN",
+                f"pdf_size={len(pdf_bytes)} exceeds limit={MAX_RESEND_PDF_BYTES}, sending_without_attachment",
+            )
+
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+        "Idempotency-Key": idempotency_key,
+    }
+
+    for attempt in range(2):
+        try:
+            resp = requests.post(
+                "https://api.resend.com/emails",
+                headers=headers,
+                json=payload,
+                timeout=12,
+            )
+            status_code = int(getattr(resp, "status_code", 0) or 0)
+            if 200 <= status_code < 300:
+                return True, status_code, ""
+            if status_code == 429 and attempt == 0:
+                time.sleep(1.0)
+                continue
+            if status_code == 401:
+                now_ts = time.time()
+                if now_ts - _last_401_invalidate_ts >= 60.0:
+                    _smtp_cfg_cache["data"] = None
+                    _smtp_cfg_cache["ts"] = 0
+                    _last_401_invalidate_ts = now_ts
+            err_body = str(getattr(resp, "text", "") or "")[:240].replace("\r", " ").replace("\n", " ")
+            return False, status_code, f"resend_http_{status_code}: {err_body}"
+        except Exception as ex:
+            return False, 0, f"resend_exc: {type(ex).__name__}: {str(ex)[:200]}"
+    return False, 429, "resend_http_429_exhausted"
+
+
+def _deliver_email(
+    to_emails: list[str],
+    subject: str,
+    html_body: str,
+    text_body: str,
+    brand_cfg: dict | None = None,
+    reply_to: str = "",
+    cc_emails: list[str] | None = None,
+    pdf_path: Path | None = None,
+    pdf_filename: str = "",
+    idem_prefix: str = "",
+    sender_suffix: str = "",
+    log_fn=None,
+) -> tuple[bool, str]:
+    """Zentraler 3-Stufen-E-Mail-Dispatcher: Resend Stufe B -> Resend Stufe A -> Kasserver-SMTP Failover."""
+    valid_to = [e.strip() for e in (to_emails or []) if _is_valid_email(str(e or ""))]
+    if not valid_to:
+        return False, "no_valid_recipients"
+
+    valid_cc = []
+    for ce in (cc_emails or []):
+        ce_s = str(ce or "").strip()
+        if _is_valid_email(ce_s) and ce_s not in valid_cc and ce_s not in valid_to:
+            valid_cc.append(ce_s)
+
+    valid_reply_to = str(reply_to or "").strip() if _is_valid_email(str(reply_to or "")) else ""
+    safe_idem_prefix = (
+        str(idem_prefix).strip()
+        if idem_prefix and str(idem_prefix).strip()
+        else f"wp-anon-{uuid.uuid4().hex[:12]}"
+    )
+
+    smtp_cfg = get_smtp_config()
+    resend_api_key = str(smtp_cfg.get("resend_api_key") or os.environ.get("RESEND_API_KEY") or "").strip()
+    stage_b_email, stage_a_email, display_name = _resolve_sender_config(brand_cfg or {}, smtp_cfg, suffix=sender_suffix)
+
+    clean_subject = str(subject or "").replace("\r", " ").replace("\n", " ").replace("\u00df", "ss").strip()
+    clean_text = str(text_body or "").replace("\u00df", "ss")
+    clean_html = str(html_body or "").replace("\u00df", "ss")
+
+    last_err = ""
+    stage_b_tried = False
+
+    # Versuch 1: Resend Stufe B (verifizierte Kundendomain)
+    if resend_api_key and stage_b_email:
+        stage_b_tried = True
+        ok_b, code_b, err_b = _send_via_resend(
+            api_key=resend_api_key,
+            from_header=f"{display_name} <{stage_b_email}>",
+            to_emails=valid_to,
+            subject=clean_subject,
+            html_body=clean_html,
+            text_body=clean_text,
+            idempotency_key=f"{safe_idem_prefix}-b",
+            reply_to=valid_reply_to,
+            cc_emails=valid_cc,
+            pdf_path=pdf_path,
+            pdf_filename=pdf_filename,
+            log_fn=log_fn,
+        )
+        if ok_b:
+            if log_fn:
+                log_fn("webpilot-lead", "EMAIL_OK", "SENT", f"via=resend_stage_b from={stage_b_email} to={valid_to} cc={valid_cc}")
+            return True, "sent_resend_stage_b"
+        last_err = err_b
+        if log_fn:
+            log_fn("webpilot-lead", "EMAIL_STAGE_B_FALLBACK", "WARN", f"from={stage_b_email} code={code_b} err={err_b}")
+
+    # Versuch 2: Resend Stufe A (Standard anfrage@webpilot-mail.ch)
+    if resend_api_key:
+        ok_a, code_a, err_a = _send_via_resend(
+            api_key=resend_api_key,
+            from_header=f"{display_name} <{stage_a_email}>",
+            to_emails=valid_to,
+            subject=clean_subject,
+            html_body=clean_html,
+            text_body=clean_text,
+            idempotency_key=f"{safe_idem_prefix}-a",
+            reply_to=valid_reply_to,
+            cc_emails=valid_cc,
+            pdf_path=pdf_path,
+            pdf_filename=pdf_filename,
+            log_fn=log_fn,
+        )
+        if ok_a:
+            status_a = "sent_resend_stage_a_fallback" if stage_b_tried else "sent_resend_stage_a"
+            if log_fn:
+                log_fn("webpilot-lead", "EMAIL_OK", "SENT", f"via={status_a} from={stage_a_email} to={valid_to} cc={valid_cc}")
+            return True, status_a
+        last_err = f"{last_err} | {err_a}".strip(" |")
+        if log_fn:
+            log_fn("webpilot-lead", "EMAIL_RESEND_FALLBACK", "WARN", f"from={stage_a_email} code={code_a} err={err_a}")
+
+    # Versuch 3: Failover Kasserver-SMTP (#BE-07 — ausschliesslich Kasserver-berechtigte Absender)
+    smtp_host = smtp_cfg.get("smtp_host") or os.environ.get("SMTP_HOST") or "w01b7af4.kasserver.com"
+    smtp_port = int(smtp_cfg.get("smtp_port") or os.environ.get("SMTP_PORT") or 587)
+    smtp_user = smtp_cfg.get("smtp_user") or os.environ.get("SMTP_USER") or ""
+    smtp_pass = smtp_cfg.get("smtp_pass") or os.environ.get("SMTP_PASS") or ""
+    smtp_from = smtp_cfg.get("smtp_from") or os.environ.get("SMTP_FROM") or smtp_user
+
+    backup_host = smtp_cfg.get("smtp_backup_host") or os.environ.get("SMTP_BACKUP_HOST") or "w01b7af4.kasserver.com"
+    backup_port = int(smtp_cfg.get("smtp_backup_port") or os.environ.get("SMTP_BACKUP_PORT") or 587)
+    backup_user = smtp_cfg.get("smtp_backup_user") or os.environ.get("SMTP_BACKUP_USER") or "m07d99e5"
+    backup_pass = smtp_cfg.get("smtp_backup_pass") or os.environ.get("SMTP_BACKUP_PASS") or ""
+    backup_from = smtp_cfg.get("smtp_backup_from") or os.environ.get("SMTP_BACKUP_FROM") or smtp_from or backup_user
+
+    if (not smtp_user or not smtp_pass) and (not backup_user or not backup_pass):
+        err_out = last_err or "missing_smtp_credentials"
+        if log_fn:
+            log_fn("webpilot-lead", "EMAIL_ERR", "FAIL", f"to={valid_to} err={err_out}")
+        return False, err_out
+
+    envelope_recipients = list(valid_to) + [ce for ce in valid_cc if ce not in valid_to]
+    msg = EmailMessage()
+    msg["Subject"] = clean_subject
+    msg["From"] = f"{display_name} <{smtp_from}>"
+    msg["To"] = ", ".join(valid_to)
+    if valid_cc:
+        msg["Cc"] = ", ".join(valid_cc)
+    if valid_reply_to:
+        msg["Reply-To"] = valid_reply_to
+
+    msg.set_content(clean_text)
+    msg.add_alternative(clean_html, subtype="html")
+
+    if pdf_path and Path(pdf_path).exists():
+        pdf_bytes = Path(pdf_path).read_bytes()
+        msg.add_attachment(
+            pdf_bytes,
+            maintype="application",
+            subtype="pdf",
+            filename=pdf_filename or Path(pdf_path).name,
+        )
+
+    if smtp_user and smtp_pass:
+        for attempt in range(2):
+            try:
+                _smtp_deliver_message(smtp_host, smtp_port, smtp_user, smtp_pass, msg, to_addrs=envelope_recipients)
+                smtp_status = "sent_smtp_fallback" if resend_api_key else "sent_smtp"
+                if log_fn:
+                    log_fn(
+                        "webpilot-lead",
+                        "EMAIL_FALLBACK_OK" if resend_api_key else "EMAIL_OK",
+                        "WARN" if resend_api_key else "SENT",
+                        f"via={smtp_host}:{smtp_port} from={smtp_from} to={valid_to} cc={valid_cc}",
+                    )
+                return True, smtp_status
+            except Exception as ex:
+                last_err = f"{last_err} | smtp({smtp_host}:{smtp_port}): {ex}".strip(" |")
+                time.sleep(1.0 * (attempt + 1))
+
+    if backup_host and backup_user and backup_pass and (backup_host != smtp_host or backup_port != smtp_port or backup_user != smtp_user):
+        try:
+            msg.replace_header("From", f"{display_name} <{backup_from}>")
+            _smtp_deliver_message(backup_host, backup_port, backup_user, backup_pass, msg, to_addrs=envelope_recipients)
+            if log_fn:
+                log_fn(
+                    "webpilot-lead",
+                    "EMAIL_FALLBACK_OK",
+                    "WARN",
+                    f"fallback={backup_host}:{backup_port} from={backup_from} to={valid_to} cc={valid_cc}",
+                )
+            return True, "sent_smtp_fallback"
+        except Exception as fb_ex:
+            last_err = f"{last_err} | backup_smtp({backup_host}:{backup_port}): {fb_ex}".strip(" |")
+
+    if log_fn:
+        log_fn("webpilot-lead", "EMAIL_ERR", "FAIL", f"to={valid_to} err={last_err}")
+    return False, last_err
+
+
 def send_lead_email_with_pdf(
     to_emails: list[str],
     reply_to: str,
@@ -199,29 +546,20 @@ def send_lead_email_with_pdf(
     log_fn=None,
     company_name: str = "WebPilot",
     cc_email: str = "",
+    brand_cfg: dict | None = None,
+    lead_id: str = "",
 ) -> tuple[bool, str]:
-    """Versendet die strukturierte HTML-E-Mail samt angehaengtem 1-Seiten-PDF (Dual-TLS 465/587 + Kasserver-Fallback #BE-07)."""
+    """Versendet die strukturierte HTML-E-Mail samt 1-Seiten-PDF ueber die 3-Stufen-Kaskade."""
     smtp_cfg = get_smtp_config()
-    smtp_host = smtp_cfg.get("smtp_host") or os.environ.get("SMTP_HOST") or "w01b7af4.kasserver.com"
-    smtp_port = int(smtp_cfg.get("smtp_port") or os.environ.get("SMTP_PORT") or 587)
-    smtp_user = smtp_cfg.get("smtp_user") or os.environ.get("SMTP_USER") or ""
-    smtp_pass = smtp_cfg.get("smtp_pass") or os.environ.get("SMTP_PASS") or ""
-    smtp_from = smtp_cfg.get("smtp_from") or os.environ.get("SMTP_FROM") or "david.huegli@acp-authentic-content-pilot.com"
     fallback_notify = smtp_cfg.get("notify_email") or "david.huegli@magnet-xs.com"
-
-    backup_host = smtp_cfg.get("smtp_backup_host") or os.environ.get("SMTP_BACKUP_HOST") or "w01b7af4.kasserver.com"
-    backup_port = int(smtp_cfg.get("smtp_backup_port") or os.environ.get("SMTP_BACKUP_PORT") or 587)
-    backup_user = smtp_cfg.get("smtp_backup_user") or os.environ.get("SMTP_BACKUP_USER") or "m07d99e5"
-    backup_pass = smtp_cfg.get("smtp_backup_pass") or os.environ.get("SMTP_BACKUP_PASS") or ""
-    backup_from = smtp_cfg.get("smtp_backup_from") or os.environ.get("SMTP_BACKUP_FROM") or smtp_from
 
     real_recipients = []
     for em in (to_emails or []):
         em_clean = str(em or "").strip()
-        if not em_clean or "@" not in em_clean:
+        if not _is_valid_email(em_clean):
             continue
         dom = em_clean.split("@", 1)[1].lower()
-        if dom in ("example.com", "example.ch", "example.org", "test.ch", "test.local", "invalid", "localhost"):
+        if dom in _SYNTHETIC_DOMAINS:
             if fallback_notify not in real_recipients:
                 real_recipients.append(fallback_notify)
         else:
@@ -231,84 +569,38 @@ def send_lead_email_with_pdf(
     if not real_recipients:
         real_recipients = [fallback_notify]
 
-    if (not smtp_user or not smtp_pass) and (not backup_user or not backup_pass):
-        return False, "missing_smtp_credentials"
-
-    clean_company = (
-        str(company_name or "WebPilot")
-        .replace("\r", " ")
-        .replace("\n", " ")
-        .replace('"', "")
-        .replace("\u00df", "ss")
-        .strip()
-        or "WebPilot"
-    )
-
     cc_recipients = []
     if cc_email:
         raw_ccs = cc_email if isinstance(cc_email, list) else str(cc_email).split(",")
         for ce in raw_ccs:
             ce_clean = str(ce or "").strip()
-            if not ce_clean or "@" not in ce_clean:
+            if not _is_valid_email(ce_clean):
                 continue
             dom = ce_clean.split("@", 1)[1].lower()
-            if dom not in ("example.com", "example.ch", "example.org", "test.ch", "test.local", "invalid", "localhost"):
-                if ce_clean not in cc_recipients:
-                    cc_recipients.append(ce_clean)
+            if dom not in _SYNTHETIC_DOMAINS and ce_clean not in cc_recipients:
+                cc_recipients.append(ce_clean)
 
-    envelope_recipients = list(real_recipients)
-    for ce in cc_recipients:
-        if ce not in envelope_recipients:
-            envelope_recipients.append(ce)
+    effective_brand_cfg = dict(brand_cfg or {})
+    if not effective_brand_cfg.get("company_name"):
+        effective_brand_cfg["company_name"] = company_name or "WebPilot"
 
-    msg = EmailMessage()
-    msg["Subject"] = subject.replace("\u00df", "ss")
-    msg["From"] = f"{clean_company} – Smart-Anfrage <{smtp_from}>"
-    msg["To"] = ", ".join(real_recipients)
-    if cc_recipients:
-        msg["Cc"] = ", ".join(cc_recipients)
-    if reply_to and "@" in reply_to:
-        msg["Reply-To"] = reply_to
+    clean_lead_id = str(lead_id or "").strip()
+    idem_prefix = f"wp-lead-{clean_lead_id}" if clean_lead_id else ""
 
-    msg.set_content(text_body.replace("\u00df", "ss"))
-    msg.add_alternative(html_body.replace("\u00df", "ss"), subtype="html")
-
-    if pdf_path and pdf_path.exists():
-        pdf_bytes = pdf_path.read_bytes()
-        msg.add_attachment(
-            pdf_bytes,
-            maintype="application",
-            subtype="pdf",
-            filename=pdf_filename,
-        )
-
-    last_err = ""
-    if smtp_user and smtp_pass:
-        for attempt in range(2):
-            try:
-                _smtp_deliver_message(smtp_host, smtp_port, smtp_user, smtp_pass, msg, to_addrs=envelope_recipients)
-                if log_fn:
-                    log_fn("webpilot-lead", "EMAIL_OK", "SENT", f"via={smtp_host}:{smtp_port} from={clean_company} to={real_recipients} cc={cc_recipients} pdf={pdf_filename}")
-                return True, "sent_smtp"
-            except Exception as ex:
-                last_err = str(ex)
-                time.sleep(1.0 * (attempt + 1))
-
-    # Automatischer Fallback auf Kasserver-SMTP (w01b7af4.kasserver.com:587)
-    if backup_host and backup_user and backup_pass and (backup_host != smtp_host or backup_port != smtp_port or backup_user != smtp_user):
-        try:
-            msg.replace_header("From", f"{clean_company} – Smart-Anfrage <{backup_from}>")
-            _smtp_deliver_message(backup_host, backup_port, backup_user, backup_pass, msg, to_addrs=envelope_recipients)
-            if log_fn:
-                log_fn("webpilot-lead", "EMAIL_FALLBACK_OK", "WARN", f"primary_err={last_err} fallback={backup_host}:{backup_port} to={real_recipients} cc={cc_recipients}")
-            return True, "sent_smtp_fallback"
-        except Exception as fb_ex:
-            last_err = f"primary({smtp_host}:{smtp_port}): {last_err} | fallback({backup_host}:{backup_port}): {fb_ex}"
-
-    if log_fn:
-        log_fn("webpilot-lead", "EMAIL_ERR", "FAIL", f"to={real_recipients} err={last_err}")
-    return False, last_err
-
+    return _deliver_email(
+        to_emails=real_recipients,
+        subject=subject,
+        html_body=html_body,
+        text_body=text_body,
+        brand_cfg=effective_brand_cfg,
+        reply_to=reply_to if _is_valid_email(str(reply_to or "")) else "",
+        cc_emails=cc_recipients,
+        pdf_path=pdf_path,
+        pdf_filename=pdf_filename,
+        idem_prefix=idem_prefix,
+        sender_suffix="– Smart-Anfrage",
+        log_fn=log_fn,
+    )
 
 def format_lead_whatsapp_message(lead_data: dict, brand_cfg: dict) -> str:
     """Erstellt den praegnanten WhatsApp-Sofortmeldungs-Text inkl. Direktlink zum 1-Seiten-PDF & wa.me Antwortlink."""
@@ -474,37 +766,32 @@ def build_lead_email_html(lead_data: dict, brand_cfg: dict) -> tuple[str, str]:
 
 def send_customer_confirmation_email(to_email: str, lead_data: dict, brand_cfg: dict, log_fn=None) -> tuple[bool, str]:
     """Sendet eine freundliche Eingangsbestaetigung an den Endkunden (nur bei live_routing_enabled=True)."""
-    if not to_email or "@" not in to_email:
+    to_clean = str(to_email or "").strip()
+    if not _is_valid_email(to_clean):
         return False, "no_customer_email"
-    dom = to_email.split("@", 1)[1].lower().strip()
-    if dom in ("example.com", "example.ch", "example.org", "test.ch", "test.local", "invalid", "localhost"):
+    dom = to_clean.split("@", 1)[1].lower()
+    if dom in _SYNTHETIC_DOMAINS:
         return False, "skipped_synthetic_domain"
 
-    smtp_cfg = get_smtp_config()
-    smtp_host = smtp_cfg.get("smtp_host") or os.environ.get("SMTP_HOST") or "w01b7af4.kasserver.com"
-    smtp_port = int(smtp_cfg.get("smtp_port") or os.environ.get("SMTP_PORT") or 587)
-    smtp_user = smtp_cfg.get("smtp_user") or os.environ.get("SMTP_USER") or ""
-    smtp_pass = smtp_cfg.get("smtp_pass") or os.environ.get("SMTP_PASS") or ""
-    smtp_from = smtp_cfg.get("smtp_from") or os.environ.get("SMTP_FROM") or "david.huegli@acp-authentic-content-pilot.com"
-
-    backup_host = smtp_cfg.get("smtp_backup_host") or os.environ.get("SMTP_BACKUP_HOST") or "w01b7af4.kasserver.com"
-    backup_port = int(smtp_cfg.get("smtp_backup_port") or os.environ.get("SMTP_BACKUP_PORT") or 587)
-    backup_user = smtp_cfg.get("smtp_backup_user") or os.environ.get("SMTP_BACKUP_USER") or "m07d99e5"
-    backup_pass = smtp_cfg.get("smtp_backup_pass") or os.environ.get("SMTP_BACKUP_PASS") or ""
-    backup_from = smtp_cfg.get("smtp_backup_from") or os.environ.get("SMTP_BACKUP_FROM") or smtp_from
-
-    company_name = brand_cfg.get("company_name") or "autohauser®"
-    primary_rgb = brand_cfg.get("primary_color") or [0, 103, 178]
+    company_name = (brand_cfg or {}).get("company_name") or "Ihr Ansprechpartner"
+    primary_rgb = (brand_cfg or {}).get("primary_color") or [0, 103, 178]
     primary_hex = "#{:02x}{:02x}{:02x}".format(*primary_rgb)
-    ref_code = lead_data.get("ref_code") or "#WP-2026"
-    name = lead_data.get("name") or "Kundin / Kunde"
-    sparte = lead_data.get("sparte") or lead_data.get("category") or "Ihre Anfrage"
-    assigned_to = lead_data.get("assigned_to") or "Unser Team"
-    callback_window = lead_data.get("callback_window") or "Zeitnah"
-    default_phone = brand_cfg.get("default_phone") or "+41 62 789 33 30"
+    ref_code = (lead_data or {}).get("ref_code") or "#WP-2026"
+    name = (lead_data or {}).get("name") or "Kundin / Kunde"
+    sparte = (lead_data or {}).get("sparte") or (lead_data or {}).get("category") or "Ihre Anfrage"
+    assigned_to = (lead_data or {}).get("assigned_to") or "Unser Team"
+    callback_window = (lead_data or {}).get("callback_window") or "Zeitnah"
+    default_phone = str((brand_cfg or {}).get("default_phone") or "").strip()
+
+    phone_html = (
+        f"<p>Bei dringenden Anliegen erreichen Sie uns direkt telefonisch unter <strong>{default_phone}</strong>.</p>"
+        if default_phone
+        else ""
+    )
+    phone_text = f"Telefon: {default_phone}\n" if default_phone else ""
 
     html_body = f"""<!DOCTYPE html>
-<html lang="de"><body style="margin:0;padding:0;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;">
+<html lang="de-CH"><body style="margin:0;padding:0;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;">
   <div style="max-width:600px;margin:24px auto;background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #cbd5e1;">
     <div style="background:{primary_hex};color:#ffffff;padding:20px 24px;">
       <div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">Eingangsbestätigung · {ref_code}</div>
@@ -515,7 +802,7 @@ def send_customer_confirmation_email(to_email: str, lead_data: dict, brand_cfg: 
       <p>wir haben Ihre Meldung im Bereich <strong>{sparte}</strong> unter der Referenz <strong>{ref_code}</strong> erhalten.</p>
       <p><strong>Zuständige Ansprechperson:</strong> {assigned_to}<br>
          <strong>Geplante Rückmeldung:</strong> {callback_window}</p>
-      <p>Bei dringenden Anliegen erreichen Sie uns direkt telefonisch unter <strong>{default_phone}</strong>.</p>
+      {phone_html}
       <p style="margin-top:18px;color:#475569;font-size:13px;">Freundliche Grüsse<br><strong>{company_name}</strong></p>
     </div>
   </div>
@@ -525,36 +812,26 @@ def send_customer_confirmation_email(to_email: str, lead_data: dict, brand_cfg: 
         f"vielen Dank für Ihre Anfrage ({ref_code}) bei {company_name} im Bereich {sparte}.\n"
         f"Zuständig: {assigned_to}\n"
         f"Geplante Rückmeldung: {callback_window}\n"
-        f"Telefon: {default_phone}\n\n"
+        f"{phone_text}\n"
         f"Freundliche Grüsse\n{company_name}\n"
     )
-    msg = EmailMessage()
-    msg["Subject"] = f"Eingangsbestätigung {ref_code} · {company_name}"
-    clean_company = re.sub(r"[\r\n<>]", "", str(company_name)).strip() or "WebPilot"
-    msg["From"] = f"{clean_company} <{smtp_from}>"
-    msg["To"] = to_email
-    if brand_cfg.get("default_email"):
-        msg["Reply-To"] = brand_cfg.get("default_email")
-    msg.set_content(text_body)
-    msg.add_alternative(html_body, subtype="html")
 
-    if smtp_user and smtp_pass:
-        try:
-            _smtp_deliver_message(smtp_host, smtp_port, smtp_user, smtp_pass, msg, to_addrs=[to_email])
-            return True, "sent_customer_confirm"
-        except Exception:
-            pass
-    if backup_host and backup_user and backup_pass:
-        try:
-            msg.replace_header("From", f"{clean_company} <{backup_from}>")
-            _smtp_deliver_message(backup_host, backup_port, backup_user, backup_pass, msg, to_addrs=[to_email])
-            return True, "sent_customer_confirm_fallback"
-        except Exception as ex:
-            if log_fn:
-                log_fn("webpilot-lead", "CUST_CONFIRM_ERR", "WARN", str(ex))
-            return False, str(ex)
-    return False, "smtp_unavailable"
+    reply_to_cand = str((brand_cfg or {}).get("reply_to") or (brand_cfg or {}).get("default_email") or "").strip()
+    reply_to = reply_to_cand if _is_valid_email(reply_to_cand) else ""
+    lead_id = str((lead_data or {}).get("lead_id") or "").strip()
+    idem_prefix = f"wp-confirm-{lead_id}" if lead_id else ""
 
+    return _deliver_email(
+        to_emails=[to_clean],
+        subject=f"Eingangsbestätigung {ref_code} · {company_name}",
+        html_body=html_body,
+        text_body=text_body,
+        brand_cfg=brand_cfg or {},
+        reply_to=reply_to,
+        idem_prefix=idem_prefix,
+        sender_suffix="",
+        log_fn=log_fn,
+    )
 
 def process_lead_submission(data: dict, client_ip: str, referer: str, resolve_client_dir_fn, send_partner_whatsapp_fn, log_fn) -> tuple[dict, int]:
     """Haupt-Controller fuer POST /api/lead-submit."""
@@ -703,11 +980,23 @@ def process_lead_submission(data: dict, client_ip: str, referer: str, resolve_cl
         log_fn=log_fn,
         company_name=brand_cfg.get("company_name") or clean_slug.upper(),
         cc_email=effective_cc,
+        brand_cfg=brand_cfg,
+        lead_id=lead_id,
     )
 
+    confirm_allowed, customer_confirm_status = _resolve_customer_confirmation_policy(
+        brand_cfg, route_target, live_routing_enabled, preview_safe_mode
+    )
     customer_confirm_sent = False
-    if live_routing_enabled and email and "@" in email and email.lower() not in [t.lower() for t in target_emails]:
-        customer_confirm_sent, _ = send_customer_confirmation_email(email, lead_record, brand_cfg, log_fn=log_fn)
+    if confirm_allowed:
+        if email and _is_valid_email(email) and email.lower() not in [t.lower() for t in target_emails]:
+            customer_confirm_sent, customer_confirm_status = send_customer_confirmation_email(
+                email, lead_record, brand_cfg, log_fn=log_fn
+            )
+        elif not email or not _is_valid_email(email):
+            customer_confirm_status = "no_customer_email"
+        else:
+            customer_confirm_status = "skipped_same_as_target"
 
     whatsapp_sent = False
     whatsapp_status = "skipped_no_mobile"
@@ -788,6 +1077,7 @@ def process_lead_submission(data: dict, client_ip: str, referer: str, resolve_cl
         "live_routing_enabled": live_routing_enabled,
         "delivered_to": target_emails,
         "customer_confirm_sent": customer_confirm_sent,
+        "customer_confirm_status": customer_confirm_status,
         "whatsapp_sent": whatsapp_sent,
         "whatsapp_status": whatsapp_status,
         "whatsapp_preview_text": whatsapp_preview_text,
