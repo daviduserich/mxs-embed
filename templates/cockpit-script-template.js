@@ -363,6 +363,10 @@ var acpMovableGroupsByFile = {};
 var acpMovableGroupById = {};
 var acpReorderAbortCtrl = null;
 var acpDraggingSectionId = null;
+var acpSectionRemoving = false;
+var acpRemoveAbortCtrl = null;
+var acpPendingRemoveSecId = "";
+var acpInvalidatedFiles = {};
 
 function acpResolveActiveClientSlug() {
   var explicitRaw = (typeof window !== "undefined" && window.ACP_CURRENT_CLIENT != null)
@@ -566,6 +570,13 @@ document.addEventListener("keydown", function(e) {
         document.activeElement.blur();
       }
       acpDeselectInlineLink();
+      return;
+    }
+    var rsm = document.getElementById("acp-remove-section-modal");
+    if (rsm && (rsm.classList.contains("is-open") || rsm.style.display === "flex")) {
+      if (!acpSectionRemoving) {
+        acpCloseRemoveSectionModal();
+      }
       return;
     }
     var sm = document.getElementById("acp-sections-modal");
@@ -906,6 +917,9 @@ function acpSyncCockpitToIframeLocation(frame) {
     if (typeof acpUpdateSectionsOrderBar === "function") acpUpdateSectionsOrderBar();
     if (acpReorderAbortCtrl) { try { acpReorderAbortCtrl.abort(); } catch(_) {} acpReorderAbortCtrl = null; }
     acpSectionReordering = false;
+    if (acpRemoveAbortCtrl) { try { acpRemoveAbortCtrl.abort(); } catch(_) {} acpRemoveAbortCtrl = null; }
+    acpSectionRemoving = false;
+    if (typeof acpCloseRemoveSectionModal === "function") acpCloseRemoveSectionModal(true);
     if (acpReplaceAbortCtrl) { try { acpReplaceAbortCtrl.abort(); } catch(_) {} acpReplaceAbortCtrl = null; }
     if (acpNewAbortCtrl) { try { acpNewAbortCtrl.abort(); } catch(_) {} acpNewAbortCtrl = null; }
     activeJobId = matchedJob.id;
@@ -929,6 +943,9 @@ function acpSwitchJob(jobId, forceReload) {
   if (typeof acpUpdateSectionsOrderBar === "function") acpUpdateSectionsOrderBar();
   if (acpReorderAbortCtrl) { try { acpReorderAbortCtrl.abort(); } catch(_) {} acpReorderAbortCtrl = null; }
   acpSectionReordering = false;
+  if (acpRemoveAbortCtrl) { try { acpRemoveAbortCtrl.abort(); } catch(_) {} acpRemoveAbortCtrl = null; }
+  acpSectionRemoving = false;
+  if (typeof acpCloseRemoveSectionModal === "function") acpCloseRemoveSectionModal(true);
   if (acpReplaceAbortCtrl) { try { acpReplaceAbortCtrl.abort(); } catch(_) {} acpReplaceAbortCtrl = null; }
   if (acpNewAbortCtrl) { try { acpNewAbortCtrl.abort(); } catch(_) {} acpNewAbortCtrl = null; }
   if (acpMediaPickerContext && typeof acpCloseImagesModal === "function") acpCloseImagesModal();
@@ -976,6 +993,10 @@ function acpSwitchJob(jobId, forceReload) {
     var cleanCurrent = actualCurrentFile.replace(/\.html$/, "").toLowerCase();
     var cleanTarget = job.datei.replace(/\.html$/, "").toLowerCase();
     var isSameJob = (cleanCurrent === cleanTarget);
+    if (acpInvalidatedFiles && job.datei && acpInvalidatedFiles[job.datei]) {
+      delete acpInvalidatedFiles[job.datei];
+      forceReload = true;
+    }
 
     if (!isSameJob || forceReload) {
       acpScannedSections = [];
@@ -3528,7 +3549,8 @@ var ACP_ICONS = {
   arrowUp: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>',
   arrowDown: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>',
   grip: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>',
-  lock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
+  lock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>'
 };
 
 var acpSectionsModalOpen = false;
@@ -3682,12 +3704,24 @@ function acpSyncDomOrderMetadata() {
     if (upBtn) {
       if (!canUp) upBtn.setAttribute("data-boundary-disabled", "1");
       else upBtn.removeAttribute("data-boundary-disabled");
-      upBtn.disabled = !canUp || !!acpSectionReordering;
+      upBtn.disabled = !canUp || !!acpSectionReordering || !!acpSectionRemoving;
     }
     if (dnBtn) {
       if (!canDn) dnBtn.setAttribute("data-boundary-disabled", "1");
       else dnBtn.removeAttribute("data-boundary-disabled");
-      dnBtn.disabled = !canDn || !!acpSectionReordering;
+      dnBtn.disabled = !canDn || !!acpSectionReordering || !!acpSectionRemoving;
+    }
+    var remBtn = mc.querySelector('.acp-btn-remove-sec');
+    if (remBtn) {
+      var isLastMov = (movableCards.length <= 1);
+      if (isLastMov) {
+        remBtn.setAttribute("data-last-section-disabled", "1");
+        remBtn.title = "Letzte verbleibende Inhalts-Sektion kann nicht entfernt werden";
+      } else {
+        remBtn.removeAttribute("data-last-section-disabled");
+        remBtn.title = "Sektion dauerhaft entfernen";
+      }
+      remBtn.disabled = isLastMov || !!acpSectionReordering || !!acpSectionRemoving;
     }
     if (acpMovableGroupById[mcId] === undefined) {
       acpMovableGroupById[mcId] = parseInt(mcGrp, 10) || 0;
@@ -3707,7 +3741,7 @@ function acpSyncDomOrderMetadata() {
 }
 
 function acpMoveSectionLocally(secId, direction) {
-  if (acpIsLightMode() || acpSectionReordering) return;
+  if (acpIsLightMode() || acpSectionReordering || acpSectionRemoving) return;
   var grid = document.getElementById("acp-sections-grid");
   if (!grid || !secId) return;
   var cards = Array.prototype.slice.call(grid.querySelectorAll('.acp-section-card[data-movable="1"]'));
@@ -3733,7 +3767,7 @@ function acpMoveSectionLocally(secId, direction) {
 }
 
 function acpMoveSectionBeforeOrAfter(dragId, targetId, insertAfter) {
-  if (acpIsLightMode() || acpSectionReordering) return;
+  if (acpIsLightMode() || acpSectionReordering || acpSectionRemoving) return;
   if (!dragId || !targetId || dragId === targetId) return;
   var grid = document.getElementById("acp-sections-grid");
   if (!grid) return;
@@ -3823,11 +3857,13 @@ function acpBindSectionsGridDelegation(grid) {
       acpMoveSectionLocally(secId, "up");
     } else if (act === "move-down") {
       acpMoveSectionLocally(secId, "down");
+    } else if (act === "remove") {
+      acpOpenRemoveSectionModal(secId);
     }
   });
 
   grid.addEventListener("dragstart", function(e) {
-    if (acpIsLightMode() || acpSectionReordering) { e.preventDefault(); return; }
+    if (acpIsLightMode() || acpSectionReordering || acpSectionRemoving) { e.preventDefault(); return; }
     var card = e.target && e.target.closest ? e.target.closest(".acp-section-card") : null;
     if (!card || card.getAttribute("data-movable") !== "1") { e.preventDefault(); return; }
     acpDraggingSectionId = card.getAttribute("data-section-id") || "";
@@ -3839,7 +3875,7 @@ function acpBindSectionsGridDelegation(grid) {
   });
 
   grid.addEventListener("dragover", function(e) {
-    if (!acpDraggingSectionId || acpIsLightMode() || acpSectionReordering) return;
+    if (!acpDraggingSectionId || acpIsLightMode() || acpSectionReordering || acpSectionRemoving) return;
     var targetCard = e.target && e.target.closest ? e.target.closest(".acp-section-card") : null;
     if (!targetCard || targetCard.getAttribute("data-movable") !== "1") return;
     var dragCard = grid.querySelector('.acp-section-card[data-section-id="' + acpDraggingSectionId + '"]');
@@ -3868,7 +3904,7 @@ function acpBindSectionsGridDelegation(grid) {
   });
 
   grid.addEventListener("drop", function(e) {
-    if (!acpDraggingSectionId || acpIsLightMode() || acpSectionReordering) return;
+    if (!acpDraggingSectionId || acpIsLightMode() || acpSectionReordering || acpSectionRemoving) return;
     var targetCard = e.target && e.target.closest ? e.target.closest(".acp-section-card") : null;
     var dragId = acpDraggingSectionId;
     if (!targetCard) { acpClearDragClasses(); return; }
@@ -4280,8 +4316,8 @@ function acpScanAndRenderSections(options) {
       var nextMov = mIdx < renderedMovables.length - 1 ? renderedMovables[mIdx + 1] : null;
       var canUp = !!(prevMov && (acpMovableGroupById[prevMov.id] || 0) === grpIdx);
       var canDn = !!(nextMov && (acpMovableGroupById[nextMov.id] || 0) === grpIdx);
-      var disUp = (!canUp || acpSectionReordering) ? ' disabled data-boundary-disabled="1"' : '';
-      var disDn = (!canDn || acpSectionReordering) ? ' disabled data-boundary-disabled="1"' : '';
+      var disUp = (!canUp || acpSectionReordering || acpSectionRemoving) ? ' disabled data-boundary-disabled="1"' : '';
+      var disDn = (!canDn || acpSectionReordering || acpSectionRemoving) ? ' disabled data-boundary-disabled="1"' : '';
       reorderHtml =
         '<span class="acp-sec-reorder-group">' +
           '<button type="button" class="acp-btn-reorder" data-acp-action="move-up" data-reorder-dir="up" data-section-id="' + acpEscapeHtml(sec.id) + '"' + disUp + ' title="Sektion nach oben verschieben" aria-label="Hoch">' +
@@ -4333,6 +4369,13 @@ function acpScanAndRenderSections(options) {
         '<button type="button" class="acp-btn-icon" data-acp-action="stoerer" title="Sichtbarkeit / Schlummer-Modus &amp; Aktions-Störer verwalten">' +
           '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>' +
         '</button>' +
+        (!acpIsLightMode() && sec.isMovable
+          ? '<button type="button" class="acp-btn-remove-sec" data-acp-action="remove" data-section-id="' + acpEscapeHtml(sec.id) + '"' +
+            ((renderedMovables.length <= 1 || acpSectionReordering || acpSectionRemoving) ? (' disabled' + (renderedMovables.length <= 1 ? ' data-last-section-disabled="1"' : '')) : '') +
+            ' title="' + (renderedMovables.length <= 1 ? 'Letzte verbleibende Inhalts-Sektion kann nicht entfernt werden' : 'Sektion dauerhaft entfernen') + '" aria-label="Sektion dauerhaft entfernen">' +
+            ACP_ICONS.trash +
+            '</button>'
+          : '') +
         reorderHtml +
       '</div>';
 
@@ -7704,16 +7747,8 @@ function acpSubmitNewSection() {
   });
 }
 function acpRemoveSection(secId) {
-  if (!confirm("Möchtest du die Sektion [" + secId + "] wirklich ausblenden?")) return;
-  var iframe = document.getElementById("acp-widget-viewport");
-  var doc = iframe ? (iframe.contentDocument || iframe.contentWindow.document) : null;
-  if (!doc) return;
-
-  var targetEl = doc.querySelector('[data-section="' + secId + '"]') || doc.getElementById(secId);
-  if (targetEl) {
-    targetEl.remove();
-    acpScanAndRenderSections();
-    alert("Sektion [" + secId + "] im Simulator ausgeblendet!");
+  if (typeof acpOpenRemoveSectionModal === "function") {
+    acpOpenRemoveSectionModal(secId);
   }
 }
 
@@ -10995,15 +11030,355 @@ document.addEventListener("DOMContentLoaded", function() {
 /* ======================================================= */
 /* PAKET 2: SEKTIONEN VERSCHIEBEN & NEUE UNTERSEITE        */
 /* ======================================================= */
-function acpSetReorderButtonsDisabled(disabled) {
+function acpSetSectionMutationButtonsDisabled(disabled) {
+  var isLocked = !!disabled || !!acpSectionReordering || !!acpSectionRemoving;
   var btns = document.querySelectorAll("#acp-sections-grid .acp-btn-reorder");
   for (var i = 0; i < btns.length; i++) {
-    btns[i].disabled = !!disabled || btns[i].hasAttribute("data-boundary-disabled");
+    btns[i].disabled = isLocked || btns[i].hasAttribute("data-boundary-disabled");
+  }
+  var remBtns = document.querySelectorAll("#acp-sections-grid .acp-btn-remove-sec");
+  for (var j = 0; j < remBtns.length; j++) {
+    remBtns[j].disabled = isLocked || remBtns[j].hasAttribute("data-last-section-disabled");
   }
   var rBtn = document.getElementById("acp-btn-reset-order");
   var cBtn = document.getElementById("acp-btn-commit-order");
-  if (rBtn) rBtn.disabled = !!disabled;
-  if (cBtn) cBtn.disabled = !!disabled;
+  if (rBtn) rBtn.disabled = isLocked;
+  if (cBtn) cBtn.disabled = isLocked;
+}
+
+function acpSetReorderButtonsDisabled(disabled) {
+  acpSetSectionMutationButtonsDisabled(disabled);
+}
+
+function acpCollectRemoveWarnings(secObj, doc) {
+  var warnings = [];
+  if (!secObj) return warnings;
+  var secId = secObj.id || "";
+  var el = null;
+  if (doc) {
+    try {
+      el = doc.querySelector('[data-section="' + secId + '"]') || doc.getElementById(secId);
+    } catch (_) {}
+  }
+  var htmlStr = el ? (el.innerHTML || "") : (secObj.outerHTML || "");
+  if (el ? !!el.querySelector("h1") : /<h1\b/i.test(htmlStr)) {
+    warnings.push("Dieser Abschnitt enthält die Hauptüberschrift (H1) dieser Seite.");
+  }
+  if (el ? !!el.querySelector("form") : /<form\b/i.test(htmlStr)) {
+    warnings.push("Dieser Abschnitt enthält ein Formular zur Anfrage oder Bewerbung.");
+  }
+  if (/wa\.me\//i.test(htmlStr)) {
+    warnings.push("Dieser Abschnitt enthält einen direkten WhatsApp-Link (wa.me).");
+  }
+  if (doc && secId) {
+    var targetIds = [secId];
+    if (el) {
+      var idEls = el.querySelectorAll("[id]");
+      for (var k = 0; k < idEls.length; k++) {
+        var cid = idEls[k].getAttribute("id");
+        if (cid && targetIds.indexOf(cid) === -1) targetIds.push(cid);
+      }
+    }
+    var hasExternalAnchorRef = false;
+    var anchors = doc.querySelectorAll('a[href^="#"]');
+    for (var a = 0; a < anchors.length; a++) {
+      var anch = anchors[a];
+      if (el && el.contains(anch)) continue;
+      var hrefVal = (anch.getAttribute("href") || "").trim();
+      if (hrefVal.length > 1) {
+        var frag = hrefVal.slice(1);
+        if (targetIds.indexOf(frag) !== -1) {
+          hasExternalAnchorRef = true;
+          break;
+        }
+      }
+    }
+    if (hasExternalAnchorRef) {
+      warnings.push("Ein anderer Link oder Button auf dieser Seite verweist als Sprungziel (#" + secId + ") auf diesen Abschnitt.");
+    }
+  }
+  return warnings;
+}
+
+function acpOpenRemoveSectionModal(secId) {
+  if (acpIsLightMode() || acpSectionRemoving || acpSectionReordering) return;
+  if (!secId || !/^[a-zA-Z0-9_-]+$/.test(String(secId))) return;
+  var secObj = acpScannedSections.find(function(s) { return s.id === secId; });
+  if (!secObj || !secObj.isMovable) {
+    if (typeof acpShowToast === "function") {
+      acpShowToast("Feste Layout-Bereiche können nicht entfernt werden.", 4000);
+    }
+    return;
+  }
+  var movableSecs = acpScannedSections.filter(function(s) { return !!s.isMovable; });
+  if (movableSecs.length <= 1) {
+    if (typeof acpShowToast === "function") {
+      acpShowToast("Die letzte verbleibende Inhalts-Sektion einer Seite kann nicht entfernt werden.", 4500);
+    }
+    return;
+  }
+  if (!acpConfirmDiscardPendingOrder("eine Sektion zu entfernen")) return;
+
+  var hasDirtyInline = (typeof acpDirtySections !== "undefined" && acpDirtySections && acpDirtySections.size > 0);
+  var hasDirtyLink = (typeof acpHasPendingInlineLinkEdit === "function" && acpHasPendingInlineLinkEdit());
+  if (hasDirtyInline || hasDirtyLink) {
+    var okDirty = window.confirm(
+      "Es gibt ungespeicherte Direkt-Bearbeitungen. Beim Entfernen der Sektion wird die Seite neu geladen und ungespeicherte Änderungen verfallen. Fortfahren?"
+    );
+    if (!okDirty) return;
+  }
+
+  var iframe = document.getElementById("acp-widget-viewport");
+  var doc = null;
+  try {
+    doc = iframe ? (iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document)) : null;
+  } catch (_) {}
+
+  var nameEl = document.getElementById("acp-remove-sec-name");
+  var metaEl = document.getElementById("acp-remove-sec-meta");
+  var warnEl = document.getElementById("acp-remove-sec-warnings");
+  var errEl = document.getElementById("acp-remove-section-error");
+  var modal = document.getElementById("acp-remove-section-modal");
+  if (!modal) return;
+
+  if (nameEl) nameEl.textContent = secObj.title || secObj.id;
+  if (metaEl) metaEl.textContent = "Bereichs-ID: " + secObj.id;
+
+  var warns = acpCollectRemoveWarnings(secObj, doc);
+  if (warnEl) {
+    if (warns.length > 0) {
+      warnEl.innerHTML =
+        '<div style="font-weight:700; color:#fbbf24; margin-bottom:6px;">Wichtige Hinweise zu diesem Abschnitt:</div>' +
+        '<ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:4px;">' +
+        warns.map(function(w) { return '<li>' + acpEscapeHtml(w) + '</li>'; }).join("") +
+        '</ul>';
+      warnEl.style.display = "block";
+    } else {
+      warnEl.innerHTML = "";
+      warnEl.style.display = "none";
+    }
+  }
+  if (errEl) {
+    errEl.style.display = "none";
+    errEl.textContent = "";
+  }
+
+  acpPendingRemoveSecId = secId;
+  modal.classList.add("is-open");
+  modal.style.display = "flex";
+  acpUpdateBodyModalClass();
+}
+
+function acpCloseRemoveSectionModal(force) {
+  if (acpSectionRemoving && !force) return;
+  var modal = document.getElementById("acp-remove-section-modal");
+  var errEl = document.getElementById("acp-remove-section-error");
+  if (modal) {
+    modal.classList.remove("is-open");
+    modal.style.display = "none";
+  }
+  if (errEl) {
+    errEl.style.display = "none";
+    errEl.textContent = "";
+  }
+  acpPendingRemoveSecId = "";
+  acpUpdateBodyModalClass();
+}
+
+function acpSetRemoveModalControlsLocked(locked) {
+  var confirmBtn = document.getElementById("acp-btn-confirm-remove-sec");
+  var cancelBtn = document.getElementById("acp-btn-cancel-remove-sec");
+  var closeBtn = document.getElementById("acp-btn-close-remove-modal");
+  if (cancelBtn) cancelBtn.disabled = !!locked;
+  if (closeBtn) closeBtn.disabled = !!locked;
+  if (confirmBtn) {
+    confirmBtn.disabled = !!locked;
+    confirmBtn.innerHTML = locked
+      ? '<span>Entferne Sektion...</span>'
+      : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Sektion dauerhaft entfernen</span>';
+  }
+}
+
+function acpConfirmAndRemoveSection() {
+  if (acpIsLightMode() || acpSectionRemoving || !acpPendingRemoveSecId) return;
+  var secId = acpPendingRemoveSecId;
+  if (!/^[a-zA-Z0-9_-]+$/.test(secId)) return;
+
+  var iframe = document.getElementById("acp-widget-viewport");
+  var targetFile = iframe ? acpGetActualIframeFile(iframe) : "index.html";
+  var requestFile = targetFile;
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug || !targetFile) {
+    if (typeof acpShowToast === "function") acpShowToast("Mandanten- oder Seiten-Kontext fehlt.", 5000);
+    return;
+  }
+
+  var errEl = document.getElementById("acp-remove-section-error");
+  if (errEl) {
+    errEl.style.display = "none";
+    errEl.textContent = "";
+  }
+
+  var requestId = (window.crypto && typeof window.crypto.randomUUID === "function")
+    ? window.crypto.randomUUID()
+    : ("rm-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10));
+  var reqGen = acpCurrentPageLoadGen;
+
+  acpSectionRemoving = true;
+  acpSetSectionMutationButtonsDisabled(true);
+  acpSetRemoveModalControlsLocked(true);
+
+  if (acpRemoveAbortCtrl) { try { acpRemoveAbortCtrl.abort(); } catch (_) {} }
+  acpRemoveAbortCtrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var timeoutId = setTimeout(function() {
+    if (acpRemoveAbortCtrl) { try { acpRemoveAbortCtrl.abort(); } catch (_) {} }
+  }, 60000);
+
+  acpFetchSectionHashes(targetFile, true)
+  .then(function() {
+    if (reqGen !== acpCurrentPageLoadGen) {
+      throw new Error("Vorgang durch Seitenwechsel abgebrochen.");
+    }
+    var pageSha = acpPageBaseHashes[targetFile] || "";
+    if (!/^[0-9a-f]{64}$/i.test(pageSha)) {
+      throw new Error("Seiten-Hash fehlt. Bitte Vorschau neu laden.");
+    }
+    return fetch("/api/publish-career/remove-section", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        client: clientSlug,
+        file: targetFile,
+        section_id: secId,
+        expected_page_sha256: pageSha,
+        request_id: requestId
+      }),
+      signal: acpRemoveAbortCtrl ? acpRemoveAbortCtrl.signal : undefined
+    });
+  })
+  .then(function(res) {
+    return res.json().then(function(j) {
+      if (!res.ok) {
+        var err = new Error((j && j.error) ? j.error : ("HTTP " + res.status));
+        err.status = res.status;
+        throw err;
+      }
+      return j;
+    });
+  })
+  .then(function(data) {
+    // Cache- & Hash-Invalidierung fuer requestFile immer durchfuehren, auch bei reqGen-Wechsel
+    if (data && data.page_sha256) {
+      acpPageBaseHashes[requestFile] = String(data.page_sha256).toLowerCase();
+    }
+    var existingPrefix = requestFile + "::";
+    var baseKeys = Object.keys(acpSectionBaseHashes);
+    for (var bk = 0; bk < baseKeys.length; bk++) {
+      if (baseKeys[bk].indexOf(existingPrefix) === 0) {
+        delete acpSectionBaseHashes[baseKeys[bk]];
+      }
+    }
+    if (data && data.hashes) {
+      var hKeys = Object.keys(data.hashes);
+      for (var k = 0; k < hKeys.length; k++) {
+        acpSectionBaseHashes[existingPrefix + hKeys[k]] = data.hashes[hKeys[k]];
+      }
+    }
+    if (data && Array.isArray(data.movable_groups)) {
+      acpMovableGroupsByFile[requestFile] = data.movable_groups;
+    }
+    acpInvalidatedFiles[requestFile] = true;
+
+    if (reqGen !== acpCurrentPageLoadGen) return;
+
+    if (data && Array.isArray(data.movable_groups)) {
+      acpApplyMovableGroupsForFile(requestFile, data.movable_groups);
+    }
+    if (data && Array.isArray(data.movable_order)) {
+      acpCommittedMovableOrder = data.movable_order.slice();
+    }
+    acpPendingSectionOrder = null;
+
+    if (typeof acpDirtySections !== "undefined" && acpDirtySections && typeof acpDirtySections.clear === "function") {
+      acpDirtySections.clear();
+    }
+    if (typeof acpDeselectInlineLink === "function") {
+      acpDeselectInlineLink();
+    }
+    if (typeof acpSelectedSwapImage !== "undefined" && acpSelectedSwapImage && typeof acpCancelSwap === "function") {
+      acpCancelSwap(true);
+    }
+    if (typeof acpDraftSavedClean !== "undefined") {
+      acpDraftSavedClean = false;
+    }
+    if (typeof acpFormatNowCh === "function") {
+      acpLastPublishedCh = acpFormatNowCh();
+      acpJustPublishedAtCh = acpLastPublishedCh;
+    }
+    if (typeof acpUpdateInlineEditStatus === "function") {
+      acpUpdateInlineEditStatus();
+    }
+    if (typeof acpCheckServerDraftForCurrentPage === "function") {
+      acpCheckServerDraftForCurrentPage();
+    }
+
+    acpCloseRemoveSectionModal(true);
+
+    if (typeof acpShowToast === "function") {
+      acpShowToast("Sektion dauerhaft entfernt! In ca. 30 Sek. auf der Website sichtbar.", 4500);
+    }
+    if (iframe) {
+      var onReloaded = function() {
+        iframe.removeEventListener("load", onReloaded);
+        delete acpInvalidatedFiles[requestFile];
+        if (reqGen !== acpCurrentPageLoadGen) return;
+        if (acpSectionsModalOpen) {
+          acpScanAndRenderSections({ forceReset: true });
+        }
+      };
+      iframe.addEventListener("load", onReloaded);
+      var cleanSrc = (iframe.getAttribute("src") || iframe.src || "").split(/[?&]t=/)[0];
+      if (cleanSrc) {
+        iframe.src = cleanSrc + (cleanSrc.indexOf("?") === -1 ? "?" : "&") + "t=" + Date.now();
+      }
+    }
+  })
+  .catch(function(err) {
+    if (reqGen !== acpCurrentPageLoadGen) return;
+    if (err && err.name === "AbortError") {
+      var tMsg = "Zeitüberschreitung (60s): Bitte Status prüfen und bei Bedarf erneut versuchen.";
+      if (errEl) {
+        errEl.textContent = tMsg;
+        errEl.style.display = "block";
+      }
+      if (typeof acpShowToast === "function") {
+        acpShowToast("<strong>" + acpEscapeHtml(tMsg) + "</strong>", 6000);
+      }
+      return;
+    }
+    console.error("[WebPilot Studio] Fehler beim Entfernen der Sektion:", err);
+    var msg = (err && err.message) ? err.message : String(err);
+    if (errEl) {
+      errEl.textContent = msg;
+      errEl.style.display = "block";
+    }
+    if (typeof acpShowToast === "function") {
+      acpShowToast("<strong>Entfernen fehlgeschlagen:</strong> " + acpEscapeHtml(msg), 6000);
+    }
+  })
+  .finally(function() {
+    clearTimeout(timeoutId);
+    // Lock-Release IMMER vor reqGen-Check!
+    acpSectionRemoving = false;
+    acpRemoveAbortCtrl = null;
+    acpSetRemoveModalControlsLocked(false);
+    if (reqGen !== acpCurrentPageLoadGen) return;
+    acpSetSectionMutationButtonsDisabled(false);
+    acpUpdateSectionsOrderBar();
+    if (acpSectionsModalOpen) {
+      acpSyncDomOrderMetadata();
+    }
+  });
 }
 
 function acpCommitPendingSectionOrder() {

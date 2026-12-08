@@ -273,6 +273,67 @@ def reorder_section_in_html(html: str, section_id: str, direction: str) -> tuple
     return True, new_html, "OK"
 
 
+_NON_LAYOUT_FRAGMENT_RE = re.compile(
+    r"<!--[\s\S]*?-->|<script\b[\s\S]*?</script>|<style\b[\s\S]*?</style>",
+    re.IGNORECASE,
+)
+
+
+def _strip_non_layout_fragments(html_text: str) -> str:
+    """Entfernt HTML-Kommentare sowie <script>- und <style>-Bloecke fuer exakte Layout-Tag-Pruefung."""
+    return _NON_LAYOUT_FRAGMENT_RE.sub("", html_text or "")
+
+
+def _tag_balance_map(cleaned_html: str) -> dict[str, int]:
+    """Berechnet (opens - closes) pro Struktur-Tag auf bereinigtem HTML."""
+    balances: dict[str, int] = {}
+    for t in ("div", "section", "main", "form", "header", "footer"):
+        bal = 0
+        for m in re.finditer(rf"<(/?){t}\b([^>]*)>", cleaned_html, re.IGNORECASE):
+            is_close = bool(m.group(1))
+            attrs = m.group(2) or ""
+            if not is_close and attrs.rstrip().endswith("/"):
+                continue
+            bal += (-1 if is_close else 1)
+        balances[t] = bal
+    return balances
+
+
+def remove_section_in_html(html: str, section_id: str) -> tuple[bool, str, str]:
+    """Entfernt eine bewegliche Top-Level-Sektion verlust- & airbag-sicher (nie FIXED oder letzte Inhalts-Sektion)."""
+    sec_id = str(section_id or "").strip()
+    if not sec_id:
+        return False, "section_id fehlt.", "MISSING_SECTION_ID"
+    if sec_id.lower() in FIXED_SECTION_IDS:
+        return False, f"Sektion [{sec_id}] ist fest verankert und kann nicht entfernt werden.", "FIXED_SECTION"
+
+    movable = get_movable_sections(html)
+    sec = next((s for s in movable if s["id"] == sec_id), None)
+    if sec is None:
+        return False, f"Bewegliche Sektion [{sec_id}] nicht gefunden.", "SECTION_NOT_FOUND"
+    if len(movable) <= 1:
+        return False, f"Sektion [{sec_id}] ist die letzte verbleibende Inhalts-Sektion und kann nicht entfernt werden.", "LAST_SECTION"
+
+    ok_block, err_block = validate_airbag(_strip_non_layout_fragments(sec["raw"]))
+    if not ok_block:
+        return False, f"Sektion [{sec_id}] ist strukturell unbalanciert: {err_block}", "AIRBAG_ERROR"
+
+    bal_before = _tag_balance_map(_strip_non_layout_fragments(html))
+    cut_pos = sec["start"]
+    new_html = html[:sec["start"]] + html[sec["end"]:]
+    w_start = max(0, cut_pos - 16)
+    w_end = min(len(new_html), cut_pos + 16)
+    seam = re.sub(r"\n[ \t]*\n[ \t]*\n+", "\n\n", new_html[w_start:w_end])
+    new_html = new_html[:w_start] + seam + new_html[w_end:]
+
+    bal_after = _tag_balance_map(_strip_non_layout_fragments(new_html))
+    if bal_before != bal_after:
+        return False, "Tag-Balance nach Entfernen der Sektion veraendert.", "BALANCE_ERROR"
+    if any(s["id"] == sec_id for s in get_movable_sections(new_html)):
+        return False, f"Sektion [{sec_id}] blieb nach dem Entfernen weiterhin im HTML.", "BALANCE_ERROR"
+    return True, new_html, "OK"
+
+
 def git_commit_push(site_name: str, message: str):
     """Führt einen deterministischen Git Commit und Push aus."""
     print("Führe automatischen Git-Push nach Cloudflare Pages aus...")
@@ -460,16 +521,15 @@ WICHTIGE REGELN:
 
     # 6. REMOVE
     if args.remove:
-        sec = next((s for s in sections if s["id"] == args.remove), None)
-        if not sec:
-            print(f"Fehler: Sektion '{args.remove}' nicht gefunden.")
+        ok_rm, res_rm, code_rm = remove_section_in_html(html, args.remove)
+        if not ok_rm:
+            print(f"Fehler ({code_rm}): {res_rm}")
             sys.exit(1)
 
-        new_html = html[:sec["start"]] + html[sec["end"]:]
         with open(page_file, "w", encoding="utf-8") as f:
-            f.write(new_html)
+            f.write(res_rm)
 
-        print(f"Sektion '{args.remove}' erfolgreich entfernt ({sec['lines']} Zeilen gelöscht).")
+        print(f"Sektion '{args.remove}' erfolgreich entfernt.")
         if args.git_push:
             git_commit_push(site_dir.name, f"feat(section): remove section '{args.remove}' from {args.page}")
         return

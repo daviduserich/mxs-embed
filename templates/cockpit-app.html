@@ -3197,7 +3197,8 @@ a.badge-live:hover {
 /* ======================================================= */
 #acp-replace-section-modal,
 #acp-new-section-modal,
-#acp-new-page-modal {
+#acp-new-page-modal,
+#acp-remove-section-modal {
   position: fixed !important;
   inset: 0 !important;
   width: 100vw !important;
@@ -3215,16 +3216,21 @@ a.badge-live:hover {
   transition: opacity 0.2s ease !important;
 }
 
+#acp-remove-section-modal {
+  z-index: 5100 !important;
+}
 #acp-replace-section-modal.is-open,
 #acp-new-section-modal.is-open,
-#acp-new-page-modal.is-open {
+#acp-new-page-modal.is-open,
+#acp-remove-section-modal.is-open {
   display: flex !important;
   opacity: 1 !important;
 }
 
 #acp-replace-section-modal .acp-modal,
 #acp-new-section-modal .acp-modal,
-#acp-new-page-modal .acp-modal {
+#acp-new-page-modal .acp-modal,
+#acp-remove-section-modal .acp-modal {
   width: 100% !important;
   max-width: 780px !important;
   min-height: auto !important;
@@ -3241,6 +3247,13 @@ a.badge-live:hover {
   gap: 16px !important;
   color: #f8fafc !important;
   overflow: visible !important;
+}
+#acp-remove-section-modal .acp-modal {
+  max-width: 560px !important;
+  max-height: 90vh !important;
+  overflow-y: auto !important;
+  border-color: rgba(239, 68, 68, 0.38) !important;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.92), 0 0 40px rgba(239, 68, 68, 0.12) !important;
 }
 
 
@@ -3980,6 +3993,55 @@ body {
   opacity: 0.32 !important;
   cursor: not-allowed !important;
 }
+.acp-btn-remove-sec {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #94a3b8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 8px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 6px 8px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+  flex-shrink: 0 !important;
+}
+.acp-btn-remove-sec:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.14) !important;
+  border-color: rgba(239, 68, 68, 0.45) !important;
+  color: #f87171 !important;
+}
+.acp-btn-remove-sec:disabled {
+  opacity: 0.32 !important;
+  cursor: not-allowed !important;
+}
+.acp-btn-danger-solid {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border: 1px solid #ef4444 !important;
+  border-radius: 8px !important;
+  padding: 9px 16px !important;
+  min-height: 38px !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+}
+.acp-btn-danger-solid:hover:not(:disabled) {
+  background: #b91c1c !important;
+  border-color: #f87171 !important;
+}
+.acp-btn-danger-solid:disabled {
+  opacity: 0.55 !important;
+  cursor: not-allowed !important;
+}
 #acp-sections-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
@@ -4189,6 +4251,12 @@ body {
 #acp-new-section-modal textarea {
   font-size: 16px !important;
 }
+@media (max-width: 1080px) {
+  .acp-section-card.is-list-row .acp-sec-actions {
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+  }
+}
 @media (max-width: 860px) {
   #acp-sections-grid.is-list-view .acp-section-card {
     flex-wrap: wrap !important;
@@ -4210,6 +4278,7 @@ body {
     margin-left: 0 !important;
   }
   .acp-btn-reorder,
+  .acp-btn-remove-sec,
   .acp-sec-drag-handle {
     min-width: 36px !important;
     min-height: 36px !important;
@@ -5924,6 +5993,10 @@ html.acp-cockpit-light-mode #acp-btn-open-new-page,
 body.acp-cockpit-light-mode #acp-btn-open-new-page,
 html.acp-cockpit-light-mode .acp-btn-reorder,
 body.acp-cockpit-light-mode .acp-btn-reorder,
+html.acp-cockpit-light-mode .acp-btn-remove-sec,
+body.acp-cockpit-light-mode .acp-btn-remove-sec,
+html.acp-cockpit-light-mode #acp-remove-section-modal,
+body.acp-cockpit-light-mode #acp-remove-section-modal,
 html.acp-cockpit-light-mode .acp-sec-drag-handle,
 body.acp-cockpit-light-mode .acp-sec-drag-handle,
 html.acp-cockpit-light-mode #acp-sections-order-bar,
@@ -6967,6 +7040,46 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
       <button type="button" class="acp-btn-primary" id="acp-btn-apply-new" onclick="acpSubmitNewSection()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
         <span>Neue Sektion online stellen</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SEKTION DAUERHAFT ENTFERNEN (MIT ZEITREISE-SCHUTZ) -->
+<div id="acp-remove-section-modal" class="acp-modal-backdrop" onclick="if(event.target===this && !acpSectionRemoving)acpCloseRemoveSectionModal()" style="display:none; z-index:5100;">
+  <div class="acp-modal" style="max-width:540px; width:calc(100% - 24px); max-height:90vh; overflow-y:auto; margin:auto; padding:26px; box-sizing:border-box;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:14px; margin-bottom:16px; gap:12px;">
+      <div>
+        <span class="acp-modal-kicker">WEBPILOT STUDIO · ABSCHNITT ENTFERNEN</span>
+        <h3 style="color:#fff; font-size:18px; margin:2px 0 0 0; font-weight:700; font-family:'Plus Jakarta Sans','Inter',sans-serif;">Sektion dauerhaft entfernen?</h3>
+      </div>
+      <button type="button" id="acp-btn-close-remove-modal" class="acp-btn-close" onclick="acpCloseRemoveSectionModal()" title="Schliessen (ESC)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span>Schliessen</span>
+      </button>
+    </div>
+
+    <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:12px 14px; margin-bottom:14px;">
+      <div style="font-size:11.5px; font-weight:600; color:#94a3b8; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Betroffener Abschnitt</div>
+      <div id="acp-remove-sec-name" style="font-size:15px; font-weight:700; color:#f8fafc;"></div>
+      <div id="acp-remove-sec-meta" style="font-size:12px; color:#94a3b8; margin-top:4px;"></div>
+    </div>
+
+    <div id="acp-remove-sec-warnings" style="display:none; background:rgba(245,158,11,0.10); border:1px solid rgba(245,158,11,0.35); border-radius:8px; padding:12px 14px; margin-bottom:14px; font-size:12.5px; color:#fde68a; line-height:1.5;"></div>
+
+    <div style="background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.22); border-radius:8px; padding:11px 14px; margin-bottom:14px; font-size:12.5px; color:#cbd5e1; line-height:1.5;">
+      <strong style="color:#ffffff;">Rettungsnetz Zeitreise:</strong> Die Sektion wird sofort von der Seite entfernt und gespeichert. Falls du sie später wieder brauchst, kannst du den Stand jederzeit über <strong>Verlauf / Zeitreise</strong> mit einem Klick zurückholen.
+    </div>
+
+    <div id="acp-remove-section-error" style="display:none; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.38); border-radius:8px; padding:10px 14px; margin-bottom:14px; font-size:12.5px; color:#fecaca; line-height:1.45;"></div>
+
+    <div style="display:flex; justify-content:flex-end; align-items:center; gap:10px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.08); flex-wrap:wrap;">
+      <button type="button" id="acp-btn-cancel-remove-sec" class="acp-btn-secondary" onclick="acpCloseRemoveSectionModal()">
+        <span>Abbrechen</span>
+      </button>
+      <button type="button" id="acp-btn-confirm-remove-sec" class="acp-btn-danger-solid" onclick="acpConfirmAndRemoveSection()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        <span>Sektion dauerhaft entfernen</span>
       </button>
     </div>
   </div>
