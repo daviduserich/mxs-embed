@@ -1991,12 +1991,14 @@ body.acp-modal-open {
   position: sticky !important;
   top: 56px !important;
   z-index: 2500 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
   background: rgba(10, 23, 20, 0.95) !important;
   backdrop-filter: blur(14px) !important;
   -webkit-backdrop-filter: blur(14px) !important;
   border-bottom: 2px solid #10b981 !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 16px rgba(16, 185, 129, 0.2) !important;
-  padding: 10px 24px !important;
+  padding: 9px 20px !important;
   display: none !important;
   animation: acpSlideDown 0.25s ease-out forwards !important;
 }
@@ -2004,37 +2006,57 @@ body.acp-modal-open {
   display: block !important;
 }
 .acp-inline-edit-dock-inner {
-  max-width: 1440px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+}
+.acp-inline-edit-col-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 .acp-inline-edit-col-right {
   display: flex;
   align-items: stretch;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 .acp-dock-btn {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 7px 13px;
+  gap: 7px;
+  padding: 6px 11px;
   border-radius: 8px;
   border: 1px solid rgba(255,255,255,0.16);
   cursor: pointer;
   text-align: left;
-  transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+  white-space: nowrap;
+  transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   font-family: inherit;
 }
 .acp-dock-btn:hover:not(:disabled) { transform: translateY(-1px); }
-.acp-dock-btn:disabled { opacity: 0.55; cursor: wait; }
+.acp-dock-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.acp-dock-btn.is-busy:disabled { cursor: wait; }
+.acp-dock-btn.is-idle,
+.acp-dock-btn.is-idle:disabled {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+  color: rgba(148, 163, 184, 0.68) !important;
+  opacity: 0.72 !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
 .acp-dock-btn-copy { display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
-.acp-dock-btn-title { font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; }
-.acp-dock-btn-sub { font-size: 10.5px; font-weight: 500; opacity: 0.88; }
+.acp-dock-btn-title { font-size: 12px; font-weight: 800; letter-spacing: -0.01em; }
+.acp-dock-btn-sub { font-size: 10px; font-weight: 500; opacity: 0.88; }
 .acp-dock-btn-publish {
   background: linear-gradient(135deg, #f0852d 0%, #d4651a 100%);
   border-color: rgba(255,255,255,0.24);
@@ -2058,19 +2080,26 @@ body.acp-modal-open {
   color: #e2e8f0;
 }
 .acp-dock-btn-close:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+@media (max-width: 1220px) {
+  .acp-inline-edit-dock-inner { flex-wrap: wrap; }
+  .acp-inline-edit-col-right { flex-wrap: wrap; }
+}
 .acp-draft-resume-banner {
   position: sticky;
   top: 56px;
   z-index: 2490;
+  width: 100%;
+  box-sizing: border-box;
   background: rgba(15, 27, 54, 0.96);
   border-bottom: 2px solid #3b82f6;
-  padding: 10px 24px;
+  padding: 9px 20px;
   display: none;
 }
 .acp-draft-resume-banner.is-visible { display: block; }
 .acp-draft-resume-inner {
-  max-width: 1440px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2104,6 +2133,11 @@ body.acp-modal-open {
   letter-spacing: 0.5px;
 }
 .acp-inline-edit-status {
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
   color: #f8fafc;
   font-size: 13px;
   font-weight: 500;
@@ -4479,6 +4513,12 @@ body.acp-dock-open #acp-draft-widget {
   border-bottom: 1px solid rgba(240, 133, 45, 0.35) !important;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
 }
+.acp-inline-edit-dock.is-clean {
+  border-bottom: 1px solid rgba(16, 185, 129, 0.32) !important;
+}
+.acp-inline-edit-dock.is-dirty {
+  border-bottom: 1px solid rgba(240, 133, 45, 0.45) !important;
+}
 .acp-inline-edit-badge,
 .acp-swap-badge-source {
   background: rgba(240, 133, 45, 0.14) !important;
@@ -4490,6 +4530,8 @@ body.acp-dock-open #acp-draft-widget {
   font-weight: 700 !important;
   letter-spacing: 0.05em !important;
   padding: 4px 10px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
 }
 .acp-swap-badge-target {
   background: rgba(255, 255, 255, 0.06) !important;
@@ -6383,43 +6425,35 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
     </div>
   </div>
 </div>
-<div id="acp-inline-edit-dock" class="acp-inline-edit-dock">
+<div id="acp-inline-edit-dock" class="acp-inline-edit-dock is-clean">
   <div class="acp-inline-edit-dock-inner">
     <div class="acp-inline-edit-col-left">
       <span id="acp-inline-state-badge" class="acp-inline-edit-badge is-online" style="display:inline-flex;align-items:center;gap:6px;">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
         <span id="acp-inline-state-pill">ÖFFENTLICH ONLINE</span>
       </span>
-      <span id="acp-inline-edit-status-text" class="acp-inline-edit-status">Öffentlich online · Klicke auf einen Text oder ein Bild zum Bearbeiten.</span>
-      <span id="acp-inline-edit-dirty-badge" class="acp-inline-edit-dirty" style="display:none;">0 Abschnitte geändert</span>
+      <span id="acp-inline-edit-status-text" class="acp-inline-edit-status">Klicke auf Text oder Bild zum Bearbeiten</span>
     </div>
     <div class="acp-inline-edit-col-right">
-      <button type="button" id="acp-btn-save-inline" class="acp-dock-btn acp-dock-btn-publish" onclick="acpSaveInlineEdits()" style="display:none;">
+      <button type="button" id="acp-btn-save-inline" class="acp-dock-btn acp-dock-btn-publish is-idle" onclick="acpSaveInlineEdits()" disabled>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
         <span class="acp-dock-btn-copy">
           <span id="acp-btn-save-inline-lbl" class="acp-dock-btn-title">Online stellen</span>
           <span id="acp-btn-save-inline-sub" class="acp-dock-btn-sub">In ca. 30 Sek. öffentlich sichtbar</span>
         </span>
       </button>
-      <button type="button" id="acp-btn-save-draft" class="acp-dock-btn acp-dock-btn-draft" onclick="acpSaveServerDraft()" style="display:none;">
+      <button type="button" id="acp-btn-save-draft" class="acp-dock-btn acp-dock-btn-draft is-idle" onclick="acpSaveServerDraft()" disabled>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
         <span class="acp-dock-btn-copy">
           <span id="acp-btn-save-draft-lbl" class="acp-dock-btn-title">Als Entwurf speichern</span>
           <span class="acp-dock-btn-sub">Nicht öffentlich · später weiterarbeiten</span>
         </span>
       </button>
-      <button type="button" id="acp-btn-discard-inline" class="acp-dock-btn acp-dock-btn-discard" onclick="acpDiscardInlineEdits()" style="display:none;">
+      <button type="button" id="acp-btn-discard-inline" class="acp-dock-btn acp-dock-btn-discard is-idle" onclick="acpDiscardInlineEdits()" disabled>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
         <span class="acp-dock-btn-copy">
           <span class="acp-dock-btn-title">Änderungen verwerfen</span>
           <span id="acp-btn-discard-inline-sub" class="acp-dock-btn-sub">Zurück zum öffentlichen Stand</span>
-        </span>
-      </button>
-      <button type="button" id="acp-btn-close-clean" class="acp-dock-btn acp-dock-btn-close" onclick="acpToggleInlineEdit(false)">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        <span class="acp-dock-btn-copy">
-          <span id="acp-btn-close-clean-lbl" class="acp-dock-btn-title">Bearbeitung beenden</span>
-          <span id="acp-btn-close-clean-sub" class="acp-dock-btn-sub">Keine offenen Änderungen</span>
         </span>
       </button>
     </div>
@@ -8299,7 +8333,7 @@ function acpFetchServerLog() {
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
 var ACP_COCKPIT_VERSION = "v4.0.0";
-var ACP_COCKPIT_BUILD = "2026-12-08 09:14";
+var ACP_COCKPIT_BUILD = "2026-12-08 10:01";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -14625,7 +14659,7 @@ window.addEventListener("beforeunload", function(e) {
 function acpUpdateInlineEditStatus() {
   var count = acpDirtySections.size;
   var hasPendingLink = (typeof acpHasPendingInlineLinkEdit === "function") && acpHasPendingInlineLinkEdit();
-  var badge = document.getElementById("acp-inline-edit-dirty-badge");
+  var dockEl = document.getElementById("acp-inline-edit-dock");
   var stateBadge = document.getElementById("acp-inline-state-badge");
   var statePill = document.getElementById("acp-inline-state-pill");
   var statusText = document.getElementById("acp-inline-edit-status-text");
@@ -14636,85 +14670,85 @@ function acpUpdateInlineEditStatus() {
   var draftLbl = document.getElementById("acp-btn-save-draft-lbl");
   var discardBtn = document.getElementById("acp-btn-discard-inline");
   var discardSub = document.getElementById("acp-btn-discard-inline-sub");
-  var closeCleanBtn = document.getElementById("acp-btn-close-clean");
-  var closeCleanLbl = document.getElementById("acp-btn-close-clean-lbl");
-  var closeCleanSub = document.getElementById("acp-btn-close-clean-sub");
 
   var pubText = acpLastPublishedCh || "";
+  var isBusy = !!acpInlineSaving || !!acpDraftSaving;
+  var allActionBtns = [saveBtn, draftBtn, discardBtn];
 
   if (count > 0 || hasPendingLink) {
     acpJustPublishedAtCh = "";
-    if (statePill) statePill.textContent = "ENTWURF (NICHT ÖFFENTLICH)";
+    if (dockEl) {
+      dockEl.classList.add("is-dirty");
+      dockEl.classList.remove("is-clean");
+    }
+    if (statePill) {
+      statePill.textContent = count > 0
+        ? ("ENTWURF · " + count + (count === 1 ? " BEREICH" : " BEREICHE"))
+        : "ENTWURF · LINK";
+    }
     if (stateBadge) {
       stateBadge.classList.remove("is-online", "is-published");
       stateBadge.classList.add("is-draft");
     }
-    if (badge) {
-      badge.style.display = "inline-block";
-      badge.textContent = count > 0
-        ? ("" + count + (count === 1 ? " Bereich geändert" : " Bereiche geändert"))
-        : "Link geändert";
-    }
     if (statusText) {
-      var pubSuffix = pubText ? (" · Öffentlicher Stand: " + pubText) : "";
+      var pubSuffix = pubText ? (" · Stand online: " + pubText) : "";
       if (acpDraftSavedClean && acpActiveServerDraft && acpActiveServerDraft.draft && acpActiveServerDraft.draft.saved_at_ch) {
-        statusText.textContent = "Als Entwurf gespeichert (" + acpActiveServerDraft.draft.saved_at_ch + ", nicht öffentlich)" + pubSuffix;
+        statusText.textContent = "Als Entwurf gesichert (" + acpActiveServerDraft.draft.saved_at_ch + ", nicht öffentlich)" + pubSuffix;
       } else {
-        statusText.textContent = "Entwurf (nicht öffentlich)" + pubSuffix;
+        statusText.textContent = "Noch nicht öffentlich" + pubSuffix;
       }
     }
-    if (saveBtn) {
-      saveBtn.style.display = "inline-flex";
-      saveBtn.disabled = !!acpInlineSaving || !!acpDraftSaving;
+    for (var i = 0; i < allActionBtns.length; i++) {
+      var b = allActionBtns[i];
+      if (!b) continue;
+      b.style.display = "inline-flex";
+      b.classList.remove("is-idle");
+      b.classList.toggle("is-busy", isBusy);
+      b.disabled = isBusy;
     }
     if (saveLbl) saveLbl.textContent = acpInlineSaving ? "Wird online gestellt..." : "Online stellen";
     if (saveSub) saveSub.textContent = acpInlineSaving ? "Bitte kurz warten" : "In ca. 30 Sek. öffentlich sichtbar";
-    if (draftBtn) {
-      draftBtn.style.display = "inline-flex";
-      draftBtn.disabled = !!acpDraftSaving || !!acpInlineSaving;
-    }
     if (draftLbl) draftLbl.textContent = acpDraftSaving ? "Speichere Entwurf..." : "Als Entwurf speichern";
-    if (discardBtn) {
-      discardBtn.style.display = "inline-flex";
-      discardBtn.disabled = !!acpInlineSaving || !!acpDraftSaving;
-    }
     if (discardSub) discardSub.textContent = pubText ? ("Zurück zum Stand von " + pubText) : "Zurück zum öffentlichen Stand";
-    if (closeCleanBtn) closeCleanBtn.style.display = "none";
-  } else if (acpJustPublishedAtCh) {
-    if (statePill) statePill.textContent = "ONLINE GESTELLT";
-    if (stateBadge) {
-      stateBadge.classList.remove("is-draft", "is-online");
-      stateBadge.classList.add("is-published");
-    }
-    if (badge) badge.style.display = "none";
-    if (statusText) {
-      statusText.textContent = "Online gestellt (" + acpJustPublishedAtCh + ") · In ca. 30 Sek. öffentlich sichtbar · Du kannst direkt weiterbearbeiten.";
-    }
-    if (saveBtn) saveBtn.style.display = "none";
-    if (draftBtn) draftBtn.style.display = "none";
-    if (discardBtn) discardBtn.style.display = "none";
-    if (closeCleanBtn) closeCleanBtn.style.display = "inline-flex";
-    if (closeCleanLbl) closeCleanLbl.textContent = "Bearbeitung beenden";
-    if (closeCleanSub) closeCleanSub.textContent = "Alles online gestellt";
   } else {
-    if (statePill) statePill.textContent = "ÖFFENTLICH ONLINE";
-    if (stateBadge) {
-      stateBadge.classList.remove("is-draft", "is-published");
-      stateBadge.classList.add("is-online");
+    if (dockEl) {
+      dockEl.classList.add("is-clean");
+      dockEl.classList.remove("is-dirty");
     }
-    if (badge) badge.style.display = "none";
-    if (statusText) {
-      var baseLead = pubText ? ("Öffentlich online · Stand: " + pubText + " · ") : "Öffentlich online · ";
-      statusText.textContent = baseLead + (acpIsLightMode()
-        ? "Klicke auf einen Text zum Umschreiben."
-        : "Klicke auf einen Text oder ein Bild zum Bearbeiten.");
+    if (acpJustPublishedAtCh) {
+      if (statePill) statePill.textContent = "ONLINE GESTELLT";
+      if (stateBadge) {
+        stateBadge.classList.remove("is-draft", "is-online");
+        stateBadge.classList.add("is-published");
+      }
+      if (statusText) {
+        statusText.textContent = acpJustPublishedAtCh + " · In ca. 30 Sek. auf der Website sichtbar";
+      }
+    } else {
+      if (statePill) statePill.textContent = "ÖFFENTLICH ONLINE";
+      if (stateBadge) {
+        stateBadge.classList.remove("is-draft", "is-published");
+        stateBadge.classList.add("is-online");
+      }
+      if (statusText) {
+        var standLead = pubText ? ("Stand: " + pubText + " · ") : "";
+        statusText.textContent = standLead + (acpIsLightMode()
+          ? "Klicke auf einen Text zum Umschreiben"
+          : "Klicke auf Text oder Bild zum Bearbeiten");
+      }
     }
-    if (saveBtn) saveBtn.style.display = "none";
-    if (draftBtn) draftBtn.style.display = "none";
-    if (discardBtn) discardBtn.style.display = "none";
-    if (closeCleanBtn) closeCleanBtn.style.display = "inline-flex";
-    if (closeCleanLbl) closeCleanLbl.textContent = "Bearbeitung beenden";
-    if (closeCleanSub) closeCleanSub.textContent = "Keine offenen Änderungen";
+    for (var j = 0; j < allActionBtns.length; j++) {
+      var ib = allActionBtns[j];
+      if (!ib) continue;
+      ib.style.display = "inline-flex";
+      ib.classList.add("is-idle");
+      ib.classList.remove("is-busy");
+      ib.disabled = true;
+    }
+    if (saveLbl) saveLbl.textContent = "Online stellen";
+    if (saveSub) saveSub.textContent = "In ca. 30 Sek. öffentlich sichtbar";
+    if (draftLbl) draftLbl.textContent = "Als Entwurf speichern";
+    if (discardSub) discardSub.textContent = pubText ? ("Zurück zum Stand von " + pubText) : "Zurück zum öffentlichen Stand";
   }
 }
 

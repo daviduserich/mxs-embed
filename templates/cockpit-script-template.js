@@ -6574,7 +6574,7 @@ window.addEventListener("beforeunload", function(e) {
 function acpUpdateInlineEditStatus() {
   var count = acpDirtySections.size;
   var hasPendingLink = (typeof acpHasPendingInlineLinkEdit === "function") && acpHasPendingInlineLinkEdit();
-  var badge = document.getElementById("acp-inline-edit-dirty-badge");
+  var dockEl = document.getElementById("acp-inline-edit-dock");
   var stateBadge = document.getElementById("acp-inline-state-badge");
   var statePill = document.getElementById("acp-inline-state-pill");
   var statusText = document.getElementById("acp-inline-edit-status-text");
@@ -6585,85 +6585,85 @@ function acpUpdateInlineEditStatus() {
   var draftLbl = document.getElementById("acp-btn-save-draft-lbl");
   var discardBtn = document.getElementById("acp-btn-discard-inline");
   var discardSub = document.getElementById("acp-btn-discard-inline-sub");
-  var closeCleanBtn = document.getElementById("acp-btn-close-clean");
-  var closeCleanLbl = document.getElementById("acp-btn-close-clean-lbl");
-  var closeCleanSub = document.getElementById("acp-btn-close-clean-sub");
 
   var pubText = acpLastPublishedCh || "";
+  var isBusy = !!acpInlineSaving || !!acpDraftSaving;
+  var allActionBtns = [saveBtn, draftBtn, discardBtn];
 
   if (count > 0 || hasPendingLink) {
     acpJustPublishedAtCh = "";
-    if (statePill) statePill.textContent = "ENTWURF (NICHT ÖFFENTLICH)";
+    if (dockEl) {
+      dockEl.classList.add("is-dirty");
+      dockEl.classList.remove("is-clean");
+    }
+    if (statePill) {
+      statePill.textContent = count > 0
+        ? ("ENTWURF · " + count + (count === 1 ? " BEREICH" : " BEREICHE"))
+        : "ENTWURF · LINK";
+    }
     if (stateBadge) {
       stateBadge.classList.remove("is-online", "is-published");
       stateBadge.classList.add("is-draft");
     }
-    if (badge) {
-      badge.style.display = "inline-block";
-      badge.textContent = count > 0
-        ? ("" + count + (count === 1 ? " Bereich geändert" : " Bereiche geändert"))
-        : "Link geändert";
-    }
     if (statusText) {
-      var pubSuffix = pubText ? (" · Öffentlicher Stand: " + pubText) : "";
+      var pubSuffix = pubText ? (" · Stand online: " + pubText) : "";
       if (acpDraftSavedClean && acpActiveServerDraft && acpActiveServerDraft.draft && acpActiveServerDraft.draft.saved_at_ch) {
-        statusText.textContent = "Als Entwurf gespeichert (" + acpActiveServerDraft.draft.saved_at_ch + ", nicht öffentlich)" + pubSuffix;
+        statusText.textContent = "Als Entwurf gesichert (" + acpActiveServerDraft.draft.saved_at_ch + ", nicht öffentlich)" + pubSuffix;
       } else {
-        statusText.textContent = "Entwurf (nicht öffentlich)" + pubSuffix;
+        statusText.textContent = "Noch nicht öffentlich" + pubSuffix;
       }
     }
-    if (saveBtn) {
-      saveBtn.style.display = "inline-flex";
-      saveBtn.disabled = !!acpInlineSaving || !!acpDraftSaving;
+    for (var i = 0; i < allActionBtns.length; i++) {
+      var b = allActionBtns[i];
+      if (!b) continue;
+      b.style.display = "inline-flex";
+      b.classList.remove("is-idle");
+      b.classList.toggle("is-busy", isBusy);
+      b.disabled = isBusy;
     }
     if (saveLbl) saveLbl.textContent = acpInlineSaving ? "Wird online gestellt..." : "Online stellen";
     if (saveSub) saveSub.textContent = acpInlineSaving ? "Bitte kurz warten" : "In ca. 30 Sek. öffentlich sichtbar";
-    if (draftBtn) {
-      draftBtn.style.display = "inline-flex";
-      draftBtn.disabled = !!acpDraftSaving || !!acpInlineSaving;
-    }
     if (draftLbl) draftLbl.textContent = acpDraftSaving ? "Speichere Entwurf..." : "Als Entwurf speichern";
-    if (discardBtn) {
-      discardBtn.style.display = "inline-flex";
-      discardBtn.disabled = !!acpInlineSaving || !!acpDraftSaving;
-    }
     if (discardSub) discardSub.textContent = pubText ? ("Zurück zum Stand von " + pubText) : "Zurück zum öffentlichen Stand";
-    if (closeCleanBtn) closeCleanBtn.style.display = "none";
-  } else if (acpJustPublishedAtCh) {
-    if (statePill) statePill.textContent = "ONLINE GESTELLT";
-    if (stateBadge) {
-      stateBadge.classList.remove("is-draft", "is-online");
-      stateBadge.classList.add("is-published");
-    }
-    if (badge) badge.style.display = "none";
-    if (statusText) {
-      statusText.textContent = "Online gestellt (" + acpJustPublishedAtCh + ") · In ca. 30 Sek. öffentlich sichtbar · Du kannst direkt weiterbearbeiten.";
-    }
-    if (saveBtn) saveBtn.style.display = "none";
-    if (draftBtn) draftBtn.style.display = "none";
-    if (discardBtn) discardBtn.style.display = "none";
-    if (closeCleanBtn) closeCleanBtn.style.display = "inline-flex";
-    if (closeCleanLbl) closeCleanLbl.textContent = "Bearbeitung beenden";
-    if (closeCleanSub) closeCleanSub.textContent = "Alles online gestellt";
   } else {
-    if (statePill) statePill.textContent = "ÖFFENTLICH ONLINE";
-    if (stateBadge) {
-      stateBadge.classList.remove("is-draft", "is-published");
-      stateBadge.classList.add("is-online");
+    if (dockEl) {
+      dockEl.classList.add("is-clean");
+      dockEl.classList.remove("is-dirty");
     }
-    if (badge) badge.style.display = "none";
-    if (statusText) {
-      var baseLead = pubText ? ("Öffentlich online · Stand: " + pubText + " · ") : "Öffentlich online · ";
-      statusText.textContent = baseLead + (acpIsLightMode()
-        ? "Klicke auf einen Text zum Umschreiben."
-        : "Klicke auf einen Text oder ein Bild zum Bearbeiten.");
+    if (acpJustPublishedAtCh) {
+      if (statePill) statePill.textContent = "ONLINE GESTELLT";
+      if (stateBadge) {
+        stateBadge.classList.remove("is-draft", "is-online");
+        stateBadge.classList.add("is-published");
+      }
+      if (statusText) {
+        statusText.textContent = acpJustPublishedAtCh + " · In ca. 30 Sek. auf der Website sichtbar";
+      }
+    } else {
+      if (statePill) statePill.textContent = "ÖFFENTLICH ONLINE";
+      if (stateBadge) {
+        stateBadge.classList.remove("is-draft", "is-published");
+        stateBadge.classList.add("is-online");
+      }
+      if (statusText) {
+        var standLead = pubText ? ("Stand: " + pubText + " · ") : "";
+        statusText.textContent = standLead + (acpIsLightMode()
+          ? "Klicke auf einen Text zum Umschreiben"
+          : "Klicke auf Text oder Bild zum Bearbeiten");
+      }
     }
-    if (saveBtn) saveBtn.style.display = "none";
-    if (draftBtn) draftBtn.style.display = "none";
-    if (discardBtn) discardBtn.style.display = "none";
-    if (closeCleanBtn) closeCleanBtn.style.display = "inline-flex";
-    if (closeCleanLbl) closeCleanLbl.textContent = "Bearbeitung beenden";
-    if (closeCleanSub) closeCleanSub.textContent = "Keine offenen Änderungen";
+    for (var j = 0; j < allActionBtns.length; j++) {
+      var ib = allActionBtns[j];
+      if (!ib) continue;
+      ib.style.display = "inline-flex";
+      ib.classList.add("is-idle");
+      ib.classList.remove("is-busy");
+      ib.disabled = true;
+    }
+    if (saveLbl) saveLbl.textContent = "Online stellen";
+    if (saveSub) saveSub.textContent = "In ca. 30 Sek. öffentlich sichtbar";
+    if (draftLbl) draftLbl.textContent = "Als Entwurf speichern";
+    if (discardSub) discardSub.textContent = pubText ? ("Zurück zum Stand von " + pubText) : "Zurück zum öffentlichen Stand";
   }
 }
 
