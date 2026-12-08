@@ -31,13 +31,19 @@ LEAD_ROUTING_FILE = EMBED_DIR / "config" / "lead_routing.json"
 
 def _load_supabase_creds() -> tuple[str, str]:
     url = os.environ.get("SUPABASE_URL", "https://odxbrrtpwlxxnchnoubn.supabase.co")
-    key = os.environ.get("SUPABASE_KEY", "")
+    key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or os.environ.get("SUPABASE_KEY") or ""
     if not key:
+        env_path = Path("/home/brainuser/workspaces/ACP-Authentic-Content-Pilot-Pro0396/.env")
         try:
-            ps = Path("/home/brainuser/workspaces/Marketing-Hiltbrand-Pro0409/scripts/publish_service.py").read_text(encoding="utf-8")
-            m = re.search(r"SUPABASE_KEY\s*=\s*os\.environ\.get\([^,]+,\s*.([^\x22\x27]+).", ps)
-            if m:
-                key = m.group(1)
+            if env_path.exists():
+                vals = {}
+                for line in env_path.read_text(encoding="utf-8").splitlines():
+                    line = line.strip()
+                    if line and not line.startswith("#") and "=" in line:
+                        ek, ev = line.split("=", 1)
+                        vals[ek.strip()] = ev.strip().strip("\"").strip("'")
+                url = vals.get("SUPABASE_URL") or url
+                key = vals.get("SUPABASE_SERVICE_ROLE_KEY") or vals.get("SUPABASE_KEY") or ""
         except Exception:
             pass
     return url, key
