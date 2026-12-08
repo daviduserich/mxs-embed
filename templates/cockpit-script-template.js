@@ -8218,13 +8218,13 @@ function acpToggleVibeDictation() {
 
 /* WEBPILOT SAISON-SEKTIONEN & AKTIONS-STOERER ENGINE (v1.0) */
 var acpStoererState = {
-  active: true,
+  active: false,
   style: "seal",
   theme: "brand",
-  line1: "FRÜHLINGS-HIGHLIGHT",
-  line2: "Bluescht-Beiz",
-  line3: "Ostern bis 1. Mai ↓",
-  target: "#bluescht-beiz",
+  line1: "AKTUELLER HINWEIS",
+  line2: "Ihr Aktions-Titel",
+  line3: "Mehr erfahren ↓",
+  target: "",
   sections: []
 };
 
@@ -8281,13 +8281,21 @@ function acpScanSeasonalAndStoererState() {
     acpStoererState.active = stEl.getAttribute("data-wp-stoerer-active") !== "false";
     acpStoererState.style = stEl.getAttribute("data-wp-stoerer") || "seal";
     acpStoererState.theme = stEl.getAttribute("data-wp-stoerer-theme") || "brand";
-    acpStoererState.target = stEl.getAttribute("data-wp-stoerer-target") || stEl.getAttribute("href") || "#bluescht-beiz";
+    acpStoererState.target = stEl.getAttribute("data-wp-stoerer-target") || stEl.getAttribute("href") || "";
     var l1 = stEl.querySelector('[data-wp-stoerer-line="1"], .wp-stoerer-line1');
     var l2 = stEl.querySelector('[data-wp-stoerer-line="2"], .wp-stoerer-line2');
     var l3 = stEl.querySelector('[data-wp-stoerer-line="3"], .wp-stoerer-line3');
     if (l1) acpStoererState.line1 = l1.textContent.trim();
     if (l2) acpStoererState.line2 = l2.textContent.trim();
     if (l3) acpStoererState.line3 = l3.textContent.trim();
+  } else {
+    acpStoererState.active = false;
+    acpStoererState.style = "seal";
+    acpStoererState.theme = "brand";
+    acpStoererState.line1 = "AKTUELLER HINWEIS";
+    acpStoererState.line2 = "Ihr Aktions-Titel";
+    acpStoererState.line3 = "Mehr erfahren ↓";
+    acpStoererState.target = (secs.length > 0 ? ("#" + secs[0].id) : "");
   }
 }
 
@@ -8337,7 +8345,8 @@ function acpRenderStoererModal(skipScan) {
       var row = document.createElement("div");
       row.className = "acp-stoerer-sec-row" + (sec.seasonal ? " is-seasonal" : "");
       var statusClass = sec.hidden ? "is-sleeping" : "is-live";
-      var statusLabel = sec.hidden ? "Schlummer-Modus (Ausgeblendet)" : "Sichtbar für Besucher";
+      var statusPillText = sec.hidden ? "Status: Ausgeblendet" : "Status: Öffentlich sichtbar";
+      var actionBtnLabel = sec.hidden ? "Wieder einblenden" : "Ausblenden";
       var seasonalBadge = sec.seasonal ? '<span class="acp-stoerer-sec-tag">SAISON-SEKTION</span>' : '';
 
       var datesHtml = "";
@@ -8367,9 +8376,12 @@ function acpRenderStoererModal(skipScan) {
               '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>' +
               '<span>Im Cockpit ansehen &amp; bearbeiten</span>' +
             '</button>' +
-            '<button type="button" class="acp-stoerer-toggle-btn ' + statusClass + '" onclick="acpToggleSecHiddenInModal(\'' + sec.id + '\')">' +
+            '<span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:4px 8px;border-radius:4px;' + (sec.hidden ? 'background:rgba(148,163,184,0.12);color:#94a3b8;border:1px solid rgba(148,163,184,0.28);' : 'background:rgba(16,185,129,0.14);color:#6ee7b7;border:1px solid rgba(16,185,129,0.35);') + '">' +
               '<span class="acp-status-dot ' + statusClass + '"></span>' +
-              '<span>' + statusLabel + '</span>' +
+              '<span>' + statusPillText + '</span>' +
+            '</span>' +
+            '<button type="button" class="acp-stoerer-toggle-btn ' + (sec.hidden ? 'is-live' : 'is-sleeping') + '" onclick="acpToggleSecHiddenInModal(\'' + sec.id + '\')" style="cursor:pointer;">' +
+              '<span>' + actionBtnLabel + '</span>' +
             '</button>' +
           '</div>' +
         '</div>' +
@@ -8414,15 +8426,29 @@ function acpSyncStoererControlsUI() {
   var actBtn = document.getElementById("acp-stoerer-active-btn");
   var actDot = document.getElementById("acp-stoerer-active-dot");
   var actLbl = document.getElementById("acp-stoerer-active-lbl");
+  var stPill = document.getElementById("acp-stoerer-status-pill");
+  var stLbl = document.getElementById("acp-stoerer-status-lbl");
   if (actBtn && actDot && actLbl) {
     if (acpStoererState.active) {
-      actBtn.className = "acp-stoerer-toggle-btn is-live";
-      actDot.className = "acp-status-dot is-live";
-      actLbl.textContent = "Aktions-Störer aktiv (Sichtbar)";
-    } else {
       actBtn.className = "acp-stoerer-toggle-btn is-sleeping";
+      actDot.className = "acp-status-dot is-live";
+      actLbl.textContent = "Ausschalten";
+      if (stLbl) stLbl.textContent = "Status: Aktiv (öffentlich sichtbar)";
+      if (stPill) {
+        stPill.style.background = "rgba(16,185,129,0.16)";
+        stPill.style.borderColor = "rgba(16,185,129,0.4)";
+        stPill.style.color = "#6ee7b7";
+      }
+    } else {
+      actBtn.className = "acp-stoerer-toggle-btn is-live";
       actDot.className = "acp-status-dot is-sleeping";
-      actLbl.textContent = "Aktions-Störer pausiert (Ausgeblendet)";
+      actLbl.textContent = "Einschalten";
+      if (stLbl) stLbl.textContent = "Status: Ausgeschaltet (nicht öffentlich)";
+      if (stPill) {
+        stPill.style.background = "rgba(148,163,184,0.12)";
+        stPill.style.borderColor = "rgba(148,163,184,0.3)";
+        stPill.style.color = "#cbd5e1";
+      }
     }
   }
   var styleBtns = document.querySelectorAll("#acp-stoerer-style-group .acp-stoerer-style-btn");
@@ -8580,9 +8606,17 @@ function acpOpenStoererModal() {
   var modal = document.getElementById("acp-stoerer-modal");
   if (!modal) return;
   var statusEl = document.getElementById("acp-stoerer-save-status");
+  var saveBtn = document.getElementById("acp-btn-save-stoerer");
+  var hasUnsavedInline = (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean);
+  if (saveBtn) saveBtn.disabled = hasUnsavedInline;
   if (statusEl) {
-    statusEl.style.color = "#94a3b8";
-    statusEl.textContent = "Änderungen werden synchron für Vorschau & Vollversion gespeichert.";
+    if (hasUnsavedInline) {
+      statusEl.style.color = "#fde68a";
+      statusEl.textContent = "Achtung: Oben im Direkt-Editor sind noch ungesicherte Änderungen offen. Bitte zuerst dort «Online stellen», «Als Entwurf speichern» oder «Verwerfen».";
+    } else {
+      statusEl.style.color = "#94a3b8";
+      statusEl.textContent = "Änderungen hier werden erst nach Klick auf «Online stellen» öffentlich.";
+    }
   }
   acpScanSeasonalAndStoererState();
   acpTakeStoererSnapshot();
@@ -8621,16 +8655,20 @@ function acpToggleStoererModal() {
 }
 
 function acpSaveSeasonalStoerer() {
+  if (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean) {
+    acpShowToast("<strong>Bitte zuerst oben im Direkt-Editor entscheiden:</strong> Offene Text-/Bild-Änderungen erst online stellen, als Entwurf speichern oder verwerfen.", 6500);
+    return;
+  }
   acpUpdateStoererLivePreview();
   acpTakeStoererSnapshot();
   var btn = document.getElementById("acp-btn-save-stoerer");
   var lbl = document.getElementById("acp-btn-save-stoerer-lbl");
   var statusEl = document.getElementById("acp-stoerer-save-status");
   if (btn) btn.disabled = true;
-  if (lbl) lbl.textContent = "Speichere & schalte live...";
+  if (lbl) lbl.textContent = "Wird online gestellt...";
 
   var clientSlug = acpResolveActiveClientSlug();
-  if (!clientSlug) { if (btn) btn.disabled = false; if (lbl) lbl.textContent = "Speichern & Live schalten"; if (statusEl) statusEl.textContent = "Mandanten-Kennung ungültig – Speichern blockiert."; return; }
+  if (!clientSlug) { if (btn) btn.disabled = false; if (lbl) lbl.textContent = "Online stellen"; if (statusEl) statusEl.textContent = "Mandanten-Kennung ungültig – Speichern blockiert."; return; }
 
   var payload = {
     site: clientSlug,
@@ -8650,7 +8688,7 @@ function acpSaveSeasonalStoerer() {
       line1: acpStoererState.line1 || "",
       line2: acpStoererState.line2 || "",
       line3: acpStoererState.line3 || "",
-      target: acpStoererState.target || "#bluescht-beiz"
+      target: acpStoererState.target || ""
     }
   };
 
@@ -8662,7 +8700,7 @@ function acpSaveSeasonalStoerer() {
   .then(function(res) { return res.json(); })
   .then(function(data) {
     if (btn) btn.disabled = false;
-    if (lbl) lbl.textContent = "Änderungen speichern & sofort live schalten";
+    if (lbl) lbl.textContent = "Online stellen";
     if (statusEl) {
       statusEl.style.color = "#a7f3d0";
       statusEl.textContent = data.message || "Erfolgreich gespeichert & live geschaltet!";
@@ -8670,7 +8708,7 @@ function acpSaveSeasonalStoerer() {
   })
   .catch(function(err) {
     if (btn) btn.disabled = false;
-    if (lbl) lbl.textContent = "Änderungen speichern & sofort live schalten";
+    if (lbl) lbl.textContent = "Online stellen";
     if (statusEl) {
       statusEl.style.color = "#fca5a5";
       statusEl.textContent = "Lokal im Simulator aktualisiert (" + (err.message || "Offline") + ")";

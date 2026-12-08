@@ -7789,7 +7789,7 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
         </span>
         <div>
           <h3 style="margin:0; font-size:16px; font-weight:800; color:#f8fafc;">Aktuelles, Saison-Sektionen &amp; Aktions-Störer</h3>
-          <div style="font-size:12px; color:#94a3b8;">Saisonale Abschnitte (z. B. Bluescht-Beiz) ein-/ausblenden und Hero-Siegel steuern</div>
+          <div style="font-size:12px; color:#94a3b8;">Seiten-Abschnitte ein-/ausblenden und optionalen Aktions-Störer steuern</div>
         </div>
       </div>
       <button type="button" class="acp-modal-close" onclick="acpCloseStoererModal()" aria-label="Schliessen" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); color:#cbd5e1; width:32px; height:32px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
@@ -7803,7 +7803,7 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
           <div>
             <div style="font-size:13.5px; font-weight:800; color:#f8fafc;">1. Saison- &amp; Seiten-Abschnitte (Schlummer-Modus)</div>
-            <div style="font-size:12px; color:#94a3b8;">Schlummernde Abschnitte sind für Besucher unsichtbar, bleiben aber samt Bildern und Texten für die nächste Saison erhalten.</div>
+            <div style="font-size:12px; color:#94a3b8;">Ausgeblendete Abschnitte sind öffentlich nicht sichtbar, bleiben aber samt Bildern und Texten erhalten.</div>
           </div>
           <span style="font-size:11px; font-weight:700; color:#fde68a; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.35); padding:3px 9px; border-radius:4px;">Inkl. Auto-Datumssteuerung</span>
         </div>
@@ -7817,10 +7817,12 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
             <div style="font-size:13.5px; font-weight:800; color:#f8fafc;">2. Überlagernder Aktions-Störer (Hero-Siegel / Plakette)</div>
             <div style="font-size:12px; color:#94a3b8;">Blickfang im Startbereich mit direktem Sprung zum gewünschten Saison-Abschnitt.</div>
           </div>
-          <button type="button" id="acp-stoerer-active-btn" class="acp-stoerer-toggle-btn is-live" onclick="acpToggleStoererActiveState()">
-            <span class="acp-status-dot is-live" id="acp-stoerer-active-dot"></span>
-            <span id="acp-stoerer-active-lbl">Aktions-Störer aktiv</span>
-          </button>
+          <div style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span id="acp-stoerer-status-pill" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:4px;background:rgba(148,163,184,0.12);border:1px solid rgba(148,163,184,0.3);color:#cbd5e1;"><span class="acp-status-dot is-sleeping" id="acp-stoerer-active-dot"></span><span id="acp-stoerer-status-lbl">Status: Ausgeschaltet (nicht öffentlich)</span></span>
+            <button type="button" id="acp-stoerer-active-btn" class="acp-stoerer-toggle-btn is-sleeping" onclick="acpToggleStoererActiveState()">
+              <span id="acp-stoerer-active-lbl">Einschalten</span>
+            </button>
+          </div>
         </div>
 
         <div class="acp-stoerer-config-grid">
@@ -7846,18 +7848,18 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
               <div>
                 <label for="acp-stoerer-line1" style="display:block; font-size:11.5px; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Zeile 1 (Kicker oben)</label>
-                <input type="text" id="acp-stoerer-line1" value="FRÜHLINGS-HIGHLIGHT" oninput="acpUpdateStoererLivePreview()" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 10px; font-size:12.5px;">
+                <input type="text" id="acp-stoerer-line1" value="AKTUELLER HINWEIS" oninput="acpUpdateStoererLivePreview()" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 10px; font-size:12.5px;">
               </div>
               <div>
                 <label for="acp-stoerer-line2" style="display:block; font-size:11.5px; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Zeile 2 (Haupttitel)</label>
-                <input type="text" id="acp-stoerer-line2" value="Bluescht-Beiz" oninput="acpUpdateStoererLivePreview()" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 10px; font-size:12.5px; font-weight:700;">
+                <input type="text" id="acp-stoerer-line2" value="Ihr Aktions-Titel" oninput="acpUpdateStoererLivePreview()" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 10px; font-size:12.5px; font-weight:700;">
               </div>
             </div>
 
             <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
               <div>
                 <label for="acp-stoerer-line3" style="display:block; font-size:11.5px; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Zeile 3 (Subline / Aktion)</label>
-                <input type="text" id="acp-stoerer-line3" value="Ostern bis 1. Mai ↓" oninput="acpUpdateStoererLivePreview()" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 10px; font-size:12.5px;">
+                <input type="text" id="acp-stoerer-line3" value="Mehr erfahren ↓" oninput="acpUpdateStoererLivePreview()" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 10px; font-size:12.5px;">
               </div>
               <div>
                 <label for="acp-stoerer-target-select" style="display:block; font-size:11.5px; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Sprungziel beim Klick</label>
@@ -7866,8 +7868,8 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
               <div>
                 <label for="acp-stoerer-theme-select" style="display:block; font-size:11.5px; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Farb-Akzent</label>
                 <select id="acp-stoerer-theme-select" onchange="acpSelectStoererTheme(this.value)" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 8px; font-size:12px;">
-                  <option value="brand">Holz-Gold (Brand)</option>
-                  <option value="nature">Frühlings-Grün (Nature)</option>
+                  <option value="brand">Markenfarbe (Standard)</option>
+                  <option value="nature">Grün (Akzent)</option>
                   <option value="gold">Sonnen-Gold (Gold)</option>
                   <option value="obsidian">Anthrazit (Obsidian)</option>
                 </select>
@@ -7880,9 +7882,9 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
             <div id="acp-stoerer-preview-kicker" style="font-size:11px; font-weight:700; color:#94a3b8; margin-bottom:10px; text-transform:uppercase; letter-spacing:0.06em;">LIVE-VORSCHAU (SIEGEL -8°)</div>
             <div class="acp-stoerer-preview-badge" id="acp-stoerer-live-preview-badge" data-preview-style="seal" data-preview-theme="brand">
               <div id="acp-stoerer-live-preview-inner" style="transform:rotate(-8deg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;">
-                <span id="acp-stoerer-prev-l1" style="font-size:9px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:#FDE68A;">FRÜHLINGS-HIGHLIGHT</span>
-                <span id="acp-stoerer-prev-l2" style="font-size:15px; font-weight:800; color:#FFFFFF; line-height:1.15;">Bluescht-Beiz</span>
-                <span id="acp-stoerer-prev-l3" style="font-size:10.5px; font-weight:700; color:#FEF3C7;">Ostern bis 1. Mai ↓</span>
+                <span id="acp-stoerer-prev-l1" style="font-size:9px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:#FDE68A;">AKTUELLER HINWEIS</span>
+                <span id="acp-stoerer-prev-l2" style="font-size:15px; font-weight:800; color:#FFFFFF; line-height:1.15;">Ihr Aktions-Titel</span>
+                <span id="acp-stoerer-prev-l3" style="font-size:10.5px; font-weight:700; color:#FEF3C7;">Mehr erfahren ↓</span>
               </div>
             </div>
             <div style="font-size:11px; color:#94a3b8; margin-top:10px; text-align:center;">Koppelt automatisch an den Status der Ziel-Sektion</div>
@@ -7892,14 +7894,21 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
     </div>
 
     <div class="acp-modal-footer" style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 22px; border-top:1px solid rgba(255,255,255,0.1); background:#070a12; border-radius:0 0 8px 8px;">
-      <div style="font-size:12px; color:#94a3b8;" id="acp-stoerer-save-status">Änderungen werden synchron für Vorschau &amp; Vollversion gespeichert.</div>
-      <div style="display:flex; align-items:center; gap:10px;">
-        <button type="button" class="acp-btn-secondary" onclick="acpCloseStoererModal()" style="padding:8px 14px; border-radius:8px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); color:#cbd5e1; font-size:12.5px; font-weight:600; cursor:pointer;">
-          <span>Schliessen</span>
+      <div style="font-size:12px; color:#94a3b8; max-width:420px;" id="acp-stoerer-save-status">Änderungen hier werden erst nach Klick auf «Online stellen» öffentlich.</div>
+      <div style="display:flex; align-items:stretch; gap:10px;">
+        <button type="button" class="acp-dock-btn acp-dock-btn-close" onclick="acpCloseStoererModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span class="acp-dock-btn-copy">
+            <span class="acp-dock-btn-title">Abbrechen</span>
+            <span class="acp-dock-btn-sub">Nichts ändern</span>
+          </span>
         </button>
-        <button type="button" class="acp-btn-primary" id="acp-btn-save-stoerer" onclick="acpSaveSeasonalStoerer()" style="padding:9px 18px; border-radius:8px; background:#d97706; border:1px solid #f59e0b; color:#ffffff; font-size:13px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="20 6 9 17 4 12"/></svg>
-          <span id="acp-btn-save-stoerer-lbl">Änderungen speichern &amp; sofort live schalten</span>
+        <button type="button" class="acp-dock-btn acp-dock-btn-publish" id="acp-btn-save-stoerer" onclick="acpSaveSeasonalStoerer()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="acp-dock-btn-copy">
+            <span id="acp-btn-save-stoerer-lbl" class="acp-dock-btn-title">Online stellen</span>
+            <span class="acp-dock-btn-sub">In ca. 30 Sek. öffentlich sichtbar</span>
+          </span>
         </button>
       </div>
     </div>
@@ -8275,7 +8284,7 @@ function acpFetchServerLog() {
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
 var ACP_COCKPIT_VERSION = "v4.0.0";
-var ACP_COCKPIT_BUILD = "2026-12-08 08:33";
+var ACP_COCKPIT_BUILD = "2026-12-08 08:47";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -16237,13 +16246,13 @@ function acpToggleVibeDictation() {
 
 /* WEBPILOT SAISON-SEKTIONEN & AKTIONS-STOERER ENGINE (v1.0) */
 var acpStoererState = {
-  active: true,
+  active: false,
   style: "seal",
   theme: "brand",
-  line1: "FRÜHLINGS-HIGHLIGHT",
-  line2: "Bluescht-Beiz",
-  line3: "Ostern bis 1. Mai ↓",
-  target: "#bluescht-beiz",
+  line1: "AKTUELLER HINWEIS",
+  line2: "Ihr Aktions-Titel",
+  line3: "Mehr erfahren ↓",
+  target: "",
   sections: []
 };
 
@@ -16300,13 +16309,21 @@ function acpScanSeasonalAndStoererState() {
     acpStoererState.active = stEl.getAttribute("data-wp-stoerer-active") !== "false";
     acpStoererState.style = stEl.getAttribute("data-wp-stoerer") || "seal";
     acpStoererState.theme = stEl.getAttribute("data-wp-stoerer-theme") || "brand";
-    acpStoererState.target = stEl.getAttribute("data-wp-stoerer-target") || stEl.getAttribute("href") || "#bluescht-beiz";
+    acpStoererState.target = stEl.getAttribute("data-wp-stoerer-target") || stEl.getAttribute("href") || "";
     var l1 = stEl.querySelector('[data-wp-stoerer-line="1"], .wp-stoerer-line1');
     var l2 = stEl.querySelector('[data-wp-stoerer-line="2"], .wp-stoerer-line2');
     var l3 = stEl.querySelector('[data-wp-stoerer-line="3"], .wp-stoerer-line3');
     if (l1) acpStoererState.line1 = l1.textContent.trim();
     if (l2) acpStoererState.line2 = l2.textContent.trim();
     if (l3) acpStoererState.line3 = l3.textContent.trim();
+  } else {
+    acpStoererState.active = false;
+    acpStoererState.style = "seal";
+    acpStoererState.theme = "brand";
+    acpStoererState.line1 = "AKTUELLER HINWEIS";
+    acpStoererState.line2 = "Ihr Aktions-Titel";
+    acpStoererState.line3 = "Mehr erfahren ↓";
+    acpStoererState.target = (secs.length > 0 ? ("#" + secs[0].id) : "");
   }
 }
 
@@ -16356,7 +16373,8 @@ function acpRenderStoererModal(skipScan) {
       var row = document.createElement("div");
       row.className = "acp-stoerer-sec-row" + (sec.seasonal ? " is-seasonal" : "");
       var statusClass = sec.hidden ? "is-sleeping" : "is-live";
-      var statusLabel = sec.hidden ? "Schlummer-Modus (Ausgeblendet)" : "Sichtbar für Besucher";
+      var statusPillText = sec.hidden ? "Status: Ausgeblendet" : "Status: Öffentlich sichtbar";
+      var actionBtnLabel = sec.hidden ? "Wieder einblenden" : "Ausblenden";
       var seasonalBadge = sec.seasonal ? '<span class="acp-stoerer-sec-tag">SAISON-SEKTION</span>' : '';
 
       var datesHtml = "";
@@ -16386,9 +16404,12 @@ function acpRenderStoererModal(skipScan) {
               '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>' +
               '<span>Im Cockpit ansehen &amp; bearbeiten</span>' +
             '</button>' +
-            '<button type="button" class="acp-stoerer-toggle-btn ' + statusClass + '" onclick="acpToggleSecHiddenInModal(\'' + sec.id + '\')">' +
+            '<span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:4px 8px;border-radius:4px;' + (sec.hidden ? 'background:rgba(148,163,184,0.12);color:#94a3b8;border:1px solid rgba(148,163,184,0.28);' : 'background:rgba(16,185,129,0.14);color:#6ee7b7;border:1px solid rgba(16,185,129,0.35);') + '">' +
               '<span class="acp-status-dot ' + statusClass + '"></span>' +
-              '<span>' + statusLabel + '</span>' +
+              '<span>' + statusPillText + '</span>' +
+            '</span>' +
+            '<button type="button" class="acp-stoerer-toggle-btn ' + (sec.hidden ? 'is-live' : 'is-sleeping') + '" onclick="acpToggleSecHiddenInModal(\'' + sec.id + '\')" style="cursor:pointer;">' +
+              '<span>' + actionBtnLabel + '</span>' +
             '</button>' +
           '</div>' +
         '</div>' +
@@ -16433,15 +16454,29 @@ function acpSyncStoererControlsUI() {
   var actBtn = document.getElementById("acp-stoerer-active-btn");
   var actDot = document.getElementById("acp-stoerer-active-dot");
   var actLbl = document.getElementById("acp-stoerer-active-lbl");
+  var stPill = document.getElementById("acp-stoerer-status-pill");
+  var stLbl = document.getElementById("acp-stoerer-status-lbl");
   if (actBtn && actDot && actLbl) {
     if (acpStoererState.active) {
-      actBtn.className = "acp-stoerer-toggle-btn is-live";
-      actDot.className = "acp-status-dot is-live";
-      actLbl.textContent = "Aktions-Störer aktiv (Sichtbar)";
-    } else {
       actBtn.className = "acp-stoerer-toggle-btn is-sleeping";
+      actDot.className = "acp-status-dot is-live";
+      actLbl.textContent = "Ausschalten";
+      if (stLbl) stLbl.textContent = "Status: Aktiv (öffentlich sichtbar)";
+      if (stPill) {
+        stPill.style.background = "rgba(16,185,129,0.16)";
+        stPill.style.borderColor = "rgba(16,185,129,0.4)";
+        stPill.style.color = "#6ee7b7";
+      }
+    } else {
+      actBtn.className = "acp-stoerer-toggle-btn is-live";
       actDot.className = "acp-status-dot is-sleeping";
-      actLbl.textContent = "Aktions-Störer pausiert (Ausgeblendet)";
+      actLbl.textContent = "Einschalten";
+      if (stLbl) stLbl.textContent = "Status: Ausgeschaltet (nicht öffentlich)";
+      if (stPill) {
+        stPill.style.background = "rgba(148,163,184,0.12)";
+        stPill.style.borderColor = "rgba(148,163,184,0.3)";
+        stPill.style.color = "#cbd5e1";
+      }
     }
   }
   var styleBtns = document.querySelectorAll("#acp-stoerer-style-group .acp-stoerer-style-btn");
@@ -16599,9 +16634,17 @@ function acpOpenStoererModal() {
   var modal = document.getElementById("acp-stoerer-modal");
   if (!modal) return;
   var statusEl = document.getElementById("acp-stoerer-save-status");
+  var saveBtn = document.getElementById("acp-btn-save-stoerer");
+  var hasUnsavedInline = (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean);
+  if (saveBtn) saveBtn.disabled = hasUnsavedInline;
   if (statusEl) {
-    statusEl.style.color = "#94a3b8";
-    statusEl.textContent = "Änderungen werden synchron für Vorschau & Vollversion gespeichert.";
+    if (hasUnsavedInline) {
+      statusEl.style.color = "#fde68a";
+      statusEl.textContent = "Achtung: Oben im Direkt-Editor sind noch ungesicherte Änderungen offen. Bitte zuerst dort «Online stellen», «Als Entwurf speichern» oder «Verwerfen».";
+    } else {
+      statusEl.style.color = "#94a3b8";
+      statusEl.textContent = "Änderungen hier werden erst nach Klick auf «Online stellen» öffentlich.";
+    }
   }
   acpScanSeasonalAndStoererState();
   acpTakeStoererSnapshot();
@@ -16640,16 +16683,20 @@ function acpToggleStoererModal() {
 }
 
 function acpSaveSeasonalStoerer() {
+  if (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean) {
+    acpShowToast("<strong>Bitte zuerst oben im Direkt-Editor entscheiden:</strong> Offene Text-/Bild-Änderungen erst online stellen, als Entwurf speichern oder verwerfen.", 6500);
+    return;
+  }
   acpUpdateStoererLivePreview();
   acpTakeStoererSnapshot();
   var btn = document.getElementById("acp-btn-save-stoerer");
   var lbl = document.getElementById("acp-btn-save-stoerer-lbl");
   var statusEl = document.getElementById("acp-stoerer-save-status");
   if (btn) btn.disabled = true;
-  if (lbl) lbl.textContent = "Speichere & schalte live...";
+  if (lbl) lbl.textContent = "Wird online gestellt...";
 
   var clientSlug = acpResolveActiveClientSlug();
-  if (!clientSlug) { if (btn) btn.disabled = false; if (lbl) lbl.textContent = "Speichern & Live schalten"; if (statusEl) statusEl.textContent = "Mandanten-Kennung ungültig – Speichern blockiert."; return; }
+  if (!clientSlug) { if (btn) btn.disabled = false; if (lbl) lbl.textContent = "Online stellen"; if (statusEl) statusEl.textContent = "Mandanten-Kennung ungültig – Speichern blockiert."; return; }
 
   var payload = {
     site: clientSlug,
@@ -16669,7 +16716,7 @@ function acpSaveSeasonalStoerer() {
       line1: acpStoererState.line1 || "",
       line2: acpStoererState.line2 || "",
       line3: acpStoererState.line3 || "",
-      target: acpStoererState.target || "#bluescht-beiz"
+      target: acpStoererState.target || ""
     }
   };
 
@@ -16681,7 +16728,7 @@ function acpSaveSeasonalStoerer() {
   .then(function(res) { return res.json(); })
   .then(function(data) {
     if (btn) btn.disabled = false;
-    if (lbl) lbl.textContent = "Änderungen speichern & sofort live schalten";
+    if (lbl) lbl.textContent = "Online stellen";
     if (statusEl) {
       statusEl.style.color = "#a7f3d0";
       statusEl.textContent = data.message || "Erfolgreich gespeichert & live geschaltet!";
@@ -16689,7 +16736,7 @@ function acpSaveSeasonalStoerer() {
   })
   .catch(function(err) {
     if (btn) btn.disabled = false;
-    if (lbl) lbl.textContent = "Änderungen speichern & sofort live schalten";
+    if (lbl) lbl.textContent = "Online stellen";
     if (statusEl) {
       statusEl.style.color = "#fca5a5";
       statusEl.textContent = "Lokal im Simulator aktualisiert (" + (err.message || "Offline") + ")";
