@@ -469,7 +469,15 @@ function resolvePagesFromArgs() {
 
 async function auditPageZone(page, relPage, zone, screenshotDir, options = {}) {
   await page.setViewportSize({ width: zone.width, height: zone.height });
-  await page.evaluate(() => window.scrollTo(0, 0));
+  if (options.scrollTargetSelector) {
+    await page.evaluate((sel) => {
+      const target = document.querySelector(sel);
+      if (target) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      else window.scrollTo(0, 0);
+    }, options.scrollTargetSelector);
+  } else {
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
   await page.waitForTimeout(60);
 
   const sourceVisualDna = options.sourceVisualDna !== undefined ? options.sourceVisualDna : loadSourceVisualDnaForPage(relPage);
@@ -536,6 +544,105 @@ async function main() {
   let totalViewsAudited = 0;
 
   for (const relPage of pagesToAudit) {
+    const isPartnerPage = (relPage === 'partner/index.html');
+    const mockAuthMeRoute = async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          authenticated: true,
+          is_platform: true,
+          is_partner_portal_allowed: true,
+          can_manage_team: true,
+          highest_role: 'platform_owner',
+          email: 'audit@magnet-xs.ch',
+          sites: [],
+          agencies: []
+        })
+      });
+    };
+    const mockPartnerApiRoute = async (route) => {
+      const reqUrl = route.request().url();
+      if (reqUrl.includes('/lead-email-routing/check-domain')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            ok: true,
+            domain: 'hochuli-schlossrued.ch',
+            is_freemail: false,
+            is_synthetic: false,
+            is_stage_a_domain: false,
+            dkim_found: true,
+            dkim_record_host: 'resend._domainkey.hochuli-schlossrued.ch',
+            dkim_check_error: false,
+            note: 'DKIM-Eintrag unter resend._domainkey gefunden.'
+          })
+        });
+        return;
+      }
+      if (reqUrl.includes('/lead-email-routing')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            ok: true,
+            file_sha256: '0'.repeat(64),
+            stage_a_email: 'anfrage@webpilot-mail.ch',
+            stage_a_domain: 'webpilot-mail.ch',
+            tenants: [
+              {
+                base_slug: 'hochuli',
+                company_name: 'Hochuli Schlossrued AG',
+                default_email: 'info@hochuli-schlossrued.ch',
+                partner_id: 'david',
+                variant_keys: ['hochuli'],
+                variant_count: 1,
+                variant_drift: false,
+                live_routing_enabled: false,
+                live_routing_drift: false,
+                route_confirmation_overrides: [],
+                sender_mode: 'default',
+                alias_local: '',
+                sender_email: '',
+                sender_display_name: '',
+                reply_to: '',
+                send_customer_confirmation: 'default'
+              },
+              {
+                base_slug: 'joma',
+                company_name: 'JOMA Solar GmbH',
+                default_email: 'info@joma-solar.ch',
+                partner_id: 'david',
+                variant_keys: ['joma', 'joma-v1', 'joma-v2', 'joma-vollversion', 'joma-vv'],
+                variant_count: 5,
+                variant_drift: false,
+                live_routing_enabled: true,
+                live_routing_drift: false,
+                route_confirmation_overrides: [],
+                sender_mode: 'alias',
+                alias_local: 'joma',
+                sender_email: 'joma@webpilot-mail.ch',
+                sender_display_name: 'JOMA Solar GmbH',
+                reply_to: 'anfragen@joma-solar.ch',
+                send_customer_confirmation: 'on'
+              }
+            ]
+          })
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true, partners: [], jobs: [] })
+      });
+    };
+    if (isPartnerPage) {
+      await page.route('**/api/auth/me', mockAuthMeRoute);
+      await page.route('**/api/partner/**', mockPartnerApiRoute);
+    }
     await page.goto(`${baseUrl}/${relPage}`, { waitUntil: 'networkidle' });
 
     // 1. Standard 3-Zone Audit
@@ -636,7 +743,7 @@ async function main() {
       }
     }
 
-    // 2c. Partner Studio Interactive States (Tab 1 List, Tab 1 Cards, Tab 2 Intake, Tab 3 Admin 2FA)
+    // 2c. Partner Studio Interactive States (Tab 1 List, Tab 1 Cards, Tab 2 Intake, Tab 3 Admin 2FA, Tab 3 Admin Email Custom)
     if (relPage === 'partner/index.html') {
       const unlocked = await page.evaluate(() => {
         if (typeof window.wpUnlockStudioForAudit === 'function') {
@@ -646,47 +753,66 @@ async function main() {
         }
         return null;
       });
-      if (unlocked) {
-        const partnerStates = [
-          {
-            suffix: '#tab1-list',
-            setup: () => {
-              if (typeof window.wpSwitchStudioTab === 'function') window.wpSwitchStudioTab('projects');
-              const bList = document.getElementById('btnViewList');
-              if (bList) bList.click();
-            }
-          },
-          {
-            suffix: '#tab1-cards',
-            setup: () => {
-              if (typeof window.wpSwitchStudioTab === 'function') window.wpSwitchStudioTab('projects');
-              const bCards = document.getElementById('btnViewCards');
-              if (bCards) bCards.click();
-            }
-          },
-          {
-            suffix: '#tab2-intake',
-            setup: () => {
-              if (typeof window.wpSwitchStudioTab === 'function') window.wpSwitchStudioTab('intake');
-            }
-          },
-          {
-            suffix: '#tab3-admin-2fa',
-            setup: () => {
-              if (typeof window.wpSwitchStudioTab === 'function') window.wpSwitchStudioTab('admin');
-            }
+      if (!unlocked) {
+        throw new Error('FATAL: partner/index.html failed to unlock #studioView for audit (possible /login redirect).');
+      }
+      const partnerStates = [
+        {
+          suffix: '#tab1-list',
+          setup: () => {
+            if (typeof window.wpSwitchStudioTab === 'function') window.wpSwitchStudioTab('projects');
+            const bList = document.getElementById('btnViewList');
+            if (bList) bList.click();
           }
-        ];
-        for (const pState of partnerStates) {
-          await page.evaluate(pState.setup);
-          await page.waitForTimeout(120);
-          for (const zone of SYSTEM_EYES_ZONES) {
-            const sf = await auditPageZone(page, `${relPage}${pState.suffix}`, zone, screenshotDir);
-            allFindings.push(...sf);
-            totalViewsAudited++;
+        },
+        {
+          suffix: '#tab1-cards',
+          setup: () => {
+            if (typeof window.wpSwitchStudioTab === 'function') window.wpSwitchStudioTab('projects');
+            const bCards = document.getElementById('btnViewCards');
+            if (bCards) bCards.click();
+          }
+        },
+        {
+          suffix: '#tab2-intake',
+          setup: () => {
+            if (typeof window.wpSwitchStudioTab === 'function') window.wpSwitchStudioTab('intake');
+          }
+        },
+        {
+          suffix: '#tab3-admin-2fa',
+          scrollTargetSelector: '#adminLeadEmailSection',
+          setup: () => {
+            if (typeof window.wpSwitchStudioTab === 'function') window.wpSwitchStudioTab('admin');
+            if (typeof window.wpSeedLeadEmailForAudit === 'function') window.wpSeedLeadEmailForAudit();
+          }
+        },
+        {
+          suffix: '#tab3-admin-email-custom',
+          scrollTargetSelector: '#leadEmailCustomPanel',
+          setup: () => {
+            if (typeof window.wpSwitchStudioTab === 'function') window.wpSwitchStudioTab('admin');
+            if (typeof window.wpSelectLeadEmailModeForAudit === 'function') window.wpSelectLeadEmailModeForAudit('custom_domain');
           }
         }
+      ];
+      for (const pState of partnerStates) {
+        await page.evaluate(pState.setup);
+        await page.waitForTimeout(150);
+        for (const zone of SYSTEM_EYES_ZONES) {
+          const sf = await auditPageZone(
+            page,
+            `${relPage}${pState.suffix}`,
+            zone,
+            screenshotDir,
+            pState.scrollTargetSelector ? { scrollTargetSelector: pState.scrollTargetSelector } : {}
+          );
+          allFindings.push(...sf);
+          totalViewsAudited++;
+        }
       }
+      await page.unroute('**/api/auth/me', mockAuthMeRoute);
+      await page.unroute('**/api/partner/**', mockPartnerApiRoute);
     }
 
     // 3. Studio Cockpit Interactive State-Walker (All 11 Additional States x 3 Zones)

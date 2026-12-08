@@ -1409,6 +1409,342 @@
       background: rgba(15, 23, 42, 0.9);
       color: #f8fafc;
     }
+
+    /* Formular-E-Mail-Administration (#adminLeadEmailSection, Luminous Obsidian #UI-01/#UI-02/#UI-13) */
+    .le-admin-module {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding-bottom: 24px;
+      margin-bottom: 26px;
+      border-bottom: 1px solid var(--border-strong);
+      scroll-margin-top: 136px;
+    }
+    .le-admin-module select {
+      padding-right: 34px;
+      text-overflow: ellipsis;
+    }
+    .le-subpanel {
+      scroll-margin-top: 136px;
+    }
+    .le-selector-grid {
+      display: grid;
+      grid-template-columns: minmax(180px, 0.9fr) minmax(240px, 1.6fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .le-admin-module input[type="text"],
+    .le-admin-module input[type="email"],
+    .le-admin-module input[type="search"],
+    .le-admin-module select {
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      color: var(--text-primary);
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 10px 12px;
+      outline: none;
+      caret-color: var(--accent);
+      box-sizing: border-box;
+    }
+    .le-admin-module input:focus,
+    .le-admin-module select:focus {
+      border-color: var(--accent);
+    }
+    .le-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      box-shadow: var(--bevel);
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .le-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+    .le-badge.is-live {
+      background: var(--success-bg);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: #86efac;
+    }
+    .le-badge.is-preview {
+      background: var(--warning-bg);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+    }
+    .le-badge.is-warn {
+      background: var(--danger-bg);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+    .le-field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .le-mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+    .le-mode-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 6px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      box-shadow: var(--bevel);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      min-width: 0;
+    }
+    .le-mode-card:hover {
+      border-color: rgba(240, 133, 45, 0.55);
+    }
+    .le-mode-card.is-selected {
+      border-color: var(--accent);
+      background: rgba(240, 133, 45, 0.11);
+    }
+    .le-mode-card input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+    .le-mode-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .le-mode-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+    .le-subpanel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      box-shadow: var(--bevel);
+    }
+    .le-alias-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .le-alias-suffix {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--accent-text);
+      font-weight: 600;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .le-custom-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .le-dkim-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      font-size: 13px;
+      color: var(--text-secondary);
+      overflow-wrap: anywhere;
+    }
+    .le-dkim-box.is-ok {
+      border-color: rgba(34, 197, 94, 0.4);
+      background: var(--success-bg);
+      color: #dcfce7;
+    }
+    .le-dkim-box.is-warn {
+      border-color: rgba(245, 158, 11, 0.4);
+      background: var(--warning-bg);
+      color: #fef3c7;
+    }
+    .le-dkim-box.is-err {
+      border-color: rgba(239, 68, 68, 0.4);
+      background: var(--danger-bg);
+      color: #fee2e2;
+    }
+    .le-checkbox-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      cursor: pointer;
+      line-height: 1.45;
+    }
+    .le-checkbox-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex: 0 0 auto;
+      cursor: pointer;
+    }
+    .le-two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    .le-tristate-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .le-tristate-btn {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+    .le-tristate-btn:hover {
+      color: var(--text-primary);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .le-tristate-btn.is-active {
+      background: rgba(240, 133, 45, 0.16);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .le-preview-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--bevel);
+    }
+    .le-preview-row {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 10px;
+      font-size: 13px;
+      align-items: baseline;
+    }
+    .le-preview-key {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .le-preview-val {
+      color: var(--text-primary);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+    .le-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .le-status-box {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+    .le-status-box.is-visible {
+      display: flex;
+    }
+    .le-status-box.is-success {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: var(--success-bg);
+      color: #dcfce7;
+    }
+    .le-status-box.is-warn {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: var(--warning-bg);
+      color: #fef3c7;
+    }
+    .le-status-box.is-error {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: var(--danger-bg);
+      color: #fee2e2;
+    }
+    @media (max-width: 768px) {
+      .le-admin-module,
+      .le-subpanel {
+        scroll-margin-top: 210px;
+      }
+      .le-selector-grid,
+      .le-mode-grid,
+      .le-two-col,
+      .le-custom-row,
+      .le-alias-row,
+      .le-preview-row {
+        grid-template-columns: 1fr;
+      }
+      .le-tristate-grid {
+        grid-template-columns: 1fr;
+      }
+      .le-actions-row .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1527,7 +1863,15 @@
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <span id="wpSsoCountBadge" class="badge-4">0 Sites</span>
-            <button type="button" id="wpPartnerTeamBtn" class="btn btn-secondary btn-sm hidden">👥 Team &amp; Zugänge</button>
+            <button type="button" id="wpPartnerTeamBtn" class="btn btn-secondary btn-sm hidden">
+              <svg class="lucide" viewBox="0 0 24 24">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span>Team &amp; Zugänge</span>
+            </button>
             <input id="wpSsoSearch" class="wp-sso-search" type="search" placeholder="Website oder Slug suchen...">
           </div>
         </div>
@@ -1561,7 +1905,7 @@
           <svg class="lucide" viewBox="0 0 24 24">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
           </svg>
-          <span>Partner-Verwaltung (Admin · 2FA)</span>
+          <span>Admin (E-Mail &amp; Partner)</span>
         </button>
       </nav>
 
@@ -1862,6 +2206,194 @@
 
       <!-- TAB 3: PARTNER-VERWALTUNG (NUR ADMIN DAVID · 2FA GESCHÜTZT) -->
       <section id="panelAdmin" class="obsidian-card hidden" data-section="partner-admin">
+        <!-- SEKTION 1: FORMULAR-E-MAIL-ADMINISTRATION (RESEND, NUR PLATTFORM-ADMIN AAL2) -->
+        <div id="adminLeadEmailSection" class="le-admin-module" data-section="admin-lead-email">
+          <div class="section-head" style="margin-bottom: 4px;">
+            <div>
+              <span class="kicker">FORMULAR-E-MAIL &amp; RESEND-ABSENDER · PLATTFORM-ADMIN (2FA)</span>
+              <h2>Formular-E-Mail-Administration pro Mandant</h2>
+              <p class="section-desc">
+                Steuere Absender-Adresse, Anzeigename, Antwort-Adresse und Kunden-Eingangsbestätigung zentral für alle Varianten eines Mandanten.
+              </p>
+            </div>
+          </div>
+
+          <div class="le-selector-grid">
+            <input type="search" id="leadEmailSearch" placeholder="Mandant oder Slug filtern..." aria-label="Mandant filtern">
+            <select id="leadEmailTenantSelect" aria-label="Mandant auswählen">
+              <option value="">Mandanten werden geladen...</option>
+            </select>
+            <button type="button" id="btnReloadLeadEmail" class="btn btn-secondary btn-sm" style="min-height: 44px;">
+              <svg class="lucide" viewBox="0 0 24 24">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              <span>Neu laden</span>
+            </button>
+          </div>
+
+          <div id="leadEmailTenantMeta" class="le-meta-bar" aria-live="polite">
+            <span class="le-badge">Mandant wählen</span>
+          </div>
+
+          <form id="leadEmailForm" style="display: flex; flex-direction: column; gap: 18px;" novalidate>
+            <div class="le-field-block">
+              <label class="field-label">
+                <span>1. Absender-Modus (Resend)</span>
+                <span class="field-hint">Wird synchron auf alle Varianten des Mandanten übernommen</span>
+              </label>
+              <div class="le-mode-grid" role="radiogroup" aria-label="Absender-Modus">
+                <label class="le-mode-card is-selected" data-mode="default" for="leadEmailModeDefault">
+                  <input type="radio" id="leadEmailModeDefault" name="leadEmailSenderMode" value="default" checked>
+                  <span class="le-mode-title">
+                    <svg class="lucide" viewBox="0 0 24 24">
+                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                      <polyline points="22,6 12,13 2,6"></polyline>
+                    </svg>
+                    <span>Standard (Stufe A)</span>
+                  </span>
+                  <span class="le-mode-desc">Zentraler verifizierter WebPilot-Absender (anfrage@webpilot-mail.ch). Sofort einsatzbereit ohne DNS-Setup.</span>
+                </label>
+
+                <label class="le-mode-card" data-mode="alias" for="leadEmailModeAlias">
+                  <input type="radio" id="leadEmailModeAlias" name="leadEmailSenderMode" value="alias">
+                  <span class="le-mode-title">
+                    <svg class="lucide" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="4"></circle>
+                      <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"></path>
+                    </svg>
+                    <span>Firmen-Alias</span>
+                  </span>
+                  <span class="le-mode-desc">Eigener Kurzname unter webpilot-mail.ch (z. B. firma@webpilot-mail.ch). Keine Kunden-DNS nötig.</span>
+                </label>
+
+                <label class="le-mode-card" data-mode="custom_domain" for="leadEmailModeCustom">
+                  <input type="radio" id="leadEmailModeCustom" name="leadEmailSenderMode" value="custom_domain">
+                  <span class="le-mode-title">
+                    <svg class="lucide" viewBox="0 0 24 24">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                    <span>Eigene Kundendomain</span>
+                  </span>
+                  <span class="le-mode-desc">Versand über verifizierte Kunden-Domain in Resend (z. B. anfrage@firma.ch) mit Stufe-A-Failover.</span>
+                </label>
+              </div>
+
+              <div id="leadEmailAliasPanel" class="le-subpanel hidden">
+                <label class="field-label" for="leadEmailAliasLocal">
+                  <span>Firmen-Alias (Teil vor dem @)</span>
+                  <span class="field-hint">Nur Kleinbuchstaben, Ziffern, Punkt und Bindestrich (nicht «anfrage»)</span>
+                </label>
+                <div class="le-alias-row">
+                  <input type="text" id="leadEmailAliasLocal" placeholder="z. B. hochuli" maxlength="63" autocomplete="off">
+                  <span id="leadEmailAliasSuffix" class="le-alias-suffix">@webpilot-mail.ch</span>
+                </div>
+              </div>
+
+              <div id="leadEmailCustomPanel" class="le-subpanel hidden">
+                <label class="field-label" for="leadEmailCustomInput">
+                  <span>Absender-E-Mail auf Kundendomain</span>
+                  <span class="field-hint">Keine Freemail- oder Beispiel-Domains</span>
+                </label>
+                <div class="le-custom-row">
+                  <input type="email" id="leadEmailCustomInput" placeholder="z. B. anfrage@firma.ch" maxlength="254" autocomplete="off">
+                  <button type="button" id="btnCheckResendDkim" class="btn btn-secondary btn-sm" style="min-height: 44px;">
+                    <svg class="lucide" viewBox="0 0 24 24">
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                      <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    <span>Resend-DKIM prüfen</span>
+                  </button>
+                </div>
+                <div id="leadEmailDkimStatus" class="le-dkim-box" aria-live="polite">
+                  Klicke auf «Resend-DKIM prüfen», um den öffentlichen DNS-Eintrag (resend._domainkey) live abzufragen.
+                </div>
+                <label class="le-checkbox-label" for="leadEmailDomainVerifiedChk">
+                  <input type="checkbox" id="leadEmailDomainVerifiedChk">
+                  <span>Ich bestätige, dass diese Kundendomain im Resend-Dashboard (eu-west-1) vollständig verifiziert ist. Bei einem späteren DNS-Ausfall greift automatisch das Stufe-A-Failover (anfrage@webpilot-mail.ch).</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="le-two-col">
+              <div class="form-group">
+                <label class="field-label" for="leadEmailDisplayName">
+                  <span>2. Absender-Anzeigename (optional)</span>
+                </label>
+                <input type="text" id="leadEmailDisplayName" maxlength="100" placeholder="Standard: Firmenname aus Konfiguration" autocomplete="off">
+                <span class="field-hint">Max. 100 Zeichen, ohne Eszett. Leer lassen für den Firmennamen aus der Konfiguration.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="field-label" for="leadEmailReplyTo">
+                  <span>3. Antwort-Adresse für Kunden-Bestätigung (optional)</span>
+                </label>
+                <input type="email" id="leadEmailReplyTo" maxlength="254" placeholder="Standard: default_email des Mandanten" autocomplete="off">
+                <span class="field-hint">Gilt für die Kunden-Eingangsbestätigung. Interne Lead-Mails an den Betrieb behalten weiterhin den Besucher als Reply-To.</span>
+              </div>
+            </div>
+
+            <div class="le-field-block">
+              <label class="field-label">
+                <span>4. Kunden-Eingangsbestätigung (Tri-State)</span>
+                <span class="field-hint">Im Vorschau-Modus greift der Versand erst nach Freischaltung des Live-Routings</span>
+              </label>
+              <div class="le-tristate-grid" role="group" aria-label="Kunden-Eingangsbestätigung">
+                <button type="button" class="le-tristate-btn is-active" data-confirm-state="default" id="btnConfirmDefault">Standard (System-Vorgabe)</button>
+                <button type="button" class="le-tristate-btn" data-confirm-state="on" id="btnConfirmOn">Ein (Aktiv bei Live-Routing)</button>
+                <button type="button" class="le-tristate-btn" data-confirm-state="off" id="btnConfirmOff">Aus (Hartes Opt-Out)</button>
+              </div>
+            </div>
+
+            <div class="le-field-block">
+              <span class="kicker" style="margin-bottom: 0;">LIVE-VORSCHAU DER EFFEKTIVEN E-MAIL-HEADER</span>
+              <div id="leadEmailPreviewBox" class="le-preview-box" aria-live="polite">
+                <div class="le-preview-row">
+                  <span class="le-preview-key">From (Absender)</span>
+                  <span class="le-preview-val" id="lePrevFrom">anfrage@webpilot-mail.ch</span>
+                </div>
+                <div class="le-preview-row">
+                  <span class="le-preview-key">Reply-To (Kunden-Bestätigung)</span>
+                  <span class="le-preview-val" id="lePrevReplyCustomer">Standard-Empfänger</span>
+                </div>
+                <div class="le-preview-row">
+                  <span class="le-preview-key">Reply-To (Interne Lead-Mail)</span>
+                  <span class="le-preview-val" id="lePrevReplyInternal">Besucher-E-Mail aus dem Formular</span>
+                </div>
+                <div class="le-preview-row">
+                  <span class="le-preview-key">Eingangsbestätigung</span>
+                  <span class="le-preview-val" id="lePrevConfirm">Standard</span>
+                </div>
+                <div class="le-preview-row">
+                  <span class="le-preview-key">Failover-Kette</span>
+                  <span class="le-preview-val" id="lePrevFailover">Stufe A -> Kasserver-SMTP</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="le-actions-row">
+              <button type="submit" id="btnSaveLeadEmail" class="btn btn-primary" style="min-height: 44px;">
+                <svg class="lucide" viewBox="0 0 24 24">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                <span>Änderungen speichern</span>
+              </button>
+              <button type="button" id="btnResetLeadEmail" class="btn btn-secondary" style="min-height: 44px;">
+                <svg class="lucide" viewBox="0 0 24 24">
+                  <polyline points="1 4 1 10 7 10"></polyline>
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                </svg>
+                <span>Zurücksetzen</span>
+              </button>
+            </div>
+
+            <div id="leadEmailStatusBanner" class="le-status-box" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+
         <div class="section-head">
           <div>
             <span class="kicker">GESCHLOSSENE PARTNER-VERWALTUNG · 2-FAKTOR-SCHUTZ</span>
@@ -2378,7 +2910,7 @@
                 "summary": "Zeigeversion (-v2) und 5-Seiten Vollversion (-vollversion: Startseite, Dienstleistungen, Textilsortiment, Profil, Kontakt & Studio Cockpit v4.0) live.",
                 "aha_points": [
                         "Strukturierte Produkt- & Veredelungs-Übersicht (Textildruck, Stickerei, Teamsport, Workwear & Promowear)",
-                        "Direkter Offerten-Konfigurator für Vereine und KMU ab 1 Stück bis Grossserie",
+                        "Direkter Offerten-Konfigurator für Vereine und KMU ab einem Stück bis Grossserie",
                         "Zweistufiges Vorführ-Modell: Zeigeversion (-v2) für Kunden und 100-%-Vollversion (-vollversion) mit Cockpit"
                 ],
                 "is_active": true,
@@ -2740,6 +3272,14 @@
       window.copyOfferText = buildOfferClipboardText;
 
       function switchStudioTab(tabName) {
+        if (activeTab === "admin" && tabName !== "admin" && typeof window.__wpLeadEmailIsDirty === "function" && window.__wpLeadEmailIsDirty()) {
+          if (!window.confirm("Es gibt ungespeicherte E-Mail-Einstellungen. Bereich trotzdem wechseln?")) {
+            return;
+          }
+          if (typeof window.__wpLeadEmailDiscardDraft === "function") {
+            window.__wpLeadEmailDiscardDraft();
+          }
+        }
         activeTab = tabName;
         const isAdminUser = currentUser && (currentUser.role === "admin" || currentUser.username === "david");
         if (tabName === "admin" && !isAdminUser) {
@@ -2755,6 +3295,9 @@
 
         if (activeTab === "admin") {
           loadAdminPartners();
+          if (typeof window.wpEnsureLeadEmailLoaded === "function") {
+            window.wpEnsureLeadEmailLoaded();
+          }
         }
       }
       window.wpSwitchStudioTab = switchStudioTab;
@@ -4245,9 +4788,29 @@
       renderAdminPartners(FALLBACK_PARTNERS);
 
       window.wpUnlockStudioForAudit = function (asAdmin) {
+        window.__WP_AUDIT_MODE__ = true;
         if (asAdmin) {
+          window.wpAuthMe = {
+            authenticated: true,
+            is_platform: true,
+            is_partner_portal_allowed: true,
+            can_manage_team: true,
+            highest_role: "platform_owner",
+            email: "audit@magnet-xs.ch"
+          };
           enterStudio({ username: "david", display_name: "David Hügli", phone: "+41796326505", role: "admin" });
+          if (typeof window.wpSeedLeadEmailForAudit === "function") {
+            window.wpSeedLeadEmailForAudit();
+          }
         } else {
+          window.wpAuthMe = {
+            authenticated: true,
+            is_platform: false,
+            is_partner_portal_allowed: true,
+            can_manage_team: false,
+            highest_role: "agency_owner",
+            email: "partner@magnet-xs.ch"
+          };
           enterStudio({ username: "jenny", display_name: "Jenny Ettle (JE-MI)", phone: "+41782232180", role: "partner" });
         }
       };
@@ -4706,6 +5269,704 @@
           renderWpSsoSites(ssoSearchInput.value);
         });
       }
+
+      // =========================================================================
+      // FORMULAR-E-MAIL-ADMINISTRATION CONTROLLER (100 % DOM createElement/textContent)
+      // =========================================================================
+      (function initLeadEmailAdminModule() {
+        var elSection = document.getElementById("adminLeadEmailSection");
+        var elSearch = document.getElementById("leadEmailSearch");
+        var elSelect = document.getElementById("leadEmailTenantSelect");
+        var elBtnReload = document.getElementById("btnReloadLeadEmail");
+        var elMeta = document.getElementById("leadEmailTenantMeta");
+        var elForm = document.getElementById("leadEmailForm");
+        var elAliasPanel = document.getElementById("leadEmailAliasPanel");
+        var elAliasLocal = document.getElementById("leadEmailAliasLocal");
+        var elAliasSuffix = document.getElementById("leadEmailAliasSuffix");
+        var elCustomPanel = document.getElementById("leadEmailCustomPanel");
+        var elCustomInput = document.getElementById("leadEmailCustomInput");
+        var elBtnCheckDkim = document.getElementById("btnCheckResendDkim");
+        var elDkimStatus = document.getElementById("leadEmailDkimStatus");
+        var elChkVerified = document.getElementById("leadEmailDomainVerifiedChk");
+        var elDisplayName = document.getElementById("leadEmailDisplayName");
+        var elReplyTo = document.getElementById("leadEmailReplyTo");
+        var elBtnSave = document.getElementById("btnSaveLeadEmail");
+        var elBtnReset = document.getElementById("btnResetLeadEmail");
+        var elBanner = document.getElementById("leadEmailStatusBanner");
+        var elPrevFrom = document.getElementById("lePrevFrom");
+        var elPrevReplyCustomer = document.getElementById("lePrevReplyCustomer");
+        var elPrevReplyInternal = document.getElementById("lePrevReplyInternal");
+        var elPrevConfirm = document.getElementById("lePrevConfirm");
+        var elPrevFailover = document.getElementById("lePrevFailover");
+
+        if (!elSection || !elForm || !elSelect) return;
+
+        var modeCards = Array.prototype.slice.call(elSection.querySelectorAll(".le-mode-card"));
+        var modeRadios = Array.prototype.slice.call(elSection.querySelectorAll('input[name="leadEmailSenderMode"]'));
+        var confirmBtns = Array.prototype.slice.call(elSection.querySelectorAll(".le-tristate-btn"));
+
+        var FREEMAIL_SET = {
+          "gmail.com": true, "googlemail.com": true, "bluewin.ch": true, "gmx.ch": true,
+          "gmx.de": true, "gmx.net": true, "outlook.com": true, "hotmail.com": true,
+          "live.com": true, "yahoo.com": true, "icloud.com": true, "me.com": true,
+          "proton.me": true, "protonmail.com": true, "hispeed.ch": true, "sunrise.ch": true,
+          "web.de": true, "t-online.de": true
+        };
+
+        var state = {
+          loaded: false,
+          loading: false,
+          isSaving: false,
+          isCheckingDkim: false,
+          fileSha256: "",
+          stageAEmail: "anfrage@webpilot-mail.ch",
+          stageADomain: "webpilot-mail.ch",
+          tenants: [],
+          selectedSlug: "",
+          senderMode: "default",
+          confirmState: "default",
+          draftAliasLocal: "",
+          draftCustomEmail: "",
+          draftCustomConfirmed: false,
+          loadAbort: null,
+          loadGen: 0,
+          dkimAbort: null,
+          dkimGen: 0
+        };
+
+        function leadEmailFetch(apiPath, opts) {
+          var o = opts || {};
+          var method = String(o.method || "GET").toUpperCase();
+          var fetchOpts = {
+            method: method,
+            credentials: "include"
+          };
+          if (o.signal) fetchOpts.signal = o.signal;
+          if (method === "POST") {
+            fetchOpts.headers = { "Content-Type": "application/json" };
+            fetchOpts.body = JSON.stringify(o.body || {});
+          }
+          return fetch(apiPath, fetchOpts);
+        }
+
+        function getCurrentTenant() {
+          for (var i = 0; i < state.tenants.length; i++) {
+            if (state.tenants[i].base_slug === state.selectedSlug) return state.tenants[i];
+          }
+          return null;
+        }
+
+        function setBanner(kind, message, withReloadBtn) {
+          elBanner.textContent = "";
+          elBanner.className = "le-status-box";
+          if (!message) return;
+          elBanner.classList.add("is-visible");
+          if (kind === "success") elBanner.classList.add("is-success");
+          else if (kind === "warn") elBanner.classList.add("is-warn");
+          else if (kind === "error") elBanner.classList.add("is-error");
+
+          var txt = document.createElement("span");
+          txt.textContent = message;
+          elBanner.appendChild(txt);
+
+          if (withReloadBtn) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-secondary btn-sm";
+            btn.textContent = "Neu laden";
+            btn.addEventListener("click", function () {
+              loadLeadEmailRouting({ force: true, keepSlug: state.selectedSlug });
+            });
+            elBanner.appendChild(btn);
+          }
+        }
+
+        function setDkimBox(kind, text) {
+          elDkimStatus.className = "le-dkim-box";
+          if (kind === "ok") elDkimStatus.classList.add("is-ok");
+          else if (kind === "warn") elDkimStatus.classList.add("is-warn");
+          else if (kind === "err") elDkimStatus.classList.add("is-err");
+          elDkimStatus.textContent = text;
+        }
+
+        function isDirty() {
+          var t = getCurrentTenant();
+          if (!t) return false;
+          if (state.senderMode !== t.sender_mode) return true;
+          if (state.senderMode === "alias") {
+            if (String(elAliasLocal.value || "").trim().toLowerCase() !== String(t.alias_local || "").trim().toLowerCase()) return true;
+          }
+          if (state.senderMode === "custom_domain") {
+            if (String(elCustomInput.value || "").trim().toLowerCase() !== String(t.sender_email || "").trim().toLowerCase()) return true;
+          }
+          if (String(elDisplayName.value || "").trim() !== String(t.sender_display_name || "").trim()) return true;
+          if (String(elReplyTo.value || "").trim().toLowerCase() !== String(t.reply_to || "").trim().toLowerCase()) return true;
+          if (state.confirmState !== String(t.send_customer_confirmation || "default")) return true;
+          return false;
+        }
+
+        window.__wpLeadEmailIsDirty = isDirty;
+        window.__wpLeadEmailDiscardDraft = function () {
+          var t = getCurrentTenant();
+          if (t) applyTenantToForm(t, true);
+        };
+
+        window.addEventListener("beforeunload", function (ev) {
+          if (isDirty()) {
+            ev.preventDefault();
+            ev.returnValue = "";
+          }
+        });
+
+        function syncControlStates() {
+          var hasTenant = !!getCurrentTenant();
+          elBtnSave.disabled = state.isSaving || state.loading || !hasTenant;
+          elBtnReset.disabled = state.isSaving || state.loading || !hasTenant;
+          elBtnReload.disabled = state.loading || state.isSaving;
+          elBtnCheckDkim.disabled = state.isCheckingDkim || state.isSaving || !hasTenant;
+        }
+
+        function renderModeUI() {
+          modeCards.forEach(function (card) {
+            var m = card.getAttribute("data-mode");
+            card.classList.toggle("is-selected", m === state.senderMode);
+          });
+          modeRadios.forEach(function (r) {
+            r.checked = (r.value === state.senderMode);
+          });
+          elAliasPanel.classList.toggle("hidden", state.senderMode !== "alias");
+          elCustomPanel.classList.toggle("hidden", state.senderMode !== "custom_domain");
+          elAliasSuffix.textContent = "@" + state.stageADomain;
+          confirmBtns.forEach(function (b) {
+            b.classList.toggle("is-active", b.getAttribute("data-confirm-state") === state.confirmState);
+          });
+          updateLivePreview();
+          syncControlStates();
+        }
+
+        function renderMetaBadges(tenant) {
+          elMeta.textContent = "";
+          if (!tenant) {
+            var emptyB = document.createElement("span");
+            emptyB.className = "le-badge";
+            emptyB.textContent = "Kein Mandant gewählt";
+            elMeta.appendChild(emptyB);
+            return;
+          }
+
+          var liveBadge = document.createElement("span");
+          liveBadge.className = "le-badge " + (tenant.live_routing_enabled ? "is-live" : "is-preview");
+          liveBadge.textContent = tenant.live_routing_enabled ? "Live-Routing aktiv" : "Vorschau-Safe-Mode";
+          elMeta.appendChild(liveBadge);
+
+          var varBadge = document.createElement("span");
+          varBadge.className = "le-badge";
+          var vCount = Array.isArray(tenant.variant_keys) ? tenant.variant_keys.length : 1;
+          varBadge.textContent = (vCount === 1 ? "Eine Variante" : vCount + " Varianten") + ": " + (tenant.variant_keys || [tenant.base_slug]).join(", ");
+          elMeta.appendChild(varBadge);
+
+          if (tenant.default_email) {
+            var emailBadge = document.createElement("span");
+            emailBadge.className = "le-badge";
+            emailBadge.textContent = "Standard-Empfänger: " + tenant.default_email;
+            elMeta.appendChild(emailBadge);
+          }
+
+          if (tenant.variant_drift) {
+            var driftBadge = document.createElement("span");
+            driftBadge.className = "le-badge is-warn";
+            driftBadge.textContent = "Varianten-Drift erkannt: Speichern synchronisiert alle Varianten";
+            elMeta.appendChild(driftBadge);
+          }
+
+          if (tenant.live_routing_drift) {
+            var liveDriftBadge = document.createElement("span");
+            liveDriftBadge.className = "le-badge is-warn";
+            liveDriftBadge.textContent = "Unterschiedlicher Live-Routing-Status zwischen Varianten";
+            elMeta.appendChild(liveDriftBadge);
+          }
+
+          if (Array.isArray(tenant.route_confirmation_overrides) && tenant.route_confirmation_overrides.length > 0) {
+            var ovBadge = document.createElement("span");
+            ovBadge.className = "le-badge is-preview";
+            ovBadge.textContent = "Route-Overrides vorhanden (" + tenant.route_confirmation_overrides.length + "): bleiben unverändert";
+            elMeta.appendChild(ovBadge);
+          }
+        }
+
+        function updateLivePreview() {
+          var t = getCurrentTenant();
+          var companyFallback = t ? (t.company_name || t.base_slug) : "WebPilot";
+          var defaultEmpfänger = t && t.default_email ? t.default_email : "Standard-Empfänger des Mandanten";
+          var effectiveDisplay = String(elDisplayName.value || "").trim() || companyFallback;
+
+          var effectiveFrom = state.stageAEmail;
+          var failoverText = "Stufe A (" + state.stageAEmail + ") -> Kasserver-SMTP";
+          if (state.senderMode === "alias") {
+            var loc = String(elAliasLocal.value || "").trim().toLowerCase();
+            effectiveFrom = (loc ? loc : "<alias>") + "@" + state.stageADomain;
+            failoverText = "Stufe B (" + effectiveFrom + ") -> Stufe A (" + state.stageAEmail + ") -> Kasserver-SMTP";
+          } else if (state.senderMode === "custom_domain") {
+            var cust = String(elCustomInput.value || "").trim().toLowerCase();
+            effectiveFrom = cust || "<absender@kundendomain.ch>";
+            failoverText = "Stufe B (" + effectiveFrom + ") -> Stufe A (" + state.stageAEmail + ") -> Kasserver-SMTP";
+          }
+
+          var effectiveReplyCustomer = String(elReplyTo.value || "").trim() || defaultEmpfänger;
+          var confirmLabel = "Standard (System-Vorgabe aktiv bei Live-Routing)";
+          if (state.confirmState === "on") {
+            confirmLabel = t && !t.live_routing_enabled
+              ? "Ein (Vorgemerkt: löst erst aus, sobald Live-Routing aktiv ist)"
+              : "Ein (Kunden-Eingangsbestätigung aktiv)";
+          } else if (state.confirmState === "off") {
+            confirmLabel = "Aus (Hartes Opt-Out, kein Bestätigungsmail an Kunden)";
+          } else if (t && !t.live_routing_enabled) {
+            confirmLabel = "Standard (Im Vorschau-Safe-Mode pausiert bis Live-Routing)";
+          }
+
+          elPrevFrom.textContent = effectiveDisplay + " <" + effectiveFrom + ">";
+          elPrevReplyCustomer.textContent = effectiveReplyCustomer;
+          elPrevReplyInternal.textContent = "Besucher-E-Mail aus dem Formular (unverändert)";
+          elPrevConfirm.textContent = confirmLabel;
+          elPrevFailover.textContent = failoverText;
+        }
+
+        function applyTenantToForm(tenant, clearBanner) {
+          if (!tenant) return;
+          if (state.dkimAbort) {
+            try { state.dkimAbort.abort(); } catch (_e) {}
+            state.dkimAbort = null;
+          }
+          state.isCheckingDkim = false;
+
+          state.selectedSlug = tenant.base_slug;
+          state.senderMode = tenant.sender_mode || "default";
+          state.confirmState = tenant.send_customer_confirmation || "default";
+          state.draftAliasLocal = tenant.alias_local || tenant.base_slug;
+          state.draftCustomEmail = tenant.sender_mode === "custom_domain" ? (tenant.sender_email || "") : "";
+          state.draftCustomConfirmed = tenant.sender_mode === "custom_domain";
+
+          elAliasLocal.value = state.draftAliasLocal;
+          elCustomInput.value = state.draftCustomEmail;
+          elChkVerified.checked = state.draftCustomConfirmed;
+          elDisplayName.value = tenant.sender_display_name || "";
+          elDisplayName.placeholder = "Standard: " + (tenant.company_name || tenant.base_slug);
+          elReplyTo.value = tenant.reply_to || "";
+          elReplyTo.placeholder = tenant.default_email ? ("Standard: " + tenant.default_email) : "Standard: default_email des Mandanten";
+
+          setDkimBox("", "Klicke auf «Resend-DKIM prüfen», um den öffentlichen DNS-Eintrag (resend._domainkey) live abzufragen.");
+          renderMetaBadges(tenant);
+          renderModeUI();
+          if (clearBanner) setBanner("", "", false);
+        }
+
+        function renderTenantOptions(filterText) {
+          var q = String(filterText || "").trim().toLowerCase();
+          var prevSelected = state.selectedSlug;
+          elSelect.textContent = "";
+
+          var matches = state.tenants.filter(function (t) {
+            if (!q) return true;
+            var hay = (t.company_name + " " + t.base_slug + " " + (t.variant_keys || []).join(" ")).toLowerCase();
+            return hay.indexOf(q) !== -1;
+          });
+
+          if (!matches.length) {
+            var optEmpty = document.createElement("option");
+            optEmpty.value = "";
+            optEmpty.textContent = "Keine passenden Mandanten gefunden";
+            elSelect.appendChild(optEmpty);
+            return;
+          }
+
+          var foundPrev = false;
+          matches.forEach(function (t) {
+            var opt = document.createElement("option");
+            opt.value = t.base_slug;
+            var modeTag = t.sender_mode === "custom_domain" ? "Eigene Domain" : (t.sender_mode === "alias" ? "Alias" : "Standard");
+            opt.textContent = t.company_name + " (" + t.base_slug + " · " + modeTag + ")";
+            if (t.base_slug === prevSelected) foundPrev = true;
+            elSelect.appendChild(opt);
+          });
+
+          if (foundPrev) {
+            elSelect.value = prevSelected;
+          } else {
+            elSelect.value = matches[0].base_slug;
+            applyTenantToForm(matches[0], true);
+          }
+        }
+
+        async function loadLeadEmailRouting(opts) {
+          var o = opts || {};
+          if (window.__WP_AUDIT_MODE__) {
+            if (!state.loaded && typeof window.wpSeedLeadEmailForAudit === "function") {
+              window.wpSeedLeadEmailForAudit();
+            }
+            return;
+          }
+          if (!window.wpAuthMe || window.wpAuthMe.is_platform !== true) {
+            elSection.classList.add("hidden");
+            return;
+          }
+          elSection.classList.remove("hidden");
+
+          if (state.loadAbort) {
+            try { state.loadAbort.abort(); } catch (_e) {}
+          }
+          var controller = new AbortController();
+          state.loadAbort = controller;
+          var gen = ++state.loadGen;
+          state.loading = true;
+          syncControlStates();
+
+          try {
+            var res = await leadEmailFetch("/api/partner/admin/lead-email-routing", {
+              method: "GET",
+              signal: controller.signal
+            });
+            if (gen !== state.loadGen) return;
+            var data = await res.json().catch(function () { return {}; });
+            if (!res.ok || !data.ok) {
+              setBanner("error", data.error || ("Laden fehlgeschlagen (HTTP " + res.status + ")."), false);
+              return;
+            }
+            state.loaded = true;
+            state.fileSha256 = data.file_sha256 || "";
+            state.stageAEmail = data.stage_a_email || "anfrage@webpilot-mail.ch";
+            state.stageADomain = data.stage_a_domain || "webpilot-mail.ch";
+            state.tenants = Array.isArray(data.tenants) ? data.tenants : [];
+
+            var targetSlug = o.keepSlug || state.selectedSlug;
+            var chosen = null;
+            for (var i = 0; i < state.tenants.length; i++) {
+              if (state.tenants[i].base_slug === targetSlug) {
+                chosen = state.tenants[i];
+                break;
+              }
+            }
+            if (!chosen && state.tenants.length > 0) chosen = state.tenants[0];
+            state.selectedSlug = chosen ? chosen.base_slug : "";
+            renderTenantOptions(elSearch ? elSearch.value : "");
+            if (chosen) {
+              elSelect.value = chosen.base_slug;
+              applyTenantToForm(chosen, !o.keepBanner);
+            }
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+            if (gen !== state.loadGen) return;
+            setBanner("error", "Verbindung zum E-Mail-Routing-Backend fehlgeschlagen.", false);
+          } finally {
+            if (gen === state.loadGen) {
+              state.loading = false;
+              state.loadAbort = null;
+              syncControlStates();
+            }
+          }
+        }
+
+        async function checkCustomDomainDkim() {
+          var emailVal = String(elCustomInput.value || "").trim().toLowerCase();
+          var atIdx = emailVal.indexOf("@");
+          var dom = atIdx > 0 ? emailVal.slice(atIdx + 1) : emailVal;
+          dom = dom.replace(/\.+$/, "");
+          if (!dom || dom.indexOf(".") === -1) {
+            setDkimBox("err", "Bitte zuerst eine gültige E-Mail-Adresse auf der Kundendomain eingeben.");
+            return;
+          }
+
+          if (window.__WP_AUDIT_MODE__) {
+            setDkimBox("ok", "Audit-Vorschau: DKIM-Eintrag unter resend._domainkey." + dom + " prüfbar.");
+            return;
+          }
+
+          if (state.dkimAbort) {
+            try { state.dkimAbort.abort(); } catch (_e) {}
+          }
+          var controller = new AbortController();
+          state.dkimAbort = controller;
+          var gen = ++state.dkimGen;
+          state.isCheckingDkim = true;
+          syncControlStates();
+          setDkimBox("", "Prüfe DNS TXT resend._domainkey." + dom + " ...");
+
+          try {
+            var url = "/api/partner/admin/lead-email-routing/check-domain?domain=" + encodeURIComponent(dom);
+            var res = await leadEmailFetch(url, { method: "GET", signal: controller.signal });
+            if (gen !== state.dkimGen) return;
+            var data = await res.json().catch(function () { return {}; });
+            if (!res.ok || !data.ok) {
+              setDkimBox("err", data.error || ("DNS-Prüfung fehlgeschlagen (HTTP " + res.status + ")."));
+              return;
+            }
+            if (data.is_synthetic || data.is_freemail || data.is_stage_a_domain) {
+              setDkimBox("err", data.note || "Diese Domain ist für Eigene Kundendomain gesperrt.");
+            } else if (data.dkim_found) {
+              setDkimBox("ok", data.note || ("DKIM-Eintrag gefunden (" + data.dkim_record_host + ")."));
+            } else {
+              setDkimBox("warn", data.note || ("Kein DKIM-Eintrag unter " + data.dkim_record_host + " gefunden."));
+            }
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+            if (gen !== state.dkimGen) return;
+            setDkimBox("err", "DNS-Prüfung konnte nicht erreicht werden.");
+          } finally {
+            if (gen === state.dkimGen) {
+              state.isCheckingDkim = false;
+              state.dkimAbort = null;
+              syncControlStates();
+            }
+          }
+        }
+
+        async function saveLeadEmailConfig(ev) {
+          ev.preventDefault();
+          if (state.isSaving) return;
+          var tenant = getCurrentTenant();
+          if (!tenant) {
+            setBanner("error", "Bitte zuerst einen Mandanten auswählen.", false);
+            return;
+          }
+
+          var dnVal = String(elDisplayName.value || "").trim();
+          if (dnVal.indexOf("\u00df") !== -1) {
+            setBanner("error", "Bitte ss statt Eszett im Absender-Anzeigenamen verwenden.", false);
+            return;
+          }
+          if (dnVal.length > 100) {
+            setBanner("error", "Absender-Anzeigename darf maximal 100 Zeichen lang sein.", false);
+            return;
+          }
+
+          var payload = {
+            base_slug: tenant.base_slug,
+            expected_file_sha256: state.fileSha256,
+            request_id: "le-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10),
+            sender_mode: state.senderMode,
+            sender_display_name: dnVal,
+            reply_to: String(elReplyTo.value || "").trim(),
+            send_customer_confirmation: state.confirmState
+          };
+
+          if (state.senderMode === "alias") {
+            var loc = String(elAliasLocal.value || "").trim().toLowerCase();
+            if (!loc || loc === "anfrage" || loc.indexOf("..") !== -1 || !/^[a-z0-9](?:[a-z0-9.-]{0,61}[a-z0-9])?$/.test(loc)) {
+              setBanner("error", "Bitte einen gültigen Firmen-Alias eingeben (z. B. hochuli, nicht anfrage).", false);
+              return;
+            }
+            payload.alias_local = loc;
+          } else if (state.senderMode === "custom_domain") {
+            var custEmail = String(elCustomInput.value || "").trim().toLowerCase();
+            var parts = custEmail.split("@");
+            if (parts.length !== 2 || !parts[0] || !parts[1] || parts[1].indexOf(".") === -1) {
+              setBanner("error", "Bitte eine gültige Absender-E-Mail-Adresse auf der Kundendomain eingeben.", false);
+              return;
+            }
+            if (FREEMAIL_SET[parts[1]]) {
+              setBanner("error", "Freemail-Domains sind als eigene Absenderdomain nicht erlaubt.", false);
+              return;
+            }
+            if (!elChkVerified.checked) {
+              setBanner("error", "Bitte zuerst bestätigen, dass die Kundendomain in Resend verifiziert ist.", false);
+              return;
+            }
+            payload.sender_email = custEmail;
+            payload.resend_domain_verified_confirmed = true;
+          }
+
+          if (window.__WP_AUDIT_MODE__) {
+            setBanner("success", "Audit-Modus: Speichern-Validierung bestanden (kein Server-Write).", false);
+            return;
+          }
+
+          state.isSaving = true;
+          syncControlStates();
+          setBanner("", "", false);
+
+          try {
+            var res = await leadEmailFetch("/api/partner/admin/lead-email-routing", {
+              method: "POST",
+              body: payload
+            });
+            var data = await res.json().catch(function () { return {}; });
+            if (res.status === 409) {
+              setBanner("warn", data.error || "Konfiguration wurde zwischenzeitlich geändert. Bitte neu laden.", true);
+              return;
+            }
+            if (!res.ok || !data.ok) {
+              setBanner("error", data.error || ("Speichern fehlgeschlagen (HTTP " + res.status + ")."), false);
+              return;
+            }
+
+            if (data.file_sha256) state.fileSha256 = data.file_sha256;
+            if (data.tenant) {
+              for (var i = 0; i < state.tenants.length; i++) {
+                if (state.tenants[i].base_slug === data.tenant.base_slug) {
+                  state.tenants[i] = data.tenant;
+                  break;
+                }
+              }
+              renderTenantOptions(elSearch ? elSearch.value : "");
+              elSelect.value = data.tenant.base_slug;
+              applyTenantToForm(data.tenant, false);
+            }
+
+            if (data.changed === false) {
+              setBanner("success", "Keine Änderungen nötig: Konfiguration ist bereits auf diesem Stand.", false);
+            } else if (data.git_pushed === false || data.warning) {
+              setBanner("warn", data.warning || "Lokal gespeichert, aber Git-Push fehlgeschlagen.", false);
+            } else {
+              var nVar = Array.isArray(data.updated_variants) ? data.updated_variants.length : 1;
+              var varText = nVar === 1 ? "eine Variante" : (nVar + " Varianten");
+              setBanner("success", "Gespeichert und synchronisiert (" + varText + ") sowie via Git versioniert.", false);
+            }
+          } catch (_err) {
+            setBanner("error", "Netzwerkfehler beim Speichern der E-Mail-Konfiguration.", false);
+          } finally {
+            state.isSaving = false;
+            syncControlStates();
+          }
+        }
+
+        // Event bindings
+        elSearch.addEventListener("input", function () {
+          renderTenantOptions(elSearch.value);
+        });
+
+        elSelect.addEventListener("change", function () {
+          var nextSlug = elSelect.value;
+          if (nextSlug === state.selectedSlug) return;
+          if (isDirty()) {
+            if (!window.confirm("Es gibt ungespeicherte E-Mail-Einstellungen. Mandant trotzdem wechseln?")) {
+              elSelect.value = state.selectedSlug;
+              return;
+            }
+          }
+          var found = null;
+          for (var i = 0; i < state.tenants.length; i++) {
+            if (state.tenants[i].base_slug === nextSlug) {
+              found = state.tenants[i];
+              break;
+            }
+          }
+          if (found) applyTenantToForm(found, true);
+        });
+
+        elBtnReload.addEventListener("click", function () {
+          if (isDirty()) {
+            if (!window.confirm("Ungespeicherte Änderungen verwerfen und neu vom Server laden?")) return;
+          }
+          loadLeadEmailRouting({ force: true, keepSlug: state.selectedSlug });
+        });
+
+        modeRadios.forEach(function (radio) {
+          radio.addEventListener("change", function () {
+            if (state.senderMode === "alias") state.draftAliasLocal = elAliasLocal.value;
+            if (state.senderMode === "custom_domain") {
+              state.draftCustomEmail = elCustomInput.value;
+              state.draftCustomConfirmed = elChkVerified.checked;
+            }
+            state.senderMode = radio.value;
+            elAliasLocal.value = state.draftAliasLocal;
+            elCustomInput.value = state.draftCustomEmail;
+            elChkVerified.checked = state.draftCustomConfirmed;
+            renderModeUI();
+          });
+        });
+
+        confirmBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.confirmState = btn.getAttribute("data-confirm-state") || "default";
+            renderModeUI();
+          });
+        });
+
+        [elAliasLocal, elCustomInput, elDisplayName, elReplyTo].forEach(function (inp) {
+          inp.addEventListener("input", updateLivePreview);
+        });
+        elChkVerified.addEventListener("change", function () {
+          state.draftCustomConfirmed = elChkVerified.checked;
+        });
+
+        elBtnCheckDkim.addEventListener("click", checkCustomDomainDkim);
+        elForm.addEventListener("submit", saveLeadEmailConfig);
+        elBtnReset.addEventListener("click", function () {
+          var t = getCurrentTenant();
+          if (t) applyTenantToForm(t, true);
+        });
+
+        window.wpEnsureLeadEmailLoaded = function () {
+          if (!state.loaded) {
+            loadLeadEmailRouting({ force: false });
+          }
+        };
+
+        window.wpSeedLeadEmailForAudit = function () {
+          state.loaded = true;
+          state.fileSha256 = "0000000000000000000000000000000000000000000000000000000000000000";
+          state.stageAEmail = "anfrage@webpilot-mail.ch";
+          state.stageADomain = "webpilot-mail.ch";
+          state.tenants = [
+            {
+              base_slug: "hochuli",
+              company_name: "Hochuli Schlossrued AG",
+              default_email: "info@hochuli-schlossrued.ch",
+              partner_id: "david",
+              variant_keys: ["hochuli"],
+              variant_count: 1,
+              variant_drift: false,
+              live_routing_enabled: false,
+              live_routing_drift: false,
+              route_confirmation_overrides: [],
+              sender_mode: "default",
+              alias_local: "",
+              sender_email: "",
+              sender_display_name: "",
+              reply_to: "",
+              send_customer_confirmation: "default"
+            },
+            {
+              base_slug: "joma",
+              company_name: "JOMA Solar GmbH",
+              default_email: "info@joma-solar.ch",
+              partner_id: "david",
+              variant_keys: ["joma", "joma-v1", "joma-v2", "joma-vollversion", "joma-vv"],
+              variant_count: 5,
+              variant_drift: false,
+              live_routing_enabled: true,
+              live_routing_drift: false,
+              route_confirmation_overrides: [],
+              sender_mode: "alias",
+              alias_local: "joma",
+              sender_email: "joma@webpilot-mail.ch",
+              sender_display_name: "JOMA Solar GmbH",
+              reply_to: "anfragen@joma-solar.ch",
+              send_customer_confirmation: "on"
+            }
+          ];
+          state.selectedSlug = "hochuli";
+          renderTenantOptions("");
+          elSelect.value = "hochuli";
+          applyTenantToForm(state.tenants[0], true);
+        };
+
+        window.wpSelectLeadEmailModeForAudit = function (mode) {
+          if (!state.loaded && typeof window.wpSeedLeadEmailForAudit === "function") {
+            window.wpSeedLeadEmailForAudit();
+          }
+          state.senderMode = mode || "custom_domain";
+          if (state.senderMode === "custom_domain") {
+            elCustomInput.value = "anfrage@hochuli-schlossrued.ch";
+            state.draftCustomEmail = elCustomInput.value;
+            elDisplayName.value = "Hochuli Schlossrued AG";
+            elReplyTo.value = "info@hochuli-schlossrued.ch";
+            elChkVerified.checked = true;
+            state.draftCustomConfirmed = true;
+            setDkimBox("ok", "DKIM-Eintrag unter resend._domainkey.hochuli-schlossrued.ch gefunden. Verifikation im Resend-Dashboard zusätzlich bestätigen.");
+          }
+          renderModeUI();
+        };
+      })();
 
       // Zero-Trust Session-Bootstrap über HttpOnly Cookie (/api/auth/me)
       (async function bootstrapPartnerSession() {
