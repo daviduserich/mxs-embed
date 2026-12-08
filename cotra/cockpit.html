@@ -3980,6 +3980,241 @@ body {
   opacity: 0.32 !important;
   cursor: not-allowed !important;
 }
+#acp-sections-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 20px;
+}
+#acp-sections-grid.is-list-view {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+.acp-sections-toolbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.acp-sections-view-switch {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+.acp-view-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 11px;
+  min-height: 32px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.acp-view-switch-btn:hover {
+  color: #ffffff;
+}
+.acp-view-switch-btn.is-active {
+  background: rgba(240, 133, 45, 0.18);
+  color: #ffa858;
+}
+.acp-sections-order-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: rgba(240, 133, 45, 0.10);
+  border: 1px solid rgba(240, 133, 45, 0.35);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+}
+.acp-sections-order-bar.is-dirty {
+  display: flex !important;
+}
+.acp-sections-order-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 600;
+}
+.acp-sections-order-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: #f0852d;
+  flex-shrink: 0;
+}
+.acp-sections-order-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.acp-sec-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  min-width: 32px;
+  height: 44px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #94a3b8;
+  cursor: grab;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.acp-sec-drag-handle:hover {
+  background: rgba(240, 133, 45, 0.14);
+  border-color: rgba(240, 133, 45, 0.40);
+  color: #ffa858;
+}
+.acp-sec-drag-handle:active {
+  cursor: grabbing;
+}
+.acp-sec-fixed-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  min-width: 32px;
+  height: 44px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #64748b;
+  opacity: 0.6;
+  cursor: not-allowed;
+  flex-shrink: 0;
+}
+#acp-sections-grid.is-list-view .acp-section-card {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 14px !important;
+  padding: 12px 16px !important;
+  transform: none !important;
+}
+#acp-sections-grid.is-list-view .acp-section-card:hover {
+  transform: none !important;
+}
+.acp-section-card:not(.is-list-row) .acp-sec-row-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.acp-section-card:not(.is-list-row) .acp-sec-mini-stage {
+  flex: 1 1 auto;
+}
+.acp-section-card.is-list-row .acp-sec-row-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.acp-section-card.is-list-row .acp-sec-mini-stage {
+  width: 148px !important;
+  min-width: 148px !important;
+  height: 84px !important;
+}
+.acp-section-card.is-list-row .acp-sec-mini-stage.is-compact-stage {
+  height: 84px !important;
+}
+.acp-section-card.is-list-row .acp-sec-mini-iframe {
+  width: 667% !important;
+  height: 560px !important;
+  transform: scale(0.15) !important;
+}
+.acp-section-card.is-list-row .acp-sec-mini-stage.is-compact-stage .acp-sec-mini-iframe {
+  height: 560px !important;
+}
+.acp-section-card.is-list-row .acp-sec-info-col {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.acp-section-card.is-list-row .acp-sec-head {
+  margin-bottom: 6px !important;
+  justify-content: flex-start !important;
+  flex-wrap: wrap !important;
+}
+.acp-section-card.is-list-row .acp-sec-title {
+  margin: 0 0 6px 0 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.acp-section-card.is-list-row .acp-sec-actions {
+  border-top: none !important;
+  padding-top: 0 !important;
+  flex-shrink: 0 !important;
+  flex-wrap: nowrap !important;
+  margin-left: auto !important;
+}
+.acp-section-card.is-list-row .acp-sec-actions .acp-btn-secondary {
+  flex: 0 0 auto !important;
+  padding: 7px 11px !important;
+}
+.acp-section-card.is-dragging {
+  opacity: 0.45 !important;
+  border-color: rgba(240, 133, 45, 0.55) !important;
+}
+.acp-section-card.is-drop-before {
+  box-shadow: inset 0 3px 0 0 #f0852d !important;
+  border-top-color: #f0852d !important;
+}
+.acp-section-card.is-drop-after {
+  box-shadow: inset 0 -3px 0 0 #f0852d !important;
+  border-bottom-color: #f0852d !important;
+}
+#acp-new-section-modal select,
+#acp-new-section-modal input[type="text"],
+#acp-new-section-modal textarea {
+  font-size: 16px !important;
+}
+@media (max-width: 860px) {
+  #acp-sections-grid.is-list-view .acp-section-card {
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+    padding: 12px !important;
+  }
+  .acp-section-card.is-list-row .acp-sec-mini-stage {
+    width: 112px !important;
+    min-width: 112px !important;
+    height: 64px !important;
+  }
+  .acp-section-card.is-list-row .acp-sec-actions {
+    width: 100% !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    padding-top: 10px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    margin-left: 0 !important;
+  }
+  .acp-btn-reorder,
+  .acp-sec-drag-handle {
+    min-width: 36px !important;
+    min-height: 36px !important;
+  }
+}
 #acp-new-page-modal .acp-modal {
   max-width: 780px !important;
   width: calc(100% - 24px) !important;
@@ -5689,6 +5924,12 @@ html.acp-cockpit-light-mode #acp-btn-open-new-page,
 body.acp-cockpit-light-mode #acp-btn-open-new-page,
 html.acp-cockpit-light-mode .acp-btn-reorder,
 body.acp-cockpit-light-mode .acp-btn-reorder,
+html.acp-cockpit-light-mode .acp-sec-drag-handle,
+body.acp-cockpit-light-mode .acp-sec-drag-handle,
+html.acp-cockpit-light-mode #acp-sections-order-bar,
+body.acp-cockpit-light-mode #acp-sections-order-bar,
+html.acp-cockpit-light-mode #acp-btn-open-new-section,
+body.acp-cockpit-light-mode #acp-btn-open-new-section,
 html.acp-cockpit-light-mode #acp-directory-modal,
 body.acp-cockpit-light-mode #acp-directory-modal,
 html.acp-cockpit-light-mode #acp-help-modal,
@@ -6556,7 +6797,7 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
           <span>Farben &amp; KI-Design («Vibe-Coding»)</span>
         </button>
-        <button type="button" class="acp-btn-primary" onclick="acpOpenNewSectionModal()">
+        <button type="button" id="acp-btn-open-new-section" class="acp-btn-primary" onclick="acpOpenNewSectionModal()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span>Neue Sektion erstellen</span>
         </button>
@@ -6574,15 +6815,44 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
           </span>
           <span style="font-size: 13px; color: #e2e8f0; line-height: 1.45;">
-            <strong style="color: #ffffff;">Direkt-Navigation &amp; KI-Assistent:</strong> Klicke auf eine Miniatur-Vorschau, um im Simulator direkt zum Abschnitt zu springen, oder wähle <em>«Mit KI anpassen»</em> für geführte Text- und Layout-Vorschläge.
+            <strong style="color: #ffffff;">Reihenfolge &amp; KI-Assistent:</strong> Ziehe Zeilen am Griff nach oben oder unten und bestätige mit <em>«Reihenfolge online stellen»</em>. Ein Klick auf die Vorschau springt direkt zur Stelle.
           </span>
         </div>
-        <div style="font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 600; color: #cbd5e1; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.09); padding: 4px 10px; border-radius: 4px;" id="acp-sections-count-badge">
-          Abschnitte werden geladen...
+        <div class="acp-sections-toolbar-right">
+          <div class="acp-sections-view-switch" role="tablist" aria-label="Darstellung der Sektionen">
+            <button type="button" id="acp-btn-view-list" class="acp-view-switch-btn is-active" onclick="acpSetSectionsViewMode('list')" role="tab" aria-selected="true" title="Zeilenweise Liste">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              <span>Liste</span>
+            </button>
+            <button type="button" id="acp-btn-view-grid" class="acp-view-switch-btn" onclick="acpSetSectionsViewMode('grid')" role="tab" aria-selected="false" title="Kachel-Übersicht">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              <span>Kacheln</span>
+            </button>
+          </div>
+          <div style="font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 600; color: #cbd5e1; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.09); padding: 4px 10px; border-radius: 4px;" id="acp-sections-count-badge">
+            Abschnitte werden geladen...
+          </div>
         </div>
       </div>
 
-      <div id="acp-sections-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 20px;">
+      <div id="acp-sections-order-bar" class="acp-sections-order-bar" style="display:none;">
+        <div class="acp-sections-order-info">
+          <span class="acp-sections-order-dot"></span>
+          <span id="acp-sections-order-status">Reihenfolge geändert (noch nicht online).</span>
+        </div>
+        <div class="acp-sections-order-actions">
+          <button type="button" id="acp-btn-reset-order" class="acp-btn-secondary" onclick="acpResetPendingSectionOrder()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Zurücksetzen</span>
+          </button>
+          <button type="button" id="acp-btn-commit-order" class="acp-btn-primary" onclick="acpCommitPendingSectionOrder()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Reihenfolge online stellen</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="acp-sections-grid" class="is-list-view">
       </div>
     </div>
   </div>
@@ -6677,15 +6947,18 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
     </div>
 
     <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:14px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-      <span style="font-size:13px; color:#cbd5e1;">Schritt A: Abgestimmten KI-Prompt für ChatGPT oder Claude kopieren:</span>
+      <div style="flex:1 1 320px;">
+        <div style="font-size:13px; color:#f8fafc; font-weight:600;">Schritt A: Interview-Coach inkl. Website-Design kopieren</div>
+        <div style="font-size:12px; color:#94a3b8; margin-top:3px; line-height:1.45;">Die KI startet mit 3 bis 5 kurzen Fragen (kein Code vorab), oder du lädst direkt dein eigenes Dokument in ChatGPT oder Claude hoch.</div>
+      </div>
       <button type="button" class="acp-btn-secondary" onclick="acpCopyGeneratedNewSectionPrompt()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span>Prompt kopieren</span>
+        <span>Interview-Prompt kopieren</span>
       </button>
     </div>
 
-    <label style="display:block; font-size:12.5px; font-weight:600; color:#cbd5e1; margin-bottom:6px;">Schritt B: Erstellten Code der KI hier einfügen:</label>
-    <textarea id="acp-new-sec-code-input" rows="8" style="width:100%; background:#07090e; border:1px solid rgba(255,255,255,0.14); border-radius:8px; color:#e2e8f0; font-family:'JetBrains Mono',monospace; font-size:12px; padding:12px; box-sizing:border-box; resize:vertical;" placeholder="<section class='section-wrap' data-section='...'>&#10;  ...&#10;</section>"></textarea>
+    <label style="display:block; font-size:12.5px; font-weight:600; color:#cbd5e1; margin-bottom:6px;">Schritt B: Erstellten Abschnitt der KI hier einfügen:</label>
+    <textarea id="acp-new-sec-code-input" rows="8" style="width:100%; background:#07090e; border:1px solid rgba(255,255,255,0.14); border-radius:8px; color:#e2e8f0; font-family:'JetBrains Mono',monospace; font-size:16px; padding:12px; box-sizing:border-box; resize:vertical;" placeholder="<section class='section-wrap' data-section='...'>&#10;  ...&#10;</section>"></textarea>
     
     <div id="acp-new-airbag-status" style="margin-top:10px; font-size:12.5px; display:none;"></div>
 
@@ -6693,7 +6966,7 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
       <button type="button" class="acp-btn-secondary" onclick="acpCloseNewSectionModal()">Abbrechen</button>
       <button type="button" class="acp-btn-primary" id="acp-btn-apply-new" onclick="acpSubmitNewSection()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-        <span>Neue Sektion einhängen &amp; aktivieren</span>
+        <span>Neue Sektion online stellen</span>
       </button>
     </div>
   </div>
@@ -8344,7 +8617,7 @@ function acpFetchServerLog() {
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
 var ACP_COCKPIT_VERSION = "v4.0.0";
-var ACP_COCKPIT_BUILD = "2026-12-08 10:20";
+var ACP_COCKPIT_BUILD = "2026-12-08 11:06";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -8445,6 +8718,17 @@ var acpActiveReplacePageGen = 0;
 var acpReplaceAbortCtrl = null;
 var acpNewSectionInFlight = false;
 var acpNewAbortCtrl = null;
+var acpSectionsViewMode = "list";
+try {
+  var _savedSecView = localStorage.getItem("acp_sections_view_mode");
+  if (_savedSecView === "list" || _savedSecView === "grid") acpSectionsViewMode = _savedSecView;
+} catch (_) {}
+var acpCommittedMovableOrder = [];
+var acpPendingSectionOrder = null;
+var acpMovableGroupsByFile = {};
+var acpMovableGroupById = {};
+var acpReorderAbortCtrl = null;
+var acpDraggingSectionId = null;
 
 function acpResolveActiveClientSlug() {
   var explicitRaw = (typeof window !== "undefined" && window.ACP_CURRENT_CLIENT != null)
@@ -8651,7 +8935,7 @@ document.addEventListener("keydown", function(e) {
       return;
     }
     var sm = document.getElementById("acp-sections-modal");
-    if (sm && sm.classList.contains("is-open")) acpToggleSectionsModal();
+    if (sm && sm.classList.contains("is-open")) { acpToggleSectionsModal(); return; }
     var rm = document.getElementById("acp-replace-section-modal");
     if (rm && rm.style.display !== "none") acpCloseReplaceSectionModal();
     var npm = document.getElementById("acp-new-page-modal");
@@ -8983,6 +9267,11 @@ function acpSyncCockpitToIframeLocation(frame) {
   acpScannedSections = [];
   if (matchedJob.id !== prevJobId) {
     acpCurrentPageLoadGen++;
+    acpPendingSectionOrder = null;
+    acpCommittedMovableOrder = [];
+    if (typeof acpUpdateSectionsOrderBar === "function") acpUpdateSectionsOrderBar();
+    if (acpReorderAbortCtrl) { try { acpReorderAbortCtrl.abort(); } catch(_) {} acpReorderAbortCtrl = null; }
+    acpSectionReordering = false;
     if (acpReplaceAbortCtrl) { try { acpReplaceAbortCtrl.abort(); } catch(_) {} acpReplaceAbortCtrl = null; }
     if (acpNewAbortCtrl) { try { acpNewAbortCtrl.abort(); } catch(_) {} acpNewAbortCtrl = null; }
     activeJobId = matchedJob.id;
@@ -9001,6 +9290,11 @@ function acpSyncCockpitToIframeLocation(frame) {
 
 function acpSwitchJob(jobId, forceReload) {
   acpCurrentPageLoadGen++;
+  acpPendingSectionOrder = null;
+  acpCommittedMovableOrder = [];
+  if (typeof acpUpdateSectionsOrderBar === "function") acpUpdateSectionsOrderBar();
+  if (acpReorderAbortCtrl) { try { acpReorderAbortCtrl.abort(); } catch(_) {} acpReorderAbortCtrl = null; }
+  acpSectionReordering = false;
   if (acpReplaceAbortCtrl) { try { acpReplaceAbortCtrl.abort(); } catch(_) {} acpReplaceAbortCtrl = null; }
   if (acpNewAbortCtrl) { try { acpNewAbortCtrl.abort(); } catch(_) {} acpNewAbortCtrl = null; }
   if (acpMediaPickerContext && typeof acpCloseImagesModal === "function") acpCloseImagesModal();
@@ -11598,21 +11892,400 @@ var ACP_ICONS = {
   check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
   x: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
   arrowUp: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>',
-  arrowDown: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>'
+  arrowDown: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>',
+  grip: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>',
+  lock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
 };
 
 var acpSectionsModalOpen = false;
 var acpScannedSections = [];
 var acpActiveEditSectionId = null;
 
+function acpUpdateSectionsOrderBar() {
+  var bar = document.getElementById("acp-sections-order-bar");
+  var statusEl = document.getElementById("acp-sections-order-status");
+  var resetBtn = document.getElementById("acp-btn-reset-order");
+  var commitBtn = document.getElementById("acp-btn-commit-order");
+  if (!bar) return;
+  if (acpIsLightMode() || !acpPendingSectionOrder) {
+    bar.style.display = "none";
+    bar.classList.remove("is-dirty");
+    return;
+  }
+  bar.style.display = "flex";
+  bar.classList.add("is-dirty");
+  if (statusEl) {
+    statusEl.textContent = "Reihenfolge geändert – noch nicht online.";
+  }
+  if (resetBtn) resetBtn.disabled = !!acpSectionReordering;
+  if (commitBtn) {
+    commitBtn.disabled = !!acpSectionReordering;
+    commitBtn.innerHTML = acpSectionReordering
+      ? "<span>Speichere Reihenfolge...</span>"
+      : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Reihenfolge online stellen</span>';
+  }
+}
+
+function acpConfirmDiscardPendingOrder(actionLabel) {
+  if (!acpPendingSectionOrder) return true;
+  if (acpSectionReordering) {
+    return window.confirm("Die neue Reihenfolge wird gerade gespeichert. Vorgang wirklich abbrechen?");
+  }
+  var ok = window.confirm(
+    "Die geänderte Sektions-Reihenfolge wurde noch nicht online gestellt. Änderungen verwerfen und " +
+    (actionLabel || "fortfahren") + "?"
+  );
+  if (ok) {
+    acpPendingSectionOrder = null;
+    acpUpdateSectionsOrderBar();
+  }
+  return ok;
+}
+
+function acpSetSectionsViewMode(mode) {
+  acpSectionsViewMode = (mode === "grid") ? "grid" : "list";
+  try { localStorage.setItem("acp_sections_view_mode", acpSectionsViewMode); } catch (_) {}
+  var grid = document.getElementById("acp-sections-grid");
+  var btnList = document.getElementById("acp-btn-view-list");
+  var btnGrid = document.getElementById("acp-btn-view-grid");
+  if (grid) {
+    grid.classList.toggle("is-list-view", acpSectionsViewMode === "list");
+    var cards = grid.querySelectorAll(".acp-section-card");
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].classList.toggle("is-list-row", acpSectionsViewMode === "list");
+    }
+  }
+  if (btnList) {
+    btnList.classList.toggle("is-active", acpSectionsViewMode === "list");
+    btnList.setAttribute("aria-selected", acpSectionsViewMode === "list" ? "true" : "false");
+  }
+  if (btnGrid) {
+    btnGrid.classList.toggle("is-active", acpSectionsViewMode === "grid");
+    btnGrid.setAttribute("aria-selected", acpSectionsViewMode === "grid" ? "true" : "false");
+  }
+}
+
+function acpApplyMovableGroupsForFile(targetFile, groupsList) {
+  if (!targetFile || !Array.isArray(groupsList)) return;
+  acpMovableGroupsByFile[targetFile] = groupsList;
+  var map = {};
+  for (var gi = 0; gi < groupsList.length; gi++) {
+    var grp = Array.isArray(groupsList[gi]) ? groupsList[gi] : [];
+    for (var si = 0; si < grp.length; si++) {
+      if (grp[si]) map[grp[si]] = gi;
+    }
+  }
+  acpMovableGroupById = map;
+}
+
+function acpDetectMovableGroupsInIframe(doc, movableSecs) {
+  var groups = [];
+  if (!Array.isArray(movableSecs) || movableSecs.length === 0) return groups;
+  if (!doc) return [movableSecs.map(function(s) { return s.id; })];
+  var currentGroup = [movableSecs[0].id];
+  var prevEl = doc.querySelector('[data-section="' + movableSecs[0].id + '"]') || doc.getElementById(movableSecs[0].id);
+  for (var i = 1; i < movableSecs.length; i++) {
+    var curSec = movableSecs[i];
+    var curEl = doc.querySelector('[data-section="' + curSec.id + '"]') || doc.getElementById(curSec.id);
+    var sameGroup = false;
+    if (prevEl && curEl && prevEl.parentElement && prevEl.parentElement === curEl.parentElement) {
+      sameGroup = true;
+      var sib = prevEl.nextSibling;
+      while (sib && sib !== curEl) {
+        if (sib.nodeType === 1) {
+          var tn = (sib.tagName || "").toUpperCase();
+          if (tn === "HEADER" || tn === "FOOTER" || tn === "MAIN" || tn === "SCRIPT" || tn === "SECTION") {
+            sameGroup = false;
+            break;
+          }
+          if (sib.querySelector && sib.querySelector("main, header, footer, script, section")) {
+            sameGroup = false;
+            break;
+          }
+        }
+        sib = sib.nextSibling;
+      }
+    }
+    if (sameGroup) {
+      currentGroup.push(curSec.id);
+    } else {
+      groups.push(currentGroup);
+      currentGroup = [curSec.id];
+    }
+    prevEl = curEl;
+  }
+  groups.push(currentGroup);
+  return groups;
+}
+
+function acpSyncDomOrderMetadata() {
+  var grid = document.getElementById("acp-sections-grid");
+  if (!grid) return;
+  var cards = grid.querySelectorAll(".acp-section-card");
+  var movableCards = [];
+  var curMovableOrder = [];
+  for (var i = 0; i < cards.length; i++) {
+    var c = cards[i];
+    var badgeEl = c.querySelector(".acp-sec-id-badge");
+    if (badgeEl) {
+      badgeEl.textContent = "Abschnitt " + String(i + 1).padStart(2, "0");
+    }
+    if (c.getAttribute("data-movable") === "1") {
+      movableCards.push(c);
+      curMovableOrder.push(c.getAttribute("data-section-id") || "");
+    }
+  }
+  for (var m = 0; m < movableCards.length; m++) {
+    var mc = movableCards[m];
+    var mcId = mc.getAttribute("data-section-id") || "";
+    var mcGrp = mc.getAttribute("data-group-idx") || "0";
+    var prevMov = m > 0 ? movableCards[m - 1] : null;
+    var nextMov = m < movableCards.length - 1 ? movableCards[m + 1] : null;
+    var canUp = !!(prevMov && (prevMov.getAttribute("data-group-idx") || "0") === mcGrp);
+    var canDn = !!(nextMov && (nextMov.getAttribute("data-group-idx") || "0") === mcGrp);
+    var upBtn = mc.querySelector('.acp-btn-reorder[data-reorder-dir="up"]');
+    var dnBtn = mc.querySelector('.acp-btn-reorder[data-reorder-dir="down"]');
+    if (upBtn) {
+      if (!canUp) upBtn.setAttribute("data-boundary-disabled", "1");
+      else upBtn.removeAttribute("data-boundary-disabled");
+      upBtn.disabled = !canUp || !!acpSectionReordering;
+    }
+    if (dnBtn) {
+      if (!canDn) dnBtn.setAttribute("data-boundary-disabled", "1");
+      else dnBtn.removeAttribute("data-boundary-disabled");
+      dnBtn.disabled = !canDn || !!acpSectionReordering;
+    }
+    if (acpMovableGroupById[mcId] === undefined) {
+      acpMovableGroupById[mcId] = parseInt(mcGrp, 10) || 0;
+    }
+  }
+  var isSame = (curMovableOrder.length === acpCommittedMovableOrder.length);
+  if (isSame) {
+    for (var k = 0; k < curMovableOrder.length; k++) {
+      if (curMovableOrder[k] !== acpCommittedMovableOrder[k]) {
+        isSame = false;
+        break;
+      }
+    }
+  }
+  acpPendingSectionOrder = isSame ? null : curMovableOrder;
+  acpUpdateSectionsOrderBar();
+}
+
+function acpMoveSectionLocally(secId, direction) {
+  if (acpIsLightMode() || acpSectionReordering) return;
+  var grid = document.getElementById("acp-sections-grid");
+  if (!grid || !secId) return;
+  var cards = Array.prototype.slice.call(grid.querySelectorAll('.acp-section-card[data-movable="1"]'));
+  var idx = -1;
+  for (var i = 0; i < cards.length; i++) {
+    if (cards[i].getAttribute("data-section-id") === secId) { idx = i; break; }
+  }
+  if (idx === -1) return;
+  var targetIdx = (direction === "up") ? (idx - 1) : (idx + 1);
+  if (targetIdx < 0 || targetIdx >= cards.length) return;
+  var moving = cards[idx];
+  var target = cards[targetIdx];
+  if ((moving.getAttribute("data-group-idx") || "0") !== (target.getAttribute("data-group-idx") || "0")) {
+    if (typeof acpShowToast === "function") acpShowToast("Verschieben über eine Container-Grenze ist nicht möglich.", 3500);
+    return;
+  }
+  if (direction === "up") {
+    grid.insertBefore(moving, target);
+  } else {
+    grid.insertBefore(moving, target.nextSibling);
+  }
+  acpSyncDomOrderMetadata();
+}
+
+function acpMoveSectionBeforeOrAfter(dragId, targetId, insertAfter) {
+  if (acpIsLightMode() || acpSectionReordering) return;
+  if (!dragId || !targetId || dragId === targetId) return;
+  var grid = document.getElementById("acp-sections-grid");
+  if (!grid) return;
+  var cards = grid.querySelectorAll(".acp-section-card");
+  var dragCard = null;
+  var targetCard = null;
+  for (var i = 0; i < cards.length; i++) {
+    var sid = cards[i].getAttribute("data-section-id");
+    if (sid === dragId) dragCard = cards[i];
+    if (sid === targetId) targetCard = cards[i];
+  }
+  if (!dragCard || !targetCard) return;
+  if (dragCard.getAttribute("data-movable") !== "1" || targetCard.getAttribute("data-movable") !== "1") return;
+  if ((dragCard.getAttribute("data-group-idx") || "0") !== (targetCard.getAttribute("data-group-idx") || "0")) {
+    if (typeof acpShowToast === "function") acpShowToast("Verschieben über eine Container-Grenze ist nicht möglich.", 3500);
+    return;
+  }
+  grid.insertBefore(dragCard, insertAfter ? targetCard.nextSibling : targetCard);
+  acpSyncDomOrderMetadata();
+}
+
+function acpResetPendingSectionOrder() {
+  if (acpSectionReordering) return;
+  var grid = document.getElementById("acp-sections-grid");
+  if (!grid || acpCommittedMovableOrder.length === 0) {
+    acpPendingSectionOrder = null;
+    acpUpdateSectionsOrderBar();
+    return;
+  }
+  var allCards = Array.prototype.slice.call(grid.querySelectorAll(".acp-section-card"));
+  var movableMap = {};
+  var movableSlots = [];
+  for (var i = 0; i < allCards.length; i++) {
+    if (allCards[i].getAttribute("data-movable") === "1") {
+      movableSlots.push(i);
+      movableMap[allCards[i].getAttribute("data-section-id")] = allCards[i];
+    }
+  }
+  var desired = [];
+  for (var k = 0; k < acpCommittedMovableOrder.length; k++) {
+    var mc = movableMap[acpCommittedMovableOrder[k]];
+    if (mc) desired.push(mc);
+  }
+  if (desired.length === movableSlots.length) {
+    var newList = allCards.slice();
+    for (var s = 0; s < movableSlots.length; s++) {
+      newList[movableSlots[s]] = desired[s];
+    }
+    for (var n = 0; n < newList.length; n++) {
+      grid.appendChild(newList[n]);
+    }
+  }
+  acpPendingSectionOrder = null;
+  acpSyncDomOrderMetadata();
+}
+
+function acpClearDragClasses() {
+  var grid = document.getElementById("acp-sections-grid");
+  if (!grid) return;
+  var cards = grid.querySelectorAll(".acp-section-card");
+  for (var i = 0; i < cards.length; i++) {
+    cards[i].classList.remove("is-dragging", "is-drop-before", "is-drop-after");
+  }
+}
+
+function acpBindSectionsGridDelegation(grid) {
+  if (!grid || grid.getAttribute("data-acp-delegated") === "1") return;
+  grid.setAttribute("data-acp-delegated", "1");
+
+  grid.addEventListener("click", function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest("[data-acp-action]") : null;
+    if (!btn || !grid.contains(btn)) return;
+    var act = btn.getAttribute("data-acp-action");
+    var card = btn.closest(".acp-section-card");
+    var secId = card ? card.getAttribute("data-section-id") : (btn.getAttribute("data-section-id") || "");
+    if (!act) return;
+    if (act === "jump") {
+      e.stopPropagation();
+      acpScrollToSectionInViewport(secId);
+    } else if (act === "ai") {
+      acpCopySectionPrompt(secId);
+    } else if (act === "replace") {
+      acpOpenReplaceSectionModal(secId);
+    } else if (act === "stoerer") {
+      acpOpenStoererModal();
+    } else if (act === "move-up") {
+      acpMoveSectionLocally(secId, "up");
+    } else if (act === "move-down") {
+      acpMoveSectionLocally(secId, "down");
+    }
+  });
+
+  grid.addEventListener("dragstart", function(e) {
+    if (acpIsLightMode() || acpSectionReordering) { e.preventDefault(); return; }
+    var card = e.target && e.target.closest ? e.target.closest(".acp-section-card") : null;
+    if (!card || card.getAttribute("data-movable") !== "1") { e.preventDefault(); return; }
+    acpDraggingSectionId = card.getAttribute("data-section-id") || "";
+    card.classList.add("is-dragging");
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = "move";
+      try { e.dataTransfer.setData("text/plain", acpDraggingSectionId); } catch (_) {}
+    }
+  });
+
+  grid.addEventListener("dragover", function(e) {
+    if (!acpDraggingSectionId || acpIsLightMode() || acpSectionReordering) return;
+    var targetCard = e.target && e.target.closest ? e.target.closest(".acp-section-card") : null;
+    if (!targetCard || targetCard.getAttribute("data-movable") !== "1") return;
+    var dragCard = grid.querySelector('.acp-section-card[data-section-id="' + acpDraggingSectionId + '"]');
+    if (!dragCard || targetCard === dragCard) return;
+    if ((dragCard.getAttribute("data-group-idx") || "0") !== (targetCard.getAttribute("data-group-idx") || "0")) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+    var rect = targetCard.getBoundingClientRect();
+    var isAfter = (acpSectionsViewMode === "list")
+      ? (e.clientY > rect.top + rect.height / 2)
+      : (e.clientX > rect.left + rect.width / 2);
+    var allC = grid.querySelectorAll(".acp-section-card");
+    for (var i = 0; i < allC.length; i++) {
+      if (allC[i] !== targetCard) allC[i].classList.remove("is-drop-before", "is-drop-after");
+    }
+    targetCard.classList.toggle("is-drop-before", !isAfter);
+    targetCard.classList.toggle("is-drop-after", isAfter);
+  });
+
+  grid.addEventListener("dragleave", function(e) {
+    var card = e.target && e.target.closest ? e.target.closest(".acp-section-card") : null;
+    if (!card) return;
+    if (!e.relatedTarget || !card.contains(e.relatedTarget)) {
+      card.classList.remove("is-drop-before", "is-drop-after");
+    }
+  });
+
+  grid.addEventListener("drop", function(e) {
+    if (!acpDraggingSectionId || acpIsLightMode() || acpSectionReordering) return;
+    var targetCard = e.target && e.target.closest ? e.target.closest(".acp-section-card") : null;
+    var dragId = acpDraggingSectionId;
+    if (!targetCard) { acpClearDragClasses(); return; }
+    e.preventDefault();
+    var targetId = targetCard.getAttribute("data-section-id") || "";
+    var isAfter = targetCard.classList.contains("is-drop-after");
+    acpClearDragClasses();
+    acpDraggingSectionId = null;
+    acpMoveSectionBeforeOrAfter(dragId, targetId, isAfter);
+  });
+}
+
+if (typeof document !== "undefined" && !window._acpGlobalSectionDragendBound) {
+  window._acpGlobalSectionDragendBound = true;
+  document.addEventListener("dragend", function() {
+    acpDraggingSectionId = null;
+    acpClearDragClasses();
+  });
+}
+
 function acpToggleSectionsModal() {
   if (acpIsLightMode()) return;
+  if (acpSectionsModalOpen) {
+    if (!acpConfirmDiscardPendingOrder("das Sektions-Fenster schliessen")) return;
+  }
   acpSectionsModalOpen = !acpSectionsModalOpen;
   var modal = document.getElementById("acp-sections-modal");
   if (modal) modal.classList.toggle("is-open", acpSectionsModalOpen);
   acpUpdateBodyModalClass();
   if (acpSectionsModalOpen) {
+    acpSetSectionsViewMode(acpSectionsViewMode || "list");
     acpScanAndRenderSections();
+    var vp = document.getElementById("acp-widget-viewport");
+    var activeFile = vp ? acpGetActualIframeFile(vp) : "index.html";
+    if (activeFile && !acpMovableGroupsByFile[activeFile]) {
+      acpFetchSectionHashes(activeFile, false).then(function() {
+        if (acpSectionsModalOpen && !acpPendingSectionOrder) {
+          var gEl = document.getElementById("acp-sections-grid");
+          if (gEl) {
+            var cards = gEl.querySelectorAll('.acp-section-card[data-movable="1"]');
+            for (var c = 0; c < cards.length; c++) {
+              var cid = cards[c].getAttribute("data-section-id");
+              if (acpMovableGroupById[cid] !== undefined) {
+                cards[c].setAttribute("data-group-idx", String(acpMovableGroupById[cid]));
+              }
+            }
+            acpSyncDomOrderMetadata();
+          }
+        }
+      }).catch(function() {});
+    }
   }
 }
 
@@ -11749,6 +12422,7 @@ function acpGenerateMiniPreviewSrcdoc(secHtml, sec) {
 }
 
 function acpScrollToSectionInViewport(secId) {
+  if (acpSectionsModalOpen && !acpConfirmDiscardPendingOrder("direkt zu diesem Abschnitt springen")) return;
   var modal = document.getElementById("acp-sections-modal");
   if (modal) {
     acpSectionsModalOpen = false;
@@ -11776,11 +12450,16 @@ function acpScrollToSectionInViewport(secId) {
   } catch(e) {}
 }
 
-function acpScanAndRenderSections() {
+function acpScanAndRenderSections(options) {
   var iframe = document.getElementById("acp-widget-viewport");
   var grid = document.getElementById("acp-sections-grid");
   var badge = document.getElementById("acp-sections-count-badge");
   if (!grid || !iframe) return;
+
+  var forceReset = !!(options && options.forceReset);
+  if (forceReset) {
+    acpPendingSectionOrder = null;
+  }
 
   acpScannedSections = [];
   var doc = null;
@@ -11790,6 +12469,7 @@ function acpScanAndRenderSections() {
     console.warn("Iframe cross-origin:", e);
   }
 
+  var activeFile = acpGetActualIframeFile(iframe) || "index.html";
   if (doc) {
     var rawNodes = [];
     var headerEl = doc.querySelector("header.top-bar, header");
@@ -11864,18 +12544,75 @@ function acpScanAndRenderSections() {
   }
 
   var movableSecs = acpScannedSections.filter(function(s) { return !!s.isMovable; });
+  acpCommittedMovableOrder = movableSecs.map(function(s) { return s.id; });
+
+  var serverGroups = acpMovableGroupsByFile[activeFile];
+  var useServerGroups = false;
+  if (Array.isArray(serverGroups) && serverGroups.length > 0) {
+    var srvIds = [];
+    for (var gi = 0; gi < serverGroups.length; gi++) {
+      for (var si2 = 0; si2 < serverGroups[gi].length; si2++) srvIds.push(serverGroups[gi][si2]);
+    }
+    if (srvIds.length === movableSecs.length) {
+      useServerGroups = movableSecs.every(function(m) { return srvIds.indexOf(m.id) !== -1; });
+    }
+  }
+  if (useServerGroups) {
+    acpApplyMovableGroupsForFile(activeFile, serverGroups);
+  } else {
+    var fallbackGroups = acpDetectMovableGroupsInIframe(doc, movableSecs);
+    var fMap = {};
+    for (var fg = 0; fg < fallbackGroups.length; fg++) {
+      for (var fs = 0; fs < fallbackGroups[fg].length; fs++) {
+        fMap[fallbackGroups[fg][fs]] = fg;
+      }
+    }
+    acpMovableGroupById = fMap;
+  }
+
+  // Wenn eine lokale Umsortierung bereits aktiv ist und exakt zu den gescannten Sektionen passt, beibehalten
+  var renderList = acpScannedSections.slice();
+  if (Array.isArray(acpPendingSectionOrder) && acpPendingSectionOrder.length === movableSecs.length) {
+    var movableLookup = {};
+    movableSecs.forEach(function(ms) { movableLookup[ms.id] = ms; });
+    var allMatched = acpPendingSectionOrder.every(function(pid) { return !!movableLookup[pid]; });
+    if (allMatched) {
+      var pIdx = 0;
+      renderList = acpScannedSections.map(function(sc) {
+        if (!sc.isMovable) return sc;
+        return movableLookup[acpPendingSectionOrder[pIdx++]];
+      });
+    } else {
+      acpPendingSectionOrder = null;
+    }
+  } else if (acpPendingSectionOrder) {
+    acpPendingSectionOrder = null;
+  }
+
   var showReorderBtns = !acpIsLightMode() && movableSecs.length > 1;
+  acpBindSectionsGridDelegation(grid);
+  acpSetSectionsViewMode(acpSectionsViewMode || "list");
 
   if (badge) {
-    badge.textContent = acpScannedSections.length + " Abschnitte auf dieser Seite";
+    badge.textContent = renderList.length + " Abschnitte auf dieser Seite";
   }
 
   grid.innerHTML = "";
-  acpScannedSections.forEach(function(sec, idx) {
-    var card = document.createElement("div");
-    card.className = "acp-section-card";
+  var renderedMovables = renderList.filter(function(s) { return !!s.isMovable; });
 
+  renderList.forEach(function(sec, idx) {
+    var card = document.createElement("div");
     var secIdLower = (sec.id || "").toLowerCase();
+    var isListMode = (acpSectionsViewMode === "list");
+    card.className = "acp-section-card" + (isListMode ? " is-list-row" : "");
+    card.setAttribute("data-section-id", sec.id);
+    card.setAttribute("data-movable", sec.isMovable ? "1" : "0");
+    var grpIdx = (sec.isMovable && acpMovableGroupById[sec.id] !== undefined) ? acpMovableGroupById[sec.id] : 0;
+    card.setAttribute("data-group-idx", String(grpIdx));
+    if (showReorderBtns && sec.isMovable) {
+      card.setAttribute("draggable", "true");
+    }
+
     var isCompactBar = (secIdLower === "top-strip" || secIdLower === "pikett-bar" || secIdLower === "top-bar" || secIdLower === "header" || sec.tag === "header");
     var archetype = acpGetSectionArchetype(sec);
     var srcdocHtml = acpGenerateMiniPreviewSrcdoc(sec.outerHTML, sec);
@@ -11893,74 +12630,83 @@ function acpScanAndRenderSections() {
     }
     var metaTagsHtml = metaParts.join('<span style="color:#475569;">·</span>');
 
-    card.innerHTML = 
-      '<div style="min-width:0;max-width:100%;">' +
-        '<div class="acp-sec-head">' +
-          '<span class="acp-sec-archetype-pill' + (archetype.isPrimary ? ' is-primary' : '') + '">' +
-            archetype.icon +
-            '<span>' + archetype.name + '</span>' +
-          '</span>' +
-          '<span class="acp-sec-id-badge">Abschnitt ' + numStr + '</span>' +
-        '</div>' +
+    var handleHtml = "";
+    if (!acpIsLightMode()) {
+      if (showReorderBtns && sec.isMovable) {
+        handleHtml = '<span class="acp-sec-drag-handle" title="Ziehen zum Umsortieren" aria-label="Zeile ziehen">' + ACP_ICONS.grip + '</span>';
+      } else if (!sec.isMovable) {
+        handleHtml = '<span class="acp-sec-fixed-handle" title="Fester Seiten-Bereich" aria-label="Fixiert">' + ACP_ICONS.lock + '</span>';
+      }
+    }
 
-        '<div class="acp-sec-mini-stage' + (isCompactBar ? ' is-compact-stage' : '') + '" onclick="acpScrollToSectionInViewport(\'' + sec.id + '\')" title="Klicken, um im Simulator direkt zu diesem Abschnitt zu springen">' +
+    var reorderHtml = "";
+    if (showReorderBtns && sec.isMovable) {
+      var mIdx = renderedMovables.findIndex(function(m) { return m.id === sec.id; });
+      var prevMov = mIdx > 0 ? renderedMovables[mIdx - 1] : null;
+      var nextMov = mIdx < renderedMovables.length - 1 ? renderedMovables[mIdx + 1] : null;
+      var canUp = !!(prevMov && (acpMovableGroupById[prevMov.id] || 0) === grpIdx);
+      var canDn = !!(nextMov && (acpMovableGroupById[nextMov.id] || 0) === grpIdx);
+      var disUp = (!canUp || acpSectionReordering) ? ' disabled data-boundary-disabled="1"' : '';
+      var disDn = (!canDn || acpSectionReordering) ? ' disabled data-boundary-disabled="1"' : '';
+      reorderHtml =
+        '<span class="acp-sec-reorder-group">' +
+          '<button type="button" class="acp-btn-reorder" data-acp-action="move-up" data-reorder-dir="up" data-section-id="' + acpEscapeHtml(sec.id) + '"' + disUp + ' title="Sektion nach oben verschieben" aria-label="Hoch">' +
+            ACP_ICONS.arrowUp +
+          '</button>' +
+          '<button type="button" class="acp-btn-reorder" data-acp-action="move-down" data-reorder-dir="down" data-section-id="' + acpEscapeHtml(sec.id) + '"' + disDn + ' title="Sektion nach unten verschieben" aria-label="Runter">' +
+            ACP_ICONS.arrowDown +
+          '</button>' +
+        '</span>';
+    }
+
+    card.innerHTML =
+      '<div class="acp-sec-row-left">' +
+        handleHtml +
+        '<div class="acp-sec-mini-stage' + (isCompactBar ? ' is-compact-stage' : '') + '" data-acp-action="jump" data-section-id="' + acpEscapeHtml(sec.id) + '" title="Klicken, um im Simulator direkt zu diesem Abschnitt zu springen">' +
           '<iframe class="acp-sec-mini-iframe" srcdoc="' + srcdocHtml.replace(/"/g, '&quot;') + '"></iframe>' +
-          '<div class="acp-sec-mini-overlay" onclick="acpScrollToSectionInViewport(\'' + sec.id + '\')">' +
-            '<button type="button" class="acp-sec-mini-jump-btn" onclick="event.stopPropagation(); acpScrollToSectionInViewport(\'' + sec.id + '\')">' +
+          '<div class="acp-sec-mini-overlay" data-acp-action="jump" data-section-id="' + acpEscapeHtml(sec.id) + '">' +
+            '<button type="button" class="acp-sec-mini-jump-btn" data-acp-action="jump" data-section-id="' + acpEscapeHtml(sec.id) + '">' +
               ACP_ICONS.eye +
               '<span>Im Simulator ansehen</span>' +
             '</button>' +
           '</div>' +
         '</div>' +
-
-        '<div style="margin-top: 14px;">' +
-          '<div class="acp-sec-kicker" style="display:block !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;max-width:100% !important;height:18px !important;line-height:18px !important;">' + (sec.kicker || archetype.name || 'ABSCHNITT') + '</div>' +
-          '<h4 class="acp-sec-title">' + sec.title + '</h4>' +
-          '<div class="acp-sec-meta-row">' +
-            metaTagsHtml +
-          '</div>' +
-        '</div>' +
       '</div>' +
-
-      (function() {
-        var reorderHtml = '';
-        if (showReorderBtns && sec.isMovable) {
-          var mIdx = movableSecs.findIndex(function(m) { return m.id === sec.id; });
-          var disUp = (mIdx <= 0 || acpSectionReordering) ? ' disabled' : '';
-          var disDn = (mIdx === -1 || mIdx >= movableSecs.length - 1 || acpSectionReordering) ? ' disabled' : '';
-          reorderHtml =
-            '<span class="acp-sec-reorder-group">' +
-              '<button type="button" class="acp-btn-reorder" data-reorder-dir="up" data-section-id="' + sec.id + '"' + disUp + ' onclick="acpReorderSection(\'' + sec.id + '\', \'up\')" title="Sektion nach oben verschieben" aria-label="Hoch">' +
-                ACP_ICONS.arrowUp +
-              '</button>' +
-              '<button type="button" class="acp-btn-reorder" data-reorder-dir="down" data-section-id="' + sec.id + '"' + disDn + ' onclick="acpReorderSection(\'' + sec.id + '\', \'down\')" title="Sektion nach unten verschieben" aria-label="Runter">' +
-                ACP_ICONS.arrowDown +
-              '</button>' +
-            '</span>';
-        }
-        return '<div class="acp-sec-actions">' +
-          '<button type="button" class="acp-btn-secondary acp-btn-card-ai" onclick="acpCopySectionPrompt(\'' + sec.id + '\')" title="Kopiert den abgestimmten KI-Prompt für ChatGPT oder Claude">' +
-            ACP_ICONS.sparkles +
-            '<span>Mit KI anpassen</span>' +
-          '</button>' +
-          '<button type="button" class="acp-btn-secondary" onclick="acpOpenReplaceSectionModal(\'' + sec.id + '\')" title="Neuen Text oder HTML-Code einfügen und speichern">' +
-            ACP_ICONS.edit +
-            '<span>Text / Code</span>' +
-          '</button>' +
-          '<button type="button" class="acp-btn-icon" onclick="acpScrollToSectionInViewport(\'' + sec.id + '\')" title="Im Simulator direkt zu diesem Abschnitt springen">' +
-            ACP_ICONS.eye +
-          '</button>' +
-          '<button type="button" class="acp-btn-icon" onclick="acpOpenStoererModal()" title="Sichtbarkeit / Schlummer-Modus &amp; Aktions-Störer verwalten">' +
-            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>' +
-          '</button>' +
-          reorderHtml +
-        '</div>';
-      })();
+      '<div class="acp-sec-info-col">' +
+        '<div class="acp-sec-head">' +
+          '<span class="acp-sec-id-badge">Abschnitt ' + numStr + '</span>' +
+          '<span class="acp-sec-archetype-pill' + (archetype.isPrimary ? ' is-primary' : '') + '">' +
+            archetype.icon +
+            '<span>' + acpEscapeHtml(archetype.name) + '</span>' +
+          '</span>' +
+        '</div>' +
+        '<div class="acp-sec-kicker" style="display:block !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;max-width:100% !important;height:18px !important;line-height:18px !important;">' + acpEscapeHtml(sec.kicker || archetype.name || 'ABSCHNITT') + '</div>' +
+        '<h4 class="acp-sec-title">' + acpEscapeHtml(sec.title) + '</h4>' +
+        '<div class="acp-sec-meta-row">' + metaTagsHtml + '</div>' +
+      '</div>' +
+      '<div class="acp-sec-actions">' +
+        '<button type="button" class="acp-btn-secondary acp-btn-card-ai" data-acp-action="ai" data-section-id="' + acpEscapeHtml(sec.id) + '" title="Kopiert den abgestimmten KI-Prompt für ChatGPT oder Claude">' +
+          ACP_ICONS.sparkles +
+          '<span>Mit KI anpassen</span>' +
+        '</button>' +
+        '<button type="button" class="acp-btn-secondary" data-acp-action="replace" data-section-id="' + acpEscapeHtml(sec.id) + '" title="Neuen Text oder HTML-Code einfügen und speichern">' +
+          ACP_ICONS.edit +
+          '<span>Text / Code</span>' +
+        '</button>' +
+        '<button type="button" class="acp-btn-icon" data-acp-action="jump" data-section-id="' + acpEscapeHtml(sec.id) + '" title="Im Simulator direkt zu diesem Abschnitt springen">' +
+          ACP_ICONS.eye +
+        '</button>' +
+        '<button type="button" class="acp-btn-icon" data-acp-action="stoerer" title="Sichtbarkeit / Schlummer-Modus &amp; Aktions-Störer verwalten">' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>' +
+        '</button>' +
+        reorderHtml +
+      '</div>';
 
     grid.appendChild(card);
   });
-}
 
+  acpUpdateSectionsOrderBar();
+}
 function acpBuildSectionCoachPrompt(targetSecId) {
   var targetSec = acpScannedSections.find(function(s) { return s.id === targetSecId; });
   if (!targetSec) return "";
@@ -12716,6 +13462,9 @@ function acpFetchSectionHashes(targetFile, forceRefresh) {
       }
       if (data.page_sha256) {
         acpPageBaseHashes[targetFile] = String(data.page_sha256).toLowerCase();
+      }
+      if (Array.isArray(data.movable_groups)) {
+        acpApplyMovableGroupsForFile(targetFile, data.movable_groups);
       }
       return data.hashes;
     });
@@ -14658,7 +15407,8 @@ function acpDiscardInlineEdits() {
 }
 
 window.addEventListener("beforeunload", function(e) {
-  if (acpInlineEditActive && acpDirtySections.size > 0 && !acpDraftSavedClean && !acpInlineSaving) {
+  if ((acpInlineEditActive && acpDirtySections.size > 0 && !acpDraftSavedClean && !acpInlineSaving) ||
+      (acpPendingSectionOrder !== null && !acpSectionReordering)) {
     e.preventDefault();
     e.returnValue = "";
   }
@@ -14882,8 +15632,95 @@ function acpSaveInlineEdits() {
   });
 }
 
+function acpBuildReferenceSectionExcerpt(afterSecId) {
+  var out = { html: "", refId: afterSecId || "", bgHint: "" };
+  var iframe = document.getElementById("acp-widget-viewport");
+  var doc = null;
+  try {
+    doc = iframe ? (iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document)) : null;
+  } catch (_) {}
+  if (!doc) return out;
+
+  var candidates = [afterSecId];
+  if (Array.isArray(acpScannedSections)) {
+    for (var i = 0; i < acpScannedSections.length; i++) {
+      var s = acpScannedSections[i];
+      if (s && s.isMovable && s.id && candidates.indexOf(s.id) === -1) {
+        candidates.push(s.id);
+      }
+    }
+  }
+  var targetEl = null;
+  for (var ci = 0; ci < candidates.length; ci++) {
+    var cid = candidates[ci];
+    if (!cid || ACP_FIXED_SECTION_IDS[String(cid).toLowerCase()]) continue;
+    var el = doc.querySelector('[data-section="' + cid + '"]') || doc.getElementById(cid);
+    if (el) {
+      targetEl = el;
+      out.refId = cid;
+      break;
+    }
+  }
+  if (!targetEl) return out;
+
+  try {
+    var win = doc.defaultView;
+    if (win && win.getComputedStyle) {
+      var bgEl = targetEl;
+      while (bgEl) {
+        var bg = win.getComputedStyle(bgEl).backgroundColor;
+        if (bg && bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)") {
+          out.bgHint = bg;
+          break;
+        }
+        bgEl = bgEl.parentElement;
+      }
+    }
+  } catch (_) {}
+
+  var clone = targetEl.cloneNode(true);
+  var junk = clone.querySelectorAll(
+    'script, style, svg, [class*="acp-"], [data-acp-edit], [data-acp-slot], grammarly-desktop-integration, grammarly-extension, [class*="grammarly"], [id*="lastpass"], [class*="lastpass"], [data-lastpass-icon-root], [data-extension-id]'
+  );
+  for (var j = 0; j < junk.length; j++) {
+    if (junk[j] && junk[j].parentNode) junk[j].parentNode.removeChild(junk[j]);
+  }
+  var allNodes = clone.querySelectorAll("*");
+  for (var a = 0; a < allNodes.length; a++) {
+    var node = allNodes[a];
+    var attrs = Array.prototype.slice.call(node.attributes || []);
+    for (var at = 0; at < attrs.length; at++) {
+      var an = attrs[at].name;
+      if (an && an.indexOf("data-acp-") === 0) {
+        node.removeAttribute(an);
+      }
+    }
+    if (node.tagName === "IMG") {
+      var srcV = node.getAttribute("src") || "";
+      if (srcV.indexOf("data:") === 0) node.setAttribute("src", "placeholder-image.jpg");
+    }
+  }
+
+  var rawHtml = String(clone.outerHTML || "").replace(/[\t ]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  var maxLen = 3200;
+  if (rawHtml.length > maxLen) {
+    var truncNote = "\n<!-- ... Referenz-Auszug gekürzt ... -->";
+    var limit = maxLen - truncNote.length;
+    var cutArea = rawHtml.slice(0, limit);
+    var lastGt = cutArea.lastIndexOf(">");
+    if (lastGt > 800) {
+      rawHtml = cutArea.slice(0, lastGt + 1) + truncNote;
+    } else {
+      rawHtml = cutArea + truncNote;
+    }
+  }
+  out.html = rawHtml;
+  return out;
+}
+
 function acpOpenNewSectionModal() {
   if (acpIsLightMode()) return;
+  if (!acpConfirmDiscardPendingOrder("eine neue Sektion zu erstellen")) return;
   var modal = document.getElementById("acp-new-section-modal");
   var select = document.getElementById("acp-new-sec-position");
   var status = document.getElementById("acp-new-airbag-status");
@@ -14902,18 +15739,43 @@ function acpOpenNewSectionModal() {
   }
 
   if (select) {
+    var prevSelected = select.value;
     select.innerHTML = "";
-    var candidates = acpScannedSections.filter(function(s) { return s.id !== "footer"; });
-    if (candidates.length === 0) candidates = acpScannedSections;
-    candidates.forEach(function(s) {
+    var numbered = [];
+    for (var i = 0; i < acpScannedSections.length; i++) {
+      var sc = acpScannedSections[i];
+      var sidLow = String(sc.id || "").toLowerCase();
+      if (ACP_FIXED_SECTION_IDS[sidLow] || sc.tag === "header" || sc.tag === "footer") continue;
+      numbered.push({ sec: sc, posNum: String(i + 1).padStart(2, "0") });
+    }
+    if (numbered.length === 0) {
+      for (var j = 0; j < acpScannedSections.length; j++) {
+        if (String(acpScannedSections[j].id || "").toLowerCase() !== "footer") {
+          numbered.push({ sec: acpScannedSections[j], posNum: String(j + 1).padStart(2, "0") });
+        }
+      }
+    }
+    var defaultHeroId = "";
+    numbered.forEach(function(item) {
       var opt = document.createElement("option");
-      opt.value = s.id;
-      opt.textContent = "Nach [" + s.id + "] " + s.title;
+      opt.value = item.sec.id;
+      opt.textContent = "Nach " + item.posNum + " – " + item.sec.title;
       select.appendChild(opt);
+      if (!defaultHeroId) {
+        var lowId = String(item.sec.id || "").toLowerCase();
+        var arch = acpGetSectionArchetype(item.sec);
+        if (lowId.indexOf("hero") !== -1 || (arch && arch.isPrimary)) {
+          defaultHeroId = item.sec.id;
+        }
+      }
     });
+    if (prevSelected && numbered.some(function(n) { return n.sec.id === prevSelected; })) {
+      select.value = prevSelected;
+    } else if (defaultHeroId) {
+      select.value = defaultHeroId;
+    }
   }
   if (modal) { modal.classList.add("is-open"); modal.style.display = "flex"; }
-  acpUpdateBodyModalClass();
   acpUpdateBodyModalClass();
 }
 
@@ -14921,18 +15783,48 @@ function acpCloseNewSectionModal() {
   var modal = document.getElementById("acp-new-section-modal");
   if (modal) { modal.classList.remove("is-open"); modal.style.display = "none"; }
   acpUpdateBodyModalClass();
-  acpUpdateBodyModalClass();
 }
 
 function acpCopyGeneratedNewSectionPrompt() {
   var select = document.getElementById("acp-new-sec-position");
   var topicInput = document.getElementById("acp-new-sec-topic");
-  var pos = select ? select.value : "services";
-  var topic = topicInput && topicInput.value ? topicInput.value : "Unsere Partnerbetriebe & Netzwerke";
+  var pos = select ? select.value : "";
+  var topic = topicInput && topicInput.value && topicInput.value.trim() ? topicInput.value.trim() : "Unsere Partnerbetriebe & Netzwerke";
 
-  var afterSec = acpScannedSections.find(function(s) { return s.id === pos; }) || acpScannedSections[0];
-  var slug = topic.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  var afterIdx = acpScannedSections.findIndex(function(s) { return s.id === pos; });
+  if (afterIdx === -1) {
+    afterIdx = acpScannedSections.findIndex(function(s) { return !!s.isMovable; });
+  }
+  if (afterIdx === -1) afterIdx = 0;
+  var afterSec = acpScannedSections[afterIdx] || { id: "hero", title: "Startbühne" };
+  var nextSec = (afterIdx + 1 < acpScannedSections.length) ? acpScannedSections[afterIdx + 1] : null;
 
+  var slug = topic.toLowerCase()
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/\u00df/g, "ss")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "neue-sektion";
+
+  var iframe = document.getElementById("acp-widget-viewport");
+  var activeFile = iframe ? acpGetActualIframeFile(iframe) : "index.html";
+  var outlineLines = acpScannedSections.map(function(s, idx) {
+    var numStr = String(idx + 1).padStart(2, "0");
+    var marker = (idx === afterIdx) ? "  <-- NEUE SEKTION FOLGT DIREKT DANACH" : "";
+    return "   " + numStr + ". [" + s.id + "] " + s.title + marker;
+  }).join("\n");
+
+  var cssCtx = acpExtractClientCssContextFromIframe();
+  var extCssFiles = [];
+  try {
+    var doc = iframe ? (iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document)) : null;
+    if (doc) {
+      var links = doc.querySelectorAll('link[rel="stylesheet"]');
+      for (var l = 0; l < links.length; l++) {
+        var h = links[l].getAttribute("href");
+        if (h) extCssFiles.push(h);
+      }
+    }
+  } catch (_) {}
+
+  var refExcerpt = acpBuildReferenceSectionExcerpt(afterSec.id);
   var profile = window.ACP_CLIENT_PROFILE || {};
   var companyName = profile.company_name || profile.name || "unser Betrieb";
   var industryLabel = profile.industry_label || "Schweizer Unternehmens-Website";
@@ -14940,40 +15832,66 @@ function acpCopyGeneratedNewSectionPrompt() {
     ? profile.prompt_rules.join("\n")
     : "- Schweizer Geschäftsbegriffe: \"Leistungen\" (nie \"Gew\u0065rke\"), \"Handwerker EFZ / Fachmonteure\" (nie \"Ges\u0065llen\"), \"Lernende\" (nie \"Az\u0075bis\"), \"Offerte\" (nie \"Kostenvor\u0061nschlag\"), \"Ferien\" (nie \"Url\u0061ub\").";
 
-  var prompt = 
+  var prompt =
 "================================================================================\n" +
-"STRIKTE VERHALTENSREGEL FÜR DEINE ALLERERSTE ANTWORT:\n" +
-"GIB JETZT NOCH KEINEN PROGRAMMIERCODE AUS! KEIN HTML, KEIN CSS, KEIN JAVASCRIPT!\n" +
+"1. ROLLE & STRIKTE REGEL FÜR ANTWORT 1 (NOCH KEIN CODE!):\n" +
+"GIB IN DEINER ALLERERSTEN ANTWORT NOCH KEIN HTML, KEIN CSS UND KEIN JAVASCRIPT AUS!\n" +
 "================================================================================\n\n" +
-
-"Du bist mein persönlicher WebPilot Sektions-Coach für " + companyName + " (" + industryLabel + ").\n" +
-"Wir möchten auf unserer Website einen völlig NEUEN Abschnitt zum Thema \"" + topic + "\" erstellen.\n\n" +
-
-"POSITIONIERUNG IM SEITENFLUSS:\n" +
-"- Der neue Abschnitt wird direkt NACH der Sektion [" + afterSec.id + "] \"" + afterSec.title + "\" eingefügt.\n\n" +
-
-"ANTWORTE IN DEINEM ALLERERSTEN SCHRITT EXAKT IN DIESEM FORMAT:\n" +
-"1. Kurze Begrüssung & Coaching-Einschätzung zu diesem neuen Thema.\n" +
-"2. Mache mir 2 bis 3 konkrete Strukturvorschläge, wie wir dieses Thema am besten aufbauen (z.B. 3 Kacheln mit Icons, Vorher/Nachher Vergleich oder kompakter Infoblock).\n" +
-"3. Frage mich, welche Variante mir am besten zusagt.\n\n" +
-
-"ERST NACH MEINER FREIGABE:\n" +
-"Erst wenn ich dir Feedback gebe, generierst du den fertigen HTML-Code von <section class=\"section-wrap\" data-section=\"" + slug + "\" id=\"" + slug + "\"> bis </section>.\n" +
-"- Schweizer Typografie: .section-wrap, .section-inner, freistehender .section-kicker, .section-title, .section-desc.\n" +
-"- Sprache: Schweizer Hochdeutsch (100% 'ss' statt Eszett, keine englischen Gedankenstriche '—').\n" +
+"Du bist mein WebPilot Sektions-Coach für " + companyName + " (" + industryLabel + ").\n" +
+"Ich möchte einen NEUEN Abschnitt zum Thema \"" + topic + "\" erstellen.\n\n" +
+"WEG A (INTERVIEW) ODER WEG B (DOKUMENT):\n" +
+"- Antworte zuerst mit einer kurzen Begrüssung und 3 bis 5 präzisen Coaching-Fragen (Zielgruppe, Kernnutzen, Belege/Zahlen, gewünschter Aufbau und Call-to-Action).\n" +
+"- Weise mich ausdrücklich darauf hin: Falls ich bereits ein Konzept, Stichpunkte oder ein Dokument (PDF/Word) habe, kann ich es hier einfach hochladen oder reinkopieren statt alles einzeln zu beantworten.\n" +
+"- Erst wenn ich deine Fragen beantworte oder ein Dokument gebe, schlägst du die fertige Struktur vor und erzeugst danach den Code.\n\n" +
+"--------------------------------------------------------------------------------\n" +
+"2. AKTIVE SEITE & KOMPLETTE SEITEN-LANDKARTE (" + activeFile + "):\n" +
+"--------------------------------------------------------------------------------\n" +
+(outlineLines || "   01. [" + afterSec.id + "] " + afterSec.title) + "\n\n" +
+"--------------------------------------------------------------------------------\n" +
+"3. EXAKTE EINFÜGE-POSITION & KONTRAST-NACHBARN:\n" +
+"--------------------------------------------------------------------------------\n" +
+"- Direkt DAVOR: [" + afterSec.id + "] " + afterSec.title + (refExcerpt.bgHint ? " (Hintergrundfarbe: " + refExcerpt.bgHint + ")" : "") + "\n" +
+"- Direkt DANACH: " + (nextSec ? ("[" + nextSec.id + "] " + nextSec.title) : "Seiten-Ende") + "\n" +
+"- Achte auf harmonischen Rhythmus (Flächen-Kontrast/Abstand zur vorherigen Sektion) und klare Weiterleitung zur nächsten Sektion.\n\n" +
+"--------------------------------------------------------------------------------\n" +
+"4. DESIGN-SYSTEM, CSS-KLASSEN & TOKENS DIESER WEBSITE:\n" +
+"--------------------------------------------------------------------------------\n" +
+"- Bestehende Layout-Klassen: " + cssCtx.classes.join(", ") + "\n" +
+(cssCtx.tokens.length > 0 ? ("- Vorhandene CSS-Variablen:\n  " + cssCtx.tokens.join("\n  ") + "\n") : "") +
+(extCssFiles.length > 0 ? ("- Externe Stylesheets der Seite: " + extCssFiles.join(", ") + "\n") : "") +
+"\n" +
+(refExcerpt.html ? (
+"--------------------------------------------------------------------------------\n" +
+"5. VERBINDLICHE DESIGN-VORLAGE (REFERENZ-SEKTION [" + refExcerpt.refId + "] DERSELBEN SEITE):\n" +
+"--------------------------------------------------------------------------------\n" +
+"Lehne Typografie, Abstände, Kicker-Stil, Karten-Aufbau und Buttons exakt an diese bestehende Sektion an:\n" +
+refExcerpt.html + "\n\n"
+) : "") +
+"--------------------------------------------------------------------------------\n" +
+"6. TECHNISCHE & SPRACHLICHE LEITPLANKEN (AB ANTWORT 2):\n" +
+"--------------------------------------------------------------------------------\n" +
+"- Genau ein Wurzel-Block: <section class=\"section-wrap\" data-section=\"" + slug + "\" id=\"" + slug + "\">...</section>\n" +
+"- KEIN <h1> verwenden (<h1> bleibt auf der Startbühne); nutze <h2> und <h3>.\n" +
+"- Keine <style>-, <script>-, <!DOCTYPE>-, <html>-, <head>-, <body>-, <iframe>-, <link>- oder <meta>-Tags (werden vom Airbag blockiert).\n" +
+"- Keine CSS-Reset-Überschreibungen und keine starren inline grid-template-columns; mobile-responsive.\n" +
+"- Schweizer Hochdeutsch: 100 % 'ss' statt Eszett, keine langen KI-Gedankenstriche (Em-Dash).\n" +
 promptRules + "\n\n" +
-"================================================================================\n" +
-"VERBINDLICHER CODE-EXPORT-VERTRAG (WENN DU DEN CODE AUSGIBST):\n" +
-"================================================================================\n" +
-"- Gib AUSSCHLIESSLICH diesen einen <section ...>...</section>-Block zurück.\n" +
-"- STRIKT VERBOTEN: <style>, <script>, <!DOCTYPE>, <html>, <head>, <body>, <iframe>, <link>, <meta> – diese Tags werden vom WebPilot-Airbag blockiert!\n" +
-"- Nutze ausschliesslich bestehende CSS-Klassen und relative Pfade, keine inline grid-template-columns.";
+"--------------------------------------------------------------------------------\n" +
+"7. AUSGABE-FORMAT FÜR DEN PASTE-BACK:\n" +
+"--------------------------------------------------------------------------------\n" +
+"Sobald ich den Inhalt freigegeben habe, liefere den kompletten Code in einem einzigen HTML-Codeblock von <section ...> bis </section> ohne umschliessende Seitentags.";
 
-  navigator.clipboard.writeText(prompt).then(function() {
-    alert("Neuer Coach-Prompt für zusätzlichen Abschnitt kopiert!\n\nJetzt in ChatGPT oder Claude einfügen.");
-  }).catch(function() {
-    window.prompt("Kopiere diesen Prompt:", prompt);
-  });
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(prompt).then(function() {
+      if (typeof acpShowToast === "function") {
+        acpShowToast("Interview-Prompt inkl. Design-Vorlage kopiert! Jetzt in ChatGPT oder Claude einfügen.", 4500);
+      }
+    }).catch(function() {
+      window.prompt("Kopiere diesen Interview-Prompt:", prompt);
+    });
+  } else {
+    window.prompt("Kopiere diesen Interview-Prompt:", prompt);
+  }
 }
 
 function acpSubmitNewSection() {
@@ -14992,6 +15910,13 @@ function acpSubmitNewSection() {
     return;
   }
 
+  if (typeof acpDirtySections !== "undefined" && acpDirtySections && acpDirtySections.size > 0) {
+    var okDiscard = window.confirm(
+      "Es gibt ungespeicherte Direkt-Bearbeitungen. Beim Einfügen einer neuen Sektion wird die Vorschau neu geladen und ungespeicherte Textänderungen verfallen. Fortfahren?"
+    );
+    if (!okDiscard) return;
+  }
+
   var clientSlug = acpResolveActiveClientSlug();
   if (!clientSlug) {
     acpRenderAirbagStatusMessage(status, "error", "Sicherheits-Sperre:", "Mandanten-Kennung ungültig oder nicht geladen – Einfügen blockiert.");
@@ -15000,12 +15925,13 @@ function acpSubmitNewSection() {
 
   var insertAfter = select ? select.value : "";
   if (!insertAfter && acpScannedSections && acpScannedSections.length > 0) {
-    insertAfter = acpScannedSections[0].id;
+    var firstMov = acpScannedSections.find(function(s) { return !!s.isMovable; });
+    insertAfter = firstMov ? firstMov.id : acpScannedSections[0].id;
   }
 
   var topic = topicInput && topicInput.value ? topicInput.value.trim() : "neuer-abschnitt";
   var slug = topic.toLowerCase()
-    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/\u00df/g, "ss")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || ("sektion-" + Date.now().toString().slice(-4));
 
   var cleanedInput = rawVal;
@@ -15031,7 +15957,40 @@ function acpSubmitNewSection() {
     return;
   }
 
-  var finalSecId = validation.detectedSecId || slug;
+  var rawSecId = validation.detectedSecId || slug;
+  var existingIds = {};
+  if (Array.isArray(acpScannedSections)) {
+    acpScannedSections.forEach(function(s) {
+      if (s && s.id) existingIds[String(s.id).toLowerCase()] = true;
+    });
+  }
+  var finalSecId = rawSecId;
+  var finalHtml = validation.html;
+  if (existingIds[String(finalSecId).toLowerCase()]) {
+    var suffix = 2;
+    while (existingIds[String(rawSecId + "-" + suffix).toLowerCase()]) {
+      suffix++;
+    }
+    finalSecId = rawSecId + "-" + suffix;
+    finalHtml = finalHtml.replace(/^<([a-zA-Z0-9]+)\b([^>]*)>/, function(m0, tagN, attrs) {
+      var updatedAttrs = attrs;
+      if (/\bdata-section\s*=\s*["'][^"']*["']/i.test(updatedAttrs)) {
+        updatedAttrs = updatedAttrs.replace(/\bdata-section\s*=\s*["'][^"']*["']/i, 'data-section="' + finalSecId + '"');
+      } else {
+        updatedAttrs += ' data-section="' + finalSecId + '"';
+      }
+      if (/\bid\s*=\s*["'][^"']*["']/i.test(updatedAttrs)) {
+        updatedAttrs = updatedAttrs.replace(/\bid\s*=\s*["'][^"']*["']/i, 'id="' + finalSecId + '"');
+      } else {
+        updatedAttrs += ' id="' + finalSecId + '"';
+      }
+      return "<" + tagN + updatedAttrs + ">";
+    });
+    if (typeof acpShowToast === "function") {
+      acpShowToast("Sektions-ID [" + rawSecId + "] existierte schon und wurde auf [" + finalSecId + "] angepasst.", 4500);
+    }
+  }
+
   var iframe = document.getElementById("acp-widget-viewport");
   var targetFile = iframe ? acpGetActualIframeFile(iframe) : "index.html";
   var reqGen = acpCurrentPageLoadGen;
@@ -15042,7 +16001,7 @@ function acpSubmitNewSection() {
 
   if (applyBtn) {
     applyBtn.disabled = true;
-    applyBtn.innerHTML = "<span>Sektion wird eingehängt &amp; live gespeichert...</span>";
+    applyBtn.innerHTML = "<span>Sektion wird online gestellt...</span>";
   }
   acpRenderAirbagStatusMessage(status, "warn", "Airbag grün:", "Füge neue Sektion [" + finalSecId + "] nach [" + insertAfter + "] in " + targetFile + " ein...");
 
@@ -15054,7 +16013,7 @@ function acpSubmitNewSection() {
       file: targetFile,
       section_id: finalSecId,
       insert_after: insertAfter,
-      content: validation.html
+      content: finalHtml
     }),
     signal: acpNewAbortCtrl ? acpNewAbortCtrl.signal : undefined
   })
@@ -15069,30 +16028,47 @@ function acpSubmitNewSection() {
     if (textarea) textarea.value = "";
     acpCloseNewSectionModal();
 
+    if (typeof acpDirtySections !== "undefined" && acpDirtySections && typeof acpDirtySections.clear === "function") {
+      acpDirtySections.clear();
+    }
+    if (typeof acpFormatNowCh === "function") {
+      acpLastPublishedCh = acpFormatNowCh();
+      acpJustPublishedAtCh = acpLastPublishedCh;
+    }
+    if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
+    if (typeof acpShowToast === "function") {
+      acpShowToast("Neue Sektion [" + acpEscapeHtml(finalSecId) + "] online gestellt! In ca. 30 Sek. sichtbar.", 4500);
+    }
+
+    if (iframe) {
+      var onNewSecLoaded = function() {
+        iframe.removeEventListener("load", onNewSecLoaded);
+        if (reqGen !== acpCurrentPageLoadGen) return;
+        acpScanAndRenderSections({ forceReset: true });
+      };
+      iframe.addEventListener("load", onNewSecLoaded);
+    }
     if (typeof acpAutoSyncViewport === "function") {
       acpAutoSyncViewport(targetFile, "", (typeof getActiveJob === "function" && getActiveJob()) ? getActiveJob().id : null);
     } else if (iframe) {
-      var curSrc = iframe.src.split("?")[0];
-      iframe.src = curSrc + "?t=" + Date.now();
+      var curSrc = (iframe.getAttribute("src") || iframe.src || "").split("?")[0];
+      if (curSrc) iframe.src = curSrc + "?t=" + Date.now();
     }
-    setTimeout(function() {
-      acpScanAndRenderSections();
-    }, 1500);
   })
   .catch(function(err) {
+    if (reqGen !== acpCurrentPageLoadGen) return;
     if (err && err.name === "AbortError") return;
-    acpRenderAirbagStatusMessage(status, "error", "Fehler beim Einhängen:", (err && err.message) ? err.message : String(err));
+    acpRenderAirbagStatusMessage(status, "error", "Fehler beim Veröffentlichen:", (err && err.message) ? err.message : String(err));
   })
   .finally(function() {
     acpNewSectionInFlight = false;
     acpNewAbortCtrl = null;
     if (applyBtn) {
       applyBtn.disabled = false;
-      applyBtn.innerHTML = "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><polyline points=\"20 6 9 17 4 12\"/></svg><span>Neue Sektion einhängen &amp; aktivieren</span>";
+      applyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Neue Sektion online stellen</span>';
     }
   });
 }
-
 function acpRemoveSection(secId) {
   if (!confirm("Möchtest du die Sektion [" + secId + "] wirklich ausblenden?")) return;
   var iframe = document.getElementById("acp-widget-viewport");
@@ -18390,16 +19366,19 @@ function acpSetReorderButtonsDisabled(disabled) {
   for (var i = 0; i < btns.length; i++) {
     btns[i].disabled = !!disabled || btns[i].hasAttribute("data-boundary-disabled");
   }
+  var rBtn = document.getElementById("acp-btn-reset-order");
+  var cBtn = document.getElementById("acp-btn-commit-order");
+  if (rBtn) rBtn.disabled = !!disabled;
+  if (cBtn) cBtn.disabled = !!disabled;
 }
 
-function acpReorderSection(secId, direction) {
-  if (acpIsLightMode()) return;
-  if (acpSectionReordering) return;
-  if (!secId || (direction !== "up" && direction !== "down")) return;
+function acpCommitPendingSectionOrder() {
+  if (acpIsLightMode() || acpSectionReordering) return;
+  if (!Array.isArray(acpPendingSectionOrder) || acpPendingSectionOrder.length === 0) return;
 
   if (typeof acpDirtySections !== "undefined" && acpDirtySections && acpDirtySections.size > 0) {
     var okDiscard = window.confirm(
-      "Es gibt ungespeicherte Direkt-Bearbeitungen. Beim Verschieben wird die Seite neu geladen und ungespeicherte Änderungen verfallen. Fortfahren?"
+      "Es gibt ungespeicherte Direkt-Bearbeitungen. Beim Speichern der Reihenfolge wird die Seite neu geladen und ungespeicherte Textänderungen verfallen. Fortfahren?"
     );
     if (!okDiscard) return;
   }
@@ -18412,17 +19391,19 @@ function acpReorderSection(secId, direction) {
     return;
   }
 
-  acpSectionReordering = true;
-  var allBtns = document.querySelectorAll("#acp-sections-grid .acp-btn-reorder");
-  for (var bi = 0; bi < allBtns.length; bi++) {
-    allBtns[bi].disabled = true;
-  }
-
+  var orderToSend = acpPendingSectionOrder.slice();
+  var requestId = "reord-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
   var reqGen = acpCurrentPageLoadGen;
-  var abortCtrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+
+  acpSectionReordering = true;
+  acpSetReorderButtonsDisabled(true);
+  acpUpdateSectionsOrderBar();
+
+  if (acpReorderAbortCtrl) { try { acpReorderAbortCtrl.abort(); } catch (_) {} }
+  acpReorderAbortCtrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
   var timeoutId = setTimeout(function() {
-    if (abortCtrl) { try { abortCtrl.abort(); } catch(_) {} }
-  }, 25000);
+    if (acpReorderAbortCtrl) { try { acpReorderAbortCtrl.abort(); } catch (_) {} }
+  }, 60000);
 
   acpFetchSectionHashes(targetFile, true)
   .then(function() {
@@ -18439,11 +19420,11 @@ function acpReorderSection(secId, direction) {
       body: JSON.stringify({
         client: clientSlug,
         file: targetFile,
-        section_id: secId,
-        direction: direction,
-        expected_page_sha256: pageSha
+        order: orderToSend,
+        expected_page_sha256: pageSha,
+        request_id: requestId
       }),
-      signal: abortCtrl ? abortCtrl.signal : undefined
+      signal: acpReorderAbortCtrl ? acpReorderAbortCtrl.signal : undefined
     });
   })
   .then(function(res) {
@@ -18457,6 +19438,7 @@ function acpReorderSection(secId, direction) {
     });
   })
   .then(function(data) {
+    if (reqGen !== acpCurrentPageLoadGen) return;
     if (data && data.page_sha256) {
       acpPageBaseHashes[targetFile] = String(data.page_sha256).toLowerCase();
     }
@@ -18466,18 +19448,33 @@ function acpReorderSection(secId, direction) {
         acpSectionBaseHashes[targetFile + "::" + hKeys[k]] = data.hashes[hKeys[k]];
       }
     }
+    if (data && Array.isArray(data.movable_groups)) {
+      acpApplyMovableGroupsForFile(targetFile, data.movable_groups);
+    }
+    if (data && Array.isArray(data.movable_order)) {
+      acpCommittedMovableOrder = data.movable_order.slice();
+    } else {
+      acpCommittedMovableOrder = orderToSend.slice();
+    }
+    acpPendingSectionOrder = null;
+
     if (typeof acpDirtySections !== "undefined" && acpDirtySections && typeof acpDirtySections.clear === "function") {
       acpDirtySections.clear();
-      if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
     }
+    if (typeof acpFormatNowCh === "function") {
+      acpLastPublishedCh = acpFormatNowCh();
+      acpJustPublishedAtCh = acpLastPublishedCh;
+    }
+    if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
     if (typeof acpShowToast === "function") {
-      acpShowToast(acpEscapeHtml((data && data.message) ? data.message : ("Sektion [" + secId + "] verschoben.")), 4000);
+      acpShowToast("Reihenfolge online gestellt! In ca. 30 Sek. auf der Website sichtbar.", 4500);
     }
     if (iframe) {
       var onReloaded = function() {
         iframe.removeEventListener("load", onReloaded);
+        if (reqGen !== acpCurrentPageLoadGen) return;
         if (acpSectionsModalOpen) {
-          acpScanAndRenderSections();
+          acpScanAndRenderSections({ forceReset: true });
         }
       };
       iframe.addEventListener("load", onReloaded);
@@ -18488,25 +19485,37 @@ function acpReorderSection(secId, direction) {
     }
   })
   .catch(function(err) {
-    console.error("[WebPilot Studio] Fehler beim Verschieben:", err);
-    var msg = (err && err.name === "AbortError")
-      ? "Zeitüberschreitung beim Verschieben (25s). Bitte erneut versuchen."
-      : ((err && err.message) ? err.message : String(err));
+    if (reqGen !== acpCurrentPageLoadGen) return;
+    if (err && err.name === "AbortError") {
+      if (typeof acpShowToast === "function") {
+        acpShowToast("<strong>Zeitüberschreitung (60s):</strong> Bitte Status prüfen und bei Bedarf erneut versuchen.", 6000);
+      }
+      return;
+    }
+    console.error("[WebPilot Studio] Fehler beim Speichern der Reihenfolge:", err);
+    var msg = (err && err.message) ? err.message : String(err);
     if (typeof acpShowToast === "function") {
-      acpShowToast("<strong>Verschieben fehlgeschlagen:</strong> " + acpEscapeHtml(msg), 6000);
+      acpShowToast("<strong>Reihenfolge fehlgeschlagen:</strong> " + acpEscapeHtml(msg), 6000);
     } else {
       alert(msg);
     }
   })
   .finally(function() {
     clearTimeout(timeoutId);
+    if (reqGen !== acpCurrentPageLoadGen) return;
     acpSectionReordering = false;
+    acpReorderAbortCtrl = null;
+    acpSetReorderButtonsDisabled(false);
+    acpUpdateSectionsOrderBar();
     if (acpSectionsModalOpen) {
-      acpScanAndRenderSections();
+      acpSyncDomOrderMetadata();
     }
   });
 }
 
+function acpReorderSection(secId, direction) {
+  acpMoveSectionLocally(secId, direction);
+}
 function acpSlugifyClient(str) {
   return String(str || "")
     .trim()

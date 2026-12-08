@@ -152,6 +152,97 @@ def get_movable_sections(html: str) -> list[dict]:
     return movable
 
 
+_GROUP_BREAK_TAG_RE = re.compile(
+    r"<(?:main|header|footer|script)\b|</(?:main|header|footer)\b|<section\b",
+    re.IGNORECASE,
+)
+_GROUP_WRAPPER_TAG_RE = re.compile(
+    r"<(/?)(div|article|aside|form|main|section|header|footer)\b([^>]*)>",
+    re.IGNORECASE,
+)
+
+
+def _between_breaks_section_group(between: str) -> bool:
+    """Prueft, ob zwischen zwei benachbarten beweglichen Sektionen eine feste Container-/Landmark-Grenze liegt."""
+    cleaned = re.sub(r"<!--([\s\S]*?)-->", "", between or "")
+    if _GROUP_BREAK_TAG_RE.search(cleaned):
+        return True
+    depth = 0
+    for m in _GROUP_WRAPPER_TAG_RE.finditer(cleaned):
+        is_close = bool(m.group(1))
+        attrs = m.group(3) or ""
+        if not is_close and attrs.rstrip().endswith("/"):
+            continue
+        depth += (-1 if is_close else 1)
+        if depth < 0:
+            return True
+    return depth != 0
+
+
+def get_movable_section_groups(html: str) -> list[list[dict]]:
+    """Gruppiert alle beweglichen Sektionen nach Container- und Landmark-Grenzen (Single Source of Truth)."""
+    movable = get_movable_sections(html)
+    if not movable:
+        return []
+    groups = [[movable[0]]]
+    for sec in movable[1:]:
+        prev = groups[-1][-1]
+        between = html[prev["end"]:sec["start"]]
+        if _between_breaks_section_group(between):
+            groups.append([sec])
+        else:
+            groups[-1].append(sec)
+    return groups
+
+
+def reorder_sections_order_in_html(html: str, new_order: list[str]) -> tuple[bool, str, str]:
+    """Ordnet bewegliche Sektionen verlustfrei gemaess expliziter Ziel-Reihenfolge (pro Gruppe) neu an."""
+    if not isinstance(new_order, list) or len(new_order) < 1 or len(new_order) > 50:
+        return False, "Ungueltige Reihenfolge (Liste mit 1..50 Sektions-IDs erforderlich).", "INVALID_ORDER"
+
+    clean_order = []
+    seen = set()
+    for raw_id in new_order:
+        sid = str(raw_id or "").strip()
+        if not sid or sid in seen:
+            return False, "Doppelte oder leere Sektions-ID in neuer Reihenfolge.", "INVALID_ORDER"
+        if sid.lower() in FIXED_SECTION_IDS:
+            return False, f"Sektion [{sid}] ist fest verankert und kann nicht verschoben werden.", "FIXED_SECTION"
+        seen.add(sid)
+        clean_order.append(sid)
+
+    movable = get_movable_sections(html)
+    orig_ids = [s["id"] for s in movable]
+    if len(clean_order) != len(orig_ids) or set(clean_order) != set(orig_ids):
+        return False, "Neue Reihenfolge stimmt nicht exakt mit den beweglichen Sektionen ueberein.", "ORDER_MISMATCH"
+    if clean_order == orig_ids:
+        return False, "Reihenfolge ist unveraendert.", "NO_OP"
+
+    groups = get_movable_section_groups(html)
+    offset = 0
+    for grp in groups:
+        grp_len = len(grp)
+        grp_orig_ids = {s["id"] for s in grp}
+        slice_new_ids = set(clean_order[offset:offset + grp_len])
+        if slice_new_ids != grp_orig_ids:
+            return False, "Verschieben blockiert: Zwischen den Sektionen liegt eine Container-, <main>- oder <script>-Grenze.", "BOUNDARY_CONTAINER"
+        offset += grp_len
+
+    by_id = {s["id"]: s for s in movable}
+    parts = []
+    cursor = 0
+    for orig_slot, target_id in zip(movable, clean_order):
+        parts.append(html[cursor:orig_slot["start"]])
+        parts.append(by_id[target_id]["raw"])
+        cursor = orig_slot["end"]
+    parts.append(html[cursor:])
+    new_html = "".join(parts)
+
+    if len(new_html) != len(html):
+        return False, "Interner Laengen-Fehler beim Sektions-Zusammenbau.", "LENGTH_MISMATCH"
+    return True, new_html, "OK"
+
+
 def reorder_section_in_html(html: str, section_id: str, direction: str) -> tuple[bool, str, str]:
     """Tauscht zwei benachbarte bewegliche Sektionen deterministisch im HTML (ohne feste/Grenz-Container zu brechen)."""
     sec_id = str(section_id or "").strip()
@@ -175,8 +266,8 @@ def reorder_section_in_html(html: str, section_id: str, direction: str) -> tuple
     first = movable[idx - 1] if dir_clean == "up" else movable[idx]
     second = movable[idx] if dir_clean == "up" else movable[idx + 1]
     between = html[first["end"]:second["start"]]
-    if re.search(r"<main\b|</main>|<script\b", between, re.I):
-        return False, "Verschieben blockiert: Zwischen den Sektionen liegt eine <main>- oder <script>-Grenze.", "BOUNDARY_CONTAINER"
+    if _between_breaks_section_group(between):
+        return False, "Verschieben blockiert: Zwischen den Sektionen liegt eine Container-, <main>- oder <script>-Grenze.", "BOUNDARY_CONTAINER"
 
     new_html = html[:first["start"]] + second["raw"] + between + first["raw"] + html[second["end"]:]
     return True, new_html, "OK"
