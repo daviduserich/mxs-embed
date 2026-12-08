@@ -46,3 +46,5 @@
 - `2026-12-07 21:30:15` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (176.8 ms).
 - `2026-12-07 21:30:18` · **⚡ Sektion aktualisiert:** `[classics-fahrzeuge]` in `classics.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-autohauser] update [classics-fahrzeuge] in classics.html at 2026-12-07 21:30:15 [by:david.huegli@magnet-xs.com|platform_owner]`
 - `2026-12-08 07:59:12` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (162.1 ms).
+- `2026-12-08 07:59:15` · **⚡ Sektion aktualisiert:** `[hero-beschriftung]` in `beschriftung.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-autohauser] update [hero-beschriftung] in beschriftung.html at 2026-12-08 07:59:12 [by:david.huegli@magnet-xs.com|platform_owner]`
+- `2026-12-08 08:28:36` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (152.5 ms).
