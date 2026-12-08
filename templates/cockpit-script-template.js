@@ -897,7 +897,7 @@ function acpSyncCockpitToIframeLocation(frame) {
     acpUpdateStageForJob(matchedJob);
     updateSnippetBox();
     if (typeof acpDirtySections !== "undefined" && acpDirtySections && typeof acpDirtySections.clear === "function") {
-      acpDirtySections.clear();
+      acpDirtySections.clear(); acpDeleteServerDraft(true); setTimeout(acpCheckServerDraftForCurrentPage, 1500);
       if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
     }
   }
@@ -1002,6 +1002,7 @@ function acpSwitchJob(jobId, forceReload) {
           try {
             var doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
             if (doc) acpApplyInlineEditToIframe(doc);
+        acpCheckServerDraftForCurrentPage();
             setTimeout(function() {
               try {
                 var doc2 = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
@@ -5658,7 +5659,8 @@ function acpApplyInlineEditToIframe(doc) {
             '</span>') +
         '<span class="tb-sep"></span>' +
         '<button type="button" data-action="fit-toggle" title="Komplettes Foto ohne Beschnitt einpassen (object-fit: contain)">Ganz zeigen</button>' +
-        '<button type="button" data-action="close" title="Schliessen (ESC)" style="margin-left:auto; background:rgba(239,68,68,0.2) !important; border-color:rgba(239,68,68,0.4) !important; color:#fca5a5 !important; padding:3px 7px !important;">×</button>' +
+        '<button type="button" class="acp-tb-img-reset" data-action="img-reset" title="Nur dieses Foto auf den Stand vor der Bearbeitung zurücksetzen" style="display:none;margin-left:auto;background:rgba(245,158,11,0.22) !important;border-color:rgba(245,158,11,0.6) !important;color:#fde68a !important;font-weight:700;align-items:center;gap:3px;">↺ Zurück</button>' +
+        '<button type="button" data-action="close" title="Schliessen (ESC)" style="margin-left:4px; background:rgba(239,68,68,0.2) !important; border-color:rgba(239,68,68,0.4) !important; color:#fca5a5 !important; padding:3px 7px !important;">×</button>' +
       '</div>' +
       '<div class="acp-tb-row">' +
         '<span style="color:#94a3b8; font-size:10px; font-weight:700;" title="Zoom per Buttons oder Strg/Cmd + Mausrad direkt auf dem Bild">ZOOM:</span>' +
@@ -5676,7 +5678,29 @@ function acpApplyInlineEditToIframe(doc) {
         '<span class="acp-tb-quality-badge" title="Live-Qualitätsprüfung anhand der echten Original-Auflösung" style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:4px;border:1px solid rgba(16,185,129,0.38);background:rgba(16,185,129,0.16);color:#6ee7b7;white-space:nowrap;">Scharf</span>' +
       '</div>';
 
+    var imgInitialSnap = {
+      height: img.style.height || "",
+      maxHeight: img.style.maxHeight || "",
+      width: img.style.width || "",
+      maxWidth: img.style.maxWidth || "",
+      objectFit: img.style.objectFit || "",
+      objectPosition: img.style.objectPosition || "",
+      transform: img.style.transform || "",
+      transformOrigin: img.style.transformOrigin || "",
+      clipPath: img.style.clipPath || "",
+      backgroundColor: img.style.backgroundColor || "",
+      parentHeight: (img.parentElement && (img.parentElement.classList.contains("hero-media") || img.parentElement.classList.contains("job-image-wrap") || img.parentElement.classList.contains("team-media"))) ? (img.parentElement.style.height || "") : null,
+      parentMaxHeight: (img.parentElement && (img.parentElement.classList.contains("hero-media") || img.parentElement.classList.contains("job-image-wrap") || img.parentElement.classList.contains("team-media"))) ? (img.parentElement.style.maxHeight || "") : null
+    };
+
+    function showPerImageResetBtn(show) {
+      var rb = tb.querySelector(".acp-tb-img-reset");
+      if (rb) rb.style.display = show ? "inline-flex" : "none";
+    }
+
     function markImgSectionDirty() {
+      showPerImageResetBtn(true);
+      acpDraftSavedClean = false;
       var secInfo = acpResolveInlineSection(img);
       if (secInfo && secInfo.el) {
         acpDirtySections.add(secInfo.id);
@@ -5802,6 +5826,24 @@ function acpApplyInlineEditToIframe(doc) {
         applyZoomLevel(acpParseImageZoom(img) + deltaZ);
       } else if (action === "zoom-reset") {
         applyZoomLevel(1);
+      } else if (action === "img-reset") {
+        img.style.height = imgInitialSnap.height;
+        img.style.maxHeight = imgInitialSnap.maxHeight;
+        img.style.width = imgInitialSnap.width;
+        img.style.maxWidth = imgInitialSnap.maxWidth;
+        img.style.objectFit = imgInitialSnap.objectFit;
+        img.style.objectPosition = imgInitialSnap.objectPosition;
+        img.style.transform = imgInitialSnap.transform;
+        img.style.transformOrigin = imgInitialSnap.transformOrigin;
+        img.style.clipPath = imgInitialSnap.clipPath;
+        img.style.backgroundColor = imgInitialSnap.backgroundColor;
+        if (img.parentElement && imgInitialSnap.parentHeight !== null) {
+          img.parentElement.style.height = imgInitialSnap.parentHeight;
+          img.parentElement.style.maxHeight = imgInitialSnap.parentMaxHeight;
+        }
+        showPerImageResetBtn(false);
+        acpUpdateImageToolbarActiveStates(tb, img);
+        setTimeout(function() { acpPositionImageControls(img); }, 40);
       } else if (action === "fit-toggle") {
         var curFit = (img.style.objectFit || "").toLowerCase();
         if (curFit === "contain") {
@@ -6218,55 +6260,258 @@ function acpRemoveInlineEditFromIframe(doc) {
   if (style) style.remove();
 }
 
+var acpLastPublishedCh = "";
+var acpActiveServerDraft = null;
+var acpDraftSaving = false;
+var acpDraftSavedClean = false;
+
+function acpCheckServerDraftForCurrentPage() {
+  var iframe = document.getElementById("acp-widget-viewport");
+  if (!iframe) return;
+  var targetFile = acpGetActualIframeFile(iframe);
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug || !targetFile) return;
+
+  fetch("/api/publish-career/cockpit/draft?client=" + encodeURIComponent(clientSlug) + "&file=" + encodeURIComponent(targetFile), {
+    credentials: "same-origin"
+  })
+  .then(function(r) { return r.ok ? r.json() : null; })
+  .then(function(data) {
+    if (!data || !data.ok) return;
+    if (data.last_published_ch) acpLastPublishedCh = data.last_published_ch;
+    var banner = document.getElementById("acp-draft-resume-banner");
+    var msg = document.getElementById("acp-draft-resume-msg");
+    if (data.has_draft && data.draft && data.draft.sections) {
+      acpActiveServerDraft = { file: targetFile, client: clientSlug, draft: data.draft };
+      if (banner && !acpInlineEditActive) {
+        if (msg) {
+          msg.textContent = "Entwurf vom " + (data.draft.saved_at_ch || "kürzlich") + " gespeichert – noch nicht öffentlich.";
+        }
+        banner.classList.add("is-visible");
+      }
+    } else {
+      acpActiveServerDraft = null;
+      if (banner) banner.classList.remove("is-visible");
+    }
+    acpUpdateInlineEditStatus();
+  })
+  .catch(function() {});
+}
+
+function acpResumeServerDraft() {
+  if (!acpActiveServerDraft || !acpActiveServerDraft.draft || !acpActiveServerDraft.draft.sections) return;
+  var banner = document.getElementById("acp-draft-resume-banner");
+  if (banner) banner.classList.remove("is-visible");
+  if (!acpInlineEditActive) acpToggleInlineEdit(true);
+
+  var iframe = document.getElementById("acp-widget-viewport");
+  var doc = iframe ? (iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document)) : null;
+  if (!doc) return;
+
+  var sections = acpActiveServerDraft.draft.sections;
+  var applied = 0;
+  Object.keys(sections).forEach(function(secId) {
+    var secEl = acpFindSectionElementInDoc(doc, secId);
+    if (!secEl) return;
+    var tmp = doc.createElement("div");
+    tmp.innerHTML = sections[secId];
+    var newNode = tmp.firstElementChild;
+    if (newNode && secEl.parentNode) {
+      secEl.parentNode.replaceChild(newNode, secEl);
+      acpDirtySections.add(secId);
+      newNode.classList.add("acp-inline-dirty-section");
+      applied++;
+    }
+  });
+  if (applied > 0) {
+    try { acpApplyInlineEditToIframe(doc); } catch (_) {}
+    acpDraftSavedClean = true;
+    acpUpdateInlineEditStatus();
+    acpShowToast("<strong>Entwurf geladen:</strong> Stand vom " + (acpActiveServerDraft.draft.saved_at_ch || "") + " geöffnet (noch nicht öffentlich).", 5000);
+  }
+}
+
+function acpSaveServerDraft() {
+  if (acpDraftSaving || acpInlineSaving) return;
+  if (typeof acpHasPendingInlineLinkEdit === "function" && acpHasPendingInlineLinkEdit()) {
+    if (!acpApplyInlineLinkEdit()) return;
+  }
+  if (acpDirtySections.size === 0) return;
+
+  var iframe = document.getElementById("acp-widget-viewport");
+  var doc = iframe ? (iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document)) : null;
+  if (!doc) return;
+
+  var targetFile = acpGetActualIframeFile(iframe);
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug) return;
+
+  var sectionsPayload = {};
+  var secIds = Array.from(acpDirtySections);
+  for (var i = 0; i < secIds.length; i++) {
+    var sid = secIds[i];
+    var secEl = acpFindSectionElementInDoc(doc, sid);
+    if (!secEl) continue;
+    var cleanHtml = acpCleanSectionElementForExport(secEl, sid);
+    var validation = acpNormalizeAndValidateSection(cleanHtml, sid);
+    if (!validation.ok) {
+      acpShowToast("<strong>Entwurf abgelehnt:</strong> " + validation.error, 6000);
+      return;
+    }
+    sectionsPayload[sid] = validation.html;
+  }
+
+  acpDraftSaving = true;
+  acpUpdateInlineEditStatus();
+
+  fetch("/api/publish-career/cockpit/draft", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ client: clientSlug, file: targetFile, sections: sectionsPayload })
+  })
+  .then(function(r) { return r.json().then(function(j) { if (!r.ok || !j.ok) throw new Error((j && j.error) || ("HTTP " + r.status)); return j; }); })
+  .then(function(res) {
+    acpDraftSaving = false;
+    acpDraftSavedClean = true;
+    acpActiveServerDraft = {
+      file: targetFile,
+      client: clientSlug,
+      draft: { saved_at: res.saved_at, saved_at_ch: res.saved_at_ch, section_count: res.section_count, sections: sectionsPayload }
+    };
+    acpUpdateInlineEditStatus();
+    acpShowToast("<strong>Als Entwurf gespeichert (" + (res.saved_at_ch || "jetzt") + "):</strong> Noch nicht öffentlich – du kannst später an jedem Computer weiterarbeiten.", 6500);
+  })
+  .catch(function(err) {
+    acpDraftSaving = false;
+    acpUpdateInlineEditStatus();
+    acpShowToast("<strong>Entwurf-Fehler:</strong> " + (err && err.message ? err.message : String(err)), 6000);
+  });
+}
+
+function acpDeleteServerDraft(silent) {
+  var iframe = document.getElementById("acp-widget-viewport");
+  var targetFile = (acpActiveServerDraft && acpActiveServerDraft.file) || (iframe ? acpGetActualIframeFile(iframe) : "index.html");
+  var clientSlug = (acpActiveServerDraft && acpActiveServerDraft.client) || acpResolveActiveClientSlug();
+  if (!clientSlug) return;
+
+  fetch("/api/publish-career/cockpit/draft", {
+    method: "DELETE",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ client: clientSlug, file: targetFile })
+  })
+  .then(function() {
+    acpActiveServerDraft = null;
+    var banner = document.getElementById("acp-draft-resume-banner");
+    if (banner) banner.classList.remove("is-visible");
+    if (!silent) {
+      acpShowToast("<strong>Entwurf gelöscht:</strong> Der öffentliche Stand bleibt unverändert.", 4500);
+    }
+  })
+  .catch(function() {});
+}
+
+function acpDiscardInlineEdits() {
+  var iframe = document.getElementById("acp-widget-viewport");
+  var scrollY = 0;
+  try {
+    if (iframe && iframe.contentWindow) scrollY = iframe.contentWindow.scrollY || 0;
+  } catch (_) {}
+  var parentScrollY = window.scrollY || 0;
+
+  acpDirtySections.clear();
+  acpDraftSavedClean = true;
+  if (typeof acpDeselectInlineLink === "function") acpDeselectInlineLink();
+  acpToggleInlineEdit(false);
+
+  if (iframe) {
+    var baseSrc = (iframe.getAttribute("src") || "").split("?")[0];
+    if (baseSrc) {
+      iframe.addEventListener("load", function restoreScrollOnce() {
+        iframe.removeEventListener("load", restoreScrollOnce);
+        setTimeout(function() {
+          try { if (iframe.contentWindow) iframe.contentWindow.scrollTo(0, scrollY); } catch (_) {}
+          try { window.scrollTo(0, parentScrollY); } catch (_) {}
+        }, 80);
+      });
+      iframe.src = baseSrc + "?t=" + Date.now();
+    }
+  }
+  var standInfo = acpLastPublishedCh ? (" (" + acpLastPublishedCh + ")") : "";
+  acpShowToast("<strong>Änderungen verworfen:</strong> Öffentlicher Stand" + standInfo + " wiederhergestellt.", 5000);
+}
+
+window.addEventListener("beforeunload", function(e) {
+  if (acpInlineEditActive && acpDirtySections.size > 0 && !acpDraftSavedClean && !acpInlineSaving) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
+
 function acpUpdateInlineEditStatus() {
   var count = acpDirtySections.size;
   var hasPendingLink = (typeof acpHasPendingInlineLinkEdit === "function") && acpHasPendingInlineLinkEdit();
   var badge = document.getElementById("acp-inline-edit-dirty-badge");
+  var statePill = document.getElementById("acp-inline-state-pill");
   var statusText = document.getElementById("acp-inline-edit-status-text");
   var saveBtn = document.getElementById("acp-btn-save-inline");
   var saveLbl = document.getElementById("acp-btn-save-inline-lbl");
+  var saveSub = document.getElementById("acp-btn-save-inline-sub");
+  var draftBtn = document.getElementById("acp-btn-save-draft");
+  var draftLbl = document.getElementById("acp-btn-save-draft-lbl");
+  var discardBtn = document.getElementById("acp-btn-discard-inline");
+  var discardSub = document.getElementById("acp-btn-discard-inline-sub");
+  var closeCleanBtn = document.getElementById("acp-btn-close-clean");
+
+  var pubText = acpLastPublishedCh || "";
 
   if (count > 0 || hasPendingLink) {
-    var effCount = count > 0 ? count : 1;
+    if (statePill) statePill.textContent = "ENTWURF (NICHT ÖFFENTLICH)";
     if (badge) {
       badge.style.display = "inline-block";
       badge.textContent = count > 0
-        ? ("" + count + (count === 1 ? " Sektion geändert" : " Sektionen geändert"))
-        : "Link-Änderung offen";
+        ? ("" + count + (count === 1 ? " Bereich geändert" : " Bereiche geändert"))
+        : "Link geändert";
     }
     if (statusText) {
-      if (count > 0) {
-        var secList = Array.from(acpDirtySections).join(", ");
-        statusText.innerHTML = "<strong>Änderungen erkannt in:</strong> [" + secList + "] – Klicke auf Speichern, um sie dauerhaft bereitzustellen.";
+      var pubSuffix = pubText ? (" · Öffentlicher Stand: " + pubText) : "";
+      if (acpDraftSavedClean && acpActiveServerDraft && acpActiveServerDraft.draft && acpActiveServerDraft.draft.saved_at_ch) {
+        statusText.textContent = "Als Entwurf gespeichert (" + acpActiveServerDraft.draft.saved_at_ch + ", nicht öffentlich)" + pubSuffix;
       } else {
-        statusText.innerHTML = "<strong>Offene Link-Änderung erkannt</strong> – Klicke auf Übernehmen oder direkt auf Speichern.";
+        statusText.textContent = "Entwurf (nicht öffentlich)" + pubSuffix;
       }
     }
     if (saveBtn) {
-      saveBtn.disabled = !!acpInlineSaving;
-      saveBtn.style.opacity = acpInlineSaving ? "0.65" : "1";
-      saveBtn.style.cursor = acpInlineSaving ? "wait" : "pointer";
+      saveBtn.style.display = "inline-flex";
+      saveBtn.disabled = !!acpInlineSaving || !!acpDraftSaving;
     }
-    if (saveLbl) {
-      saveLbl.textContent = acpInlineSaving
-        ? "Speichere & Edge bereitstellen..."
-        : (effCount === 1 ? "1 Sektion live speichern" : effCount + " Sektionen live speichern");
+    if (saveLbl) saveLbl.textContent = acpInlineSaving ? "Wird online gestellt..." : "Online stellen";
+    if (saveSub) saveSub.textContent = acpInlineSaving ? "Bitte kurz warten" : "In ca. 30 Sek. öffentlich sichtbar";
+    if (draftBtn) {
+      draftBtn.style.display = "inline-flex";
+      draftBtn.disabled = !!acpDraftSaving || !!acpInlineSaving;
     }
+    if (draftLbl) draftLbl.textContent = acpDraftSaving ? "Speichere Entwurf..." : "Als Entwurf speichern";
+    if (discardBtn) {
+      discardBtn.style.display = "inline-flex";
+      discardBtn.disabled = !!acpInlineSaving || !!acpDraftSaving;
+    }
+    if (discardSub) discardSub.textContent = pubText ? ("Zurück zum Stand von " + pubText) : "Zurück zum öffentlichen Stand";
+    if (closeCleanBtn) closeCleanBtn.style.display = "none";
   } else {
+    if (statePill) statePill.textContent = "ÖFFENTLICH ONLINE";
     if (badge) badge.style.display = "none";
     if (statusText) {
-      if (acpIsLightMode()) {
-        statusText.textContent = "Klicke direkt auf eine Überschrift, einen Absatz, Preis oder Button-Text in der Vorschau, um ihn umzuschreiben.";
-      } else {
-        statusText.textContent = " Klicke auf einen Text zum Umschreiben – oder klicke auf ein Bild, um Grösse & Fokus direkt anzupassen!";
-      }
+      var baseLead = pubText ? ("Öffentlich online · Stand: " + pubText + " · ") : "Öffentlich online · ";
+      statusText.textContent = baseLead + (acpIsLightMode()
+        ? "Klicke auf einen Text zum Umschreiben."
+        : "Klicke auf einen Text oder ein Bild zum Bearbeiten.");
     }
-    if (saveBtn) {
-      saveBtn.disabled = true;
-      saveBtn.style.opacity = "0.5";
-      saveBtn.style.cursor = "not-allowed";
-    }
-    if (saveLbl) saveLbl.textContent = "Änderungen live speichern";
+    if (saveBtn) saveBtn.style.display = "none";
+    if (draftBtn) draftBtn.style.display = "none";
+    if (discardBtn) discardBtn.style.display = "none";
+    if (closeCleanBtn) closeCleanBtn.style.display = "inline-flex";
   }
 }
 
@@ -10395,3 +10640,22 @@ function acpSubmitNewPage() {
     }
   });
 }
+
+(function() {
+  function hookDraftCheck() {
+    var fr = document.getElementById("acp-widget-viewport");
+    if (fr && !fr._acpDraftHooked) {
+      fr._acpDraftHooked = true;
+      fr.addEventListener("load", function() {
+        setTimeout(function() {
+          if (typeof acpCheckServerDraftForCurrentPage === "function") acpCheckServerDraftForCurrentPage();
+        }, 350);
+      });
+    }
+    setTimeout(function() {
+      if (typeof acpCheckServerDraftForCurrentPage === "function") acpCheckServerDraftForCurrentPage();
+    }, 800);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hookDraftCheck);
+  else hookDraftCheck();
+})();

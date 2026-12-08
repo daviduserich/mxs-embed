@@ -1989,13 +1989,86 @@ body.acp-modal-open {
   display: block !important;
 }
 .acp-inline-edit-dock-inner {
-  max-width: 1400px;
+  max-width: 1440px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
+}
+.acp-inline-edit-col-right {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.acp-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.16);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+  font-family: inherit;
+}
+.acp-dock-btn:hover:not(:disabled) { transform: translateY(-1px); }
+.acp-dock-btn:disabled { opacity: 0.55; cursor: wait; }
+.acp-dock-btn-copy { display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
+.acp-dock-btn-title { font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; }
+.acp-dock-btn-sub { font-size: 10.5px; font-weight: 500; opacity: 0.88; }
+.acp-dock-btn-publish {
+  background: linear-gradient(135deg, #f0852d 0%, #d4651a 100%);
+  border-color: rgba(255,255,255,0.24);
+  color: #ffffff;
+}
+.acp-dock-btn-draft {
+  background: rgba(37, 99, 235, 0.24);
+  border-color: rgba(96, 165, 250, 0.52);
+  color: #dbeafe;
+}
+.acp-dock-btn-draft:hover:not(:disabled) { background: rgba(37, 99, 235, 0.36); }
+.acp-dock-btn-discard {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fecaca;
+}
+.acp-dock-btn-discard:hover:not(:disabled) { background: rgba(239, 68, 68, 0.24); }
+.acp-dock-btn-close {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #e2e8f0;
+}
+.acp-dock-btn-close:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+.acp-draft-resume-banner {
+  position: sticky;
+  top: 56px;
+  z-index: 2490;
+  background: rgba(15, 27, 54, 0.96);
+  border-bottom: 2px solid #3b82f6;
+  padding: 10px 24px;
+  display: none;
+}
+.acp-draft-resume-banner.is-visible { display: block; }
+.acp-draft-resume-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.acp-draft-resume-text {
+  color: #dbeafe;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 .acp-inline-edit-col-left {
   display: flex;
@@ -6271,24 +6344,68 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
 <!-- ======================================================= -->
 <!-- SCHWEBENDE TEXT-DIREKTBEARBEITUNGS-LEISTE               -->
 <!-- ======================================================= -->
+<div id="acp-draft-resume-banner" class="acp-draft-resume-banner" role="region" aria-label="Gespeicherter Entwurf">
+  <div class="acp-draft-resume-inner">
+    <div class="acp-draft-resume-text">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      <span id="acp-draft-resume-msg">Gespeicherter Entwurf vorhanden – noch nicht öffentlich.</span>
+    </div>
+    <div class="acp-inline-edit-col-right">
+      <button type="button" class="acp-dock-btn acp-dock-btn-draft" onclick="acpResumeServerDraft()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span class="acp-dock-btn-copy">
+          <span class="acp-dock-btn-title">Entwurf weiterbearbeiten</span>
+          <span class="acp-dock-btn-sub">Stand öffnen</span>
+        </span>
+      </button>
+      <button type="button" class="acp-dock-btn acp-dock-btn-discard" onclick="acpDeleteServerDraft()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        <span class="acp-dock-btn-copy">
+          <span class="acp-dock-btn-title">Entwurf löschen</span>
+          <span class="acp-dock-btn-sub">Beim öffentlichen Stand bleiben</span>
+        </span>
+      </button>
+    </div>
+  </div>
+</div>
 <div id="acp-inline-edit-dock" class="acp-inline-edit-dock">
   <div class="acp-inline-edit-dock-inner">
     <div class="acp-inline-edit-col-left">
       <span class="acp-inline-edit-badge" style="display:inline-flex;align-items:center;gap:6px;">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-        <span>DIREKT-BEARBEITUNG AKTIV</span>
+        <span id="acp-inline-state-pill">ÖFFENTLICH ONLINE</span>
       </span>
-      <span id="acp-inline-edit-status-text" class="acp-inline-edit-status">Klicke direkt auf einen Text zum Umschreiben oder auf ein Bild, um Grösse und Fokus anzupassen.</span>
+      <span id="acp-inline-edit-status-text" class="acp-inline-edit-status">Öffentlich online · Klicke auf einen Text oder ein Bild zum Bearbeiten.</span>
       <span id="acp-inline-edit-dirty-badge" class="acp-inline-edit-dirty" style="display:none;">0 Abschnitte geändert</span>
     </div>
     <div class="acp-inline-edit-col-right">
-      <button type="button" id="acp-btn-save-inline" class="btn-inline-save" onclick="acpSaveInlineEdits()" disabled>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-        <span id="acp-btn-save-inline-lbl">Änderungen live speichern</span>
+      <button type="button" id="acp-btn-save-inline" class="acp-dock-btn acp-dock-btn-publish" onclick="acpSaveInlineEdits()" style="display:none;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+        <span class="acp-dock-btn-copy">
+          <span id="acp-btn-save-inline-lbl" class="acp-dock-btn-title">Online stellen</span>
+          <span id="acp-btn-save-inline-sub" class="acp-dock-btn-sub">In ca. 30 Sek. öffentlich sichtbar</span>
+        </span>
       </button>
-      <button type="button" class="btn-inline-cancel" onclick="acpToggleInlineEdit(false)" title="Bearbeitungsmodus beenden">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        <span>Beenden</span>
+      <button type="button" id="acp-btn-save-draft" class="acp-dock-btn acp-dock-btn-draft" onclick="acpSaveServerDraft()" style="display:none;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span class="acp-dock-btn-copy">
+          <span id="acp-btn-save-draft-lbl" class="acp-dock-btn-title">Als Entwurf speichern</span>
+          <span class="acp-dock-btn-sub">Nicht öffentlich · später weiterarbeiten</span>
+        </span>
+      </button>
+      <button type="button" id="acp-btn-discard-inline" class="acp-dock-btn acp-dock-btn-discard" onclick="acpDiscardInlineEdits()" style="display:none;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        <span class="acp-dock-btn-copy">
+          <span class="acp-dock-btn-title">Änderungen verwerfen</span>
+          <span id="acp-btn-discard-inline-sub" class="acp-dock-btn-sub">Zurück zum öffentlichen Stand</span>
+        </span>
+      </button>
+      <button type="button" id="acp-btn-close-clean" class="acp-dock-btn acp-dock-btn-close" onclick="acpToggleInlineEdit(false)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span class="acp-dock-btn-copy">
+          <span class="acp-dock-btn-title">Bearbeitung schliessen</span>
+          <span class="acp-dock-btn-sub">Alles unverändert</span>
+        </span>
       </button>
     </div>
   </div>
@@ -8158,7 +8275,7 @@ function acpFetchServerLog() {
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
 var ACP_COCKPIT_VERSION = "v4.0.0";
-var ACP_COCKPIT_BUILD = "2026-12-07 23:44";
+var ACP_COCKPIT_BUILD = "2026-12-08 08:33";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -8820,7 +8937,7 @@ function acpSyncCockpitToIframeLocation(frame) {
     acpUpdateStageForJob(matchedJob);
     updateSnippetBox();
     if (typeof acpDirtySections !== "undefined" && acpDirtySections && typeof acpDirtySections.clear === "function") {
-      acpDirtySections.clear();
+      acpDirtySections.clear(); acpDeleteServerDraft(true); setTimeout(acpCheckServerDraftForCurrentPage, 1500);
       if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
     }
   }
@@ -8925,6 +9042,7 @@ function acpSwitchJob(jobId, forceReload) {
           try {
             var doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
             if (doc) acpApplyInlineEditToIframe(doc);
+        acpCheckServerDraftForCurrentPage();
             setTimeout(function() {
               try {
                 var doc2 = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
@@ -13581,7 +13699,8 @@ function acpApplyInlineEditToIframe(doc) {
             '</span>') +
         '<span class="tb-sep"></span>' +
         '<button type="button" data-action="fit-toggle" title="Komplettes Foto ohne Beschnitt einpassen (object-fit: contain)">Ganz zeigen</button>' +
-        '<button type="button" data-action="close" title="Schliessen (ESC)" style="margin-left:auto; background:rgba(239,68,68,0.2) !important; border-color:rgba(239,68,68,0.4) !important; color:#fca5a5 !important; padding:3px 7px !important;">×</button>' +
+        '<button type="button" class="acp-tb-img-reset" data-action="img-reset" title="Nur dieses Foto auf den Stand vor der Bearbeitung zurücksetzen" style="display:none;margin-left:auto;background:rgba(245,158,11,0.22) !important;border-color:rgba(245,158,11,0.6) !important;color:#fde68a !important;font-weight:700;align-items:center;gap:3px;">↺ Zurück</button>' +
+        '<button type="button" data-action="close" title="Schliessen (ESC)" style="margin-left:4px; background:rgba(239,68,68,0.2) !important; border-color:rgba(239,68,68,0.4) !important; color:#fca5a5 !important; padding:3px 7px !important;">×</button>' +
       '</div>' +
       '<div class="acp-tb-row">' +
         '<span style="color:#94a3b8; font-size:10px; font-weight:700;" title="Zoom per Buttons oder Strg/Cmd + Mausrad direkt auf dem Bild">ZOOM:</span>' +
@@ -13599,7 +13718,29 @@ function acpApplyInlineEditToIframe(doc) {
         '<span class="acp-tb-quality-badge" title="Live-Qualitätsprüfung anhand der echten Original-Auflösung" style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:4px;border:1px solid rgba(16,185,129,0.38);background:rgba(16,185,129,0.16);color:#6ee7b7;white-space:nowrap;">Scharf</span>' +
       '</div>';
 
+    var imgInitialSnap = {
+      height: img.style.height || "",
+      maxHeight: img.style.maxHeight || "",
+      width: img.style.width || "",
+      maxWidth: img.style.maxWidth || "",
+      objectFit: img.style.objectFit || "",
+      objectPosition: img.style.objectPosition || "",
+      transform: img.style.transform || "",
+      transformOrigin: img.style.transformOrigin || "",
+      clipPath: img.style.clipPath || "",
+      backgroundColor: img.style.backgroundColor || "",
+      parentHeight: (img.parentElement && (img.parentElement.classList.contains("hero-media") || img.parentElement.classList.contains("job-image-wrap") || img.parentElement.classList.contains("team-media"))) ? (img.parentElement.style.height || "") : null,
+      parentMaxHeight: (img.parentElement && (img.parentElement.classList.contains("hero-media") || img.parentElement.classList.contains("job-image-wrap") || img.parentElement.classList.contains("team-media"))) ? (img.parentElement.style.maxHeight || "") : null
+    };
+
+    function showPerImageResetBtn(show) {
+      var rb = tb.querySelector(".acp-tb-img-reset");
+      if (rb) rb.style.display = show ? "inline-flex" : "none";
+    }
+
     function markImgSectionDirty() {
+      showPerImageResetBtn(true);
+      acpDraftSavedClean = false;
       var secInfo = acpResolveInlineSection(img);
       if (secInfo && secInfo.el) {
         acpDirtySections.add(secInfo.id);
@@ -13725,6 +13866,24 @@ function acpApplyInlineEditToIframe(doc) {
         applyZoomLevel(acpParseImageZoom(img) + deltaZ);
       } else if (action === "zoom-reset") {
         applyZoomLevel(1);
+      } else if (action === "img-reset") {
+        img.style.height = imgInitialSnap.height;
+        img.style.maxHeight = imgInitialSnap.maxHeight;
+        img.style.width = imgInitialSnap.width;
+        img.style.maxWidth = imgInitialSnap.maxWidth;
+        img.style.objectFit = imgInitialSnap.objectFit;
+        img.style.objectPosition = imgInitialSnap.objectPosition;
+        img.style.transform = imgInitialSnap.transform;
+        img.style.transformOrigin = imgInitialSnap.transformOrigin;
+        img.style.clipPath = imgInitialSnap.clipPath;
+        img.style.backgroundColor = imgInitialSnap.backgroundColor;
+        if (img.parentElement && imgInitialSnap.parentHeight !== null) {
+          img.parentElement.style.height = imgInitialSnap.parentHeight;
+          img.parentElement.style.maxHeight = imgInitialSnap.parentMaxHeight;
+        }
+        showPerImageResetBtn(false);
+        acpUpdateImageToolbarActiveStates(tb, img);
+        setTimeout(function() { acpPositionImageControls(img); }, 40);
       } else if (action === "fit-toggle") {
         var curFit = (img.style.objectFit || "").toLowerCase();
         if (curFit === "contain") {
@@ -14141,55 +14300,258 @@ function acpRemoveInlineEditFromIframe(doc) {
   if (style) style.remove();
 }
 
+var acpLastPublishedCh = "";
+var acpActiveServerDraft = null;
+var acpDraftSaving = false;
+var acpDraftSavedClean = false;
+
+function acpCheckServerDraftForCurrentPage() {
+  var iframe = document.getElementById("acp-widget-viewport");
+  if (!iframe) return;
+  var targetFile = acpGetActualIframeFile(iframe);
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug || !targetFile) return;
+
+  fetch("/api/publish-career/cockpit/draft?client=" + encodeURIComponent(clientSlug) + "&file=" + encodeURIComponent(targetFile), {
+    credentials: "same-origin"
+  })
+  .then(function(r) { return r.ok ? r.json() : null; })
+  .then(function(data) {
+    if (!data || !data.ok) return;
+    if (data.last_published_ch) acpLastPublishedCh = data.last_published_ch;
+    var banner = document.getElementById("acp-draft-resume-banner");
+    var msg = document.getElementById("acp-draft-resume-msg");
+    if (data.has_draft && data.draft && data.draft.sections) {
+      acpActiveServerDraft = { file: targetFile, client: clientSlug, draft: data.draft };
+      if (banner && !acpInlineEditActive) {
+        if (msg) {
+          msg.textContent = "Entwurf vom " + (data.draft.saved_at_ch || "kürzlich") + " gespeichert – noch nicht öffentlich.";
+        }
+        banner.classList.add("is-visible");
+      }
+    } else {
+      acpActiveServerDraft = null;
+      if (banner) banner.classList.remove("is-visible");
+    }
+    acpUpdateInlineEditStatus();
+  })
+  .catch(function() {});
+}
+
+function acpResumeServerDraft() {
+  if (!acpActiveServerDraft || !acpActiveServerDraft.draft || !acpActiveServerDraft.draft.sections) return;
+  var banner = document.getElementById("acp-draft-resume-banner");
+  if (banner) banner.classList.remove("is-visible");
+  if (!acpInlineEditActive) acpToggleInlineEdit(true);
+
+  var iframe = document.getElementById("acp-widget-viewport");
+  var doc = iframe ? (iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document)) : null;
+  if (!doc) return;
+
+  var sections = acpActiveServerDraft.draft.sections;
+  var applied = 0;
+  Object.keys(sections).forEach(function(secId) {
+    var secEl = acpFindSectionElementInDoc(doc, secId);
+    if (!secEl) return;
+    var tmp = doc.createElement("div");
+    tmp.innerHTML = sections[secId];
+    var newNode = tmp.firstElementChild;
+    if (newNode && secEl.parentNode) {
+      secEl.parentNode.replaceChild(newNode, secEl);
+      acpDirtySections.add(secId);
+      newNode.classList.add("acp-inline-dirty-section");
+      applied++;
+    }
+  });
+  if (applied > 0) {
+    try { acpApplyInlineEditToIframe(doc); } catch (_) {}
+    acpDraftSavedClean = true;
+    acpUpdateInlineEditStatus();
+    acpShowToast("<strong>Entwurf geladen:</strong> Stand vom " + (acpActiveServerDraft.draft.saved_at_ch || "") + " geöffnet (noch nicht öffentlich).", 5000);
+  }
+}
+
+function acpSaveServerDraft() {
+  if (acpDraftSaving || acpInlineSaving) return;
+  if (typeof acpHasPendingInlineLinkEdit === "function" && acpHasPendingInlineLinkEdit()) {
+    if (!acpApplyInlineLinkEdit()) return;
+  }
+  if (acpDirtySections.size === 0) return;
+
+  var iframe = document.getElementById("acp-widget-viewport");
+  var doc = iframe ? (iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document)) : null;
+  if (!doc) return;
+
+  var targetFile = acpGetActualIframeFile(iframe);
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug) return;
+
+  var sectionsPayload = {};
+  var secIds = Array.from(acpDirtySections);
+  for (var i = 0; i < secIds.length; i++) {
+    var sid = secIds[i];
+    var secEl = acpFindSectionElementInDoc(doc, sid);
+    if (!secEl) continue;
+    var cleanHtml = acpCleanSectionElementForExport(secEl, sid);
+    var validation = acpNormalizeAndValidateSection(cleanHtml, sid);
+    if (!validation.ok) {
+      acpShowToast("<strong>Entwurf abgelehnt:</strong> " + validation.error, 6000);
+      return;
+    }
+    sectionsPayload[sid] = validation.html;
+  }
+
+  acpDraftSaving = true;
+  acpUpdateInlineEditStatus();
+
+  fetch("/api/publish-career/cockpit/draft", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ client: clientSlug, file: targetFile, sections: sectionsPayload })
+  })
+  .then(function(r) { return r.json().then(function(j) { if (!r.ok || !j.ok) throw new Error((j && j.error) || ("HTTP " + r.status)); return j; }); })
+  .then(function(res) {
+    acpDraftSaving = false;
+    acpDraftSavedClean = true;
+    acpActiveServerDraft = {
+      file: targetFile,
+      client: clientSlug,
+      draft: { saved_at: res.saved_at, saved_at_ch: res.saved_at_ch, section_count: res.section_count, sections: sectionsPayload }
+    };
+    acpUpdateInlineEditStatus();
+    acpShowToast("<strong>Als Entwurf gespeichert (" + (res.saved_at_ch || "jetzt") + "):</strong> Noch nicht öffentlich – du kannst später an jedem Computer weiterarbeiten.", 6500);
+  })
+  .catch(function(err) {
+    acpDraftSaving = false;
+    acpUpdateInlineEditStatus();
+    acpShowToast("<strong>Entwurf-Fehler:</strong> " + (err && err.message ? err.message : String(err)), 6000);
+  });
+}
+
+function acpDeleteServerDraft(silent) {
+  var iframe = document.getElementById("acp-widget-viewport");
+  var targetFile = (acpActiveServerDraft && acpActiveServerDraft.file) || (iframe ? acpGetActualIframeFile(iframe) : "index.html");
+  var clientSlug = (acpActiveServerDraft && acpActiveServerDraft.client) || acpResolveActiveClientSlug();
+  if (!clientSlug) return;
+
+  fetch("/api/publish-career/cockpit/draft", {
+    method: "DELETE",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ client: clientSlug, file: targetFile })
+  })
+  .then(function() {
+    acpActiveServerDraft = null;
+    var banner = document.getElementById("acp-draft-resume-banner");
+    if (banner) banner.classList.remove("is-visible");
+    if (!silent) {
+      acpShowToast("<strong>Entwurf gelöscht:</strong> Der öffentliche Stand bleibt unverändert.", 4500);
+    }
+  })
+  .catch(function() {});
+}
+
+function acpDiscardInlineEdits() {
+  var iframe = document.getElementById("acp-widget-viewport");
+  var scrollY = 0;
+  try {
+    if (iframe && iframe.contentWindow) scrollY = iframe.contentWindow.scrollY || 0;
+  } catch (_) {}
+  var parentScrollY = window.scrollY || 0;
+
+  acpDirtySections.clear();
+  acpDraftSavedClean = true;
+  if (typeof acpDeselectInlineLink === "function") acpDeselectInlineLink();
+  acpToggleInlineEdit(false);
+
+  if (iframe) {
+    var baseSrc = (iframe.getAttribute("src") || "").split("?")[0];
+    if (baseSrc) {
+      iframe.addEventListener("load", function restoreScrollOnce() {
+        iframe.removeEventListener("load", restoreScrollOnce);
+        setTimeout(function() {
+          try { if (iframe.contentWindow) iframe.contentWindow.scrollTo(0, scrollY); } catch (_) {}
+          try { window.scrollTo(0, parentScrollY); } catch (_) {}
+        }, 80);
+      });
+      iframe.src = baseSrc + "?t=" + Date.now();
+    }
+  }
+  var standInfo = acpLastPublishedCh ? (" (" + acpLastPublishedCh + ")") : "";
+  acpShowToast("<strong>Änderungen verworfen:</strong> Öffentlicher Stand" + standInfo + " wiederhergestellt.", 5000);
+}
+
+window.addEventListener("beforeunload", function(e) {
+  if (acpInlineEditActive && acpDirtySections.size > 0 && !acpDraftSavedClean && !acpInlineSaving) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
+
 function acpUpdateInlineEditStatus() {
   var count = acpDirtySections.size;
   var hasPendingLink = (typeof acpHasPendingInlineLinkEdit === "function") && acpHasPendingInlineLinkEdit();
   var badge = document.getElementById("acp-inline-edit-dirty-badge");
+  var statePill = document.getElementById("acp-inline-state-pill");
   var statusText = document.getElementById("acp-inline-edit-status-text");
   var saveBtn = document.getElementById("acp-btn-save-inline");
   var saveLbl = document.getElementById("acp-btn-save-inline-lbl");
+  var saveSub = document.getElementById("acp-btn-save-inline-sub");
+  var draftBtn = document.getElementById("acp-btn-save-draft");
+  var draftLbl = document.getElementById("acp-btn-save-draft-lbl");
+  var discardBtn = document.getElementById("acp-btn-discard-inline");
+  var discardSub = document.getElementById("acp-btn-discard-inline-sub");
+  var closeCleanBtn = document.getElementById("acp-btn-close-clean");
+
+  var pubText = acpLastPublishedCh || "";
 
   if (count > 0 || hasPendingLink) {
-    var effCount = count > 0 ? count : 1;
+    if (statePill) statePill.textContent = "ENTWURF (NICHT ÖFFENTLICH)";
     if (badge) {
       badge.style.display = "inline-block";
       badge.textContent = count > 0
-        ? ("" + count + (count === 1 ? " Sektion geändert" : " Sektionen geändert"))
-        : "Link-Änderung offen";
+        ? ("" + count + (count === 1 ? " Bereich geändert" : " Bereiche geändert"))
+        : "Link geändert";
     }
     if (statusText) {
-      if (count > 0) {
-        var secList = Array.from(acpDirtySections).join(", ");
-        statusText.innerHTML = "<strong>Änderungen erkannt in:</strong> [" + secList + "] – Klicke auf Speichern, um sie dauerhaft bereitzustellen.";
+      var pubSuffix = pubText ? (" · Öffentlicher Stand: " + pubText) : "";
+      if (acpDraftSavedClean && acpActiveServerDraft && acpActiveServerDraft.draft && acpActiveServerDraft.draft.saved_at_ch) {
+        statusText.textContent = "Als Entwurf gespeichert (" + acpActiveServerDraft.draft.saved_at_ch + ", nicht öffentlich)" + pubSuffix;
       } else {
-        statusText.innerHTML = "<strong>Offene Link-Änderung erkannt</strong> – Klicke auf Übernehmen oder direkt auf Speichern.";
+        statusText.textContent = "Entwurf (nicht öffentlich)" + pubSuffix;
       }
     }
     if (saveBtn) {
-      saveBtn.disabled = !!acpInlineSaving;
-      saveBtn.style.opacity = acpInlineSaving ? "0.65" : "1";
-      saveBtn.style.cursor = acpInlineSaving ? "wait" : "pointer";
+      saveBtn.style.display = "inline-flex";
+      saveBtn.disabled = !!acpInlineSaving || !!acpDraftSaving;
     }
-    if (saveLbl) {
-      saveLbl.textContent = acpInlineSaving
-        ? "Speichere & Edge bereitstellen..."
-        : (effCount === 1 ? "1 Sektion live speichern" : effCount + " Sektionen live speichern");
+    if (saveLbl) saveLbl.textContent = acpInlineSaving ? "Wird online gestellt..." : "Online stellen";
+    if (saveSub) saveSub.textContent = acpInlineSaving ? "Bitte kurz warten" : "In ca. 30 Sek. öffentlich sichtbar";
+    if (draftBtn) {
+      draftBtn.style.display = "inline-flex";
+      draftBtn.disabled = !!acpDraftSaving || !!acpInlineSaving;
     }
+    if (draftLbl) draftLbl.textContent = acpDraftSaving ? "Speichere Entwurf..." : "Als Entwurf speichern";
+    if (discardBtn) {
+      discardBtn.style.display = "inline-flex";
+      discardBtn.disabled = !!acpInlineSaving || !!acpDraftSaving;
+    }
+    if (discardSub) discardSub.textContent = pubText ? ("Zurück zum Stand von " + pubText) : "Zurück zum öffentlichen Stand";
+    if (closeCleanBtn) closeCleanBtn.style.display = "none";
   } else {
+    if (statePill) statePill.textContent = "ÖFFENTLICH ONLINE";
     if (badge) badge.style.display = "none";
     if (statusText) {
-      if (acpIsLightMode()) {
-        statusText.textContent = "Klicke direkt auf eine Überschrift, einen Absatz, Preis oder Button-Text in der Vorschau, um ihn umzuschreiben.";
-      } else {
-        statusText.textContent = " Klicke auf einen Text zum Umschreiben – oder klicke auf ein Bild, um Grösse & Fokus direkt anzupassen!";
-      }
+      var baseLead = pubText ? ("Öffentlich online · Stand: " + pubText + " · ") : "Öffentlich online · ";
+      statusText.textContent = baseLead + (acpIsLightMode()
+        ? "Klicke auf einen Text zum Umschreiben."
+        : "Klicke auf einen Text oder ein Bild zum Bearbeiten.");
     }
-    if (saveBtn) {
-      saveBtn.disabled = true;
-      saveBtn.style.opacity = "0.5";
-      saveBtn.style.cursor = "not-allowed";
-    }
-    if (saveLbl) saveLbl.textContent = "Änderungen live speichern";
+    if (saveBtn) saveBtn.style.display = "none";
+    if (draftBtn) draftBtn.style.display = "none";
+    if (discardBtn) discardBtn.style.display = "none";
+    if (closeCleanBtn) closeCleanBtn.style.display = "inline-flex";
   }
 }
 
@@ -18318,6 +18680,25 @@ function acpSubmitNewPage() {
     }
   });
 }
+
+(function() {
+  function hookDraftCheck() {
+    var fr = document.getElementById("acp-widget-viewport");
+    if (fr && !fr._acpDraftHooked) {
+      fr._acpDraftHooked = true;
+      fr.addEventListener("load", function() {
+        setTimeout(function() {
+          if (typeof acpCheckServerDraftForCurrentPage === "function") acpCheckServerDraftForCurrentPage();
+        }, 350);
+      });
+    }
+    setTimeout(function() {
+      if (typeof acpCheckServerDraftForCurrentPage === "function") acpCheckServerDraftForCurrentPage();
+    }, 800);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hookDraftCheck);
+  else hookDraftCheck();
+})();
 
 </script>
 

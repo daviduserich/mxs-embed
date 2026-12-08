@@ -1989,13 +1989,86 @@ body.acp-modal-open {
   display: block !important;
 }
 .acp-inline-edit-dock-inner {
-  max-width: 1400px;
+  max-width: 1440px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
+}
+.acp-inline-edit-col-right {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.acp-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.16);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+  font-family: inherit;
+}
+.acp-dock-btn:hover:not(:disabled) { transform: translateY(-1px); }
+.acp-dock-btn:disabled { opacity: 0.55; cursor: wait; }
+.acp-dock-btn-copy { display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
+.acp-dock-btn-title { font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; }
+.acp-dock-btn-sub { font-size: 10.5px; font-weight: 500; opacity: 0.88; }
+.acp-dock-btn-publish {
+  background: linear-gradient(135deg, #f0852d 0%, #d4651a 100%);
+  border-color: rgba(255,255,255,0.24);
+  color: #ffffff;
+}
+.acp-dock-btn-draft {
+  background: rgba(37, 99, 235, 0.24);
+  border-color: rgba(96, 165, 250, 0.52);
+  color: #dbeafe;
+}
+.acp-dock-btn-draft:hover:not(:disabled) { background: rgba(37, 99, 235, 0.36); }
+.acp-dock-btn-discard {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fecaca;
+}
+.acp-dock-btn-discard:hover:not(:disabled) { background: rgba(239, 68, 68, 0.24); }
+.acp-dock-btn-close {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #e2e8f0;
+}
+.acp-dock-btn-close:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+.acp-draft-resume-banner {
+  position: sticky;
+  top: 56px;
+  z-index: 2490;
+  background: rgba(15, 27, 54, 0.96);
+  border-bottom: 2px solid #3b82f6;
+  padding: 10px 24px;
+  display: none;
+}
+.acp-draft-resume-banner.is-visible { display: block; }
+.acp-draft-resume-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.acp-draft-resume-text {
+  color: #dbeafe;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 .acp-inline-edit-col-left {
   display: flex;
@@ -6271,24 +6344,68 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
 <!-- ======================================================= -->
 <!-- SCHWEBENDE TEXT-DIREKTBEARBEITUNGS-LEISTE               -->
 <!-- ======================================================= -->
+<div id="acp-draft-resume-banner" class="acp-draft-resume-banner" role="region" aria-label="Gespeicherter Entwurf">
+  <div class="acp-draft-resume-inner">
+    <div class="acp-draft-resume-text">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      <span id="acp-draft-resume-msg">Gespeicherter Entwurf vorhanden – noch nicht öffentlich.</span>
+    </div>
+    <div class="acp-inline-edit-col-right">
+      <button type="button" class="acp-dock-btn acp-dock-btn-draft" onclick="acpResumeServerDraft()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span class="acp-dock-btn-copy">
+          <span class="acp-dock-btn-title">Entwurf weiterbearbeiten</span>
+          <span class="acp-dock-btn-sub">Stand öffnen</span>
+        </span>
+      </button>
+      <button type="button" class="acp-dock-btn acp-dock-btn-discard" onclick="acpDeleteServerDraft()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        <span class="acp-dock-btn-copy">
+          <span class="acp-dock-btn-title">Entwurf löschen</span>
+          <span class="acp-dock-btn-sub">Beim öffentlichen Stand bleiben</span>
+        </span>
+      </button>
+    </div>
+  </div>
+</div>
 <div id="acp-inline-edit-dock" class="acp-inline-edit-dock">
   <div class="acp-inline-edit-dock-inner">
     <div class="acp-inline-edit-col-left">
       <span class="acp-inline-edit-badge" style="display:inline-flex;align-items:center;gap:6px;">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-        <span>DIREKT-BEARBEITUNG AKTIV</span>
+        <span id="acp-inline-state-pill">ÖFFENTLICH ONLINE</span>
       </span>
-      <span id="acp-inline-edit-status-text" class="acp-inline-edit-status">Klicke direkt auf einen Text zum Umschreiben oder auf ein Bild, um Grösse und Fokus anzupassen.</span>
+      <span id="acp-inline-edit-status-text" class="acp-inline-edit-status">Öffentlich online · Klicke auf einen Text oder ein Bild zum Bearbeiten.</span>
       <span id="acp-inline-edit-dirty-badge" class="acp-inline-edit-dirty" style="display:none;">0 Abschnitte geändert</span>
     </div>
     <div class="acp-inline-edit-col-right">
-      <button type="button" id="acp-btn-save-inline" class="btn-inline-save" onclick="acpSaveInlineEdits()" disabled>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-        <span id="acp-btn-save-inline-lbl">Änderungen live speichern</span>
+      <button type="button" id="acp-btn-save-inline" class="acp-dock-btn acp-dock-btn-publish" onclick="acpSaveInlineEdits()" style="display:none;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+        <span class="acp-dock-btn-copy">
+          <span id="acp-btn-save-inline-lbl" class="acp-dock-btn-title">Online stellen</span>
+          <span id="acp-btn-save-inline-sub" class="acp-dock-btn-sub">In ca. 30 Sek. öffentlich sichtbar</span>
+        </span>
       </button>
-      <button type="button" class="btn-inline-cancel" onclick="acpToggleInlineEdit(false)" title="Bearbeitungsmodus beenden">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        <span>Beenden</span>
+      <button type="button" id="acp-btn-save-draft" class="acp-dock-btn acp-dock-btn-draft" onclick="acpSaveServerDraft()" style="display:none;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span class="acp-dock-btn-copy">
+          <span id="acp-btn-save-draft-lbl" class="acp-dock-btn-title">Als Entwurf speichern</span>
+          <span class="acp-dock-btn-sub">Nicht öffentlich · später weiterarbeiten</span>
+        </span>
+      </button>
+      <button type="button" id="acp-btn-discard-inline" class="acp-dock-btn acp-dock-btn-discard" onclick="acpDiscardInlineEdits()" style="display:none;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        <span class="acp-dock-btn-copy">
+          <span class="acp-dock-btn-title">Änderungen verwerfen</span>
+          <span id="acp-btn-discard-inline-sub" class="acp-dock-btn-sub">Zurück zum öffentlichen Stand</span>
+        </span>
+      </button>
+      <button type="button" id="acp-btn-close-clean" class="acp-dock-btn acp-dock-btn-close" onclick="acpToggleInlineEdit(false)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span class="acp-dock-btn-copy">
+          <span class="acp-dock-btn-title">Bearbeitung schliessen</span>
+          <span class="acp-dock-btn-sub">Alles unverändert</span>
+        </span>
       </button>
     </div>
   </div>
