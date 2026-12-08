@@ -61,7 +61,15 @@ export const TENANT_REDIRECTS = {
     },
     "/de/unternehmen/verkaeufer-mit-biss": {
       "status": 301,
-      "to": "/karriere.html"
+      "to": "/stellen/verkaufsberater-telematik-yellowfox.html"
+    },
+    "/de/unternehmen/wir-suchen-verstaerkung": {
+      "status": 301,
+      "to": "/stellen/gestalter-werbetechnik-efz.html"
+    },
+    "/de/unternehmen/wir-suchen-verstaerkung/kurz-bewerbung": {
+      "status": 301,
+      "to": "/stellen/gestalter-werbetechnik-efz.html"
     },
     "/de/weitere-leistungen/glasschaden": {
       "status": 301,
@@ -95,7 +103,15 @@ export const TENANT_REDIRECTS = {
     },
     "/de/unternehmen/verkaeufer-mit-biss": {
       "status": 301,
-      "to": "/karriere.html"
+      "to": "/stellen/verkaufsberater-telematik-yellowfox.html"
+    },
+    "/de/unternehmen/wir-suchen-verstaerkung": {
+      "status": 301,
+      "to": "/stellen/gestalter-werbetechnik-efz.html"
+    },
+    "/de/unternehmen/wir-suchen-verstaerkung/kurz-bewerbung": {
+      "status": 301,
+      "to": "/stellen/gestalter-werbetechnik-efz.html"
     },
     "/de/weitere-leistungen/glasschaden": {
       "status": 301,
