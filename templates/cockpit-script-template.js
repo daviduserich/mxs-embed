@@ -6606,9 +6606,9 @@ function acpUpdateInlineEditStatus() {
       stateBadge.classList.add("is-draft");
     }
     if (statusText) {
-      var pubSuffix = pubText ? (" · Stand online: " + pubText) : "";
+      var pubSuffix = pubText ? (" · Stand: " + pubText) : "";
       if (acpDraftSavedClean && acpActiveServerDraft && acpActiveServerDraft.draft && acpActiveServerDraft.draft.saved_at_ch) {
-        statusText.textContent = "Als Entwurf gesichert (" + acpActiveServerDraft.draft.saved_at_ch + ", nicht öffentlich)" + pubSuffix;
+        statusText.textContent = "Entwurf gesichert (" + acpActiveServerDraft.draft.saved_at_ch + ")" + pubSuffix;
       } else {
         statusText.textContent = "Noch nicht öffentlich" + pubSuffix;
       }
@@ -6637,7 +6637,7 @@ function acpUpdateInlineEditStatus() {
         stateBadge.classList.add("is-published");
       }
       if (statusText) {
-        statusText.textContent = acpJustPublishedAtCh + " · In ca. 30 Sek. auf der Website sichtbar";
+        statusText.textContent = acpJustPublishedAtCh + " · In ca. 30 Sek. öffentlich sichtbar";
       }
     } else {
       if (statePill) statePill.textContent = "ÖFFENTLICH ONLINE";
@@ -6648,8 +6648,8 @@ function acpUpdateInlineEditStatus() {
       if (statusText) {
         var standLead = pubText ? ("Stand: " + pubText + " · ") : "";
         statusText.textContent = standLead + (acpIsLightMode()
-          ? "Klicke auf einen Text zum Umschreiben"
-          : "Klicke auf Text oder Bild zum Bearbeiten");
+          ? "Text zum Umschreiben anklicken"
+          : "Text oder Bild anklicken");
       }
     }
     for (var j = 0; j < allActionBtns.length; j++) {

@@ -2011,7 +2011,7 @@ body.acp-modal-open {
   margin: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 14px;
   flex-wrap: nowrap;
 }
@@ -2020,7 +2020,13 @@ body.acp-modal-open {
   align-items: center;
   gap: 10px;
   min-width: 0;
-  flex: 1 1 auto;
+  flex: 0 0 490px;
+}
+.acp-dock-divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
 }
 .acp-inline-edit-col-right {
   display: flex;
@@ -2080,9 +2086,13 @@ body.acp-modal-open {
   color: #e2e8f0;
 }
 .acp-dock-btn-close:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+@media (max-width: 1280px) {
+  .acp-inline-edit-col-left { flex: 1 1 auto; }
+}
 @media (max-width: 1220px) {
   .acp-inline-edit-dock-inner { flex-wrap: wrap; }
   .acp-inline-edit-col-right { flex-wrap: wrap; }
+  .acp-dock-divider { display: none; }
 }
 .acp-draft-resume-banner {
   position: sticky;
@@ -2102,8 +2112,8 @@ body.acp-modal-open {
   margin: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  justify-content: flex-start;
+  gap: 18px;
   flex-wrap: wrap;
 }
 .acp-draft-resume-text {
@@ -6432,8 +6442,9 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
         <span id="acp-inline-state-pill">ÖFFENTLICH ONLINE</span>
       </span>
-      <span id="acp-inline-edit-status-text" class="acp-inline-edit-status">Klicke auf Text oder Bild zum Bearbeiten</span>
+      <span id="acp-inline-edit-status-text" class="acp-inline-edit-status">Text oder Bild anklicken</span>
     </div>
+    <span class="acp-dock-divider" aria-hidden="true"></span>
     <div class="acp-inline-edit-col-right">
       <button type="button" id="acp-btn-save-inline" class="acp-dock-btn acp-dock-btn-publish is-idle" onclick="acpSaveInlineEdits()" disabled>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
@@ -8333,7 +8344,7 @@ function acpFetchServerLog() {
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
 var ACP_COCKPIT_VERSION = "v4.0.0";
-var ACP_COCKPIT_BUILD = "2026-12-08 10:01";
+var ACP_COCKPIT_BUILD = "2026-12-08 10:20";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -14683,9 +14694,9 @@ function acpUpdateInlineEditStatus() {
       stateBadge.classList.add("is-draft");
     }
     if (statusText) {
-      var pubSuffix = pubText ? (" · Stand online: " + pubText) : "";
+      var pubSuffix = pubText ? (" · Stand: " + pubText) : "";
       if (acpDraftSavedClean && acpActiveServerDraft && acpActiveServerDraft.draft && acpActiveServerDraft.draft.saved_at_ch) {
-        statusText.textContent = "Als Entwurf gesichert (" + acpActiveServerDraft.draft.saved_at_ch + ", nicht öffentlich)" + pubSuffix;
+        statusText.textContent = "Entwurf gesichert (" + acpActiveServerDraft.draft.saved_at_ch + ")" + pubSuffix;
       } else {
         statusText.textContent = "Noch nicht öffentlich" + pubSuffix;
       }
@@ -14714,7 +14725,7 @@ function acpUpdateInlineEditStatus() {
         stateBadge.classList.add("is-published");
       }
       if (statusText) {
-        statusText.textContent = acpJustPublishedAtCh + " · In ca. 30 Sek. auf der Website sichtbar";
+        statusText.textContent = acpJustPublishedAtCh + " · In ca. 30 Sek. öffentlich sichtbar";
       }
     } else {
       if (statePill) statePill.textContent = "ÖFFENTLICH ONLINE";
@@ -14725,8 +14736,8 @@ function acpUpdateInlineEditStatus() {
       if (statusText) {
         var standLead = pubText ? ("Stand: " + pubText + " · ") : "";
         statusText.textContent = standLead + (acpIsLightMode()
-          ? "Klicke auf einen Text zum Umschreiben"
-          : "Klicke auf Text oder Bild zum Bearbeiten");
+          ? "Text zum Umschreiben anklicken"
+          : "Text oder Bild anklicken");
       }
     }
     for (var j = 0; j < allActionBtns.length; j++) {
