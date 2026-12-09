@@ -639,9 +639,69 @@ async function main() {
         body: JSON.stringify({ ok: true, partners: [], jobs: [] })
       });
     };
+    const mockGoogleReviewsRoute = async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          enabled: true,
+          cache_status: 'hit',
+          fetched_at: '2026-12-09T10:00:00Z',
+          place_name: 'JOMA Solar GmbH',
+          rating: 4.9,
+          user_rating_count: 37,
+          google_maps_uri: 'https://maps.google.com/?cid=10924832551476149990',
+          reviews: [
+            {
+              author_name: 'Peter Keller',
+              initials: 'PK',
+              rating: 5,
+              relative_time: 'vor 2 Monaten',
+              publish_time: '2026-10-12T09:30:00Z',
+              text: 'Von der ersten Dachbegehung bis zur Inbetriebnahme lief alles terminlich sauber, transparent und handwerklich einwandfrei.'
+            },
+            {
+              author_name: 'Sandra Meier',
+              initials: 'SM',
+              rating: 5,
+              relative_time: 'vor 3 Monaten',
+              publish_time: '2026-09-05T14:00:00Z',
+              text: 'Sehr kompetente Beratung rund um die Indach-Solaranlage und den Batteriespeicher. Besonders die saubere Koordination aller Baueingaben und die freundliche Art des gesamten Montageteams vor Ort in Wettingen haben uns überzeugt. Wir empfehlen das Team gerne jederzeit weiter.'
+            },
+            {
+              author_name: 'Lukas Widmer',
+              initials: 'LW',
+              rating: 5,
+              relative_time: 'vor 4 Monaten',
+              publish_time: '2026-08-18T11:15:00Z',
+              text: ''
+            },
+            {
+              author_name: 'Martin Huber',
+              initials: 'MH',
+              rating: 5,
+              relative_time: 'vor 5 Monaten',
+              publish_time: '2026-07-02T08:45:00Z',
+              text: 'Zuverlässiger Partner im Aargau. Klare Offerte ohne versteckte Posten.'
+            },
+            {
+              author_name: 'Beatrice Frei',
+              initials: 'BF',
+              rating: 4,
+              relative_time: 'vor 6 Monaten',
+              publish_time: '2026-06-11T16:20:00Z',
+              text: 'Sehr gute Arbeit auf unserem Einfamilienhaus, schnelle Rückmeldung auf Fragen.'
+            }
+          ]
+        })
+      });
+    };
     if (isPartnerPage) {
       await page.route('**/api/auth/me', mockAuthMeRoute);
       await page.route('**/api/partner/**', mockPartnerApiRoute);
+    } else {
+      await page.route('**/api/google-reviews*', mockGoogleReviewsRoute);
     }
     await page.goto(`${baseUrl}/${relPage}`, { waitUntil: 'networkidle' });
 
@@ -813,6 +873,10 @@ async function main() {
       }
       await page.unroute('**/api/auth/me', mockAuthMeRoute);
       await page.unroute('**/api/partner/**', mockPartnerApiRoute);
+    }
+
+    if (!isPartnerPage) {
+      await page.unroute('**/api/google-reviews*', mockGoogleReviewsRoute);
     }
 
     // 3. Studio Cockpit Interactive State-Walker (All 11 Additional States x 3 Zones)

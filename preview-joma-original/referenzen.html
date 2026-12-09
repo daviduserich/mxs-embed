@@ -1568,6 +1568,7 @@
 }
   </script>
   <!-- WP-SEO-AUTOPILOT-END -->
+  <link rel="stylesheet" href="/webpilot/lib/wp-google-reviews.css">
 </head>
 <body>
   <a class="wp-skip-link" href="#main-content">Direkt zum Inhalt</a>
@@ -1685,13 +1686,15 @@
       </div>
     </section>
 
-    <section class="section-alt">
+    <section class="section-alt" id="faq">
       <div class="wrap">
-        <div class="center-head">
-          <span class="section-kicker">FAQ Privatkunden</span>
-          <h2>Ihre Fragen – unsere Antworten</h2>
-        </div>
-        <div class="faq-list">
+        <div class="wp-faq-reviews-grid" data-wp-reviews-layout>
+          <div class="wp-faq-sticky-col">
+            <div class="center-head">
+              <span class="section-kicker">FAQ Privatkunden</span>
+              <h2>Ihre Fragen – unsere Antworten</h2>
+            </div>
+            <div class="faq-list">
           <details class="faq-item"><summary>Benötige ich eine Baubewilligung für eine Solaranlage?</summary><p>JOMA Solar übernimmt für Sie die Abklärung und macht sämtliche Baueingaben.</p></details>
           <details class="faq-item"><summary>Kann ich meine Anlage später erweitern?</summary><p>Ja, viele Systeme lassen sich erweitern – etwa durch zusätzliche Module oder einen Batteriespeicher. Eine vorausschauende Planung erleichtert spätere Anpassungen.</p></details>
           <details class="faq-item"><summary>Lohnt sich ein Batteriespeicher für mein Haus?</summary><p>Ein Batteriespeicher erhöht den Eigenverbrauch und reduziert die Abhängigkeit vom Netz. Ob sich ein Speicher lohnt, hängt von Ihrem Verbrauchsprofil und der Anlagengrösse ab. Wir beraten Sie individuell.</p></details>
@@ -1703,6 +1706,17 @@
           <details class="faq-item"><summary>Wie läuft die Beratung bei JOMA Solar ab?</summary><p>Die Beratung beginnt mit einer Analyse Ihrer Situation vor Ort oder anhand von Plänen. Danach erhalten Sie eine individuell ausgearbeitete Lösung mit transparenter Offerte.</p></details>
           <details class="faq-item"><summary>Wie viel Wartung benötigt eine Solaranlage?</summary><p>Solaranlagen sind grundsätzlich wartungsarm. Eine periodische Kontrolle und Monitoring stellen sicher, dass die Anlage dauerhaft effizient arbeitet. Auf Wunsch bieten wir Servicepakete an.</p></details>
 
+            </div>
+          </div>
+          <aside
+            class="wp-gr-column"
+            hidden
+            data-wp-google-reviews="joma-original"
+            data-wp-google-maps-url="https://maps.google.com/?cid=10924832551476149990"
+            data-wp-cta-href="#kontakt"
+            data-wp-cta-label="Unverbindliche Beratung anfragen"
+            aria-label="Google-Bewertungen der JOMA Solar GmbH"
+          ></aside>
         </div>
       </div>
     </section>
@@ -1963,5 +1977,6 @@
       return false;
     }
   </script>
+  <script defer src="/webpilot/lib/wp-google-reviews.js"></script>
 </body>
 </html>

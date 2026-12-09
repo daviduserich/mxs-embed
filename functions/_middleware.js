@@ -882,7 +882,7 @@ async function handleRequestCore(context) {
   }
 
   // 0b. Meta CAPI & Gate-Refresh Edge-Endpunkte direkt durchlassen
-  if (url.pathname === '/api/meta-capi' || url.pathname === '/api/meta-capi-gate') {
+  if (url.pathname === '/api/meta-capi' || url.pathname === '/api/meta-capi-gate' || url.pathname === '/api/google-reviews') {
     return context.next();
   }
 

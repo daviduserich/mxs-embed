@@ -1393,6 +1393,46 @@
       color: #cbd5e1;
       border-color: rgba(148, 163, 184, 0.28);
     }
+    .wp-sso-badge-reviews {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .wp-gr-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .wp-gr-modal-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .wp-gr-modal-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .wp-gr-modal-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      font-size: 13px;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
     .wp-sso-actions {
       display: flex;
       gap: 8px;
@@ -4869,6 +4909,12 @@
           pill.textContent = (effMode === "full" ? "Voll-Cockpit" : "Light") + " · " + (site.effective_role || "");
           meta.appendChild(slugSpan);
           meta.appendChild(pill);
+          if (site.google_reviews_enabled === true) {
+            var grBadge = document.createElement("span");
+            grBadge.className = "wp-sso-badge-reviews";
+            grBadge.textContent = "Google-Bewertungen";
+            meta.appendChild(grBadge);
+          }
           top.appendChild(h3);
           top.appendChild(meta);
 
@@ -4909,6 +4955,8 @@
         client_staff: "Kunden-Mitarbeiter"
       };
       var wpTeamModalState = { scope: "site", siteSlug: "", agencyId: "" };
+      var wpTeamLoadSeq = 0;
+      var wpTeamAbortController = null;
 
       function ensurePartnerTeamModalDom() {
         var existing = document.getElementById("wpPartnerTeamOverlay");
@@ -4960,6 +5008,11 @@
         modeWrap.id = "wpTeamModeWrap";
         modeWrap.style.cssText = "display:none;padding:12px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;";
         modal.appendChild(modeWrap);
+
+        var reviewsWrap = document.createElement("div");
+        reviewsWrap.id = "wpTeamReviewsWrap";
+        reviewsWrap.style.cssText = "display:none;padding:12px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);flex-direction:column;gap:10px;";
+        modal.appendChild(reviewsWrap);
 
         var statusBox = document.createElement("div");
         statusBox.id = "wpTeamStatus";
@@ -5107,20 +5160,70 @@
         }
       }
 
+      function createLucideStarSvg() {
+        var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("width", "15");
+        svg.setAttribute("height", "15");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "#f59e0b");
+        svg.setAttribute("stroke-width", "2");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.setAttribute("aria-hidden", "true");
+        var poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        poly.setAttribute("points", "12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2");
+        svg.appendChild(poly);
+        return svg;
+      }
+
+      function formatReviewsCacheDate(isoStr) {
+        if (!isoStr) return "Noch nicht abgerufen";
+        var ts = Date.parse(isoStr);
+        if (isNaN(ts)) return "Noch nicht abgerufen";
+        try {
+          return "Cache: " + new Date(ts).toLocaleString("de-CH", { dateStyle: "short", timeStyle: "short" });
+        } catch (_) {
+          return "Cache aktiv";
+        }
+      }
+
       async function loadPartnerTeamMembers() {
         var listWrap = document.getElementById("wpTeamMembersList");
         var roleSel = document.getElementById("wpTeamInviteRole");
         var modeWrap = document.getElementById("wpTeamModeWrap");
+        var reviewsWrap = document.getElementById("wpTeamReviewsWrap");
         var statusBox = document.getElementById("wpTeamStatus");
         if (!listWrap || !roleSel || !modeWrap) return;
 
+        var mySeq = ++wpTeamLoadSeq;
+        if (wpTeamAbortController) {
+          try { wpTeamAbortController.abort(); } catch (_) {}
+        }
+        wpTeamAbortController = typeof AbortController === "function" ? new AbortController() : null;
+
         listWrap.textContent = "Lade Team-Mitglieder...";
         modeWrap.style.display = "none";
+        if (reviewsWrap) {
+          reviewsWrap.style.display = "none";
+          reviewsWrap.textContent = "";
+        }
         var q = "scope=" + encodeURIComponent(wpTeamModalState.scope);
         if (wpTeamModalState.scope === "site") q += "&site=" + encodeURIComponent(wpTeamModalState.siteSlug);
         if (wpTeamModalState.scope === "agency") q += "&agency_id=" + encodeURIComponent(wpTeamModalState.agencyId);
 
-        var res = await apiCall("/api/auth/team/members?" + q, { method: "GET" });
+        var res;
+        try {
+          var reqOpts = { method: "GET" };
+          if (wpTeamAbortController) reqOpts.signal = wpTeamAbortController.signal;
+          res = await apiCall("/api/auth/team/members?" + q, reqOpts);
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+          listWrap.textContent = "";
+          showBanner(statusBox, "Team konnte nicht geladen werden.", false);
+          return;
+        }
+        if (mySeq !== wpTeamLoadSeq) return;
         if (res.status !== 200 || !res.data || !res.data.ok) {
           listWrap.textContent = "";
           showBanner(statusBox, (res.data && res.data.error) || "Team konnte nicht geladen werden.", false);
@@ -5189,6 +5292,96 @@
           mRight.appendChild(mBtn);
           modeWrap.appendChild(ml);
           modeWrap.appendChild(mRight);
+        }
+
+        if (reviewsWrap && wpTeamModalState.scope === "site" && d.can_change_site_mode) {
+          reviewsWrap.textContent = "";
+          reviewsWrap.style.display = "flex";
+
+          var rHead = document.createElement("div");
+          rHead.className = "wp-gr-modal-head";
+          var rTitle = document.createElement("span");
+          rTitle.className = "wp-gr-modal-title";
+          rTitle.appendChild(createLucideStarSvg());
+          rTitle.appendChild(document.createTextNode("Google-Bewertungen (Modul)"));
+          var rCache = document.createElement("span");
+          rCache.style.cssText = "font-size:12px;color:#94a3b8;";
+          rCache.textContent = formatReviewsCacheDate(d.site_google_reviews_fetched_at);
+          rHead.appendChild(rTitle);
+          rHead.appendChild(rCache);
+
+          var rToggleLabel = document.createElement("label");
+          rToggleLabel.className = "wp-gr-modal-toggle";
+          var grChk = document.createElement("input");
+          grChk.type = "checkbox";
+          grChk.id = "wpGrEnabledInput";
+          grChk.checked = Boolean(d.site_google_reviews_enabled);
+          rToggleLabel.appendChild(grChk);
+          rToggleLabel.appendChild(document.createTextNode("Google-Bewertungen auf Website aktivieren"));
+
+          var rControls = document.createElement("div");
+          rControls.className = "wp-gr-modal-controls";
+          var grInput = document.createElement("input");
+          grInput.type = "text";
+          grInput.id = "wpGrPlaceIdInput";
+          grInput.className = "wp-team-input";
+          grInput.style.cssText = "flex:1 1 240px;border-radius:4px;";
+          grInput.placeholder = "Google Place ID (z. B. ChIJnyPuNjAVkEcR5j5cxVLNnJc)";
+          grInput.value = d.site_google_place_id || "";
+
+          var grSaveBtn = document.createElement("button");
+          grSaveBtn.type = "button";
+          grSaveBtn.id = "wpGrSaveBtn";
+          grSaveBtn.className = "btn btn-secondary btn-sm";
+          grSaveBtn.style.borderRadius = "8px";
+          grSaveBtn.textContent = "Speichern";
+
+          grSaveBtn.addEventListener("click", async function () {
+            var saveSeq = wpTeamLoadSeq;
+            var targetSlug = d.site_slug;
+            var wantEnabled = Boolean(grChk.checked);
+            var wantPlaceId = grInput.value.trim();
+            grSaveBtn.disabled = true;
+            try {
+              var grRes = await apiCall("/api/auth/team/site-google-reviews", {
+                method: "POST",
+                body: JSON.stringify({
+                  site_slug: targetSlug,
+                  google_reviews_enabled: wantEnabled,
+                  google_place_id: wantPlaceId
+                })
+              });
+              if (grRes.status === 200 && grRes.data && grRes.data.ok) {
+                var savedEnabled = Boolean(grRes.data.google_reviews_enabled);
+                var savedPlaceId = grRes.data.google_place_id || "";
+                var savedFetched = grRes.data.google_reviews_fetched_at || null;
+                wpSsoAllSites.forEach(function (st) {
+                  if (st.slug === targetSlug) {
+                    st.google_reviews_enabled = savedEnabled;
+                    st.google_place_id = savedPlaceId;
+                    st.google_reviews_fetched_at = savedFetched;
+                  }
+                });
+                renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
+                if (saveSeq === wpTeamLoadSeq && wpTeamModalState.siteSlug === targetSlug) {
+                  grChk.checked = savedEnabled;
+                  grInput.value = savedPlaceId;
+                  rCache.textContent = formatReviewsCacheDate(savedFetched);
+                  showBanner(statusBox, grRes.data.message || "Google-Bewertungen gespeichert.", true);
+                }
+              } else if (saveSeq === wpTeamLoadSeq && wpTeamModalState.siteSlug === targetSlug) {
+                showBanner(statusBox, (grRes.data && grRes.data.error) || "Speichern fehlgeschlagen.", false);
+              }
+            } finally {
+              grSaveBtn.disabled = false;
+            }
+          });
+
+          rControls.appendChild(grInput);
+          rControls.appendChild(grSaveBtn);
+          reviewsWrap.appendChild(rHead);
+          reviewsWrap.appendChild(rToggleLabel);
+          reviewsWrap.appendChild(rControls);
         }
 
         listWrap.textContent = "";
