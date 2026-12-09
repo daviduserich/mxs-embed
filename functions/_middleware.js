@@ -69,6 +69,7 @@ const VORSCHAU_SLUG_TO_FOLDER = {
   'joma-vv': 'preview-joma',
   'joma-original': 'preview-joma-original',
   'joma-modern': 'preview-joma-modern',
+  'joma-original-slider': 'preview-joma-original',
 
   // Atelier Piede – Praxis fuer Fusspflege (Koelliken AG): Pragmatischer One-Pager ab Flyer
   'atelier-piede': 'preview-atelier-piede',
@@ -1189,13 +1190,29 @@ async function handleRequestCore(context) {
         if (clientRedir) {
           return clientRedir;
         }
-        if (activeClientSlug === 'zurbuchen' && (lowerRest === '/zurbuchen_holzbauer_november.html' || lowerRest === '/zurbuchen_holzbauer.html')) {
+        if (activeClientSlug === 'joma-original-slider') {
+          if (lowerRest === '/sitemap.xml' || lowerRest === '/llms.txt' || lowerRest === '/robots.txt') {
+            return new Response('Not Found', {
+              status: 404,
+              headers: { 'X-Robots-Tag': 'noindex, nofollow' }
+            });
+          }
+          if (rest === '/' || rest === '' || lowerRest === '/index.html' || lowerRest === '/slider.html') {
+            targetPath = '/preview-joma-original/demos/slider.html';
+          } else {
+            targetPath = `/${targetFolder}${rest}`;
+          }
+          isPublicClientHtml = false;
+        } else if (activeClientSlug === 'zurbuchen' && (lowerRest === '/zurbuchen_holzbauer_november.html' || lowerRest === '/zurbuchen_holzbauer.html')) {
           targetPath = '/zurbuchen/index.html';
+          if (!DIRECT_ONLY_FOLDERS.includes(activeClientSlug)) {
+            isPublicClientHtml = true;
+          }
         } else {
           targetPath = `/${targetFolder}${rest}`;
-        }
-        if (!DIRECT_ONLY_FOLDERS.includes(activeClientSlug)) {
-          isPublicClientHtml = true;
+          if (!DIRECT_ONLY_FOLDERS.includes(activeClientSlug)) {
+            isPublicClientHtml = true;
+          }
         }
       }
     } else if (url.pathname.startsWith('/mxs-talent/')) {
@@ -1252,6 +1269,9 @@ async function handleRequestCore(context) {
         if (response.status === 200 && isPublicClientHtml && !url.pathname.endsWith('/404.html')) {
           appendDiscoveryLinkHeader(newHeaders, activeClientSlug);
         }
+      }
+      if (activeClientSlug === 'joma-original-slider') {
+        newHeaders.set('X-Robots-Tag', 'noindex, nofollow');
       }
 
     } else if (response.status === 200 && ct.includes('text/html') && url.pathname !== '/404.html' && !url.pathname.endsWith('/404.html')) {

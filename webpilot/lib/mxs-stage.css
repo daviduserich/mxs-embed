@@ -1,0 +1,489 @@
+/* mxs-stage.css - Eigenstaendiges Zero-Dependency Slider-Framework (4 Modi + Live-Umschalter) */
+
+.mxs-stage {
+  --mxs-stage-accent: var(--accent, #FF4D00);
+  --mxs-stage-bg: #1A1A1A;
+  --mxs-stage-border: rgba(255, 255, 255, 0.14);
+  --mxs-stage-radius: 8px;
+  --mxs-stage-radius-sm: 4px;
+  --mxs-stage-interval: 5000ms;
+
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 440px;
+  border-radius: var(--mxs-stage-radius);
+  overflow: hidden;
+  background: var(--mxs-stage-bg);
+  border: 1px solid var(--mxs-stage-border);
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+
+.mxs-stage:focus-visible {
+  outline: 2px solid var(--mxs-stage-accent);
+  outline-offset: 2px;
+}
+
+.mxs-stage *,
+.mxs-stage *::before,
+.mxs-stage *::after {
+  box-sizing: border-box;
+}
+
+.mxs-stage__viewport {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.mxs-stage__track {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 100%;
+}
+
+.mxs-stage__slide {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--mxs-stage-radius);
+  background: #141414;
+}
+
+.mxs-stage__slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: zoom-in;
+  -webkit-user-drag: none;
+}
+
+.mxs-stage__caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 36px 16px 14px;
+  background: linear-gradient(
+    to top,
+    rgba(12, 12, 12, 0.90) 0%,
+    rgba(12, 12, 12, 0.52) 60%,
+    transparent 100%
+  );
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   MODUS 1: STAGE (Grosse Einzelbild-Buehne mit Slide/Crossfade + Ken-Burns)
+   ========================================================================== */
+
+.mxs-stage[data-mxs-active-mode="stage"] .mxs-stage__slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  opacity: 0;
+  transform: translate3d(4%, 0, 0);
+  pointer-events: none;
+  z-index: 1;
+  transition:
+    opacity 0.65s ease,
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mxs-stage[data-mxs-active-mode="stage"] .mxs-stage__slide[data-mxs-active="1"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+  z-index: 2;
+}
+
+.mxs-stage[data-mxs-active-mode="stage"] .mxs-stage__slide[data-mxs-prev="1"] {
+  opacity: 0;
+  transform: translate3d(-4%, 0, 0);
+  z-index: 1;
+}
+
+.mxs-stage[data-mxs-active-mode="stage"] .mxs-stage__slide[data-mxs-active="1"] img {
+  animation: mxsStageKenBurns var(--mxs-stage-interval) ease-out forwards;
+}
+
+.mxs-stage[data-mxs-active-mode="stage"] .mxs-stage__caption {
+  padding-bottom: 30px;
+}
+
+@keyframes mxsStageKenBurns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.045);
+  }
+}
+
+/* ==========================================================================
+   MODUS 2: MARQUEE (Horizontales Endlos-Laufband / Trottoir)
+   ========================================================================== */
+
+.mxs-stage[data-mxs-active-mode="marquee"] .mxs-stage__viewport {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 2.5%, #000 97.5%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 2.5%, #000 97.5%, transparent);
+}
+
+.mxs-stage[data-mxs-active-mode="marquee"] .mxs-stage__track {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 12px;
+  height: 100%;
+  padding: 54px 0 14px;
+  will-change: transform;
+}
+
+.mxs-stage[data-mxs-active-mode="marquee"] .mxs-stage__slide {
+  flex: 0 0 clamp(250px, 72%, 420px);
+  height: 100%;
+  border: 1px solid var(--mxs-stage-border);
+  border-radius: var(--mxs-stage-radius);
+}
+
+.mxs-stage[data-mxs-active-mode="marquee"] .mxs-stage__nav,
+.mxs-stage[data-mxs-active-mode="marquee"] .mxs-stage__dots {
+  display: none;
+}
+
+/* ==========================================================================
+   MODUS 3: CARDS (Horizontales Karussell mit Peek)
+   ========================================================================== */
+
+.mxs-stage[data-mxs-active-mode="cards"] .mxs-stage__track {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 12px;
+  height: 100%;
+  padding: 54px 14px 32px;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.mxs-stage[data-mxs-active-mode="cards"] .mxs-stage__slide {
+  flex: 0 0 82%;
+  height: 100%;
+  border: 1px solid var(--mxs-stage-border);
+  border-radius: var(--mxs-stage-radius);
+  opacity: 0.65;
+  transition: opacity 0.4s ease, border-color 0.4s ease;
+}
+
+.mxs-stage[data-mxs-active-mode="cards"] .mxs-stage__slide[data-mxs-active="1"] {
+  opacity: 1;
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+/* ==========================================================================
+   MODUS 4: STACK (Lebendiger Fotostapel im Kreis)
+   ========================================================================== */
+
+.mxs-stage[data-mxs-active-mode="stack"] .mxs-stage__track {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 100%;
+}
+
+.mxs-stage[data-mxs-active-mode="stack"] .mxs-stage__slide {
+  position: absolute;
+  top: 56px;
+  left: 16px;
+  right: 36px;
+  bottom: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--mxs-stage-radius);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transform: translate3d(30px, 16px, 0) scale(0.88);
+  transition:
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.42s ease;
+}
+
+.mxs-stage[data-mxs-active-mode="stack"] .mxs-stage__slide[data-mxs-stack-pos="0"] {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 4;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.mxs-stage[data-mxs-active-mode="stack"] .mxs-stage__slide[data-mxs-stack-pos="1"] {
+  opacity: 0.78;
+  pointer-events: none;
+  z-index: 3;
+  transform: translate3d(12px, 6px, 0) scale(0.95);
+}
+
+.mxs-stage[data-mxs-active-mode="stack"] .mxs-stage__slide[data-mxs-stack-pos="2"] {
+  opacity: 0.46;
+  pointer-events: none;
+  z-index: 2;
+  transform: translate3d(22px, 12px, 0) scale(0.90);
+}
+
+.mxs-stage[data-mxs-active-mode="stack"] .mxs-stage__slide[data-mxs-stack-leaving="1"] {
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+  transform: translate3d(-108%, 0, 0) scale(0.96);
+}
+
+/* ==========================================================================
+   NAVIGATIONSPFEILE & SEGMENT-INDIKATOREN
+   ========================================================================== */
+
+.mxs-stage__nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--mxs-stage-radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(18, 18, 18, 0.84);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.mxs-stage__nav:hover {
+  background: rgba(18, 18, 18, 0.96);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.mxs-stage__nav:focus-visible {
+  outline: 2px solid var(--mxs-stage-accent);
+  outline-offset: 2px;
+}
+
+.mxs-stage__nav--prev {
+  left: 12px;
+}
+
+.mxs-stage__nav--next {
+  right: 12px;
+}
+
+.mxs-stage__dots {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mxs-stage__dot {
+  flex: 1 1 0;
+  height: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--mxs-stage-radius-sm);
+  background: rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.mxs-stage__dot:hover {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.mxs-stage__dot[aria-current="true"] {
+  background: var(--mxs-stage-accent);
+}
+
+.mxs-stage__dot:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   INTEGRIERTER LIVE-UMSCHALTER (data-mxs-switcher="true|false")
+   ========================================================================== */
+
+.mxs-stage__switcher {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--mxs-stage-radius-sm);
+  background: rgba(18, 18, 18, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  max-width: calc(100% - 24px);
+}
+
+.mxs-stage__mode-btn {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--mxs-stage-radius-sm);
+  background: transparent;
+  color: #E4E4E7;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 7px 9px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.mxs-stage__mode-btn:hover {
+  background: rgba(255, 255, 255, 0.10);
+  color: #FFFFFF;
+}
+
+.mxs-stage__mode-btn[aria-pressed="true"] {
+  background: #FFFFFF;
+  color: #121212;
+  border-bottom-color: var(--mxs-stage-accent);
+}
+
+.mxs-stage__mode-btn:focus-visible,
+.mxs-stage__switcher-close:focus-visible {
+  outline: 2px solid var(--mxs-stage-accent);
+  outline-offset: 1px;
+}
+
+.mxs-stage__switcher-close {
+  border: 0;
+  border-radius: var(--mxs-stage-radius-sm);
+  background: transparent;
+  color: #D4D4D8;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.mxs-stage__switcher-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+
+/* ==========================================================================
+   RESPONSIVE & BARRIEREFREIHEIT
+   ========================================================================== */
+
+@media (max-width: 1023px) {
+  .mxs-stage {
+    height: auto;
+    min-height: 260px;
+    aspect-ratio: 16 / 10;
+  }
+
+  .mxs-stage[data-mxs-active-mode="marquee"] .mxs-stage__track,
+  .mxs-stage[data-mxs-active-mode="cards"] .mxs-stage__track {
+    padding-top: 52px;
+  }
+
+  .mxs-stage[data-mxs-active-mode="stack"] .mxs-stage__slide {
+    top: 52px;
+    bottom: 32px;
+  }
+}
+
+@media (max-width: 520px) {
+  .mxs-stage {
+    aspect-ratio: 4 / 3;
+    min-height: 250px;
+  }
+
+  .mxs-stage__switcher {
+    top: 8px;
+    right: 8px;
+    gap: 3px;
+    padding: 3px;
+    max-width: calc(100% - 16px);
+  }
+
+  .mxs-stage__mode-label {
+    display: none;
+  }
+
+  .mxs-stage__mode-btn,
+  .mxs-stage__switcher-close {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    justify-content: center;
+    font-size: 13px;
+  }
+
+  .mxs-stage__nav {
+    width: 36px;
+    height: 36px;
+  }
+
+  .mxs-stage__caption {
+    font-size: 12.5px;
+    padding: 28px 12px 12px;
+  }
+
+  .mxs-stage[data-mxs-active-mode="stage"] .mxs-stage__caption {
+    padding-bottom: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mxs-stage__slide,
+  .mxs-stage__track,
+  .mxs-stage__nav,
+  .mxs-stage__dot,
+  .mxs-stage__mode-btn {
+    transition: none !important;
+  }
+
+  .mxs-stage[data-mxs-active-mode="stage"] .mxs-stage__slide[data-mxs-active="1"] img {
+    animation: none !important;
+  }
+}
