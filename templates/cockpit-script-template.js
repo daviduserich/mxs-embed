@@ -10484,18 +10484,23 @@ function acpUpdateStoererLivePreview() {
   acpApplyStoererStateToIframe();
 }
 
+var acpStoererSaving = false;
+var acpStoererReqGen = 0;
+var acpStoererActiveSaveGen = 0;
+
 function acpOpenStoererModal() {
   var modal = document.getElementById("acp-stoerer-modal");
   if (!modal) return;
+  var myOpenGen = ++acpStoererReqGen;
   var statusEl = document.getElementById("acp-stoerer-save-status");
   var saveBtn = document.getElementById("acp-btn-save-stoerer");
   var hasUnsavedInline = (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean);
-  if (saveBtn) saveBtn.disabled = hasUnsavedInline;
+  if (saveBtn) saveBtn.disabled = Boolean(hasUnsavedInline || acpStoererSaving);
   if (statusEl) {
     if (hasUnsavedInline) {
       statusEl.style.color = "#fde68a";
       statusEl.textContent = "Achtung: Oben im Direkt-Editor sind noch ungesicherte Änderungen offen. Bitte zuerst dort «Online stellen», «Als Entwurf speichern» oder «Verwerfen».";
-    } else {
+    } else if (!acpStoererSaving) {
       statusEl.style.color = "#94a3b8";
       statusEl.textContent = "Änderungen hier werden erst nach Klick auf «Online stellen» öffentlich.";
     }
@@ -10505,19 +10510,22 @@ function acpOpenStoererModal() {
   acpRenderStoererModal(true);
   if (acpStoererState.sections.length === 0) {
     setTimeout(function() {
+      if (myOpenGen !== acpStoererReqGen || !modal.classList.contains("is-open")) return;
       acpScanSeasonalAndStoererState();
       acpTakeStoererSnapshot();
       acpRenderStoererModal(true);
     }, 350);
   }
   modal.classList.add("is-open");
-  modal.style.display = "flex";
+  modal.style.display = "block";
+  modal.scrollTop = 0;
   if (typeof acpUpdateBodyModalClass === "function") acpUpdateBodyModalClass();
 }
 
 function acpCloseStoererModal(skipRollback) {
   var modal = document.getElementById("acp-stoerer-modal");
   if (!modal) return;
+  acpStoererReqGen++;
   if (!skipRollback) {
     acpRestoreStoererSnapshot();
   }
@@ -10537,20 +10545,37 @@ function acpToggleStoererModal() {
 }
 
 function acpSaveSeasonalStoerer() {
+  if (acpStoererSaving) return;
   if (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean) {
     acpShowToast("<strong>Bitte zuerst oben im Direkt-Editor entscheiden:</strong> Offene Text-/Bild-Änderungen erst online stellen, als Entwurf speichern oder verwerfen.", 6500);
     return;
   }
-  acpUpdateStoererLivePreview();
-  acpTakeStoererSnapshot();
   var btn = document.getElementById("acp-btn-save-stoerer");
   var lbl = document.getElementById("acp-btn-save-stoerer-lbl");
   var statusEl = document.getElementById("acp-stoerer-save-status");
-  if (btn) btn.disabled = true;
-  if (lbl) lbl.textContent = "Wird online gestellt...";
 
   var clientSlug = acpResolveActiveClientSlug();
-  if (!clientSlug) { if (btn) btn.disabled = false; if (lbl) lbl.textContent = "Online stellen"; if (statusEl) statusEl.textContent = "Mandanten-Kennung ungültig – Speichern blockiert."; return; }
+  if (!clientSlug) {
+    if (btn) btn.disabled = false;
+    if (lbl) lbl.textContent = "Online stellen";
+    if (statusEl) {
+      statusEl.style.color = "#fca5a5";
+      statusEl.textContent = "Mandanten-Kennung ungültig – Speichern blockiert.";
+    }
+    return;
+  }
+
+  acpStoererSaving = true;
+  var myGen = ++acpStoererReqGen;
+  acpStoererActiveSaveGen = myGen;
+
+  acpUpdateStoererLivePreview();
+  if (btn) btn.disabled = true;
+  if (lbl) lbl.textContent = "Wird online gestellt...";
+  if (statusEl) {
+    statusEl.style.color = "#94a3b8";
+    statusEl.textContent = "Änderungen werden auf die Website übertragen...";
+  }
 
   var payload = {
     site: clientSlug,
@@ -10579,23 +10604,35 @@ function acpSaveSeasonalStoerer() {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   })
-  .then(function(res) { return res.json(); })
-  .then(function(data) {
-    if (btn) btn.disabled = false;
-    if (lbl) lbl.textContent = "Online stellen";
+  .then(function(res) {
+    return res.json().catch(function() { return {}; }).then(function(data) {
+      return { ok: res.ok, status: res.status, data: data || {} };
+    });
+  })
+  .then(function(resp) {
+    if (!resp.ok || resp.data.error) {
+      throw new Error((resp.data && resp.data.error) || ("Speichern fehlgeschlagen (HTTP " + resp.status + ")"));
+    }
+    acpTakeStoererSnapshot();
     acpLastPublishedCh = acpFormatNowCh();
     if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
-    if (statusEl) {
+    if (myGen === acpStoererReqGen && statusEl) {
       statusEl.style.color = "#a7f3d0";
-      statusEl.textContent = data.message || "Online gestellt! In ca. 30 Sek. auf der Website sichtbar.";
+      statusEl.textContent = resp.data.message || "Online gestellt! In ca. 30 Sek. auf der Website sichtbar.";
     }
   })
   .catch(function(err) {
-    if (btn) btn.disabled = false;
-    if (lbl) lbl.textContent = "Online stellen";
-    if (statusEl) {
+    if (myGen === acpStoererReqGen && statusEl) {
       statusEl.style.color = "#fca5a5";
-      statusEl.textContent = "Lokal im Simulator aktualisiert (" + (err.message || "Offline") + ")";
+      statusEl.textContent = "Fehler beim Speichern (" + (err && err.message ? err.message : "Offline") + "). Bitte erneut versuchen.";
+    }
+  })
+  .finally(function() {
+    if (acpStoererActiveSaveGen === myGen) {
+      acpStoererSaving = false;
+      var hasUnsavedNow = (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean);
+      if (btn) btn.disabled = Boolean(hasUnsavedNow);
+      if (lbl) lbl.textContent = "Online stellen";
     }
   });
 }
