@@ -5521,6 +5521,57 @@ body.acp-dock-open #acp-draft-widget {
   outline: none;
   border-color: #f0852d;
 }
+.acp-color-subrows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.acp-color-subrow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.acp-color-subrow-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+  line-height: 1.35;
+}
+.acp-color-auto-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  min-height: 36px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  flex-shrink: 0;
+}
+.acp-color-auto-btn:hover,
+.acp-color-auto-btn.is-active {
+  background: rgba(240, 133, 45, 0.18);
+  border-color: #f0852d;
+  color: #ffffff;
+}
+.acp-contrast-badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 4px;
+  max-width: 100%;
+  line-height: 1.35;
+  white-space: normal;
+  word-break: break-word;
+}
 .acp-hero-mode-switch {
   display: inline-flex;
   align-items: center;
@@ -8003,8 +8054,27 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
             </div>
             <div class="acp-color-controls">
               <input type="color" id="acp-col-picker-primary" class="acp-color-picker-input" value="#8c6747" oninput="acpOnColorInput('primary', this.value)" aria-label="Primärfarbe wählen">
-              <input type="text" id="acp-col-hex-primary" class="acp-color-hex-input" value="#8c6747" maxlength="7" oninput="acpOnHexInput('primary', this.value)" aria-label="Primärfarbe Hex-Code">
-              <span id="acp-primary-contrast-badge" style="font-size:11.5px; font-weight:600; padding:4px 8px; border-radius:4px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); color:#cbd5e1; white-space:nowrap;">Buttontext: #ffffff (Kontrast 5.1:1 · AA)</span>
+              <input type="text" id="acp-col-hex-primary" class="acp-color-hex-input" value="#8c6747" maxlength="7" oninput="acpOnHexInput('primary', this.value)" onblur="acpOnHexBlur('primary')" aria-label="Primärfarbe Hex-Code">
+            </div>
+            <div class="acp-color-subrows">
+              <div class="acp-color-subrow">
+                <div class="acp-color-subrow-label">Schrift auf Buttons (<code>--primary-ink</code>)</div>
+                <div class="acp-color-controls">
+                  <button type="button" id="acp-btn-auto-primaryInk" class="acp-color-auto-btn is-active" onclick="acpResetAutoColor('primaryInk')" title="Kontrastfarbe automatisch nach WCAG AA berechnen">Auto</button>
+                  <input type="color" id="acp-col-picker-primaryInk" class="acp-color-picker-input" value="#ffffff" oninput="acpOnColorInput('primaryInk', this.value)" aria-label="Button-Schriftfarbe wählen">
+                  <input type="text" id="acp-col-hex-primaryInk" class="acp-color-hex-input" value="" maxlength="7" placeholder="Auto" oninput="acpOnHexInput('primaryInk', this.value)" onblur="acpOnHexBlur('primaryInk')" aria-label="Button-Schriftfarbe Hex-Code" style="width:98px;">
+                  <span id="acp-primary-contrast-badge" class="acp-contrast-badge" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); color:#cbd5e1;">Buttontext: #ffffff (Kontrast 5.1:1 · AA)</span>
+                </div>
+              </div>
+              <div class="acp-color-subrow">
+                <div class="acp-color-subrow-label">Akzent-Text auf hellem Grund (<code>--primary-on-light</code>)</div>
+                <div class="acp-color-controls">
+                  <button type="button" id="acp-btn-auto-primaryOnLight" class="acp-color-auto-btn is-active" onclick="acpResetAutoColor('primaryOnLight')" title="Akzent-Textfarbe für helle Flächen automatisch bis AA abdunkeln">Auto</button>
+                  <input type="color" id="acp-col-picker-primaryOnLight" class="acp-color-picker-input" value="#8c6747" oninput="acpOnColorInput('primaryOnLight', this.value)" aria-label="Akzent-Textfarbe auf hellem Grund wählen">
+                  <input type="text" id="acp-col-hex-primaryOnLight" class="acp-color-hex-input" value="" maxlength="7" placeholder="Auto" oninput="acpOnHexInput('primaryOnLight', this.value)" onblur="acpOnHexBlur('primaryOnLight')" aria-label="Akzent-Textfarbe auf hellem Grund Hex-Code" style="width:98px;">
+                  <span id="acp-primary-onlight-badge" class="acp-contrast-badge" style="background:#ffffff; border:1px solid rgba(15,23,42,0.18); color:#8c6747;">Auf Hell: #8c6747 (Kontrast 5.1:1 · AA)</span>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -8018,7 +8088,7 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
             </div>
             <div class="acp-color-controls">
               <input type="color" id="acp-col-picker-heroBg" class="acp-color-picker-input" value="#2c3140" oninput="acpOnColorInput('heroBg', this.value)" aria-label="Startbühne Hintergrundfarbe wählen">
-              <input type="text" id="acp-col-hex-heroBg" class="acp-color-hex-input" value="#2c3140" maxlength="7" oninput="acpOnHexInput('heroBg', this.value)" aria-label="Startbühne Hintergrund Hex-Code">
+              <input type="text" id="acp-col-hex-heroBg" class="acp-color-hex-input" value="#2c3140" maxlength="7" oninput="acpOnHexInput('heroBg', this.value)" onblur="acpOnHexBlur('heroBg')" aria-label="Startbühne Hintergrund Hex-Code">
               <button type="button" class="acp-hero-mode-btn" onclick="acpSwitchHeroBrightness('light')" title="Startbühne hell &amp; freundlich mit dunkler Schrift">Hell</button>
               <button type="button" class="acp-hero-mode-btn" onclick="acpSwitchHeroBrightness('dark')" title="Startbühne dunkel mit heller Schrift">Dunkel</button>
             </div>
@@ -8034,7 +8104,7 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
             </div>
             <div class="acp-color-controls">
               <input type="color" id="acp-col-picker-heroText" class="acp-color-picker-input" value="#ffffff" oninput="acpOnColorInput('heroText', this.value)" aria-label="Startbühne Textfarbe wählen">
-              <input type="text" id="acp-col-hex-heroText" class="acp-color-hex-input" value="#ffffff" maxlength="7" oninput="acpOnHexInput('heroText', this.value)" aria-label="Startbühne Textfarbe Hex-Code">
+              <input type="text" id="acp-col-hex-heroText" class="acp-color-hex-input" value="#ffffff" maxlength="7" oninput="acpOnHexInput('heroText', this.value)" onblur="acpOnHexBlur('heroText')" aria-label="Startbühne Textfarbe Hex-Code">
             </div>
           </div>
 
@@ -8048,7 +8118,7 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
             </div>
             <div class="acp-color-controls">
               <input type="color" id="acp-col-picker-bodyBg" class="acp-color-picker-input" value="#f8f4ef" oninput="acpOnColorInput('bodyBg', this.value)" aria-label="Haupt-Seitenhintergrund wählen">
-              <input type="text" id="acp-col-hex-bodyBg" class="acp-color-hex-input" value="#f8f4ef" maxlength="7" oninput="acpOnHexInput('bodyBg', this.value)" aria-label="Haupt-Seitenhintergrund Hex-Code">
+              <input type="text" id="acp-col-hex-bodyBg" class="acp-color-hex-input" value="#f8f4ef" maxlength="7" oninput="acpOnHexInput('bodyBg', this.value)" onblur="acpOnHexBlur('bodyBg')" aria-label="Haupt-Seitenhintergrund Hex-Code">
             </div>
           </div>
 
@@ -8062,7 +8132,7 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
             </div>
             <div class="acp-color-controls">
               <input type="color" id="acp-col-picker-cardBg" class="acp-color-picker-input" value="#ffffff" oninput="acpOnColorInput('cardBg', this.value)" aria-label="Karten-Flächenfarbe wählen">
-              <input type="text" id="acp-col-hex-cardBg" class="acp-color-hex-input" value="#ffffff" maxlength="7" oninput="acpOnHexInput('cardBg', this.value)" aria-label="Karten-Flächenfarbe Hex-Code">
+              <input type="text" id="acp-col-hex-cardBg" class="acp-color-hex-input" value="#ffffff" maxlength="7" oninput="acpOnHexInput('cardBg', this.value)" onblur="acpOnHexBlur('cardBg')" aria-label="Karten-Flächenfarbe Hex-Code">
             </div>
           </div>
 
@@ -8076,9 +8146,9 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
             </div>
             <div class="acp-color-controls">
               <input type="color" id="acp-col-picker-footerBg" class="acp-color-picker-input" value="#2c3140" oninput="acpOnColorInput('footerBg', this.value)" aria-label="Footer Hintergrundfarbe wählen">
-              <input type="text" id="acp-col-hex-footerBg" class="acp-color-hex-input" value="#2c3140" maxlength="7" oninput="acpOnHexInput('footerBg', this.value)" aria-label="Footer Hintergrund Hex-Code">
+              <input type="text" id="acp-col-hex-footerBg" class="acp-color-hex-input" value="#2c3140" maxlength="7" oninput="acpOnHexInput('footerBg', this.value)" onblur="acpOnHexBlur('footerBg')" aria-label="Footer Hintergrund Hex-Code">
               <input type="color" id="acp-col-picker-footerText" class="acp-color-picker-input" value="#d5dae2" oninput="acpOnColorInput('footerText', this.value)" title="Footer Textfarbe" aria-label="Footer Textfarbe wählen">
-              <input type="text" id="acp-col-hex-footerText" class="acp-color-hex-input" value="#d5dae2" maxlength="7" oninput="acpOnHexInput('footerText', this.value)" aria-label="Footer Textfarbe Hex-Code" style="width:98px;">
+              <input type="text" id="acp-col-hex-footerText" class="acp-color-hex-input" value="#d5dae2" maxlength="7" oninput="acpOnHexInput('footerText', this.value)" onblur="acpOnHexBlur('footerText')" aria-label="Footer Textfarbe Hex-Code" style="width:98px;">
             </div>
           </div>
         </div>
