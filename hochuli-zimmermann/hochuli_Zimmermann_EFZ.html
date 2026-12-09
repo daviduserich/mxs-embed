@@ -2563,7 +2563,7 @@
       <div class="container">
         <span class="section-kicker">Schritt 4 von 4 · Kontakt</span>
         <h3 class="quiz-q-title">Jetzt per WhatsApp bei Stefan Hofmann melden</h3>
-        <p class="section-lead">Du musst nichts ausfüllen: Ein Tipp auf den Button genügt, deine Antworten stehen schon in der Nachricht.</p>
+        <p class="section-lead">Du musst nichts ausfüllen: Ein Tipp auf den Button genügt – deine WhatsApp-Nachricht ist schon vorbereitet.</p>
 
         <div class="blitz-card">
           <p class="match-label">Deine Antworten:</p>
@@ -3490,21 +3490,30 @@
     }
 
     function buildWhatsAppMessage(payload) {
-      const m1 = QUIZ_META.F01[payload.f01].title;
-      const m2 = QUIZ_META.F02[payload.f02].title;
-      const m3 = QUIZ_META.F03[payload.f03].title;
-      const disgMsg = calcDisgProfile(payload.f01, payload.f02, payload.f03);
-      const discTxt = disgMsg.primary.name + (disgMsg.secondaryKey !== disgMsg.primaryKey ? " / " + disgMsg.secondary.name : "");
-      const greetingName = payload.name ? ("Ich bin " + payload.name + ".") : "Ich melde mich wegen der Stelle als Zimmermann / Zimmerin EFZ.";
-      return "Hallo Stefan,\n" + greetingName + "\n\nMeine Meldung bei Hochuli Schlossrued AG:\n" +
-        "- Wichtig im Alltag: " + m1 + "\n" +
-        "- Arbeitszeit & Perspektive: " + m2 + "\n" +
-        "- Team & Zusammenarbeit: " + m3 + "\n" +
-        "- Antwort-Muster (DISG): " + discTxt + "\n" +
-        "- Wunsch-Pensum: " + payload.pensum + "\n" +
-        "- Beste Zeit: " + payload.zeit + "\n" +
-        "- EFZ / Holzbau-Praxis: " + (payload.efz ? "Ja" : "Quereinstieg / abklären") + "\n\n" +
-        "Freue mich auf einen kurzen Austausch!";
+      const extras = [];
+      const pensum = String(payload.pensum || "").trim();
+      const zeit = String(payload.zeit || "").trim();
+      const name = String(payload.name || "").trim();
+      if (pensum && pensum !== "Noch offen / besprechen") {
+        extras.push("– Wunsch-Pensum: " + pensum);
+      }
+      if (zeit && zeit !== "Egal, ich bin flexibel") {
+        extras.push("– Am besten erreichbar: " + zeit);
+      }
+      if (payload.efz === false) {
+        extras.push("– Hinweis: Quereinstieg / Holzbau-Praxis abklären");
+      }
+      const parts = [
+        "Hallo Stefan",
+        "Ich habe mir eure Stellenseite (Zimmermann EFZ) angeschaut und interessiere mich für die Stelle."
+      ];
+      if (extras.length > 0) {
+        parts.push(extras.join("\n"));
+      }
+      const closing = "Ich freue mich auf deinen Rückruf oder eine kurze WhatsApp-Nachricht." +
+        (name ? ("\nGruss " + name) : "");
+      parts.push(closing);
+      return parts.join("\n\n");
     }
 
     function refreshSandboxView(payload) {
