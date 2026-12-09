@@ -39,7 +39,7 @@
     "custom_event_type": "LEAD",
     "destination_url": "https://www.unsere-stellen.ch/hochuli/zimmermann/",
     "campaign_name": "Hochuli Zimmermann EFZ 2026",
-    "adset_name": "Korridor 4x15km (CHF 10)",
+    "adset_name": "Korridor 4x17km (CHF 10)",
     "targeting": {
       "age_min": 18,
       "age_max": 65,
@@ -48,25 +48,25 @@
           {
             "latitude": 47.2715,
             "longitude": 8.046,
-            "radius": 15,
+            "radius": 17,
             "distance_unit": "kilometer"
           },
           {
             "latitude": 47.2725,
             "longitude": 8.098,
-            "radius": 15,
+            "radius": 17,
             "distance_unit": "kilometer"
           },
           {
             "latitude": 47.269,
             "longitude": 8.188,
-            "radius": 15,
+            "radius": 17,
             "distance_unit": "kilometer"
           },
           {
             "latitude": 47.256,
             "longitude": 8.282,
-            "radius": 15,
+            "radius": 17,
             "distance_unit": "kilometer"
           }
         ],
@@ -88,9 +88,7 @@
       "instagram_positions": [
         "stream",
         "story",
-        "explore",
         "reels",
-        "explore_home",
         "profile_feed",
         "profile_reels"
       ],
