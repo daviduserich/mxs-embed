@@ -6150,6 +6150,7 @@ body.acp-cockpit-light-mode .acp-inline-link-pdf-btn {
   inset: 0 !important;
   width: 100vw !important;
   height: 100vh !important;
+  height: 100dvh !important;
   background-color: #07090e !important;
   background-image: radial-gradient(ellipse at 50% 0%, rgba(240, 133, 45, 0.06) 0%, transparent 70%) !important;
   z-index: 99990 !important;
@@ -6167,8 +6168,16 @@ body.acp-cockpit-light-mode .acp-inline-link-pdf-btn {
 #acp-stoerer-modal .acp-modal-fullscreen {
   height: auto !important;
   min-height: 100vh !important;
+  min-height: 100dvh !important;
   max-height: none !important;
   overflow: visible !important;
+}
+#acp-stoerer-modal .acp-stoerer-sticky-head {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 40 !important;
+  justify-content: space-between !important;
+  align-items: center !important;
 }
 #acp-stoerer-modal .acp-modal-body {
   max-width: 1120px !important;
@@ -6181,12 +6190,44 @@ body.acp-cockpit-light-mode .acp-inline-link-pdf-btn {
   flex-direction: column !important;
   gap: 18px !important;
 }
+.acp-stoerer-status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
 .acp-stoerer-status-line {
   max-width: 620px;
   line-height: 1.35;
-  margin-top: 4px;
+  margin-top: 0;
   font-size: 12px;
   color: #94a3b8;
+}
+#acp-stoerer-header-badge.acp-inline-edit-badge.is-online {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
+  color: #6ee7b7 !important;
+}
+#acp-stoerer-header-badge.acp-inline-edit-badge.is-published {
+  background: rgba(16, 185, 129, 0.24) !important;
+  border-color: rgba(52, 211, 153, 0.65) !important;
+  color: #a7f3d0 !important;
+}
+#acp-stoerer-header-badge.acp-inline-edit-badge.is-draft {
+  background: rgba(245, 158, 11, 0.18) !important;
+  border-color: rgba(245, 158, 11, 0.5) !important;
+  color: #fcd34d !important;
+}
+.acp-stoerer-subpage-note {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgba(59, 130, 246, 0.10);
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  color: #cbd5e1;
+  font-size: 12.5px;
+  line-height: 1.45;
+  display: none;
 }
 #acp-stoerer-sections-list {
   display: grid;
@@ -6733,16 +6774,37 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
     padding: 16px 14px 48px !important;
   }
   #acp-stoerer-modal .acp-stoerer-sticky-head {
-    padding: 10px 14px !important;
-    gap: 8px !important;
+    padding: 8px 12px !important;
+    gap: 6px !important;
+  }
+  #acp-stoerer-modal .acp-stoerer-sticky-head .acp-modal-kicker {
+    font-size: 10px !important;
+    margin-bottom: 2px !important;
   }
   #acp-stoerer-modal .acp-stoerer-sticky-head .acp-modal-heading {
-    font-size: 16px !important;
-    line-height: 1.25 !important;
+    font-size: 15px !important;
+    line-height: 1.2 !important;
+  }
+  #acp-stoerer-modal .acp-stoerer-sticky-head .acp-stoerer-status-row {
+    margin-top: 4px !important;
+    gap: 6px !important;
+  }
+  #acp-stoerer-modal .acp-stoerer-sticky-head .acp-modal-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 6px !important;
+    width: 100% !important;
   }
   #acp-stoerer-modal .acp-stoerer-sticky-head .acp-dock-btn {
-    padding: 6px 10px !important;
-    min-height: 38px !important;
+    padding: 6px 8px !important;
+    min-height: 36px !important;
+    width: 100% !important;
+    white-space: normal !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #acp-stoerer-modal .acp-stoerer-sticky-head .acp-dock-btn-title {
+    font-size: 11.5px !important;
   }
   #acp-stoerer-modal .acp-stoerer-sticky-head .acp-dock-btn-sub {
     display: none !important;
@@ -6766,13 +6828,6 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
     padding: 12px 14px 18px !important;
     margin: 0 !important;
     gap: 10px !important;
-  }
-}
-@media (max-width: 480px) {
-  #acp-stoerer-modal .acp-stoerer-sticky-head .acp-dock-btn {
-    white-space: normal !important;
-    flex: 1 1 140px !important;
-    min-width: 0 !important;
   }
 }
 </style>
@@ -8468,22 +8523,41 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
         <div style="min-width:0;">
           <div class="acp-modal-kicker">WEBPILOT STUDIO · AKTUELLES &amp; AKTIONS-STÖRER</div>
           <h3 class="acp-modal-heading">Aktuelles, Saison-Sektionen &amp; Aktions-Störer</h3>
-          <div id="acp-stoerer-save-status" class="acp-stoerer-status-line">Änderungen hier werden erst nach Klick auf «Online stellen» öffentlich.</div>
+          <div class="acp-stoerer-status-row">
+            <span id="acp-stoerer-header-badge" class="acp-inline-edit-badge is-online" style="display:inline-flex;align-items:center;gap:6px;">
+              <span id="acp-stoerer-header-pill">ÖFFENTLICH ONLINE</span>
+            </span>
+            <div id="acp-stoerer-save-status" class="acp-stoerer-status-line">Änderungen hier werden erst nach Klick auf «Online stellen» öffentlich.</div>
+          </div>
         </div>
       </div>
       <div class="acp-modal-actions">
-        <button type="button" class="acp-dock-btn acp-dock-btn-close" onclick="acpCloseStoererModal()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          <span class="acp-dock-btn-copy">
-            <span class="acp-dock-btn-title">Abbrechen</span>
-            <span class="acp-dock-btn-sub">Nichts ändern</span>
-          </span>
-        </button>
-        <button type="button" class="acp-dock-btn acp-dock-btn-publish" id="acp-btn-save-stoerer" onclick="acpSaveSeasonalStoerer()">
+        <button type="button" class="acp-dock-btn acp-dock-btn-publish is-idle" id="acp-btn-save-stoerer" onclick="acpSaveSeasonalStoerer()" disabled>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
           <span class="acp-dock-btn-copy">
             <span id="acp-btn-save-stoerer-lbl" class="acp-dock-btn-title">Online stellen</span>
-            <span class="acp-dock-btn-sub">In ca. 30 Sek. öffentlich sichtbar</span>
+            <span id="acp-btn-save-stoerer-sub" class="acp-dock-btn-sub">In ca. 30 Sek. öffentlich sichtbar</span>
+          </span>
+        </button>
+        <button type="button" class="acp-dock-btn acp-dock-btn-draft is-idle" id="acp-btn-draft-stoerer" onclick="acpSaveStoererDraft()" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span class="acp-dock-btn-copy">
+            <span id="acp-btn-draft-stoerer-lbl" class="acp-dock-btn-title">Als Entwurf speichern</span>
+            <span id="acp-btn-draft-stoerer-sub" class="acp-dock-btn-sub">Nicht öffentlich · später weiterarbeiten</span>
+          </span>
+        </button>
+        <button type="button" class="acp-dock-btn acp-dock-btn-discard is-idle" id="acp-btn-discard-stoerer" onclick="acpDiscardStoererEdits()" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          <span class="acp-dock-btn-copy">
+            <span id="acp-btn-discard-stoerer-lbl" class="acp-dock-btn-title">Änderungen verwerfen</span>
+            <span id="acp-btn-discard-stoerer-sub" class="acp-dock-btn-sub">Zurück zum öffentlichen Stand</span>
+          </span>
+        </button>
+        <button type="button" class="acp-dock-btn acp-dock-btn-close" id="acp-btn-close-stoerer" onclick="acpCloseStoererModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span class="acp-dock-btn-copy">
+            <span class="acp-dock-btn-title">Schliessen</span>
+            <span class="acp-dock-btn-sub">Fenster verlassen</span>
           </span>
         </button>
       </div>
@@ -8502,8 +8576,12 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
         <div id="acp-stoerer-sections-list" class="acp-stoerer-sec-list"></div>
       </div>
 
+      <div id="acp-stoerer-subpage-note" class="acp-stoerer-subpage-note">
+        <strong>Hinweis für diese Unterseite:</strong> Der überlagernde Hero-Aktions-Störer befindet sich auf der Startseite (<code>index.html</code>). Auf dieser Seite steuerst du hier oben direkt die Sichtbarkeit und Auto-Datumsplanung deiner Abschnitte.
+      </div>
+
       <!-- TEIL B: ÜBERLAGERNDER AKTIONS-STÖRER -->
-      <div style="background:#090d16; border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:14px 16px;">
+      <div id="acp-stoerer-teil-b" style="background:#090d16; border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:14px 16px;">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; flex-wrap:wrap;">
           <div>
             <div style="font-size:13.5px; font-weight:800; color:#f8fafc;">2. Überlagernder Aktions-Störer (Hero-Siegel / Plakette)</div>
@@ -8540,22 +8618,22 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
               <div>
                 <label for="acp-stoerer-line1" style="display:block; font-size:11.5px; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Zeile 1 (Kicker oben)</label>
-                <input type="text" id="acp-stoerer-line1" value="AKTUELLER HINWEIS" oninput="acpUpdateStoererLivePreview()" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 10px; font-size:12.5px;">
+                <input type="text" id="acp-stoerer-line1" value="AKTUELLER HINWEIS" oninput="acpUpdateStoererLivePreview(true)" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 10px; font-size:12.5px;">
               </div>
               <div>
                 <label for="acp-stoerer-line2" style="display:block; font-size:11.5px; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Zeile 2 (Haupttitel)</label>
-                <input type="text" id="acp-stoerer-line2" value="Ihr Aktions-Titel" oninput="acpUpdateStoererLivePreview()" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 10px; font-size:12.5px; font-weight:700;">
+                <input type="text" id="acp-stoerer-line2" value="Ihr Aktions-Titel" oninput="acpUpdateStoererLivePreview(true)" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 10px; font-size:12.5px; font-weight:700;">
               </div>
             </div>
 
             <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
               <div>
                 <label for="acp-stoerer-line3" style="display:block; font-size:11.5px; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Zeile 3 (Subline / Aktion)</label>
-                <input type="text" id="acp-stoerer-line3" value="Mehr erfahren ↓" oninput="acpUpdateStoererLivePreview()" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 10px; font-size:12.5px;">
+                <input type="text" id="acp-stoerer-line3" value="Mehr erfahren ↓" oninput="acpUpdateStoererLivePreview(true)" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 10px; font-size:12.5px;">
               </div>
               <div>
                 <label for="acp-stoerer-target-select" style="display:block; font-size:11.5px; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Sprungziel beim Klick</label>
-                <select id="acp-stoerer-target-select" onchange="acpUpdateStoererLivePreview()" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 8px; font-size:12px;"></select>
+                <select id="acp-stoerer-target-select" onchange="acpUpdateStoererLivePreview(true)" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 8px; font-size:12px;"></select>
               </div>
               <div>
                 <label for="acp-stoerer-theme-select" style="display:block; font-size:11.5px; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Farb-Akzent</label>

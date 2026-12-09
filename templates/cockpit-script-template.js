@@ -570,6 +570,11 @@ function acpUpdateBodyModalClass() {
 // ESC Taste schliesst Tausch-Modus und alle Modals
 document.addEventListener("keydown", function(e) {
   if (e.key === "Escape") {
+    var stm = document.getElementById("acp-stoerer-modal");
+    if (stm && stm.classList.contains("is-open")) {
+      acpCloseStoererModal();
+      return;
+    }
     var im = document.getElementById("acp-images-modal");
     if (im && im.classList.contains("is-open")) {
       acpCloseImagesModal();
@@ -937,6 +942,7 @@ function acpSyncCockpitToIframeLocation(frame) {
     if (typeof acpCloseRemoveSectionModal === "function") acpCloseRemoveSectionModal(true);
     if (acpReplaceAbortCtrl) { try { acpReplaceAbortCtrl.abort(); } catch(_) {} acpReplaceAbortCtrl = null; }
     if (acpNewAbortCtrl) { try { acpNewAbortCtrl.abort(); } catch(_) {} acpNewAbortCtrl = null; }
+    if (typeof acpResetStoererOnPageSwitch === "function") acpResetStoererOnPageSwitch();
     activeJobId = matchedJob.id;
     renderJobPicker();
     acpUpdateStageForJob(matchedJob);
@@ -963,6 +969,7 @@ function acpSwitchJob(jobId, forceReload) {
   if (typeof acpCloseRemoveSectionModal === "function") acpCloseRemoveSectionModal(true);
   if (acpReplaceAbortCtrl) { try { acpReplaceAbortCtrl.abort(); } catch(_) {} acpReplaceAbortCtrl = null; }
   if (acpNewAbortCtrl) { try { acpNewAbortCtrl.abort(); } catch(_) {} acpNewAbortCtrl = null; }
+  if (typeof acpResetStoererOnPageSwitch === "function") acpResetStoererOnPageSwitch();
   if (acpMediaPickerContext && typeof acpCloseImagesModal === "function") acpCloseImagesModal();
   if (typeof acpDeselectInlineLink === "function") acpDeselectInlineLink();
   if (acpSyncPollTimer) {
@@ -7711,8 +7718,20 @@ function acpDiscardInlineEdits() {
 }
 
 window.addEventListener("beforeunload", function(e) {
+  var stoererUnsaved = false;
+  try {
+    var stm = document.getElementById("acp-stoerer-modal");
+    stoererUnsaved = Boolean(
+      stm &&
+      stm.classList.contains("is-open") &&
+      typeof acpHasUnsavedStoererChanges === "function" &&
+      acpHasUnsavedStoererChanges() &&
+      !(typeof acpIsStoererMutating === "function" && acpIsStoererMutating())
+    );
+  } catch (_) {}
   if ((acpInlineEditActive && acpDirtySections.size > 0 && !acpDraftSavedClean && !acpInlineSaving) ||
-      (acpPendingSectionOrder !== null && !acpSectionReordering)) {
+      (acpPendingSectionOrder !== null && !acpSectionReordering) ||
+      stoererUnsaved) {
     e.preventDefault();
     e.returnValue = "";
   }
@@ -10098,9 +10117,10 @@ function acpToggleVibeDictation() {
   acpVibeSpeechRec.start();
 }
 
-/* WEBPILOT SAISON-SEKTIONEN & AKTIONS-STOERER ENGINE (v1.0) */
+/* WEBPILOT SAISON-SEKTIONEN & AKTIONS-STOERER ENGINE (v2.0 - 3-Knopf-Entwurf) */
 var acpStoererState = {
   active: false,
+  hasStoererDom: true,
   style: "seal",
   theme: "brand",
   line1: "AKTUELLER HINWEIS",
@@ -10110,6 +10130,26 @@ var acpStoererState = {
   sections: []
 };
 
+var acpStoererModalSnapshot = null;
+var acpStoererLiveSnapshot = null;
+var acpStoererSavedDraft = null;
+var acpStoererSaving = false;
+var acpStoererDraftSaving = false;
+var acpStoererDraftDeleting = false;
+var acpStoererDraftLoading = false;
+var acpStoererDraftLoadError = false;
+var acpStoererUserEditedSinceOpen = false;
+var acpStoererJustPublishedAtCh = "";
+var acpStoererApiMessage = "";
+var acpStoererApiIsError = false;
+var acpStoererReqGen = 0;
+var acpStoererActiveSaveGen = 0;
+var acpStoererActiveDraftGen = 0;
+var acpStoererActiveDiscardGen = 0;
+var acpStoererActiveLoadGen = 0;
+var acpStoererDraftAbortCtrl = null;
+var acpStoererHydrateTimer = null;
+
 function acpGetIframeDoc() {
   var iframe = document.getElementById("acp-widget-viewport");
   if (!iframe) return null;
@@ -10118,6 +10158,54 @@ function acpGetIframeDoc() {
   } catch (e) {
     return null;
   }
+}
+
+function acpIsStoererMutating() {
+  return Boolean(acpStoererSaving || acpStoererDraftSaving || acpStoererDraftDeleting);
+}
+
+function acpSerializeStoererComparable(st) {
+  if (!st) return "";
+  var secs = Array.isArray(st.sections)
+    ? st.sections.map(function(s) {
+        return {
+          id: String(s.id || ""),
+          hidden: Boolean(s.hidden),
+          visible_from: String(s.visible_from || ""),
+          visible_until: String(s.visible_until || "")
+        };
+      }).sort(function(a, b) {
+        return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+      })
+    : [];
+  var hasDom = Boolean(st.hasStoererDom);
+  return JSON.stringify({
+    sections: secs,
+    hasStoererDom: hasDom,
+    stoerer: hasDom ? {
+      active: Boolean(st.active),
+      style: String(st.style || "seal"),
+      theme: String(st.theme || "brand"),
+      line1: String(st.line1 || "").replace(/\u00df/g, "ss").trim(),
+      line2: String(st.line2 || "").replace(/\u00df/g, "ss").trim(),
+      line3: String(st.line3 || "").replace(/\u00df/g, "ss").trim(),
+      target: String(st.target || "").trim()
+    } : null
+  });
+}
+
+function acpIsStoererDiffFromLive() {
+  if (!acpStoererLiveSnapshot) return false;
+  return acpSerializeStoererComparable(acpStoererState) !== acpSerializeStoererComparable(acpStoererLiveSnapshot);
+}
+
+function acpIsStoererDraftSavedClean() {
+  if (!acpStoererSavedDraft || !acpStoererSavedDraft.state) return false;
+  return acpSerializeStoererComparable(acpStoererState) === acpSerializeStoererComparable(acpStoererSavedDraft.state);
+}
+
+function acpHasUnsavedStoererChanges() {
+  return Boolean(acpIsStoererDiffFromLive() && !acpIsStoererDraftSavedClean());
 }
 
 function acpScanSeasonalAndStoererState() {
@@ -10159,6 +10247,13 @@ function acpScanSeasonalAndStoererState() {
   acpStoererState.sections = secs;
 
   var stEl = doc.querySelector("[data-wp-stoerer]");
+  var curFile = "";
+  try {
+    var ifrEl = document.getElementById("acp-widget-viewport");
+    curFile = (ifrEl && typeof acpGetActualIframeFile === "function") ? (acpGetActualIframeFile(ifrEl) || "index.html") : "index.html";
+  } catch (_) { curFile = "index.html"; }
+  var isHomeFile = (!curFile || curFile.toLowerCase() === "index.html");
+  acpStoererState.hasStoererDom = Boolean(stEl || isHomeFile);
   if (stEl) {
     acpStoererState.active = stEl.getAttribute("data-wp-stoerer-active") !== "false";
     acpStoererState.style = stEl.getAttribute("data-wp-stoerer") || "seal";
@@ -10181,23 +10276,203 @@ function acpScanSeasonalAndStoererState() {
   }
 }
 
-var acpStoererModalSnapshot = null;
-
 function acpTakeStoererSnapshot() {
-  acpStoererModalSnapshot = JSON.parse(JSON.stringify(acpStoererState));
+  acpStoererLiveSnapshot = JSON.parse(JSON.stringify(acpStoererState));
+  acpStoererModalSnapshot = acpStoererLiveSnapshot;
 }
 
 function acpRestoreStoererSnapshot() {
-  if (!acpStoererModalSnapshot) return;
-  acpStoererState = JSON.parse(JSON.stringify(acpStoererModalSnapshot));
+  var snap = acpStoererLiveSnapshot || acpStoererModalSnapshot;
+  if (!snap) return;
+  acpStoererState = JSON.parse(JSON.stringify(snap));
   acpApplyStoererStateToIframe();
   acpRenderStoererModal(true);
+}
+
+function acpMergeStoererDraftIntoState(baseState, draftObj) {
+  var merged = JSON.parse(JSON.stringify(baseState));
+  if (!draftObj) return merged;
+  if (Array.isArray(draftObj.sections)) {
+    var byId = {};
+    draftObj.sections.forEach(function(ds) {
+      if (ds && ds.id) byId[String(ds.id)] = ds;
+    });
+    merged.sections.forEach(function(sec) {
+      var ds = byId[String(sec.id)];
+      if (ds) {
+        sec.hidden = Boolean(ds.hidden);
+        sec.visible_from = String(ds.visible_from || "");
+        sec.visible_until = String(ds.visible_until || "");
+      }
+    });
+  }
+  if (merged.hasStoererDom && draftObj.stoerer && typeof draftObj.stoerer === "object") {
+    merged.active = Boolean(draftObj.stoerer.active);
+    merged.style = String(draftObj.stoerer.style || "seal");
+    merged.theme = String(draftObj.stoerer.theme || "brand");
+    merged.line1 = String(draftObj.stoerer.line1 != null ? draftObj.stoerer.line1 : merged.line1);
+    merged.line2 = String(draftObj.stoerer.line2 != null ? draftObj.stoerer.line2 : merged.line2);
+    merged.line3 = String(draftObj.stoerer.line3 != null ? draftObj.stoerer.line3 : merged.line3);
+    merged.target = String(draftObj.stoerer.target != null ? draftObj.stoerer.target : merged.target);
+  }
+  return merged;
+}
+
+function acpUpdateStoererHeaderStatus() {
+  var badgeEl = document.getElementById("acp-stoerer-header-badge");
+  var pillEl = document.getElementById("acp-stoerer-header-pill");
+  var statusEl = document.getElementById("acp-stoerer-save-status");
+  var saveBtn = document.getElementById("acp-btn-save-stoerer");
+  var saveLbl = document.getElementById("acp-btn-save-stoerer-lbl");
+  var saveSub = document.getElementById("acp-btn-save-stoerer-sub");
+  var draftBtn = document.getElementById("acp-btn-draft-stoerer");
+  var draftLbl = document.getElementById("acp-btn-draft-stoerer-lbl");
+  var discardBtn = document.getElementById("acp-btn-discard-stoerer");
+  var discardSub = document.getElementById("acp-btn-discard-stoerer-sub");
+  var closeBtn = document.getElementById("acp-btn-close-stoerer");
+
+  var hasUnsavedInline = (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean);
+  var isMutating = acpIsStoererMutating();
+  var diffFromLive = acpIsStoererDiffFromLive();
+  var draftSavedClean = acpIsStoererDraftSavedClean();
+  var hasServerDraft = Boolean(acpStoererSavedDraft && acpStoererSavedDraft.state);
+  var pubText = (typeof acpLastPublishedCh !== "undefined" && acpLastPublishedCh) ? acpLastPublishedCh : "";
+
+  function setBadgeState(cls, pillText) {
+    if (badgeEl) {
+      badgeEl.classList.remove("is-online", "is-draft", "is-published");
+      badgeEl.classList.add(cls);
+    }
+    if (pillEl) pillEl.textContent = pillText;
+  }
+
+  function setBtnIdle(btn, idle) {
+    if (!btn) return;
+    btn.classList.toggle("is-idle", Boolean(idle));
+    btn.disabled = Boolean(idle || isMutating || hasUnsavedInline);
+  }
+
+  if (closeBtn) {
+    closeBtn.disabled = Boolean(isMutating);
+    closeBtn.classList.toggle("is-busy", Boolean(isMutating));
+  }
+
+  if (hasUnsavedInline) {
+    setBadgeState("is-draft", "DIREKT-EDITOR OFFEN");
+    if (statusEl) {
+      statusEl.style.color = "#fde68a";
+      statusEl.textContent = "Achtung: Oben im Direkt-Editor sind noch ungesicherte Änderungen offen. Bitte zuerst dort «Online stellen», «Als Entwurf speichern» oder «Verwerfen».";
+    }
+    [saveBtn, draftBtn, discardBtn].forEach(function(b) {
+      if (!b) return;
+      b.classList.remove("is-busy");
+      b.classList.add("is-idle");
+      b.disabled = true;
+    });
+    if (saveLbl) saveLbl.textContent = "Online stellen";
+    if (draftLbl) draftLbl.textContent = "Als Entwurf speichern";
+    return;
+  }
+
+  if (isMutating) {
+    setBadgeState("is-draft", acpStoererSaving ? "WIRD ONLINE GESTELLT" : (acpStoererDraftSaving ? "ENTWURF SPEICHERN" : "WIRD VERWORFEN"));
+    [saveBtn, draftBtn, discardBtn].forEach(function(b) {
+      if (!b) return;
+      b.classList.remove("is-idle");
+      b.classList.add("is-busy");
+      b.disabled = true;
+    });
+    if (saveLbl) saveLbl.textContent = acpStoererSaving ? "Wird online gestellt..." : "Online stellen";
+    if (saveSub) saveSub.textContent = acpStoererSaving ? "Bitte kurz warten" : "In ca. 30 Sek. öffentlich sichtbar";
+    if (draftLbl) draftLbl.textContent = acpStoererDraftSaving ? "Speichere Entwurf..." : "Als Entwurf speichern";
+    if (statusEl) {
+      statusEl.style.color = "#94a3b8";
+      statusEl.textContent = acpStoererSaving
+        ? "Änderungen werden auf die Website übertragen..."
+        : (acpStoererDraftSaving ? "Entwurf wird privat auf dem Server gesichert..." : "Entwurf wird verworfen und Live-Stand wiederhergestellt...");
+    }
+    return;
+  }
+
+  [saveBtn, draftBtn, discardBtn].forEach(function(b) {
+    if (b) b.classList.remove("is-busy");
+  });
+  if (saveLbl) saveLbl.textContent = "Online stellen";
+  if (saveSub) saveSub.textContent = "In ca. 30 Sek. öffentlich sichtbar";
+  if (draftLbl) draftLbl.textContent = "Als Entwurf speichern";
+  if (discardSub) discardSub.textContent = pubText ? ("Zurück zum Stand von " + pubText) : "Zurück zum öffentlichen Stand";
+
+  if (acpStoererDraftLoadError && !diffFromLive) {
+    setBadgeState("is-draft", "STATUS UNKLAR");
+    if (statusEl) {
+      statusEl.style.color = "#fca5a5";
+      statusEl.textContent = acpStoererApiMessage || "Entwurfs-Status konnte nicht vom Server geladen werden – bitte kurz neu laden.";
+    }
+    setBtnIdle(saveBtn, true);
+    setBtnIdle(draftBtn, true);
+    setBtnIdle(discardBtn, true);
+    return;
+  }
+
+  if (diffFromLive && !draftSavedClean) {
+    setBadgeState("is-draft", "ENTWURF · UNGESPEICHERT");
+    if (statusEl) {
+      statusEl.style.color = acpStoererApiIsError ? "#fca5a5" : "#fcd34d";
+      statusEl.textContent = acpStoererApiMessage || "Noch nicht öffentlich · Entwurf ungesichert (kann als Entwurf gespeichert oder direkt online gestellt werden).";
+    }
+    setBtnIdle(saveBtn, false);
+    setBtnIdle(draftBtn, false);
+    setBtnIdle(discardBtn, false);
+    return;
+  }
+
+  if ((diffFromLive && draftSavedClean) || hasServerDraft) {
+    var savedAtCh = (acpStoererSavedDraft && acpStoererSavedDraft.saved_at_ch) ? acpStoererSavedDraft.saved_at_ch : "kürzlich";
+    setBadgeState("is-draft", "ENTWURF GESPEICHERT");
+    if (statusEl) {
+      statusEl.style.color = acpStoererApiIsError ? "#fca5a5" : "#93c5fd";
+      statusEl.textContent = acpStoererApiMessage || ("Entwurf gesichert (" + savedAtCh + ") – noch nicht öffentlich.");
+    }
+    setBtnIdle(saveBtn, false);
+    setBtnIdle(draftBtn, true);
+    setBtnIdle(discardBtn, false);
+    return;
+  }
+
+  if (acpStoererJustPublishedAtCh) {
+    setBadgeState("is-published", "ONLINE GESTELLT");
+    if (statusEl) {
+      statusEl.style.color = "#a7f3d0";
+      statusEl.textContent = acpStoererApiMessage || (acpStoererJustPublishedAtCh + " · In ca. 30 Sek. öffentlich sichtbar.");
+    }
+  } else {
+    setBadgeState("is-online", "ÖFFENTLICH ONLINE");
+    if (statusEl) {
+      statusEl.style.color = acpStoererApiIsError ? "#fca5a5" : "#94a3b8";
+      if (acpStoererApiMessage) {
+        statusEl.textContent = acpStoererApiMessage;
+      } else if (acpStoererDraftLoading) {
+        statusEl.textContent = "Prüfe gespeicherten Server-Entwurf...";
+      } else {
+        var standLead = pubText ? ("Stand: " + pubText + " · ") : "";
+        statusEl.textContent = standLead + "Änderungen hier werden erst nach Klick auf «Online stellen» öffentlich.";
+      }
+    }
+  }
+  setBtnIdle(saveBtn, true);
+  setBtnIdle(draftBtn, true);
+  setBtnIdle(discardBtn, true);
 }
 
 function acpRenderStoererModal(skipScan) {
   if (!skipScan) {
     acpScanSeasonalAndStoererState();
   }
+
+  var teilBEl = document.getElementById("acp-stoerer-teil-b");
+  var subNoteEl = document.getElementById("acp-stoerer-subpage-note");
+  if (teilBEl) teilBEl.style.display = acpStoererState.hasStoererDom ? "" : "none";
+  if (subNoteEl) subNoteEl.style.display = acpStoererState.hasStoererDom ? "none" : "block";
 
   var listEl = document.getElementById("acp-stoerer-sections-list");
   var targetSel = document.getElementById("acp-stoerer-target-select");
@@ -10229,7 +10504,11 @@ function acpRenderStoererModal(skipScan) {
       var statusClass = sec.hidden ? "is-sleeping" : "is-live";
       var statusPillText = sec.hidden ? "Status: Ausgeblendet" : "Status: Öffentlich sichtbar";
       var actionBtnLabel = sec.hidden ? "Wieder einblenden" : "Ausblenden";
-      var seasonalBadge = sec.seasonal ? '<span class="acp-stoerer-sec-tag">SAISON-SEKTION</span>' : '';
+      var seasonalBadge = sec.seasonal ? '<span class="acp-stoerer-sec-tag">SAISON-SEKTION</span>' : "";
+      var escId = acpEscapeHtml(sec.id || "");
+      var escTitle = acpEscapeHtml(sec.title || "");
+      var escFrom = acpEscapeHtml(sec.visible_from || "");
+      var escUntil = acpEscapeHtml(sec.visible_until || "");
 
       var datesHtml = "";
       if (sec.seasonal || sec.visible_from || sec.visible_until) {
@@ -10237,11 +10516,11 @@ function acpRenderStoererModal(skipScan) {
           '<div class="acp-stoerer-dates-row">' +
             '<label class="acp-stoerer-date-field">' +
               '<span>Automatisch sichtbar ab:</span>' +
-              '<input type="date" value="' + (sec.visible_from || '') + '" onchange="acpOnSecDateChange(\'' + sec.id + '\', \'visible_from\', this.value)">' +
+              '<input type="date" value="' + escFrom + '" data-stoerer-date="visible_from">' +
             '</label>' +
             '<label class="acp-stoerer-date-field">' +
               '<span>Automatisch sichtbar bis:</span>' +
-              '<input type="date" value="' + (sec.visible_until || '') + '" onchange="acpOnSecDateChange(\'' + sec.id + '\', \'visible_until\', this.value)">' +
+              '<input type="date" value="' + escUntil + '" data-stoerer-date="visible_until">' +
             '</label>' +
           '</div>';
       }
@@ -10250,11 +10529,11 @@ function acpRenderStoererModal(skipScan) {
         '<div class="acp-stoerer-sec-top">' +
           '<div class="acp-stoerer-sec-info">' +
             '<span class="acp-status-dot ' + statusClass + '"></span>' +
-            '<span class="acp-stoerer-sec-title">' + sec.title + ' <span style="color:#64748b;font-weight:500;font-size:11.5px;">(#' + sec.id + ')</span></span>' +
+            '<span class="acp-stoerer-sec-title">' + escTitle + ' <span style="color:#64748b;font-weight:500;font-size:11.5px;">(#' + escId + ')</span></span>' +
             seasonalBadge +
           '</div>' +
           '<div class="acp-stoerer-sec-controls">' +
-            '<button type="button" class="acp-stoerer-peek-btn" onclick="acpPeekSectionInCockpit(\'' + sec.id + '\')" title="Abschnitt im Cockpit einblenden, hinspringen und Text bearbeiten">' +
+            '<button type="button" class="acp-stoerer-peek-btn" title="Abschnitt im Cockpit einblenden, hinspringen und Text bearbeiten">' +
               '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>' +
               '<span>Im Cockpit ansehen &amp; bearbeiten</span>' +
             '</button>' +
@@ -10262,12 +10541,34 @@ function acpRenderStoererModal(skipScan) {
               '<span class="acp-status-dot ' + statusClass + '"></span>' +
               '<span>' + statusPillText + '</span>' +
             '</span>' +
-            '<button type="button" class="acp-stoerer-toggle-btn ' + (sec.hidden ? 'is-live' : 'is-sleeping') + '" onclick="acpToggleSecHiddenInModal(\'' + sec.id + '\')" style="cursor:pointer;">' +
+            '<button type="button" class="acp-stoerer-toggle-btn ' + (sec.hidden ? 'is-live' : 'is-sleeping') + '" style="cursor:pointer;">' +
               '<span>' + actionBtnLabel + '</span>' +
             '</button>' +
           '</div>' +
         '</div>' +
         datesHtml;
+
+      var peekBtn = row.querySelector(".acp-stoerer-peek-btn");
+      if (peekBtn) {
+        peekBtn.addEventListener("click", (function(sid) {
+          return function() { acpPeekSectionInCockpit(sid); };
+        })(sec.id));
+      }
+      var toggleBtn = row.querySelector(".acp-stoerer-toggle-btn");
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", (function(sid) {
+          return function() { acpToggleSecHiddenInModal(sid); };
+        })(sec.id));
+      }
+      var dateInputs = row.querySelectorAll("input[data-stoerer-date]");
+      for (var d = 0; d < dateInputs.length; d++) {
+        (function(inp, sid) {
+          var fieldName = inp.getAttribute("data-stoerer-date");
+          inp.addEventListener("change", function() {
+            acpOnSecDateChange(sid, fieldName, inp.value);
+          });
+        })(dateInputs[d], sec.id);
+      }
 
       if (!hasSeasonal || sec.seasonal) {
         listEl.appendChild(row);
@@ -10282,13 +10583,24 @@ function acpRenderStoererModal(skipScan) {
 
   if (targetSel) {
     targetSel.innerHTML = "";
+    var matchedTarget = false;
     acpStoererState.sections.forEach(function(sec) {
       var opt = document.createElement("option");
       opt.value = "#" + sec.id;
       opt.textContent = "#" + sec.id + " · " + sec.title;
-      if (acpStoererState.target === "#" + sec.id) opt.selected = true;
+      if (acpStoererState.target === "#" + sec.id) {
+        opt.selected = true;
+        matchedTarget = true;
+      }
       targetSel.appendChild(opt);
     });
+    if (acpStoererState.target && !matchedTarget) {
+      var extraOpt = document.createElement("option");
+      extraOpt.value = acpStoererState.target;
+      extraOpt.textContent = acpStoererState.target;
+      extraOpt.selected = true;
+      targetSel.appendChild(extraOpt);
+    }
   }
 
   var in1 = document.getElementById("acp-stoerer-line1");
@@ -10301,7 +10613,7 @@ function acpRenderStoererModal(skipScan) {
   if (thSel) thSel.value = acpStoererState.theme;
 
   acpSyncStoererControlsUI();
-  acpUpdateStoererLivePreview();
+  acpUpdateStoererLivePreview(false);
 }
 
 function acpSyncStoererControlsUI() {
@@ -10380,6 +10692,10 @@ function acpApplyStoererStateToIframe() {
 }
 
 function acpToggleSecHiddenInModal(secId) {
+  acpStoererUserEditedSinceOpen = true;
+  acpStoererJustPublishedAtCh = "";
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
   for (var i = 0; i < acpStoererState.sections.length; i++) {
     if (acpStoererState.sections[i].id === secId) {
       acpStoererState.sections[i].hidden = !acpStoererState.sections[i].hidden;
@@ -10399,6 +10715,10 @@ function acpQuickToggleSectionVisibility(secId) {
 }
 
 function acpOnSecDateChange(secId, field, val) {
+  acpStoererUserEditedSinceOpen = true;
+  acpStoererJustPublishedAtCh = "";
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
   for (var i = 0; i < acpStoererState.sections.length; i++) {
     if (acpStoererState.sections[i].id === secId) {
       acpStoererState.sections[i][field] = val || "";
@@ -10406,12 +10726,13 @@ function acpOnSecDateChange(secId, field, val) {
     }
   }
   acpApplyStoererStateToIframe();
+  acpUpdateStoererHeaderStatus();
 }
 
 function acpPeekSectionInCockpit(secId) {
   var doc = acpGetIframeDoc();
   if (!doc) return;
-  acpCloseStoererModal();
+  acpCloseStoererModal({ skipConfirm: true });
   var el = doc.getElementById(secId) || doc.querySelector('[data-section="' + secId + '"]');
   if (el) {
     el.classList.add("wp-cockpit-peek");
@@ -10429,23 +10750,41 @@ function acpPeekSectionInCockpit(secId) {
 }
 
 function acpToggleStoererActiveState() {
+  acpStoererUserEditedSinceOpen = true;
+  acpStoererJustPublishedAtCh = "";
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
   acpStoererState.active = !acpStoererState.active;
   acpSyncStoererControlsUI();
-  acpUpdateStoererLivePreview();
+  acpUpdateStoererLivePreview(true);
 }
 
 function acpSelectStoererStyle(style) {
+  acpStoererUserEditedSinceOpen = true;
+  acpStoererJustPublishedAtCh = "";
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
   acpStoererState.style = style || "seal";
   acpSyncStoererControlsUI();
-  acpUpdateStoererLivePreview();
+  acpUpdateStoererLivePreview(true);
 }
 
 function acpSelectStoererTheme(theme) {
+  acpStoererUserEditedSinceOpen = true;
+  acpStoererJustPublishedAtCh = "";
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
   acpStoererState.theme = theme || "brand";
-  acpUpdateStoererLivePreview();
+  acpUpdateStoererLivePreview(true);
 }
 
-function acpUpdateStoererLivePreview() {
+function acpUpdateStoererLivePreview(isUserAction) {
+  if (isUserAction === true) {
+    acpStoererUserEditedSinceOpen = true;
+    acpStoererJustPublishedAtCh = "";
+    acpStoererApiMessage = "";
+    acpStoererApiIsError = false;
+  }
   var in1 = document.getElementById("acp-stoerer-line1");
   var in2 = document.getElementById("acp-stoerer-line2");
   var in3 = document.getElementById("acp-stoerer-line3");
@@ -10482,53 +10821,195 @@ function acpUpdateStoererLivePreview() {
     }
   }
   acpApplyStoererStateToIframe();
+  acpUpdateStoererHeaderStatus();
 }
 
-var acpStoererSaving = false;
-var acpStoererReqGen = 0;
-var acpStoererActiveSaveGen = 0;
+function acpResetStoererOnPageSwitch() {
+  acpStoererReqGen++;
+  if (acpStoererHydrateTimer) {
+    clearTimeout(acpStoererHydrateTimer);
+    acpStoererHydrateTimer = null;
+  }
+  if (acpStoererDraftAbortCtrl) {
+    try { acpStoererDraftAbortCtrl.abort(); } catch (_) {}
+    acpStoererDraftAbortCtrl = null;
+  }
+  acpStoererDraftLoading = false;
+  acpStoererDraftLoadError = false;
+  acpStoererSavedDraft = null;
+  acpStoererLiveSnapshot = null;
+  acpStoererModalSnapshot = null;
+  acpStoererJustPublishedAtCh = "";
+  acpStoererUserEditedSinceOpen = false;
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
+  var modal = document.getElementById("acp-stoerer-modal");
+  if (modal && modal.classList.contains("is-open")) {
+    modal.classList.remove("is-open");
+    modal.style.display = "none";
+    if (typeof acpUpdateBodyModalClass === "function") acpUpdateBodyModalClass();
+  }
+}
+
+function acpHydrateStoererDraftFromServer(myOpenGen, clientSlug, targetFile) {
+  var modal = document.getElementById("acp-stoerer-modal");
+  if (!modal || !clientSlug || !targetFile) return;
+  if (myOpenGen !== acpStoererReqGen || !modal.classList.contains("is-open")) return;
+
+  if (acpStoererDraftAbortCtrl) {
+    try { acpStoererDraftAbortCtrl.abort(); } catch (_) {}
+    acpStoererDraftAbortCtrl = null;
+  }
+  var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  acpStoererDraftAbortCtrl = ctrl;
+  acpStoererDraftLoading = true;
+  acpStoererDraftLoadError = false;
+  acpStoererActiveLoadGen = myOpenGen;
+  acpUpdateStoererHeaderStatus();
+
+  fetch("/api/publish-career/cockpit/stoerer-draft?client=" + encodeURIComponent(clientSlug) + "&file=" + encodeURIComponent(targetFile), {
+    method: "GET",
+    credentials: "same-origin",
+    signal: ctrl ? ctrl.signal : undefined
+  })
+  .then(function(res) {
+    return res.json().catch(function() { return null; }).then(function(data) {
+      if (!res.ok || !data || !data.ok) {
+        throw new Error((data && data.error) || ("HTTP " + res.status));
+      }
+      return data;
+    });
+  })
+  .then(function(data) {
+    if (myOpenGen !== acpStoererReqGen || !modal.classList.contains("is-open")) return;
+    if (data.last_published_ch && typeof acpLastPublishedCh !== "undefined" && !acpLastPublishedCh) {
+      acpLastPublishedCh = data.last_published_ch;
+    }
+    if (data.has_draft && data.draft) {
+      var mergedState = acpMergeStoererDraftIntoState(acpStoererLiveSnapshot || acpStoererState, data.draft);
+      acpStoererSavedDraft = {
+        client: clientSlug,
+        file: targetFile,
+        saved_at: data.draft.saved_at || "",
+        saved_at_ch: data.draft.saved_at_ch || "",
+        state: mergedState
+      };
+      if (!acpStoererUserEditedSinceOpen) {
+        acpStoererState = JSON.parse(JSON.stringify(mergedState));
+        acpApplyStoererStateToIframe();
+        acpRenderStoererModal(true);
+      } else {
+        acpStoererApiIsError = false;
+        acpStoererApiMessage = "Hinweis: Server-Entwurf (" + (data.draft.saved_at_ch || "kürzlich") + ") vorhanden – deine aktuellen Eingaben wurden beibehalten.";
+      }
+    } else {
+      acpStoererSavedDraft = null;
+    }
+  })
+  .catch(function(err) {
+    if (err && err.name === "AbortError") return;
+    if (myOpenGen !== acpStoererReqGen || !modal.classList.contains("is-open")) return;
+    acpStoererDraftLoadError = true;
+    acpStoererApiIsError = true;
+    acpStoererApiMessage = "Entwurfs-Status konnte nicht vom Server geladen werden – bitte kurz neu laden.";
+  })
+  .finally(function() {
+    if (acpStoererActiveLoadGen === myOpenGen) {
+      acpStoererDraftLoading = false;
+      acpUpdateStoererHeaderStatus();
+    }
+  });
+}
 
 function acpOpenStoererModal() {
   var modal = document.getElementById("acp-stoerer-modal");
   if (!modal) return;
-  var myOpenGen = ++acpStoererReqGen;
-  var statusEl = document.getElementById("acp-stoerer-save-status");
-  var saveBtn = document.getElementById("acp-btn-save-stoerer");
-  var hasUnsavedInline = (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean);
-  if (saveBtn) saveBtn.disabled = Boolean(hasUnsavedInline || acpStoererSaving);
-  if (statusEl) {
-    if (hasUnsavedInline) {
-      statusEl.style.color = "#fde68a";
-      statusEl.textContent = "Achtung: Oben im Direkt-Editor sind noch ungesicherte Änderungen offen. Bitte zuerst dort «Online stellen», «Als Entwurf speichern» oder «Verwerfen».";
-    } else if (!acpStoererSaving) {
-      statusEl.style.color = "#94a3b8";
-      statusEl.textContent = "Änderungen hier werden erst nach Klick auf «Online stellen» öffentlich.";
-    }
+  if (acpStoererHydrateTimer) {
+    clearTimeout(acpStoererHydrateTimer);
+    acpStoererHydrateTimer = null;
   }
+  var myOpenGen = ++acpStoererReqGen;
+  acpStoererUserEditedSinceOpen = false;
+  acpStoererDraftLoadError = false;
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
+
   acpScanSeasonalAndStoererState();
   acpTakeStoererSnapshot();
   acpRenderStoererModal(true);
-  if (acpStoererState.sections.length === 0) {
-    setTimeout(function() {
-      if (myOpenGen !== acpStoererReqGen || !modal.classList.contains("is-open")) return;
-      acpScanSeasonalAndStoererState();
-      acpTakeStoererSnapshot();
-      acpRenderStoererModal(true);
-    }, 350);
-  }
+
   modal.classList.add("is-open");
   modal.style.display = "block";
   modal.scrollTop = 0;
   if (typeof acpUpdateBodyModalClass === "function") acpUpdateBodyModalClass();
+
+  var iframe = document.getElementById("acp-widget-viewport");
+  var clientSlug = acpResolveActiveClientSlug();
+  var targetFile = iframe ? acpGetActualIframeFile(iframe) : "index.html";
+
+  if (acpStoererState.sections.length > 0) {
+    acpHydrateStoererDraftFromServer(myOpenGen, clientSlug, targetFile);
+    return;
+  }
+
+  var attempts = 0;
+  var hydrateOnceReady = function() {
+    if (myOpenGen !== acpStoererReqGen || !modal.classList.contains("is-open")) return;
+    acpScanSeasonalAndStoererState();
+    if (acpStoererState.sections.length > 0 || attempts >= 10) {
+      acpTakeStoererSnapshot();
+      acpRenderStoererModal(true);
+      var fNow = iframe ? acpGetActualIframeFile(iframe) : targetFile;
+      acpHydrateStoererDraftFromServer(myOpenGen, clientSlug, fNow || targetFile);
+      return;
+    }
+    attempts++;
+    acpStoererHydrateTimer = setTimeout(hydrateOnceReady, 250);
+  };
+
+  if (iframe) {
+    var onIframeReady = function() {
+      iframe.removeEventListener("load", onIframeReady);
+      if (acpStoererHydrateTimer) {
+        clearTimeout(acpStoererHydrateTimer);
+        acpStoererHydrateTimer = null;
+      }
+      hydrateOnceReady();
+    };
+    iframe.addEventListener("load", onIframeReady);
+  }
+  acpStoererHydrateTimer = setTimeout(hydrateOnceReady, 250);
 }
 
-function acpCloseStoererModal(skipRollback) {
+function acpCloseStoererModal(arg) {
   var modal = document.getElementById("acp-stoerer-modal");
   if (!modal) return;
+  if (acpIsStoererMutating()) {
+    acpShowToast("<strong>Bitte kurz warten:</strong> Eine Aktion im Störer-Fenster läuft noch.", 3500);
+    return;
+  }
+  var opts = (arg && typeof arg === "object") ? arg : { skipRollback: Boolean(arg) };
+  if (!opts.skipConfirm && acpHasUnsavedStoererChanges()) {
+    if (!window.confirm("Du hast ungesicherte Änderungen im Störer-Fenster. Ohne Speichern schliessen?")) {
+      return;
+    }
+  }
   acpStoererReqGen++;
-  if (!skipRollback) {
+  if (acpStoererHydrateTimer) {
+    clearTimeout(acpStoererHydrateTimer);
+    acpStoererHydrateTimer = null;
+  }
+  if (acpStoererDraftAbortCtrl) {
+    try { acpStoererDraftAbortCtrl.abort(); } catch (_) {}
+    acpStoererDraftAbortCtrl = null;
+  }
+  acpStoererDraftLoading = false;
+  if (!opts.skipRollback) {
     acpRestoreStoererSnapshot();
   }
+  acpStoererUserEditedSinceOpen = false;
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
   modal.classList.remove("is-open");
   modal.style.display = "none";
   if (typeof acpUpdateBodyModalClass === "function") acpUpdateBodyModalClass();
@@ -10544,42 +11025,11 @@ function acpToggleStoererModal() {
   }
 }
 
-function acpSaveSeasonalStoerer() {
-  if (acpStoererSaving) return;
-  if (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean) {
-    acpShowToast("<strong>Bitte zuerst oben im Direkt-Editor entscheiden:</strong> Offene Text-/Bild-Änderungen erst online stellen, als Entwurf speichern oder verwerfen.", 6500);
-    return;
-  }
-  var btn = document.getElementById("acp-btn-save-stoerer");
-  var lbl = document.getElementById("acp-btn-save-stoerer-lbl");
-  var statusEl = document.getElementById("acp-stoerer-save-status");
-
-  var clientSlug = acpResolveActiveClientSlug();
-  if (!clientSlug) {
-    if (btn) btn.disabled = false;
-    if (lbl) lbl.textContent = "Online stellen";
-    if (statusEl) {
-      statusEl.style.color = "#fca5a5";
-      statusEl.textContent = "Mandanten-Kennung ungültig – Speichern blockiert.";
-    }
-    return;
-  }
-
-  acpStoererSaving = true;
-  var myGen = ++acpStoererReqGen;
-  acpStoererActiveSaveGen = myGen;
-
-  acpUpdateStoererLivePreview();
-  if (btn) btn.disabled = true;
-  if (lbl) lbl.textContent = "Wird online gestellt...";
-  if (statusEl) {
-    statusEl.style.color = "#94a3b8";
-    statusEl.textContent = "Änderungen werden auf die Website übertragen...";
-  }
-
-  var payload = {
+function acpBuildStoererPayload(clientSlug, targetFile) {
+  return {
     site: clientSlug,
     client: clientSlug,
+    file: targetFile || "index.html",
     sections: acpStoererState.sections.map(function(s) {
       return {
         id: s.id,
@@ -10588,7 +11038,7 @@ function acpSaveSeasonalStoerer() {
         visible_until: s.visible_until || ""
       };
     }),
-    stoerer: {
+    stoerer: acpStoererState.hasStoererDom ? {
       active: Boolean(acpStoererState.active),
       style: acpStoererState.style || "seal",
       theme: acpStoererState.theme || "brand",
@@ -10596,11 +11046,174 @@ function acpSaveSeasonalStoerer() {
       line2: acpStoererState.line2 || "",
       line3: acpStoererState.line3 || "",
       target: acpStoererState.target || ""
-    }
+    } : null
   };
+}
+
+function acpSaveStoererDraft() {
+  if (acpIsStoererMutating()) return;
+  if (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean) {
+    acpShowToast("<strong>Bitte zuerst oben im Direkt-Editor entscheiden:</strong> Offene Text-/Bild-Änderungen erst online stellen, als Entwurf speichern oder verwerfen.", 6500);
+    return;
+  }
+  var iframe = document.getElementById("acp-widget-viewport");
+  var targetFile = iframe ? acpGetActualIframeFile(iframe) : "index.html";
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug) {
+    acpStoererApiIsError = true;
+    acpStoererApiMessage = "Mandanten-Kennung ungültig – Entwurf blockiert.";
+    acpUpdateStoererHeaderStatus();
+    return;
+  }
+
+  acpUpdateStoererLivePreview(false);
+  acpStoererDraftSaving = true;
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
+  var myGen = ++acpStoererReqGen;
+  acpStoererActiveDraftGen = myGen;
+  acpUpdateStoererHeaderStatus();
+
+  var payload = acpBuildStoererPayload(clientSlug, targetFile);
+  var snapshotState = JSON.parse(JSON.stringify(acpStoererState));
+
+  fetch("/api/publish-career/cockpit/stoerer-draft", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  })
+  .then(function(res) {
+    return res.json().catch(function() { return {}; }).then(function(data) {
+      return { ok: res.ok, status: res.status, data: data || {} };
+    });
+  })
+  .then(function(resp) {
+    if (!resp.ok || !resp.data.ok) {
+      throw new Error((resp.data && resp.data.error) || ("Entwurf fehlgeschlagen (HTTP " + resp.status + ")"));
+    }
+    acpStoererSavedDraft = {
+      client: clientSlug,
+      file: targetFile,
+      saved_at: resp.data.saved_at || "",
+      saved_at_ch: resp.data.saved_at_ch || acpFormatNowCh(),
+      state: snapshotState
+    };
+    acpStoererDraftLoadError = false;
+    acpStoererJustPublishedAtCh = "";
+    acpStoererApiIsError = false;
+    acpStoererApiMessage = "Als Entwurf gespeichert (" + acpStoererSavedDraft.saved_at_ch + ") – noch nicht öffentlich.";
+    acpShowToast("<strong>Störer-Entwurf gespeichert (" + acpEscapeHtml(acpStoererSavedDraft.saved_at_ch) + "):</strong> Noch nicht öffentlich – du kannst später weiterarbeiten.", 6000);
+  })
+  .catch(function(err) {
+    if (myGen === acpStoererReqGen) {
+      acpStoererApiIsError = true;
+      acpStoererApiMessage = "Entwurf-Fehler: " + (err && err.message ? err.message : "Offline");
+    }
+  })
+  .finally(function() {
+    if (acpStoererActiveDraftGen === myGen) {
+      acpStoererDraftSaving = false;
+      acpUpdateStoererHeaderStatus();
+    }
+  });
+}
+
+function acpDiscardStoererEdits() {
+  if (acpIsStoererMutating()) return;
+  if (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean) return;
+
+  var hasServerDraft = Boolean(acpStoererSavedDraft && acpStoererSavedDraft.state);
+  if (!hasServerDraft) {
+    acpStoererUserEditedSinceOpen = false;
+    acpStoererJustPublishedAtCh = "";
+    acpStoererApiIsError = false;
+    acpStoererApiMessage = "";
+    acpRestoreStoererSnapshot();
+    acpShowToast("<strong>Änderungen verworfen:</strong> Öffentlicher Stand wiederhergestellt.", 4500);
+    return;
+  }
+
+  var iframe = document.getElementById("acp-widget-viewport");
+  var targetFile = (acpStoererSavedDraft && acpStoererSavedDraft.file) || (iframe ? acpGetActualIframeFile(iframe) : "index.html");
+  var clientSlug = (acpStoererSavedDraft && acpStoererSavedDraft.client) || acpResolveActiveClientSlug();
+  if (!clientSlug) return;
+
+  acpStoererDraftDeleting = true;
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
+  var myGen = ++acpStoererReqGen;
+  acpStoererActiveDiscardGen = myGen;
+  acpUpdateStoererHeaderStatus();
+
+  fetch("/api/publish-career/cockpit/stoerer-draft", {
+    method: "DELETE",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ client: clientSlug, file: targetFile })
+  })
+  .then(function(res) {
+    return res.json().catch(function() { return {}; }).then(function(data) {
+      return { ok: res.ok, status: res.status, data: data || {} };
+    });
+  })
+  .then(function(resp) {
+    if (!resp.ok || !resp.data.ok) {
+      throw new Error((resp.data && resp.data.error) || ("Löschen fehlgeschlagen (HTTP " + resp.status + ")"));
+    }
+    acpStoererSavedDraft = null;
+    acpStoererDraftLoadError = false;
+    acpStoererUserEditedSinceOpen = false;
+    acpStoererJustPublishedAtCh = "";
+    acpStoererApiIsError = false;
+    acpStoererApiMessage = "";
+    acpRestoreStoererSnapshot();
+    acpShowToast("<strong>Entwurf verworfen:</strong> Öffentlicher Stand wiederhergestellt.", 5000);
+  })
+  .catch(function(err) {
+    if (myGen === acpStoererReqGen) {
+      acpStoererApiIsError = true;
+      acpStoererApiMessage = "Verwerfen fehlgeschlagen (" + (err && err.message ? err.message : "Offline") + "). Entwurf bleibt erhalten.";
+    }
+  })
+  .finally(function() {
+    if (acpStoererActiveDiscardGen === myGen) {
+      acpStoererDraftDeleting = false;
+      acpUpdateStoererHeaderStatus();
+    }
+  });
+}
+
+function acpSaveSeasonalStoerer() {
+  if (acpIsStoererMutating()) return;
+  if (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean) {
+    acpShowToast("<strong>Bitte zuerst oben im Direkt-Editor entscheiden:</strong> Offene Text-/Bild-Änderungen erst online stellen, als Entwurf speichern oder verwerfen.", 6500);
+    return;
+  }
+
+  var iframe = document.getElementById("acp-widget-viewport");
+  var targetFile = iframe ? acpGetActualIframeFile(iframe) : "index.html";
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug) {
+    acpStoererApiIsError = true;
+    acpStoererApiMessage = "Mandanten-Kennung ungültig – Speichern blockiert.";
+    acpUpdateStoererHeaderStatus();
+    return;
+  }
+
+  acpUpdateStoererLivePreview(false);
+  acpStoererSaving = true;
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
+  var myGen = ++acpStoererReqGen;
+  acpStoererActiveSaveGen = myGen;
+  acpUpdateStoererHeaderStatus();
+
+  var payload = acpBuildStoererPayload(clientSlug, targetFile);
 
   fetch("/api/publish-career/update-seasonal-stoerer", {
     method: "POST",
+    credentials: "same-origin",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   })
@@ -10614,25 +11227,25 @@ function acpSaveSeasonalStoerer() {
       throw new Error((resp.data && resp.data.error) || ("Speichern fehlgeschlagen (HTTP " + resp.status + ")"));
     }
     acpTakeStoererSnapshot();
-    acpLastPublishedCh = acpFormatNowCh();
+    acpStoererSavedDraft = null;
+    acpStoererDraftLoadError = false;
+    acpStoererUserEditedSinceOpen = false;
+    acpStoererJustPublishedAtCh = (resp.data && resp.data.last_published_ch) ? resp.data.last_published_ch : acpFormatNowCh();
+    acpLastPublishedCh = acpStoererJustPublishedAtCh;
+    acpStoererApiIsError = false;
+    acpStoererApiMessage = resp.data.message || "Online gestellt! In ca. 30 Sek. auf der Website sichtbar.";
     if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
-    if (myGen === acpStoererReqGen && statusEl) {
-      statusEl.style.color = "#a7f3d0";
-      statusEl.textContent = resp.data.message || "Online gestellt! In ca. 30 Sek. auf der Website sichtbar.";
-    }
   })
   .catch(function(err) {
-    if (myGen === acpStoererReqGen && statusEl) {
-      statusEl.style.color = "#fca5a5";
-      statusEl.textContent = "Fehler beim Speichern (" + (err && err.message ? err.message : "Offline") + "). Bitte erneut versuchen.";
+    if (myGen === acpStoererReqGen) {
+      acpStoererApiIsError = true;
+      acpStoererApiMessage = "Fehler beim Speichern (" + (err && err.message ? err.message : "Offline") + "). Bitte erneut versuchen.";
     }
   })
   .finally(function() {
     if (acpStoererActiveSaveGen === myGen) {
       acpStoererSaving = false;
-      var hasUnsavedNow = (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean);
-      if (btn) btn.disabled = Boolean(hasUnsavedNow);
-      if (lbl) lbl.textContent = "Online stellen";
+      acpUpdateStoererHeaderStatus();
     }
   });
 }
@@ -10640,15 +11253,9 @@ function acpSaveSeasonalStoerer() {
 window.acpOpenStoererModal = acpOpenStoererModal;
 window.acpCloseStoererModal = acpCloseStoererModal;
 window.acpToggleStoererModal = acpToggleStoererModal;
-
-window.addEventListener("keydown", function(ev) {
-  if (ev && (ev.key === "Escape" || ev.keyCode === 27)) {
-    var modal = document.getElementById("acp-stoerer-modal");
-    if (modal && modal.classList.contains("is-open")) {
-      acpCloseStoererModal();
-    }
-  }
-});
+window.acpSaveStoererDraft = acpSaveStoererDraft;
+window.acpDiscardStoererEdits = acpDiscardStoererEdits;
+window.acpResetStoererOnPageSwitch = acpResetStoererOnPageSwitch;
 
 window.addEventListener("message", function(ev) {
   if (ev && ev.data && ev.data.type === "ACP_OPEN_STOERER_MODAL") {
