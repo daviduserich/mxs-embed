@@ -1,49 +1,20 @@
 [
   {
-    "nr": 43,
-    "id": "assets_mechaniker_hd_jpg",
-    "filename": "mechaniker-hd.jpg",
-    "rel_path": "assets/mechaniker-hd.jpg",
-    "folder": "preview-autohauser-v2",
-    "category": "Referenz, Projekt & Angebot",
-    "category_code": "ref",
-    "dimensions": "345x140",
-    "size_kb": 163.2,
-    "format": "JPG",
-    "mtime": 1795025703,
-    "mtime_str": "18.11.2026 18:15",
-    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/mechaniker-hd.jpg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/mechaniker-hd.jpg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/mechaniker-hd.jpg",
-    "is_used": true,
-    "used_in": [
-      {
-        "datei": "karriere.html",
-        "slot": "image",
-        "is_hero": false
-      }
-    ],
-    "used_in_pages": [
-      "karriere.html"
-    ],
-    "alt": "Carrosserie-Techniker beim Schweissen (HD-Restaurierung) – Jakob Hauser AG · autohauser® Oftringen"
-  },
-  {
     "nr": 1,
-    "id": "assets_20190618_tatjana_klein_jpeg",
-    "filename": "20190618_tatjana-klein.jpeg",
-    "rel_path": "assets/20190618_tatjana-klein.jpeg",
+    "id": "images_blind_portait_jpg",
+    "filename": "blind-portait.jpg",
+    "rel_path": "images/blind-portait.jpg",
     "folder": "preview-autohauser-v2",
     "category": "Referenz, Projekt & Angebot",
     "category_code": "ref",
-    "dimensions": "231x300",
-    "size_kb": 14.1,
+    "dimensions": "600x600",
+    "size_kb": 17.3,
     "format": "JPG",
-    "mtime": 1795025705,
-    "mtime_str": "18.11.2026 18:15",
-    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/20190618_tatjana-klein.jpeg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/20190618_tatjana-klein.jpeg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/20190618_tatjana-klein.jpeg",
+    "mtime": 1796673077,
+    "mtime_str": "07.12.2026 19:51",
+    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/images/blind-portait.jpg",
+    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/images/blind-portait.jpg",
+    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/images/blind-portait.jpg",
     "is_used": true,
     "used_in": [
       {
@@ -55,261 +26,24 @@
     "used_in_pages": [
       "team-unternehmen.html"
     ],
-    "alt": "Tatjana de Rose – Administration & Rechnungswesen (Kauffrau EFZ)"
+    "alt": "Ihr Platz im Team? – Jakob Hauser AG in Oftringen (AG)"
   },
   {
     "nr": 2,
-    "id": "assets_20220609_javi_klein_jpeg",
-    "filename": "20220609_javi-klein.jpeg",
-    "rel_path": "assets/20220609_javi-klein.jpeg",
+    "id": "images_dominik_zussner_portrait_600x600_vorab_jpg",
+    "filename": "dominik-zussner-portrait-600x600-vorab.jpg",
+    "rel_path": "images/dominik-zussner-portrait-600x600-vorab.jpg",
     "folder": "preview-autohauser-v2",
-    "category": "Referenz, Projekt & Angebot",
-    "category_code": "ref",
-    "dimensions": "243x300",
-    "size_kb": 16.0,
+    "category": "Team, Porträt & Kader",
+    "category_code": "team",
+    "dimensions": "600x600",
+    "size_kb": 123.9,
     "format": "JPG",
-    "mtime": 1795025705,
-    "mtime_str": "18.11.2026 18:15",
-    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/20220609_javi-klein.jpeg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/20220609_javi-klein.jpeg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/20220609_javi-klein.jpeg",
-    "is_used": true,
-    "used_in": [
-      {
-        "datei": "team-unternehmen.html",
-        "slot": "image",
-        "is_hero": false
-      }
-    ],
-    "used_in_pages": [
-      "team-unternehmen.html"
-    ],
-    "alt": "Javier Jimenez – Betriebsleiter | Schadenmanager"
-  },
-  {
-    "nr": 3,
-    "id": "assets_20230203_andrea_klein_jpeg",
-    "filename": "20230203_andrea-klein.jpeg",
-    "rel_path": "assets/20230203_andrea-klein.jpeg",
-    "folder": "preview-autohauser-v2",
-    "category": "Referenz, Projekt & Angebot",
-    "category_code": "ref",
-    "dimensions": "222x300",
-    "size_kb": 15.4,
-    "format": "JPG",
-    "mtime": 1795025705,
-    "mtime_str": "18.11.2026 18:15",
-    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/20230203_andrea-klein.jpeg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/20230203_andrea-klein.jpeg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/20230203_andrea-klein.jpeg",
-    "is_used": true,
-    "used_in": [
-      {
-        "datei": "team-unternehmen.html",
-        "slot": "image",
-        "is_hero": false
-      }
-    ],
-    "used_in_pages": [
-      "team-unternehmen.html"
-    ],
-    "alt": "Andrea Heimgartner – Schadenmanagerin"
-  },
-  {
-    "nr": 4,
-    "id": "assets_andrea1_jpeg",
-    "filename": "andrea1.jpeg",
-    "rel_path": "assets/andrea1.jpeg",
-    "folder": "preview-autohauser-v2",
-    "category": "Referenz, Projekt & Angebot",
-    "category_code": "ref",
-    "dimensions": "1600x650",
-    "size_kb": 178.2,
-    "format": "JPG",
-    "mtime": 1795025689,
-    "mtime_str": "18.11.2026 18:14",
-    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/andrea1.jpeg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/andrea1.jpeg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/andrea1.jpeg",
-    "is_used": true,
-    "used_in": [
-      {
-        "datei": "karriere.html",
-        "slot": "image",
-        "is_hero": false
-      }
-    ],
-    "used_in_pages": [
-      "karriere.html"
-    ],
-    "alt": "Gestalterin Werbetechnik EFZ Stelle"
-  },
-  {
-    "nr": 5,
-    "id": "assets_andrea2_jpeg",
-    "filename": "andrea2.jpeg",
-    "rel_path": "assets/andrea2.jpeg",
-    "folder": "preview-autohauser-v2",
-    "category": "Referenz, Projekt & Angebot",
-    "category_code": "ref",
-    "dimensions": "1600x650",
-    "size_kb": 167.2,
-    "format": "JPG",
-    "mtime": 1795025689,
-    "mtime_str": "18.11.2026 18:14",
-    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/andrea2.jpeg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/andrea2.jpeg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/andrea2.jpeg",
-    "is_used": false,
-    "used_in": [],
-    "used_in_pages": [],
-    "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Andrea2: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
-  },
-  {
-    "nr": 6,
-    "id": "assets_ausschnitt_alfa_spider_1_jpeg",
-    "filename": "ausschnitt-alfa-spider-1.jpeg",
-    "rel_path": "assets/ausschnitt-alfa-spider-1.jpeg",
-    "folder": "preview-autohauser-v2",
-    "category": "Referenz, Projekt & Angebot",
-    "category_code": "ref",
-    "dimensions": "1600x650",
-    "size_kb": 160.5,
-    "format": "JPG",
-    "mtime": 1795025700,
-    "mtime_str": "18.11.2026 18:15",
-    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/ausschnitt-alfa-spider-1.jpeg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/ausschnitt-alfa-spider-1.jpeg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/ausschnitt-alfa-spider-1.jpeg",
-    "is_used": true,
-    "used_in": [
-      {
-        "datei": "classics.html",
-        "slot": "image",
-        "is_hero": false
-      }
-    ],
-    "used_in_pages": [
-      "classics.html"
-    ],
-    "alt": "Konsignation Oldtimer Verkauf"
-  },
-  {
-    "nr": 7,
-    "id": "assets_ausschnitt_fiat_spider_1jpg_jpeg",
-    "filename": "ausschnitt-fiat-spider-1jpg.jpeg",
-    "rel_path": "assets/ausschnitt-fiat-spider-1jpg.jpeg",
-    "folder": "preview-autohauser-v2",
-    "category": "Referenz, Projekt & Angebot",
-    "category_code": "ref",
-    "dimensions": "1600x650",
-    "size_kb": 200.3,
-    "format": "JPG",
-    "mtime": 1795025700,
-    "mtime_str": "18.11.2026 18:15",
-    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/ausschnitt-fiat-spider-1jpg.jpeg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/ausschnitt-fiat-spider-1jpg.jpeg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/ausschnitt-fiat-spider-1jpg.jpeg",
-    "is_used": true,
-    "used_in": [
-      {
-        "datei": "classics.html",
-        "slot": "image",
-        "is_hero": false
-      }
-    ],
-    "used_in_pages": [
-      "classics.html"
-    ],
-    "alt": "YellowFox Diebstahlschutz für Oldtimer"
-  },
-  {
-    "nr": 8,
-    "id": "assets_autobeschriftung_logo_png",
-    "filename": "autobeschriftung_logo.png",
-    "rel_path": "assets/autobeschriftung_logo.png",
-    "folder": "preview-autohauser-v2",
-    "category": "Logo & Marken-Icon",
-    "category_code": "logo",
-    "dimensions": "768x116",
-    "size_kb": 23.8,
-    "format": "PNG",
-    "mtime": 1795025693,
-    "mtime_str": "18.11.2026 18:14",
-    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/autobeschriftung_logo.png",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/autobeschriftung_logo.png",
-    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/autobeschriftung_logo.png",
-    "is_used": true,
-    "used_in": [
-      {
-        "datei": "index.html",
-        "slot": "image",
-        "is_hero": false
-      }
-    ],
-    "used_in_pages": [
-      "index.html"
-    ],
-    "alt": "Jakob Hauser AG Oftringen (AG) – Offizielles Logo (Fachbetrieb in der Schweiz)"
-  },
-  {
-    "nr": 9,
-    "id": "assets_autobeschriftung_logo_neg_png",
-    "filename": "autobeschriftung_logo_neg.png",
-    "rel_path": "assets/autobeschriftung_logo_neg.png",
-    "folder": "preview-autohauser-v2",
-    "category": "Logo & Marken-Icon",
-    "category_code": "logo",
-    "dimensions": "768x116",
-    "size_kb": 5.8,
-    "format": "PNG",
-    "mtime": 1795025687,
-    "mtime_str": "18.11.2026 18:14",
-    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/autobeschriftung_logo_neg.png",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/autobeschriftung_logo_neg.png",
-    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/autobeschriftung_logo_neg.png",
-    "is_used": false,
-    "used_in": [],
-    "used_in_pages": [],
-    "alt": "Jakob Hauser AG Oftringen (AG) – Offizielles Logo (Fachbetrieb in der Schweiz)"
-  },
-  {
-    "nr": 10,
-    "id": "assets_autohauser_header_bild_landingpage_1170x500px_ratgeber_png",
-    "filename": "autohauser_header-bild_landingpage_1170x500px_ratgeber.png",
-    "rel_path": "assets/autohauser_header-bild_landingpage_1170x500px_ratgeber.png",
-    "folder": "preview-autohauser-v2",
-    "category": "Referenz, Projekt & Angebot",
-    "category_code": "ref",
-    "dimensions": "1170x500",
-    "size_kb": 521.2,
-    "format": "PNG",
-    "mtime": 1795025704,
-    "mtime_str": "18.11.2026 18:15",
-    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/autohauser_header-bild_landingpage_1170x500px_ratgeber.png",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/autohauser_header-bild_landingpage_1170x500px_ratgeber.png",
-    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/autohauser_header-bild_landingpage_1170x500px_ratgeber.png",
-    "is_used": false,
-    "used_in": [],
-    "used_in_pages": [],
-    "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Autohauser Header Bild Landingpage 1170x500px Ratgeber: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
-  },
-  {
-    "nr": 11,
-    "id": "assets_autohauser_logo_png",
-    "filename": "autohauser_logo.png",
-    "rel_path": "assets/autohauser_logo.png",
-    "folder": "preview-autohauser-v2",
-    "category": "Logo & Marken-Icon",
-    "category_code": "logo",
-    "dimensions": "768x158",
-    "size_kb": 20.7,
-    "format": "PNG",
-    "mtime": 1795025688,
-    "mtime_str": "18.11.2026 18:14",
-    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/autohauser_logo.png",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/autohauser_logo.png",
-    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/autohauser_logo.png",
+    "mtime": 1796657642,
+    "mtime_str": "07.12.2026 15:34",
+    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/images/dominik-zussner-portrait-600x600-vorab.jpg",
+    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/images/dominik-zussner-portrait-600x600-vorab.jpg",
+    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/images/dominik-zussner-portrait-600x600-vorab.jpg",
     "is_used": true,
     "used_in": [
       {
@@ -357,10 +91,410 @@
       "schaden-kontakt.html",
       "team-unternehmen.html"
     ],
-    "alt": "autohauser® – Jakob Hauser AG Oftringen"
+    "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Team & Ansprechpartner: Dominik Zussner Portrait 600x600 Vorab"
+  },
+  {
+    "nr": 3,
+    "id": "images_dominik_zussner_portrait_freigestellt_1_jpg",
+    "filename": "dominik-zussner-portrait-freigestellt-1.jpg",
+    "rel_path": "images/dominik-zussner-portrait-freigestellt-1.jpg",
+    "folder": "preview-autohauser-v2",
+    "category": "Team, Porträt & Kader",
+    "category_code": "team",
+    "dimensions": "800x800",
+    "size_kb": 88.0,
+    "format": "JPG",
+    "mtime": 1796673785,
+    "mtime_str": "07.12.2026 20:03",
+    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/images/dominik-zussner-portrait-freigestellt-1.jpg",
+    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/images/dominik-zussner-portrait-freigestellt-1.jpg",
+    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/images/dominik-zussner-portrait-freigestellt-1.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "team-unternehmen.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "team-unternehmen.html"
+    ],
+    "alt": "Dominik Zussner – Schadenmanager"
+  },
+  {
+    "nr": 4,
+    "id": "assets_20190618_tatjana_klein_jpeg",
+    "filename": "20190618_tatjana-klein.jpeg",
+    "rel_path": "assets/20190618_tatjana-klein.jpeg",
+    "folder": "preview-autohauser-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "231x300",
+    "size_kb": 14.1,
+    "format": "JPG",
+    "mtime": 1795025705,
+    "mtime_str": "18.11.2026 18:15",
+    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/20190618_tatjana-klein.jpeg",
+    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/20190618_tatjana-klein.jpeg",
+    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/20190618_tatjana-klein.jpeg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "team-unternehmen.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "team-unternehmen.html"
+    ],
+    "alt": "Tatjana de Rose – Administration &amp; Rechnungswesen (Kauffrau EFZ)"
+  },
+  {
+    "nr": 5,
+    "id": "assets_20220609_javi_klein_jpeg",
+    "filename": "20220609_javi-klein.jpeg",
+    "rel_path": "assets/20220609_javi-klein.jpeg",
+    "folder": "preview-autohauser-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "243x300",
+    "size_kb": 16.0,
+    "format": "JPG",
+    "mtime": 1795025705,
+    "mtime_str": "18.11.2026 18:15",
+    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/20220609_javi-klein.jpeg",
+    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/20220609_javi-klein.jpeg",
+    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/20220609_javi-klein.jpeg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "team-unternehmen.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "team-unternehmen.html"
+    ],
+    "alt": "Javier Jimenez – Betriebsleiter | Schadenmanager"
+  },
+  {
+    "nr": 6,
+    "id": "assets_20230203_andrea_klein_jpeg",
+    "filename": "20230203_andrea-klein.jpeg",
+    "rel_path": "assets/20230203_andrea-klein.jpeg",
+    "folder": "preview-autohauser-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "222x300",
+    "size_kb": 15.4,
+    "format": "JPG",
+    "mtime": 1795025705,
+    "mtime_str": "18.11.2026 18:15",
+    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/20230203_andrea-klein.jpeg",
+    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/20230203_andrea-klein.jpeg",
+    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/20230203_andrea-klein.jpeg",
+    "is_used": false,
+    "used_in": [],
+    "used_in_pages": [],
+    "alt": "Andrea Heimgartner – Schadenmanagerin"
+  },
+  {
+    "nr": 7,
+    "id": "assets_andrea1_jpeg",
+    "filename": "andrea1.jpeg",
+    "rel_path": "assets/andrea1.jpeg",
+    "folder": "preview-autohauser-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "1600x650",
+    "size_kb": 178.2,
+    "format": "JPG",
+    "mtime": 1795025689,
+    "mtime_str": "18.11.2026 18:14",
+    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/andrea1.jpeg",
+    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/andrea1.jpeg",
+    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/andrea1.jpeg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "karriere.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "karriere.html"
+    ],
+    "alt": "Gestalterin Werbetechnik bei Fahrzeugbeschriftung und folioCar Folierung"
+  },
+  {
+    "nr": 8,
+    "id": "assets_andrea2_jpeg",
+    "filename": "andrea2.jpeg",
+    "rel_path": "assets/andrea2.jpeg",
+    "folder": "preview-autohauser-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "1600x650",
+    "size_kb": 167.2,
+    "format": "JPG",
+    "mtime": 1795025689,
+    "mtime_str": "18.11.2026 18:14",
+    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/andrea2.jpeg",
+    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/andrea2.jpeg",
+    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/andrea2.jpeg",
+    "is_used": false,
+    "used_in": [],
+    "used_in_pages": [],
+    "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Andrea2: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
+  },
+  {
+    "nr": 9,
+    "id": "assets_ausschnitt_alfa_spider_1_jpeg",
+    "filename": "ausschnitt-alfa-spider-1.jpeg",
+    "rel_path": "assets/ausschnitt-alfa-spider-1.jpeg",
+    "folder": "preview-autohauser-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "1600x650",
+    "size_kb": 160.5,
+    "format": "JPG",
+    "mtime": 1795025700,
+    "mtime_str": "18.11.2026 18:15",
+    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/ausschnitt-alfa-spider-1.jpeg",
+    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/ausschnitt-alfa-spider-1.jpeg",
+    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/ausschnitt-alfa-spider-1.jpeg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "classics.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "classics.html"
+    ],
+    "alt": "Konsignation Oldtimer Verkauf"
+  },
+  {
+    "nr": 10,
+    "id": "assets_ausschnitt_fiat_spider_1jpg_jpeg",
+    "filename": "ausschnitt-fiat-spider-1jpg.jpeg",
+    "rel_path": "assets/ausschnitt-fiat-spider-1jpg.jpeg",
+    "folder": "preview-autohauser-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "1600x650",
+    "size_kb": 200.3,
+    "format": "JPG",
+    "mtime": 1795025700,
+    "mtime_str": "18.11.2026 18:15",
+    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/ausschnitt-fiat-spider-1jpg.jpeg",
+    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/ausschnitt-fiat-spider-1jpg.jpeg",
+    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/ausschnitt-fiat-spider-1jpg.jpeg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "classics.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "classics.html"
+    ],
+    "alt": "YellowFox Diebstahlschutz für Oldtimer"
+  },
+  {
+    "nr": 11,
+    "id": "assets_autobeschriftung_logo_png",
+    "filename": "autobeschriftung_logo.png",
+    "rel_path": "assets/autobeschriftung_logo.png",
+    "folder": "preview-autohauser-v2",
+    "category": "Logo & Marken-Icon",
+    "category_code": "logo",
+    "dimensions": "768x116",
+    "size_kb": 23.8,
+    "format": "PNG",
+    "mtime": 1795025693,
+    "mtime_str": "18.11.2026 18:14",
+    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/autobeschriftung_logo.png",
+    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/autobeschriftung_logo.png",
+    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/autobeschriftung_logo.png",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "404.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "beschriftung.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "classics.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "karriere.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "ratgeber.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "schaden-kontakt.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "team-unternehmen.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "404.html",
+      "beschriftung.html",
+      "classics.html",
+      "index.html",
+      "karriere.html",
+      "ratgeber.html",
+      "schaden-kontakt.html",
+      "team-unternehmen.html"
+    ],
+    "alt": "Jakob Hauser AG Oftringen (AG) – Offizielles Logo (Fachbetrieb in der Schweiz)"
   },
   {
     "nr": 12,
+    "id": "assets_autobeschriftung_logo_neg_png",
+    "filename": "autobeschriftung_logo_neg.png",
+    "rel_path": "assets/autobeschriftung_logo_neg.png",
+    "folder": "preview-autohauser-v2",
+    "category": "Logo & Marken-Icon",
+    "category_code": "logo",
+    "dimensions": "768x116",
+    "size_kb": 5.8,
+    "format": "PNG",
+    "mtime": 1795025687,
+    "mtime_str": "18.11.2026 18:14",
+    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/autobeschriftung_logo_neg.png",
+    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/autobeschriftung_logo_neg.png",
+    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/autobeschriftung_logo_neg.png",
+    "is_used": false,
+    "used_in": [],
+    "used_in_pages": [],
+    "alt": "Jakob Hauser AG Oftringen (AG) – Offizielles Logo (Fachbetrieb in der Schweiz)"
+  },
+  {
+    "nr": 13,
+    "id": "assets_autohauser_header_bild_landingpage_1170x500px_ratgeber_png",
+    "filename": "autohauser_header-bild_landingpage_1170x500px_ratgeber.png",
+    "rel_path": "assets/autohauser_header-bild_landingpage_1170x500px_ratgeber.png",
+    "folder": "preview-autohauser-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "1170x500",
+    "size_kb": 521.2,
+    "format": "PNG",
+    "mtime": 1795025704,
+    "mtime_str": "18.11.2026 18:15",
+    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/autohauser_header-bild_landingpage_1170x500px_ratgeber.png",
+    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/autohauser_header-bild_landingpage_1170x500px_ratgeber.png",
+    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/autohauser_header-bild_landingpage_1170x500px_ratgeber.png",
+    "is_used": false,
+    "used_in": [],
+    "used_in_pages": [],
+    "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Autohauser Header Bild Landingpage 1170x500px Ratgeber: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
+  },
+  {
+    "nr": 14,
+    "id": "assets_autohauser_logo_png",
+    "filename": "autohauser_logo.png",
+    "rel_path": "assets/autohauser_logo.png",
+    "folder": "preview-autohauser-v2",
+    "category": "Logo & Marken-Icon",
+    "category_code": "logo",
+    "dimensions": "768x158",
+    "size_kb": 20.7,
+    "format": "PNG",
+    "mtime": 1795025688,
+    "mtime_str": "18.11.2026 18:14",
+    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/autohauser_logo.png",
+    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/autohauser_logo.png",
+    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/autohauser_logo.png",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "404.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "beschriftung.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "classics.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "karriere.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "ratgeber.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "schaden-kontakt.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "team-unternehmen.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "404.html",
+      "beschriftung.html",
+      "classics.html",
+      "index.html",
+      "karriere.html",
+      "ratgeber.html",
+      "schaden-kontakt.html",
+      "team-unternehmen.html"
+    ],
+    "alt": "Jakob Hauser AG"
+  },
+  {
+    "nr": 15,
     "id": "assets_blechblick02_png",
     "filename": "blechblick02.png",
     "rel_path": "assets/blechblick02.png",
@@ -381,7 +515,7 @@
     "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Blechblick02: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 13,
+    "nr": 16,
     "id": "assets_bmw_i8_jpeg",
     "filename": "bmw-i8.jpeg",
     "rel_path": "assets/bmw-i8.jpeg",
@@ -410,7 +544,7 @@
     "alt": "BMW i8 Vollfolierung: BMW i8 Individualisierung – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 14,
+    "nr": 17,
     "id": "assets_bmw_m_2jpg_jpeg",
     "filename": "bmw-m-2jpg.jpeg",
     "rel_path": "assets/bmw-m-2jpg.jpeg",
@@ -431,7 +565,7 @@
     "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Bmw M 2jpg: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 15,
+    "nr": 18,
     "id": "assets_carouselbild_jpeg",
     "filename": "carouselbild.jpeg",
     "rel_path": "assets/carouselbild.jpeg",
@@ -452,7 +586,7 @@
     "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Carouselbild: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 16,
+    "nr": 19,
     "id": "assets_classic_data_logo_klein_1_jpeg",
     "filename": "classic-data_logo-klein_1.jpeg",
     "rel_path": "assets/classic-data_logo-klein_1.jpeg",
@@ -473,7 +607,7 @@
     "alt": "Jakob Hauser AG Oftringen (AG) – Offizielles Logo (Fachbetrieb in der Schweiz)"
   },
   {
-    "nr": 17,
+    "nr": 20,
     "id": "assets_classiccars_logo_png",
     "filename": "classiccars_logo.png",
     "rel_path": "assets/classiccars_logo.png",
@@ -502,7 +636,7 @@
     "alt": "Jakob Hauser AG Oftringen (AG) – Offizielles Logo (Fachbetrieb in der Schweiz)"
   },
   {
-    "nr": 18,
+    "nr": 21,
     "id": "assets_classiccars_logo_neg_png",
     "filename": "classiccars_logo_neg.png",
     "rel_path": "assets/classiccars_logo_neg.png",
@@ -523,36 +657,7 @@
     "alt": "Jakob Hauser AG Oftringen (AG) – Offizielles Logo (Fachbetrieb in der Schweiz)"
   },
   {
-    "nr": 19,
-    "id": "assets_danieladaehler_jpeg",
-    "filename": "danieladaehler.jpeg",
-    "rel_path": "assets/danieladaehler.jpeg",
-    "folder": "preview-autohauser-v2",
-    "category": "Referenz, Projekt & Angebot",
-    "category_code": "ref",
-    "dimensions": "222x300",
-    "size_kb": 13.5,
-    "format": "JPG",
-    "mtime": 1795025704,
-    "mtime_str": "18.11.2026 18:15",
-    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/danieladaehler.jpeg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/danieladaehler.jpeg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/danieladaehler.jpeg",
-    "is_used": true,
-    "used_in": [
-      {
-        "datei": "team-unternehmen.html",
-        "slot": "image",
-        "is_hero": false
-      }
-    ],
-    "used_in_pages": [
-      "team-unternehmen.html"
-    ],
-    "alt": "Daniela Dähler – Leiterin HR & FRW | Fachfrau Finanz- und Rechnungswesen mit eidg. FA"
-  },
-  {
-    "nr": 20,
+    "nr": 22,
     "id": "assets_dsc_0077_breit_jpeg",
     "filename": "dsc_0077-breit.jpeg",
     "rel_path": "assets/dsc_0077-breit.jpeg",
@@ -567,21 +672,13 @@
     "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/dsc_0077-breit.jpeg",
     "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/dsc_0077-breit.jpeg",
     "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/dsc_0077-breit.jpeg",
-    "is_used": true,
-    "used_in": [
-      {
-        "datei": "classics.html",
-        "slot": "image",
-        "is_hero": false
-      }
-    ],
-    "used_in_pages": [
-      "classics.html"
-    ],
+    "is_used": false,
+    "used_in": [],
+    "used_in_pages": [],
     "alt": "autohauser Classics Oldtimer und Youngtimer: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 21,
+    "nr": 23,
     "id": "assets_dsc_0113_jpeg",
     "filename": "dsc_0113.jpeg",
     "rel_path": "assets/dsc_0113.jpeg",
@@ -602,7 +699,7 @@
     "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Dsc 0113: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 22,
+    "nr": 24,
     "id": "assets_dsc_0176_jpeg",
     "filename": "dsc_0176.jpeg",
     "rel_path": "assets/dsc_0176.jpeg",
@@ -623,7 +720,7 @@
     "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Dsc 0176: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 23,
+    "nr": 25,
     "id": "assets_dsc_4668klein_jpeg",
     "filename": "dsc_4668klein.jpeg",
     "rel_path": "assets/dsc_4668klein.jpeg",
@@ -652,7 +749,7 @@
     "alt": "Christian Guidi Porsche GT3 RS Steinschlagschutz"
   },
   {
-    "nr": 24,
+    "nr": 26,
     "id": "assets_dsc_5262_jpeg",
     "filename": "dsc_5262.jpeg",
     "rel_path": "assets/dsc_5262.jpeg",
@@ -684,10 +781,10 @@
       "index.html",
       "team-unternehmen.html"
     ],
-    "alt": "Standort Jakob Hauser AG Oftringen"
+    "alt": "autohauser Werkstatt und Fachbetrieb Oftringen"
   },
   {
-    "nr": 25,
+    "nr": 27,
     "id": "assets_dsc_9448klein_jpeg",
     "filename": "dsc_9448klein.jpeg",
     "rel_path": "assets/dsc_9448klein.jpeg",
@@ -716,7 +813,7 @@
     "alt": "Fahrzeugsuche und Unfallinstandstellung Klassiker"
   },
   {
-    "nr": 26,
+    "nr": 28,
     "id": "assets_dsc_9610_jpeg",
     "filename": "dsc_9610.jpeg",
     "rel_path": "assets/dsc_9610.jpeg",
@@ -742,10 +839,10 @@
     "used_in_pages": [
       "classics.html"
     ],
-    "alt": "Alfa Romeo 2000 GTV Bertone Baujahr 1974"
+    "alt": "Alfa Romeo 2000 GTV Bertone bei autohauser classics"
   },
   {
-    "nr": 27,
+    "nr": 29,
     "id": "assets_dsc_9611_jpeg",
     "filename": "dsc_9611.jpeg",
     "rel_path": "assets/dsc_9611.jpeg",
@@ -774,7 +871,7 @@
     "alt": "Alfa Romeo 2000 GTV Detail 1"
   },
   {
-    "nr": 28,
+    "nr": 30,
     "id": "assets_dsc_9612_jpeg",
     "filename": "dsc_9612.jpeg",
     "rel_path": "assets/dsc_9612.jpeg",
@@ -803,7 +900,7 @@
     "alt": "Alfa Romeo 2000 GTV Detail 2"
   },
   {
-    "nr": 29,
+    "nr": 31,
     "id": "assets_dsc_9613_jpeg",
     "filename": "dsc_9613.jpeg",
     "rel_path": "assets/dsc_9613.jpeg",
@@ -832,7 +929,7 @@
     "alt": "Alfa Romeo 2000 GTV Detail 3"
   },
   {
-    "nr": 30,
+    "nr": 32,
     "id": "assets_dsc_9615_jpeg",
     "filename": "dsc_9615.jpeg",
     "rel_path": "assets/dsc_9615.jpeg",
@@ -861,7 +958,7 @@
     "alt": "Alfa Romeo 2000 GTV Detail 4"
   },
   {
-    "nr": 31,
+    "nr": 33,
     "id": "assets_fabienne_zingg_1_jpeg",
     "filename": "fabienne_zingg_1.jpeg",
     "rel_path": "assets/fabienne_zingg_1.jpeg",
@@ -890,7 +987,7 @@
     "alt": "Fabienne Zingg – Leiterin Werbetechnik"
   },
   {
-    "nr": 32,
+    "nr": 34,
     "id": "assets_firmenkunden_jpeg",
     "filename": "firmenkunden.jpeg",
     "rel_path": "assets/firmenkunden.jpeg",
@@ -911,7 +1008,7 @@
     "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Firmenkunden: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 33,
+    "nr": 35,
     "id": "assets_fotolia_45325894_subscription_l_montage_jpeg",
     "filename": "fotolia_45325894_subscription_l_montage.jpeg",
     "rel_path": "assets/fotolia_45325894_subscription_l_montage.jpeg",
@@ -937,10 +1034,10 @@
     "used_in_pages": [
       "karriere.html"
     ],
-    "alt": "Verkaufsprofi mit Biss YellowFox"
+    "alt": "Verkaufsprofi mit Biss für YellowFox Schweiz Telematik- und Ortungssysteme"
   },
   {
-    "nr": 34,
+    "nr": 36,
     "id": "assets_h_originalteile_sicherheit_jpeg",
     "filename": "h-originalteile_sicherheit.jpeg",
     "rel_path": "assets/h-originalteile_sicherheit.jpeg",
@@ -961,7 +1058,7 @@
     "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: H Originalteile Sicherheit: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 35,
+    "nr": 37,
     "id": "assets_h_reparatur_ohne_risiko_jpeg",
     "filename": "h-reparatur_ohne_risiko.jpeg",
     "rel_path": "assets/h-reparatur_ohne_risiko.jpeg",
@@ -982,7 +1079,7 @@
     "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: H Reparatur Ohne Risiko: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 36,
+    "nr": 38,
     "id": "assets_hauser_282_1_jpeg",
     "filename": "hauser-282_1.jpeg",
     "rel_path": "assets/hauser-282_1.jpeg",
@@ -1003,7 +1100,7 @@
     "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Hauser 282 1: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 37,
+    "nr": 39,
     "id": "assets_hauser_789breit_jpeg",
     "filename": "hauser-789breit.jpeg",
     "rel_path": "assets/hauser-789breit.jpeg",
@@ -1032,7 +1129,7 @@
     "alt": "autohauser Fahrzeugbeschriftung und Folierung Oftringen"
   },
   {
-    "nr": 38,
+    "nr": 40,
     "id": "assets_hauser_815breit_jpeg",
     "filename": "hauser-815breit.jpeg",
     "rel_path": "assets/hauser-815breit.jpeg",
@@ -1053,7 +1150,7 @@
     "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Hauser 815breit: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 39,
+    "nr": 41,
     "id": "assets_hublot_ferrari_in_arbeit_jpeg",
     "filename": "hublot-ferrari-in-arbeit.jpeg",
     "rel_path": "assets/hublot-ferrari-in-arbeit.jpeg",
@@ -1074,7 +1171,7 @@
     "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Hublot Ferrari In Arbeit: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 40,
+    "nr": 42,
     "id": "assets_iwan_hunziker_2_jpeg",
     "filename": "iwan-hunziker_2.jpeg",
     "rel_path": "assets/iwan-hunziker_2.jpeg",
@@ -1103,7 +1200,7 @@
     "alt": "Iwan Hunziker mit seinem reparierten Suzuki SX4"
   },
   {
-    "nr": 41,
+    "nr": 43,
     "id": "assets_logo_swissgarant_jpeg",
     "filename": "logo-swissgarant.jpeg",
     "rel_path": "assets/logo-swissgarant.jpeg",
@@ -1132,7 +1229,7 @@
     "alt": "IG Swissgarant Mitglied"
   },
   {
-    "nr": 42,
+    "nr": 44,
     "id": "assets_marken_png",
     "filename": "marken.png",
     "rel_path": "assets/marken.png",
@@ -1153,7 +1250,36 @@
     "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Marken: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 43,
+    "nr": 45,
+    "id": "assets_mechaniker_hd_jpg",
+    "filename": "mechaniker-hd.jpg",
+    "rel_path": "assets/mechaniker-hd.jpg",
+    "folder": "preview-autohauser-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "1344x756",
+    "size_kb": 163.2,
+    "format": "JPG",
+    "mtime": 1796807149,
+    "mtime_str": "09.12.2026 09:05",
+    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/mechaniker-hd.jpg",
+    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/mechaniker-hd.jpg",
+    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/mechaniker-hd.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "karriere.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "karriere.html"
+    ],
+    "alt": "Carrosserie-Techniker Arbeitsplatz bei autohauser in Oftringen"
+  },
+  {
+    "nr": 46,
     "id": "assets_mechaniker_jpeg",
     "filename": "mechaniker.jpeg",
     "rel_path": "assets/mechaniker.jpeg",
@@ -1168,21 +1294,13 @@
     "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/mechaniker.jpeg",
     "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-v2/assets/mechaniker.jpeg",
     "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-v2/assets/mechaniker.jpeg",
-    "is_used": true,
-    "used_in": [
-      {
-        "datei": "karriere.html",
-        "slot": "image",
-        "is_hero": false
-      }
-    ],
-    "used_in_pages": [
-      "karriere.html"
-    ],
+    "is_used": false,
+    "used_in": [],
+    "used_in_pages": [],
     "alt": "Carrosserie-Techniker Stelle bei autohauser"
   },
   {
-    "nr": 44,
+    "nr": 47,
     "id": "assets_mini_challenge_jpeg",
     "filename": "mini-challenge.jpeg",
     "rel_path": "assets/mini-challenge.jpeg",
@@ -1203,7 +1321,7 @@
     "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Mini Challenge: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 45,
+    "nr": 48,
     "id": "assets_mini_pink_matt_jpeg",
     "filename": "mini-pink-matt.jpeg",
     "rel_path": "assets/mini-pink-matt.jpeg",
@@ -1224,7 +1342,7 @@
     "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Mini Pink Matt: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 46,
+    "nr": 49,
     "id": "assets_mobility_smart_jpeg",
     "filename": "mobility-smart.jpeg",
     "rel_path": "assets/mobility-smart.jpeg",
@@ -1253,7 +1371,7 @@
     "alt": "Mobility Smart Carsharing Folierung"
   },
   {
-    "nr": 47,
+    "nr": 50,
     "id": "assets_p3300230_titel_7071_jpeg",
     "filename": "p3300230-titel_7071.jpeg",
     "rel_path": "assets/p3300230-titel_7071.jpeg",
@@ -1282,7 +1400,7 @@
     "alt": "Fiat 124 Abarth Rally 124 CSA Baujahr 1974"
   },
   {
-    "nr": 48,
+    "nr": 51,
     "id": "assets_p3300246_jpeg",
     "filename": "p3300246.jpeg",
     "rel_path": "assets/p3300246.jpeg",
@@ -1311,7 +1429,7 @@
     "alt": "Fiat 124 Abarth Detail 1"
   },
   {
-    "nr": 49,
+    "nr": 52,
     "id": "assets_p3300247_jpeg",
     "filename": "p3300247.jpeg",
     "rel_path": "assets/p3300247.jpeg",
@@ -1340,7 +1458,7 @@
     "alt": "Fiat 124 Abarth Detail 2"
   },
   {
-    "nr": 50,
+    "nr": 53,
     "id": "assets_p3300248_jpeg",
     "filename": "p3300248.jpeg",
     "rel_path": "assets/p3300248.jpeg",
@@ -1369,7 +1487,7 @@
     "alt": "Fiat 124 Abarth Detail 3"
   },
   {
-    "nr": 51,
+    "nr": 54,
     "id": "assets_p3300249_jpeg",
     "filename": "p3300249.jpeg",
     "rel_path": "assets/p3300249.jpeg",
@@ -1398,7 +1516,7 @@
     "alt": "Fiat 124 Abarth Detail 4"
   },
   {
-    "nr": 52,
+    "nr": 55,
     "id": "assets_porsche_911_l_1965__23klein_jpeg",
     "filename": "porsche-911-l-1965--23klein.jpeg",
     "rel_path": "assets/porsche-911-l-1965--23klein.jpeg",
@@ -1427,7 +1545,7 @@
     "alt": "Ankauf klassischer Fahrzeuge autohauser"
   },
   {
-    "nr": 53,
+    "nr": 56,
     "id": "assets_porsche_gt3_1_jpeg",
     "filename": "porsche-gt3-1.jpeg",
     "rel_path": "assets/porsche-gt3-1.jpeg",
@@ -1456,7 +1574,7 @@
     "alt": "Porsche GT3 RS Steinschlagschutz"
   },
   {
-    "nr": 54,
+    "nr": 57,
     "id": "assets_post_sprinter_jpeg",
     "filename": "post-sprinter.jpeg",
     "rel_path": "assets/post-sprinter.jpeg",
@@ -1477,7 +1595,7 @@
     "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Post Sprinter: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 55,
+    "nr": 58,
     "id": "assets_postpandas_jpeg",
     "filename": "postpandas.jpeg",
     "rel_path": "assets/postpandas.jpeg",
@@ -1506,7 +1624,7 @@
     "alt": "Schweizerische Post Fahrzeugflotte"
   },
   {
-    "nr": 56,
+    "nr": 59,
     "id": "assets_qualitaetsfolien_jpeg",
     "filename": "qualitaetsfolien.jpeg",
     "rel_path": "assets/qualitaetsfolien.jpeg",
@@ -1527,7 +1645,7 @@
     "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Qualitaetsfolien: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 57,
+    "nr": 60,
     "id": "assets_swissgarant_jpeg",
     "filename": "swissgarant.jpeg",
     "rel_path": "assets/swissgarant.jpeg",
@@ -1556,7 +1674,7 @@
     "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Swissgarant: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 58,
+    "nr": 61,
     "id": "assets_tesla_bachmann_jpeg",
     "filename": "tesla-bachmann.jpeg",
     "rel_path": "assets/tesla-bachmann.jpeg",
@@ -1585,7 +1703,7 @@
     "alt": "Tesla Firmenbeschriftung Bachmann"
   },
   {
-    "nr": 59,
+    "nr": 62,
     "id": "assets_thomas_hauser_mod_1_jpeg",
     "filename": "thomas-hauser_mod_1.jpeg",
     "rel_path": "assets/thomas-hauser_mod_1.jpeg",
@@ -1614,7 +1732,7 @@
     "alt": "Thomas Hauser – Geschäftsleitung | dipl. Masch. Ing. HTL | Wirtschaftsing. STV M-V"
   },
   {
-    "nr": 60,
+    "nr": 63,
     "id": "assets_unfallreparatur_logo_png",
     "filename": "unfallreparatur_logo.png",
     "rel_path": "assets/unfallreparatur_logo.png",
@@ -1643,7 +1761,7 @@
     "alt": "Jakob Hauser AG Oftringen (AG) – Offizielles Logo (Fachbetrieb in der Schweiz)"
   },
   {
-    "nr": 61,
+    "nr": 64,
     "id": "assets_unfallreparatur_logo_neg_png",
     "filename": "unfallreparatur_logo_neg.png",
     "rel_path": "assets/unfallreparatur_logo_neg.png",
@@ -1664,7 +1782,7 @@
     "alt": "Jakob Hauser AG Oftringen (AG) – Offizielles Logo (Fachbetrieb in der Schweiz)"
   },
   {
-    "nr": 62,
+    "nr": 65,
     "id": "assets_volvo2_jpeg",
     "filename": "volvo2.jpeg",
     "rel_path": "assets/volvo2.jpeg",
@@ -1685,7 +1803,7 @@
     "alt": "Jakob Hauser AG · autohauser® (Oftringen) – Einblick & Referenz: Volvo2: Referenz, Projekt & Angebot – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG) – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 63,
+    "nr": 66,
     "id": "assets_volvo_xc90_hagelschaden_1600x650_png",
     "filename": "volvo_xc90_hagelschaden_1600x650.png",
     "rel_path": "assets/volvo_xc90_hagelschaden_1600x650.png",
@@ -1714,7 +1832,7 @@
     "alt": "autohauser Unfall- und Hagelinstandstellung Oftringen"
   },
   {
-    "nr": 64,
+    "nr": 67,
     "id": "assets_yellowfox_gif",
     "filename": "yellowfox.gif",
     "rel_path": "assets/yellowfox.gif",
@@ -1743,7 +1861,7 @@
     "alt": "YellowFox Schweiz: YellowFox® Diebstahlschutz – Jakob Hauser AG in Oftringen (AG)"
   },
   {
-    "nr": 65,
+    "nr": 68,
     "id": "assets_yf_servicemobil_jpeg",
     "filename": "yf-servicemobil.jpeg",
     "rel_path": "assets/yf-servicemobil.jpeg",
