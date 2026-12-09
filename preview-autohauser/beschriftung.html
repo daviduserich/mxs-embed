@@ -425,16 +425,25 @@ section[data-section="leistungen"] .grid-2 {
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
+  min-width: 0;
+  overflow: hidden;
 }
+.card > div, .content-card > div, .service-card > div { min-width: 0; }
 .card-img-top {
   display: block;
   width: calc(100% + 48px);
-  max-width: none;
+  max-width: calc(100% + 48px);
   margin: -24px -24px 8px -24px;
   aspect-ratio: 16 / 10;
   object-fit: cover;
   border-bottom: 1px solid var(--border);
   border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+section[data-section="leistungen"] .card .card-img-top {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 0 12px 0;
+  border-radius: var(--radius-md);
 }
 .card-badge-row {
   display: flex;
@@ -768,8 +777,8 @@ section[data-section="leistungen"] .grid-2 {
   .ah-top-meta { display: none; }
 }
 @media (max-width: 900px) {
-  .hero-grid, .grid-3, .grid-4, .footer-grid { grid-template-columns: 1fr; }
-  .grid-2 { grid-template-columns: 1fr; }
+  .hero-grid, .grid-3, .grid-4, .footer-grid { grid-template-columns: minmax(0, 1fr); }
+  .grid-2 { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 767px) {
   .ah-top-hotline { display: none; }
@@ -1210,12 +1219,12 @@ body.is-embedded .site-header { position: static; }
   <meta property="og:title" content="Autobeschriftung, Flottenbranding &amp; folioCar® – autohauser®">
   <meta property="og:description" content="Fahrzeugbeschriftung, Teil- und Vollfolierung, Lackschutz und Sondermodelle für Autoimporteure in Oftringen. Mit folioCar® 100 µm Q4-Folie.">
   <meta property="og:url" content="https://vorschau.magnet-xs.ch/autohauser/beschriftung.html">
-  <meta property="og:image" content="https://vorschau.magnet-xs.ch/autohauser/images/blind-portait.jpg">
+  <meta property="og:image" content="https://vorschau.magnet-xs.ch/autohauser/assets/dsc_5262.jpeg">
   <meta property="og:image:alt" content="Jakob Hauser AG · autohauser® – Oftringen (AG)">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Autobeschriftung, Flottenbranding &amp; folioCar® – autohauser®">
   <meta name="twitter:description" content="Fahrzeugbeschriftung, Teil- und Vollfolierung, Lackschutz und Sondermodelle für Autoimporteure in Oftringen. Mit folioCar® 100 µm Q4-Folie.">
-  <meta name="twitter:image" content="https://vorschau.magnet-xs.ch/autohauser/images/blind-portait.jpg">
+  <meta name="twitter:image" content="https://vorschau.magnet-xs.ch/autohauser/assets/dsc_5262.jpeg">
   <style id="wp-modern-web-css">
     @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
     html { interpolate-size: allow-keywords; }
@@ -1528,7 +1537,7 @@ body.is-embedded .site-header { position: static; }
       "legalName": "Jakob Hauser AG",
       "description": "Jakob Hauser AG · autohauser® mit Sitz in Oftringen (AG, Schweiz) ist Ihr regionaler Ansprechpartner für qualifizierte Fachleistungen. Der Betrieb betreut Kundinnen und Kunden in Oftringen und der gesamten Region mit Schweizer Qualität und persönlicher Beratung.",
       "url": "https://vorschau.magnet-xs.ch/autohauser/",
-      "image": "https://vorschau.magnet-xs.ch/autohauser/images/blind-portait.jpg",
+      "image": "https://vorschau.magnet-xs.ch/autohauser/assets/dsc_5262.jpeg",
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "Äussere Luzernerstrasse 12",
@@ -1753,22 +1762,22 @@ body.is-embedded .site-header { position: static; }
               <a href="tel:+41627893352" class="btn btn-outline"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg><span class="tabular">+41 62 789 33 52</span></a>
             </div>
           </div>
-          <div class="hero-metrics" data-dashlane-rid="36af39a57a8293f3" data-dashlane-classification="other">
+          <div class="hero-metrics">
             <div class="metric-box">
-              <div class="metric-val" data-dashlane-rid="5b7c88cdcf4995cf" data-dashlane-classification="other">100 % Fahrzeug-Fokus</div>
-              <div class="metric-lbl" data-dashlane-rid="88b4a589e9a9daf3" data-dashlane-classification="other">Spezialisiert auf Fahrzeugoberflächen und Flottenbranding</div>
+              <div class="metric-val">100 % Fahrzeug-Fokus</div>
+              <div class="metric-lbl">Spezialisiert auf Fahrzeugoberflächen und Flottenbranding</div>
             </div>
             <div class="metric-box">
-              <div class="metric-val tabular" data-dashlane-rid="af4f3ef263e27be1" data-dashlane-classification="other">100 µm Q4-Folie</div>
-              <div class="metric-lbl" data-dashlane-rid="dc9be41ab9d02623" data-dashlane-classification="other">Über 100 Farbtöne &amp; rückstandslose Rückrüstung</div>
+              <div class="metric-val tabular">100 µm Q4-Folie</div>
+              <div class="metric-lbl">Über 100 Farbtöne &amp; rückstandslose Rückrüstung</div>
             </div>
             <div class="metric-box">
-              <div class="metric-val" data-dashlane-rid="91aac847c597ecb5" data-dashlane-classification="other">1:1 Prototyp</div>
-              <div class="metric-lbl" data-dashlane-rid="e0419b949fb4fbe9" data-dashlane-classification="other">Gut zur Produktion vor Flotten-Rollout</div>
+              <div class="metric-val">1:1 Prototyp</div>
+              <div class="metric-lbl">Gut zur Produktion vor Flotten-Rollout</div>
             </div>
             <div class="metric-box">
-              <div class="metric-val" data-dashlane-rid="8d1ad1e9a7789711" data-dashlane-classification="other">Eigene Lackiererei</div>
-              <div class="metric-lbl" data-dashlane-rid="766dbb6e5a2a1187" data-dashlane-classification="other">Demontage, Folierung und Lackfinish unter einem Dach</div>
+              <div class="metric-val">Eigene Lackiererei</div>
+              <div class="metric-lbl">Demontage, Folierung und Lackfinish unter einem Dach</div>
             </div>
           </div>
         </div>

@@ -425,16 +425,25 @@ section[data-section="leistungen"] .grid-2 {
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
+  min-width: 0;
+  overflow: hidden;
 }
+.card > div, .content-card > div, .service-card > div { min-width: 0; }
 .card-img-top {
   display: block;
   width: calc(100% + 48px);
-  max-width: none;
+  max-width: calc(100% + 48px);
   margin: -24px -24px 8px -24px;
   aspect-ratio: 16 / 10;
   object-fit: cover;
   border-bottom: 1px solid var(--border);
   border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+section[data-section="leistungen"] .card .card-img-top {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 0 12px 0;
+  border-radius: var(--radius-md);
 }
 .card-badge-row {
   display: flex;
@@ -768,8 +777,8 @@ section[data-section="leistungen"] .grid-2 {
   .ah-top-meta { display: none; }
 }
 @media (max-width: 900px) {
-  .hero-grid, .grid-3, .grid-4, .footer-grid { grid-template-columns: 1fr; }
-  .grid-2 { grid-template-columns: 1fr; }
+  .hero-grid, .grid-3, .grid-4, .footer-grid { grid-template-columns: minmax(0, 1fr); }
+  .grid-2 { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 767px) {
   .ah-top-hotline { display: none; }
@@ -1210,12 +1219,12 @@ body.is-embedded .site-header { position: static; }
   <meta property="og:title" content="Team &amp; Unternehmen seit 1948 – Jakob Hauser AG / autohauser®">
   <meta property="og:description" content="Unsere Ansprechpersonen mit Direktdurchwahlen, Firmengeschichte seit 1948, Standort Oftringen, UID CHE-103.749.299, Impressum und Datenschutz.">
   <meta property="og:url" content="https://vorschau.magnet-xs.ch/autohauser/team-unternehmen.html">
-  <meta property="og:image" content="https://vorschau.magnet-xs.ch/autohauser/images/blind-portait.jpg">
+  <meta property="og:image" content="https://vorschau.magnet-xs.ch/autohauser/assets/dsc_5262.jpeg">
   <meta property="og:image:alt" content="Jakob Hauser AG · autohauser® – Oftringen (AG)">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Team &amp; Unternehmen seit 1948 – Jakob Hauser AG / autohauser®">
   <meta name="twitter:description" content="Unsere Ansprechpersonen mit Direktdurchwahlen, Firmengeschichte seit 1948, Standort Oftringen, UID CHE-103.749.299, Impressum und Datenschutz.">
-  <meta name="twitter:image" content="https://vorschau.magnet-xs.ch/autohauser/images/blind-portait.jpg">
+  <meta name="twitter:image" content="https://vorschau.magnet-xs.ch/autohauser/assets/dsc_5262.jpeg">
   <style id="wp-modern-web-css">
     @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
     html { interpolate-size: allow-keywords; }
@@ -1507,7 +1516,7 @@ body.is-embedded .site-header { position: static; }
       "legalName": "Jakob Hauser AG",
       "description": "Jakob Hauser AG · autohauser® mit Sitz in Oftringen (AG, Schweiz) ist Ihr regionaler Ansprechpartner für qualifizierte Fachleistungen. Der Betrieb betreut Kundinnen und Kunden in Oftringen und der gesamten Region mit Schweizer Qualität und persönlicher Beratung.",
       "url": "https://vorschau.magnet-xs.ch/autohauser/",
-      "image": "https://vorschau.magnet-xs.ch/autohauser/images/blind-portait.jpg",
+      "image": "https://vorschau.magnet-xs.ch/autohauser/assets/dsc_5262.jpeg",
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "Äussere Luzernerstrasse 12",

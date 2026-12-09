@@ -728,10 +728,12 @@ img { max-width: 100%; height: auto; display: block; }
   .ah-top-meta { display: none; }
 }
 @media (max-width: 900px) {
-  .hero-grid, .grid-3, .grid-4, .footer-grid { grid-template-columns: 1fr; }
-  .grid-2 { grid-template-columns: 1fr; }
+  .hero-grid, .grid-3, .grid-4, .footer-grid { grid-template-columns: minmax(0, 1fr); }
+  .grid-2 { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 767px) {
+  .btn, .btn-cta { white-space: normal; max-width: 100%; text-align: left; }
+  .btn svg, .btn-cta svg { flex-shrink: 0; }
   .ah-top-hotline { display: none; }
   .ah-sparten-tabs { width: 100%; justify-content: space-between; }
   .ah-sparte-tab { min-height: 38px; padding: 8px 10px; }

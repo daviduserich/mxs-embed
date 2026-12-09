@@ -425,16 +425,25 @@ section[data-section="leistungen"] .grid-2 {
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
+  min-width: 0;
+  overflow: hidden;
 }
+.card > div, .content-card > div, .service-card > div { min-width: 0; }
 .card-img-top {
   display: block;
   width: calc(100% + 48px);
-  max-width: none;
+  max-width: calc(100% + 48px);
   margin: -24px -24px 8px -24px;
   aspect-ratio: 16 / 10;
   object-fit: cover;
   border-bottom: 1px solid var(--border);
   border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+section[data-section="leistungen"] .card .card-img-top {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 0 12px 0;
+  border-radius: var(--radius-md);
 }
 .card-badge-row {
   display: flex;
@@ -768,8 +777,8 @@ section[data-section="leistungen"] .grid-2 {
   .ah-top-meta { display: none; }
 }
 @media (max-width: 900px) {
-  .hero-grid, .grid-3, .grid-4, .footer-grid { grid-template-columns: 1fr; }
-  .grid-2 { grid-template-columns: 1fr; }
+  .hero-grid, .grid-3, .grid-4, .footer-grid { grid-template-columns: minmax(0, 1fr); }
+  .grid-2 { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 767px) {
   .ah-top-hotline { display: none; }
@@ -1210,12 +1219,12 @@ body.is-embedded .site-header { position: static; }
   <meta property="og:title" content="autohauser® classics – Oldtimer &amp; Youngtimer">
   <meta property="og:description" content="Toprestaurierte und unrestaurierte Klassiker (Alfa Romeo 2000 GTV, Fiat 124 Abarth), Oldtimer-Unfallinstandstellung, Ankauf, Konsignation und YellowFox Diebstahlschutz.">
   <meta property="og:url" content="https://vorschau.magnet-xs.ch/autohauser/classics.html">
-  <meta property="og:image" content="https://vorschau.magnet-xs.ch/autohauser/images/blind-portait.jpg">
+  <meta property="og:image" content="https://vorschau.magnet-xs.ch/autohauser/assets/dsc_5262.jpeg">
   <meta property="og:image:alt" content="Jakob Hauser AG · autohauser® – Oftringen (AG)">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="autohauser® classics – Oldtimer &amp; Youngtimer">
   <meta name="twitter:description" content="Toprestaurierte und unrestaurierte Klassiker (Alfa Romeo 2000 GTV, Fiat 124 Abarth), Oldtimer-Unfallinstandstellung, Ankauf, Konsignation und YellowFox Diebstahlschutz.">
-  <meta name="twitter:image" content="https://vorschau.magnet-xs.ch/autohauser/images/blind-portait.jpg">
+  <meta name="twitter:image" content="https://vorschau.magnet-xs.ch/autohauser/assets/dsc_5262.jpeg">
   <style id="wp-modern-web-css">
     @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
     html { interpolate-size: allow-keywords; }
@@ -1528,7 +1537,7 @@ body.is-embedded .site-header { position: static; }
       "legalName": "Jakob Hauser AG",
       "description": "Jakob Hauser AG · autohauser® mit Sitz in Oftringen (AG, Schweiz) ist Ihr regionaler Ansprechpartner für qualifizierte Fachleistungen. Der Betrieb betreut Kundinnen und Kunden in Oftringen und der gesamten Region mit Schweizer Qualität und persönlicher Beratung.",
       "url": "https://vorschau.magnet-xs.ch/autohauser/",
-      "image": "https://vorschau.magnet-xs.ch/autohauser/images/blind-portait.jpg",
+      "image": "https://vorschau.magnet-xs.ch/autohauser/assets/dsc_5262.jpeg",
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "Äussere Luzernerstrasse 12",
@@ -1804,7 +1813,7 @@ body.is-embedded .site-header { position: static; }
             <div class="card-badge-row" style="margin-bottom:10px;">
               <span class="meta-badge">04.1974</span>
               <span class="meta-badge tabular">85'688 km garantiert</span>
-              <span class="meta-badge tabular">CHF 74'900.—</span>
+              <span class="meta-badge tabular">CHF 74'900.–</span>
             </div>
             <h3>Alfa Romeo 2000 GTV (Bertone)</h3>
             <p>Fahrzeug befindet sich im ungeschweissten Originalzustand mit Patina. Seit 32 Jahren im selben Besitz und somit aus 3. Hand, Kilometerstand garantiert.</p>
@@ -1835,7 +1844,7 @@ body.is-embedded .site-header { position: static; }
             <div class="card-badge-row" style="margin-bottom:10px;">
               <span class="meta-badge">05.1974</span>
               <span class="meta-badge tabular">99'200 km</span>
-              <span class="meta-badge tabular">CHF 84'900.—</span>
+              <span class="meta-badge tabular">CHF 84'900.–</span>
             </div>
             <h3>Fiat 124 Abarth (124 CSA)</h3>
             <p>Einer von ca. 250 weltweit noch existierenden 124 CSA (von 1'013 gebauten). Sehr seltene CH-Auslieferung aus 2. Hand im ungeschweissten Originalzustand, mit Colotti-Getriebe, Gruppe-4-Hardtop, 170 PS Gr.4-Spezifikation (Originalgetriebe &amp; Teile vorhanden).</p>
