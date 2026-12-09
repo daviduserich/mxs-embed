@@ -5272,7 +5272,7 @@ body.acp-dock-open #acp-draft-widget {
   }
   #acp-replace-section-modal,
   #acp-new-section-modal {
-    padding: 8px !important;
+    padding: 6px 8px !important;
   }
   #acp-replace-section-modal .acp-modal,
   #acp-new-section-modal .acp-modal {
@@ -5281,12 +5281,35 @@ body.acp-dock-open #acp-draft-widget {
     margin: auto !important;
     max-height: calc(100vh - 16px) !important;
   }
-  #acp-replace-section-modal .acp-modal > div,
-  #acp-new-section-modal .acp-modal > div {
+  #acp-new-section-modal .acp-modal {
+    padding: 10px 12px !important;
+    gap: 4px !important;
+    max-height: calc(100vh - 12px) !important;
+  }
+  #acp-replace-section-modal .acp-modal > div {
     margin-top: 0 !important;
     margin-bottom: 0 !important;
     padding-top: 6px !important;
     padding-bottom: 6px !important;
+  }
+  #acp-new-section-modal .acp-modal > div {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
+  }
+  #acp-new-section-modal #acp-new-sec-active-page-badge {
+    margin-top: 4px !important;
+    padding: 2px 8px !important;
+    font-size: 11px !important;
+  }
+  #acp-new-section-modal select,
+  #acp-new-section-modal input {
+    padding: 7px 10px !important;
+  }
+  #acp-new-section-modal label {
+    margin-bottom: 3px !important;
+    font-size: 12px !important;
   }
   #acp-replace-section-modal h3,
   #acp-new-section-modal h3 {
@@ -5294,14 +5317,18 @@ body.acp-dock-open #acp-draft-widget {
   }
   .acp-new-sec-grid {
     grid-template-columns: 1fr !important;
-    gap: 6px !important;
+    gap: 4px !important;
     margin-bottom: 0 !important;
   }
-  #acp-replace-code-input,
-  #acp-new-sec-code-input {
+  #acp-replace-code-input {
     height: 76px !important;
     min-height: 70px !important;
     padding: 8px 10px !important;
+  }
+  #acp-new-sec-code-input {
+    height: 54px !important;
+    min-height: 50px !important;
+    padding: 6px 10px !important;
   }
   #acp-log-modal .acp-modal {
     width: 96% !important;
@@ -5493,6 +5520,57 @@ body.acp-dock-open #acp-draft-widget {
 .acp-color-hex-input:focus {
   outline: none;
   border-color: #f0852d;
+}
+.acp-color-subrows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.acp-color-subrow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.acp-color-subrow-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+  line-height: 1.35;
+}
+.acp-color-auto-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  min-height: 36px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  flex-shrink: 0;
+}
+.acp-color-auto-btn:hover,
+.acp-color-auto-btn.is-active {
+  background: rgba(240, 133, 45, 0.18);
+  border-color: #f0852d;
+  color: #ffffff;
+}
+.acp-contrast-badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 4px;
+  max-width: 100%;
+  line-height: 1.35;
+  white-space: normal;
+  word-break: break-word;
 }
 .acp-hero-mode-switch {
   display: inline-flex;
@@ -6068,25 +6146,88 @@ body.acp-cockpit-light-mode .acp-inline-link-pdf-btn {
 /* AKTUELLES, SAISON-SEKTIONEN & AKTIONS-STOERER MODAL     */
 
 #acp-stoerer-modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(5, 8, 15, 0.82);
-  backdrop-filter: blur(6px);
-  z-index: 99990;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  background-color: #07090e !important;
+  background-image: radial-gradient(ellipse at 50% 0%, rgba(240, 133, 45, 0.06) 0%, transparent 70%) !important;
+  z-index: 99990 !important;
+  display: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  padding: 0 !important;
+  margin: 0 !important;
 }
 #acp-stoerer-modal.is-open {
-  display: flex !important;
+  display: block !important;
+  opacity: 1 !important;
 }
-#acp-stoerer-modal .acp-modal-dialog {
-  background: #0b101b;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+#acp-stoerer-modal .acp-modal-fullscreen {
+  height: auto !important;
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+#acp-stoerer-modal .acp-stoerer-sticky-head {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 40 !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+}
+#acp-stoerer-modal .acp-modal-body {
+  max-width: 1120px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 24px 32px 64px !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 18px !important;
+}
+.acp-stoerer-status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.acp-stoerer-status-line {
+  max-width: 620px;
+  line-height: 1.35;
+  margin-top: 0;
+  font-size: 12px;
+  color: #94a3b8;
+}
+#acp-stoerer-header-badge.acp-inline-edit-badge.is-online {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
+  color: #6ee7b7 !important;
+}
+#acp-stoerer-header-badge.acp-inline-edit-badge.is-published {
+  background: rgba(16, 185, 129, 0.24) !important;
+  border-color: rgba(52, 211, 153, 0.65) !important;
+  color: #a7f3d0 !important;
+}
+#acp-stoerer-header-badge.acp-inline-edit-badge.is-draft {
+  background: rgba(245, 158, 11, 0.18) !important;
+  border-color: rgba(245, 158, 11, 0.5) !important;
+  color: #fcd34d !important;
+}
+.acp-stoerer-subpage-note {
+  padding: 12px 14px;
   border-radius: 8px;
-  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75);
-  margin: auto;
+  background: rgba(59, 130, 246, 0.10);
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  color: #cbd5e1;
+  font-size: 12.5px;
+  line-height: 1.45;
+  display: none;
 }
 #acp-stoerer-sections-list {
   display: grid;
@@ -6432,6 +6573,16 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
   background: rgba(255, 255, 255, 0.12);
   border-color: rgba(255, 255, 255, 0.28);
 }
+.acp-inline-link-btn.is-danger {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.42);
+  color: #fca5a5;
+}
+.acp-inline-link-btn.is-danger:hover {
+  background: rgba(239, 68, 68, 0.24);
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #fee2e2;
+}
 .acp-inline-link-btn.is-primary {
   background: linear-gradient(135deg, #f0852d 0%, #d4651a 100%);
   border-color: rgba(255, 255, 255, 0.22);
@@ -6573,6 +6724,112 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
   }
 }
 
+
+/* === STICKY MODAL HEADERS & STOERER FULLSCREEN OVERRIDES === */
+.acp-modal-close svg {
+  flex-shrink: 0 !important;
+  min-width: 14px;
+  min-height: 14px;
+}
+#acp-replace-section-modal .acp-modal.acp-modal-has-sticky,
+#acp-new-section-modal .acp-modal.acp-modal-has-sticky,
+#acp-new-page-modal .acp-modal.acp-modal-has-sticky {
+  padding: 0 !important;
+  gap: 0 !important;
+  max-height: 90vh !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+#acp-replace-section-modal .acp-modal.acp-modal-has-sticky > .acp-modal-sticky-head,
+#acp-new-section-modal .acp-modal.acp-modal-has-sticky > .acp-modal-sticky-head,
+#acp-new-page-modal .acp-modal.acp-modal-has-sticky > .acp-modal-sticky-head {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 25 !important;
+  background: rgba(11, 16, 27, 0.96) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  padding: 16px 24px !important;
+  margin: 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 8px 8px 0 0 !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+  flex-shrink: 0 !important;
+}
+#acp-replace-section-modal .acp-modal.acp-modal-has-sticky > .acp-modal-scroll-pad,
+#acp-new-section-modal .acp-modal.acp-modal-has-sticky > .acp-modal-scroll-pad,
+#acp-new-page-modal .acp-modal.acp-modal-has-sticky > .acp-modal-scroll-pad {
+  padding: 18px 24px 24px !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+@media (max-width: 768px) {
+  #acp-stoerer-modal .acp-modal-body {
+    padding: 16px 14px 48px !important;
+  }
+  #acp-stoerer-modal .acp-stoerer-sticky-head {
+    padding: 8px 12px !important;
+    gap: 6px !important;
+  }
+  #acp-stoerer-modal .acp-stoerer-sticky-head .acp-modal-kicker {
+    font-size: 10px !important;
+    margin-bottom: 2px !important;
+  }
+  #acp-stoerer-modal .acp-stoerer-sticky-head .acp-modal-heading {
+    font-size: 15px !important;
+    line-height: 1.2 !important;
+  }
+  #acp-stoerer-modal .acp-stoerer-sticky-head .acp-stoerer-status-row {
+    margin-top: 4px !important;
+    gap: 6px !important;
+  }
+  #acp-stoerer-modal .acp-stoerer-sticky-head .acp-modal-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  #acp-stoerer-modal .acp-stoerer-sticky-head .acp-dock-btn {
+    padding: 6px 8px !important;
+    min-height: 36px !important;
+    width: 100% !important;
+    white-space: normal !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #acp-stoerer-modal .acp-stoerer-sticky-head .acp-dock-btn-title {
+    font-size: 11.5px !important;
+  }
+  #acp-stoerer-modal .acp-stoerer-sticky-head .acp-dock-btn-sub {
+    display: none !important;
+  }
+  #acp-replace-section-modal .acp-modal.acp-modal-has-sticky,
+  #acp-new-section-modal .acp-modal.acp-modal-has-sticky,
+  #acp-new-page-modal .acp-modal.acp-modal-has-sticky {
+    padding: 0 !important;
+    gap: 0 !important;
+    max-height: 92dvh !important;
+  }
+  #acp-replace-section-modal .acp-modal.acp-modal-has-sticky > .acp-modal-sticky-head,
+  #acp-new-section-modal .acp-modal.acp-modal-has-sticky > .acp-modal-sticky-head,
+  #acp-new-page-modal .acp-modal.acp-modal-has-sticky > .acp-modal-sticky-head {
+    padding: 12px 14px !important;
+    margin: 0 !important;
+  }
+  #acp-replace-section-modal .acp-modal.acp-modal-has-sticky > .acp-modal-scroll-pad,
+  #acp-new-section-modal .acp-modal.acp-modal-has-sticky > .acp-modal-scroll-pad,
+  #acp-new-page-modal .acp-modal.acp-modal-has-sticky > .acp-modal-scroll-pad {
+    padding: 12px 14px 18px !important;
+    margin: 0 !important;
+    gap: 10px !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -6801,6 +7058,10 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
           <span>Text angleichen</span>
         </button>
+        <button type="button" id="acp-btn-inline-link-remove" class="acp-inline-link-btn is-danger" onclick="acpRemoveActiveInlineLink()" style="display:none;" title="Ausgewählten Button oder Link aus dieser Sektion entfernen">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Entfernen</span>
+        </button>
         <button type="button" id="acp-btn-inline-link-close" class="acp-inline-link-close" onclick="acpDeselectInlineLink()" title="Link-Leiste schliessen (ESC)">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
@@ -6933,18 +7194,19 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
 
 <!-- MODAL: SEKTION ERSETZEN & TEXT/CODE EINFÜGEN -->
 <div id="acp-replace-section-modal" class="acp-modal-backdrop" onclick="if(event.target===this)acpCloseReplaceSectionModal()">
-  <div class="acp-modal">
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:14px; gap:12px;">
+  <div class="acp-modal acp-modal-has-sticky">
+    <div class="acp-modal-sticky-head">
       <div>
         <span class="acp-modal-kicker">WEBPILOT STUDIO · INHALT ODER CODE EINSETZEN</span>
         <h3 style="color:#fff; font-size:18px; margin:2px 0 0 0; font-weight:700; font-family:'Plus Jakarta Sans','Inter',sans-serif;" id="acp-replace-modal-title">Abschnitt bearbeiten</h3>
       </div>
-      <button type="button" class="acp-btn-close" onclick="acpCloseReplaceSectionModal()">
+      <button type="button" class="acp-btn-close" onclick="acpCloseReplaceSectionModal()" title="Schliessen (ESC)">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         <span>Schliessen</span>
       </button>
     </div>
 
+    <div class="acp-modal-scroll-pad">
     <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:12px 16px; font-size:13px; color:#cbd5e1; line-height:1.5; display:flex; align-items:flex-start; gap:10px;">
       <span style="color:#ffa858; flex-shrink:0; margin-top:2px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
       <span><strong>So funktioniert's:</strong> Kopiere den neuen Text oder HTML-Abschnitt aus ChatGPT oder Claude und füge ihn unten mit <strong>Strg + V</strong> ein. Das System prüft den Aufbau automatisch und speichert die Änderung dauerhaft.</span>
@@ -6989,24 +7251,26 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
         <span>Änderung jetzt live speichern</span>
       </button>
     </div>
+    </div>
   </div>
 </div>
 
 <!-- MODAL: NEUE SEKTION MIT KI ERSTELLEN -->
 <div id="acp-new-section-modal" class="acp-modal-backdrop" onclick="if(event.target===this)acpCloseNewSectionModal()" style="display:none; z-index:4000;">
-  <div class="acp-modal" style="max-width:820px; margin:40px auto; padding:28px;">
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:18px; gap:12px;">
+  <div class="acp-modal acp-modal-has-sticky" style="max-width:820px; margin:40px auto;">
+    <div class="acp-modal-sticky-head">
       <div>
         <span class="acp-modal-kicker">WEBPILOT STUDIO · NEUEN ABSCHNITT ERSTELLEN</span>
-        <h3 style="color:#fff; font-size:19px; margin-top:2px; font-family:'Plus Jakarta Sans','Inter',sans-serif;">Neue Sektion mit KI erstellen</h3>
+        <h3 style="color:#fff; font-size:19px; margin:2px 0 0 0; font-family:'Plus Jakarta Sans','Inter',sans-serif;">Neue Sektion mit KI erstellen</h3>
         <div id="acp-new-sec-active-page-badge" style="display:inline-flex; align-items:center; gap:6px; margin-top:8px; padding:4px 10px; border-radius:4px; background:rgba(249,115,22,0.12); border:1px solid rgba(249,115,22,0.28); color:#fdba74; font-size:12px; font-weight:600;">Aktive Seite: Hauptseite (index.html)</div>
       </div>
-      <button type="button" class="acp-btn-close" onclick="acpCloseNewSectionModal()">
+      <button type="button" class="acp-btn-close" onclick="acpCloseNewSectionModal()" title="Schliessen (ESC)">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         <span>Schliessen</span>
       </button>
     </div>
-    
+
+    <div class="acp-modal-scroll-pad">
     <div class="acp-new-sec-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
       <div>
         <label style="display:block; font-size:12.5px; font-weight:600; color:#cbd5e1; margin-bottom:6px;">1. Position im Seitenfluss</label>
@@ -7041,6 +7305,7 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
         <span>Neue Sektion online stellen</span>
       </button>
+    </div>
     </div>
   </div>
 </div>
@@ -7087,8 +7352,8 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
 
 <!-- MODAL: NEUE UNTERSEITE ANLEGEN (STARTER ODER KI-PROMPT) -->
 <div id="acp-new-page-modal" class="acp-modal-backdrop" onclick="if(event.target===this)acpCloseNewPageModal()" style="display:none; z-index:5000;">
-  <div class="acp-modal">
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:14px; margin-bottom:16px; gap:12px;">
+  <div class="acp-modal acp-modal-has-sticky">
+    <div class="acp-modal-sticky-head">
       <div>
         <span class="acp-modal-kicker">WEBPILOT STUDIO · NEUE UNTERSEITE ANLEGEN</span>
         <h3 style="color:#fff; font-size:19px; margin:2px 0 0 0; font-weight:700; font-family:'Plus Jakarta Sans','Inter',sans-serif;">Neue Seite anlegen</h3>
@@ -7100,6 +7365,7 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
       </button>
     </div>
 
+    <div class="acp-modal-scroll-pad">
     <div class="acp-np-grid">
       <div>
         <label for="acp-np-title" style="display:block; font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:6px;">Seitentitel *</label>
@@ -7166,6 +7432,7 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
         <span>Seite anlegen &amp; live schalten</span>
       </button>
+    </div>
     </div>
   </div>
 </div>
@@ -7938,6 +8205,7 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
               <button type="button" class="acp-style-axis-btn" data-axis="typo" data-val="warm_humanist" onclick="acpSelectStyleMatrixAxis('typo','warm_humanist')">Lora Humanist</button>
               <button type="button" class="acp-style-axis-btn" data-axis="typo" data-val="swiss_geometric" onclick="acpSelectStyleMatrixAxis('typo','swiss_geometric')">Plus Jakarta Sans</button>
               <button type="button" class="acp-style-axis-btn" data-axis="typo" data-val="craft_grotesk" onclick="acpSelectStyleMatrixAxis('typo','craft_grotesk')">Space Grotesk</button>
+              <button type="button" class="acp-style-axis-btn" data-axis="typo" data-val="spartan_inter" onclick="acpSelectStyleMatrixAxis('typo','spartan_inter')">League Spartan + Inter</button>
             </div>
           </div>
         </div>
@@ -7976,8 +8244,27 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
             </div>
             <div class="acp-color-controls">
               <input type="color" id="acp-col-picker-primary" class="acp-color-picker-input" value="#8c6747" oninput="acpOnColorInput('primary', this.value)" aria-label="Primärfarbe wählen">
-              <input type="text" id="acp-col-hex-primary" class="acp-color-hex-input" value="#8c6747" maxlength="7" oninput="acpOnHexInput('primary', this.value)" aria-label="Primärfarbe Hex-Code">
-              <span id="acp-primary-contrast-badge" style="font-size:11.5px; font-weight:600; padding:4px 8px; border-radius:4px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); color:#cbd5e1; white-space:nowrap;">Buttontext: #ffffff (Kontrast 5.1:1 · AA)</span>
+              <input type="text" id="acp-col-hex-primary" class="acp-color-hex-input" value="#8c6747" maxlength="7" oninput="acpOnHexInput('primary', this.value)" onblur="acpOnHexBlur('primary')" aria-label="Primärfarbe Hex-Code">
+            </div>
+            <div class="acp-color-subrows">
+              <div class="acp-color-subrow">
+                <div class="acp-color-subrow-label">Schrift auf Buttons (<code>--primary-ink</code>)</div>
+                <div class="acp-color-controls">
+                  <button type="button" id="acp-btn-auto-primaryInk" class="acp-color-auto-btn is-active" onclick="acpResetAutoColor('primaryInk')" title="Kontrastfarbe automatisch nach WCAG AA berechnen">Auto</button>
+                  <input type="color" id="acp-col-picker-primaryInk" class="acp-color-picker-input" value="#ffffff" oninput="acpOnColorInput('primaryInk', this.value)" aria-label="Button-Schriftfarbe wählen">
+                  <input type="text" id="acp-col-hex-primaryInk" class="acp-color-hex-input" value="" maxlength="7" placeholder="Auto" oninput="acpOnHexInput('primaryInk', this.value)" onblur="acpOnHexBlur('primaryInk')" aria-label="Button-Schriftfarbe Hex-Code" style="width:98px;">
+                  <span id="acp-primary-contrast-badge" class="acp-contrast-badge" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); color:#cbd5e1;">Buttontext: #ffffff (Kontrast 5.1:1 · AA)</span>
+                </div>
+              </div>
+              <div class="acp-color-subrow">
+                <div class="acp-color-subrow-label">Akzent-Text auf hellem Grund (<code>--primary-on-light</code>)</div>
+                <div class="acp-color-controls">
+                  <button type="button" id="acp-btn-auto-primaryOnLight" class="acp-color-auto-btn is-active" onclick="acpResetAutoColor('primaryOnLight')" title="Akzent-Textfarbe für helle Flächen automatisch bis AA abdunkeln">Auto</button>
+                  <input type="color" id="acp-col-picker-primaryOnLight" class="acp-color-picker-input" value="#8c6747" oninput="acpOnColorInput('primaryOnLight', this.value)" aria-label="Akzent-Textfarbe auf hellem Grund wählen">
+                  <input type="text" id="acp-col-hex-primaryOnLight" class="acp-color-hex-input" value="" maxlength="7" placeholder="Auto" oninput="acpOnHexInput('primaryOnLight', this.value)" onblur="acpOnHexBlur('primaryOnLight')" aria-label="Akzent-Textfarbe auf hellem Grund Hex-Code" style="width:98px;">
+                  <span id="acp-primary-onlight-badge" class="acp-contrast-badge" style="background:#ffffff; border:1px solid rgba(15,23,42,0.18); color:#8c6747;">Auf Hell: #8c6747 (Kontrast 5.1:1 · AA)</span>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -7991,7 +8278,7 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
             </div>
             <div class="acp-color-controls">
               <input type="color" id="acp-col-picker-heroBg" class="acp-color-picker-input" value="#2c3140" oninput="acpOnColorInput('heroBg', this.value)" aria-label="Startbühne Hintergrundfarbe wählen">
-              <input type="text" id="acp-col-hex-heroBg" class="acp-color-hex-input" value="#2c3140" maxlength="7" oninput="acpOnHexInput('heroBg', this.value)" aria-label="Startbühne Hintergrund Hex-Code">
+              <input type="text" id="acp-col-hex-heroBg" class="acp-color-hex-input" value="#2c3140" maxlength="7" oninput="acpOnHexInput('heroBg', this.value)" onblur="acpOnHexBlur('heroBg')" aria-label="Startbühne Hintergrund Hex-Code">
               <button type="button" class="acp-hero-mode-btn" onclick="acpSwitchHeroBrightness('light')" title="Startbühne hell &amp; freundlich mit dunkler Schrift">Hell</button>
               <button type="button" class="acp-hero-mode-btn" onclick="acpSwitchHeroBrightness('dark')" title="Startbühne dunkel mit heller Schrift">Dunkel</button>
             </div>
@@ -8007,7 +8294,7 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
             </div>
             <div class="acp-color-controls">
               <input type="color" id="acp-col-picker-heroText" class="acp-color-picker-input" value="#ffffff" oninput="acpOnColorInput('heroText', this.value)" aria-label="Startbühne Textfarbe wählen">
-              <input type="text" id="acp-col-hex-heroText" class="acp-color-hex-input" value="#ffffff" maxlength="7" oninput="acpOnHexInput('heroText', this.value)" aria-label="Startbühne Textfarbe Hex-Code">
+              <input type="text" id="acp-col-hex-heroText" class="acp-color-hex-input" value="#ffffff" maxlength="7" oninput="acpOnHexInput('heroText', this.value)" onblur="acpOnHexBlur('heroText')" aria-label="Startbühne Textfarbe Hex-Code">
             </div>
           </div>
 
@@ -8021,7 +8308,7 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
             </div>
             <div class="acp-color-controls">
               <input type="color" id="acp-col-picker-bodyBg" class="acp-color-picker-input" value="#f8f4ef" oninput="acpOnColorInput('bodyBg', this.value)" aria-label="Haupt-Seitenhintergrund wählen">
-              <input type="text" id="acp-col-hex-bodyBg" class="acp-color-hex-input" value="#f8f4ef" maxlength="7" oninput="acpOnHexInput('bodyBg', this.value)" aria-label="Haupt-Seitenhintergrund Hex-Code">
+              <input type="text" id="acp-col-hex-bodyBg" class="acp-color-hex-input" value="#f8f4ef" maxlength="7" oninput="acpOnHexInput('bodyBg', this.value)" onblur="acpOnHexBlur('bodyBg')" aria-label="Haupt-Seitenhintergrund Hex-Code">
             </div>
           </div>
 
@@ -8035,7 +8322,7 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
             </div>
             <div class="acp-color-controls">
               <input type="color" id="acp-col-picker-cardBg" class="acp-color-picker-input" value="#ffffff" oninput="acpOnColorInput('cardBg', this.value)" aria-label="Karten-Flächenfarbe wählen">
-              <input type="text" id="acp-col-hex-cardBg" class="acp-color-hex-input" value="#ffffff" maxlength="7" oninput="acpOnHexInput('cardBg', this.value)" aria-label="Karten-Flächenfarbe Hex-Code">
+              <input type="text" id="acp-col-hex-cardBg" class="acp-color-hex-input" value="#ffffff" maxlength="7" oninput="acpOnHexInput('cardBg', this.value)" onblur="acpOnHexBlur('cardBg')" aria-label="Karten-Flächenfarbe Hex-Code">
             </div>
           </div>
 
@@ -8049,9 +8336,9 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
             </div>
             <div class="acp-color-controls">
               <input type="color" id="acp-col-picker-footerBg" class="acp-color-picker-input" value="#2c3140" oninput="acpOnColorInput('footerBg', this.value)" aria-label="Footer Hintergrundfarbe wählen">
-              <input type="text" id="acp-col-hex-footerBg" class="acp-color-hex-input" value="#2c3140" maxlength="7" oninput="acpOnHexInput('footerBg', this.value)" aria-label="Footer Hintergrund Hex-Code">
+              <input type="text" id="acp-col-hex-footerBg" class="acp-color-hex-input" value="#2c3140" maxlength="7" oninput="acpOnHexInput('footerBg', this.value)" onblur="acpOnHexBlur('footerBg')" aria-label="Footer Hintergrund Hex-Code">
               <input type="color" id="acp-col-picker-footerText" class="acp-color-picker-input" value="#d5dae2" oninput="acpOnColorInput('footerText', this.value)" title="Footer Textfarbe" aria-label="Footer Textfarbe wählen">
-              <input type="text" id="acp-col-hex-footerText" class="acp-color-hex-input" value="#d5dae2" maxlength="7" oninput="acpOnHexInput('footerText', this.value)" aria-label="Footer Textfarbe Hex-Code" style="width:98px;">
+              <input type="text" id="acp-col-hex-footerText" class="acp-color-hex-input" value="#d5dae2" maxlength="7" oninput="acpOnHexInput('footerText', this.value)" onblur="acpOnHexBlur('footerText')" aria-label="Footer Textfarbe Hex-Code" style="width:98px;">
             </div>
           </div>
         </div>
@@ -8227,23 +8514,56 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
 <!-- [MODAL]: AKTUELLES, SAISON-SEKTIONEN & AKTIONS-STOERER   -->
 <!-- ======================================================= -->
 <div class="acp-modal-backdrop" id="acp-stoerer-modal" onclick="if(event.target===this) acpCloseStoererModal()">
-  <div class="acp-modal-dialog" style="max-width:940px; width:95%; max-height:90vh; display:flex; flex-direction:column;">
-    <div class="acp-modal-header" style="display:flex; align-items:center; justify-content:space-between; padding:16px 22px; border-bottom:1px solid rgba(255,255,255,0.1);">
-      <div style="display:flex; align-items:center; gap:10px;">
-        <span style="display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; background:rgba(245,158,11,0.18); color:#fde68a; border:1px solid rgba(245,158,11,0.4);">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+  <div class="acp-modal acp-modal-fullscreen">
+    <div class="acp-modal-head acp-stoerer-sticky-head">
+      <div style="display:flex; align-items:flex-start; gap:12px; min-width:0;">
+        <span style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:8px; background:rgba(245,158,11,0.18); color:#fde68a; border:1px solid rgba(245,158,11,0.4); flex-shrink:0; margin-top:2px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
         </span>
-        <div>
-          <h3 style="margin:0; font-size:16px; font-weight:800; color:#f8fafc;">Aktuelles, Saison-Sektionen &amp; Aktions-Störer</h3>
-          <div style="font-size:12px; color:#94a3b8;">Seiten-Abschnitte ein-/ausblenden und optionalen Aktions-Störer steuern</div>
+        <div style="min-width:0;">
+          <div class="acp-modal-kicker">WEBPILOT STUDIO · AKTUELLES &amp; AKTIONS-STÖRER</div>
+          <h3 class="acp-modal-heading">Aktuelles, Saison-Sektionen &amp; Aktions-Störer</h3>
+          <div class="acp-stoerer-status-row">
+            <span id="acp-stoerer-header-badge" class="acp-inline-edit-badge is-online" style="display:inline-flex;align-items:center;gap:6px;">
+              <span id="acp-stoerer-header-pill">ÖFFENTLICH ONLINE</span>
+            </span>
+            <div id="acp-stoerer-save-status" class="acp-stoerer-status-line">Änderungen hier werden erst nach Klick auf «Online stellen» öffentlich.</div>
+          </div>
         </div>
       </div>
-      <button type="button" class="acp-modal-close" onclick="acpCloseStoererModal()" aria-label="Schliessen" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); color:#cbd5e1; width:32px; height:32px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
+      <div class="acp-modal-actions">
+        <button type="button" class="acp-dock-btn acp-dock-btn-publish is-idle" id="acp-btn-save-stoerer" onclick="acpSaveSeasonalStoerer()" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="acp-dock-btn-copy">
+            <span id="acp-btn-save-stoerer-lbl" class="acp-dock-btn-title">Online stellen</span>
+            <span id="acp-btn-save-stoerer-sub" class="acp-dock-btn-sub">In ca. 30 Sek. öffentlich sichtbar</span>
+          </span>
+        </button>
+        <button type="button" class="acp-dock-btn acp-dock-btn-draft is-idle" id="acp-btn-draft-stoerer" onclick="acpSaveStoererDraft()" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span class="acp-dock-btn-copy">
+            <span id="acp-btn-draft-stoerer-lbl" class="acp-dock-btn-title">Als Entwurf speichern</span>
+            <span id="acp-btn-draft-stoerer-sub" class="acp-dock-btn-sub">Nicht öffentlich · später weiterarbeiten</span>
+          </span>
+        </button>
+        <button type="button" class="acp-dock-btn acp-dock-btn-discard is-idle" id="acp-btn-discard-stoerer" onclick="acpDiscardStoererEdits()" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          <span class="acp-dock-btn-copy">
+            <span id="acp-btn-discard-stoerer-lbl" class="acp-dock-btn-title">Änderungen verwerfen</span>
+            <span id="acp-btn-discard-stoerer-sub" class="acp-dock-btn-sub">Zurück zum öffentlichen Stand</span>
+          </span>
+        </button>
+        <button type="button" class="acp-dock-btn acp-dock-btn-close" id="acp-btn-close-stoerer" onclick="acpCloseStoererModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span class="acp-dock-btn-copy">
+            <span class="acp-dock-btn-title">Schliessen</span>
+            <span class="acp-dock-btn-sub">Fenster verlassen</span>
+          </span>
+        </button>
+      </div>
     </div>
 
-    <div class="acp-modal-body" style="padding:18px 22px; overflow-y:auto; display:flex; flex-direction:column; gap:18px;">
+    <div class="acp-modal-body">
       <!-- TEIL A: SAISON- & AKTIONS-SEKTIONEN -->
       <div style="background:#090d16; border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:14px 16px;">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
@@ -8256,8 +8576,12 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
         <div id="acp-stoerer-sections-list" class="acp-stoerer-sec-list"></div>
       </div>
 
+      <div id="acp-stoerer-subpage-note" class="acp-stoerer-subpage-note">
+        <strong>Hinweis für diese Unterseite:</strong> Der überlagernde Hero-Aktions-Störer befindet sich auf der Startseite (<code>index.html</code>). Auf dieser Seite steuerst du hier oben direkt die Sichtbarkeit und Auto-Datumsplanung deiner Abschnitte.
+      </div>
+
       <!-- TEIL B: ÜBERLAGERNDER AKTIONS-STÖRER -->
-      <div style="background:#090d16; border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:14px 16px;">
+      <div id="acp-stoerer-teil-b" style="background:#090d16; border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:14px 16px;">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; flex-wrap:wrap;">
           <div>
             <div style="font-size:13.5px; font-weight:800; color:#f8fafc;">2. Überlagernder Aktions-Störer (Hero-Siegel / Plakette)</div>
@@ -8294,22 +8618,22 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
               <div>
                 <label for="acp-stoerer-line1" style="display:block; font-size:11.5px; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Zeile 1 (Kicker oben)</label>
-                <input type="text" id="acp-stoerer-line1" value="AKTUELLER HINWEIS" oninput="acpUpdateStoererLivePreview()" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 10px; font-size:12.5px;">
+                <input type="text" id="acp-stoerer-line1" value="AKTUELLER HINWEIS" oninput="acpUpdateStoererLivePreview(true)" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 10px; font-size:12.5px;">
               </div>
               <div>
                 <label for="acp-stoerer-line2" style="display:block; font-size:11.5px; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Zeile 2 (Haupttitel)</label>
-                <input type="text" id="acp-stoerer-line2" value="Ihr Aktions-Titel" oninput="acpUpdateStoererLivePreview()" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 10px; font-size:12.5px; font-weight:700;">
+                <input type="text" id="acp-stoerer-line2" value="Ihr Aktions-Titel" oninput="acpUpdateStoererLivePreview(true)" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 10px; font-size:12.5px; font-weight:700;">
               </div>
             </div>
 
             <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
               <div>
                 <label for="acp-stoerer-line3" style="display:block; font-size:11.5px; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Zeile 3 (Subline / Aktion)</label>
-                <input type="text" id="acp-stoerer-line3" value="Mehr erfahren ↓" oninput="acpUpdateStoererLivePreview()" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 10px; font-size:12.5px;">
+                <input type="text" id="acp-stoerer-line3" value="Mehr erfahren ↓" oninput="acpUpdateStoererLivePreview(true)" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 10px; font-size:12.5px;">
               </div>
               <div>
                 <label for="acp-stoerer-target-select" style="display:block; font-size:11.5px; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Sprungziel beim Klick</label>
-                <select id="acp-stoerer-target-select" onchange="acpUpdateStoererLivePreview()" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 8px; font-size:12px;"></select>
+                <select id="acp-stoerer-target-select" onchange="acpUpdateStoererLivePreview(true)" style="width:100%; height:34px; background:#05080f; border:1px solid rgba(255,255,255,0.16); border-radius:4px; color:#f8fafc; padding:0 8px; font-size:12px;"></select>
               </div>
               <div>
                 <label for="acp-stoerer-theme-select" style="display:block; font-size:11.5px; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Farb-Akzent</label>
@@ -8339,25 +8663,6 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
       </div>
     </div>
 
-    <div class="acp-modal-footer" style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 22px; border-top:1px solid rgba(255,255,255,0.1); background:#070a12; border-radius:0 0 8px 8px;">
-      <div style="font-size:12px; color:#94a3b8; max-width:420px;" id="acp-stoerer-save-status">Änderungen hier werden erst nach Klick auf «Online stellen» öffentlich.</div>
-      <div style="display:flex; align-items:stretch; gap:10px;">
-        <button type="button" class="acp-dock-btn acp-dock-btn-close" onclick="acpCloseStoererModal()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          <span class="acp-dock-btn-copy">
-            <span class="acp-dock-btn-title">Abbrechen</span>
-            <span class="acp-dock-btn-sub">Nichts ändern</span>
-          </span>
-        </button>
-        <button type="button" class="acp-dock-btn acp-dock-btn-publish" id="acp-btn-save-stoerer" onclick="acpSaveSeasonalStoerer()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
-          <span class="acp-dock-btn-copy">
-            <span id="acp-btn-save-stoerer-lbl" class="acp-dock-btn-title">Online stellen</span>
-            <span class="acp-dock-btn-sub">In ca. 30 Sek. öffentlich sichtbar</span>
-          </span>
-        </button>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -8730,7 +9035,7 @@ function acpFetchServerLog() {
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
 var ACP_COCKPIT_VERSION = "v4.0.0";
-var ACP_COCKPIT_BUILD = "2026-12-08 15:02";
+var ACP_COCKPIT_BUILD = "2026-12-09 16:22";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -8822,6 +9127,20 @@ var ACP_FIXED_SECTION_IDS = {
   "footer": true,
   "site-footer": true
 };
+function acpGetFixedHandleTooltip(sec) {
+  var sidLow = String((sec && sec.id) || "").toLowerCase();
+  var tagLow = String((sec && sec.tag) || "").toLowerCase();
+  if (sidLow === "top-bar" || sidLow === "header" || sidLow === "site-header" || tagLow === "header") {
+    return "Fixiert: Hauptnavigation bleibt immer oben";
+  }
+  if (sidLow === "footer" || sidLow === "site-footer" || tagLow === "footer") {
+    return "Fixiert: Fusszeile bleibt immer ganz unten";
+  }
+  if (sidLow === "top-strip" || sidLow === "pikett-bar" || sidLow === "trust-strip") {
+    return "Fixiert: Oberes Infoband bleibt immer oben";
+  }
+  return "Fixierter Seiten-Bereich";
+}
 var acpCurrentPageLoadGen = 0;
 var acpReplaceSectionInFlight = false;
 var acpReplaceUserEdited = false;
@@ -8963,6 +9282,7 @@ function acpRenderAirbagStatusMessage(statusEl, kind, titlePrefix, messageText, 
 }
 var acpSelectedInlineLink = null;
 var acpInlineLinkOrigHref = "";
+var acpInlineRemoving = false;
 var acpInlineCurrentDoc = null;
 
 function acpEscapeHtml(str) {
@@ -9032,6 +9352,11 @@ function acpUpdateBodyModalClass() {
 // ESC Taste schliesst Tausch-Modus und alle Modals
 document.addEventListener("keydown", function(e) {
   if (e.key === "Escape") {
+    var stm = document.getElementById("acp-stoerer-modal");
+    if (stm && stm.classList.contains("is-open")) {
+      acpCloseStoererModal();
+      return;
+    }
     var im = document.getElementById("acp-images-modal");
     if (im && im.classList.contains("is-open")) {
       acpCloseImagesModal();
@@ -9399,6 +9724,7 @@ function acpSyncCockpitToIframeLocation(frame) {
     if (typeof acpCloseRemoveSectionModal === "function") acpCloseRemoveSectionModal(true);
     if (acpReplaceAbortCtrl) { try { acpReplaceAbortCtrl.abort(); } catch(_) {} acpReplaceAbortCtrl = null; }
     if (acpNewAbortCtrl) { try { acpNewAbortCtrl.abort(); } catch(_) {} acpNewAbortCtrl = null; }
+    if (typeof acpResetStoererOnPageSwitch === "function") acpResetStoererOnPageSwitch();
     activeJobId = matchedJob.id;
     renderJobPicker();
     acpUpdateStageForJob(matchedJob);
@@ -9425,6 +9751,7 @@ function acpSwitchJob(jobId, forceReload) {
   if (typeof acpCloseRemoveSectionModal === "function") acpCloseRemoveSectionModal(true);
   if (acpReplaceAbortCtrl) { try { acpReplaceAbortCtrl.abort(); } catch(_) {} acpReplaceAbortCtrl = null; }
   if (acpNewAbortCtrl) { try { acpNewAbortCtrl.abort(); } catch(_) {} acpNewAbortCtrl = null; }
+  if (typeof acpResetStoererOnPageSwitch === "function") acpResetStoererOnPageSwitch();
   if (acpMediaPickerContext && typeof acpCloseImagesModal === "function") acpCloseImagesModal();
   if (typeof acpDeselectInlineLink === "function") acpDeselectInlineLink();
   if (acpSyncPollTimer) {
@@ -9501,6 +9828,7 @@ function acpSwitchJob(jobId, forceReload) {
       }
       frame.src = targetSrc;
       frame.onload = function() {
+        acpMediaPickerContext = null;
         frame.style.opacity = "1";
         if (typeof acpCurrentDesignState !== "undefined") {
           acpCurrentDesignState.heroBgTouched = false;
@@ -9695,7 +10023,9 @@ function acpOpenMediaPicker(ctx) {
   acpMediaPickerContext = {
     type: wantType,
     targetEl: ctx.targetEl,
-    doc: ctx.doc || null
+    doc: ctx.doc || null,
+    isPlaceholderBox: !!ctx.isPlaceholderBox,
+    pageLoadGen: (typeof ctx.pageLoadGen === "number" ? ctx.pageLoadGen : acpCurrentPageLoadGen)
   };
 
   var banner = document.getElementById("acp-media-picker-banner");
@@ -12782,7 +13112,8 @@ function acpScanAndRenderSections(options) {
       if (showReorderBtns && sec.isMovable) {
         handleHtml = '<span class="acp-sec-drag-handle" title="Ziehen zum Umsortieren" aria-label="Zeile ziehen">' + ACP_ICONS.grip + '</span>';
       } else if (!sec.isMovable) {
-        handleHtml = '<span class="acp-sec-fixed-handle" title="Fester Seiten-Bereich" aria-label="Fixiert">' + ACP_ICONS.lock + '</span>';
+        var lockTip = acpGetFixedHandleTooltip(sec);
+        handleHtml = '<span class="acp-sec-fixed-handle" title="' + acpEscapeHtml(lockTip) + '" aria-label="' + acpEscapeHtml(lockTip) + '">' + ACP_ICONS.lock + '</span>';
       }
     }
 
@@ -12922,13 +13253,13 @@ function acpBuildSectionCoachPrompt(targetSecId) {
 "================================================================================\n" +
 "VERBINDLICHE SCHWEIZER SPRACH- & DESIGN-DOKTRIN:\n" +
 "================================================================================\n" +
-"- Sprache: Authentisches Schweizer Hochdeutsch (100% Verbot von \"\u00df\", verwende immer \"ss\").\n" +
+(promptRules.indexOf("Schweizer Hochdeutsch") === -1 ? "- Sprache: Authentisches Schweizer Hochdeutsch (100% Verbot von \"\u00df\", verwende immer \"ss\").\n" : "") +
 promptRules + "\n" +
 "- Schweizer Typografie: Nutze die Klassen (.section-wrap, .section-inner, .section-kicker, .section-title, .section-desc).\n" +
 "- Kicker- & Sprach-Regel: <span class=\"section-kicker\">Kicker-Text</span> ist 100% freistehend, linksbündig in der Marken-Schriftart (ohne Box, ohne Vor-Strich, ohne JetBrains Mono). Keine englischen Gedankenstriche (—), sondern Komma, Doppelpunkt oder kurzer Schweizer Halbgeviertstrich (–).\n" +
 "- FLUIDE GRID-DOKTRIN (KEINE INLINE-GRIDS): Verwende NIEMALS inline style=\"grid-template-columns: ...\"! Das WebPilot-Design-System nutzt automatische fluide Grids 'repeat(auto-fit, minmax(300px, 1fr))'. Ob du 1, 2, 3 oder 4 Kacheln hast – das System verteilt sie auf Desktop automatisch gleichmässig über die volle Breite und bricht auf Smartphones automatisch sauber auf 1 Spalte um. Inline-Grids zerstören das Mobile-Layout!\n" +
 "- Fluchtlinie: max-width 1100px mit margin 0 auto.\n" +
-"- Bilder: Relative Pfade wie \"images/[dateiname.jpg]\".\n\n" +
+"- BILDER & PLATZHALTER (STRIKT): Nutze für Bilder vorrangig echte vorhandene \"images/...\"-Dateipfade dieser Website als <img> mit eindeutigem data-slot=\"...\". Wenn ausdrücklich ein leerer Bildplatzhalter angelegt werden soll, nutze IMMER ein <div data-acp-image-placeholder=\"true\" data-slot=\"<eindeutiger_slot_name>\" style=\"aspect-ratio:4/3; border:1px dashed rgba(148,163,184,0.45); border-radius:12px; display:flex; align-items:center; justify-content:center; padding:24px;\">Bildplatzhalter</div> (oder ein echtes Kundenbild-<img>). Vergib pro Bildstelle zwingend einen eigenen, einmaligen data-slot (niemals denselben data-slot doppelt auf einer Seite verwenden!). Verwende NIEMALS 1x1-data:image/gif;base64-Pixel und NIEMALS unerkannte SVG-Attrappen ohne data-acp-image-placeholder=\"true\"!\n" + "\n" +
 
 "================================================================================\n" +
 "AKTUELLER QUELLTEXT DIESER SEKTION (ZUR ANALYSE):\n" +
@@ -13142,9 +13473,25 @@ function acpCleanSectionElementForExport(secEl, secId) {
     imgs[k].removeAttribute("data-acp-current-src");
     imgs[k].classList.remove("acp-img-selected", "acp-img-warn-quality", "acp-img-low-quality");
   }
-  clone.classList.remove("acp-inline-dirty-section");
+  var phBoxes = clone.querySelectorAll("[data-acp-placeholder-box], .acp-placeholder-selected");
+  for (var pb = 0; pb < phBoxes.length; pb++) {
+    phBoxes[pb].removeAttribute("data-acp-placeholder-box");
+    phBoxes[pb].classList.remove("acp-placeholder-selected");
+  }
+  var overlayPasses = clone.querySelectorAll("[data-acp-overlay-pass]");
+  for (var op = 0; op < overlayPasses.length; op++) {
+    if (overlayPasses[op].style && typeof overlayPasses[op].style.removeProperty === "function") {
+      overlayPasses[op].style.removeProperty("pointer-events");
+    }
+    overlayPasses[op].removeAttribute("data-acp-overlay-pass");
+    if (overlayPasses[op].getAttribute("style") === "") {
+      overlayPasses[op].removeAttribute("style");
+    }
+  }
+  clone.classList.remove("acp-inline-dirty-section", "acp-placeholder-selected");
   clone.removeAttribute("data-acp-editable");
   clone.removeAttribute("contenteditable");
+  clone.removeAttribute("data-acp-placeholder-box");
   return clone.outerHTML;
 }
 
@@ -13224,8 +13571,17 @@ function acpOpenReplaceSectionModal(secId) {
     textarea.placeholder = "Hier die Antwort oder den neuen Text aus ChatGPT / Claude einfügen (Strg + V)...";
   }
   if (status) {
-    status.style.display = "none";
-    status.innerHTML = "";
+    if (typeof acpDirtySections !== "undefined" && acpDirtySections && acpDirtySections.size > 0) {
+      acpRenderAirbagStatusMessage(
+        status,
+        "warn",
+        "Hinweis zu Direkt-Änderungen:",
+        "Es gibt noch ungesicherte Änderungen in " + acpDirtySections.size + (acpDirtySections.size === 1 ? " Sektion." : " Sektionen.") + " Speichere sie zuerst mit «Online stellen», wenn sie beim Neuladen erhalten bleiben sollen."
+      );
+    } else {
+      status.style.display = "none";
+      status.innerHTML = "";
+    }
   }
   if (counter) {
     counter.textContent = "0 Zeichen";
@@ -13506,16 +13862,29 @@ function acpSubmitReplaceSection() {
     acpReplaceUserEdited = false;
     acpCloseReplaceSectionModal();
 
-    if (typeof acpAutoSyncViewport === "function") {
-      acpAutoSyncViewport(targetFile, "", (typeof getActiveJob === "function" && getActiveJob()) ? getActiveJob().id : null);
-    } else if (iframe) {
-      var curSrc = iframe.src.split("?")[0];
-      iframe.src = curSrc + "?t=" + Date.now();
+    if (typeof acpDeselectInlineLink === "function") acpDeselectInlineLink();
+    if (typeof acpDirtySections !== "undefined" && acpDirtySections) {
+      acpDirtySections.delete(targetSecId);
+    }
+    if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
+
+    var shouldReloadPreview = true;
+    if (typeof acpDirtySections !== "undefined" && acpDirtySections && acpDirtySections.size > 0) {
+      shouldReloadPreview = window.confirm("Es gibt noch ungesicherte Direkt-Änderungen in anderen Sektionen. Vorschau trotzdem neu laden?");
     }
 
-    setTimeout(function() {
-      acpScanAndRenderSections();
-    }, 1500);
+    if (shouldReloadPreview) {
+      if (typeof acpAutoSyncViewport === "function") {
+        acpAutoSyncViewport(targetFile, "", (typeof getActiveJob === "function" && getActiveJob()) ? getActiveJob().id : null);
+      } else if (iframe) {
+        var curSrc = iframe.src.split("?")[0];
+        iframe.src = curSrc + "?t=" + Date.now();
+      }
+
+      setTimeout(function() {
+        acpScanAndRenderSections();
+      }, 1500);
+    }
 
     var toast = document.createElement("div");
     toast.style.position = "fixed";
@@ -13761,6 +14130,93 @@ function acpRefreshInlineLinkMismatchHint(aEl) {
   }
 }
 
+function acpHasOtherInlineContentInHost(hostEl, aEl) {
+  if (!hostEl) return false;
+  var stack = [hostEl];
+  while (stack.length > 0) {
+    var cur = stack.pop();
+    var nodes = cur.childNodes || [];
+    for (var i = 0; i < nodes.length; i++) {
+      var ch = nodes[i];
+      if (ch === aEl) continue;
+      if (ch.nodeType === 3) {
+        if ((ch.nodeValue || "").trim()) return true;
+      } else if (ch.nodeType === 1) {
+        if (ch.contains && ch.contains(aEl)) {
+          stack.push(ch);
+        } else {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+function acpCanRemoveInlineLink(aEl) {
+  if (!aEl || !aEl.isConnected || acpIsLightMode() || acpInlineSaving || acpDraftSaving) return false;
+  var secInfo = acpResolveInlineSection(aEl);
+  if (!secInfo || !secInfo.id || !secInfo.el) return false;
+
+  var blockedSec = ["header", "top-bar", "top-strip", "trust-strip", "pikett-bar", "site-header", "site-footer", "footer", "nav", "navigation"];
+  if (blockedSec.indexOf(String(secInfo.id).toLowerCase()) !== -1) return false;
+
+  if (aEl.closest && aEl.closest("header, nav, [role='navigation'], .nav, .menu, .navbar, footer, form, h1, h2, h3, h4, h5, h6, .top-bar, .top-strip, .trust-strip, .pikett-bar, .site-header, .site-footer, .mobile-nav, .mobile-drawer, .nav-drawer, .mobile-nav-drawer, .ausbau-drawer, .mobile-thumb-bar, .thumb-bar, .mobile-sticky-bar, .brand-logo-wrap, [data-studio-ignore='true'], [data-acp-placeholder-box='true'], [data-acp-overlay-pass='1'], [data-section='header'], [data-section='top-bar'], [data-section='top-strip'], [data-section='trust-strip'], [data-section='pikett-bar'], [data-section='footer']")) {
+    return false;
+  }
+
+  if (
+    (aEl.hasAttribute && aEl.hasAttribute("data-acp-action")) ||
+    (aEl.classList && (
+      aEl.classList.contains("brand-logo") ||
+      aEl.classList.contains("brand-logo-link") ||
+      aEl.classList.contains("nav-cta") ||
+      aEl.classList.contains("nav-cta-btn") ||
+      aEl.classList.contains("btn-desk-cta") ||
+      aEl.classList.contains("btn-header-cta") ||
+      aEl.classList.contains("header-cta")
+    ))
+  ) {
+    return false;
+  }
+
+  if (aEl.querySelector && aEl.querySelector("img, picture, video, h1, h2, h3, h4, h5, h6, section, article, ul, ol, table, figure, blockquote, p, div, form")) {
+    return false;
+  }
+
+  if (aEl.querySelectorAll) {
+    var innerTextEls = aEl.querySelectorAll("span, strong, b, em, i, small");
+    var nonEmptyInner = 0;
+    for (var ti = 0; ti < innerTextEls.length; ti++) {
+      if ((innerTextEls[ti].textContent || "").trim()) {
+        nonEmptyInner++;
+        if (nonEmptyInner >= 2) return false;
+      }
+    }
+  }
+
+  var parent = aEl.parentNode;
+  if (!parent || parent.nodeType !== 1) return false;
+  var pNodes = parent.childNodes || [];
+  for (var pi = 0; pi < pNodes.length; pi++) {
+    var pch = pNodes[pi];
+    if (pch === aEl) continue;
+    if (pch.nodeType === 3 && (pch.nodeValue || "").trim()) return false;
+    if (pch.nodeType === 1) {
+      var pTag = (pch.tagName || "").toUpperCase();
+      if (pTag !== "A" && pTag !== "BUTTON" && pTag !== "BR") return false;
+    }
+  }
+
+  var inlineHost = aEl.closest ? aEl.closest("p, li, td, th, blockquote, figcaption, label, dt, dd, span, strong, em, small") : null;
+  if (inlineHost && acpHasOtherInlineContentInHost(inlineHost, aEl)) return false;
+
+  var blockInlineHost = aEl.closest ? aEl.closest("p, li, td, th, blockquote, figcaption, label, dt, dd") : null;
+  if (blockInlineHost && blockInlineHost !== inlineHost && acpHasOtherInlineContentInHost(blockInlineHost, aEl)) return false;
+
+  return true;
+}
+
 function acpSelectInlineLink(aEl, skipInputReset) {
   if (!aEl) return;
   if (acpSelectedInlineLink && acpSelectedInlineLink !== aEl) {
@@ -13791,6 +14247,10 @@ function acpSelectInlineLink(aEl, skipInputReset) {
     errEl.textContent = "";
   }
   acpRefreshInlineLinkMismatchHint(aEl);
+  var rmBtn = document.getElementById("acp-btn-inline-link-remove");
+  if (rmBtn) {
+    rmBtn.style.display = acpCanRemoveInlineLink(aEl) ? "inline-flex" : "none";
+  }
   if (bar) {
     bar.classList.add("is-visible");
     bar.style.display = "flex";
@@ -13799,9 +14259,10 @@ function acpSelectInlineLink(aEl, skipInputReset) {
 }
 
 function acpDeselectInlineLink() {
-  if (acpSelectedInlineLink) {
-    try { acpSelectedInlineLink.classList.remove("acp-link-selected"); } catch (_) {}
-    acpSelectedInlineLink = null;
+  var prevSelected = acpSelectedInlineLink;
+  acpSelectedInlineLink = null;
+  if (prevSelected) {
+    try { prevSelected.classList.remove("acp-link-selected"); } catch (_) {}
   }
   acpInlineLinkOrigHref = "";
   var bar = document.getElementById("acp-inline-link-bar");
@@ -13821,6 +14282,8 @@ function acpDeselectInlineLink() {
   }
   var syncBtn = document.getElementById("acp-btn-inline-link-sync-text");
   if (syncBtn) syncBtn.style.display = "none";
+  var rmBtn = document.getElementById("acp-btn-inline-link-remove");
+  if (rmBtn) rmBtn.style.display = "none";
   if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
 }
 
@@ -13942,6 +14405,63 @@ function acpSyncActiveLinkTextToHref() {
   }
 }
 
+function acpRemoveActiveInlineLink() {
+  if (acpInlineRemoving || acpInlineSaving || acpDraftSaving || acpIsLightMode()) return false;
+  var aEl = acpSelectedInlineLink;
+  if (!acpCanRemoveInlineLink(aEl)) return false;
+  var secInfo = acpResolveInlineSection(aEl);
+  if (!secInfo || !secInfo.id || !secInfo.el) return false;
+
+  var label = (aEl.textContent || "").replace(/\s+/g, " ").trim() || (aEl.getAttribute("href") || "Button");
+  if (label.length > 48) label = label.slice(0, 48) + "...";
+
+  acpInlineRemoving = true;
+  try {
+    if (!window.confirm("Button «" + label + "» wirklich aus dieser Sektion entfernen?\n\nHinweis: Erst nach «Online stellen» live, vorher über «Änderungen verwerfen» jederzeit rückgängig.")) {
+      return false;
+    }
+    try {
+      aEl.blur();
+      var docRef = aEl.ownerDocument || document;
+      var sel = docRef && docRef.getSelection ? docRef.getSelection() : null;
+      if (sel && sel.removeAllRanges) sel.removeAllRanges();
+    } catch (_) {}
+
+    var parent = aEl.parentNode;
+    if (!parent) return false;
+    parent.removeChild(aEl);
+
+    if (
+      parent !== secInfo.el &&
+      parent.nodeType === 1 &&
+      (parent.tagName === "DIV" || parent.tagName === "P") &&
+      !parent.id &&
+      !parent.hasAttribute("data-section") &&
+      !parent.hasAttribute("data-section-id") &&
+      !parent.hasAttribute("data-slot") &&
+      !parent.hasAttribute("data-acp-placeholder-box") &&
+      !(parent.matches && parent.matches("[class*='card'], .section-inner, .hero-inner, .hero-grid, .split-grid, [class*='grid']")) &&
+      parent.children.length === 0 &&
+      !(parent.textContent || "").trim() &&
+      parent.parentNode
+    ) {
+      parent.parentNode.removeChild(parent);
+    }
+
+    acpSelectedInlineLink = null;
+    acpDirtySections.add(secInfo.id);
+    secInfo.el.classList.add("acp-inline-dirty-section");
+    acpDraftSavedClean = false;
+    acpDeselectInlineLink();
+    if (typeof acpShowToast === "function") {
+      acpShowToast("Button entfernt. Zum Übernehmen auf «Online stellen» klicken.", 4000);
+    }
+    return true;
+  } finally {
+    acpInlineRemoving = false;
+  }
+}
+
 function acpOpenPdfPickerForActiveLink() {
   if (acpIsLightMode()) return;
   if (!acpSelectedInlineLink || !acpSelectedInlineLink.isConnected) {
@@ -13973,36 +14493,166 @@ function acpPickMediaAsset(kind, relPath, filename) {
     acpCloseImagesModal();
     return;
   }
+  if (
+    ctx.doc !== acpInlineCurrentDoc ||
+    acpInlineEditActive !== true ||
+    typeof ctx.pageLoadGen !== "number" ||
+    ctx.pageLoadGen !== acpCurrentPageLoadGen
+  ) {
+    acpShowToast("Die Vorschau-Seite wurde zwischenzeitlich gewechselt oder die Bearbeitung beendet. Bitte erneut auswählen.");
+    acpCloseImagesModal();
+    return;
+  }
   var iframe = document.getElementById("acp-widget-viewport");
   var targetFile = iframe ? acpGetActualIframeFile(iframe) : "index.html";
   var relPrefix = acpComputeRelativePrefix(targetFile);
-  var cleanRel = String(relPath || "").replace(/^\/+/, "");
-  var targetUrl = relPrefix + cleanRel;
 
   if (kind === "image") {
-    var imgEl = ctx.targetEl;
+    var rawRel = String(relPath || "").trim();
+    if (
+      !rawRel ||
+      rawRel.charAt(0) === "/" ||
+      rawRel.indexOf("..") !== -1 ||
+      rawRel.indexOf("\\") !== -1 ||
+      rawRel.indexOf("//") !== -1 ||
+      /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(rawRel) ||
+      !/^images\/[a-zA-Z0-9._\/-]+$/.test(rawRel)
+    ) {
+      acpCloseImagesModal();
+      acpShowToast("Ungültiger Bildpfad: Nur relative Pfade unter <code>images/</code> sind erlaubt.");
+      return;
+    }
+    if (ctx.isPlaceholderBox === true && !ctx.targetEl.hasAttribute("data-acp-placeholder-box")) {
+      acpCloseImagesModal();
+      return;
+    }
+    var cleanRel = rawRel;
+    var targetUrl = relPrefix + cleanRel;
     var localPreview = (typeof acpLocalBlobPreviews !== "undefined" && (acpLocalBlobPreviews[cleanRel] || acpLocalBlobPreviews[filename])) || "";
-    imgEl.setAttribute("data-acp-persist-src", targetUrl);
-    imgEl.setAttribute("data-acp-current-src", targetUrl);
-    imgEl.removeAttribute("srcset");
-    imgEl.removeAttribute("data-srcset");
-    imgEl.src = localPreview || targetUrl;
+    var targetDoc = ctx.doc || acpInlineCurrentDoc || ctx.targetEl.ownerDocument;
+    var finalImg = null;
 
-    if (imgEl.parentElement && imgEl.parentElement.tagName && imgEl.parentElement.tagName.toLowerCase() === "picture") {
-      var newMime = acpExtToImageMime(cleanRel);
-      var sources = Array.from(imgEl.parentElement.querySelectorAll("source"));
-      for (var s = 0; s < sources.length; s++) {
-        var srcType = (sources[s].getAttribute("type") || "").toLowerCase().trim();
-        if (newMime && srcType === newMime) {
-          sources[s].setAttribute("srcset", targetUrl);
-          sources[s].removeAttribute("data-srcset");
+    if (ctx.isPlaceholderBox === true) {
+      var box = ctx.targetEl;
+      var slotAttr = box.getAttribute("data-slot") || "";
+      if (slotAttr) box.removeAttribute("data-slot");
+
+      var prevBoxRadius = (box.style && box.style.borderRadius) ? box.style.borderRadius : "";
+      var prevAspect = (box.style && box.style.aspectRatio) ? box.style.aspectRatio : "";
+      var prevMinH = (box.style && box.style.minHeight) ? box.style.minHeight : "";
+      var compBoxStyle = (targetDoc && targetDoc.defaultView && targetDoc.defaultView.getComputedStyle)
+        ? targetDoc.defaultView.getComputedStyle(box)
+        : null;
+      if (!prevBoxRadius && compBoxStyle && compBoxStyle.borderRadius && compBoxStyle.borderRadius !== "0px") {
+        prevBoxRadius = compBoxStyle.borderRadius;
+      }
+      if (!prevAspect && compBoxStyle && compBoxStyle.aspectRatio && compBoxStyle.aspectRatio !== "auto") {
+        prevAspect = compBoxStyle.aspectRatio;
+      }
+
+      var newImg = targetDoc.createElement("img");
+      if (slotAttr) newImg.setAttribute("data-slot", slotAttr);
+      var cleanAlt = String(filename || cleanRel.split("/").pop() || "Bild")
+        .replace(/\.[^.]+$/, "")
+        .replace(/[-_]+/g, " ")
+        .trim() || "Bild";
+      newImg.setAttribute("alt", cleanAlt);
+      newImg.setAttribute("data-acp-persist-src", targetUrl);
+      newImg.setAttribute("data-acp-current-src", targetUrl);
+      newImg.setAttribute("data-acp-image", "true");
+      newImg.setAttribute("loading", "lazy");
+      newImg.setAttribute("decoding", "async");
+      newImg.src = localPreview || targetUrl;
+      newImg.style.width = "100%";
+      newImg.style.height = "100%";
+      newImg.style.objectFit = "cover";
+      newImg.style.display = "block";
+      if (prevBoxRadius) newImg.style.borderRadius = prevBoxRadius;
+
+      while (box.firstChild) {
+        box.removeChild(box.firstChild);
+      }
+      box.style.padding = "0";
+      box.style.border = "";
+      box.style.background = "";
+      box.style.backgroundColor = "";
+      var minHPx = parseFloat(prevMinH) || 0;
+      if (prevAspect) {
+        box.style.aspectRatio = prevAspect;
+      } else if (minHPx >= 180) {
+        box.style.minHeight = minHPx + "px";
+      } else {
+        box.style.aspectRatio = "4 / 3";
+      }
+      box.removeAttribute("data-acp-placeholder-box");
+      box.removeAttribute("data-acp-image-placeholder");
+      box.removeAttribute("data-image-placeholder");
+      box.classList.remove("acp-placeholder-selected");
+      box.appendChild(newImg);
+      finalImg = newImg;
+    } else {
+      var imgEl = ctx.targetEl;
+      imgEl.setAttribute("data-acp-persist-src", targetUrl);
+      imgEl.setAttribute("data-acp-current-src", targetUrl);
+      imgEl.removeAttribute("srcset");
+      imgEl.removeAttribute("data-srcset");
+      imgEl.removeAttribute("data-image-placeholder");
+      imgEl.removeAttribute("data-acp-image-placeholder");
+      if (imgEl.style && imgEl.style.opacity === "0") {
+        imgEl.style.opacity = "";
+      }
+      var rectImg = imgEl.getBoundingClientRect ? imgEl.getBoundingClientRect() : null;
+      var attrW = parseFloat(imgEl.getAttribute("width") || "999");
+      var attrH = parseFloat(imgEl.getAttribute("height") || "999");
+      if ((rectImg && (rectImg.width <= 2 || rectImg.height <= 2)) || attrW <= 2 || attrH <= 2) {
+        if (attrW <= 2) imgEl.removeAttribute("width");
+        if (attrH <= 2) imgEl.removeAttribute("height");
+        imgEl.style.width = "100%";
+        imgEl.style.height = "100%";
+        imgEl.style.objectFit = "cover";
+      }
+      imgEl.src = localPreview || targetUrl;
+
+      if (imgEl.parentElement) {
+        var parentEl = imgEl.parentElement;
+        if (parentEl.tagName && parentEl.tagName.toLowerCase() === "picture") {
+          var newMime = acpExtToImageMime(cleanRel);
+          var sources = Array.from(parentEl.querySelectorAll("source"));
+          for (var s = 0; s < sources.length; s++) {
+            var srcType = (sources[s].getAttribute("type") || "").toLowerCase().trim();
+            if (newMime && srcType === newMime) {
+              sources[s].setAttribute("srcset", targetUrl);
+              sources[s].removeAttribute("data-srcset");
+            } else {
+              sources[s].remove();
+            }
+          }
         } else {
-          sources[s].remove();
+          var sibs = Array.from(parentEl.children);
+          for (var si = 0; si < sibs.length; si++) {
+            var sib = sibs[si];
+            if (sib === imgEl) continue;
+            var isMarkedOverlay = sib.getAttribute("data-acp-overlay-pass") === "1";
+            var sibTxt = (sib.textContent || "").replace(/\s+/g, " ").trim();
+            var isShortPhOverlay = !sib.querySelector("img, a, button, h1, h2, h3, video, iframe, form") &&
+              sibTxt.length <= 120 &&
+              /(bildplatzhalter|fotoplatzhalter|bild hochladen|foto hochladen|bild einfügen|foto einfügen|image placeholder|porträt|portrait|\+)/i.test(sibTxt);
+            if (isMarkedOverlay || isShortPhOverlay) {
+              sib.remove();
+            }
+          }
+          var pStyleAttr = (parentEl.getAttribute("style") || "").toLowerCase();
+          if ((parentEl.style && parentEl.style.borderStyle === "dashed") || pStyleAttr.indexOf("dashed") !== -1) {
+            parentEl.style.border = "";
+            parentEl.style.background = "";
+            parentEl.style.backgroundColor = "";
+          }
         }
       }
+      finalImg = imgEl;
     }
 
-    var secImgInfo = acpResolveInlineSection(imgEl);
+    var secImgInfo = acpResolveInlineSection(finalImg);
     if (secImgInfo) {
       acpDirtySections.add(secImgInfo.id);
       secImgInfo.el.classList.add("acp-inline-dirty-section");
@@ -14010,16 +14660,21 @@ function acpPickMediaAsset(kind, relPath, filename) {
     } else {
       acpShowToast("Hinweis: Bild liegt ausserhalb einer benannten Sektion.");
     }
-    var repWin = ctx.doc && ctx.doc.defaultView ? ctx.doc.defaultView : null;
+    var repWin = targetDoc && targetDoc.defaultView ? targetDoc.defaultView : null;
     if (repWin) {
       try { repWin.dispatchEvent(new Event("resize")); } catch (_) {}
-      imgEl.addEventListener("load", function() {
+      finalImg.addEventListener("load", function() {
         try { repWin.dispatchEvent(new Event("resize")); } catch (_) {}
       }, { once: true });
     }
     acpCloseImagesModal();
+    if (targetDoc && typeof targetDoc._acpSelectImage === "function") {
+      targetDoc._acpSelectImage(finalImg);
+    }
     acpShowToast("Foto <code>" + acpEscapeHtml(filename || cleanRel) + "</code> eingesetzt – jetzt oben speichern.");
   } else if (kind === "pdf") {
+    var cleanRel = String(relPath || "").replace(/^\/+/, "");
+    var targetUrl = relPrefix + cleanRel;
     var aEl = ctx.targetEl;
     aEl.setAttribute("href", targetUrl);
     aEl.setAttribute("target", "_blank");
@@ -14104,6 +14759,144 @@ function acpToggleInlineEdit(forceState) {
   }
 }
 
+function acpIsPlaceholderImg(img) {
+  if (!img || (img.tagName || "").toLowerCase() !== "img") return false;
+  var rawSrc = (img.getAttribute("src") || "").trim();
+  if (!rawSrc || rawSrc.indexOf("data:image/gif;base64") === 0) return true;
+  if (img.hasAttribute("data-image-placeholder") || img.hasAttribute("data-acp-image-placeholder")) return true;
+  return false;
+}
+
+function acpIsImagePlaceholderContainer(el, doc) {
+  if (!el || el.nodeType !== 1) return false;
+  if (el.closest('#acp-active-image-toolbar, #acp-active-image-handle, #acp-active-image-handle-right, #acp-active-image-handle-corner, [data-studio-ignore="true"]')) {
+    return false;
+  }
+  var tag = (el.tagName || "").toLowerCase();
+  if (["section", "header", "footer", "main", "nav", "form", "article", "body", "html"].indexOf(tag) !== -1) {
+    return false;
+  }
+  if (el.querySelector("a, button, input, select, textarea, form, h1, h2, h3, video, iframe, canvas, picture, audio, embed, object")) {
+    return false;
+  }
+  if (el.querySelector("img")) {
+    return false;
+  }
+  var rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+  if (!rect || rect.width < 60 || rect.height < 60) {
+    return false;
+  }
+  if (el.hasAttribute("data-acp-image-placeholder") || el.hasAttribute("data-image-placeholder")) {
+    return true;
+  }
+  var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+  if (txt.length > 80) return false;
+  if (!/(bildplatzhalter|fotoplatzhalter|bild hochladen|foto hochladen|bild einfügen|foto einfügen|image placeholder)/i.test(txt)) {
+    return false;
+  }
+  if (el.querySelector("svg")) return true;
+  var inlineStyle = (el.getAttribute("style") || "").toLowerCase();
+  if (inlineStyle.indexOf("dashed") !== -1) return true;
+  if (el.style && el.style.aspectRatio) return true;
+  var slotAttr = (el.getAttribute("data-slot") || "").toLowerCase();
+  if (/(bild|foto|image|img|photo|portrait|visual|avatar|thumb|media)/i.test(slotAttr)) return true;
+  var comp = (doc && doc.defaultView && doc.defaultView.getComputedStyle) ? doc.defaultView.getComputedStyle(el) : null;
+  if (comp) {
+    if (
+      comp.borderStyle === "dashed" ||
+      comp.borderTopStyle === "dashed" ||
+      comp.borderRightStyle === "dashed" ||
+      comp.borderBottomStyle === "dashed" ||
+      comp.borderLeftStyle === "dashed"
+    ) {
+      return true;
+    }
+    if (comp.aspectRatio && comp.aspectRatio !== "auto") return true;
+  }
+  return false;
+}
+
+function acpBindImagePlaceholders(doc) {
+  if (!doc || !doc.body || acpIsLightMode()) return 0;
+
+  // A) Placeholder <img> with sibling overlay
+  var phImgs = doc.querySelectorAll('img[data-acp-image="true"]');
+  for (var ii = 0; ii < phImgs.length; ii++) {
+    var phImg = phImgs[ii];
+    if (!acpIsPlaceholderImg(phImg) || !phImg.parentElement) continue;
+    var sibs = Array.from(phImg.parentElement.children);
+    for (var si = 0; si < sibs.length; si++) {
+      var sib = sibs[si];
+      if (sib === phImg) continue;
+      if (sib.matches && sib.matches('#acp-active-image-toolbar, #acp-active-image-handle, #acp-active-image-handle-right, #acp-active-image-handle-corner')) continue;
+      var sTag = (sib.tagName || "").toLowerCase();
+      if (["a", "button", "h1", "h2", "h3", "img", "video", "iframe", "script", "style"].indexOf(sTag) !== -1) continue;
+      if (sib.querySelector("img, a, button, h1, h2, h3, video, iframe, form")) continue;
+      var sibTxt = (sib.textContent || "").replace(/\s+/g, " ").trim();
+      if (sibTxt.length <= 120 && (/(bildplatzhalter|fotoplatzhalter|bild hochladen|foto hochladen|bild einfügen|foto einfügen|image placeholder|porträt|portrait|\+)/i.test(sibTxt) || sib.querySelector("svg"))) {
+        sib.setAttribute("data-acp-overlay-pass", "1");
+        sib.style.pointerEvents = "none";
+        sib.removeAttribute("contenteditable");
+        sib.removeAttribute("data-acp-editable");
+        var sibEditables = sib.querySelectorAll("[contenteditable], [data-acp-editable]");
+        for (var se = 0; se < sibEditables.length; se++) {
+          sibEditables[se].removeAttribute("contenteditable");
+          sibEditables[se].removeAttribute("data-acp-editable");
+        }
+      }
+    }
+  }
+
+  // B) Pure placeholder boxes without <img>
+  var rawCands = doc.querySelectorAll("[data-acp-image-placeholder], [data-image-placeholder], section [data-slot], section div, section figure");
+  var matches = [];
+  for (var ci = 0; ci < rawCands.length; ci++) {
+    var cand = rawCands[ci];
+    if (cand.textContent && cand.textContent.length > 120 && !cand.hasAttribute("data-acp-image-placeholder") && !cand.hasAttribute("data-image-placeholder")) {
+      continue;
+    }
+    if (acpIsImagePlaceholderContainer(cand, doc)) {
+      matches.push(cand);
+    }
+  }
+
+  function hasExplicitAttrOrSlot(el) {
+    return el.hasAttribute("data-acp-image-placeholder") || el.hasAttribute("data-image-placeholder") || el.hasAttribute("data-slot");
+  }
+
+  var deduped = [];
+  for (var mi = 0; mi < matches.length; mi++) {
+    var m = matches[mi];
+    var drop = false;
+    for (var oi = 0; oi < matches.length; oi++) {
+      if (oi === mi) continue;
+      var other = matches[oi];
+      if (m.contains(other) && hasExplicitAttrOrSlot(other)) {
+        drop = true;
+        break;
+      }
+      if (other.contains(m) && !hasExplicitAttrOrSlot(m)) {
+        drop = true;
+        break;
+      }
+    }
+    if (!drop) deduped.push(m);
+  }
+
+  for (var bi = 0; bi < deduped.length; bi++) {
+    var box = deduped[bi];
+    box.setAttribute("data-acp-placeholder-box", "true");
+    box.removeAttribute("contenteditable");
+    box.removeAttribute("data-acp-editable");
+    var boxEdits = box.querySelectorAll("[contenteditable], [data-acp-editable]");
+    for (var be = 0; be < boxEdits.length; be++) {
+      boxEdits[be].removeAttribute("contenteditable");
+      boxEdits[be].removeAttribute("data-acp-editable");
+    }
+  }
+  return deduped.length;
+}
+
 function acpEnableInlineEdit(docOverride) {
   if (docOverride && docOverride.body) {
     return acpApplyInlineEditToIframe(docOverride);
@@ -14156,6 +14949,19 @@ function acpApplyInlineEditToIframe(doc) {
       '[data-acp-image="true"].acp-img-selected.acp-img-low-quality {' +
       '  outline: 3px solid #ef4444 !important;' +
       '  box-shadow: 0 0 20px rgba(239, 68, 68, 0.65) !important;' +
+      '}' +
+      '[data-acp-placeholder-box="true"] {' +
+      '  cursor: pointer !important;' +
+      '  transition: outline-color 0.15s ease, box-shadow 0.15s ease !important;' +
+      '}' +
+      '[data-acp-placeholder-box="true"]:hover {' +
+      '  outline: 2px dashed rgba(240, 133, 45, 0.85) !important;' +
+      '  outline-offset: 2px !important;' +
+      '}' +
+      '[data-acp-placeholder-box="true"].acp-placeholder-selected {' +
+      '  outline: 2px solid #f0852d !important;' +
+      '  outline-offset: 2px !important;' +
+      '  box-shadow: 0 0 0 4px rgba(240, 133, 45, 0.22) !important;' +
       '}' +
       '.acp-image-toolbar.acp-tb-two-row {' +
       '  flex-direction: column !important;' +
@@ -14328,6 +15134,7 @@ function acpApplyInlineEditToIframe(doc) {
     var tag = (el.tagName || "").toLowerCase();
     if (skipTags[tag]) continue;
     if (el.closest("#acp-active-image-toolbar, #acp-active-image-handle, #acp-active-image-handle-right, #acp-active-image-handle-corner, [data-studio-ignore=\"true\"]")) continue;
+    if (el.closest('[data-acp-image-placeholder], [data-image-placeholder], [data-acp-placeholder-box="true"]')) continue;
     if (el.classList.contains("btn-swap-exec")) continue;
     if (!el.textContent || !el.textContent.trim()) continue;
     if (el.querySelector("div, p, ul, ol, li, h1, h2, h3, h4, h5, h6, section, article, header, footer, nav, table, form, button, figure, blockquote")) {
@@ -14355,18 +15162,31 @@ function acpApplyInlineEditToIframe(doc) {
     acpLoadSectionBaseHashes(acpGetActualIframeFile(vpFrameForHash));
   }
 
-  // 3. Select image elements (deactivated in Light Mode: text-only editing)
+  // 3. Select image elements & placeholder boxes (deactivated in Light Mode: text-only editing)
   if (!acpIsLightMode()) {
     var imgs = doc.querySelectorAll("img");
     for (var j = 0; j < imgs.length; j++) {
       var imgEl = imgs[j];
       imgEl.setAttribute("data-acp-image", "true");
     }
+    acpBindImagePlaceholders(doc);
   } else {
     var remImgs = doc.querySelectorAll('[data-acp-image="true"]');
     for (var rj = 0; rj < remImgs.length; rj++) {
       remImgs[rj].removeAttribute("data-acp-image");
       remImgs[rj].classList.remove("acp-img-selected");
+    }
+    var remPhs = doc.querySelectorAll('[data-acp-placeholder-box="true"], .acp-placeholder-selected');
+    for (var rp = 0; rp < remPhs.length; rp++) {
+      remPhs[rp].removeAttribute("data-acp-placeholder-box");
+      remPhs[rp].classList.remove("acp-placeholder-selected");
+    }
+    var remOv = doc.querySelectorAll("[data-acp-overlay-pass]");
+    for (var ro = 0; ro < remOv.length; ro++) {
+      if (remOv[ro].style && typeof remOv[ro].style.removeProperty === "function") {
+        remOv[ro].style.removeProperty("pointer-events");
+      }
+      remOv[ro].removeAttribute("data-acp-overlay-pass");
     }
     var remTb = doc.getElementById("acp-active-image-toolbar");
     if (remTb) remTb.remove();
@@ -14378,9 +15198,15 @@ function acpApplyInlineEditToIframe(doc) {
     if (remCorner) remCorner.remove();
   }
 
-  // 4. Image selection & resize helper functions
-  var currentSelectedImg = null;
-  var currentImagePanCleanup = null;
+  // 4. Image & placeholder selection & resize helper functions
+  var inlineState = doc._acpInlineState || (doc._acpInlineState = {
+    currentSelectedImg: null,
+    currentSelectedPlaceholder: null,
+    currentImagePanCleanup: null
+  });
+  var currentSelectedImg = inlineState.currentSelectedImg;
+  var currentSelectedPlaceholder = inlineState.currentSelectedPlaceholder;
+  var currentImagePanCleanup = inlineState.currentImagePanCleanup;
 
   function acpParseObjectPosition(img) {
     var raw = (img && img.style && img.style.objectPosition) ? img.style.objectPosition : "";
@@ -14476,16 +15302,26 @@ function acpApplyInlineEditToIframe(doc) {
   }
 
   function acpDeselectImage() {
-    if (typeof currentImagePanCleanup === "function") {
-      try { currentImagePanCleanup(); } catch (_) {}
+    var panClean = inlineState.currentImagePanCleanup || currentImagePanCleanup;
+    if (typeof panClean === "function") {
+      try { panClean(); } catch (_) {}
+      inlineState.currentImagePanCleanup = null;
       currentImagePanCleanup = null;
     }
-    if (currentSelectedImg) {
-      currentSelectedImg.classList.remove("acp-img-selected", "acp-img-warn-quality", "acp-img-low-quality");
-      if (currentSelectedImg.style && (currentSelectedImg.style.cursor === "grab" || currentSelectedImg.style.cursor === "grabbing")) {
-        currentSelectedImg.style.cursor = "";
+    var selImg = inlineState.currentSelectedImg || currentSelectedImg;
+    if (selImg) {
+      selImg.classList.remove("acp-img-selected", "acp-img-warn-quality", "acp-img-low-quality");
+      if (selImg.style && (selImg.style.cursor === "grab" || selImg.style.cursor === "grabbing")) {
+        selImg.style.cursor = "";
       }
+      inlineState.currentSelectedImg = null;
       currentSelectedImg = null;
+    }
+    var selPh = inlineState.currentSelectedPlaceholder || currentSelectedPlaceholder;
+    if (selPh) {
+      selPh.classList.remove("acp-placeholder-selected");
+      inlineState.currentSelectedPlaceholder = null;
+      currentSelectedPlaceholder = null;
     }
     var oldTb = doc.getElementById("acp-active-image-toolbar");
     if (oldTb) oldTb.remove();
@@ -14634,10 +15470,57 @@ function acpApplyInlineEditToIframe(doc) {
   var acpSwapImgSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>';
   var acpResizeSvg = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 8 12 3 17 8"/><polyline points="7 16 12 21 17 16"/></svg>';
 
+  function acpSelectPlaceholderBox(box) {
+    if (acpIsLightMode() || !box) return;
+    acpDeselectImage();
+    if (typeof acpDeselectInlineLink === "function") acpDeselectInlineLink();
+    inlineState.currentSelectedPlaceholder = box;
+    currentSelectedPlaceholder = box;
+    box.classList.add("acp-placeholder-selected");
+
+    var tb = doc.createElement("div");
+    tb.id = "acp-active-image-toolbar";
+    tb.className = "acp-image-toolbar";
+    tb.style.setProperty("max-width", "calc(100vw - 16px)", "important");
+    tb.style.setProperty("flex-wrap", "wrap", "important");
+    tb.style.setProperty("white-space", "normal", "important");
+    tb.innerHTML =
+      '<span style="color:#ffa858; font-weight:800; font-size:11px; letter-spacing:0.04em;">BILDPLATZHALTER</span>' +
+      '<button type="button" data-action="swap-placeholder" title="Echtes Foto aus Mediathek in diesen Platzhalter einsetzen" style="background:linear-gradient(135deg,#f0852d 0%,#d4651a 100%) !important; border-color:rgba(255,255,255,0.28) !important; color:#ffffff !important; display:inline-flex !important; align-items:center !important; gap:4px !important;">' + acpSwapImgSvg + '<span>Foto aus Mediathek einsetzen</span></button>' +
+      '<button type="button" data-action="close" aria-label="Auswahl schliessen" title="Schliessen">×</button>';
+
+    tb.addEventListener("click", function(e) {
+      e.stopPropagation();
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      var action = btn.getAttribute("data-action");
+      if (action === "close") {
+        acpDeselectImage();
+        return;
+      }
+      if (action === "swap-placeholder") {
+        acpOpenMediaPicker({
+          type: "image",
+          targetEl: box,
+          doc: doc,
+          isPlaceholderBox: true,
+          pageLoadGen: acpCurrentPageLoadGen
+        });
+      }
+    });
+
+    doc.body.appendChild(tb);
+    acpPositionImageControls(box);
+    if (doc.defaultView && typeof doc.defaultView.requestAnimationFrame === "function") {
+      doc.defaultView.requestAnimationFrame(function() { acpPositionImageControls(box); });
+    }
+  }
+
   function acpSelectImage(img) {
     if (acpIsLightMode()) return;
     acpDeselectImage();
     if (typeof acpDeselectInlineLink === "function") acpDeselectInlineLink();
+    inlineState.currentSelectedImg = img;
     currentSelectedImg = img;
     img.classList.add("acp-img-selected");
 
@@ -14891,7 +15774,7 @@ function acpApplyInlineEditToIframe(doc) {
         return;
       }
       if (action === "swap-forward") {
-        acpOpenMediaPicker({ type: "image", targetEl: img, doc: doc });
+        acpOpenMediaPicker({ type: "image", targetEl: img, doc: doc, isPlaceholderBox: false, pageLoadGen: acpCurrentPageLoadGen });
         return;
       }
 
@@ -15014,7 +15897,8 @@ function acpApplyInlineEditToIframe(doc) {
     }
 
     function onArrowKeyPan(e) {
-      if (!currentSelectedImg || currentSelectedImg !== img) return;
+      var activeImg = inlineState.currentSelectedImg || currentSelectedImg;
+      if (!activeImg || activeImg !== img) return;
       var activeTag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
       if (activeTag === "input" || activeTag === "textarea" || activeTag === "select") return;
       if (e.target && e.target.isContentEditable) return;
@@ -15038,7 +15922,7 @@ function acpApplyInlineEditToIframe(doc) {
     img.addEventListener("wheel", onImgWheelZoom, { passive: false });
     doc.addEventListener("keydown", onArrowKeyPan);
     try { window.addEventListener("keydown", onArrowKeyPan); } catch (_) {}
-    currentImagePanCleanup = function() {
+    inlineState.currentImagePanCleanup = currentImagePanCleanup = function() {
       img.removeEventListener("mousedown", onImgMouseDown);
       img.removeEventListener("wheel", onImgWheelZoom);
       doc.removeEventListener("keydown", onArrowKeyPan);
@@ -15220,16 +16104,22 @@ function acpApplyInlineEditToIframe(doc) {
     acpUpdateImageToolbarActiveStates(tb, img);
   }
 
+  doc._acpSelectImage = acpSelectImage;
+  doc._acpDeselectImage = acpDeselectImage;
+  doc._acpSelectPlaceholderBox = acpSelectPlaceholderBox;
+
   // 5. Attach listeners (once per document)
   if (!doc._acpInlineListenersAttached) {
     doc._acpInlineListenersAttached = true;
 
     if (doc.defaultView) {
       doc.defaultView.addEventListener("scroll", function() {
-        if (currentSelectedImg) acpPositionImageControls(currentSelectedImg);
+        var activeTarget = inlineState.currentSelectedImg || inlineState.currentSelectedPlaceholder;
+        if (activeTarget) acpPositionImageControls(activeTarget);
       }, { passive: true });
       doc.defaultView.addEventListener("resize", function() {
-        if (currentSelectedImg) acpPositionImageControls(currentSelectedImg);
+        var activeTarget = inlineState.currentSelectedImg || inlineState.currentSelectedPlaceholder;
+        if (activeTarget) acpPositionImageControls(activeTarget);
       }, { passive: true });
     }
 
@@ -15249,6 +16139,32 @@ function acpApplyInlineEditToIframe(doc) {
         e.stopPropagation();
         acpSelectImage(img);
         return;
+      }
+      if (!acpIsLightMode()) {
+        var ovHitEl = e.target.closest('[data-acp-overlay-pass="1"]');
+        var isOverlayHit = Boolean(ovHitEl);
+        var isTextOrInteractiveHit = !isOverlayHit && Boolean(e.target.closest('[data-acp-editable="true"], a, button, input, select, textarea, h1, h2, h3, h4, p'));
+        if (!isTextOrInteractiveHit) {
+          var directWrap = ovHitEl ? ovHitEl.parentElement : e.target.closest("div, figure, picture");
+          if (directWrap && !directWrap.matches("section, article, header, footer, main, nav, body")) {
+            var directPhImgs = Array.from(directWrap.children).filter(function(ch) {
+              return ch.tagName && ch.tagName.toLowerCase() === "img" && ch.getAttribute("data-acp-image") === "true" && acpIsPlaceholderImg(ch);
+            });
+            if (directPhImgs.length === 1 && (isOverlayHit || !directWrap.querySelector("a, button, h1, h2, h3"))) {
+              e.preventDefault();
+              e.stopPropagation();
+              acpSelectImage(directPhImgs[0]);
+              return;
+            }
+          }
+        }
+        var phBox = e.target.closest('[data-acp-placeholder-box="true"]');
+        if (phBox) {
+          e.preventDefault();
+          e.stopPropagation();
+          acpSelectPlaceholderBox(phBox);
+          return;
+        }
       }
       acpDeselectImage();
       var a = e.target.closest("a[href]") || e.target.closest("a");
@@ -15307,7 +16223,7 @@ function acpApplyInlineEditToIframe(doc) {
           acpCloseImagesModal();
           return;
         }
-        var hadSelection = Boolean(currentSelectedImg || acpSelectedInlineLink);
+        var hadSelection = Boolean(inlineState.currentSelectedImg || inlineState.currentSelectedPlaceholder || acpSelectedInlineLink);
         acpDeselectImage();
         acpDeselectInlineLink();
         if (hadSelection) {
@@ -15327,6 +16243,9 @@ function acpApplyInlineEditToIframe(doc) {
 
 function acpRemoveInlineEditFromIframe(doc) {
   if (!doc) return;
+  if (typeof doc._acpDeselectImage === "function") {
+    try { doc._acpDeselectImage(); } catch (_) {}
+  }
   acpDeselectInlineLink();
   var selLinks = doc.querySelectorAll("a.acp-link-selected");
   for (var sl = 0; sl < selLinks.length; sl++) {
@@ -15336,6 +16255,10 @@ function acpRemoveInlineEditFromIframe(doc) {
   if (oldTb) oldTb.remove();
   var oldHandle = doc.getElementById("acp-active-image-handle");
   if (oldHandle) oldHandle.remove();
+  var oldRight = doc.getElementById("acp-active-image-handle-right");
+  if (oldRight) oldRight.remove();
+  var oldCorner = doc.getElementById("acp-active-image-handle-corner");
+  if (oldCorner) oldCorner.remove();
 
   var editables = doc.querySelectorAll('[data-acp-editable="true"]');
   for (var i = 0; i < editables.length; i++) {
@@ -15348,12 +16271,28 @@ function acpRemoveInlineEditFromIframe(doc) {
     imgs[k].classList.remove("acp-img-selected", "acp-img-warn-quality", "acp-img-low-quality");
     if (imgs[k].style && (imgs[k].style.cursor === "grab" || imgs[k].style.cursor === "grabbing")) imgs[k].style.cursor = "";
   }
+  var phBoxes = doc.querySelectorAll('[data-acp-placeholder-box], .acp-placeholder-selected');
+  for (var pb = 0; pb < phBoxes.length; pb++) {
+    phBoxes[pb].removeAttribute("data-acp-placeholder-box");
+    phBoxes[pb].classList.remove("acp-placeholder-selected");
+  }
+  var overlayPasses = doc.querySelectorAll("[data-acp-overlay-pass]");
+  for (var op = 0; op < overlayPasses.length; op++) {
+    if (overlayPasses[op].style && typeof overlayPasses[op].style.removeProperty === "function") {
+      overlayPasses[op].style.removeProperty("pointer-events");
+    }
+    overlayPasses[op].removeAttribute("data-acp-overlay-pass");
+  }
   var dirtySecs = doc.querySelectorAll('.acp-inline-dirty-section');
   for (var j = 0; j < dirtySecs.length; j++) {
     dirtySecs[j].classList.remove('acp-inline-dirty-section');
   }
   var style = doc.getElementById("acp-inline-edit-styles");
   if (style) style.remove();
+}
+
+function acpDisableInlineEdit(docOverride) {
+  return acpRemoveInlineEditFromIframe(docOverride || acpInlineCurrentDoc);
 }
 
 var acpLastPublishedCh = "";
@@ -15561,8 +16500,20 @@ function acpDiscardInlineEdits() {
 }
 
 window.addEventListener("beforeunload", function(e) {
+  var stoererUnsaved = false;
+  try {
+    var stm = document.getElementById("acp-stoerer-modal");
+    stoererUnsaved = Boolean(
+      stm &&
+      stm.classList.contains("is-open") &&
+      typeof acpHasUnsavedStoererChanges === "function" &&
+      acpHasUnsavedStoererChanges() &&
+      !(typeof acpIsStoererMutating === "function" && acpIsStoererMutating())
+    );
+  } catch (_) {}
   if ((acpInlineEditActive && acpDirtySections.size > 0 && !acpDraftSavedClean && !acpInlineSaving) ||
-      (acpPendingSectionOrder !== null && !acpSectionReordering)) {
+      (acpPendingSectionOrder !== null && !acpSectionReordering) ||
+      stoererUnsaved) {
     e.preventDefault();
     e.returnValue = "";
   }
@@ -15877,6 +16828,7 @@ function acpOpenNewSectionModal() {
   if (!acpConfirmDiscardPendingOrder("eine neue Sektion zu erstellen")) return;
   var modal = document.getElementById("acp-new-section-modal");
   var select = document.getElementById("acp-new-sec-position");
+  var applyBtn = document.getElementById("acp-btn-apply-new");
   var status = document.getElementById("acp-new-airbag-status");
   if (status) status.style.display = "none";
 
@@ -15895,39 +16847,75 @@ function acpOpenNewSectionModal() {
   if (select) {
     var prevSelected = select.value;
     select.innerHTML = "";
+    var headerIdx = -1;
+    var footerIdx = -1;
+    for (var hi = 0; hi < acpScannedSections.length; hi++) {
+      var hSec = acpScannedSections[hi];
+      var hSidLow = String((hSec && hSec.id) || "").toLowerCase();
+      var hTagLow = String((hSec && hSec.tag) || "").toLowerCase();
+      if (hTagLow === "header" || hSidLow === "top-bar" || hSidLow === "header" || hSidLow === "site-header") {
+        headerIdx = hi;
+      }
+      if (footerIdx === -1 && (hTagLow === "footer" || hSidLow === "footer" || hSidLow === "site-footer")) {
+        footerIdx = hi;
+      }
+    }
     var numbered = [];
     for (var i = 0; i < acpScannedSections.length; i++) {
       var sc = acpScannedSections[i];
-      var sidLow = String(sc.id || "").toLowerCase();
-      if (ACP_FIXED_SECTION_IDS[sidLow] || sc.tag === "header" || sc.tag === "footer") continue;
+      var sidLow = String((sc && sc.id) || "").toLowerCase();
+      var tagLow = String((sc && sc.tag) || "").toLowerCase();
+      if (!sidLow) continue;
+      if (ACP_FIXED_SECTION_IDS[sidLow] || tagLow === "header" || tagLow === "footer") continue;
+      if (headerIdx !== -1 && i <= headerIdx) continue;
+      if (footerIdx !== -1 && i >= footerIdx) continue;
       numbered.push({ sec: sc, posNum: String(i + 1).padStart(2, "0") });
     }
     if (numbered.length === 0) {
       for (var j = 0; j < acpScannedSections.length; j++) {
-        if (String(acpScannedSections[j].id || "").toLowerCase() !== "footer") {
-          numbered.push({ sec: acpScannedSections[j], posNum: String(j + 1).padStart(2, "0") });
+        var fsc = acpScannedSections[j];
+        var fSidLow = String((fsc && fsc.id) || "").toLowerCase();
+        var fTagLow = String((fsc && fsc.tag) || "").toLowerCase();
+        if (!fSidLow) continue;
+        if (fSidLow === "top-strip" || fSidLow === "pikett-bar" || fSidLow === "trust-strip" || fSidLow === "footer" || fSidLow === "site-footer" || fTagLow === "footer") continue;
+        if (footerIdx !== -1 && j >= footerIdx) continue;
+        var isSafeHeader = (j === headerIdx && (footerIdx === -1 || j < footerIdx));
+        var isSafeContent = (!ACP_FIXED_SECTION_IDS[fSidLow] && (headerIdx === -1 || j > headerIdx));
+        if (isSafeHeader || isSafeContent) {
+          numbered.push({ sec: fsc, posNum: String(j + 1).padStart(2, "0") });
         }
       }
     }
-    var defaultHeroId = "";
-    numbered.forEach(function(item) {
-      var opt = document.createElement("option");
-      opt.value = item.sec.id;
-      opt.textContent = "Nach " + item.posNum + " – " + item.sec.title;
-      select.appendChild(opt);
-      if (!defaultHeroId) {
-        var lowId = String(item.sec.id || "").toLowerCase();
-        var arch = acpGetSectionArchetype(item.sec);
-        if (lowId.indexOf("hero") !== -1 || (arch && arch.isPrimary)) {
-          defaultHeroId = item.sec.id;
+    if (numbered.length === 0) {
+      var emptyOpt = document.createElement("option");
+      emptyOpt.value = "";
+      emptyOpt.textContent = "Kein gültiger Einfügepunkt vorhanden";
+      emptyOpt.disabled = true;
+      emptyOpt.selected = true;
+      select.appendChild(emptyOpt);
+    } else {
+      var defaultHeroId = "";
+      numbered.forEach(function(item) {
+        var opt = document.createElement("option");
+        opt.value = item.sec.id;
+        opt.textContent = "Nach " + item.posNum + " – " + item.sec.title;
+        select.appendChild(opt);
+        if (!defaultHeroId) {
+          var lowId = String(item.sec.id || "").toLowerCase();
+          var arch = acpGetSectionArchetype(item.sec);
+          if (lowId.indexOf("hero") !== -1 || (arch && arch.isPrimary)) {
+            defaultHeroId = item.sec.id;
+          }
         }
+      });
+      if (prevSelected && numbered.some(function(n) { return n.sec.id === prevSelected; })) {
+        select.value = prevSelected;
+      } else if (defaultHeroId) {
+        select.value = defaultHeroId;
       }
-    });
-    if (prevSelected && numbered.some(function(n) { return n.sec.id === prevSelected; })) {
-      select.value = prevSelected;
-    } else if (defaultHeroId) {
-      select.value = defaultHeroId;
     }
+    select.disabled = (numbered.length === 0);
+    if (applyBtn) applyBtn.disabled = (numbered.length === 0);
   }
   if (modal) { modal.classList.add("is-open"); modal.style.display = "flex"; }
   acpUpdateBodyModalClass();
@@ -16029,6 +17017,7 @@ refExcerpt.html + "\n\n"
 "- Keine <style>-, <script>-, <!DOCTYPE>-, <html>-, <head>-, <body>-, <iframe>-, <link>- oder <meta>-Tags (werden vom Airbag blockiert).\n" +
 "- Keine CSS-Reset-Überschreibungen und keine starren inline grid-template-columns; mobile-responsive.\n" +
 "- Schweizer Hochdeutsch: 100 % 'ss' statt Eszett, keine langen KI-Gedankenstriche (Em-Dash).\n" +
+"- BILDER & PLATZHALTER (STRIKT): Nutze für Bilder vorrangig echte vorhandene \"images/...\"-Dateipfade dieser Website als <img> mit eindeutigem data-slot=\"...\". Wenn ausdrücklich ein leerer Bildplatzhalter angelegt werden soll, nutze IMMER ein <div data-acp-image-placeholder=\"true\" data-slot=\"<eindeutiger_slot_name>\" style=\"aspect-ratio:4/3; border:1px dashed rgba(148,163,184,0.45); border-radius:12px; display:flex; align-items:center; justify-content:center; padding:24px;\">Bildplatzhalter</div> (oder ein echtes Kundenbild-<img>). Vergib pro Bildstelle zwingend einen eigenen, einmaligen data-slot (niemals denselben data-slot doppelt auf einer Seite verwenden!). Verwende NIEMALS 1x1-data:image/gif;base64-Pixel und NIEMALS unerkannte SVG-Attrappen ohne data-acp-image-placeholder=\"true\"!\n" +
 promptRules + "\n\n" +
 "--------------------------------------------------------------------------------\n" +
 "7. AUSGABE-FORMAT FÜR DEN PASTE-BACK:\n" +
@@ -16077,10 +17066,43 @@ function acpSubmitNewSection() {
     return;
   }
 
-  var insertAfter = select ? select.value : "";
+  var insertAfter = (select && select.value) ? String(select.value).trim() : "";
   if (!insertAfter && acpScannedSections && acpScannedSections.length > 0) {
-    var firstMov = acpScannedSections.find(function(s) { return !!s.isMovable; });
-    insertAfter = firstMov ? firstMov.id : acpScannedSections[0].id;
+    var appHeaderIdx = -1;
+    var appFooterIdx = -1;
+    for (var ahi = 0; ahi < acpScannedSections.length; ahi++) {
+      var ahSec = acpScannedSections[ahi];
+      var ahSid = String((ahSec && ahSec.id) || "").toLowerCase();
+      var ahTag = String((ahSec && ahSec.tag) || "").toLowerCase();
+      if (ahTag === "header" || ahSid === "top-bar" || ahSid === "header" || ahSid === "site-header") {
+        appHeaderIdx = ahi;
+      }
+      if (appFooterIdx === -1 && (ahTag === "footer" || ahSid === "footer" || ahSid === "site-footer")) {
+        appFooterIdx = ahi;
+      }
+    }
+    var safeMov = acpScannedSections.find(function(s, idx) {
+      var sLow = String((s && s.id) || "").toLowerCase();
+      var tLow = String((s && s.tag) || "").toLowerCase();
+      if (!sLow || !s.isMovable) return false;
+      if (ACP_FIXED_SECTION_IDS[sLow] || tLow === "header" || tLow === "footer") return false;
+      if (appHeaderIdx !== -1 && idx <= appHeaderIdx) return false;
+      if (appFooterIdx !== -1 && idx >= appFooterIdx) return false;
+      return true;
+    });
+    if (safeMov) {
+      insertAfter = safeMov.id;
+    } else if (appHeaderIdx !== -1 && (appFooterIdx === -1 || appHeaderIdx < appFooterIdx)) {
+      var hdrSec = acpScannedSections[appHeaderIdx];
+      var hdrIdLow = String((hdrSec && hdrSec.id) || "").toLowerCase();
+      if (hdrIdLow && hdrIdLow !== "top-strip" && hdrIdLow !== "pikett-bar" && hdrIdLow !== "trust-strip" && hdrIdLow !== "footer" && hdrIdLow !== "site-footer") {
+        insertAfter = hdrSec.id;
+      }
+    }
+  }
+  if (!insertAfter) {
+    acpRenderAirbagStatusMessage(status, "error", "Airbag-Schranke:", "Kein gültiger Einfügepunkt (unterhalb der Hauptnavigation) vorhanden – Einfügen blockiert.");
+    return;
   }
 
   var topic = topicInput && topicInput.value ? topicInput.value.trim() : "neuer-abschnitt";
@@ -16218,7 +17240,7 @@ function acpSubmitNewSection() {
     acpNewSectionInFlight = false;
     acpNewAbortCtrl = null;
     if (applyBtn) {
-      applyBtn.disabled = false;
+      applyBtn.disabled = (!select || !select.value);
       applyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Neue Sektion online stellen</span>';
     }
   });
@@ -16234,6 +17256,7 @@ function acpRemoveSection(secId) {
   if (viewportIframe) {
     viewportIframe.addEventListener("load", function() {
       acpCurrentPageLoadGen++;
+      acpMediaPickerContext = null;
       viewportIframe.style.opacity = "1";
       if (typeof acpGetActualIframeFile === "function") {
         acpLoadSectionBaseHashes(acpGetActualIframeFile(viewportIframe));
@@ -16281,6 +17304,8 @@ var acpCurrentDesignState = {
   },
   colors: {
     primary: "#8c6747",
+    primaryInk: "",
+    primaryOnLight: "",
     heroBg: "#2c3140",
     heroText: "#ffffff",
     bodyBg: "#f8f4ef",
@@ -16448,17 +17473,177 @@ function acpWcagPrimaryInk(hexColor) {
   return acpWcagContrastDetails(hexColor).ink;
 }
 
+function acpWcagContrastRatio(hexA, hexB) {
+  var lumA = acpWcagRelativeLuminance(hexA);
+  var lumB = acpWcagRelativeLuminance(hexB);
+  var hi = Math.max(lumA, lumB);
+  var lo = Math.min(lumA, lumB);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+function acpRgbToHsl(r, g, b) {
+  var rf = Math.max(0.0, Math.min(1.0, r / 255.0));
+  var gf = Math.max(0.0, Math.min(1.0, g / 255.0));
+  var bf = Math.max(0.0, Math.min(1.0, b / 255.0));
+  var mx = Math.max(rf, gf, bf);
+  var mn = Math.min(rf, gf, bf);
+  var l = (mx + mn) / 2.0;
+  if (mx === mn) return { h: 0.0, s: 0.0, l: l };
+  var d = mx - mn;
+  var s = l > 0.5 ? d / (2.0 - mx - mn) : d / (mx + mn);
+  var h;
+  if (mx === rf) {
+    h = (gf - bf) / d + (gf < bf ? 6.0 : 0.0);
+  } else if (mx === gf) {
+    h = (bf - rf) / d + 2.0;
+  } else {
+    h = (rf - gf) / d + 4.0;
+  }
+  return { h: h / 6.0, s: s, l: l };
+}
+
+function acpHslToHex(h, s, l) {
+  function hue2rgb(p, q, t) {
+    if (t < 0.0) t += 1.0;
+    if (t > 1.0) t -= 1.0;
+    if (t < 1.0 / 6.0) return p + (q - p) * 6.0 * t;
+    if (t < 0.5) return q;
+    if (t < 2.0 / 3.0) return p + (q - p) * (2.0 / 3.0 - t) * 6.0;
+    return p;
+  }
+  var rf, gf, bf;
+  if (s <= 0.0) {
+    rf = gf = bf = l;
+  } else {
+    var q = l < 0.5 ? l * (1.0 + s) : l + s - l * s;
+    var p = 2.0 * l - q;
+    rf = hue2rgb(p, q, h + 1.0 / 3.0);
+    gf = hue2rgb(p, q, h);
+    bf = hue2rgb(p, q, h - 1.0 / 3.0);
+  }
+  function toHexByte(val) {
+    var n = Math.max(0, Math.min(255, Math.round(val * 255.0)));
+    var hx = n.toString(16);
+    return hx.length === 1 ? "0" + hx : hx;
+  }
+  return "#" + toHexByte(rf) + toHexByte(gf) + toHexByte(bf);
+}
+
+function acpWcagPrimaryOnLight(hexColor, bgHex, minRatio) {
+  var norm = acpNormalizeStrictHexJs(hexColor);
+  if (!norm) return "#0b1a3b";
+  var bgNorm = acpNormalizeStrictHexJs(bgHex) || "#ffffff";
+  var minR = (typeof minRatio === "number" && minRatio > 0) ? minRatio : 5.0;
+  var bgLum = acpWcagRelativeLuminance(bgNorm);
+  var ratio = acpWcagContrastRatio(norm, bgNorm);
+  if (bgLum < 0.25) {
+    return ratio >= 4.5 ? norm : "#ffffff";
+  }
+  if (ratio >= 4.5) {
+    return norm;
+  }
+  var r = parseInt(norm.slice(1, 3), 16);
+  var g = parseInt(norm.slice(3, 5), 16);
+  var b = parseInt(norm.slice(5, 7), 16);
+  var hsl = acpRgbToHsl(r, g, b);
+  var sWork = hsl.s < 0.08 ? 0.0 : Math.min(0.88, Math.max(hsl.s, 0.45));
+  var lo = 0.0;
+  var hi = hsl.l;
+  var best = "";
+  for (var i = 0; i < 20; i++) {
+    var mid = (lo + hi) / 2.0;
+    var cand = acpHslToHex(hsl.h, sWork, mid);
+    if (acpWcagContrastRatio(cand, bgNorm) >= minR) {
+      best = cand;
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return best || "#0b1a3b";
+}
+
+function acpResolveNavIsLight(colors) {
+  if (!colors || typeof colors !== "object") return true;
+  var keys = ["headerBg", "heroBg", "bodyBg"];
+  for (var i = 0; i < keys.length; i++) {
+    var val = acpNormalizeStrictHexJs(colors[keys[i]]);
+    if (val) return acpWcagRelativeLuminance(val) >= 0.45;
+  }
+  return true;
+}
+
+function acpIsHeaderLightInIframe(doc, heroBg, colors) {
+  var colObj = colors || (typeof acpCurrentDesignState !== "undefined" && acpCurrentDesignState ? acpCurrentDesignState.colors : null) || {};
+  var expHdr = acpNormalizeStrictHexJs(colObj.headerBg);
+  if (expHdr) {
+    return acpWcagRelativeLuminance(expHdr) >= 0.45;
+  }
+  if (doc) {
+    try {
+      var win = doc.defaultView || doc.parentWindow;
+      var hdrEl = doc.querySelector("header.top-bar, .top-bar, .site-header, header");
+      if (hdrEl && win && typeof win.getComputedStyle === "function") {
+        var hdrHex = acpRgbToHex(win.getComputedStyle(hdrEl).backgroundColor);
+        if (hdrHex) {
+          return acpWcagRelativeLuminance(hdrHex) >= 0.45;
+        }
+      }
+    } catch (e) {}
+  }
+  return acpResolveNavIsLight({
+    headerBg: colObj.headerBg || "",
+    heroBg: heroBg || colObj.heroBg || "",
+    bodyBg: colObj.bodyBg || ""
+  });
+}
+
 function acpUpdatePrimaryContrastBadge(hexColor) {
   var badge = document.getElementById("acp-primary-contrast-badge");
   if (!badge) return;
-  var info = acpWcagContrastDetails(hexColor || (acpCurrentDesignState && acpCurrentDesignState.colors && acpCurrentDesignState.colors.primary));
-  badge.textContent = "Buttontext: " + info.ink + " (Kontrast " + info.ratio.toFixed(1) + ":1 · " + info.level + ")";
-  badge.style.background = info.hex;
-  badge.style.color = info.ink;
-  badge.style.borderColor = (info.ink === "#0b1a3b") ? "rgba(11,26,59,0.35)" : "rgba(255,255,255,0.28)";
+  var c = (acpCurrentDesignState && acpCurrentDesignState.colors) || {};
+  var prim = acpNormalizeStrictHexJs(hexColor || c.primary) || "#8c6747";
+  var customInk = acpNormalizeStrictHexJs(c.primaryInk);
+  var ink = customInk || acpWcagPrimaryInk(prim);
+  var ratio = acpWcagContrastRatio(ink, prim);
+  if (ratio < 4.5) {
+    badge.textContent = "Buttontext: " + ink + " (Kontrast " + ratio.toFixed(1) + ":1 · Kontrast niedrig)";
+    badge.style.background = "rgba(245, 158, 11, 0.22)";
+    badge.style.color = "#fcd34d";
+    badge.style.borderColor = "rgba(245, 158, 11, 0.65)";
+  } else {
+    var level = ratio >= 7.0 ? "AAA" : "AA";
+    badge.textContent = "Buttontext: " + ink + " (Kontrast " + ratio.toFixed(1) + ":1 · " + level + ")";
+    badge.style.background = prim;
+    badge.style.color = ink;
+    badge.style.borderColor = (ink === "#0b1a3b") ? "rgba(11,26,59,0.35)" : "rgba(255,255,255,0.28)";
+  }
 }
 
-function acpSyncColorInputsFromState() {
+function acpUpdatePrimaryOnLightBadge(hexColor, bgHex) {
+  var badge = document.getElementById("acp-primary-onlight-badge");
+  if (!badge) return;
+  var c = (acpCurrentDesignState && acpCurrentDesignState.colors) || {};
+  var prim = acpNormalizeStrictHexJs(hexColor || c.primary) || "#8c6747";
+  var bg = acpNormalizeStrictHexJs(bgHex || c.bodyBg) || "#ffffff";
+  var customOnLight = acpNormalizeStrictHexJs(c.primaryOnLight);
+  var eff = customOnLight || acpWcagPrimaryOnLight(prim, bg);
+  var ratio = acpWcagContrastRatio(eff, bg);
+  if (ratio < 4.5) {
+    badge.textContent = "Auf Hell: " + eff + " (Kontrast " + ratio.toFixed(1) + ":1 · Kontrast niedrig)";
+    badge.style.background = "rgba(245, 158, 11, 0.22)";
+    badge.style.color = "#fcd34d";
+    badge.style.borderColor = "rgba(245, 158, 11, 0.65)";
+  } else {
+    var level = ratio >= 7.0 ? "AAA" : "AA";
+    badge.textContent = "Auf Hell: " + eff + " (Kontrast " + ratio.toFixed(1) + ":1 · " + level + ")";
+    badge.style.background = bg;
+    badge.style.color = eff;
+    badge.style.borderColor = "rgba(15,23,42,0.22)";
+  }
+}
+
+function acpSyncColorInputsFromState(skipHexKey) {
   var keys = ["primary", "heroBg", "heroText", "bodyBg", "cardBg", "footerBg", "footerText"];
   for (var i = 0; i < keys.length; i++) {
     var k = keys[i];
@@ -16466,9 +17651,29 @@ function acpSyncColorInputsFromState() {
     var picker = document.getElementById("acp-col-picker-" + k);
     var hexInp = document.getElementById("acp-col-hex-" + k);
     if (picker && /^#[0-9a-fA-F]{6}$/.test(val)) picker.value = val;
-    if (hexInp) hexInp.value = val;
+    if (hexInp && skipHexKey !== k) hexInp.value = val;
   }
+  var autoInk = acpWcagPrimaryInk(acpCurrentDesignState.colors.primary);
+  var autoOnLight = acpWcagPrimaryOnLight(acpCurrentDesignState.colors.primary, acpCurrentDesignState.colors.bodyBg || "#ffffff");
+  var customInk = acpNormalizeStrictHexJs(acpCurrentDesignState.colors.primaryInk);
+  var customOnLight = acpNormalizeStrictHexJs(acpCurrentDesignState.colors.primaryOnLight);
+
+  var inkPicker = document.getElementById("acp-col-picker-primaryInk");
+  var inkHex = document.getElementById("acp-col-hex-primaryInk");
+  var inkBtn = document.getElementById("acp-btn-auto-primaryInk");
+  if (inkPicker) inkPicker.value = customInk || autoInk;
+  if (inkHex && skipHexKey !== "primaryInk") inkHex.value = customInk;
+  if (inkBtn) inkBtn.classList.toggle("is-active", !customInk);
+
+  var olPicker = document.getElementById("acp-col-picker-primaryOnLight");
+  var olHex = document.getElementById("acp-col-hex-primaryOnLight");
+  var olBtn = document.getElementById("acp-btn-auto-primaryOnLight");
+  if (olPicker) olPicker.value = customOnLight || autoOnLight;
+  if (olHex && skipHexKey !== "primaryOnLight") olHex.value = customOnLight;
+  if (olBtn) olBtn.classList.toggle("is-active", !customOnLight);
+
   acpUpdatePrimaryContrastBadge(acpCurrentDesignState.colors.primary);
+  acpUpdatePrimaryOnLightBadge(acpCurrentDesignState.colors.primary, acpCurrentDesignState.colors.bodyBg);
 }
 
 function acpReadCurrentColorsFromIframe() {
@@ -16601,7 +17806,23 @@ function acpReadCurrentColorsFromIframe() {
     } else if (cssEditor && !existingStyle) {
       cssEditor.value = "";
     }
-    acpCurrentDesignState.colorsTouched = existingCssText.indexOf("1. FARBTABELLE") !== -1;
+    var mInkFlag = existingCssText.match(/WP_AUTO_INK\s*:\s*([01])/);
+    var mOnLightFlag = existingCssText.match(/WP_AUTO_ONLIGHT\s*:\s*([01])/);
+    if (mInkFlag && mInkFlag[1] === "0") {
+      var mInkVal = existingCssText.match(/--primary-ink\s*:\s*(#[0-9a-fA-F]{3,6})/i);
+      var parsedInk = acpNormalizeStrictHexJs((mInkVal && mInkVal[1]) || rootStyle.getPropertyValue("--primary-ink"));
+      acpCurrentDesignState.colors.primaryInk = parsedInk || "";
+    } else {
+      acpCurrentDesignState.colors.primaryInk = "";
+    }
+    if (mOnLightFlag && mOnLightFlag[1] === "0") {
+      var mOlVal = existingCssText.match(/--primary-on-light\s*:\s*(#[0-9a-fA-F]{3,6})/i);
+      var parsedOl = acpNormalizeStrictHexJs((mOlVal && mOlVal[1]) || rootStyle.getPropertyValue("--primary-on-light"));
+      acpCurrentDesignState.colors.primaryOnLight = parsedOl || "";
+    } else {
+      acpCurrentDesignState.colors.primaryOnLight = "";
+    }
+    acpCurrentDesignState.colorsTouched = (existingCssText.indexOf("1. FARBTABELLE") !== -1 || existingCssText.indexOf("WP_AUTO_INK") !== -1);
     acpCurrentDesignState.navTouched = existingCssText.indexOf("HAUPTMENUE & NAVIGATION") !== -1;
     var parsedMatrix = acpParseStyleMatrixFromText(existingCssText, doc);
     acpCurrentDesignState.styleMatrix = parsedMatrix;
@@ -16705,8 +17926,8 @@ function acpOnNavItemInput(idx, newVal) {
   }
 }
 
-function acpBuildNavStyleCss(styleKey, primaryColor) {
-  var pCol = primaryColor || "#9b2c47";
+function acpBuildNavStyleCss(styleKey, primaryColor, headerIsLight, onLightColor) {
+  var pCol = (headerIsLight && onLightColor) ? onLightColor : (primaryColor || "#9b2c47");
   var base = [
     "/* === HAUPTMENUE & NAVIGATION (GLOBAL EINZEILIG AUF DESKTOP) === */",
     "@media (min-width: 1024px) {",
@@ -16938,6 +18159,9 @@ function acpGetStyleFontImportCss(typo) {
   if (typo === "swiss_geometric") {
     return "@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');";
   }
+  if (typo === "spartan_inter") {
+    return "@import url('https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');";
+  }
   return "";
 }
 
@@ -17083,6 +18307,10 @@ function acpBuildStyleMatrixCss(rawMatrix) {
   } else if (m.typo === "craft_grotesk") {
     out.push("body { font-family: 'Inter', -apple-system, sans-serif !important; }");
     out.push("h1, h2, h3, h4, .section-title, .hero-title, .brand-name, .nav-link, .btn-cta { font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif !important; letter-spacing: -0.02em !important; }");
+  } else if (m.typo === "spartan_inter") {
+    out.push("body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important; }");
+    out.push("h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League Spartan', 'Inter', sans-serif !important; letter-spacing: -0.02em !important; }");
+    out.push(".section-kicker, .section-eyebrow, .hero-eyebrow, .hero-kicker, .kicker, .sektion-label, .hero-badge-val, .section-subtitle, .meta-badge, .meta-badge-dark, .card-tag-badge, .blog-tag-badge, .trust-badge-pink, .nav-link, .btn-cta, .btn-cta-gold, .btn-cta-primary, .btn-cta-pink, .btn-desk-cta, .btn-primary, .btn-haupt, .nav-cta, .header-cta, .form-submit, .topic-chip-btn, .form-input, .form-textarea, .wp-role-tile, .wp-btn-mini, .hero-visual-caption span, [style*='Montserrat'], .wp-partner-attr-title, .wp-partner-modal-kicker, .wp-partner-modal-title, .wp-partner-vcard-name, .wp-partner-vcard-badge, .wp-partner-direct-btn, .wp-partner-form-title, .wp-partner-submit-btn, button, input, textarea, select { font-family: 'Inter', -apple-system, sans-serif !important; }");
   }
 
   return out.join("\n");
@@ -17236,55 +18464,110 @@ function acpBuildClientSideColorCss() {
         ? "background: " + acpCurrentDesignState.heroGradient + " !important; background-color: " + c.heroBg + " !important; "
         : "background: " + c.heroBg + " !important; background-color: " + c.heroBg + " !important; ";
     }
+    var customInk = acpNormalizeStrictHexJs(c.primaryInk);
+    var customOnLight = acpNormalizeStrictHexJs(c.primaryOnLight);
+    var isAutoInk = customInk ? "0" : "1";
+    var isAutoOnLight = customOnLight ? "0" : "1";
+    var primaryInk = customInk || (c.primary ? acpWcagPrimaryInk(c.primary) : "#ffffff");
+    var primaryOnLight = customOnLight || (c.primary ? acpWcagPrimaryOnLight(c.primary, c.bodyBg || "#ffffff") : "#0b1a3b");
     lines.push("/* === 1. FARBTABELLE (HEX & COLOR-PICKER) === */");
+    lines.push("/* WP_AUTO_INK:" + isAutoInk + " WP_AUTO_ONLIGHT:" + isAutoOnLight + " */");
     lines.push(":root {");
-    var primaryInk = acpWcagPrimaryInk(c.primary);
-    lines.push("  --primary: " + c.primary + " !important;");
-    lines.push("  --primary-ink: " + primaryInk + " !important;");
-    lines.push("  --rot: " + c.primary + " !important;");
-    lines.push("  --rot-dunkel: " + c.primary + " !important;");
-    lines.push("  --accent: " + c.primary + " !important;");
-    lines.push("  --brand: " + c.primary + " !important;");
-    lines.push("  --gold: " + c.primary + " !important;");
-    lines.push("  --gold-dark: " + c.primary + " !important;");
-    lines.push("  --crimson: " + c.primary + " !important;");
-    lines.push("  --crimson-bright: " + c.primary + " !important;");
-    lines.push("  --pink: " + c.primary + " !important;");
-    lines.push("  --pink-hover: " + c.primary + " !important;");
-    lines.push("  --bg-page: " + c.bodyBg + " !important;");
-    lines.push("  --holz-hell: " + c.bodyBg + " !important;");
-    lines.push("  --bg-Warm: " + c.cardBg + " !important;");
-    lines.push("  --bg-alt: " + c.cardBg + " !important;");
+    if (c.primary) {
+      lines.push("  --primary: " + c.primary + " !important;");
+      lines.push("  --primary-ink: " + primaryInk + " !important;");
+      lines.push("  --primary-on-light: " + primaryOnLight + " !important;");
+      lines.push("  --rot: " + c.primary + " !important;");
+      lines.push("  --rot-dunkel: " + c.primary + " !important;");
+      lines.push("  --accent: " + c.primary + " !important;");
+      lines.push("  --brand: " + c.primary + " !important;");
+      lines.push("  --gold: " + c.primary + " !important;");
+      lines.push("  --gold-dark: " + c.primary + " !important;");
+      lines.push("  --crimson: " + c.primary + " !important;");
+      lines.push("  --crimson-bright: " + c.primary + " !important;");
+      lines.push("  --pink: " + c.primary + " !important;");
+      lines.push("  --pink-hover: " + c.primary + " !important;");
+    } else {
+      if (customInk) lines.push("  --primary-ink: " + primaryInk + " !important;");
+      if (customOnLight) lines.push("  --primary-on-light: " + primaryOnLight + " !important;");
+    }
+    if (c.bodyBg) {
+      lines.push("  --bg-page: " + c.bodyBg + " !important;");
+      lines.push("  --holz-hell: " + c.bodyBg + " !important;");
+    }
+    if (c.cardBg) {
+      lines.push("  --bg-Warm: " + c.cardBg + " !important;");
+      lines.push("  --bg-alt: " + c.cardBg + " !important;");
+    }
     lines.push("}");
-    lines.push("body { background-color: " + c.bodyBg + " !important; }");
-    var primaryBtnSelectors = ".btn-cta-gold, .btn-cta-primary, .btn-cta-pink, .btn-desk-cta, .btn-primary, .btn-haupt, .nav-cta, .header-cta, .sticky-cta a, .form-submit, .thumb-btn-pink";
-    var primaryHoverSelectors = primaryBtnSelectors.split(",").map(function(s) {
-      var t = s.trim();
-      return t + ":hover, " + t + ":focus-visible";
-    }).join(", ");
-    var primaryChildSelectors = primaryBtnSelectors.split(",").map(function(s) {
-      var t = s.trim();
-      return t + " > span, " + t + " > svg";
-    }).join(", ");
-    lines.push(primaryBtnSelectors + " { background-color: " + c.primary + " !important; border-color: " + c.primary + " !important; color: var(--primary-ink, " + primaryInk + ") !important; }");
-    lines.push(primaryHoverSelectors + " { color: var(--primary-ink, " + primaryInk + ") !important; }");
-    lines.push(primaryChildSelectors + " { color: var(--primary-ink, " + primaryInk + ") !important; }");
-    lines.push(".section-kicker, .section-eyebrow, .hero-eyebrow, .kicker, .hero-title span, .hero-badge-val, .sektion-label, .hero h1 em, .hero h1 span { color: " + c.primary + " !important; }");
-    lines.push(".hero-tag { background-color: " + c.primary + " !important; color: var(--primary-ink, " + primaryInk + ") !important; }");
-    lines.push("");
-    lines.push(".hero-badge-card, .contact-direct-item { border-left-color: " + c.primary + " !important; }");
+    if (c.bodyBg) {
+      lines.push("body { background-color: " + c.bodyBg + " !important; }");
+    }
+    if (c.primary) {
+      var primaryBtnSelectors = ".btn-cta-gold, .btn-cta-primary, .btn-cta-pink, .btn-desk-cta, .btn-primary, .btn-haupt, .nav-cta, .header-cta, .sticky-cta a, .form-submit, .thumb-btn-pink";
+      var primaryHoverSelectors = primaryBtnSelectors.split(",").map(function(s) {
+        var t = s.trim();
+        return t + ":hover, " + t + ":focus-visible";
+      }).join(", ");
+      var primaryChildSelectors = primaryBtnSelectors.split(",").map(function(s) {
+        var t = s.trim();
+        return t + " > span, " + t + " > svg";
+      }).join(", ");
+      lines.push(primaryBtnSelectors + " { background-color: " + c.primary + " !important; border-color: " + c.primary + " !important; color: var(--primary-ink, " + primaryInk + ") !important; }");
+      lines.push(primaryHoverSelectors + " { color: var(--primary-ink, " + primaryInk + ") !important; }");
+      lines.push(primaryChildSelectors + " { color: var(--primary-ink, " + primaryInk + ") !important; }");
+      var accentTextClasses = [".section-kicker", ".section-eyebrow", ".hero-eyebrow", ".kicker", ".sektion-label", ".hero-badge-val", ".section-subtitle", ".card-tag-badge", ".blog-tag-badge", ".icon-box-pink"];
+      lines.push(accentTextClasses.join(", ") + " { color: var(--primary-on-light, " + primaryOnLight + ") !important; }");
+      var darkContainers = [".section-dark", ".dark-section", ".cta-band", ".blitz", ".her-card-dark", ".her-card-pink-callout"];
+      if (!c.footerBg || acpWcagRelativeLuminance(c.footerBg) < 0.45) {
+        darkContainers.push(".site-footer", "footer");
+      }
+      var darkAccentSelList = [];
+      for (var dci = 0; dci < darkContainers.length; dci++) {
+        for (var aci = 0; aci < accentTextClasses.length; aci++) {
+          darkAccentSelList.push(darkContainers[dci] + " " + accentTextClasses[aci]);
+        }
+      }
+      lines.push(darkAccentSelList.join(", ") + " { color: var(--primary, " + c.primary + ") !important; }");
+      if (!c.cardBg || acpWcagRelativeLuminance(c.cardBg) >= 0.45) {
+        lines.push(":is(.section-dark, .dark-section) :is(.content-card, .pillar-card, .testimonial-card, .card, .hero-badge-card, .vorteil-karte, .stimme-karte, .bento-card, .grund):not(.split-col-card) :is(" + accentTextClasses.join(", ") + ") { color: var(--primary-on-light, " + primaryOnLight + ") !important; }");
+      }
+      var heroAccentSel = ".hero-section .hero-kicker, .hero-wrap .hero-kicker, .page-hero .hero-kicker, .hero-section .section-kicker, .hero-wrap .section-kicker, .page-hero .section-kicker, .hero-title span, .hero h1 em, .hero h1 span";
+      var heroIsDark = (!c.heroBg) || (acpWcagRelativeLuminance(c.heroBg) < 0.45);
+      var heroAccentVal = heroIsDark ? ("var(--primary, " + c.primary + ")") : ("var(--primary-on-light, " + primaryOnLight + ")");
+      lines.push(heroAccentSel + " { color: " + heroAccentVal + " !important; }");
+      lines.push(".hero-tag { background-color: " + c.primary + " !important; color: var(--primary-ink, " + primaryInk + ") !important; }");
+      lines.push(".section-kicker::before { background-color: var(--primary-on-light, " + primaryOnLight + ") !important; }");
+      lines.push(".card-tag-badge, .blog-tag-badge { background-color: rgba(15, 23, 42, 0.03) !important; border-color: rgba(15, 23, 42, 0.14) !important; }");
+      var darkBadgeSelList = [];
+      for (var dbi = 0; dbi < darkContainers.length; dbi++) {
+        darkBadgeSelList.push(darkContainers[dbi] + " .card-tag-badge");
+        darkBadgeSelList.push(darkContainers[dbi] + " .blog-tag-badge");
+      }
+      lines.push(darkBadgeSelList.join(", ") + " { background-color: rgba(255, 255, 255, 0.08) !important; border-color: rgba(255, 255, 255, 0.18) !important; }");
+      lines.push(".hero-badge-card, .contact-direct-item { border-left-color: " + c.primary + " !important; }");
+    }
     lines.push(".hero-section, .hero, .page-hero, .hero-wrap, [data-section='hero'] { " + heroBgRule + "color: " + c.heroText + " !important; }");
     lines.push(".hero-section h1, .hero-section .hero-title, .hero-section .hero-lead, .page-hero h1, .page-hero p, .hero-trust-item, .hero-badge-lbl, .hero h1, .hero .hero-sub, .hero p, .hero-wrap h1 { color: " + c.heroText + " !important; }");
     lines.push(".hero-media-caption, .hero-quickbar { background-color: " + c.heroBg + " !important; color: " + c.heroText + " !important; }");
     lines.push(".hero-media-caption * { color: " + c.heroText + " !important; }");
-    lines.push(".content-card, .pillar-card, .testimonial-card, .card, .vorteil-karte, .stimme-karte, .bento-card, .grund { background-color: " + c.cardBg + " !important; }");
+    lines.push(".content-card, .pillar-card, .testimonial-card, .card, .hero-badge-card, .vorteil-karte, .stimme-karte, .bento-card, .grund { background-color: " + c.cardBg + " !important; }");
     lines.push(".site-footer, footer { background-color: " + c.footerBg + " !important; color: " + c.footerText + " !important; }");
     lines.push(".site-footer .footer-title, .site-footer a, .site-footer p, .site-footer .footer-bottom, .site-footer div, footer p, footer a { color: " + c.footerText + " !important; }");
   }
 
   if (includeNav) {
     lines.push("");
-    lines.push(acpBuildNavStyleCss(acpCurrentDesignState.navStyle || "underline", c.primary));
+    var navIframeDoc = null;
+    try {
+      var navIframe = typeof document !== "undefined" ? document.getElementById("acp-widget-viewport") : null;
+      navIframeDoc = navIframe ? (navIframe.contentDocument || (navIframe.contentWindow && navIframe.contentWindow.document)) : null;
+    } catch (e) {
+      navIframeDoc = null;
+    }
+    var navPrimaryOnLight = acpNormalizeStrictHexJs(c.primaryOnLight) || acpWcagPrimaryOnLight(c.primary, c.bodyBg || "#ffffff");
+    var headerIsLight = acpIsHeaderLightInIframe(navIframeDoc, c.heroBg, c);
+    lines.push(acpBuildNavStyleCss(acpCurrentDesignState.navStyle || "underline", c.primary, headerIsLight, navPrimaryOnLight));
   }
 
   if (hasMatrix) {
@@ -17327,17 +18610,31 @@ function acpInjectLiveDesignCss(cssString) {
   }
 }
 
+function acpResetAutoColor(key) {
+  if (!key) return;
+  acpCurrentDesignState.colorsTouched = true;
+  acpCurrentDesignState.colors[key] = "";
+  acpSyncColorInputsFromState();
+  var css = acpBuildClientSideColorCss();
+  acpInjectLiveDesignCss(css);
+}
+
 function acpOnColorInput(key, val) {
   if (!val) return;
+  var clean = acpNormalizeStrictHexJs(val);
+  if (!clean) return;
   acpCurrentDesignState.colorsTouched = true;
-  acpCurrentDesignState.colors[key] = val.toLowerCase();
+  acpCurrentDesignState.colors[key] = clean;
   if (key === "heroBg") {
     acpCurrentDesignState.heroGradient = "";
     acpCurrentDesignState.heroBgTouched = true;
   }
-  var hexInp = document.getElementById("acp-col-hex-" + key);
-  if (hexInp) hexInp.value = val.toLowerCase();
-  if (key === "primary") acpUpdatePrimaryContrastBadge(val.toLowerCase());
+  if (key === "primary" || key === "bodyBg" || key === "primaryInk" || key === "primaryOnLight") {
+    acpSyncColorInputsFromState();
+  } else {
+    var hexInp = document.getElementById("acp-col-hex-" + key);
+    if (hexInp) hexInp.value = clean;
+  }
   var css = acpBuildClientSideColorCss();
   acpInjectLiveDesignCss(css);
 }
@@ -17352,12 +18649,19 @@ function acpOnHexInput(key, val) {
       acpCurrentDesignState.heroGradient = "";
       acpCurrentDesignState.heroBgTouched = true;
     }
-    var picker = document.getElementById("acp-col-picker-" + key);
-    if (picker) picker.value = clean;
-    if (key === "primary") acpUpdatePrimaryContrastBadge(clean);
+    if (key === "primary" || key === "bodyBg" || key === "primaryInk" || key === "primaryOnLight") {
+      acpSyncColorInputsFromState(key);
+    } else {
+      var picker = document.getElementById("acp-col-picker-" + key);
+      if (picker) picker.value = clean;
+    }
     var css = acpBuildClientSideColorCss();
     acpInjectLiveDesignCss(css);
   }
+}
+
+function acpOnHexBlur(key) {
+  acpSyncColorInputsFromState();
 }
 
 function acpSwitchHeroBrightness(mode) {
@@ -17392,6 +18696,8 @@ function acpApplyDesignPreset(presetKey) {
   acpCurrentDesignState.heroBgTouched = true;
   acpCurrentDesignState.preset = preset.label;
   acpCurrentDesignState.heroGradient = preset.heroGradient || "";
+  acpCurrentDesignState.colors.primaryInk = "";
+  acpCurrentDesignState.colors.primaryOnLight = "";
   var keys = ["primary", "heroBg", "heroText", "bodyBg", "cardBg", "footerBg", "footerText"];
   for (var i = 0; i < keys.length; i++) {
     var k = keys[i];
@@ -17474,6 +18780,8 @@ function acpResetDesignVibe() {
   acpCurrentDesignState.heroBgTouched = false;
   acpCurrentDesignState.colorsTouched = false;
   acpCurrentDesignState.navTouched = false;
+  acpCurrentDesignState.colors.primaryInk = "";
+  acpCurrentDesignState.colors.primaryOnLight = "";
   acpCurrentDesignState.styleMatrix = acpDefaultStyleMatrix();
   var inp = document.getElementById("acp-vibe-prompt-input");
   if (inp) inp.value = "";
@@ -17591,9 +18899,10 @@ function acpToggleVibeDictation() {
   acpVibeSpeechRec.start();
 }
 
-/* WEBPILOT SAISON-SEKTIONEN & AKTIONS-STOERER ENGINE (v1.0) */
+/* WEBPILOT SAISON-SEKTIONEN & AKTIONS-STOERER ENGINE (v2.0 - 3-Knopf-Entwurf) */
 var acpStoererState = {
   active: false,
+  hasStoererDom: true,
   style: "seal",
   theme: "brand",
   line1: "AKTUELLER HINWEIS",
@@ -17603,6 +18912,26 @@ var acpStoererState = {
   sections: []
 };
 
+var acpStoererModalSnapshot = null;
+var acpStoererLiveSnapshot = null;
+var acpStoererSavedDraft = null;
+var acpStoererSaving = false;
+var acpStoererDraftSaving = false;
+var acpStoererDraftDeleting = false;
+var acpStoererDraftLoading = false;
+var acpStoererDraftLoadError = false;
+var acpStoererUserEditedSinceOpen = false;
+var acpStoererJustPublishedAtCh = "";
+var acpStoererApiMessage = "";
+var acpStoererApiIsError = false;
+var acpStoererReqGen = 0;
+var acpStoererActiveSaveGen = 0;
+var acpStoererActiveDraftGen = 0;
+var acpStoererActiveDiscardGen = 0;
+var acpStoererActiveLoadGen = 0;
+var acpStoererDraftAbortCtrl = null;
+var acpStoererHydrateTimer = null;
+
 function acpGetIframeDoc() {
   var iframe = document.getElementById("acp-widget-viewport");
   if (!iframe) return null;
@@ -17611,6 +18940,54 @@ function acpGetIframeDoc() {
   } catch (e) {
     return null;
   }
+}
+
+function acpIsStoererMutating() {
+  return Boolean(acpStoererSaving || acpStoererDraftSaving || acpStoererDraftDeleting);
+}
+
+function acpSerializeStoererComparable(st) {
+  if (!st) return "";
+  var secs = Array.isArray(st.sections)
+    ? st.sections.map(function(s) {
+        return {
+          id: String(s.id || ""),
+          hidden: Boolean(s.hidden),
+          visible_from: String(s.visible_from || ""),
+          visible_until: String(s.visible_until || "")
+        };
+      }).sort(function(a, b) {
+        return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+      })
+    : [];
+  var hasDom = Boolean(st.hasStoererDom);
+  return JSON.stringify({
+    sections: secs,
+    hasStoererDom: hasDom,
+    stoerer: hasDom ? {
+      active: Boolean(st.active),
+      style: String(st.style || "seal"),
+      theme: String(st.theme || "brand"),
+      line1: String(st.line1 || "").replace(/\u00df/g, "ss").trim(),
+      line2: String(st.line2 || "").replace(/\u00df/g, "ss").trim(),
+      line3: String(st.line3 || "").replace(/\u00df/g, "ss").trim(),
+      target: String(st.target || "").trim()
+    } : null
+  });
+}
+
+function acpIsStoererDiffFromLive() {
+  if (!acpStoererLiveSnapshot) return false;
+  return acpSerializeStoererComparable(acpStoererState) !== acpSerializeStoererComparable(acpStoererLiveSnapshot);
+}
+
+function acpIsStoererDraftSavedClean() {
+  if (!acpStoererSavedDraft || !acpStoererSavedDraft.state) return false;
+  return acpSerializeStoererComparable(acpStoererState) === acpSerializeStoererComparable(acpStoererSavedDraft.state);
+}
+
+function acpHasUnsavedStoererChanges() {
+  return Boolean(acpIsStoererDiffFromLive() && !acpIsStoererDraftSavedClean());
 }
 
 function acpScanSeasonalAndStoererState() {
@@ -17652,6 +19029,13 @@ function acpScanSeasonalAndStoererState() {
   acpStoererState.sections = secs;
 
   var stEl = doc.querySelector("[data-wp-stoerer]");
+  var curFile = "";
+  try {
+    var ifrEl = document.getElementById("acp-widget-viewport");
+    curFile = (ifrEl && typeof acpGetActualIframeFile === "function") ? (acpGetActualIframeFile(ifrEl) || "index.html") : "index.html";
+  } catch (_) { curFile = "index.html"; }
+  var isHomeFile = (!curFile || curFile.toLowerCase() === "index.html");
+  acpStoererState.hasStoererDom = Boolean(stEl || isHomeFile);
   if (stEl) {
     acpStoererState.active = stEl.getAttribute("data-wp-stoerer-active") !== "false";
     acpStoererState.style = stEl.getAttribute("data-wp-stoerer") || "seal";
@@ -17674,23 +19058,203 @@ function acpScanSeasonalAndStoererState() {
   }
 }
 
-var acpStoererModalSnapshot = null;
-
 function acpTakeStoererSnapshot() {
-  acpStoererModalSnapshot = JSON.parse(JSON.stringify(acpStoererState));
+  acpStoererLiveSnapshot = JSON.parse(JSON.stringify(acpStoererState));
+  acpStoererModalSnapshot = acpStoererLiveSnapshot;
 }
 
 function acpRestoreStoererSnapshot() {
-  if (!acpStoererModalSnapshot) return;
-  acpStoererState = JSON.parse(JSON.stringify(acpStoererModalSnapshot));
+  var snap = acpStoererLiveSnapshot || acpStoererModalSnapshot;
+  if (!snap) return;
+  acpStoererState = JSON.parse(JSON.stringify(snap));
   acpApplyStoererStateToIframe();
   acpRenderStoererModal(true);
+}
+
+function acpMergeStoererDraftIntoState(baseState, draftObj) {
+  var merged = JSON.parse(JSON.stringify(baseState));
+  if (!draftObj) return merged;
+  if (Array.isArray(draftObj.sections)) {
+    var byId = {};
+    draftObj.sections.forEach(function(ds) {
+      if (ds && ds.id) byId[String(ds.id)] = ds;
+    });
+    merged.sections.forEach(function(sec) {
+      var ds = byId[String(sec.id)];
+      if (ds) {
+        sec.hidden = Boolean(ds.hidden);
+        sec.visible_from = String(ds.visible_from || "");
+        sec.visible_until = String(ds.visible_until || "");
+      }
+    });
+  }
+  if (merged.hasStoererDom && draftObj.stoerer && typeof draftObj.stoerer === "object") {
+    merged.active = Boolean(draftObj.stoerer.active);
+    merged.style = String(draftObj.stoerer.style || "seal");
+    merged.theme = String(draftObj.stoerer.theme || "brand");
+    merged.line1 = String(draftObj.stoerer.line1 != null ? draftObj.stoerer.line1 : merged.line1);
+    merged.line2 = String(draftObj.stoerer.line2 != null ? draftObj.stoerer.line2 : merged.line2);
+    merged.line3 = String(draftObj.stoerer.line3 != null ? draftObj.stoerer.line3 : merged.line3);
+    merged.target = String(draftObj.stoerer.target != null ? draftObj.stoerer.target : merged.target);
+  }
+  return merged;
+}
+
+function acpUpdateStoererHeaderStatus() {
+  var badgeEl = document.getElementById("acp-stoerer-header-badge");
+  var pillEl = document.getElementById("acp-stoerer-header-pill");
+  var statusEl = document.getElementById("acp-stoerer-save-status");
+  var saveBtn = document.getElementById("acp-btn-save-stoerer");
+  var saveLbl = document.getElementById("acp-btn-save-stoerer-lbl");
+  var saveSub = document.getElementById("acp-btn-save-stoerer-sub");
+  var draftBtn = document.getElementById("acp-btn-draft-stoerer");
+  var draftLbl = document.getElementById("acp-btn-draft-stoerer-lbl");
+  var discardBtn = document.getElementById("acp-btn-discard-stoerer");
+  var discardSub = document.getElementById("acp-btn-discard-stoerer-sub");
+  var closeBtn = document.getElementById("acp-btn-close-stoerer");
+
+  var hasUnsavedInline = (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean);
+  var isMutating = acpIsStoererMutating();
+  var diffFromLive = acpIsStoererDiffFromLive();
+  var draftSavedClean = acpIsStoererDraftSavedClean();
+  var hasServerDraft = Boolean(acpStoererSavedDraft && acpStoererSavedDraft.state);
+  var pubText = (typeof acpLastPublishedCh !== "undefined" && acpLastPublishedCh) ? acpLastPublishedCh : "";
+
+  function setBadgeState(cls, pillText) {
+    if (badgeEl) {
+      badgeEl.classList.remove("is-online", "is-draft", "is-published");
+      badgeEl.classList.add(cls);
+    }
+    if (pillEl) pillEl.textContent = pillText;
+  }
+
+  function setBtnIdle(btn, idle) {
+    if (!btn) return;
+    btn.classList.toggle("is-idle", Boolean(idle));
+    btn.disabled = Boolean(idle || isMutating || hasUnsavedInline);
+  }
+
+  if (closeBtn) {
+    closeBtn.disabled = Boolean(isMutating);
+    closeBtn.classList.toggle("is-busy", Boolean(isMutating));
+  }
+
+  if (hasUnsavedInline) {
+    setBadgeState("is-draft", "DIREKT-EDITOR OFFEN");
+    if (statusEl) {
+      statusEl.style.color = "#fde68a";
+      statusEl.textContent = "Achtung: Oben im Direkt-Editor sind noch ungesicherte Änderungen offen. Bitte zuerst dort «Online stellen», «Als Entwurf speichern» oder «Verwerfen».";
+    }
+    [saveBtn, draftBtn, discardBtn].forEach(function(b) {
+      if (!b) return;
+      b.classList.remove("is-busy");
+      b.classList.add("is-idle");
+      b.disabled = true;
+    });
+    if (saveLbl) saveLbl.textContent = "Online stellen";
+    if (draftLbl) draftLbl.textContent = "Als Entwurf speichern";
+    return;
+  }
+
+  if (isMutating) {
+    setBadgeState("is-draft", acpStoererSaving ? "WIRD ONLINE GESTELLT" : (acpStoererDraftSaving ? "ENTWURF SPEICHERN" : "WIRD VERWORFEN"));
+    [saveBtn, draftBtn, discardBtn].forEach(function(b) {
+      if (!b) return;
+      b.classList.remove("is-idle");
+      b.classList.add("is-busy");
+      b.disabled = true;
+    });
+    if (saveLbl) saveLbl.textContent = acpStoererSaving ? "Wird online gestellt..." : "Online stellen";
+    if (saveSub) saveSub.textContent = acpStoererSaving ? "Bitte kurz warten" : "In ca. 30 Sek. öffentlich sichtbar";
+    if (draftLbl) draftLbl.textContent = acpStoererDraftSaving ? "Speichere Entwurf..." : "Als Entwurf speichern";
+    if (statusEl) {
+      statusEl.style.color = "#94a3b8";
+      statusEl.textContent = acpStoererSaving
+        ? "Änderungen werden auf die Website übertragen..."
+        : (acpStoererDraftSaving ? "Entwurf wird privat auf dem Server gesichert..." : "Entwurf wird verworfen und Live-Stand wiederhergestellt...");
+    }
+    return;
+  }
+
+  [saveBtn, draftBtn, discardBtn].forEach(function(b) {
+    if (b) b.classList.remove("is-busy");
+  });
+  if (saveLbl) saveLbl.textContent = "Online stellen";
+  if (saveSub) saveSub.textContent = "In ca. 30 Sek. öffentlich sichtbar";
+  if (draftLbl) draftLbl.textContent = "Als Entwurf speichern";
+  if (discardSub) discardSub.textContent = pubText ? ("Zurück zum Stand von " + pubText) : "Zurück zum öffentlichen Stand";
+
+  if (acpStoererDraftLoadError && !diffFromLive) {
+    setBadgeState("is-draft", "STATUS UNKLAR");
+    if (statusEl) {
+      statusEl.style.color = "#fca5a5";
+      statusEl.textContent = acpStoererApiMessage || "Entwurfs-Status konnte nicht vom Server geladen werden – bitte kurz neu laden.";
+    }
+    setBtnIdle(saveBtn, true);
+    setBtnIdle(draftBtn, true);
+    setBtnIdle(discardBtn, true);
+    return;
+  }
+
+  if (diffFromLive && !draftSavedClean) {
+    setBadgeState("is-draft", "ENTWURF · UNGESPEICHERT");
+    if (statusEl) {
+      statusEl.style.color = acpStoererApiIsError ? "#fca5a5" : "#fcd34d";
+      statusEl.textContent = acpStoererApiMessage || "Noch nicht öffentlich · Entwurf ungesichert (kann als Entwurf gespeichert oder direkt online gestellt werden).";
+    }
+    setBtnIdle(saveBtn, false);
+    setBtnIdle(draftBtn, false);
+    setBtnIdle(discardBtn, false);
+    return;
+  }
+
+  if ((diffFromLive && draftSavedClean) || hasServerDraft) {
+    var savedAtCh = (acpStoererSavedDraft && acpStoererSavedDraft.saved_at_ch) ? acpStoererSavedDraft.saved_at_ch : "kürzlich";
+    setBadgeState("is-draft", "ENTWURF GESPEICHERT");
+    if (statusEl) {
+      statusEl.style.color = acpStoererApiIsError ? "#fca5a5" : "#93c5fd";
+      statusEl.textContent = acpStoererApiMessage || ("Entwurf gesichert (" + savedAtCh + ") – noch nicht öffentlich.");
+    }
+    setBtnIdle(saveBtn, false);
+    setBtnIdle(draftBtn, true);
+    setBtnIdle(discardBtn, false);
+    return;
+  }
+
+  if (acpStoererJustPublishedAtCh) {
+    setBadgeState("is-published", "ONLINE GESTELLT");
+    if (statusEl) {
+      statusEl.style.color = "#a7f3d0";
+      statusEl.textContent = acpStoererApiMessage || (acpStoererJustPublishedAtCh + " · In ca. 30 Sek. öffentlich sichtbar.");
+    }
+  } else {
+    setBadgeState("is-online", "ÖFFENTLICH ONLINE");
+    if (statusEl) {
+      statusEl.style.color = acpStoererApiIsError ? "#fca5a5" : "#94a3b8";
+      if (acpStoererApiMessage) {
+        statusEl.textContent = acpStoererApiMessage;
+      } else if (acpStoererDraftLoading) {
+        statusEl.textContent = "Prüfe gespeicherten Server-Entwurf...";
+      } else {
+        var standLead = pubText ? ("Stand: " + pubText + " · ") : "";
+        statusEl.textContent = standLead + "Änderungen hier werden erst nach Klick auf «Online stellen» öffentlich.";
+      }
+    }
+  }
+  setBtnIdle(saveBtn, true);
+  setBtnIdle(draftBtn, true);
+  setBtnIdle(discardBtn, true);
 }
 
 function acpRenderStoererModal(skipScan) {
   if (!skipScan) {
     acpScanSeasonalAndStoererState();
   }
+
+  var teilBEl = document.getElementById("acp-stoerer-teil-b");
+  var subNoteEl = document.getElementById("acp-stoerer-subpage-note");
+  if (teilBEl) teilBEl.style.display = acpStoererState.hasStoererDom ? "" : "none";
+  if (subNoteEl) subNoteEl.style.display = acpStoererState.hasStoererDom ? "none" : "block";
 
   var listEl = document.getElementById("acp-stoerer-sections-list");
   var targetSel = document.getElementById("acp-stoerer-target-select");
@@ -17722,7 +19286,11 @@ function acpRenderStoererModal(skipScan) {
       var statusClass = sec.hidden ? "is-sleeping" : "is-live";
       var statusPillText = sec.hidden ? "Status: Ausgeblendet" : "Status: Öffentlich sichtbar";
       var actionBtnLabel = sec.hidden ? "Wieder einblenden" : "Ausblenden";
-      var seasonalBadge = sec.seasonal ? '<span class="acp-stoerer-sec-tag">SAISON-SEKTION</span>' : '';
+      var seasonalBadge = sec.seasonal ? '<span class="acp-stoerer-sec-tag">SAISON-SEKTION</span>' : "";
+      var escId = acpEscapeHtml(sec.id || "");
+      var escTitle = acpEscapeHtml(sec.title || "");
+      var escFrom = acpEscapeHtml(sec.visible_from || "");
+      var escUntil = acpEscapeHtml(sec.visible_until || "");
 
       var datesHtml = "";
       if (sec.seasonal || sec.visible_from || sec.visible_until) {
@@ -17730,11 +19298,11 @@ function acpRenderStoererModal(skipScan) {
           '<div class="acp-stoerer-dates-row">' +
             '<label class="acp-stoerer-date-field">' +
               '<span>Automatisch sichtbar ab:</span>' +
-              '<input type="date" value="' + (sec.visible_from || '') + '" onchange="acpOnSecDateChange(\'' + sec.id + '\', \'visible_from\', this.value)">' +
+              '<input type="date" value="' + escFrom + '" data-stoerer-date="visible_from">' +
             '</label>' +
             '<label class="acp-stoerer-date-field">' +
               '<span>Automatisch sichtbar bis:</span>' +
-              '<input type="date" value="' + (sec.visible_until || '') + '" onchange="acpOnSecDateChange(\'' + sec.id + '\', \'visible_until\', this.value)">' +
+              '<input type="date" value="' + escUntil + '" data-stoerer-date="visible_until">' +
             '</label>' +
           '</div>';
       }
@@ -17743,11 +19311,11 @@ function acpRenderStoererModal(skipScan) {
         '<div class="acp-stoerer-sec-top">' +
           '<div class="acp-stoerer-sec-info">' +
             '<span class="acp-status-dot ' + statusClass + '"></span>' +
-            '<span class="acp-stoerer-sec-title">' + sec.title + ' <span style="color:#64748b;font-weight:500;font-size:11.5px;">(#' + sec.id + ')</span></span>' +
+            '<span class="acp-stoerer-sec-title">' + escTitle + ' <span style="color:#64748b;font-weight:500;font-size:11.5px;">(#' + escId + ')</span></span>' +
             seasonalBadge +
           '</div>' +
           '<div class="acp-stoerer-sec-controls">' +
-            '<button type="button" class="acp-stoerer-peek-btn" onclick="acpPeekSectionInCockpit(\'' + sec.id + '\')" title="Abschnitt im Cockpit einblenden, hinspringen und Text bearbeiten">' +
+            '<button type="button" class="acp-stoerer-peek-btn" title="Abschnitt im Cockpit einblenden, hinspringen und Text bearbeiten">' +
               '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>' +
               '<span>Im Cockpit ansehen &amp; bearbeiten</span>' +
             '</button>' +
@@ -17755,12 +19323,34 @@ function acpRenderStoererModal(skipScan) {
               '<span class="acp-status-dot ' + statusClass + '"></span>' +
               '<span>' + statusPillText + '</span>' +
             '</span>' +
-            '<button type="button" class="acp-stoerer-toggle-btn ' + (sec.hidden ? 'is-live' : 'is-sleeping') + '" onclick="acpToggleSecHiddenInModal(\'' + sec.id + '\')" style="cursor:pointer;">' +
+            '<button type="button" class="acp-stoerer-toggle-btn ' + (sec.hidden ? 'is-live' : 'is-sleeping') + '" style="cursor:pointer;">' +
               '<span>' + actionBtnLabel + '</span>' +
             '</button>' +
           '</div>' +
         '</div>' +
         datesHtml;
+
+      var peekBtn = row.querySelector(".acp-stoerer-peek-btn");
+      if (peekBtn) {
+        peekBtn.addEventListener("click", (function(sid) {
+          return function() { acpPeekSectionInCockpit(sid); };
+        })(sec.id));
+      }
+      var toggleBtn = row.querySelector(".acp-stoerer-toggle-btn");
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", (function(sid) {
+          return function() { acpToggleSecHiddenInModal(sid); };
+        })(sec.id));
+      }
+      var dateInputs = row.querySelectorAll("input[data-stoerer-date]");
+      for (var d = 0; d < dateInputs.length; d++) {
+        (function(inp, sid) {
+          var fieldName = inp.getAttribute("data-stoerer-date");
+          inp.addEventListener("change", function() {
+            acpOnSecDateChange(sid, fieldName, inp.value);
+          });
+        })(dateInputs[d], sec.id);
+      }
 
       if (!hasSeasonal || sec.seasonal) {
         listEl.appendChild(row);
@@ -17775,13 +19365,24 @@ function acpRenderStoererModal(skipScan) {
 
   if (targetSel) {
     targetSel.innerHTML = "";
+    var matchedTarget = false;
     acpStoererState.sections.forEach(function(sec) {
       var opt = document.createElement("option");
       opt.value = "#" + sec.id;
       opt.textContent = "#" + sec.id + " · " + sec.title;
-      if (acpStoererState.target === "#" + sec.id) opt.selected = true;
+      if (acpStoererState.target === "#" + sec.id) {
+        opt.selected = true;
+        matchedTarget = true;
+      }
       targetSel.appendChild(opt);
     });
+    if (acpStoererState.target && !matchedTarget) {
+      var extraOpt = document.createElement("option");
+      extraOpt.value = acpStoererState.target;
+      extraOpt.textContent = acpStoererState.target;
+      extraOpt.selected = true;
+      targetSel.appendChild(extraOpt);
+    }
   }
 
   var in1 = document.getElementById("acp-stoerer-line1");
@@ -17794,7 +19395,7 @@ function acpRenderStoererModal(skipScan) {
   if (thSel) thSel.value = acpStoererState.theme;
 
   acpSyncStoererControlsUI();
-  acpUpdateStoererLivePreview();
+  acpUpdateStoererLivePreview(false);
 }
 
 function acpSyncStoererControlsUI() {
@@ -17873,6 +19474,10 @@ function acpApplyStoererStateToIframe() {
 }
 
 function acpToggleSecHiddenInModal(secId) {
+  acpStoererUserEditedSinceOpen = true;
+  acpStoererJustPublishedAtCh = "";
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
   for (var i = 0; i < acpStoererState.sections.length; i++) {
     if (acpStoererState.sections[i].id === secId) {
       acpStoererState.sections[i].hidden = !acpStoererState.sections[i].hidden;
@@ -17892,6 +19497,10 @@ function acpQuickToggleSectionVisibility(secId) {
 }
 
 function acpOnSecDateChange(secId, field, val) {
+  acpStoererUserEditedSinceOpen = true;
+  acpStoererJustPublishedAtCh = "";
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
   for (var i = 0; i < acpStoererState.sections.length; i++) {
     if (acpStoererState.sections[i].id === secId) {
       acpStoererState.sections[i][field] = val || "";
@@ -17899,12 +19508,13 @@ function acpOnSecDateChange(secId, field, val) {
     }
   }
   acpApplyStoererStateToIframe();
+  acpUpdateStoererHeaderStatus();
 }
 
 function acpPeekSectionInCockpit(secId) {
   var doc = acpGetIframeDoc();
   if (!doc) return;
-  acpCloseStoererModal();
+  acpCloseStoererModal({ skipConfirm: true });
   var el = doc.getElementById(secId) || doc.querySelector('[data-section="' + secId + '"]');
   if (el) {
     el.classList.add("wp-cockpit-peek");
@@ -17922,23 +19532,41 @@ function acpPeekSectionInCockpit(secId) {
 }
 
 function acpToggleStoererActiveState() {
+  acpStoererUserEditedSinceOpen = true;
+  acpStoererJustPublishedAtCh = "";
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
   acpStoererState.active = !acpStoererState.active;
   acpSyncStoererControlsUI();
-  acpUpdateStoererLivePreview();
+  acpUpdateStoererLivePreview(true);
 }
 
 function acpSelectStoererStyle(style) {
+  acpStoererUserEditedSinceOpen = true;
+  acpStoererJustPublishedAtCh = "";
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
   acpStoererState.style = style || "seal";
   acpSyncStoererControlsUI();
-  acpUpdateStoererLivePreview();
+  acpUpdateStoererLivePreview(true);
 }
 
 function acpSelectStoererTheme(theme) {
+  acpStoererUserEditedSinceOpen = true;
+  acpStoererJustPublishedAtCh = "";
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
   acpStoererState.theme = theme || "brand";
-  acpUpdateStoererLivePreview();
+  acpUpdateStoererLivePreview(true);
 }
 
-function acpUpdateStoererLivePreview() {
+function acpUpdateStoererLivePreview(isUserAction) {
+  if (isUserAction === true) {
+    acpStoererUserEditedSinceOpen = true;
+    acpStoererJustPublishedAtCh = "";
+    acpStoererApiMessage = "";
+    acpStoererApiIsError = false;
+  }
   var in1 = document.getElementById("acp-stoerer-line1");
   var in2 = document.getElementById("acp-stoerer-line2");
   var in3 = document.getElementById("acp-stoerer-line3");
@@ -17975,45 +19603,195 @@ function acpUpdateStoererLivePreview() {
     }
   }
   acpApplyStoererStateToIframe();
+  acpUpdateStoererHeaderStatus();
+}
+
+function acpResetStoererOnPageSwitch() {
+  acpStoererReqGen++;
+  if (acpStoererHydrateTimer) {
+    clearTimeout(acpStoererHydrateTimer);
+    acpStoererHydrateTimer = null;
+  }
+  if (acpStoererDraftAbortCtrl) {
+    try { acpStoererDraftAbortCtrl.abort(); } catch (_) {}
+    acpStoererDraftAbortCtrl = null;
+  }
+  acpStoererDraftLoading = false;
+  acpStoererDraftLoadError = false;
+  acpStoererSavedDraft = null;
+  acpStoererLiveSnapshot = null;
+  acpStoererModalSnapshot = null;
+  acpStoererJustPublishedAtCh = "";
+  acpStoererUserEditedSinceOpen = false;
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
+  var modal = document.getElementById("acp-stoerer-modal");
+  if (modal && modal.classList.contains("is-open")) {
+    modal.classList.remove("is-open");
+    modal.style.display = "none";
+    if (typeof acpUpdateBodyModalClass === "function") acpUpdateBodyModalClass();
+  }
+}
+
+function acpHydrateStoererDraftFromServer(myOpenGen, clientSlug, targetFile) {
+  var modal = document.getElementById("acp-stoerer-modal");
+  if (!modal || !clientSlug || !targetFile) return;
+  if (myOpenGen !== acpStoererReqGen || !modal.classList.contains("is-open")) return;
+
+  if (acpStoererDraftAbortCtrl) {
+    try { acpStoererDraftAbortCtrl.abort(); } catch (_) {}
+    acpStoererDraftAbortCtrl = null;
+  }
+  var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  acpStoererDraftAbortCtrl = ctrl;
+  acpStoererDraftLoading = true;
+  acpStoererDraftLoadError = false;
+  acpStoererActiveLoadGen = myOpenGen;
+  acpUpdateStoererHeaderStatus();
+
+  fetch("/api/publish-career/cockpit/stoerer-draft?client=" + encodeURIComponent(clientSlug) + "&file=" + encodeURIComponent(targetFile), {
+    method: "GET",
+    credentials: "same-origin",
+    signal: ctrl ? ctrl.signal : undefined
+  })
+  .then(function(res) {
+    return res.json().catch(function() { return null; }).then(function(data) {
+      if (!res.ok || !data || !data.ok) {
+        throw new Error((data && data.error) || ("HTTP " + res.status));
+      }
+      return data;
+    });
+  })
+  .then(function(data) {
+    if (myOpenGen !== acpStoererReqGen || !modal.classList.contains("is-open")) return;
+    if (data.last_published_ch && typeof acpLastPublishedCh !== "undefined" && !acpLastPublishedCh) {
+      acpLastPublishedCh = data.last_published_ch;
+    }
+    if (data.has_draft && data.draft) {
+      var mergedState = acpMergeStoererDraftIntoState(acpStoererLiveSnapshot || acpStoererState, data.draft);
+      acpStoererSavedDraft = {
+        client: clientSlug,
+        file: targetFile,
+        saved_at: data.draft.saved_at || "",
+        saved_at_ch: data.draft.saved_at_ch || "",
+        state: mergedState
+      };
+      if (!acpStoererUserEditedSinceOpen) {
+        acpStoererState = JSON.parse(JSON.stringify(mergedState));
+        acpApplyStoererStateToIframe();
+        acpRenderStoererModal(true);
+      } else {
+        acpStoererApiIsError = false;
+        acpStoererApiMessage = "Hinweis: Server-Entwurf (" + (data.draft.saved_at_ch || "kürzlich") + ") vorhanden – deine aktuellen Eingaben wurden beibehalten.";
+      }
+    } else {
+      acpStoererSavedDraft = null;
+    }
+  })
+  .catch(function(err) {
+    if (err && err.name === "AbortError") return;
+    if (myOpenGen !== acpStoererReqGen || !modal.classList.contains("is-open")) return;
+    acpStoererDraftLoadError = true;
+    acpStoererApiIsError = true;
+    acpStoererApiMessage = "Entwurfs-Status konnte nicht vom Server geladen werden – bitte kurz neu laden.";
+  })
+  .finally(function() {
+    if (acpStoererActiveLoadGen === myOpenGen) {
+      acpStoererDraftLoading = false;
+      acpUpdateStoererHeaderStatus();
+    }
+  });
 }
 
 function acpOpenStoererModal() {
   var modal = document.getElementById("acp-stoerer-modal");
   if (!modal) return;
-  var statusEl = document.getElementById("acp-stoerer-save-status");
-  var saveBtn = document.getElementById("acp-btn-save-stoerer");
-  var hasUnsavedInline = (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean);
-  if (saveBtn) saveBtn.disabled = hasUnsavedInline;
-  if (statusEl) {
-    if (hasUnsavedInline) {
-      statusEl.style.color = "#fde68a";
-      statusEl.textContent = "Achtung: Oben im Direkt-Editor sind noch ungesicherte Änderungen offen. Bitte zuerst dort «Online stellen», «Als Entwurf speichern» oder «Verwerfen».";
-    } else {
-      statusEl.style.color = "#94a3b8";
-      statusEl.textContent = "Änderungen hier werden erst nach Klick auf «Online stellen» öffentlich.";
-    }
+  if (acpStoererHydrateTimer) {
+    clearTimeout(acpStoererHydrateTimer);
+    acpStoererHydrateTimer = null;
   }
+  var myOpenGen = ++acpStoererReqGen;
+  acpStoererUserEditedSinceOpen = false;
+  acpStoererDraftLoadError = false;
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
+
   acpScanSeasonalAndStoererState();
   acpTakeStoererSnapshot();
   acpRenderStoererModal(true);
-  if (acpStoererState.sections.length === 0) {
-    setTimeout(function() {
-      acpScanSeasonalAndStoererState();
+
+  modal.classList.add("is-open");
+  modal.style.display = "block";
+  modal.scrollTop = 0;
+  if (typeof acpUpdateBodyModalClass === "function") acpUpdateBodyModalClass();
+
+  var iframe = document.getElementById("acp-widget-viewport");
+  var clientSlug = acpResolveActiveClientSlug();
+  var targetFile = iframe ? acpGetActualIframeFile(iframe) : "index.html";
+
+  if (acpStoererState.sections.length > 0) {
+    acpHydrateStoererDraftFromServer(myOpenGen, clientSlug, targetFile);
+    return;
+  }
+
+  var attempts = 0;
+  var hydrateOnceReady = function() {
+    if (myOpenGen !== acpStoererReqGen || !modal.classList.contains("is-open")) return;
+    acpScanSeasonalAndStoererState();
+    if (acpStoererState.sections.length > 0 || attempts >= 10) {
       acpTakeStoererSnapshot();
       acpRenderStoererModal(true);
-    }, 350);
+      var fNow = iframe ? acpGetActualIframeFile(iframe) : targetFile;
+      acpHydrateStoererDraftFromServer(myOpenGen, clientSlug, fNow || targetFile);
+      return;
+    }
+    attempts++;
+    acpStoererHydrateTimer = setTimeout(hydrateOnceReady, 250);
+  };
+
+  if (iframe) {
+    var onIframeReady = function() {
+      iframe.removeEventListener("load", onIframeReady);
+      if (acpStoererHydrateTimer) {
+        clearTimeout(acpStoererHydrateTimer);
+        acpStoererHydrateTimer = null;
+      }
+      hydrateOnceReady();
+    };
+    iframe.addEventListener("load", onIframeReady);
   }
-  modal.classList.add("is-open");
-  modal.style.display = "flex";
-  if (typeof acpUpdateBodyModalClass === "function") acpUpdateBodyModalClass();
+  acpStoererHydrateTimer = setTimeout(hydrateOnceReady, 250);
 }
 
-function acpCloseStoererModal(skipRollback) {
+function acpCloseStoererModal(arg) {
   var modal = document.getElementById("acp-stoerer-modal");
   if (!modal) return;
-  if (!skipRollback) {
+  if (acpIsStoererMutating()) {
+    acpShowToast("<strong>Bitte kurz warten:</strong> Eine Aktion im Störer-Fenster läuft noch.", 3500);
+    return;
+  }
+  var opts = (arg && typeof arg === "object") ? arg : { skipRollback: Boolean(arg) };
+  if (!opts.skipConfirm && acpHasUnsavedStoererChanges()) {
+    if (!window.confirm("Du hast ungesicherte Änderungen im Störer-Fenster. Ohne Speichern schliessen?")) {
+      return;
+    }
+  }
+  acpStoererReqGen++;
+  if (acpStoererHydrateTimer) {
+    clearTimeout(acpStoererHydrateTimer);
+    acpStoererHydrateTimer = null;
+  }
+  if (acpStoererDraftAbortCtrl) {
+    try { acpStoererDraftAbortCtrl.abort(); } catch (_) {}
+    acpStoererDraftAbortCtrl = null;
+  }
+  acpStoererDraftLoading = false;
+  if (!opts.skipRollback) {
     acpRestoreStoererSnapshot();
   }
+  acpStoererUserEditedSinceOpen = false;
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
   modal.classList.remove("is-open");
   modal.style.display = "none";
   if (typeof acpUpdateBodyModalClass === "function") acpUpdateBodyModalClass();
@@ -18029,25 +19807,11 @@ function acpToggleStoererModal() {
   }
 }
 
-function acpSaveSeasonalStoerer() {
-  if (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean) {
-    acpShowToast("<strong>Bitte zuerst oben im Direkt-Editor entscheiden:</strong> Offene Text-/Bild-Änderungen erst online stellen, als Entwurf speichern oder verwerfen.", 6500);
-    return;
-  }
-  acpUpdateStoererLivePreview();
-  acpTakeStoererSnapshot();
-  var btn = document.getElementById("acp-btn-save-stoerer");
-  var lbl = document.getElementById("acp-btn-save-stoerer-lbl");
-  var statusEl = document.getElementById("acp-stoerer-save-status");
-  if (btn) btn.disabled = true;
-  if (lbl) lbl.textContent = "Wird online gestellt...";
-
-  var clientSlug = acpResolveActiveClientSlug();
-  if (!clientSlug) { if (btn) btn.disabled = false; if (lbl) lbl.textContent = "Online stellen"; if (statusEl) statusEl.textContent = "Mandanten-Kennung ungültig – Speichern blockiert."; return; }
-
-  var payload = {
+function acpBuildStoererPayload(clientSlug, targetFile) {
+  return {
     site: clientSlug,
     client: clientSlug,
+    file: targetFile || "index.html",
     sections: acpStoererState.sections.map(function(s) {
       return {
         id: s.id,
@@ -18056,7 +19820,7 @@ function acpSaveSeasonalStoerer() {
         visible_until: s.visible_until || ""
       };
     }),
-    stoerer: {
+    stoerer: acpStoererState.hasStoererDom ? {
       active: Boolean(acpStoererState.active),
       style: acpStoererState.style || "seal",
       theme: acpStoererState.theme || "brand",
@@ -18064,31 +19828,206 @@ function acpSaveSeasonalStoerer() {
       line2: acpStoererState.line2 || "",
       line3: acpStoererState.line3 || "",
       target: acpStoererState.target || ""
-    }
+    } : null
   };
+}
 
-  fetch("/api/publish-career/update-seasonal-stoerer", {
+function acpSaveStoererDraft() {
+  if (acpIsStoererMutating()) return;
+  if (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean) {
+    acpShowToast("<strong>Bitte zuerst oben im Direkt-Editor entscheiden:</strong> Offene Text-/Bild-Änderungen erst online stellen, als Entwurf speichern oder verwerfen.", 6500);
+    return;
+  }
+  var iframe = document.getElementById("acp-widget-viewport");
+  var targetFile = iframe ? acpGetActualIframeFile(iframe) : "index.html";
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug) {
+    acpStoererApiIsError = true;
+    acpStoererApiMessage = "Mandanten-Kennung ungültig – Entwurf blockiert.";
+    acpUpdateStoererHeaderStatus();
+    return;
+  }
+
+  acpUpdateStoererLivePreview(false);
+  acpStoererDraftSaving = true;
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
+  var myGen = ++acpStoererReqGen;
+  acpStoererActiveDraftGen = myGen;
+  acpUpdateStoererHeaderStatus();
+
+  var payload = acpBuildStoererPayload(clientSlug, targetFile);
+  var snapshotState = JSON.parse(JSON.stringify(acpStoererState));
+
+  fetch("/api/publish-career/cockpit/stoerer-draft", {
     method: "POST",
+    credentials: "same-origin",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   })
-  .then(function(res) { return res.json(); })
-  .then(function(data) {
-    if (btn) btn.disabled = false;
-    if (lbl) lbl.textContent = "Online stellen";
-    acpLastPublishedCh = acpFormatNowCh();
-    if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
-    if (statusEl) {
-      statusEl.style.color = "#a7f3d0";
-      statusEl.textContent = data.message || "Online gestellt! In ca. 30 Sek. auf der Website sichtbar.";
+  .then(function(res) {
+    return res.json().catch(function() { return {}; }).then(function(data) {
+      return { ok: res.ok, status: res.status, data: data || {} };
+    });
+  })
+  .then(function(resp) {
+    if (!resp.ok || !resp.data.ok) {
+      throw new Error((resp.data && resp.data.error) || ("Entwurf fehlgeschlagen (HTTP " + resp.status + ")"));
     }
+    acpStoererSavedDraft = {
+      client: clientSlug,
+      file: targetFile,
+      saved_at: resp.data.saved_at || "",
+      saved_at_ch: resp.data.saved_at_ch || acpFormatNowCh(),
+      state: snapshotState
+    };
+    acpStoererDraftLoadError = false;
+    acpStoererJustPublishedAtCh = "";
+    acpStoererApiIsError = false;
+    acpStoererApiMessage = "Als Entwurf gespeichert (" + acpStoererSavedDraft.saved_at_ch + ") – noch nicht öffentlich.";
+    acpShowToast("<strong>Störer-Entwurf gespeichert (" + acpEscapeHtml(acpStoererSavedDraft.saved_at_ch) + "):</strong> Noch nicht öffentlich – du kannst später weiterarbeiten.", 6000);
   })
   .catch(function(err) {
-    if (btn) btn.disabled = false;
-    if (lbl) lbl.textContent = "Online stellen";
-    if (statusEl) {
-      statusEl.style.color = "#fca5a5";
-      statusEl.textContent = "Lokal im Simulator aktualisiert (" + (err.message || "Offline") + ")";
+    if (myGen === acpStoererReqGen) {
+      acpStoererApiIsError = true;
+      acpStoererApiMessage = "Entwurf-Fehler: " + (err && err.message ? err.message : "Offline");
+    }
+  })
+  .finally(function() {
+    if (acpStoererActiveDraftGen === myGen) {
+      acpStoererDraftSaving = false;
+      acpUpdateStoererHeaderStatus();
+    }
+  });
+}
+
+function acpDiscardStoererEdits() {
+  if (acpIsStoererMutating()) return;
+  if (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean) return;
+
+  var hasServerDraft = Boolean(acpStoererSavedDraft && acpStoererSavedDraft.state);
+  if (!hasServerDraft) {
+    acpStoererUserEditedSinceOpen = false;
+    acpStoererJustPublishedAtCh = "";
+    acpStoererApiIsError = false;
+    acpStoererApiMessage = "";
+    acpRestoreStoererSnapshot();
+    acpShowToast("<strong>Änderungen verworfen:</strong> Öffentlicher Stand wiederhergestellt.", 4500);
+    return;
+  }
+
+  var iframe = document.getElementById("acp-widget-viewport");
+  var targetFile = (acpStoererSavedDraft && acpStoererSavedDraft.file) || (iframe ? acpGetActualIframeFile(iframe) : "index.html");
+  var clientSlug = (acpStoererSavedDraft && acpStoererSavedDraft.client) || acpResolveActiveClientSlug();
+  if (!clientSlug) return;
+
+  acpStoererDraftDeleting = true;
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
+  var myGen = ++acpStoererReqGen;
+  acpStoererActiveDiscardGen = myGen;
+  acpUpdateStoererHeaderStatus();
+
+  fetch("/api/publish-career/cockpit/stoerer-draft", {
+    method: "DELETE",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ client: clientSlug, file: targetFile })
+  })
+  .then(function(res) {
+    return res.json().catch(function() { return {}; }).then(function(data) {
+      return { ok: res.ok, status: res.status, data: data || {} };
+    });
+  })
+  .then(function(resp) {
+    if (!resp.ok || !resp.data.ok) {
+      throw new Error((resp.data && resp.data.error) || ("Löschen fehlgeschlagen (HTTP " + resp.status + ")"));
+    }
+    acpStoererSavedDraft = null;
+    acpStoererDraftLoadError = false;
+    acpStoererUserEditedSinceOpen = false;
+    acpStoererJustPublishedAtCh = "";
+    acpStoererApiIsError = false;
+    acpStoererApiMessage = "";
+    acpRestoreStoererSnapshot();
+    acpShowToast("<strong>Entwurf verworfen:</strong> Öffentlicher Stand wiederhergestellt.", 5000);
+  })
+  .catch(function(err) {
+    if (myGen === acpStoererReqGen) {
+      acpStoererApiIsError = true;
+      acpStoererApiMessage = "Verwerfen fehlgeschlagen (" + (err && err.message ? err.message : "Offline") + "). Entwurf bleibt erhalten.";
+    }
+  })
+  .finally(function() {
+    if (acpStoererActiveDiscardGen === myGen) {
+      acpStoererDraftDeleting = false;
+      acpUpdateStoererHeaderStatus();
+    }
+  });
+}
+
+function acpSaveSeasonalStoerer() {
+  if (acpIsStoererMutating()) return;
+  if (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean) {
+    acpShowToast("<strong>Bitte zuerst oben im Direkt-Editor entscheiden:</strong> Offene Text-/Bild-Änderungen erst online stellen, als Entwurf speichern oder verwerfen.", 6500);
+    return;
+  }
+
+  var iframe = document.getElementById("acp-widget-viewport");
+  var targetFile = iframe ? acpGetActualIframeFile(iframe) : "index.html";
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug) {
+    acpStoererApiIsError = true;
+    acpStoererApiMessage = "Mandanten-Kennung ungültig – Speichern blockiert.";
+    acpUpdateStoererHeaderStatus();
+    return;
+  }
+
+  acpUpdateStoererLivePreview(false);
+  acpStoererSaving = true;
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
+  var myGen = ++acpStoererReqGen;
+  acpStoererActiveSaveGen = myGen;
+  acpUpdateStoererHeaderStatus();
+
+  var payload = acpBuildStoererPayload(clientSlug, targetFile);
+
+  fetch("/api/publish-career/update-seasonal-stoerer", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  })
+  .then(function(res) {
+    return res.json().catch(function() { return {}; }).then(function(data) {
+      return { ok: res.ok, status: res.status, data: data || {} };
+    });
+  })
+  .then(function(resp) {
+    if (!resp.ok || resp.data.error) {
+      throw new Error((resp.data && resp.data.error) || ("Speichern fehlgeschlagen (HTTP " + resp.status + ")"));
+    }
+    acpTakeStoererSnapshot();
+    acpStoererSavedDraft = null;
+    acpStoererDraftLoadError = false;
+    acpStoererUserEditedSinceOpen = false;
+    acpStoererJustPublishedAtCh = (resp.data && resp.data.last_published_ch) ? resp.data.last_published_ch : acpFormatNowCh();
+    acpLastPublishedCh = acpStoererJustPublishedAtCh;
+    acpStoererApiIsError = false;
+    acpStoererApiMessage = resp.data.message || "Online gestellt! In ca. 30 Sek. auf der Website sichtbar.";
+    if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
+  })
+  .catch(function(err) {
+    if (myGen === acpStoererReqGen) {
+      acpStoererApiIsError = true;
+      acpStoererApiMessage = "Fehler beim Speichern (" + (err && err.message ? err.message : "Offline") + "). Bitte erneut versuchen.";
+    }
+  })
+  .finally(function() {
+    if (acpStoererActiveSaveGen === myGen) {
+      acpStoererSaving = false;
+      acpUpdateStoererHeaderStatus();
     }
   });
 }
@@ -18096,15 +20035,9 @@ function acpSaveSeasonalStoerer() {
 window.acpOpenStoererModal = acpOpenStoererModal;
 window.acpCloseStoererModal = acpCloseStoererModal;
 window.acpToggleStoererModal = acpToggleStoererModal;
-
-window.addEventListener("keydown", function(ev) {
-  if (ev && (ev.key === "Escape" || ev.keyCode === 27)) {
-    var modal = document.getElementById("acp-stoerer-modal");
-    if (modal && modal.classList.contains("is-open")) {
-      acpCloseStoererModal();
-    }
-  }
-});
+window.acpSaveStoererDraft = acpSaveStoererDraft;
+window.acpDiscardStoererEdits = acpDiscardStoererEdits;
+window.acpResetStoererOnPageSwitch = acpResetStoererOnPageSwitch;
 
 window.addEventListener("message", function(ev) {
   if (ev && ev.data && ev.data.type === "ACP_OPEN_STOERER_MODAL") {
@@ -20174,7 +22107,8 @@ tokensLine + "\n" +
 promptRules + "\n" +
 "- Maximal 1 <h1> in der ersten Sektion, alle weiteren Sektionen nutzen <h2>/<h3>.\n" +
 "- Jede Sektion benötigt ein eindeutiges data-section=\"...\" und id=\"...\" Attribut.\n" +
-"- Keine Header-, Nav- oder Footer-Blöcke ausgeben – diese klont WebPilot automatisch!\n\n" +
+"- Keine Header-, Nav- oder Footer-Blöcke ausgeben – diese klont WebPilot automatisch!\n" +
+"- BILDER & PLATZHALTER (STRIKT): Nutze für Bilder vorrangig echte vorhandene \"images/...\"-Dateipfade dieser Website als <img> mit eindeutigem data-slot=\"...\". Wenn ausdrücklich ein leerer Bildplatzhalter angelegt werden soll, nutze IMMER ein <div data-acp-image-placeholder=\"true\" data-slot=\"<eindeutiger_slot_name>\" style=\"aspect-ratio:4/3; border:1px dashed rgba(148,163,184,0.45); border-radius:12px; display:flex; align-items:center; justify-content:center; padding:24px;\">Bildplatzhalter</div> (oder ein echtes Kundenbild-<img>). Vergib pro Bildstelle zwingend einen eigenen, einmaligen data-slot (niemals denselben data-slot doppelt auf einer Seite verwenden!). Verwende NIEMALS 1x1-data:image/gif;base64-Pixel und NIEMALS unerkannte SVG-Attrappen ohne data-acp-image-placeholder=\"true\"!\n" + "\n" +
 "================================================================================\n" +
 "VERBINDLICHER CODE-EXPORT-VERTRAG (WENN DU DEN CODE AUSGIBST):\n" +
 "================================================================================\n" +
