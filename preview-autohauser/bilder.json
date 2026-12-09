@@ -1,5 +1,34 @@
 [
   {
+    "nr": 46,
+    "id": "assets_mechaniker_hd_jpg",
+    "filename": "mechaniker-hd.jpg",
+    "rel_path": "assets/mechaniker-hd.jpg",
+    "folder": "preview-autohauser",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "345x140",
+    "size_kb": 163.2,
+    "format": "JPG",
+    "mtime": 1795025703,
+    "mtime_str": "18.11.2026 18:15",
+    "cdn_url": "https://vorschau.magnet-xs.ch/autohauser-vollversion/assets/mechaniker-hd.jpg",
+    "cloudflare_url": "https://vorschau.magnet-xs.ch/autohauser-vollversion/assets/mechaniker-hd.jpg",
+    "cloudflare_short": "vorschau.magnet-xs.ch/autohauser-vollversion/assets/mechaniker-hd.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "karriere.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "karriere.html"
+    ],
+    "alt": "Carrosserie-Techniker beim Schweissen (HD-Restaurierung) – Jakob Hauser AG · autohauser® Oftringen"
+  },
+  {
     "nr": 1,
     "id": "images_blind_portait_jpg",
     "filename": "blind-portait.jpg",
