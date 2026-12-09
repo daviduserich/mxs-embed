@@ -9358,6 +9358,9 @@ function acpGetStyleFontImportCss(typo) {
   if (typo === "swiss_geometric") {
     return "@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');";
   }
+  if (typo === "spartan_inter") {
+    return "@import url('https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');";
+  }
   return "";
 }
 
@@ -9503,6 +9506,10 @@ function acpBuildStyleMatrixCss(rawMatrix) {
   } else if (m.typo === "craft_grotesk") {
     out.push("body { font-family: 'Inter', -apple-system, sans-serif !important; }");
     out.push("h1, h2, h3, h4, .section-title, .hero-title, .brand-name, .nav-link, .btn-cta { font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif !important; letter-spacing: -0.02em !important; }");
+  } else if (m.typo === "spartan_inter") {
+    out.push("body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important; }");
+    out.push("h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League Spartan', 'Inter', sans-serif !important; letter-spacing: -0.02em !important; }");
+    out.push(".section-kicker, .section-eyebrow, .hero-eyebrow, .hero-kicker, .kicker, .sektion-label, .hero-badge-val, .section-subtitle, .meta-badge, .meta-badge-dark, .card-tag-badge, .blog-tag-badge, .trust-badge-pink, .nav-link, .btn-cta, .btn-cta-gold, .btn-cta-primary, .btn-cta-pink, .btn-desk-cta, .btn-primary, .btn-haupt, .nav-cta, .header-cta, .form-submit, .topic-chip-btn, .form-input, .form-textarea, .wp-role-tile, .wp-btn-mini, .hero-visual-caption span, [style*='Montserrat'], .wp-partner-attr-title, .wp-partner-modal-kicker, .wp-partner-modal-title, .wp-partner-vcard-name, .wp-partner-vcard-badge, .wp-partner-direct-btn, .wp-partner-form-title, .wp-partner-submit-btn, button, input, textarea, select { font-family: 'Inter', -apple-system, sans-serif !important; }");
   }
 
   return out.join("\n");
