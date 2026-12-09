@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Bildplatzhalter">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" rx="16" fill="url(#bg)"/>
+  <rect x="24" y="24" width="752" height="552" rx="12" fill="none" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="10 8"/>
+  <g fill="none" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(340, 210)">
+    <rect x="0" y="0" width="120" height="96" rx="10"/>
+    <circle cx="36" cy="34" r="10"/>
+    <polyline points="8 82 44 48 72 72 92 54 112 82"/>
+  </g>
+  <text x="400" y="362" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="24" font-weight="600" fill="#e2e8f0">Bildplatzhalter</text>
+  <text x="400" y="394" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="15" fill="#94a3b8">Foto im Cockpit per Klick einsetzen</text>
+</svg>

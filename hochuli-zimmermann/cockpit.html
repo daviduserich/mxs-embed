@@ -8757,7 +8757,7 @@ function acpFetchServerLog() {
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
 var ACP_COCKPIT_VERSION = "v4.0.0";
-var ACP_COCKPIT_BUILD = "2026-12-08 22:22";
+var ACP_COCKPIT_BUILD = "2026-12-09 09:16";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -9547,6 +9547,7 @@ function acpSwitchJob(jobId, forceReload) {
       }
       frame.src = targetSrc;
       frame.onload = function() {
+        acpMediaPickerContext = null;
         frame.style.opacity = "1";
         if (typeof acpCurrentDesignState !== "undefined") {
           acpCurrentDesignState.heroBgTouched = false;
@@ -9741,7 +9742,9 @@ function acpOpenMediaPicker(ctx) {
   acpMediaPickerContext = {
     type: wantType,
     targetEl: ctx.targetEl,
-    doc: ctx.doc || null
+    doc: ctx.doc || null,
+    isPlaceholderBox: !!ctx.isPlaceholderBox,
+    pageLoadGen: (typeof ctx.pageLoadGen === "number" ? ctx.pageLoadGen : acpCurrentPageLoadGen)
   };
 
   var banner = document.getElementById("acp-media-picker-banner");
@@ -12969,13 +12972,13 @@ function acpBuildSectionCoachPrompt(targetSecId) {
 "================================================================================\n" +
 "VERBINDLICHE SCHWEIZER SPRACH- & DESIGN-DOKTRIN:\n" +
 "================================================================================\n" +
-"- Sprache: Authentisches Schweizer Hochdeutsch (100% Verbot von \"\u00df\", verwende immer \"ss\").\n" +
+(promptRules.indexOf("Schweizer Hochdeutsch") === -1 ? "- Sprache: Authentisches Schweizer Hochdeutsch (100% Verbot von \"\u00df\", verwende immer \"ss\").\n" : "") +
 promptRules + "\n" +
 "- Schweizer Typografie: Nutze die Klassen (.section-wrap, .section-inner, .section-kicker, .section-title, .section-desc).\n" +
 "- Kicker- & Sprach-Regel: <span class=\"section-kicker\">Kicker-Text</span> ist 100% freistehend, linksbündig in der Marken-Schriftart (ohne Box, ohne Vor-Strich, ohne JetBrains Mono). Keine englischen Gedankenstriche (—), sondern Komma, Doppelpunkt oder kurzer Schweizer Halbgeviertstrich (–).\n" +
 "- FLUIDE GRID-DOKTRIN (KEINE INLINE-GRIDS): Verwende NIEMALS inline style=\"grid-template-columns: ...\"! Das WebPilot-Design-System nutzt automatische fluide Grids 'repeat(auto-fit, minmax(300px, 1fr))'. Ob du 1, 2, 3 oder 4 Kacheln hast – das System verteilt sie auf Desktop automatisch gleichmässig über die volle Breite und bricht auf Smartphones automatisch sauber auf 1 Spalte um. Inline-Grids zerstören das Mobile-Layout!\n" +
 "- Fluchtlinie: max-width 1100px mit margin 0 auto.\n" +
-"- Bilder: Relative Pfade wie \"images/[dateiname.jpg]\".\n\n" +
+"- BILDER & PLATZHALTER (STRIKT): Nutze für Bilder vorrangig echte vorhandene \"images/...\"-Dateipfade dieser Website als <img> mit eindeutigem data-slot=\"...\". Wenn ausdrücklich ein leerer Bildplatzhalter angelegt werden soll, nutze IMMER ein <div data-acp-image-placeholder=\"true\" data-slot=\"<eindeutiger_slot_name>\" style=\"aspect-ratio:4/3; border:1px dashed rgba(148,163,184,0.45); border-radius:12px; display:flex; align-items:center; justify-content:center; padding:24px;\">Bildplatzhalter</div> (oder ein echtes Kundenbild-<img>). Vergib pro Bildstelle zwingend einen eigenen, einmaligen data-slot (niemals denselben data-slot doppelt auf einer Seite verwenden!). Verwende NIEMALS 1x1-data:image/gif;base64-Pixel und NIEMALS unerkannte SVG-Attrappen ohne data-acp-image-placeholder=\"true\"!\n" + "\n" +
 
 "================================================================================\n" +
 "AKTUELLER QUELLTEXT DIESER SEKTION (ZUR ANALYSE):\n" +
@@ -13189,9 +13192,25 @@ function acpCleanSectionElementForExport(secEl, secId) {
     imgs[k].removeAttribute("data-acp-current-src");
     imgs[k].classList.remove("acp-img-selected", "acp-img-warn-quality", "acp-img-low-quality");
   }
-  clone.classList.remove("acp-inline-dirty-section");
+  var phBoxes = clone.querySelectorAll("[data-acp-placeholder-box], .acp-placeholder-selected");
+  for (var pb = 0; pb < phBoxes.length; pb++) {
+    phBoxes[pb].removeAttribute("data-acp-placeholder-box");
+    phBoxes[pb].classList.remove("acp-placeholder-selected");
+  }
+  var overlayPasses = clone.querySelectorAll("[data-acp-overlay-pass]");
+  for (var op = 0; op < overlayPasses.length; op++) {
+    if (overlayPasses[op].style && typeof overlayPasses[op].style.removeProperty === "function") {
+      overlayPasses[op].style.removeProperty("pointer-events");
+    }
+    overlayPasses[op].removeAttribute("data-acp-overlay-pass");
+    if (overlayPasses[op].getAttribute("style") === "") {
+      overlayPasses[op].removeAttribute("style");
+    }
+  }
+  clone.classList.remove("acp-inline-dirty-section", "acp-placeholder-selected");
   clone.removeAttribute("data-acp-editable");
   clone.removeAttribute("contenteditable");
+  clone.removeAttribute("data-acp-placeholder-box");
   return clone.outerHTML;
 }
 
@@ -14020,36 +14039,166 @@ function acpPickMediaAsset(kind, relPath, filename) {
     acpCloseImagesModal();
     return;
   }
+  if (
+    ctx.doc !== acpInlineCurrentDoc ||
+    acpInlineEditActive !== true ||
+    typeof ctx.pageLoadGen !== "number" ||
+    ctx.pageLoadGen !== acpCurrentPageLoadGen
+  ) {
+    acpShowToast("Die Vorschau-Seite wurde zwischenzeitlich gewechselt oder die Bearbeitung beendet. Bitte erneut auswählen.");
+    acpCloseImagesModal();
+    return;
+  }
   var iframe = document.getElementById("acp-widget-viewport");
   var targetFile = iframe ? acpGetActualIframeFile(iframe) : "index.html";
   var relPrefix = acpComputeRelativePrefix(targetFile);
-  var cleanRel = String(relPath || "").replace(/^\/+/, "");
-  var targetUrl = relPrefix + cleanRel;
 
   if (kind === "image") {
-    var imgEl = ctx.targetEl;
+    var rawRel = String(relPath || "").trim();
+    if (
+      !rawRel ||
+      rawRel.charAt(0) === "/" ||
+      rawRel.indexOf("..") !== -1 ||
+      rawRel.indexOf("\\") !== -1 ||
+      rawRel.indexOf("//") !== -1 ||
+      /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(rawRel) ||
+      !/^images\/[a-zA-Z0-9._\/-]+$/.test(rawRel)
+    ) {
+      acpCloseImagesModal();
+      acpShowToast("Ungültiger Bildpfad: Nur relative Pfade unter <code>images/</code> sind erlaubt.");
+      return;
+    }
+    if (ctx.isPlaceholderBox === true && !ctx.targetEl.hasAttribute("data-acp-placeholder-box")) {
+      acpCloseImagesModal();
+      return;
+    }
+    var cleanRel = rawRel;
+    var targetUrl = relPrefix + cleanRel;
     var localPreview = (typeof acpLocalBlobPreviews !== "undefined" && (acpLocalBlobPreviews[cleanRel] || acpLocalBlobPreviews[filename])) || "";
-    imgEl.setAttribute("data-acp-persist-src", targetUrl);
-    imgEl.setAttribute("data-acp-current-src", targetUrl);
-    imgEl.removeAttribute("srcset");
-    imgEl.removeAttribute("data-srcset");
-    imgEl.src = localPreview || targetUrl;
+    var targetDoc = ctx.doc || acpInlineCurrentDoc || ctx.targetEl.ownerDocument;
+    var finalImg = null;
 
-    if (imgEl.parentElement && imgEl.parentElement.tagName && imgEl.parentElement.tagName.toLowerCase() === "picture") {
-      var newMime = acpExtToImageMime(cleanRel);
-      var sources = Array.from(imgEl.parentElement.querySelectorAll("source"));
-      for (var s = 0; s < sources.length; s++) {
-        var srcType = (sources[s].getAttribute("type") || "").toLowerCase().trim();
-        if (newMime && srcType === newMime) {
-          sources[s].setAttribute("srcset", targetUrl);
-          sources[s].removeAttribute("data-srcset");
+    if (ctx.isPlaceholderBox === true) {
+      var box = ctx.targetEl;
+      var slotAttr = box.getAttribute("data-slot") || "";
+      if (slotAttr) box.removeAttribute("data-slot");
+
+      var prevBoxRadius = (box.style && box.style.borderRadius) ? box.style.borderRadius : "";
+      var prevAspect = (box.style && box.style.aspectRatio) ? box.style.aspectRatio : "";
+      var prevMinH = (box.style && box.style.minHeight) ? box.style.minHeight : "";
+      var compBoxStyle = (targetDoc && targetDoc.defaultView && targetDoc.defaultView.getComputedStyle)
+        ? targetDoc.defaultView.getComputedStyle(box)
+        : null;
+      if (!prevBoxRadius && compBoxStyle && compBoxStyle.borderRadius && compBoxStyle.borderRadius !== "0px") {
+        prevBoxRadius = compBoxStyle.borderRadius;
+      }
+      if (!prevAspect && compBoxStyle && compBoxStyle.aspectRatio && compBoxStyle.aspectRatio !== "auto") {
+        prevAspect = compBoxStyle.aspectRatio;
+      }
+
+      var newImg = targetDoc.createElement("img");
+      if (slotAttr) newImg.setAttribute("data-slot", slotAttr);
+      var cleanAlt = String(filename || cleanRel.split("/").pop() || "Bild")
+        .replace(/\.[^.]+$/, "")
+        .replace(/[-_]+/g, " ")
+        .trim() || "Bild";
+      newImg.setAttribute("alt", cleanAlt);
+      newImg.setAttribute("data-acp-persist-src", targetUrl);
+      newImg.setAttribute("data-acp-current-src", targetUrl);
+      newImg.setAttribute("data-acp-image", "true");
+      newImg.setAttribute("loading", "lazy");
+      newImg.setAttribute("decoding", "async");
+      newImg.src = localPreview || targetUrl;
+      newImg.style.width = "100%";
+      newImg.style.height = "100%";
+      newImg.style.objectFit = "cover";
+      newImg.style.display = "block";
+      if (prevBoxRadius) newImg.style.borderRadius = prevBoxRadius;
+
+      while (box.firstChild) {
+        box.removeChild(box.firstChild);
+      }
+      box.style.padding = "0";
+      box.style.border = "";
+      box.style.background = "";
+      box.style.backgroundColor = "";
+      var minHPx = parseFloat(prevMinH) || 0;
+      if (prevAspect) {
+        box.style.aspectRatio = prevAspect;
+      } else if (minHPx >= 180) {
+        box.style.minHeight = minHPx + "px";
+      } else {
+        box.style.aspectRatio = "4 / 3";
+      }
+      box.removeAttribute("data-acp-placeholder-box");
+      box.removeAttribute("data-acp-image-placeholder");
+      box.removeAttribute("data-image-placeholder");
+      box.classList.remove("acp-placeholder-selected");
+      box.appendChild(newImg);
+      finalImg = newImg;
+    } else {
+      var imgEl = ctx.targetEl;
+      imgEl.setAttribute("data-acp-persist-src", targetUrl);
+      imgEl.setAttribute("data-acp-current-src", targetUrl);
+      imgEl.removeAttribute("srcset");
+      imgEl.removeAttribute("data-srcset");
+      imgEl.removeAttribute("data-image-placeholder");
+      imgEl.removeAttribute("data-acp-image-placeholder");
+      if (imgEl.style && imgEl.style.opacity === "0") {
+        imgEl.style.opacity = "";
+      }
+      var rectImg = imgEl.getBoundingClientRect ? imgEl.getBoundingClientRect() : null;
+      var attrW = parseFloat(imgEl.getAttribute("width") || "999");
+      var attrH = parseFloat(imgEl.getAttribute("height") || "999");
+      if ((rectImg && (rectImg.width <= 2 || rectImg.height <= 2)) || attrW <= 2 || attrH <= 2) {
+        if (attrW <= 2) imgEl.removeAttribute("width");
+        if (attrH <= 2) imgEl.removeAttribute("height");
+        imgEl.style.width = "100%";
+        imgEl.style.height = "100%";
+        imgEl.style.objectFit = "cover";
+      }
+      imgEl.src = localPreview || targetUrl;
+
+      if (imgEl.parentElement) {
+        var parentEl = imgEl.parentElement;
+        if (parentEl.tagName && parentEl.tagName.toLowerCase() === "picture") {
+          var newMime = acpExtToImageMime(cleanRel);
+          var sources = Array.from(parentEl.querySelectorAll("source"));
+          for (var s = 0; s < sources.length; s++) {
+            var srcType = (sources[s].getAttribute("type") || "").toLowerCase().trim();
+            if (newMime && srcType === newMime) {
+              sources[s].setAttribute("srcset", targetUrl);
+              sources[s].removeAttribute("data-srcset");
+            } else {
+              sources[s].remove();
+            }
+          }
         } else {
-          sources[s].remove();
+          var sibs = Array.from(parentEl.children);
+          for (var si = 0; si < sibs.length; si++) {
+            var sib = sibs[si];
+            if (sib === imgEl) continue;
+            var isMarkedOverlay = sib.getAttribute("data-acp-overlay-pass") === "1";
+            var sibTxt = (sib.textContent || "").replace(/\s+/g, " ").trim();
+            var isShortPhOverlay = !sib.querySelector("img, a, button, h1, h2, h3, video, iframe, form") &&
+              sibTxt.length <= 120 &&
+              /(bildplatzhalter|fotoplatzhalter|bild hochladen|foto hochladen|bild einfügen|foto einfügen|image placeholder|porträt|portrait|\+)/i.test(sibTxt);
+            if (isMarkedOverlay || isShortPhOverlay) {
+              sib.remove();
+            }
+          }
+          var pStyleAttr = (parentEl.getAttribute("style") || "").toLowerCase();
+          if ((parentEl.style && parentEl.style.borderStyle === "dashed") || pStyleAttr.indexOf("dashed") !== -1) {
+            parentEl.style.border = "";
+            parentEl.style.background = "";
+            parentEl.style.backgroundColor = "";
+          }
         }
       }
+      finalImg = imgEl;
     }
 
-    var secImgInfo = acpResolveInlineSection(imgEl);
+    var secImgInfo = acpResolveInlineSection(finalImg);
     if (secImgInfo) {
       acpDirtySections.add(secImgInfo.id);
       secImgInfo.el.classList.add("acp-inline-dirty-section");
@@ -14057,16 +14206,21 @@ function acpPickMediaAsset(kind, relPath, filename) {
     } else {
       acpShowToast("Hinweis: Bild liegt ausserhalb einer benannten Sektion.");
     }
-    var repWin = ctx.doc && ctx.doc.defaultView ? ctx.doc.defaultView : null;
+    var repWin = targetDoc && targetDoc.defaultView ? targetDoc.defaultView : null;
     if (repWin) {
       try { repWin.dispatchEvent(new Event("resize")); } catch (_) {}
-      imgEl.addEventListener("load", function() {
+      finalImg.addEventListener("load", function() {
         try { repWin.dispatchEvent(new Event("resize")); } catch (_) {}
       }, { once: true });
     }
     acpCloseImagesModal();
+    if (targetDoc && typeof targetDoc._acpSelectImage === "function") {
+      targetDoc._acpSelectImage(finalImg);
+    }
     acpShowToast("Foto <code>" + acpEscapeHtml(filename || cleanRel) + "</code> eingesetzt – jetzt oben speichern.");
   } else if (kind === "pdf") {
+    var cleanRel = String(relPath || "").replace(/^\/+/, "");
+    var targetUrl = relPrefix + cleanRel;
     var aEl = ctx.targetEl;
     aEl.setAttribute("href", targetUrl);
     aEl.setAttribute("target", "_blank");
@@ -14151,6 +14305,144 @@ function acpToggleInlineEdit(forceState) {
   }
 }
 
+function acpIsPlaceholderImg(img) {
+  if (!img || (img.tagName || "").toLowerCase() !== "img") return false;
+  var rawSrc = (img.getAttribute("src") || "").trim();
+  if (!rawSrc || rawSrc.indexOf("data:image/gif;base64") === 0) return true;
+  if (img.hasAttribute("data-image-placeholder") || img.hasAttribute("data-acp-image-placeholder")) return true;
+  return false;
+}
+
+function acpIsImagePlaceholderContainer(el, doc) {
+  if (!el || el.nodeType !== 1) return false;
+  if (el.closest('#acp-active-image-toolbar, #acp-active-image-handle, #acp-active-image-handle-right, #acp-active-image-handle-corner, [data-studio-ignore="true"]')) {
+    return false;
+  }
+  var tag = (el.tagName || "").toLowerCase();
+  if (["section", "header", "footer", "main", "nav", "form", "article", "body", "html"].indexOf(tag) !== -1) {
+    return false;
+  }
+  if (el.querySelector("a, button, input, select, textarea, form, h1, h2, h3, video, iframe, canvas, picture, audio, embed, object")) {
+    return false;
+  }
+  if (el.querySelector("img")) {
+    return false;
+  }
+  var rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+  if (!rect || rect.width < 60 || rect.height < 60) {
+    return false;
+  }
+  if (el.hasAttribute("data-acp-image-placeholder") || el.hasAttribute("data-image-placeholder")) {
+    return true;
+  }
+  var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+  if (txt.length > 80) return false;
+  if (!/(bildplatzhalter|fotoplatzhalter|bild hochladen|foto hochladen|bild einfügen|foto einfügen|image placeholder)/i.test(txt)) {
+    return false;
+  }
+  if (el.querySelector("svg")) return true;
+  var inlineStyle = (el.getAttribute("style") || "").toLowerCase();
+  if (inlineStyle.indexOf("dashed") !== -1) return true;
+  if (el.style && el.style.aspectRatio) return true;
+  var slotAttr = (el.getAttribute("data-slot") || "").toLowerCase();
+  if (/(bild|foto|image|img|photo|portrait|visual|avatar|thumb|media)/i.test(slotAttr)) return true;
+  var comp = (doc && doc.defaultView && doc.defaultView.getComputedStyle) ? doc.defaultView.getComputedStyle(el) : null;
+  if (comp) {
+    if (
+      comp.borderStyle === "dashed" ||
+      comp.borderTopStyle === "dashed" ||
+      comp.borderRightStyle === "dashed" ||
+      comp.borderBottomStyle === "dashed" ||
+      comp.borderLeftStyle === "dashed"
+    ) {
+      return true;
+    }
+    if (comp.aspectRatio && comp.aspectRatio !== "auto") return true;
+  }
+  return false;
+}
+
+function acpBindImagePlaceholders(doc) {
+  if (!doc || !doc.body || acpIsLightMode()) return 0;
+
+  // A) Placeholder <img> with sibling overlay
+  var phImgs = doc.querySelectorAll('img[data-acp-image="true"]');
+  for (var ii = 0; ii < phImgs.length; ii++) {
+    var phImg = phImgs[ii];
+    if (!acpIsPlaceholderImg(phImg) || !phImg.parentElement) continue;
+    var sibs = Array.from(phImg.parentElement.children);
+    for (var si = 0; si < sibs.length; si++) {
+      var sib = sibs[si];
+      if (sib === phImg) continue;
+      if (sib.matches && sib.matches('#acp-active-image-toolbar, #acp-active-image-handle, #acp-active-image-handle-right, #acp-active-image-handle-corner')) continue;
+      var sTag = (sib.tagName || "").toLowerCase();
+      if (["a", "button", "h1", "h2", "h3", "img", "video", "iframe", "script", "style"].indexOf(sTag) !== -1) continue;
+      if (sib.querySelector("img, a, button, h1, h2, h3, video, iframe, form")) continue;
+      var sibTxt = (sib.textContent || "").replace(/\s+/g, " ").trim();
+      if (sibTxt.length <= 120 && (/(bildplatzhalter|fotoplatzhalter|bild hochladen|foto hochladen|bild einfügen|foto einfügen|image placeholder|porträt|portrait|\+)/i.test(sibTxt) || sib.querySelector("svg"))) {
+        sib.setAttribute("data-acp-overlay-pass", "1");
+        sib.style.pointerEvents = "none";
+        sib.removeAttribute("contenteditable");
+        sib.removeAttribute("data-acp-editable");
+        var sibEditables = sib.querySelectorAll("[contenteditable], [data-acp-editable]");
+        for (var se = 0; se < sibEditables.length; se++) {
+          sibEditables[se].removeAttribute("contenteditable");
+          sibEditables[se].removeAttribute("data-acp-editable");
+        }
+      }
+    }
+  }
+
+  // B) Pure placeholder boxes without <img>
+  var rawCands = doc.querySelectorAll("[data-acp-image-placeholder], [data-image-placeholder], section [data-slot], section div, section figure");
+  var matches = [];
+  for (var ci = 0; ci < rawCands.length; ci++) {
+    var cand = rawCands[ci];
+    if (cand.textContent && cand.textContent.length > 120 && !cand.hasAttribute("data-acp-image-placeholder") && !cand.hasAttribute("data-image-placeholder")) {
+      continue;
+    }
+    if (acpIsImagePlaceholderContainer(cand, doc)) {
+      matches.push(cand);
+    }
+  }
+
+  function hasExplicitAttrOrSlot(el) {
+    return el.hasAttribute("data-acp-image-placeholder") || el.hasAttribute("data-image-placeholder") || el.hasAttribute("data-slot");
+  }
+
+  var deduped = [];
+  for (var mi = 0; mi < matches.length; mi++) {
+    var m = matches[mi];
+    var drop = false;
+    for (var oi = 0; oi < matches.length; oi++) {
+      if (oi === mi) continue;
+      var other = matches[oi];
+      if (m.contains(other) && hasExplicitAttrOrSlot(other)) {
+        drop = true;
+        break;
+      }
+      if (other.contains(m) && !hasExplicitAttrOrSlot(m)) {
+        drop = true;
+        break;
+      }
+    }
+    if (!drop) deduped.push(m);
+  }
+
+  for (var bi = 0; bi < deduped.length; bi++) {
+    var box = deduped[bi];
+    box.setAttribute("data-acp-placeholder-box", "true");
+    box.removeAttribute("contenteditable");
+    box.removeAttribute("data-acp-editable");
+    var boxEdits = box.querySelectorAll("[contenteditable], [data-acp-editable]");
+    for (var be = 0; be < boxEdits.length; be++) {
+      boxEdits[be].removeAttribute("contenteditable");
+      boxEdits[be].removeAttribute("data-acp-editable");
+    }
+  }
+  return deduped.length;
+}
+
 function acpEnableInlineEdit(docOverride) {
   if (docOverride && docOverride.body) {
     return acpApplyInlineEditToIframe(docOverride);
@@ -14203,6 +14495,19 @@ function acpApplyInlineEditToIframe(doc) {
       '[data-acp-image="true"].acp-img-selected.acp-img-low-quality {' +
       '  outline: 3px solid #ef4444 !important;' +
       '  box-shadow: 0 0 20px rgba(239, 68, 68, 0.65) !important;' +
+      '}' +
+      '[data-acp-placeholder-box="true"] {' +
+      '  cursor: pointer !important;' +
+      '  transition: outline-color 0.15s ease, box-shadow 0.15s ease !important;' +
+      '}' +
+      '[data-acp-placeholder-box="true"]:hover {' +
+      '  outline: 2px dashed rgba(240, 133, 45, 0.85) !important;' +
+      '  outline-offset: 2px !important;' +
+      '}' +
+      '[data-acp-placeholder-box="true"].acp-placeholder-selected {' +
+      '  outline: 2px solid #f0852d !important;' +
+      '  outline-offset: 2px !important;' +
+      '  box-shadow: 0 0 0 4px rgba(240, 133, 45, 0.22) !important;' +
       '}' +
       '.acp-image-toolbar.acp-tb-two-row {' +
       '  flex-direction: column !important;' +
@@ -14375,6 +14680,7 @@ function acpApplyInlineEditToIframe(doc) {
     var tag = (el.tagName || "").toLowerCase();
     if (skipTags[tag]) continue;
     if (el.closest("#acp-active-image-toolbar, #acp-active-image-handle, #acp-active-image-handle-right, #acp-active-image-handle-corner, [data-studio-ignore=\"true\"]")) continue;
+    if (el.closest('[data-acp-image-placeholder], [data-image-placeholder], [data-acp-placeholder-box="true"]')) continue;
     if (el.classList.contains("btn-swap-exec")) continue;
     if (!el.textContent || !el.textContent.trim()) continue;
     if (el.querySelector("div, p, ul, ol, li, h1, h2, h3, h4, h5, h6, section, article, header, footer, nav, table, form, button, figure, blockquote")) {
@@ -14402,18 +14708,31 @@ function acpApplyInlineEditToIframe(doc) {
     acpLoadSectionBaseHashes(acpGetActualIframeFile(vpFrameForHash));
   }
 
-  // 3. Select image elements (deactivated in Light Mode: text-only editing)
+  // 3. Select image elements & placeholder boxes (deactivated in Light Mode: text-only editing)
   if (!acpIsLightMode()) {
     var imgs = doc.querySelectorAll("img");
     for (var j = 0; j < imgs.length; j++) {
       var imgEl = imgs[j];
       imgEl.setAttribute("data-acp-image", "true");
     }
+    acpBindImagePlaceholders(doc);
   } else {
     var remImgs = doc.querySelectorAll('[data-acp-image="true"]');
     for (var rj = 0; rj < remImgs.length; rj++) {
       remImgs[rj].removeAttribute("data-acp-image");
       remImgs[rj].classList.remove("acp-img-selected");
+    }
+    var remPhs = doc.querySelectorAll('[data-acp-placeholder-box="true"], .acp-placeholder-selected');
+    for (var rp = 0; rp < remPhs.length; rp++) {
+      remPhs[rp].removeAttribute("data-acp-placeholder-box");
+      remPhs[rp].classList.remove("acp-placeholder-selected");
+    }
+    var remOv = doc.querySelectorAll("[data-acp-overlay-pass]");
+    for (var ro = 0; ro < remOv.length; ro++) {
+      if (remOv[ro].style && typeof remOv[ro].style.removeProperty === "function") {
+        remOv[ro].style.removeProperty("pointer-events");
+      }
+      remOv[ro].removeAttribute("data-acp-overlay-pass");
     }
     var remTb = doc.getElementById("acp-active-image-toolbar");
     if (remTb) remTb.remove();
@@ -14425,9 +14744,15 @@ function acpApplyInlineEditToIframe(doc) {
     if (remCorner) remCorner.remove();
   }
 
-  // 4. Image selection & resize helper functions
-  var currentSelectedImg = null;
-  var currentImagePanCleanup = null;
+  // 4. Image & placeholder selection & resize helper functions
+  var inlineState = doc._acpInlineState || (doc._acpInlineState = {
+    currentSelectedImg: null,
+    currentSelectedPlaceholder: null,
+    currentImagePanCleanup: null
+  });
+  var currentSelectedImg = inlineState.currentSelectedImg;
+  var currentSelectedPlaceholder = inlineState.currentSelectedPlaceholder;
+  var currentImagePanCleanup = inlineState.currentImagePanCleanup;
 
   function acpParseObjectPosition(img) {
     var raw = (img && img.style && img.style.objectPosition) ? img.style.objectPosition : "";
@@ -14523,16 +14848,26 @@ function acpApplyInlineEditToIframe(doc) {
   }
 
   function acpDeselectImage() {
-    if (typeof currentImagePanCleanup === "function") {
-      try { currentImagePanCleanup(); } catch (_) {}
+    var panClean = inlineState.currentImagePanCleanup || currentImagePanCleanup;
+    if (typeof panClean === "function") {
+      try { panClean(); } catch (_) {}
+      inlineState.currentImagePanCleanup = null;
       currentImagePanCleanup = null;
     }
-    if (currentSelectedImg) {
-      currentSelectedImg.classList.remove("acp-img-selected", "acp-img-warn-quality", "acp-img-low-quality");
-      if (currentSelectedImg.style && (currentSelectedImg.style.cursor === "grab" || currentSelectedImg.style.cursor === "grabbing")) {
-        currentSelectedImg.style.cursor = "";
+    var selImg = inlineState.currentSelectedImg || currentSelectedImg;
+    if (selImg) {
+      selImg.classList.remove("acp-img-selected", "acp-img-warn-quality", "acp-img-low-quality");
+      if (selImg.style && (selImg.style.cursor === "grab" || selImg.style.cursor === "grabbing")) {
+        selImg.style.cursor = "";
       }
+      inlineState.currentSelectedImg = null;
       currentSelectedImg = null;
+    }
+    var selPh = inlineState.currentSelectedPlaceholder || currentSelectedPlaceholder;
+    if (selPh) {
+      selPh.classList.remove("acp-placeholder-selected");
+      inlineState.currentSelectedPlaceholder = null;
+      currentSelectedPlaceholder = null;
     }
     var oldTb = doc.getElementById("acp-active-image-toolbar");
     if (oldTb) oldTb.remove();
@@ -14681,10 +15016,57 @@ function acpApplyInlineEditToIframe(doc) {
   var acpSwapImgSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>';
   var acpResizeSvg = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 8 12 3 17 8"/><polyline points="7 16 12 21 17 16"/></svg>';
 
+  function acpSelectPlaceholderBox(box) {
+    if (acpIsLightMode() || !box) return;
+    acpDeselectImage();
+    if (typeof acpDeselectInlineLink === "function") acpDeselectInlineLink();
+    inlineState.currentSelectedPlaceholder = box;
+    currentSelectedPlaceholder = box;
+    box.classList.add("acp-placeholder-selected");
+
+    var tb = doc.createElement("div");
+    tb.id = "acp-active-image-toolbar";
+    tb.className = "acp-image-toolbar";
+    tb.style.setProperty("max-width", "calc(100vw - 16px)", "important");
+    tb.style.setProperty("flex-wrap", "wrap", "important");
+    tb.style.setProperty("white-space", "normal", "important");
+    tb.innerHTML =
+      '<span style="color:#ffa858; font-weight:800; font-size:11px; letter-spacing:0.04em;">BILDPLATZHALTER</span>' +
+      '<button type="button" data-action="swap-placeholder" title="Echtes Foto aus Mediathek in diesen Platzhalter einsetzen" style="background:linear-gradient(135deg,#f0852d 0%,#d4651a 100%) !important; border-color:rgba(255,255,255,0.28) !important; color:#ffffff !important; display:inline-flex !important; align-items:center !important; gap:4px !important;">' + acpSwapImgSvg + '<span>Foto aus Mediathek einsetzen</span></button>' +
+      '<button type="button" data-action="close" aria-label="Auswahl schliessen" title="Schliessen">×</button>';
+
+    tb.addEventListener("click", function(e) {
+      e.stopPropagation();
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      var action = btn.getAttribute("data-action");
+      if (action === "close") {
+        acpDeselectImage();
+        return;
+      }
+      if (action === "swap-placeholder") {
+        acpOpenMediaPicker({
+          type: "image",
+          targetEl: box,
+          doc: doc,
+          isPlaceholderBox: true,
+          pageLoadGen: acpCurrentPageLoadGen
+        });
+      }
+    });
+
+    doc.body.appendChild(tb);
+    acpPositionImageControls(box);
+    if (doc.defaultView && typeof doc.defaultView.requestAnimationFrame === "function") {
+      doc.defaultView.requestAnimationFrame(function() { acpPositionImageControls(box); });
+    }
+  }
+
   function acpSelectImage(img) {
     if (acpIsLightMode()) return;
     acpDeselectImage();
     if (typeof acpDeselectInlineLink === "function") acpDeselectInlineLink();
+    inlineState.currentSelectedImg = img;
     currentSelectedImg = img;
     img.classList.add("acp-img-selected");
 
@@ -14938,7 +15320,7 @@ function acpApplyInlineEditToIframe(doc) {
         return;
       }
       if (action === "swap-forward") {
-        acpOpenMediaPicker({ type: "image", targetEl: img, doc: doc });
+        acpOpenMediaPicker({ type: "image", targetEl: img, doc: doc, isPlaceholderBox: false, pageLoadGen: acpCurrentPageLoadGen });
         return;
       }
 
@@ -15061,7 +15443,8 @@ function acpApplyInlineEditToIframe(doc) {
     }
 
     function onArrowKeyPan(e) {
-      if (!currentSelectedImg || currentSelectedImg !== img) return;
+      var activeImg = inlineState.currentSelectedImg || currentSelectedImg;
+      if (!activeImg || activeImg !== img) return;
       var activeTag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
       if (activeTag === "input" || activeTag === "textarea" || activeTag === "select") return;
       if (e.target && e.target.isContentEditable) return;
@@ -15085,7 +15468,7 @@ function acpApplyInlineEditToIframe(doc) {
     img.addEventListener("wheel", onImgWheelZoom, { passive: false });
     doc.addEventListener("keydown", onArrowKeyPan);
     try { window.addEventListener("keydown", onArrowKeyPan); } catch (_) {}
-    currentImagePanCleanup = function() {
+    inlineState.currentImagePanCleanup = currentImagePanCleanup = function() {
       img.removeEventListener("mousedown", onImgMouseDown);
       img.removeEventListener("wheel", onImgWheelZoom);
       doc.removeEventListener("keydown", onArrowKeyPan);
@@ -15267,16 +15650,22 @@ function acpApplyInlineEditToIframe(doc) {
     acpUpdateImageToolbarActiveStates(tb, img);
   }
 
+  doc._acpSelectImage = acpSelectImage;
+  doc._acpDeselectImage = acpDeselectImage;
+  doc._acpSelectPlaceholderBox = acpSelectPlaceholderBox;
+
   // 5. Attach listeners (once per document)
   if (!doc._acpInlineListenersAttached) {
     doc._acpInlineListenersAttached = true;
 
     if (doc.defaultView) {
       doc.defaultView.addEventListener("scroll", function() {
-        if (currentSelectedImg) acpPositionImageControls(currentSelectedImg);
+        var activeTarget = inlineState.currentSelectedImg || inlineState.currentSelectedPlaceholder;
+        if (activeTarget) acpPositionImageControls(activeTarget);
       }, { passive: true });
       doc.defaultView.addEventListener("resize", function() {
-        if (currentSelectedImg) acpPositionImageControls(currentSelectedImg);
+        var activeTarget = inlineState.currentSelectedImg || inlineState.currentSelectedPlaceholder;
+        if (activeTarget) acpPositionImageControls(activeTarget);
       }, { passive: true });
     }
 
@@ -15296,6 +15685,32 @@ function acpApplyInlineEditToIframe(doc) {
         e.stopPropagation();
         acpSelectImage(img);
         return;
+      }
+      if (!acpIsLightMode()) {
+        var ovHitEl = e.target.closest('[data-acp-overlay-pass="1"]');
+        var isOverlayHit = Boolean(ovHitEl);
+        var isTextOrInteractiveHit = !isOverlayHit && Boolean(e.target.closest('[data-acp-editable="true"], a, button, input, select, textarea, h1, h2, h3, h4, p'));
+        if (!isTextOrInteractiveHit) {
+          var directWrap = ovHitEl ? ovHitEl.parentElement : e.target.closest("div, figure, picture");
+          if (directWrap && !directWrap.matches("section, article, header, footer, main, nav, body")) {
+            var directPhImgs = Array.from(directWrap.children).filter(function(ch) {
+              return ch.tagName && ch.tagName.toLowerCase() === "img" && ch.getAttribute("data-acp-image") === "true" && acpIsPlaceholderImg(ch);
+            });
+            if (directPhImgs.length === 1 && (isOverlayHit || !directWrap.querySelector("a, button, h1, h2, h3"))) {
+              e.preventDefault();
+              e.stopPropagation();
+              acpSelectImage(directPhImgs[0]);
+              return;
+            }
+          }
+        }
+        var phBox = e.target.closest('[data-acp-placeholder-box="true"]');
+        if (phBox) {
+          e.preventDefault();
+          e.stopPropagation();
+          acpSelectPlaceholderBox(phBox);
+          return;
+        }
       }
       acpDeselectImage();
       var a = e.target.closest("a[href]") || e.target.closest("a");
@@ -15354,7 +15769,7 @@ function acpApplyInlineEditToIframe(doc) {
           acpCloseImagesModal();
           return;
         }
-        var hadSelection = Boolean(currentSelectedImg || acpSelectedInlineLink);
+        var hadSelection = Boolean(inlineState.currentSelectedImg || inlineState.currentSelectedPlaceholder || acpSelectedInlineLink);
         acpDeselectImage();
         acpDeselectInlineLink();
         if (hadSelection) {
@@ -15374,6 +15789,9 @@ function acpApplyInlineEditToIframe(doc) {
 
 function acpRemoveInlineEditFromIframe(doc) {
   if (!doc) return;
+  if (typeof doc._acpDeselectImage === "function") {
+    try { doc._acpDeselectImage(); } catch (_) {}
+  }
   acpDeselectInlineLink();
   var selLinks = doc.querySelectorAll("a.acp-link-selected");
   for (var sl = 0; sl < selLinks.length; sl++) {
@@ -15383,6 +15801,10 @@ function acpRemoveInlineEditFromIframe(doc) {
   if (oldTb) oldTb.remove();
   var oldHandle = doc.getElementById("acp-active-image-handle");
   if (oldHandle) oldHandle.remove();
+  var oldRight = doc.getElementById("acp-active-image-handle-right");
+  if (oldRight) oldRight.remove();
+  var oldCorner = doc.getElementById("acp-active-image-handle-corner");
+  if (oldCorner) oldCorner.remove();
 
   var editables = doc.querySelectorAll('[data-acp-editable="true"]');
   for (var i = 0; i < editables.length; i++) {
@@ -15395,12 +15817,28 @@ function acpRemoveInlineEditFromIframe(doc) {
     imgs[k].classList.remove("acp-img-selected", "acp-img-warn-quality", "acp-img-low-quality");
     if (imgs[k].style && (imgs[k].style.cursor === "grab" || imgs[k].style.cursor === "grabbing")) imgs[k].style.cursor = "";
   }
+  var phBoxes = doc.querySelectorAll('[data-acp-placeholder-box], .acp-placeholder-selected');
+  for (var pb = 0; pb < phBoxes.length; pb++) {
+    phBoxes[pb].removeAttribute("data-acp-placeholder-box");
+    phBoxes[pb].classList.remove("acp-placeholder-selected");
+  }
+  var overlayPasses = doc.querySelectorAll("[data-acp-overlay-pass]");
+  for (var op = 0; op < overlayPasses.length; op++) {
+    if (overlayPasses[op].style && typeof overlayPasses[op].style.removeProperty === "function") {
+      overlayPasses[op].style.removeProperty("pointer-events");
+    }
+    overlayPasses[op].removeAttribute("data-acp-overlay-pass");
+  }
   var dirtySecs = doc.querySelectorAll('.acp-inline-dirty-section');
   for (var j = 0; j < dirtySecs.length; j++) {
     dirtySecs[j].classList.remove('acp-inline-dirty-section');
   }
   var style = doc.getElementById("acp-inline-edit-styles");
   if (style) style.remove();
+}
+
+function acpDisableInlineEdit(docOverride) {
+  return acpRemoveInlineEditFromIframe(docOverride || acpInlineCurrentDoc);
 }
 
 var acpLastPublishedCh = "";
@@ -16113,6 +16551,7 @@ refExcerpt.html + "\n\n"
 "- Keine <style>-, <script>-, <!DOCTYPE>-, <html>-, <head>-, <body>-, <iframe>-, <link>- oder <meta>-Tags (werden vom Airbag blockiert).\n" +
 "- Keine CSS-Reset-Überschreibungen und keine starren inline grid-template-columns; mobile-responsive.\n" +
 "- Schweizer Hochdeutsch: 100 % 'ss' statt Eszett, keine langen KI-Gedankenstriche (Em-Dash).\n" +
+"- BILDER & PLATZHALTER (STRIKT): Nutze für Bilder vorrangig echte vorhandene \"images/...\"-Dateipfade dieser Website als <img> mit eindeutigem data-slot=\"...\". Wenn ausdrücklich ein leerer Bildplatzhalter angelegt werden soll, nutze IMMER ein <div data-acp-image-placeholder=\"true\" data-slot=\"<eindeutiger_slot_name>\" style=\"aspect-ratio:4/3; border:1px dashed rgba(148,163,184,0.45); border-radius:12px; display:flex; align-items:center; justify-content:center; padding:24px;\">Bildplatzhalter</div> (oder ein echtes Kundenbild-<img>). Vergib pro Bildstelle zwingend einen eigenen, einmaligen data-slot (niemals denselben data-slot doppelt auf einer Seite verwenden!). Verwende NIEMALS 1x1-data:image/gif;base64-Pixel und NIEMALS unerkannte SVG-Attrappen ohne data-acp-image-placeholder=\"true\"!\n" +
 promptRules + "\n\n" +
 "--------------------------------------------------------------------------------\n" +
 "7. AUSGABE-FORMAT FÜR DEN PASTE-BACK:\n" +
@@ -16351,6 +16790,7 @@ function acpRemoveSection(secId) {
   if (viewportIframe) {
     viewportIframe.addEventListener("load", function() {
       acpCurrentPageLoadGen++;
+      acpMediaPickerContext = null;
       viewportIframe.style.opacity = "1";
       if (typeof acpGetActualIframeFile === "function") {
         acpLoadSectionBaseHashes(acpGetActualIframeFile(viewportIframe));
@@ -20291,7 +20731,8 @@ tokensLine + "\n" +
 promptRules + "\n" +
 "- Maximal 1 <h1> in der ersten Sektion, alle weiteren Sektionen nutzen <h2>/<h3>.\n" +
 "- Jede Sektion benötigt ein eindeutiges data-section=\"...\" und id=\"...\" Attribut.\n" +
-"- Keine Header-, Nav- oder Footer-Blöcke ausgeben – diese klont WebPilot automatisch!\n\n" +
+"- Keine Header-, Nav- oder Footer-Blöcke ausgeben – diese klont WebPilot automatisch!\n" +
+"- BILDER & PLATZHALTER (STRIKT): Nutze für Bilder vorrangig echte vorhandene \"images/...\"-Dateipfade dieser Website als <img> mit eindeutigem data-slot=\"...\". Wenn ausdrücklich ein leerer Bildplatzhalter angelegt werden soll, nutze IMMER ein <div data-acp-image-placeholder=\"true\" data-slot=\"<eindeutiger_slot_name>\" style=\"aspect-ratio:4/3; border:1px dashed rgba(148,163,184,0.45); border-radius:12px; display:flex; align-items:center; justify-content:center; padding:24px;\">Bildplatzhalter</div> (oder ein echtes Kundenbild-<img>). Vergib pro Bildstelle zwingend einen eigenen, einmaligen data-slot (niemals denselben data-slot doppelt auf einer Seite verwenden!). Verwende NIEMALS 1x1-data:image/gif;base64-Pixel und NIEMALS unerkannte SVG-Attrappen ohne data-acp-image-placeholder=\"true\"!\n" + "\n" +
 "================================================================================\n" +
 "VERBINDLICHER CODE-EXPORT-VERTRAG (WENN DU DEN CODE AUSGIBST):\n" +
 "================================================================================\n" +
