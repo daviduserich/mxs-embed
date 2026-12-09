@@ -6510,6 +6510,16 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
   background: rgba(255, 255, 255, 0.12);
   border-color: rgba(255, 255, 255, 0.28);
 }
+.acp-inline-link-btn.is-danger {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.42);
+  color: #fca5a5;
+}
+.acp-inline-link-btn.is-danger:hover {
+  background: rgba(239, 68, 68, 0.24);
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #fee2e2;
+}
 .acp-inline-link-btn.is-primary {
   background: linear-gradient(135deg, #f0852d 0%, #d4651a 100%);
   border-color: rgba(255, 255, 255, 0.22);
@@ -6878,6 +6888,10 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
         <button type="button" id="acp-btn-inline-link-sync-text" class="acp-inline-link-btn is-hint" onclick="acpSyncActiveLinkTextToHref()" style="display:none;">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
           <span>Text angleichen</span>
+        </button>
+        <button type="button" id="acp-btn-inline-link-remove" class="acp-inline-link-btn is-danger" onclick="acpRemoveActiveInlineLink()" style="display:none;" title="Ausgewählten Button oder Link aus dieser Sektion entfernen">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Entfernen</span>
         </button>
         <button type="button" id="acp-btn-inline-link-close" class="acp-inline-link-close" onclick="acpDeselectInlineLink()" title="Link-Leiste schliessen (ESC)">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
