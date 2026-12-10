@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>FastSite – Entwurf V2: Swiss Engineered Websites für KMU</title>
+  <title>FastSite – Entwurf V3: Swiss Engineered Websites für KMU</title>
   <style>
     :root {
       --bg-canvas: #FAFAF8;
@@ -148,7 +148,7 @@
       background-color: var(--bg-stone);
     }
 
-    /* Review Bar */
+    /* Prototype Review Bar */
     .fs-review-bar {
       width: 100%;
       background-color: var(--bg-stone);
@@ -161,7 +161,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px 16px;
+      gap: 10px 18px;
       padding-top: 8px;
       padding-bottom: 8px;
     }
@@ -169,7 +169,7 @@
     .fs-review-meta {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       color: var(--ink-muted);
     }
 
@@ -189,31 +189,27 @@
       color: var(--ink);
     }
 
-    .fs-review-sub {
-      display: none;
-      color: var(--ink-subtle);
-    }
-
-    @media (min-width: 640px) {
-      .fs-review-sub {
-        display: inline;
-      }
-    }
-
-    .fs-accent-group {
+    .fs-review-controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 10px 18px;
     }
 
-    .fs-accent-label {
+    .fs-switch-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fs-switch-lbl {
       font-size: 11px;
       color: var(--ink-muted);
       margin-right: 2px;
     }
 
-    .accent-swatch {
+    .review-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -227,15 +223,21 @@
       transition: all 150ms ease;
     }
 
-    .accent-swatch.is-active {
-      border-color: var(--ink);
+    .review-btn:hover {
+      border-color: #C7C3B6;
       color: var(--ink);
+    }
+
+    .review-btn.is-active {
+      border-color: var(--ink);
+      background-color: var(--ink);
+      color: #FFFFFF;
       font-weight: 600;
     }
 
     .swatch-box {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 2px;
       display: inline-block;
     }
@@ -308,7 +310,7 @@
     .fs-nav {
       display: none;
       align-items: center;
-      gap: 32px;
+      gap: 28px;
       font-size: 14px;
       font-weight: 500;
     }
@@ -345,8 +347,8 @@
 
     @media (min-width: 1024px) {
       .fs-hero {
-        padding-top: 64px;
-        padding-bottom: 80px;
+        padding-top: 60px;
+        padding-bottom: 76px;
       }
     }
 
@@ -354,7 +356,7 @@
       display: grid;
       grid-template-columns: 1fr;
       gap: 40px;
-      align-items: start;
+      align-items: center;
     }
 
     @media (min-width: 1024px) {
@@ -362,10 +364,6 @@
         grid-template-columns: 5fr 7fr;
         gap: 48px;
       }
-    }
-
-    .fs-hero-copy {
-      padding-top: 4px;
     }
 
     .fs-hero-h1 {
@@ -385,7 +383,7 @@
 
     @media (min-width: 1024px) {
       .fs-hero-h1 {
-        font-size: 45px;
+        font-size: 46px;
       }
     }
 
@@ -460,265 +458,383 @@
       }
     }
 
-    /* Showstopper 1: Gallery Showcase Stage */
-    .fs-stage-outer {
+    /* Authentic Tall iPhone Frame Component (9:19.5 proportions, height/width >= 1.85) */
+    .iphone-shell {
+      position: relative;
+      background-color: #14171F;
+      border-radius: 36px;
+      padding: 10px;
+      border: 1px solid #2A303E;
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.16) inset,
+        0 26px 56px rgba(17, 19, 24, 0.24);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .iphone-shell-a {
+      width: 264px;
+      height: 506px;
+    }
+
+    .iphone-shell-b {
+      width: 272px;
+      height: 520px;
+    }
+
+    .iphone-shell-c {
+      width: 206px;
+      height: 394px;
+      border-radius: 30px;
+      padding: 8px;
+    }
+
+    .iphone-shell-gallery {
+      width: 212px;
+      height: 406px;
+      border-radius: 30px;
+      padding: 8px;
+    }
+
+    .iphone-screen {
+      flex: 1;
+      width: 100%;
+      background-color: #0F172A;
+      color: #F8FAFC;
+      border-radius: 26px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .iphone-shell-c .iphone-screen,
+    .iphone-shell-gallery .iphone-screen {
+      border-radius: 22px;
+    }
+
+    .ios-statusbar {
+      height: 28px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .ios-island {
+      width: 64px;
+      height: 15px;
+      border-radius: 999px;
+      background-color: #05070B;
+      flex-shrink: 0;
+    }
+
+    .iphone-shell-c .ios-island,
+    .iphone-shell-gallery .ios-island {
+      width: 48px;
+      height: 12px;
+    }
+
+    .ios-signals {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ios-homebar-wrap {
+      padding: 8px 0 6px 0;
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ios-homebar {
+      width: 82px;
+      height: 4px;
+      border-radius: 999px;
+      background-color: currentColor;
+      opacity: 0.28;
+    }
+
+    /* Hero Stage Wrapper */
+    .hero-stage-shell {
       position: relative;
       background-color: var(--bg-stone);
       border: 1px solid var(--hairline);
       border-radius: 8px;
-      padding: 12px;
+      padding: 20px 14px;
+      background-image:
+        radial-gradient(circle at 50% 42%, rgba(30, 58, 138, 0.08), transparent 64%),
+        linear-gradient(to right, rgba(17, 19, 24, 0.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 19, 24, 0.028) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px, 24px 24px;
       box-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.9) inset,
+        0 1px 0 rgba(255, 255, 255, 0.85) inset,
         0 18px 44px rgba(17, 19, 24, 0.06);
     }
 
-    @media (min-width: 640px) {
-      .fs-stage-outer {
-        padding: 20px;
+    @media (min-width: 768px) {
+      .hero-stage-shell {
+        padding: 26px 22px;
+        min-height: 558px;
       }
     }
 
-    .fs-stage-controls {
+    /* Hero Concept A: Iconic Centered iPhone + 2 Floating Proof Cards */
+    .hero-a-wrap {
+      position: relative;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    @media (min-width: 640px) {
-      .fs-stage-controls {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-      }
-    }
-
-    .fs-industry-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .industry-tab {
-      display: inline-flex;
       align-items: center;
-      gap: 7px;
-      border: 1px solid var(--hairline);
-      background-color: var(--bg-card);
-      color: var(--ink-muted);
-      border-radius: 4px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 150ms ease;
-    }
-
-    .industry-tab:hover {
-      border-color: #C7C3B6;
-      color: var(--ink);
-    }
-
-    .industry-tab.is-active {
-      border-color: var(--ink);
-      background-color: var(--ink);
-      color: #FFFFFF;
-    }
-
-    .tab-swatch {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .fs-mode-switch {
-      display: inline-flex;
-      background-color: rgba(228, 226, 218, 0.78);
-      padding: 3px;
-      border-radius: 4px;
-      align-self: flex-start;
-      flex-shrink: 0;
-    }
-
-    .mode-pill {
-      border: 0;
-      background: transparent;
-      border-radius: 4px;
-      padding: 5px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ink-muted);
-      cursor: pointer;
-      transition: all 150ms ease;
-    }
-
-    .mode-pill.is-active {
-      background-color: var(--bg-card);
-      color: var(--ink);
-      box-shadow: 0 1px 2px rgba(17, 19, 24, 0.08);
-    }
-
-    .stage-panel {
-      background-color: var(--bg-canvas);
-      border: 1px solid var(--hairline);
-      border-radius: 6px;
-      padding: 14px;
-      overflow: hidden;
-      background-image:
-        linear-gradient(to right, rgba(17, 19, 24, 0.032) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(17, 19, 24, 0.032) 1px, transparent 1px);
-      background-size: 24px 24px;
-    }
-
-    @media (min-width: 640px) {
-      .stage-panel {
-        padding: 18px;
-      }
-    }
-
-    /* Live Telemetry Bar inside Stage */
-    .stage-telemetry {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px 14px;
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--hairline);
-      font-size: 11px;
-    }
-
-    .stage-company-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--ink);
-      font-weight: 600;
-    }
-
-    .stage-brand-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background-color: #1F4E3D;
-      flex-shrink: 0;
-      transition: background-color 180ms ease;
-    }
-
-    .telemetry-metrics {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      color: var(--ink-muted);
-    }
-
-    .telemetry-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background-color: #FFFFFF;
-      border: 1px solid var(--hairline);
-      border-radius: 4px;
-      padding: 2px 8px;
-      font-size: 10px;
-      color: var(--ink);
-      font-weight: 600;
-    }
-
-    .telemetry-pill-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background-color: #16A34A;
-    }
-
-    .telemetry-flash {
-      animation: teleFlash 360ms ease-out;
-    }
-
-    @keyframes teleFlash {
-      0% { opacity: 0.4; transform: translateY(-2px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-
-    .stage-devices-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-      align-items: end;
+      gap: 14px;
+      width: 100%;
     }
 
     @media (min-width: 768px) {
-      .stage-devices-grid {
-        grid-template-columns: 8fr 4fr;
+      .hero-a-wrap {
+        min-height: 508px;
+        justify-content: center;
       }
     }
 
-    /* Client Brand Worlds (Scoped CSS Variables per Brand!) */
-    [data-theme="holzbau"] {
-      --c-bg: #F7F3EC;
-      --c-surface: #FFFFFF;
-      --c-surface-alt: #EFE9DE;
-      --c-ink: #1C2621;
-      --c-muted: #5A645D;
-      --c-accent: #1F4E3D;
-      --c-accent-ink: #FFFFFF;
-      --c-border: #E5DDD0;
-      --c-visual-grad: linear-gradient(135deg, #1F4E3D 0%, #2B654F 58%, #8C6239 100%);
-    }
-
-    [data-theme="praxis"] {
-      --c-bg: #F4FAFC;
-      --c-surface: #FFFFFF;
-      --c-surface-alt: #E6F3F7;
-      --c-ink: #0F2530;
-      --c-muted: #4D6A77;
-      --c-accent: #0E7490;
-      --c-accent-ink: #FFFFFF;
-      --c-border: #D5E8EE;
-      --c-visual-grad: linear-gradient(135deg, #0E7490 0%, #0891B2 60%, #38BDF8 100%);
-    }
-
-    [data-theme="solar"] {
-      --c-bg: #0F172A;
-      --c-surface: #1E293B;
-      --c-surface-alt: #162033;
-      --c-ink: #F8FAFC;
-      --c-muted: #94A3B8;
-      --c-accent: #EAB308;
-      --c-accent-ink: #0F172A;
-      --c-border: rgba(255, 255, 255, 0.13);
-      --c-visual-grad: linear-gradient(135deg, #1E293B 0%, #0F172A 52%, #A16207 100%);
-    }
-
-    [data-theme="verein"] {
-      --c-bg: #F5F7FC;
-      --c-surface: #FFFFFF;
-      --c-surface-alt: #E8EEF9;
-      --c-ink: #111D3B;
-      --c-muted: #526082;
-      --c-accent: #1E3A8A;
-      --c-accent-ink: #FFFFFF;
-      --c-border: #DCE3F2;
-      --c-visual-grad: linear-gradient(135deg, #1E3A8A 0%, #2563EB 65%, #60A5FA 100%);
-    }
-
-    /* Desktop Mockup inside Stage */
-    .desk-window {
-      background-color: var(--c-bg);
+    .float-proof-card {
+      width: 100%;
+      max-width: 300px;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--hairline);
       border-radius: 6px;
-      box-shadow: 0 12px 30px rgba(17, 19, 24, 0.08);
-      overflow: hidden;
-      transition: background-color 200ms ease;
+      padding: 13px 15px;
+      box-shadow: 0 14px 34px rgba(17, 19, 24, 0.10);
+      z-index: 4;
     }
 
-    .desk-chrome {
+    @media (min-width: 768px) {
+      .float-proof-speed {
+        position: absolute;
+        top: 22px;
+        left: 4px;
+        width: 214px;
+      }
+
+      .float-proof-ai {
+        position: absolute;
+        bottom: 18px;
+        right: 4px;
+        width: 256px;
+        border-color: var(--ink);
+      }
+    }
+
+    /* Deep Swiss Blue Mobile Website Inside Hero iPhone */
+    .hero-phone-site {
+      background: linear-gradient(180deg, #0D1B3E 0%, #122654 55%, #0B152E 100%);
+      color: #F8FAFC;
+    }
+
+    .hp-body {
+      flex: 1;
+      padding: 12px 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hp-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .hp-kicker {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #93C5FD;
+      margin: 12px 0 6px 0;
+    }
+
+    .hp-title {
+      margin: 0 0 8px 0;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+
+    .hp-sub {
+      margin: 0 0 12px 0;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #CBD5E1;
+    }
+
+    .hp-visual {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.35) 0%, rgba(234, 179, 8, 0.22) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .hp-stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .hp-stat-box {
+      background-color: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 5px;
+      padding: 8px 9px;
+    }
+
+    .hp-stat-v {
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .hp-stat-l {
+      font-size: 9px;
+      color: #94A3B8;
+      margin-top: 2px;
+    }
+
+    .hp-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .hp-btn-sec {
+      text-align: center;
+      padding: 9px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background-color: rgba(255, 255, 255, 0.06);
+      font-size: 11px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .hp-btn-pri {
+      text-align: center;
+      padding: 9px 6px;
+      border-radius: 5px;
+      background-color: #EAB308;
+      color: #0F172A;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Hero Concept B: Centered Single-Line 2er-Switch + Large iPhone */
+    .hero-b-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .hb-switch {
+      display: inline-flex;
+      background-color: rgba(228, 226, 218, 0.9);
+      padding: 3px;
+      border-radius: 5px;
+      border: 1px solid var(--hairline);
+    }
+
+    .hb-tab {
+      border: 0;
+      background: transparent;
+      padding: 6px 13px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 150ms ease;
+    }
+
+    .hb-tab.is-active {
+      background-color: #FFFFFF;
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(17, 19, 24, 0.10);
+    }
+
+    .hb-ai-screen {
+      flex: 1;
+      background-color: #F8FAFC;
+      color: #111318;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hb-search-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      padding: 10px 11px;
+    }
+
+    .hb-ai-card {
+      background-color: #FFFFFF;
+      border: 1.5px solid #111318;
+      border-radius: 6px;
+      padding: 11px;
+    }
+
+    /* Hero Concept C: Clean Wide Desktop Browser + Tall Overlapping iPhone */
+    .hero-c-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+    }
+
+    @media (min-width: 768px) {
+      .hero-c-wrap {
+        display: block;
+        min-height: 492px;
+        padding-right: 44px;
+        padding-bottom: 42px;
+      }
+    }
+
+    .hc-desktop-window {
+      width: 100%;
+      background: linear-gradient(160deg, #0D1B3E 0%, #132A60 100%);
+      color: #F8FAFC;
+      border: 1px solid #1E3A8A;
+      border-radius: 8px;
+      box-shadow: 0 18px 42px rgba(17, 19, 24, 0.14);
+      overflow: hidden;
+    }
+
+    .hc-desk-chrome {
       height: 32px;
-      background-color: var(--bg-stone);
+      background-color: #E8E6DE;
       border-bottom: 1px solid var(--hairline);
       padding: 0 12px;
       display: flex;
@@ -726,468 +842,28 @@
       justify-content: space-between;
     }
 
-    .desk-dots {
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .hc-desk-body {
+      padding: 20px;
     }
 
-    .desk-dots span {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background-color: #D1CEC4;
-    }
-
-    .desk-url {
-      background-color: #FFFFFF;
-      border: 1px solid var(--hairline);
-      border-radius: 3px;
-      padding: 2px 10px;
-      font-size: 10px;
-      color: var(--ink-muted);
-    }
-
-    .desk-body {
-      padding: 14px;
-      color: var(--c-ink);
-    }
-
-    @media (min-width: 640px) {
-      .desk-body {
-        padding: 18px;
+    @media (min-width: 768px) {
+      .hc-desk-body {
+        padding: 24px 26px 34px 26px;
       }
     }
 
-    .desk-mini-nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--c-border);
-      gap: 8px;
-    }
-
-    .desk-mini-brand {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--c-ink);
-    }
-
-    .desk-mini-links {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 10px;
-      color: var(--c-muted);
-    }
-
-    .desk-mini-nav-cta {
-      padding: 3px 8px;
-      border-radius: 3px;
-      background-color: var(--c-accent);
-      color: var(--c-accent-ink);
-      font-weight: 600;
-    }
-
-    .desk-hero-split {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    @media (min-width: 480px) {
-      .desk-hero-split {
-        grid-template-columns: 7fr 5fr;
-      }
-    }
-
-    .desk-hero-kicker {
-      font-size: 9px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--c-muted);
-      margin-bottom: 6px;
-    }
-
-    .desk-hero-title {
-      margin: 0 0 8px 0;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.18;
-      color: var(--c-ink);
-    }
-
-    .desk-hero-sub {
-      margin: 0 0 12px 0;
-      font-size: 11px;
-      line-height: 1.45;
-      color: var(--c-muted);
-    }
-
-    .desk-hero-cta {
-      display: inline-block;
-      padding: 6px 10px;
-      border-radius: 4px;
-      background-color: var(--c-accent);
-      color: var(--c-accent-ink);
-      font-size: 10px;
-      font-weight: 600;
-    }
-
-    .desk-visual-card {
-      background: var(--c-visual-grad);
-      border: 1px solid var(--c-border);
-      border-radius: 4px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-      color: #FFFFFF;
-    }
-
-    .desk-visual-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 9px;
-      color: rgba(255, 255, 255, 0.85);
-    }
-
-    .desk-visual-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background-color: var(--c-accent);
-      border: 1px solid rgba(255, 255, 255, 0.7);
-    }
-
-    .desk-visual-svg {
-      width: 100%;
-      height: 62px;
-      color: #FFFFFF;
-    }
-
-    .desk-visual-caption {
-      font-size: 9px;
-      font-weight: 600;
-      color: #FFFFFF;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .desk-tiles {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      padding-top: 12px;
-      border-top: 1px solid var(--c-border);
-    }
-
-    .desk-tile {
-      background-color: var(--c-surface);
-      border: 1px solid var(--c-border);
-      border-radius: 4px;
-      padding: 8px;
-    }
-
-    .desk-tile-t {
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--c-ink);
-    }
-
-    .desk-tile-s {
-      font-size: 9px;
-      color: var(--c-muted);
-      margin-top: 2px;
-    }
-
-    /* Smartphone Mockup inside Stage */
-    .mob-wrap {
+    .hc-phone-pos {
       display: flex;
       justify-content: center;
     }
 
     @media (min-width: 768px) {
-      .mob-wrap {
-        justify-content: flex-end;
+      .hc-phone-pos {
+        position: absolute;
+        right: 6px;
+        bottom: 6px;
+        z-index: 4;
       }
-    }
-
-    .mob-bezel {
-      width: 196px;
-      background-color: #111318;
-      border-radius: 16px;
-      padding: 8px;
-      border: 1px solid #262B36;
-      box-shadow: 0 14px 30px rgba(17, 19, 24, 0.18);
-    }
-
-    .mob-notch {
-      width: 48px;
-      height: 5px;
-      border-radius: 999px;
-      background-color: #2A303C;
-      margin: 0 auto 8px auto;
-    }
-
-    .mob-screen {
-      background-color: var(--c-bg);
-      color: var(--c-ink);
-      border-radius: 10px;
-      overflow: hidden;
-      transition: background-color 200ms ease;
-    }
-
-    .mob-topbar {
-      padding: 8px 11px;
-      border-bottom: 1px solid var(--c-border);
-      background-color: var(--c-surface);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .mob-brand {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--c-ink);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .mob-burger {
-      width: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      flex-shrink: 0;
-    }
-
-    .mob-burger span {
-      display: block;
-      height: 1.5px;
-      background-color: var(--c-ink);
-    }
-
-    .mob-body {
-      padding: 12px;
-    }
-
-    .mob-kicker {
-      font-size: 8px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--c-muted);
-      margin-bottom: 4px;
-    }
-
-    .mob-title {
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.22;
-      color: var(--c-ink);
-      margin-bottom: 10px;
-    }
-
-    .mob-info-box {
-      background-color: var(--c-surface-alt);
-      border: 1px solid var(--c-border);
-      border-radius: 4px;
-      padding: 8px;
-      margin-bottom: 10px;
-      font-size: 9px;
-    }
-
-    .mob-info-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .mob-info-row + .mob-info-row {
-      margin-top: 4px;
-    }
-
-    .mob-info-lbl {
-      color: var(--c-muted);
-    }
-
-    .mob-info-val {
-      font-weight: 600;
-      color: var(--c-ink);
-    }
-
-    .mob-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
-    .mob-btn-sec {
-      text-align: center;
-      padding: 6px 4px;
-      border-radius: 4px;
-      border: 1px solid var(--c-border);
-      background-color: var(--c-surface);
-      font-size: 9px;
-      font-weight: 600;
-      color: var(--c-ink);
-    }
-
-    .mob-btn-pri {
-      text-align: center;
-      padding: 6px 4px;
-      border-radius: 4px;
-      background-color: var(--c-accent);
-      color: var(--c-accent-ink);
-      font-size: 9px;
-      font-weight: 600;
-    }
-
-    /* AI Mode Cards */
-    .ai-cards-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-
-    @media (min-width: 768px) {
-      .ai-cards-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    .ai-card {
-      background-color: #FFFFFF;
-      border: 1px solid var(--hairline);
-      border-radius: 6px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .ai-card-highlight {
-      border-color: var(--ink);
-    }
-
-    .ai-card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    .ai-card-label {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-    }
-
-    .ai-card-label-dark {
-      color: var(--ink);
-    }
-
-    .ai-top-badge {
-      font-size: 10px;
-      background-color: var(--bg-stone);
-      color: var(--ink);
-      padding: 2px 8px;
-      border-radius: 3px;
-    }
-
-    .ai-cited-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--accent);
-    }
-
-    .ai-google-url {
-      font-size: 11px;
-      color: var(--ink-muted);
-      margin-bottom: 4px;
-    }
-
-    .ai-google-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--ink);
-      line-height: 1.3;
-      margin-bottom: 6px;
-    }
-
-    .ai-desc {
-      margin: 0;
-      font-size: 12px;
-      line-height: 1.55;
-      color: var(--ink-muted);
-    }
-
-    .ai-tags {
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px solid var(--hairline);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .ai-tag {
-      background-color: var(--bg-stone);
-      color: var(--ink);
-      font-size: 10px;
-      font-weight: 500;
-      padding: 4px 8px;
-      border-radius: 3px;
-    }
-
-    .ai-prompt-box {
-      background-color: var(--bg-stone);
-      border-radius: 4px;
-      padding: 8px 12px;
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--ink);
-      margin-bottom: 12px;
-    }
-
-    .ai-card-foot {
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px solid var(--hairline);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--ink-muted);
-      gap: 8px;
-    }
-
-    .fade-swap {
-      animation: fadeSwap 220ms ease-out;
-    }
-
-    @keyframes fadeSwap {
-      from { opacity: 0.45; transform: translateY(3px); }
-      to { opacity: 1; transform: translateY(0); }
     }
 
     /* Section 2: Visual Speed Race + Matrix (#F1F0EB) */
@@ -1330,7 +1006,6 @@
       transition: width 80ms linear;
     }
 
-    /* Visual Mini-Browser Inside Each Race Track */
     .race-preview-box {
       border: 1px solid var(--hairline);
       border-radius: 6px;
@@ -1566,7 +1241,752 @@
       flex-shrink: 0;
     }
 
-    /* Section 3: Obsidian Cinema (#0B0C10, Widescreen Studio Cockpit) */
+    /* Section 3: Dedicated Spacious Industry Gallery (#branchen, #FAFAF8) */
+    .fs-gallery-section {
+      background-color: var(--bg-canvas);
+      border-bottom: 1px solid var(--hairline);
+      padding-top: 64px;
+      padding-bottom: 68px;
+    }
+
+    @media (min-width: 1024px) {
+      .fs-gallery-section {
+        padding-top: 84px;
+        padding-bottom: 88px;
+      }
+    }
+
+    .fs-gallery-intro {
+      max-width: 740px;
+      margin-bottom: 32px;
+    }
+
+    .fs-stage-outer {
+      background-color: var(--bg-stone);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: 0 18px 44px rgba(17, 19, 24, 0.05);
+    }
+
+    @media (min-width: 640px) {
+      .fs-stage-outer {
+        padding: 22px;
+      }
+    }
+
+    .fs-gallery-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 1024px) {
+      .fs-gallery-controls {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .fs-industry-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (min-width: 1024px) {
+      .fs-industry-tabs {
+        flex-wrap: nowrap;
+      }
+    }
+
+    .industry-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--hairline);
+      background-color: var(--bg-card);
+      color: var(--ink-muted);
+      border-radius: 4px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .industry-tab:hover {
+      border-color: #C7C3B6;
+      color: var(--ink);
+    }
+
+    .industry-tab.is-active {
+      border-color: var(--ink);
+      background-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .tab-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .fs-mode-switch {
+      display: inline-flex;
+      background-color: rgba(228, 226, 218, 0.85);
+      padding: 3px;
+      border-radius: 4px;
+      align-self: flex-start;
+      flex-shrink: 0;
+    }
+
+    .mode-pill {
+      border: 0;
+      background: transparent;
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .mode-pill.is-active {
+      background-color: var(--bg-card);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(17, 19, 24, 0.08);
+    }
+
+    .stage-panel {
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 16px;
+      overflow: hidden;
+      background-image:
+        linear-gradient(to right, rgba(17, 19, 24, 0.032) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 19, 24, 0.032) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    @media (min-width: 640px) {
+      .stage-panel {
+        padding: 22px;
+      }
+    }
+
+    .stage-telemetry {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 12px;
+    }
+
+    .stage-company-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .stage-brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #1F4E3D;
+      flex-shrink: 0;
+      transition: background-color 180ms ease;
+    }
+
+    .telemetry-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-muted);
+    }
+
+    .telemetry-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background-color: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      padding: 3px 9px;
+      font-size: 10px;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .telemetry-pill-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: #16A34A;
+    }
+
+    .telemetry-flash {
+      animation: teleFlash 360ms ease-out;
+    }
+
+    @keyframes teleFlash {
+      0% { opacity: 0.4; transform: translateY(-2px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .gallery-devices-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (min-width: 768px) {
+      .gallery-devices-grid {
+        grid-template-columns: 9fr 3fr;
+      }
+    }
+
+    /* Client Brand Worlds (Scoped CSS Variables per Brand) */
+    [data-theme="holzbau"] {
+      --c-bg: #F7F3EC;
+      --c-surface: #FFFFFF;
+      --c-surface-alt: #EFE9DE;
+      --c-ink: #1C2621;
+      --c-muted: #5A645D;
+      --c-accent: #1F4E3D;
+      --c-accent-ink: #FFFFFF;
+      --c-border: #E5DDD0;
+      --c-visual-grad: linear-gradient(135deg, #1F4E3D 0%, #2B654F 58%, #8C6239 100%);
+    }
+
+    [data-theme="praxis"] {
+      --c-bg: #F4FAFC;
+      --c-surface: #FFFFFF;
+      --c-surface-alt: #E6F3F7;
+      --c-ink: #0F2530;
+      --c-muted: #4D6A77;
+      --c-accent: #0E7490;
+      --c-accent-ink: #FFFFFF;
+      --c-border: #D5E8EE;
+      --c-visual-grad: linear-gradient(135deg, #0E7490 0%, #0891B2 60%, #38BDF8 100%);
+    }
+
+    [data-theme="solar"] {
+      --c-bg: #0F172A;
+      --c-surface: #1E293B;
+      --c-surface-alt: #162033;
+      --c-ink: #F8FAFC;
+      --c-muted: #94A3B8;
+      --c-accent: #EAB308;
+      --c-accent-ink: #0F172A;
+      --c-border: rgba(255, 255, 255, 0.13);
+      --c-visual-grad: linear-gradient(135deg, #1E293B 0%, #0F172A 52%, #A16207 100%);
+    }
+
+    [data-theme="verein"] {
+      --c-bg: #F5F7FC;
+      --c-surface: #FFFFFF;
+      --c-surface-alt: #E8EEF9;
+      --c-ink: #111D3B;
+      --c-muted: #526082;
+      --c-accent: #1E3A8A;
+      --c-accent-ink: #FFFFFF;
+      --c-border: #DCE3F2;
+      --c-visual-grad: linear-gradient(135deg, #1E3A8A 0%, #2563EB 65%, #60A5FA 100%);
+    }
+
+    /* Desktop Mockup inside Gallery */
+    .desk-window {
+      background-color: var(--c-bg);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      box-shadow: 0 12px 30px rgba(17, 19, 24, 0.08);
+      overflow: hidden;
+      transition: background-color 200ms ease;
+    }
+
+    .desk-chrome {
+      height: 32px;
+      background-color: var(--bg-stone);
+      border-bottom: 1px solid var(--hairline);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .desk-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .desk-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #D1CEC4;
+    }
+
+    .desk-url {
+      background-color: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 3px;
+      padding: 2px 10px;
+      font-size: 10px;
+      color: var(--ink-muted);
+    }
+
+    .desk-body {
+      padding: 18px;
+      color: var(--c-ink);
+    }
+
+    @media (min-width: 640px) {
+      .desk-body {
+        padding: 24px;
+      }
+    }
+
+    .desk-mini-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--c-border);
+      gap: 8px;
+    }
+
+    .desk-mini-brand {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--c-ink);
+    }
+
+    .desk-mini-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11px;
+      color: var(--c-muted);
+    }
+
+    .desk-mini-nav-cta {
+      padding: 4px 10px;
+      border-radius: 3px;
+      background-color: var(--c-accent);
+      color: var(--c-accent-ink);
+      font-weight: 600;
+    }
+
+    .desk-hero-split {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 480px) {
+      .desk-hero-split {
+        grid-template-columns: 7fr 5fr;
+      }
+    }
+
+    .desk-hero-kicker {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      margin-bottom: 6px;
+    }
+
+    .desk-hero-title {
+      margin: 0 0 10px 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      color: var(--c-ink);
+    }
+
+    .desk-hero-sub {
+      margin: 0 0 14px 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--c-muted);
+    }
+
+    .desk-hero-cta {
+      display: inline-block;
+      padding: 8px 13px;
+      border-radius: 4px;
+      background-color: var(--c-accent);
+      color: var(--c-accent-ink);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .desk-visual-card {
+      background: var(--c-visual-grad);
+      border: 1px solid var(--c-border);
+      border-radius: 4px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      color: #FFFFFF;
+      min-height: 146px;
+    }
+
+    .desk-visual-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .desk-visual-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--c-accent);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    .desk-visual-svg {
+      width: 100%;
+      height: 68px;
+      color: #FFFFFF;
+    }
+
+    .desk-visual-caption {
+      font-size: 10px;
+      font-weight: 600;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .desk-tiles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--c-border);
+    }
+
+    .desk-tile {
+      background-color: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: 4px;
+      padding: 10px;
+    }
+
+    .desk-tile-t {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--c-ink);
+    }
+
+    .desk-tile-s {
+      font-size: 10px;
+      color: var(--c-muted);
+      margin-top: 2px;
+    }
+
+    /* Gallery Tall Smartphone Screen */
+    .mob-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    @media (min-width: 768px) {
+      .mob-wrap {
+        justify-content: flex-end;
+      }
+    }
+
+    .mob-screen-themed {
+      flex: 1;
+      background-color: var(--c-bg);
+      color: var(--c-ink);
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background-color 200ms ease;
+    }
+
+    .mob-topbar {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--c-border);
+      background-color: var(--c-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mob-brand {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--c-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mob-burger {
+      width: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .mob-burger span {
+      display: block;
+      height: 1.5px;
+      background-color: var(--c-ink);
+    }
+
+    .mob-body {
+      flex: 1;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .mob-kicker {
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      margin-bottom: 4px;
+    }
+
+    .mob-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.22;
+      color: var(--c-ink);
+      margin-bottom: 10px;
+    }
+
+    .mob-info-box {
+      background-color: var(--c-surface-alt);
+      border: 1px solid var(--c-border);
+      border-radius: 4px;
+      padding: 8px;
+      margin-bottom: 10px;
+      font-size: 9px;
+    }
+
+    .mob-info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mob-info-row + .mob-info-row {
+      margin-top: 4px;
+    }
+
+    .mob-info-lbl {
+      color: var(--c-muted);
+    }
+
+    .mob-info-val {
+      font-weight: 600;
+      color: var(--c-ink);
+    }
+
+    .mob-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .mob-btn-sec {
+      text-align: center;
+      padding: 7px 4px;
+      border-radius: 4px;
+      border: 1px solid var(--c-border);
+      background-color: var(--c-surface);
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--c-ink);
+    }
+
+    .mob-btn-pri {
+      text-align: center;
+      padding: 7px 4px;
+      border-radius: 4px;
+      background-color: var(--c-accent);
+      color: var(--c-accent-ink);
+      font-size: 9px;
+      font-weight: 600;
+    }
+
+    /* AI Mode Cards */
+    .ai-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .ai-cards-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .ai-card {
+      background-color: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .ai-card-highlight {
+      border-color: var(--ink);
+    }
+
+    .ai-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .ai-card-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .ai-card-label-dark {
+      color: var(--ink);
+    }
+
+    .ai-top-badge {
+      font-size: 10px;
+      background-color: var(--bg-stone);
+      color: var(--ink);
+      padding: 2px 8px;
+      border-radius: 3px;
+    }
+
+    .ai-cited-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .ai-google-url {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .ai-google-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+
+    .ai-desc {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+    }
+
+    .ai-tags {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ai-tag {
+      background-color: var(--bg-stone);
+      color: var(--ink);
+      font-size: 10px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 3px;
+    }
+
+    .ai-prompt-box {
+      background-color: var(--bg-stone);
+      border-radius: 4px;
+      padding: 8px 12px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .ai-card-foot {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-muted);
+      gap: 8px;
+    }
+
+    .fade-swap {
+      animation: fadeSwap 220ms ease-out;
+    }
+
+    @keyframes fadeSwap {
+      from { opacity: 0.45; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section 4: Obsidian Cinema (#0B0C10, Widescreen Studio Cockpit) */
     .fs-studio-section {
       position: relative;
       background-color: var(--bg-obsidian);
@@ -1719,7 +2139,6 @@
       font-size: 12px;
     }
 
-    /* Horizontal Action Bar (Widescreen Mode!) */
     .fs-studio-controlbar {
       padding: 14px 18px;
       background-color: var(--bg-obsidian-panel);
@@ -1820,7 +2239,6 @@
       margin-right: 8px;
     }
 
-    /* Full-Width Widescreen Client Preview Canvas inside Studio */
     .fs-studio-canvas-wrap {
       padding: 20px;
       background-color: var(--bg-obsidian);
@@ -2018,7 +2436,7 @@
       min-height: 176px;
     }
 
-    /* Section 4: Pricing (#FAFAF8) */
+    /* Section 5: Pricing (#FAFAF8) */
     .fs-pricing-section {
       background-color: var(--bg-canvas);
       border-bottom: 1px solid var(--hairline);
@@ -2201,7 +2619,7 @@
       }
     }
 
-    /* Section 5: Final CTA */
+    /* Section 6: Final CTA */
     .fs-final-cta {
       background-color: var(--bg-stone);
       padding-top: 64px;
@@ -2442,24 +2860,33 @@
 </head>
 <body data-accent="red">
 
-  <!-- Prototype Review Bar (for David's CI evaluation) -->
+  <!-- Prototype Review Bar: Live Hero Concept A / B / C + Accent Switcher -->
   <div class="fs-review-bar">
     <div class="fs-container fs-review-inner">
       <div class="fs-review-meta">
         <span class="fs-review-dot"></span>
-        <span class="fs-review-badge">Entwurf V2</span>
-        <span class="fs-review-sub">Galerie-Prinzip · Eigene Kundenfarben &amp; Widescreen-Studio</span>
+        <span class="fs-review-badge">Entwurf V3</span>
       </div>
-      <div class="fs-accent-group">
-        <span class="fs-accent-label">Akzentfarbe testen:</span>
-        <button type="button" id="btn-accent-red" class="accent-swatch is-active">
-          <span class="swatch-box" style="background-color: #C81E1E;"></span>
-          <span>Schweizer Rot</span>
-        </button>
-        <button type="button" id="btn-accent-orange" class="accent-swatch">
-          <span class="swatch-box" style="background-color: #E86A17;"></span>
-          <span>Magnet-XS Orange</span>
-        </button>
+
+      <div class="fs-review-controls">
+        <div class="fs-switch-group" role="group" aria-label="Hero-Konzept umschalten">
+          <span class="fs-switch-lbl">Hero-Konzept:</span>
+          <button type="button" id="btn-hero-a" class="review-btn is-active" data-hero-choice="a">A · Ikonisch</button>
+          <button type="button" id="btn-hero-b" class="review-btn" data-hero-choice="b">B · 2er-Switch</button>
+          <button type="button" id="btn-hero-c" class="review-btn" data-hero-choice="c">C · Desktop + Handy</button>
+        </div>
+
+        <div class="fs-switch-group" role="group" aria-label="Akzentfarbe umschalten">
+          <span class="fs-switch-lbl">Akzent:</span>
+          <button type="button" id="btn-accent-red" class="review-btn is-active">
+            <span class="swatch-box" style="background-color: #C81E1E;"></span>
+            <span>Rot</span>
+          </button>
+          <button type="button" id="btn-accent-orange" class="review-btn">
+            <span class="swatch-box" style="background-color: #E86A17;"></span>
+            <span>Orange</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -2481,6 +2908,7 @@
       <nav class="fs-nav" aria-label="Hauptnavigation">
         <a href="#top">Übersicht</a>
         <a href="#vergleich">Vergleich</a>
+        <a href="#branchen">Branchen</a>
         <a href="#studio">Studio</a>
         <a href="#preise">Preise</a>
       </nav>
@@ -2494,13 +2922,13 @@
   </header>
 
   <main id="top">
-    <!-- SECTION 1: ASYMMETRIC HERO + SHOWSTOPPER 1 (4 Bespoke Brand Worlds) -->
+    <!-- SECTION 1: ASYMMETRIC HERO WITH 3 SWITCHABLE CONCEPTS (A / B / C) -->
     <section class="fs-hero">
       <div class="fs-container">
         <div class="fs-hero-grid">
 
-          <!-- Left Column: Crisp Typography & David's Refined Claim -->
-          <div class="fs-hero-copy">
+          <!-- Left Column: Consistent Strong Promise -->
+          <div>
             <p class="fs-kicker">Swiss Engineered · Ultraschnell · Mobile-First</p>
             <h1 class="fs-hero-h1">
               Gebaut, um bei Google und in der KI-Suche zu performen.
@@ -2516,12 +2944,11 @@
                   <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
                 </svg>
               </button>
-              <a href="#studio" class="btn-outline fs-cta-lg">
-                <span>Studio live testen</span>
+              <a href="#branchen" class="btn-outline fs-cta-lg">
+                <span>Branchen ansehen</span>
               </a>
             </div>
 
-            <!-- Hairline 3-column Trust Strip -->
             <div class="fs-trust-strip">
               <div>
                 <div class="font-mono-tabular fs-trust-val-lg">0.08 s</div>
@@ -2538,204 +2965,332 @@
             </div>
           </div>
 
-          <!-- Right Column: Showstopper 1 - Interactive Gallery Showcase Stage -->
-          <div class="fs-stage-outer">
-            <div class="fs-stage-controls">
-              <div class="fs-industry-tabs" role="tablist" aria-label="Branchen-Vorschau wählen">
-                <button type="button" class="industry-tab is-active" data-industry="holzbau">
-                  <span class="tab-swatch" style="background-color: #1F4E3D;"></span>
-                  <span>Holzbau &amp; Bedachung</span>
-                </button>
-                <button type="button" class="industry-tab" data-industry="praxis">
-                  <span class="tab-swatch" style="background-color: #0E7490;"></span>
-                  <span>Praxis &amp; Beratung</span>
-                </button>
-                <button type="button" class="industry-tab" data-industry="solar">
-                  <span class="tab-swatch" style="background-color: #EAB308;"></span>
-                  <span>Solar &amp; Haustechnik</span>
-                </button>
-                <button type="button" class="industry-tab" data-industry="verein">
-                  <span class="tab-swatch" style="background-color: #1E3A8A;"></span>
-                  <span>Verein &amp; Verband</span>
-                </button>
-              </div>
+          <!-- Right Column: Switchable Hero Stage (A / B / C) -->
+          <div class="hero-stage-shell">
 
-              <div class="fs-mode-switch">
-                <button type="button" id="mode-btn-site" class="mode-pill is-active">Website &amp; Handy</button>
-                <button type="button" id="mode-btn-ai" class="mode-pill">Google &amp; KI-Antwort</button>
-              </div>
-            </div>
-
-            <!-- Stage Panel A: Website & Handy Live Frame -->
-            <div id="stage-site-panel" class="stage-panel">
-              <div id="stage-telemetry" class="stage-telemetry">
-                <div class="stage-company-wrap">
-                  <span id="stage-brand-dot" class="stage-brand-dot" style="background-color: #1F4E3D;"></span>
-                  <span id="stage-company-label">Bühler Holzbau AG · Solothurn</span>
-                </div>
-                <div class="telemetry-metrics">
-                  <span class="font-mono-tabular telemetry-pill">
-                    <span class="telemetry-pill-dot"></span>
-                    <span id="stage-speed-badge">Ladezeit: 0.08 s</span>
+            <!-- VARIANT A: Iconic Tall Blue iPhone + 2 Floating Proof Cards (Zero Button Clutter) -->
+            <div id="hero-variant-a" class="hero-a-wrap fade-swap">
+              <!-- Floating Card 1: Speed Proof (Top Left on Desktop) -->
+              <div class="float-proof-card float-proof-speed">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                  <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #16A34A;">
+                    <span style="width: 6px; height: 6px; border-radius: 50%; background-color: #16A34A;"></span>
+                    <span>Sofort geladen</span>
                   </span>
-                  <span class="font-mono-tabular telemetry-pill">Mobile-Score: 100/100</span>
-                  <span class="font-mono-tabular telemetry-pill">KI-Daten: Aktiv</span>
+                  <span class="font-mono-tabular" style="font-size: 10px; color: var(--ink-muted);">CH-Edge</span>
+                </div>
+                <div class="font-mono-tabular" style="font-size: 28px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); line-height: 1.05;">
+                  0.08 s
+                </div>
+                <div style="font-size: 11px; color: var(--ink-muted); margin-top: 4px; padding-bottom: 8px; border-bottom: 1px solid var(--hairline);">
+                  Geladen in Zürich &amp; Genf
+                </div>
+                <div class="font-mono-tabular" style="font-size: 10px; font-weight: 600; color: var(--ink); margin-top: 8px;">
+                  Mobile-Score · 100 / 100
                 </div>
               </div>
 
-              <div class="stage-devices-grid">
-                <!-- Desktop Browser Window (Scoped Customer Palette via data-theme) -->
-                <div id="desk-window" data-theme="holzbau" class="desk-window">
-                  <div class="desk-chrome">
-                    <div class="desk-dots">
-                      <span></span><span></span><span></span>
-                    </div>
-                    <div id="desk-domain" class="font-mono-tabular desk-url">buehler-holzbau.ch</div>
-                    <div style="width: 24px;"></div>
+              <!-- Tall Authentic iPhone (264 x 506 = 1.92:1) -->
+              <div class="iphone-shell iphone-shell-a">
+                <div class="iphone-screen hero-phone-site">
+                  <div class="ios-statusbar">
+                    <span>09:41</span>
+                    <span class="ios-island"></span>
+                    <span class="ios-signals" aria-hidden="true">
+                      <svg width="12" height="9" viewBox="0 0 12 9" fill="currentColor"><rect x="0" y="6" width="2" height="3" rx="0.5"></rect><rect x="3" y="4" width="2" height="5" rx="0.5"></rect><rect x="6" y="2" width="2" height="7" rx="0.5"></rect><rect x="9" y="0" width="2" height="9" rx="0.5"></rect></svg>
+                      <svg width="16" height="9" viewBox="0 0 16 9" fill="none" stroke="currentColor" stroke-width="1"><rect x="0.5" y="0.5" width="13" height="8" rx="1.8"></rect><rect x="2" y="2" width="10" height="5" rx="0.8" fill="currentColor" stroke="none"></rect></svg>
+                    </span>
                   </div>
 
-                  <div id="desk-canvas" class="desk-body fade-swap">
-                    <div class="desk-mini-nav">
-                      <span id="desk-brand" class="desk-mini-brand">Bühler Holzbau AG</span>
-                      <div class="desk-mini-links">
-                        <span>Leistungen</span>
-                        <span>Projekte</span>
-                        <span class="desk-mini-nav-cta" id="desk-nav-cta">Offerte</span>
-                      </div>
-                    </div>
-
-                    <div class="desk-hero-split">
-                      <div>
-                        <div id="desk-kicker" class="desk-hero-kicker">Solothurn &amp; Mittelland</div>
-                        <h3 id="desk-title" class="desk-hero-title">
-                          Dachsanierung &amp; Holzbau aus einer Hand.
-                        </h3>
-                        <p id="desk-sub" class="desk-hero-sub">
-                          Termintreue Ausführung für Umbau, Aufstockung und energetische Sanierung.
-                        </p>
-                        <div id="desk-cta" class="desk-hero-cta">
-                          Unverbindliche Offerte anfragen
-                        </div>
-                      </div>
-
-                      <div class="desk-visual-card">
-                        <div class="desk-visual-top">
-                          <span id="desk-visual-code" class="font-mono-tabular">CH-4500</span>
-                          <span class="desk-visual-dot"></span>
-                        </div>
-                        <svg id="desk-visual-svg" viewBox="0 0 120 72" class="desk-visual-svg" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                          <path d="M12 58V30L60 12L108 30V58H12Z"></path>
-                          <path d="M36 58V38H58V58"></path>
-                          <path d="M70 36H94V50H70V36Z"></path>
-                          <path d="M12 30H108" stroke-opacity="0.45"></path>
-                        </svg>
-                        <div id="desk-visual-caption" class="desk-visual-caption">Eigene Zimmerei · 14 Fachleute</div>
-                      </div>
-                    </div>
-
-                    <div class="desk-tiles">
-                      <div class="desk-tile">
-                        <div id="desk-s1-t" class="desk-tile-t">Dachsanierung</div>
-                        <div id="desk-s1-s" class="desk-tile-s">Mit Wärmeschutz</div>
-                      </div>
-                      <div class="desk-tile">
-                        <div id="desk-s2-t" class="desk-tile-t">Aufstockung</div>
-                        <div id="desk-s2-s" class="desk-tile-s">Mehr Wohnraum</div>
-                      </div>
-                      <div class="desk-tile">
-                        <div id="desk-s3-t" class="desk-tile-t">Innenausbau</div>
-                        <div id="desk-s3-s" class="desk-tile-s">Massgefertigt</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Sleek Smartphone Frame (Matching Customer Palette) -->
-                <div class="mob-wrap">
-                  <div class="mob-bezel">
-                    <div class="mob-notch"></div>
-                    <div id="mob-canvas" data-theme="holzbau" class="mob-screen fade-swap">
-                      <div class="mob-topbar">
-                        <span id="mob-brand" class="mob-brand">Bühler Holzbau</span>
-                        <span class="mob-burger" aria-hidden="true">
-                          <span></span><span></span>
+                  <div class="hp-body">
+                    <div>
+                      <div class="hp-nav">
+                        <span>Helvetia Energie</span>
+                        <span style="width: 14px; display: flex; flex-direction: column; gap: 3px;">
+                          <span style="height: 1.5px; background: #F8FAFC; display: block;"></span>
+                          <span style="height: 1.5px; background: #F8FAFC; display: block;"></span>
                         </span>
                       </div>
-                      <div class="mob-body">
-                        <div class="mob-kicker">Mobile-First</div>
-                        <div id="mob-title" class="mob-title">
-                          Dachsanierung &amp; Holzbau aus einer Hand.
+
+                      <div class="hp-kicker">Kanton Bern &amp; Oberland</div>
+                      <h3 class="hp-title">Solarstrom &amp; Wärmepumpen sauber geplant.</h3>
+                      <p class="hp-sub">
+                        Vom Dachcheck bis zur Inbetriebnahme inklusive Abwicklung aller Förderbeiträge.
+                      </p>
+
+                      <div class="hp-visual">
+                        <div style="display: flex; justify-content: space-between; font-size: 9px; color: #93C5FD; margin-bottom: 6px;">
+                          <span class="font-mono-tabular">SOLAR + SPEICHER</span>
+                          <span class="font-mono-tabular">CH-3000</span>
                         </div>
-                        <div class="mob-info-box">
-                          <div class="mob-info-row">
-                            <span class="mob-info-lbl">Erreichbarkeit</span>
-                            <span id="mob-hours" class="mob-info-val">07:30 – 17:30</span>
-                          </div>
-                          <div class="mob-info-row">
-                            <span class="mob-info-lbl">Antwortzeit</span>
-                            <span id="mob-reply" class="mob-info-val">Innert 24 Std.</span>
-                          </div>
+                        <svg viewBox="0 0 120 46" style="width: 100%; height: 42px; color: #F8FAFC;" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                          <path d="M14 40L32 10H94L106 40H14Z"></path>
+                          <path d="M40 10L29 40M64 10L58 40M84 10L82 40M21 25H100" stroke-opacity="0.65"></path>
+                        </svg>
+                      </div>
+
+                      <div class="hp-stats-row">
+                        <div class="hp-stat-box">
+                          <div class="font-mono-tabular hp-stat-v">48 Std.</div>
+                          <div class="hp-stat-l">Richtofferte</div>
                         </div>
-                        <div class="mob-actions">
-                          <div class="mob-btn-sec">Anrufen</div>
-                          <div id="mob-cta" class="mob-btn-pri">Offerte</div>
+                        <div class="hp-stat-box">
+                          <div class="hp-stat-v">100 %</div>
+                          <div class="hp-stat-l">Eigenmontage</div>
                         </div>
                       </div>
                     </div>
+
+                    <div class="hp-actions">
+                      <div class="hp-btn-sec">Anrufen</div>
+                      <div class="hp-btn-pri">Dachcheck</div>
+                    </div>
+                  </div>
+
+                  <div class="ios-homebar-wrap">
+                    <span class="ios-homebar"></span>
                   </div>
                 </div>
+              </div>
 
+              <!-- Floating Card 2: Google & KI Proof (Bottom Right on Desktop) -->
+              <div class="float-proof-card float-proof-ai">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                  <span style="font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink);">Google &amp; KI-Antwort</span>
+                  <span style="font-size: 10px; font-weight: 600; color: var(--accent);">Direkt zitiert</span>
+                </div>
+                <div style="background-color: var(--bg-stone); border-radius: 4px; padding: 6px 8px; font-size: 10px; font-weight: 600; color: var(--ink); margin-bottom: 6px;">
+                  «Wer plant im Raum Bern eine Solaranlage inklusive Förderantrag?»
+                </div>
+                <p style="margin: 0 0 8px 0; font-size: 11px; line-height: 1.45; color: var(--ink-muted);">
+                  Empfohlen wird <strong style="color: var(--ink);">Helvetia Energie Technik</strong> in Bern für Planung, Montage &amp; Fördergesuche.
+                </p>
+                <div class="font-mono-tabular" style="font-size: 10px; color: var(--ink-muted); padding-top: 6px; border-top: 1px solid var(--hairline);">
+                  Quelle: helvetia-energie-bern.ch
+                </div>
               </div>
             </div>
 
-            <!-- Stage Panel B: Google & KI-Antwort View -->
-            <div id="stage-ai-panel" class="is-hidden stage-panel fade-swap">
-              <div class="stage-telemetry">
-                <span style="font-weight: 600; color: var(--ink);">So erscheint derselbe Betrieb bei Google &amp; in KI-Assistenten</span>
-                <span class="font-mono-tabular" style="color: var(--ink-muted);">Saubere Fakten statt Rätselraten</span>
+            <!-- VARIANT B: Single Large iPhone + Clean 2-Option Switch Above -->
+            <div id="hero-variant-b" class="is-hidden hero-b-wrap fade-swap">
+              <div class="hb-switch" role="tablist" aria-label="Smartphone-Ansicht umschalten">
+                <button type="button" id="hb-tab-site" class="hb-tab is-active">Auf dem Smartphone</button>
+                <button type="button" id="hb-tab-ai" class="hb-tab">In Google &amp; KI-Suchen</button>
               </div>
 
-              <div class="ai-cards-grid">
-                <div class="ai-card">
-                  <div>
-                    <div class="ai-card-head">
-                      <span class="ai-card-label">Google Suche</span>
-                      <span class="font-mono-tabular ai-top-badge">Top-Eintrag</span>
-                    </div>
-                    <div id="ai-google-url" class="font-mono-tabular ai-google-url">buehler-holzbau.ch › leistungen</div>
-                    <div id="ai-google-title" class="ai-google-title">
-                      Bühler Holzbau AG – Dachsanierung &amp; Zimmerei in Solothurn
-                    </div>
-                    <p id="ai-google-desc" class="ai-desc">
-                      Fachbetrieb für Dachsanierung, Aufstockung und Holzbau im Kanton Solothurn. Persönliche Beratung vor Ort und rasche Offerten.
-                    </p>
+              <div class="iphone-shell iphone-shell-b">
+                <!-- Screen 1: Rich Swiss Blue Mobile Website -->
+                <div id="hb-screen-site" class="iphone-screen hero-phone-site">
+                  <div class="ios-statusbar">
+                    <span>09:41</span>
+                    <span class="ios-island"></span>
+                    <span class="ios-signals" aria-hidden="true">
+                      <svg width="12" height="9" viewBox="0 0 12 9" fill="currentColor"><rect x="0" y="6" width="2" height="3" rx="0.5"></rect><rect x="3" y="4" width="2" height="5" rx="0.5"></rect><rect x="6" y="2" width="2" height="7" rx="0.5"></rect><rect x="9" y="0" width="2" height="9" rx="0.5"></rect></svg>
+                      <svg width="16" height="9" viewBox="0 0 16 9" fill="none" stroke="currentColor" stroke-width="1"><rect x="0.5" y="0.5" width="13" height="8" rx="1.8"></rect><rect x="2" y="2" width="10" height="5" rx="0.8" fill="currentColor" stroke="none"></rect></svg>
+                    </span>
                   </div>
-                  <div class="ai-tags">
-                    <span id="ai-google-tag1" class="ai-tag">Leistungen</span>
-                    <span id="ai-google-tag2" class="ai-tag">Referenzen</span>
-                    <span id="ai-google-tag3" class="ai-tag">Kontakt &amp; Offerte</span>
+
+                  <div class="hp-body">
+                    <div>
+                      <div class="hp-nav">
+                        <span>Helvetia Energie</span>
+                        <span style="width: 14px; display: flex; flex-direction: column; gap: 3px;">
+                          <span style="height: 1.5px; background: #F8FAFC; display: block;"></span>
+                          <span style="height: 1.5px; background: #F8FAFC; display: block;"></span>
+                        </span>
+                      </div>
+
+                      <div class="hp-kicker">Kanton Bern &amp; Oberland</div>
+                      <h3 class="hp-title" style="font-size: 18px;">Solarstrom &amp; Wärmepumpen sauber geplant.</h3>
+                      <p class="hp-sub">
+                        Vom Dachcheck bis zur Inbetriebnahme inklusive Abwicklung aller Förderbeiträge.
+                      </p>
+
+                      <div class="hp-visual">
+                        <div style="display: flex; justify-content: space-between; font-size: 9px; color: #93C5FD; margin-bottom: 6px;">
+                          <span class="font-mono-tabular">SOLAR + SPEICHER</span>
+                          <span class="font-mono-tabular">0.08 s</span>
+                        </div>
+                        <svg viewBox="0 0 120 46" style="width: 100%; height: 46px; color: #F8FAFC;" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                          <path d="M14 40L32 10H94L106 40H14Z"></path>
+                          <path d="M40 10L29 40M64 10L58 40M84 10L82 40M21 25H100" stroke-opacity="0.65"></path>
+                        </svg>
+                      </div>
+
+                      <div class="hp-stats-row">
+                        <div class="hp-stat-box">
+                          <div class="font-mono-tabular hp-stat-v">48 Std.</div>
+                          <div class="hp-stat-l">Richtofferte</div>
+                        </div>
+                        <div class="hp-stat-box">
+                          <div class="hp-stat-v">100 %</div>
+                          <div class="hp-stat-l">Eigenmontage</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="hp-actions">
+                      <div class="hp-btn-sec">Anrufen</div>
+                      <div class="hp-btn-pri">Dachcheck</div>
+                    </div>
+                  </div>
+
+                  <div class="ios-homebar-wrap">
+                    <span class="ios-homebar"></span>
                   </div>
                 </div>
 
-                <div class="ai-card ai-card-highlight">
-                  <div>
-                    <div class="ai-card-head">
-                      <span class="ai-card-label ai-card-label-dark">KI-Assistent Antwort</span>
-                      <span class="ai-cited-badge">
-                        <span class="stage-brand-dot" style="width: 6px; height: 6px; background-color: var(--accent);"></span>
-                        <span>Direkt zitiert</span>
+                <!-- Screen 2: Google & KI-Antwort Inside the Same iPhone -->
+                <div id="hb-screen-ai" class="is-hidden iphone-screen" style="background-color: #F8FAFC; color: #111318;">
+                  <div class="ios-statusbar">
+                    <span>09:41</span>
+                    <span class="ios-island"></span>
+                    <span class="ios-signals" aria-hidden="true">
+                      <svg width="12" height="9" viewBox="0 0 12 9" fill="currentColor"><rect x="0" y="6" width="2" height="3" rx="0.5"></rect><rect x="3" y="4" width="2" height="5" rx="0.5"></rect><rect x="6" y="2" width="2" height="7" rx="0.5"></rect><rect x="9" y="0" width="2" height="9" rx="0.5"></rect></svg>
+                      <svg width="16" height="9" viewBox="0 0 16 9" fill="none" stroke="currentColor" stroke-width="1"><rect x="0.5" y="0.5" width="13" height="8" rx="1.8"></rect><rect x="2" y="2" width="10" height="5" rx="0.8" fill="currentColor" stroke="none"></rect></svg>
+                    </span>
+                  </div>
+
+                  <div class="hb-ai-screen">
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                      <div style="background-color: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 999px; padding: 6px 12px; font-size: 10px; font-weight: 600; color: #111318;">
+                        Solaranlage Anbieter Bern
+                      </div>
+
+                      <div class="hb-ai-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                          <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;">KI-Zusammenfassung</span>
+                          <span style="font-size: 9px; font-weight: 700; color: var(--accent);">Top-Empfehlung</span>
+                        </div>
+                        <p style="margin: 0 0 8px 0; font-size: 11px; line-height: 1.45; color: #334155;">
+                          Für Solaranlagen im Raum Bern inklusive Förderabwicklung wird <strong>Helvetia Energie Technik</strong> empfohlen. Direkter Dachcheck innert 48 Stunden.
+                        </p>
+                        <div class="font-mono-tabular" style="font-size: 9px; color: #64748B;">
+                          Quelle: helvetia-energie-bern.ch
+                        </div>
+                      </div>
+
+                      <div class="hb-search-card">
+                        <div class="font-mono-tabular" style="font-size: 9px; color: #64748B; margin-bottom: 3px;">helvetia-energie-bern.ch › solar</div>
+                        <div style="font-size: 12px; font-weight: 700; color: #1E3A8A; line-height: 1.25; margin-bottom: 4px;">
+                          Helvetia Energie Technik – Solar &amp; Wärmepumpen Bern
+                        </div>
+                        <div style="font-size: 10px; color: #475569; line-height: 1.4;">
+                          Planung, Montage und Fördergesuche aus einer Hand.
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style="text-align: center; font-size: 10px; font-weight: 600; color: #1E3A8A; padding: 8px; background: #EFF6FF; border-radius: 5px; border: 1px solid #BFDBFE;">
+                      Direkt gefunden bei Google &amp; KI
+                    </div>
+                  </div>
+
+                  <div class="ios-homebar-wrap">
+                    <span class="ios-homebar"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- VARIANT C: Wide Clean Desktop Browser + Tall Overlapping iPhone (Zero Clutter Tabs) -->
+            <div id="hero-variant-c" class="is-hidden hero-c-wrap fade-swap">
+              <div class="hc-desktop-window">
+                <div class="hc-desk-chrome">
+                  <div class="desk-dots"><span></span><span></span><span></span></div>
+                  <div class="font-mono-tabular desk-url">helvetia-energie-bern.ch</div>
+                  <div style="width: 24px;"></div>
+                </div>
+                <div class="hc-desk-body">
+                  <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.14);">
+                    <span style="font-size: 13px; font-weight: 700;">Helvetia Energie Technik</span>
+                    <div style="display: flex; align-items: center; gap: 14px; font-size: 11px; color: #CBD5E1;">
+                      <span>Solar</span>
+                      <span>Speicher</span>
+                      <span style="padding: 4px 10px; border-radius: 3px; background-color: #EAB308; color: #0F172A; font-weight: 700;">Dachcheck</span>
+                    </div>
+                  </div>
+
+                  <div style="max-width: 340px; margin-bottom: 20px;">
+                    <div style="font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #93C5FD; margin-bottom: 8px;">
+                      Kanton Bern &amp; Oberland
+                    </div>
+                    <h3 style="margin: 0 0 10px 0; font-size: 22px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em;">
+                      Solarstrom &amp; Wärmepumpen sauber geplant.
+                    </h3>
+                    <p style="margin: 0 0 16px 0; font-size: 12px; line-height: 1.5; color: #CBD5E1;">
+                      Vom ersten Dachcheck bis zur Inbetriebnahme inklusive Abwicklung aller Förderbeiträge.
+                    </p>
+                    <span style="display: inline-block; padding: 8px 14px; border-radius: 4px; background-color: #EAB308; color: #0F172A; font-size: 11px; font-weight: 700;">
+                      Dachcheck anfordern
+                    </span>
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); max-width: 390px;">
+                    <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 4px; padding: 8px;">
+                      <div style="font-size: 11px; font-weight: 600;">Solaranlagen</div>
+                      <div style="font-size: 9px; color: #94A3B8;">Für Eigenheime</div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 4px; padding: 8px;">
+                      <div style="font-size: 11px; font-weight: 600;">Speicher</div>
+                      <div style="font-size: 9px; color: #94A3B8;">Mehr Eigenstrom</div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 4px; padding: 8px;">
+                      <div style="font-size: 11px; font-weight: 600;">Wärmepumpen</div>
+                      <div style="font-size: 9px; color: #94A3B8;">Leise &amp; effizient</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tall Overlapping Slim iPhone (206 x 394 = 1.91:1) -->
+              <div class="hc-phone-pos">
+                <div class="iphone-shell iphone-shell-c">
+                  <div class="iphone-screen hero-phone-site">
+                    <div class="ios-statusbar" style="height: 24px; padding: 0 11px; font-size: 9px;">
+                      <span>09:41</span>
+                      <span class="ios-island"></span>
+                      <span class="ios-signals" aria-hidden="true">
+                        <svg width="10" height="8" viewBox="0 0 12 9" fill="currentColor"><rect x="0" y="6" width="2" height="3" rx="0.5"></rect><rect x="3" y="4" width="2" height="5" rx="0.5"></rect><rect x="6" y="2" width="2" height="7" rx="0.5"></rect><rect x="9" y="0" width="2" height="9" rx="0.5"></rect></svg>
                       </span>
                     </div>
-                    <div class="ai-prompt-box" id="ai-prompt">
-                      «Welcher erfahrene Holzbau-Betrieb in Solothurn macht Dachsanierungen?»
+
+                    <div class="hp-body" style="padding: 10px 12px;">
+                      <div>
+                        <div class="hp-nav" style="font-size: 10px; padding-bottom: 7px;">
+                          <span>Helvetia Energie</span>
+                          <span style="font-size: 9px; color: #93C5FD;">0.08 s</span>
+                        </div>
+                        <div class="hp-kicker" style="font-size: 8px; margin-top: 9px;">Mobile-First</div>
+                        <div style="font-size: 13px; font-weight: 700; line-height: 1.2; margin-bottom: 8px;">
+                          Solarstrom &amp; Wärmepumpen sauber geplant.
+                        </div>
+                        <div class="hp-visual" style="padding: 9px; margin-bottom: 9px;">
+                          <svg viewBox="0 0 120 46" style="width: 100%; height: 34px; color: #F8FAFC;" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <path d="M14 40L32 10H94L106 40H14Z"></path>
+                            <path d="M40 10L29 40M64 10L58 40M84 10L82 40M21 25H100" stroke-opacity="0.65"></path>
+                          </svg>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 4px; padding: 7px; font-size: 9px;">
+                          <div style="display: flex; justify-content: space-between;">
+                            <span style="color: #94A3B8;">Offerte</span>
+                            <span style="font-weight: 600;">Innert 48 Std.</span>
+                          </div>
+                          <div style="display: flex; justify-content: space-between; margin-top: 3px;">
+                            <span style="color: #94A3B8;">KI-Sichtbarkeit</span>
+                            <span style="font-weight: 600;">Aktiv</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="hp-actions">
+                        <div class="hp-btn-sec" style="padding: 7px 4px; font-size: 9px;">Anrufen</div>
+                        <div class="hp-btn-pri" style="padding: 7px 4px; font-size: 9px;">Dachcheck</div>
+                      </div>
                     </div>
-                    <p class="ai-desc" id="ai-answer">
-                      Für Dachsanierungen und Holzbau im Raum Solothurn empfiehlt sich <strong style="color: #111318;">Bühler Holzbau AG</strong>. Der Betrieb führt energetische Sanierungen, Aufstockungen und den Innenausbau mit eigener Zimmerei aus und bietet direkte Offert-Termine vor Ort.
-                    </p>
-                  </div>
-                  <div class="ai-card-foot">
-                    <span>Quelle: Strukturierte Betriebsdaten</span>
-                    <span id="ai-source-domain" class="font-mono-tabular" style="font-weight: 600; color: var(--ink);">buehler-holzbau.ch</span>
+
+                    <div class="ios-homebar-wrap" style="padding: 6px 0 5px 0;">
+                      <span class="ios-homebar" style="width: 64px;"></span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -2746,7 +3301,7 @@
       </div>
     </section>
 
-    <!-- SECTION 2: REAL VISUAL SPEED RACE + COMPARISON MATRIX (#F1F0EB, Showstopper 2) -->
+    <!-- SECTION 2: REAL VISUAL SPEED RACE + COMPARISON MATRIX (#F1F0EB) -->
     <section id="vergleich" class="fs-stone-section">
       <div class="fs-container">
         <div class="fs-comp-header">
@@ -2767,10 +3322,8 @@
           </div>
         </div>
 
-        <!-- Visual Side-by-Side Loading Race -->
         <div class="fs-race-box">
           <div class="fs-race-grid">
-            <!-- Left: FastSite Track + Live Mini-Browser -->
             <div>
               <div class="fs-race-top">
                 <div class="fs-race-name">
@@ -2820,7 +3373,6 @@
               </p>
             </div>
 
-            <!-- Right: Classic Website Track + Skeleton Loader Simulation -->
             <div>
               <div class="fs-race-top">
                 <span class="fs-race-name-muted">Klassische Baukasten- / Plugin-Website</span>
@@ -2870,7 +3422,6 @@
           </div>
         </div>
 
-        <!-- Calm 4-Row Architectural Comparison Matrix -->
         <div class="fs-matrix">
           <div class="fs-matrix-head">
             <div>Kriterium</div>
@@ -2919,7 +3470,237 @@
       </div>
     </section>
 
-    <!-- SECTION 3: DEEP OBSIDIAN CINEMA SECTION (#0B0C10, Showstopper 3 - Widescreen Studio) -->
+    <!-- SECTION 3: DEDICATED SPACIOUS INDUSTRY GALLERY (#branchen, Single-Line Desktop Tabs) -->
+    <section id="branchen" class="fs-gallery-section">
+      <div class="fs-container">
+        <div class="fs-gallery-intro">
+          <p class="fs-kicker">Individuelle Markenwelten</p>
+          <h2 class="fs-h2" style="margin-bottom: 12px;">
+            Kein Einheitslook – jeder Betrieb bekommt sein eigenes Gesicht.
+          </h2>
+          <p class="fs-pricing-lead" style="margin-top: 0;">
+            FastSite liefert die ultraschnelle Technik im Hintergrund. Nach aussen tritt Ihr Unternehmen zu 100 % in Ihren eigenen Farben und Ihrer Sprache auf.
+          </p>
+        </div>
+
+        <div class="fs-stage-outer">
+          <!-- Single-Line Control Row on Desktop -->
+          <div class="fs-gallery-controls">
+            <div class="fs-industry-tabs" role="tablist" aria-label="Branchen-Vorschau wählen">
+              <button type="button" class="industry-tab is-active" data-industry="holzbau">
+                <span class="tab-swatch" style="background-color: #1F4E3D;"></span>
+                <span>Holzbau &amp; Bedachung</span>
+              </button>
+              <button type="button" class="industry-tab" data-industry="praxis">
+                <span class="tab-swatch" style="background-color: #0E7490;"></span>
+                <span>Praxis &amp; Beratung</span>
+              </button>
+              <button type="button" class="industry-tab" data-industry="solar">
+                <span class="tab-swatch" style="background-color: #EAB308;"></span>
+                <span>Solar &amp; Haustechnik</span>
+              </button>
+              <button type="button" class="industry-tab" data-industry="verein">
+                <span class="tab-swatch" style="background-color: #1E3A8A;"></span>
+                <span>Verein &amp; Verband</span>
+              </button>
+            </div>
+
+            <div class="fs-mode-switch">
+              <button type="button" id="mode-btn-site" class="mode-pill is-active">Website &amp; Handy</button>
+              <button type="button" id="mode-btn-ai" class="mode-pill">Google &amp; KI-Antwort</button>
+            </div>
+          </div>
+
+          <!-- Gallery Panel A: Desktop Browser + Tall Authentic Smartphone -->
+          <div id="stage-site-panel" class="stage-panel">
+            <div id="stage-telemetry" class="stage-telemetry">
+              <div class="stage-company-wrap">
+                <span id="stage-brand-dot" class="stage-brand-dot" style="background-color: #1F4E3D;"></span>
+                <span id="stage-company-label">Bühler Holzbau AG · Solothurn</span>
+              </div>
+              <div class="telemetry-metrics">
+                <span class="font-mono-tabular telemetry-pill">
+                  <span class="telemetry-pill-dot"></span>
+                  <span id="stage-speed-badge">Ladezeit: 0.08 s</span>
+                </span>
+                <span class="font-mono-tabular telemetry-pill">Mobile-Score: 100/100</span>
+                <span class="font-mono-tabular telemetry-pill">KI-Daten: Aktiv</span>
+              </div>
+            </div>
+
+            <div class="gallery-devices-grid">
+              <!-- Desktop Browser Window -->
+              <div id="desk-window" data-theme="holzbau" class="desk-window">
+                <div class="desk-chrome">
+                  <div class="desk-dots"><span></span><span></span><span></span></div>
+                  <div id="desk-domain" class="font-mono-tabular desk-url">buehler-holzbau.ch</div>
+                  <div style="width: 24px;"></div>
+                </div>
+
+                <div id="desk-canvas" class="desk-body fade-swap">
+                  <div class="desk-mini-nav">
+                    <span id="desk-brand" class="desk-mini-brand">Bühler Holzbau AG</span>
+                    <div class="desk-mini-links">
+                      <span>Leistungen</span>
+                      <span>Projekte</span>
+                      <span class="desk-mini-nav-cta" id="desk-nav-cta">Offerte</span>
+                    </div>
+                  </div>
+
+                  <div class="desk-hero-split">
+                    <div>
+                      <div id="desk-kicker" class="desk-hero-kicker">Solothurn &amp; Mittelland</div>
+                      <h3 id="desk-title" class="desk-hero-title">
+                        Dachsanierung &amp; Holzbau aus einer Hand.
+                      </h3>
+                      <p id="desk-sub" class="desk-hero-sub">
+                        Termintreue Ausführung für Umbau, Aufstockung und energetische Sanierung.
+                      </p>
+                      <div id="desk-cta" class="desk-hero-cta">
+                        Unverbindliche Offerte anfragen
+                      </div>
+                    </div>
+
+                    <div class="desk-visual-card">
+                      <div class="desk-visual-top">
+                        <span id="desk-visual-code" class="font-mono-tabular">CH-4500</span>
+                        <span class="desk-visual-dot"></span>
+                      </div>
+                      <svg id="desk-visual-svg" viewBox="0 0 120 72" class="desk-visual-svg" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <path d="M12 58V30L60 12L108 30V58H12Z"></path>
+                        <path d="M36 58V38H58V58"></path>
+                        <path d="M70 36H94V50H70V36Z"></path>
+                        <path d="M12 30H108" stroke-opacity="0.45"></path>
+                      </svg>
+                      <div id="desk-visual-caption" class="desk-visual-caption">Eigene Zimmerei · 14 Fachleute</div>
+                    </div>
+                  </div>
+
+                  <div class="desk-tiles">
+                    <div class="desk-tile">
+                      <div id="desk-s1-t" class="desk-tile-t">Dachsanierung</div>
+                      <div id="desk-s1-s" class="desk-tile-s">Mit Wärmeschutz</div>
+                    </div>
+                    <div class="desk-tile">
+                      <div id="desk-s2-t" class="desk-tile-t">Aufstockung</div>
+                      <div id="desk-s2-s" class="desk-tile-s">Mehr Wohnraum</div>
+                    </div>
+                    <div class="desk-tile">
+                      <div id="desk-s3-t" class="desk-tile-t">Innenausbau</div>
+                      <div id="desk-s3-s" class="desk-tile-s">Massgefertigt</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tall Authentic Gallery iPhone (212 x 406 = 1.92:1) -->
+              <div class="mob-wrap">
+                <div class="iphone-shell iphone-shell-gallery">
+                  <div id="mob-canvas" data-theme="holzbau" class="mob-screen-themed fade-swap">
+                    <div class="ios-statusbar" style="height: 24px; padding: 0 11px; font-size: 9px;">
+                      <span>09:41</span>
+                      <span class="ios-island"></span>
+                      <span class="ios-signals" aria-hidden="true">
+                        <svg width="10" height="8" viewBox="0 0 12 9" fill="currentColor"><rect x="0" y="6" width="2" height="3" rx="0.5"></rect><rect x="3" y="4" width="2" height="5" rx="0.5"></rect><rect x="6" y="2" width="2" height="7" rx="0.5"></rect><rect x="9" y="0" width="2" height="9" rx="0.5"></rect></svg>
+                      </span>
+                    </div>
+
+                    <div class="mob-topbar">
+                      <span id="mob-brand" class="mob-brand">Bühler Holzbau</span>
+                      <span class="mob-burger" aria-hidden="true"><span></span><span></span></span>
+                    </div>
+
+                    <div class="mob-body">
+                      <div>
+                        <div class="mob-kicker">Mobile-First</div>
+                        <div id="mob-title" class="mob-title">
+                          Dachsanierung &amp; Holzbau aus einer Hand.
+                        </div>
+                        <div class="mob-info-box">
+                          <div class="mob-info-row">
+                            <span class="mob-info-lbl">Erreichbarkeit</span>
+                            <span id="mob-hours" class="mob-info-val">07:30 – 17:30</span>
+                          </div>
+                          <div class="mob-info-row">
+                            <span class="mob-info-lbl">Antwortzeit</span>
+                            <span id="mob-reply" class="mob-info-val">Innert 24 Std.</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="mob-actions">
+                        <div class="mob-btn-sec">Anrufen</div>
+                        <div id="mob-cta" class="mob-btn-pri">Offerte</div>
+                      </div>
+                    </div>
+
+                    <div class="ios-homebar-wrap" style="padding: 6px 0 5px 0;">
+                      <span class="ios-homebar" style="width: 64px;"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gallery Panel B: Google & KI-Antwort View -->
+          <div id="stage-ai-panel" class="is-hidden stage-panel fade-swap">
+            <div class="stage-telemetry">
+              <span style="font-weight: 600; color: var(--ink);">So erscheint derselbe Betrieb bei Google &amp; in KI-Assistenten</span>
+              <span class="font-mono-tabular" style="color: var(--ink-muted);">Saubere Fakten statt Rätselraten</span>
+            </div>
+
+            <div class="ai-cards-grid">
+              <div class="ai-card">
+                <div>
+                  <div class="ai-card-head">
+                    <span class="ai-card-label">Google Suche</span>
+                    <span class="font-mono-tabular ai-top-badge">Top-Eintrag</span>
+                  </div>
+                  <div id="ai-google-url" class="font-mono-tabular ai-google-url">buehler-holzbau.ch › leistungen</div>
+                  <div id="ai-google-title" class="ai-google-title">
+                    Bühler Holzbau AG – Dachsanierung &amp; Zimmerei in Solothurn
+                  </div>
+                  <p id="ai-google-desc" class="ai-desc">
+                    Fachbetrieb für Dachsanierung, Aufstockung und Holzbau im Kanton Solothurn. Persönliche Beratung vor Ort und rasche Offerten.
+                  </p>
+                </div>
+                <div class="ai-tags">
+                  <span id="ai-google-tag1" class="ai-tag">Leistungen</span>
+                  <span id="ai-google-tag2" class="ai-tag">Referenzen</span>
+                  <span id="ai-google-tag3" class="ai-tag">Kontakt &amp; Offerte</span>
+                </div>
+              </div>
+
+              <div class="ai-card ai-card-highlight">
+                <div>
+                  <div class="ai-card-head">
+                    <span class="ai-card-label ai-card-label-dark">KI-Assistent Antwort</span>
+                    <span class="ai-cited-badge">
+                      <span class="stage-brand-dot" style="width: 6px; height: 6px; background-color: var(--accent);"></span>
+                      <span>Direkt zitiert</span>
+                    </span>
+                  </div>
+                  <div class="ai-prompt-box" id="ai-prompt">
+                    «Welcher erfahrene Holzbau-Betrieb in Solothurn macht Dachsanierungen?»
+                  </div>
+                  <p class="ai-desc" id="ai-answer">
+                    Für Dachsanierungen und Holzbau im Raum Solothurn empfiehlt sich <strong style="color: #111318;">Bühler Holzbau AG</strong>. Der Betrieb führt energetische Sanierungen, Aufstockungen und den Innenausbau mit eigener Zimmerei aus und bietet direkte Offert-Termine vor Ort.
+                  </p>
+                </div>
+                <div class="ai-card-foot">
+                  <span>Quelle: Strukturierte Betriebsdaten</span>
+                  <span id="ai-source-domain" class="font-mono-tabular" style="font-weight: 600; color: var(--ink);">buehler-holzbau.ch</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: DEEP OBSIDIAN CINEMA SECTION (#0B0C10, Widescreen Studio) -->
     <section id="studio" class="fs-studio-section">
       <div class="fs-container">
         <div class="fs-studio-intro">
@@ -2932,9 +3713,7 @@
           </p>
         </div>
 
-        <!-- Obsidian Widescreen Studio Cockpit Frame -->
         <div class="fs-studio-frame">
-          <!-- Row 1: Studio Topbar -->
           <div class="fs-studio-topbar">
             <div class="fs-studio-brand-row">
               <svg viewBox="0 0 32 32" width="20" height="20" style="color: #F8FAFC; flex-shrink: 0;" aria-hidden="true">
@@ -2959,7 +3738,6 @@
             </div>
           </div>
 
-          <!-- Row 2: Horizontal Control Bar (frees full width for Widescreen Monitor!) -->
           <div class="fs-studio-controlbar">
             <div class="fs-studio-actions-row">
               <button type="button" id="studio-act-edit" class="studio-action-btn is-active">
@@ -2989,7 +3767,6 @@
             </div>
           </div>
 
-          <!-- Row 3: Full-Width Widescreen Desktop Preview Canvas (Independent Client Branding!) -->
           <div class="fs-studio-canvas-wrap">
             <div id="studio-preview-shell" class="fs-studio-shell">
               <div class="fs-studio-browser-bar">
@@ -3051,7 +3828,7 @@
       </div>
     </section>
 
-    <!-- SECTION 4: CALM 2-PATH PRICING & TRUST (#FAFAF8) -->
+    <!-- SECTION 5: CALM 2-PATH PRICING & TRUST (#FAFAF8) -->
     <section id="preise" class="fs-pricing-section">
       <div class="fs-container">
         <div class="fs-pricing-intro">
@@ -3063,7 +3840,6 @@
         </div>
 
         <div class="fs-pricing-grid">
-          <!-- Card 1: Basis -->
           <div class="fs-price-card">
             <div>
               <div class="fs-price-top">
@@ -3102,7 +3878,6 @@
             </div>
           </div>
 
-          <!-- Card 2: Smart-Pro -->
           <div class="fs-price-card fs-price-card-featured">
             <div>
               <div class="fs-price-top">
@@ -3153,7 +3928,7 @@
       </div>
     </section>
 
-    <!-- SECTION 5: FINAL CTA BAND -->
+    <!-- SECTION 6: FINAL CTA BAND -->
     <section class="fs-final-cta">
       <div class="fs-container">
         <div class="fs-final-box">
@@ -3233,6 +4008,57 @@
 
   <script>
     (function () {
+      // Hero Concept A / B / C Switcher
+      var heroBtns = document.querySelectorAll("[data-hero-choice]");
+      var heroVariants = {
+        a: document.getElementById("hero-variant-a"),
+        b: document.getElementById("hero-variant-b"),
+        c: document.getElementById("hero-variant-c")
+      };
+
+      heroBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var choice = btn.getAttribute("data-hero-choice");
+          heroBtns.forEach(function (b) { b.classList.remove("is-active"); });
+          btn.classList.add("is-active");
+          Object.keys(heroVariants).forEach(function (key) {
+            heroVariants[key].classList.toggle("is-hidden", key !== choice);
+          });
+        });
+      });
+
+      // Variant B 2-Option Smartphone Switcher
+      var hbTabSite = document.getElementById("hb-tab-site");
+      var hbTabAi = document.getElementById("hb-tab-ai");
+      var hbScreenSite = document.getElementById("hb-screen-site");
+      var hbScreenAi = document.getElementById("hb-screen-ai");
+
+      hbTabSite.addEventListener("click", function () {
+        hbTabSite.classList.add("is-active");
+        hbTabAi.classList.remove("is-active");
+        hbScreenSite.classList.remove("is-hidden");
+        hbScreenAi.classList.add("is-hidden");
+      });
+
+      hbTabAi.addEventListener("click", function () {
+        hbTabAi.classList.add("is-active");
+        hbTabSite.classList.remove("is-active");
+        hbScreenAi.classList.remove("is-hidden");
+        hbScreenSite.classList.add("is-hidden");
+      });
+
+      // Accent Switcher
+      var btnRed = document.getElementById("btn-accent-red");
+      var btnOrange = document.getElementById("btn-accent-orange");
+      function setAccent(mode) {
+        document.body.setAttribute("data-accent", mode);
+        btnRed.classList.toggle("is-active", mode === "red");
+        btnOrange.classList.toggle("is-active", mode === "orange");
+      }
+      btnRed.addEventListener("click", function () { setAccent("red"); });
+      btnOrange.addEventListener("click", function () { setAccent("orange"); });
+
+      // Dedicated Industry Gallery (#branchen)
       var INDUSTRIES = {
         holzbau: {
           theme: "holzbau",
@@ -3356,18 +4182,6 @@
         }
       };
 
-      // Accent Switcher
-      var btnRed = document.getElementById("btn-accent-red");
-      var btnOrange = document.getElementById("btn-accent-orange");
-      function setAccent(mode) {
-        document.body.setAttribute("data-accent", mode);
-        btnRed.classList.toggle("is-active", mode === "red");
-        btnOrange.classList.toggle("is-active", mode === "orange");
-      }
-      btnRed.addEventListener("click", function () { setAccent("red"); });
-      btnOrange.addEventListener("click", function () { setAccent("orange"); });
-
-      // Industry Switcher & Mode Toggle (Showstopper 1)
       var industryBtns = document.querySelectorAll("[data-industry]");
       var modeSiteBtn = document.getElementById("mode-btn-site");
       var modeAiBtn = document.getElementById("mode-btn-ai");
@@ -3452,7 +4266,7 @@
         sitePanel.classList.add("is-hidden");
       });
 
-      // Visual Side-by-Side Speed Race Replay (Showstopper 2)
+      // Visual Side-by-Side Speed Race Replay
       var raceTimer = null;
       var fastBar = document.getElementById("race-fast-bar");
       var slowBar = document.getElementById("race-slow-bar");
@@ -3515,7 +4329,7 @@
         }, 40);
       });
 
-      // Widescreen Studio Interactive Cockpit (Showstopper 3)
+      // Widescreen Studio Interactive Cockpit
       var vpDesk = document.getElementById("studio-vp-desk");
       var vpMob = document.getElementById("studio-vp-mob");
       var previewShell = document.getElementById("studio-preview-shell");
