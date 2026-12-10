@@ -6,8 +6,8 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta http-equiv="X-XSS-Protection" content="1; mode=block">
   <meta name="referrer" content="no-referrer">
-  <title>Begleitung · Du stehst im Mittelpunkt | HER11</title>
-  <meta name="description" content="HER11 · Ihr Weg. Ihr Spiel. Ihre Zukunft. Ausbildung und Karrierebegleitung für junge Fussballerinnen in der Schweiz.">
+  <title>Für Lehrbetriebe · Perspektiven schaffen | HER11</title>
+  <meta name="description" content="Sportfreundliche Lehrstellen im Schweizer Frauenfussball: Gemeinsam mit HER11 schaffen Lehrbetriebe Ausbildungsmöglichkeiten für junge Fussballerinnen.">
   <link rel="icon" href="images/favicon-h11.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -297,8 +297,6 @@
       display: block;
       margin-bottom: 8px;
     }
-    .section-kicker::before,
-
     /* HERO SECTIONS (DARK STADIUM LOOK #0B1A3B) */
     .hero-wrap {
       width: 100%;
@@ -362,17 +360,15 @@
     }
     .hero-actions {
       display: flex;
-      flex-direction: row;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 10px;
       margin-top: 22px;
     }
     .btn-cta {
-      width: auto;
-      min-height: 44px;
+      width: 100%;
+      min-height: 48px;
       min-width: 44px;
-      padding: 10px 15px;
-      font-size: 0.86rem;
+      padding: 12px 22px;
       border-radius: var(--radius-card);
       font-family: 'Montserrat', sans-serif;
       font-size: 0.9rem;
@@ -1180,6 +1176,498 @@
     }
 
   
+
+    /* === LEHRBETRIEBE PAGE COMPONENTS (#UI-01, #UI-02, #UI-13, #UI-24) === */
+
+    @media (min-width: 980px) {
+      .top-bar-inner { gap: 14px; }
+      .desktop-nav { gap: 4px; flex-wrap: nowrap; }
+      .desk-nav-link { white-space: nowrap; font-size: 0.82rem; padding: 7px 9px; }
+      .btn-desk-cta { white-space: nowrap; font-size: 0.78rem; padding: 8px 13px; flex-shrink: 0; }
+    }
+
+    .section-kicker::before,
+    .hero-kicker::before,
+    .section-header {
+      max-width: 100%;
+    }
+    .section-header .section-title {
+      text-wrap: balance;
+      max-width: 100%;
+    }
+    .section-header .section-desc {
+      max-width: 65ch;
+      text-wrap: pretty;
+    }
+    .hero-title {
+      text-wrap: balance;
+    }
+    .hero-lead {
+      max-width: 62ch;
+      text-wrap: pretty;
+    }
+    .lb-hero-trust {
+      margin-top: 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #CBD5E1;
+      letter-spacing: 0.01em;
+    }
+
+    /* 02: Editorial 3x2 grid (hairline top rule, no card-box monotony #UI-24) */
+    .lb-editorial-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .lb-editorial-item {
+      border-top: 2px solid var(--primary-on-light, #1b7e54);
+      padding-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .lb-editorial-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lb-icon-inline {
+      width: 34px;
+      height: 34px;
+      border-radius: 4px;
+      background: rgba(27, 126, 84, 0.10);
+      color: var(--primary-on-light, #1b7e54);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .lb-editorial-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.25;
+      margin: 0;
+    }
+    .lb-editorial-text {
+      font-size: 0.93rem;
+      line-height: 1.62;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* 03: Two-column cards + calm reassurance banner */
+    .lb-note-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+      line-height: 1.55;
+    }
+    .lb-note-label span {
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .lb-reassure-bar {
+      margin-top: 24px;
+      padding: 20px 22px;
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-left: 3px solid var(--primary-on-light, #1b7e54);
+      border-radius: var(--radius-card);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .lb-reassure-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0;
+    }
+    .lb-reassure-sub {
+      font-size: 0.93rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* 04: Alltag comparison + bottom-aligned visual */
+    .lb-alltag-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .lb-alltag-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .lb-schedule-box {
+      background: var(--surface-light);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .lb-schedule-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      padding: 12px 14px;
+      border-radius: var(--radius-card);
+      background: var(--white);
+      border: 1px solid var(--border-light);
+    }
+    .lb-schedule-row.is-solution {
+      border-color: var(--primary-on-light, #1b7e54);
+      background: rgba(160, 235, 203, 0.16);
+    }
+    .lb-schedule-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .lb-schedule-row.is-solution .lb-schedule-tag {
+      color: var(--primary-on-light, #1b7e54);
+    }
+    .lb-schedule-val {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.45;
+    }
+    .lb-schedule-note {
+      font-size: 0.86rem;
+      color: var(--navy);
+      font-weight: 600;
+      line-height: 1.5;
+      margin: 2px 0 0 0;
+    }
+    .lb-disclaimer {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin: 0;
+    }
+    .lb-alltag-media {
+      background: var(--navy);
+      border: 1px solid var(--border-dark);
+      border-radius: var(--radius-card);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+    .lb-alltag-img {
+      width: 100%;
+      height: 300px;
+      flex: 1 1 auto;
+      object-fit: cover;
+      object-position: center 22%;
+      border-radius: var(--radius-card);
+      display: block;
+    }
+
+    /* 05: Dark 2x2 Leistungen */
+    .lb-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .lb-grid-2 .her-card-dark .icon-box-pink {
+      background: rgba(160, 235, 203, 0.12);
+      border-color: rgba(160, 235, 203, 0.28);
+      color: var(--primary, #a0ebcb);
+    }
+
+    /* 06: 6 Branchen-Karten */
+    .lb-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .lb-branche-card {
+      background: var(--surface-light);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      height: 100%;
+    }
+    .lb-branche-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.3;
+      margin: 0 0 4px 0;
+    }
+    .lb-branche-sub {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    /* 07: 4 Schritte Prozess-Leiste (Open Editorial #UI-24) */
+    .lb-steps-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .lb-step-col {
+      border-top: 2px solid var(--primary-on-light, #1b7e54);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .lb-step-num {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary-on-light, #1b7e54);
+      font-variant-numeric: tabular-nums;
+    }
+    .lb-step-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.25;
+      margin: 0;
+    }
+    .lb-step-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* 08: Native FAQ <details>/<summary> (#UI-23 Zero-JS, no heading inside summary) */
+    .lb-faq-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      max-width: 860px;
+    }
+    .lb-faq-item {
+      background: var(--surface-light);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+    .lb-faq-item[open] {
+      background: var(--white);
+      border-color: var(--primary-on-light, #1b7e54);
+    }
+    .lb-faq-q {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      line-height: 1.4;
+      user-select: none;
+    }
+    .lb-faq-q::-webkit-details-marker {
+      display: none;
+    }
+    .lb-faq-chevron {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      color: var(--primary-on-light, #1b7e54);
+      transition: transform 0.2s ease;
+    }
+    .lb-faq-item[open] .lb-faq-chevron {
+      transform: rotate(180deg);
+    }
+    .lb-faq-a {
+      padding: 0 20px 18px 20px;
+      font-size: 0.93rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+    .lb-faq-a p {
+      margin: 0;
+    }
+
+    /* 09: Abschluss Signatur */
+    .lb-cta-claim {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary, #a0ebcb);
+    }
+
+    /* 09/10: CTA & Kontaktformular (#UI-02, #UI-13 16px inputs) */
+
+    .hero-visual-caption > span:first-child {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .lb-grid-2 .her-card .icon-box-pink {
+      background: rgba(27, 126, 84, 0.10) !important;
+      border-color: rgba(27, 126, 84, 0.28) !important;
+      color: var(--primary-on-light, #1b7e54) !important;
+    }
+    .cta-banner-box {
+      background-color: #0B1A3B !important;
+      background-image: radial-gradient(circle at 88% 18%, rgba(160, 235, 203, 0.14) 0%, rgba(11, 26, 59, 0.96) 65%) !important;
+      border-color: rgba(160, 235, 203, 0.22) !important;
+    }
+    .cta-banner-box .section-kicker {
+      color: var(--primary, #a0ebcb) !important;
+    }
+
+    .cta-banner-box > div:last-child {
+      width: 100%;
+    }
+    .cta-banner-box .btn-cta {
+      white-space: normal;
+      text-align: center;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    @media (min-width: 768px) {
+      .cta-banner-box > div:last-child {
+        width: auto;
+        flex-shrink: 0;
+      }
+    }
+    .lb-form-card {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-card);
+      padding: 24px 20px;
+      width: 100%;
+      max-width: 100%;
+    }
+    .lb-form-card .form-input,
+    .lb-form-card .form-textarea,
+    .lb-form-card .form-select {
+      font-size: 16px !important;
+    }
+    .lb-check-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .lb-check-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      min-height: 46px;
+      background: var(--surface-light);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-card);
+      cursor: pointer;
+      font-size: 0.93rem;
+      font-weight: 600;
+      color: var(--navy);
+      line-height: 1.35;
+    }
+    .lb-check-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      min-height: 20px;
+      accent-color: #0B1A3B;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .lb-form-error {
+      display: none;
+      padding: 12px 14px;
+      border-radius: var(--radius-card);
+      background: #FEF2F2;
+      border: 1px solid #FCA5A5;
+      color: #991B1B;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .lb-form-success {
+      display: none;
+      padding: 22px 20px;
+      border-radius: var(--radius-card);
+      background: #ECFDF5;
+      border: 1px solid #6EE7B7;
+      color: #064E3B;
+    }
+    .lb-form-success h3 {
+      margin: 0 0 8px 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #064E3B;
+    }
+    .lb-form-success p {
+      margin: 0 0 10px 0;
+      font-size: 0.93rem;
+      line-height: 1.55;
+    }
+
+    @media (min-width: 768px) {
+      .lb-editorial-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+      }
+      .lb-alltag-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 24px;
+      }
+      .lb-grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+      }
+      .lb-grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+      }
+      .lb-steps-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+      }
+      .lb-form-card {
+        padding: 32px;
+      }
+    }
+    @media (min-width: 980px) {
+      .lb-editorial-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .lb-grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .lb-steps-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
 /* === WEBPILOT-PARTNER-ATTRIBUTION-CSS-START === */
     .wp-partner-attr-bar {
       margin-top: 20px;
@@ -1617,7 +2105,6 @@ body { background-color: #ffffff !important; }
 :is(.section-dark, .dark-section) :is(.content-card, .pillar-card, .testimonial-card, .card, .hero-badge-card, .vorteil-karte, .stimme-karte, .bento-card, .grund):not(.split-col-card) :is(.section-kicker, .section-eyebrow, .hero-eyebrow, .kicker, .sektion-label, .hero-badge-val, .section-subtitle, .card-tag-badge, .blog-tag-badge, .icon-box-pink) { color: var(--primary-on-light, #1b7e54) !important; }
 .hero-section .hero-kicker, .hero-wrap .hero-kicker, .page-hero .hero-kicker, .hero-section .section-kicker, .hero-wrap .section-kicker, .page-hero .section-kicker, .hero-title span, .hero h1 em, .hero h1 span { color: var(--primary, #a0ebcb) !important; }
 .hero-tag { background-color: #a0ebcb !important; color: var(--primary-ink, #0b1a3b) !important; }
-.section-kicker::before { background-color: var(--primary-on-light, #1b7e54) !important; }
 .card-tag-badge, .blog-tag-badge { background-color: rgba(15, 23, 42, 0.03) !important; border-color: rgba(15, 23, 42, 0.14) !important; }
 .section-dark .card-tag-badge, .section-dark .blog-tag-badge, .dark-section .card-tag-badge, .dark-section .blog-tag-badge, .cta-band .card-tag-badge, .cta-band .blog-tag-badge, .blitz .card-tag-badge, .blitz .blog-tag-badge, .her-card-dark .card-tag-badge, .her-card-dark .blog-tag-badge, .her-card-pink-callout .card-tag-badge, .her-card-pink-callout .blog-tag-badge, .site-footer .card-tag-badge, .site-footer .blog-tag-badge, footer .card-tag-badge, footer .blog-tag-badge { background-color: rgba(255, 255, 255, 0.08) !important; border-color: rgba(255, 255, 255, 0.18) !important; }
 .hero-badge-card, .contact-direct-item { border-left-color: #a0ebcb !important; }
@@ -1673,18 +2160,18 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="geo.region" content="CH-ZH">
   <meta name="geo.placename" content="Zürich">
-  <link rel="canonical" href="https://vorschau.magnet-xs.ch/her11-v2/begleitung.html">
+  <link rel="canonical" href="https://vorschau.magnet-xs.ch/her11-v2/lehrbetriebe.html">
   <meta property="og:locale" content="de_CH">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="HER11 · Ihr Weg. Ihr Spiel. Ihre Zukunft.">
-  <meta property="og:title" content="Begleitung · Du stehst im Mittelpunkt | HER11">
-  <meta property="og:description" content="HER11 · Ihr Weg. Ihr Spiel. Ihre Zukunft. Ausbildung und Karrierebegleitung für junge Fussballerinnen in der Schweiz.">
-  <meta property="og:url" content="https://vorschau.magnet-xs.ch/her11-v2/begleitung.html">
+  <meta property="og:title" content="Für Lehrbetriebe · Perspektiven schaffen | HER11">
+  <meta property="og:description" content="Sportfreundliche Lehrstellen im Schweizer Frauenfussball: Gemeinsam mit HER11 schaffen Lehrbetriebe Ausbildungsmöglichkeiten für junge Fussballerinnen.">
+  <meta property="og:url" content="https://vorschau.magnet-xs.ch/her11-v2/lehrbetriebe.html">
   <meta property="og:image" content="https://vorschau.magnet-xs.ch/her11-v2/images/hero-stadion-11.jpg">
   <meta property="og:image:alt" content="HER11 · Ihr Weg. Ihr Spiel. Ihre Zukunft. – Zürich (ZH)">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Begleitung · Du stehst im Mittelpunkt | HER11">
-  <meta name="twitter:description" content="HER11 · Ihr Weg. Ihr Spiel. Ihre Zukunft. Ausbildung und Karrierebegleitung für junge Fussballerinnen in der Schweiz.">
+  <meta name="twitter:title" content="Für Lehrbetriebe · Perspektiven schaffen | HER11">
+  <meta name="twitter:description" content="Sportfreundliche Lehrstellen im Schweizer Frauenfussball: Gemeinsam mit HER11 schaffen Lehrbetriebe Ausbildungsmöglichkeiten für junge Fussballerinnen.">
   <meta name="twitter:image" content="https://vorschau.magnet-xs.ch/her11-v2/images/hero-stadion-11.jpg">
   <style id="wp-modern-web-css">
     @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
@@ -2039,14 +2526,9 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
         "Individuelles Mentoring, Laufbahnberatung und Persönlichkeitsentwicklung für Spielerinnen",
         "Beratung und Begleitung für Eltern sowie Vereine im Nachwuchs- und Frauenfussball",
         "Partner-Netzwerk für Schweizer Unternehmen zur Gewinnung disziplinierter Nachwuchstalente",
-        "Lehrbetriebe",
-        "Finde deinen leistungssportfreundlichen Lehrbetrieb",
-        "mach mit!",
-        "FUSSBALL",
-        "AUSBILDUNG & BERUF",
-        "GESUNDHEIT & LEISTUNGSFÄHIGKEIT",
-        "MENTALE STÄRKE",
-        "FAMILIE & UMFELD",
+        "GROSSE TALENTE BRAUCHEN UNTERNEHMEN, DIE AN SIE GLAUBEN.",
+        "Wir möchten euch kennenlernen.",
+        "Vielen Dank für euer Interesse!",
         "WebPilot Partner-Kontakt · Eigene Webseite oder Smart-Anfrage modernisieren"
       ],
       "hasOfferCatalog": {
@@ -2108,12 +2590,12 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
     },
     {
       "@type": "WebPage",
-      "@id": "https://vorschau.magnet-xs.ch/her11-v2/begleitung.html#webpage",
-      "url": "https://vorschau.magnet-xs.ch/her11-v2/begleitung.html",
-      "name": "Begleitung · Du stehst im Mittelpunkt | HER11",
-      "description": "HER11 · Ihr Weg. Ihr Spiel. Ihre Zukunft. Ausbildung und Karrierebegleitung für junge Fussballerinnen in der Schweiz.",
+      "@id": "https://vorschau.magnet-xs.ch/her11-v2/lehrbetriebe.html#webpage",
+      "url": "https://vorschau.magnet-xs.ch/her11-v2/lehrbetriebe.html",
+      "name": "Für Lehrbetriebe · Perspektiven schaffen | HER11",
+      "description": "Sportfreundliche Lehrstellen im Schweizer Frauenfussball: Gemeinsam mit HER11 schaffen Lehrbetriebe Ausbildungsmöglichkeiten für junge Fussballerinnen.",
       "inLanguage": "de-CH",
-      "dateModified": "2026-12-09T12:22:16+00:00",
+      "dateModified": "2026-12-10T22:33:55+00:00",
       "isPartOf": {
         "@id": "https://vorschau.magnet-xs.ch/her11-v2/#website"
       },
@@ -2123,8 +2605,56 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
     },
     {
       "@type": "FAQPage",
-      "@id": "https://vorschau.magnet-xs.ch/her11-v2/begleitung.html#faq",
+      "@id": "https://vorschau.magnet-xs.ch/her11-v2/lehrbetriebe.html#faq",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "(#UI-23 Zero-JS, no heading inside summary) */ .lb-faq-list { display: grid; grid-template-columns: 1fr; gap: 12px; max-width: 860px; } .lb-faq-item { background: var(--surface-light); border: 1px solid var(--border-light); border-radius: var(--radius-card); overflow: hidden; } .lb-faq-item[open] { background: var(--white); border-color: var(--primary-on-light, #1b7e54); } .lb-faq-q { list-style: none; cursor: pointer; padding: 18px 20px; font-size: 1rem; font-weight: 700; color: var(--navy); display: flex; align-items: center; justify-content: space-between; gap: 16px; line-height: 1.4; user-select: none; } .lb-faq-q::-webkit-details-marker { display: none; } .lb-faq-chevron { width: 20px; height: 20px; flex-shrink: 0; color: var(--primary-on-light, #1b7e54); transition: transform 0.2s ease; } .lb-faq-item[open] .lb-faq-chevron { transform: rotate(180deg); } .lb-faq-a { padding: 0 20px 18px 20px; font-size: 0.93rem; color: var(--text-muted); line-height: 1.65; } .lb-faq-a p { margin: 0; } /* 09: Abschluss Signatur */ .lb-cta-claim { margin-top: 14px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--primary, #a0ebcb); } /* 09/10: CTA & Kontaktformular (#UI-02, #UI-13 16px inputs) */ .hero-visual-caption > span:first-child { white-space: nowrap; flex-shrink: 0; } .lb-grid-2 .her-card .icon-box-pink { background: rgba(27, 126, 84, 0.10) !important; border-color: rgba(27, 126, 84, 0.28) !important; color: var(--primary-on-light, #1b7e54) !important; } .cta-banner-box { background-color: #0B1A3B !important; background-image: radial-gradient(circle at 88% 18%, rgba(160, 235, 203, 0.14) 0%, rgba(11, 26, 59, 0.96) 65%) !important; border-color: rgba(160, 235, 203, 0.22) !important; } .cta-banner-box .section-kicker { color: var(--primary, #a0ebcb) !important; } .cta-banner-box > div:last-child { width: 100%; } .cta-banner-box .btn-cta { white-space: normal; text-align: center; max-width: 100%; box-sizing: border-box; } @media (min-width: 768px) { .cta-banner-box > div:last-child { width: auto; flex-shrink: 0; } } .lb-form-card { background: var(--white); border: 1px solid var(--border-light); border-radius: var(--radius-card); padding: 24px 20px; width: 100%; max-width: 100%; } .lb-form-card .form-input, .lb-form-card .form-textarea, .lb-form-card .form-select { font-size: 16px !important; } .lb-check-list { display: grid; grid-template-columns: 1fr; gap: 10px; } .lb-check-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 46px; background: var(--surface-light); border: 1px solid var(--border-light); border-radius: var(--radius-card); cursor: pointer; font-size: 0.93rem; font-weight: 600; color: var(--navy); line-height: 1.35; } .lb-check-item input[type=\"checkbox\"] { width: 20px; height: 20px; min-width: 20px; min-height: 20px; accent-color: #0B1A3B; cursor: pointer; flex-shrink: 0; } .lb-form-error { display: none; padding: 12px 14px; border-radius: var(--radius-card); background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; font-size: 0.88rem; font-weight: 600; } .lb-form-success { display: none; padding: 22px 20px; border-radius: var(--radius-card); background: #ECFDF5; border: 1px solid #6EE7B7; color: #064E3B; } .lb-form-success h3 { margin: 0 0 8px 0; font-size: 1.15rem; font-weight: 800; color: #064E3B; } .lb-form-success p { margin: 0 0 10px 0; font-size: 0.93rem; line-height: 1.55; } @media (min-width: 768px) { .lb-editorial-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } .lb-alltag-grid { grid-template-columns: 1.15fr 0.85fr; gap: 24px; } .lb-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } .lb-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } .lb-steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } .lb-form-card { padding: 32px; } } @media (min-width: 980px) { .lb-editorial-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lb-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lb-steps-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } } /* === WEBPILOT-PARTNER-ATTRIBUTION-CSS-START === */ .wp-partner-attr-bar { margin-top: 20px; padding: 16px 18px; background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%); border: 1px solid #CBD5E1; border-left: 4px solid #FF0066; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; box-sizing: border-box; width: 100%; overflow: hidden; } .wp-partner-attr-left { display: flex; align-items: flex-start; gap: 12px; flex: 1 1 260px; min-width: 0; } .wp-partner-attr-icon { width: 36px; height: 36px; border-radius: 4px; background-color: #0B1A3B; color: #FBBF24; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; } .wp-partner-attr-text { min-width: 0; flex: 1; } .wp-partner-attr-title { font-family: 'Montserrat', sans-serif; font-size: 0.86rem; font-weight: 800; color: #0B1A3B; line-height: 1.35; margin: 0 0 3px 0; } .wp-partner-attr-sub { font-size: 0.79rem; color: #475569; line-height: 1.4; margin: 0; } .wp-partner-cta-btn { appearance: none; background-color: #0B1A3B; color: #FFFFFF !important; border: 1px solid #0B1A3B; border-radius: 8px; padding: 10px 15px; min-height: 42px; min-width: 44px; font-family: 'Montserrat', sans-serif; font-size: 0.79rem; font-weight: 700; line-height: 1.3; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: left; transition: background-color 0.18s ease, border-color 0.18s ease; box-sizing: border-box; overflow: hidden; max-width: 100%; } .wp-partner-cta-btn:hover { background-color: #FF0066; border-color: #FF0066; color: #FFFFFF !important; } .wp-partner-cta-btn svg { flex-shrink: 0; } .wp-partner-footer-btn { appearance: none; background-color: #1e293b; color: #F8FAFC !important; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 8px; padding: 7px 13px; min-height: 36px; min-width: 44px; font-family: inherit; font-size: 0.78rem; font-weight: 700; line-height: 1.3; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; text-align: left; transition: background-color 0.18s ease, border-color 0.18s ease; box-sizing: border-box; overflow: hidden; max-width: 100%; } .wp-partner-footer-btn:hover { background-color: #0f172a; border-color: #FBBF24; color: #FFFFFF !important; } .wp-partner-footer-btn svg { color: #FBBF24; flex-shrink: 0; } /* Partner Modal (#wpPartnerModal) */ .wp-partner-modal-backdrop { display: none; position: fixed; inset: 0; background-color: rgba(11, 19, 36, 0.82); backdrop-filter: blur(6px); z-index: 2200; align-items: center; justify-content: center; padding: 14px; box-sizing: border-box; } .wp-partner-modal-backdrop.open { display: flex; } .wp-partner-modal-dialog { background-color: #FFFFFF; color: #0F172A; border: 2px solid #FF0066; border-radius: 8px; max-width: 640px; width: 100%; padding: 22px 22px 20px 22px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35); position: relative; max-height: calc(100dvh - 28px); overflow-y: auto; box-sizing: border-box; } .wp-partner-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; } .wp-partner-modal-kicker { font-family: 'Montserrat', sans-serif; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: #FF0066; display: block; margin-bottom: 4px; } .wp-partner-modal-title { font-family: 'Montserrat', sans-serif; font-size: 1.15rem; font-weight: 800; color: #0B1A3B; line-height: 1.25; margin: 0; } .wp-partner-modal-close { appearance: none; width: 38px; height: 38px; min-width: 38px; min-height: 38px; border-radius: 8px; border: 1px solid #CBD5E1; background-color: #F8FAFC; color: #0F172A; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 0; } .wp-partner-modal-close:hover { background-color: #E2E8F0; } .wp-partner-notice { background-color: #F8FAFC; border: 1px solid #E2E8F0; border-left: 4px solid #0B1A3B; border-radius: 4px; padding: 9px 12px; font-size: 0.78rem; color: #334155; line-height: 1.42; margin-bottom: 14px; } .wp-partner-vcard { background-color: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 13px 14px; margin-bottom: 14px; } .wp-partner-vcard-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; } .wp-partner-vcard-name { font-family: 'Montserrat', sans-serif; font-size: 0.96rem; font-weight: 800; color: #0B1A3B; line-height: 1.25; } .wp-partner-vcard-role { font-size: 0.77rem; color: #475569; margin-top: 2px; } .wp-partner-vcard-badge { background-color: #0B1A3B; color: #FFFFFF; font-family: 'Montserrat', sans-serif; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; padding: 4px 8px; border-radius: 4px; overflow: hidden; } .wp-partner-direct-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .wp-partner-direct-btn { text-decoration: none; border-radius: 8px; padding: 8px 10px; min-height: 40px; min-width: 44px; font-family: 'Montserrat', sans-serif; font-size: 0.76rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-align: center; box-sizing: border-box; overflow: hidden; transition: opacity 0.16s ease, transform 0.16s ease; } .wp-partner-direct-btn svg { flex-shrink: 0; } .wp-partner-direct-wa { background-color: #059669; color: #FFFFFF !important; border: 1px solid #059669; } .wp-partner-direct-tel { background-color: #0B1A3B; color: #FFFFFF !important; border: 1px solid #0B1A3B; } .wp-partner-direct-mail { background-color: #FFFFFF; color: #0B1A3B !important; border: 1px solid #94A3B8; } .wp-partner-form-box { background-color: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 14px; } .wp-partner-form-title { font-family: 'Montserrat', sans-serif; font-size: 0.88rem; font-weight: 800; color: #0B1A3B; margin: 0 0 4px 0; } .wp-partner-form-sub { font-size: 0.76rem; color: #475569; margin: 0 0 12px 0; line-height: 1.4; } .wp-partner-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; } .wp-partner-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; } .wp-partner-form-grid .wp-partner-field { margin-bottom: 0; } .wp-partner-label { font-size: 0.74rem; font-weight: 700; color: #1E293B; line-height: 1.25; } .wp-partner-input { width: 100%; min-height: 40px; padding: 8px 11px; border: 1px solid #CBD5E1; border-radius: 8px; font-family: inherit; font-size: 0.84rem; color: #0F172A; background-color: #FFFFFF; box-sizing: border-box; } .wp-partner-input:focus { outline: none; border-color: #FF0066; } .wp-partner-submit-btn { appearance: none; width: 100%; min-height: 44px; padding: 11px 16px; background-color: #FF0066; color: #FFFFFF !important; border: 1px solid #FF0066; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-size: 0.84rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; overflow: hidden; } .wp-partner-submit-btn:hover { opacity: 0.94; } .wp-partner-error { display: none; background-color: #FEE2E2; border: 1px solid #FCA5A5; color: #991B1B; padding: 8px 11px; border-radius: 4px; font-size: 0.78rem; margin-bottom: 10px; } .wp-partner-success { display: none; background-color: #ECFDF5; border: 1px solid #6EE7B7; border-radius: 8px; padding: 14px; margin-top: 4px; } @media (max-width: 768px) { body { padding-bottom: 92px !important; } .wp-partner-attr-bar { padding: 14px; } .wp-partner-cta-btn { width: 100%; justify-content: space-between; } .wp-partner-direct-grid { grid-template-columns: 1fr; } .wp-partner-form-grid { grid-template-columns: 1fr; } .wp-partner-modal-dialog { padding: 16px 14px; } } /* === WEBPILOT-PARTNER-ATTRIBUTION-CSS-END === */ HER11 · SCHWEIZ DEIN TALENT. DEINE ZUKUNFT. DEIN WEG – Ausbildung & Karrierebegleitung für junge Fussballerinnen info@her11.ch Sportfreundliche Lehrstellen HER 11 dein talent. deine zukunft. dein weg Startseite Über uns Für Spielerinnen Für Lehrbetriebe starte mit uns Kontakt starte mit uns Startseite Über uns Für Spielerinnen Für Lehrbetriebe starte mit uns Kontakt Jetzt Kontakt aufnehmen FÜR LEHRBETRIEBE IHR SCHAFFT PERSPEKTIVEN. WIR VERBINDEN TALENTE. Junge Fussballerinnen haben grosse Ziele – auf dem Platz und im Berufsleben. Gemeinsam mit euch schaffen wir Ausbildungsmöglichkeiten, die beides verbinden. Ob bestehende Lehrstelle oder neues Ausbildungsmodell: Wir unterstützen euch dabei, talentierten Spielerinnen eine berufliche Perspektive zu bieten. Ausbildungspartner werden Unverbindlich kennenlernen · Gemeinsam Möglichkeiten entdecken FÜR LEHRBETRIEBE Ausbildung und Leistungssport gemeinsam ermöglichen. TALENTE MIT MEHRWERT Was auf dem Platz zählt, zählt auch im Berufsleben. Junge Leistungsfussballerinnen lernen bereits früh, Verantwortung zu übernehmen, mit Herausforderungen umzugehen und konsequent an ihren Zielen zu arbeiten. Eigenschaften, die auch im Berufsalltag einen echten Mehrwert bieten. Ehrgeiz Klare Ziele verfolgen und sich kontinuierlich weiterentwickeln. Teamgeist Gemeinsam Verantwortung übernehmen und Lösungen finden. Disziplin Verpflichtungen zuverlässig und strukturiert organisieren. Belastbarkeit Mit Herausforderungen und Rückschlägen umgehen. Lernbereitschaft Feedback annehmen und daran wachsen. Engagement Sich mit Motivation und Leidenschaft einbringen. EURE MÖGLICHKEITEN Sportfreundliche Ausbildung beginnt mit Offenheit. Nicht jeder Lehrbetrieb muss ein spezielles Sportlehrmodell anbieten. Oft reichen bereits kleine Anpassungen, um einer talentierten Fussballerin die Vereinbarkeit von Ausbildung und Leistungssport zu ermöglichen. 01 / BESTEHEND 01 / Bestehende Möglichkeiten nutzen. Ihr bietet bereits Lehrstellen an und könnt euch vorstellen, einer jungen Fussballerin etwas mehr Flexibilität zu ermöglichen? Gemeinsam prüfen wir, wie sich eure bestehenden Ausbildungsstrukturen mit dem Trainingsalltag vereinbaren lassen. Mögliche Anpassungen: frühere Feierabende an Trainingstagen, flexible Arbeitszeiten und individuelle Absprachen. 02 / PERSPEKTIVE 02 / Neue Perspektiven schaffen. Ihr möchtet euch gezielt für die Förderung junger Sporttalente engagieren und sportgerechte Ausbildungsplätze schaffen? Wir unterstützen euch bei der Entwicklung eines passenden Ausbildungsmodells. Mögliche Ansätze: gezielte Sportlehrstellen, angepasste Ausbildungsmodelle und Abstimmung mit Vereinen und Berufsfachschulen. Ihr müsst noch keine fertige Lösung haben. Gemeinsam finden wir heraus, was in eurem Betrieb möglich ist. VEREINBARKEIT IM ALLTAG Zwei Ziele. Ein Alltag. Eine Berufslehre und leistungsorientierter Fussball stellen hohe Anforderungen an junge Spielerinnen. Bereits mit gezielten Anpassungen im Arbeitsalltag könnt ihr einen entscheidenden Beitrag leisten – ohne dabei die Qualität der beruflichen Ausbildung aus den Augen zu verlieren. Ausgangslage im Alltag Regulärer Arbeitstag bis 17.30 Uhr · Trainingsbeginn um 17.00 Uhr Gezielte Anpassung an Trainingstagen Früherer Feierabend um 16.00 Uhr ermöglicht die rechtzeitige Anreise Die Arbeitszeit wird im Rahmen der geltenden Vorgaben individuell organisiert. Illustratives Beispiel. Die tatsächlichen Arbeits- und Trainingszeiten werden individuell abgestimmt. PRAXISBEISPIEL Individuelle Abstimmung ohne Qualitätsverlust. HER11 AN EURER SEITE Ihr bildet aus. Wir begleiten. Wir verstehen uns als Bindeglied zwischen Lehrbetrieben, Spielerinnen, Eltern, Vereinen und Bildungsinstitutionen. Unser Ziel ist es, gemeinsam Lösungen zu finden, die für alle Beteiligten funktionieren. LEISTUNG 01 Beratung & Bedürfnisabklärung Wir lernen euren Betrieb kennen und klären gemeinsam, welche Ausbildungsmöglichkeiten und zeitlichen Spielräume bestehen. LEISTUNG 02 Vermittlung & Vernetzung Wir bringen euch mit talentierten Fussballerinnen zusammen, deren berufliche Interessen zu eurem Ausbildungsangebot passen. LEISTUNG 03 Koordination & Abstimmung Wir unterstützen den Austausch zwischen Lehrbetrieb, Spielerin, Eltern, Verein und weiteren beteiligten Stellen. LEISTUNG 04 Persönliche Begleitung Wir stehen euch bei Fragen rund um die Vereinbarkeit von Berufsbildung und Leistungssport als Ansprechstelle zur Verfügung. VIELFÄLTIGE TALENTE. VIELFÄLTIGE BERUFE. Sportfreundliche Lehrstellen gehören in jede Branche. Wir möchten jungen Fussballerinnen eine Berufswahl ermöglichen, die ihren persönlichen Interessen, Fähigkeiten und Zukunftsvorstellungen entspricht. Deshalb suchen wir Lehrbetriebe aus den unterschiedlichsten Branchen. Gesundheit & Pflege z. B. FaGe EFZ Betreuung & Soziales z. B. FaBe EFZ Kaufmännische Berufe z. B. Kauffrau EFZ IT & Digitalisierung z. B. Informatikerin EFZ Handwerk & Technik z. B. Schreinerin EFZ Detailhandel & Dienstleistungen z. B. Detailhandelsfachfrau EFZ Ob Kleinbetrieb, KMU oder Grossunternehmen – entscheidend ist eure Bereitschaft, gemeinsam Möglichkeiten zu schaffen. UNKOMPLIZIERT UND PERSÖNLICH Gemeinsam starten. SCHRITT 01 1. Kennenlernen In einem unverbindlichen Gespräch lernen wir euch und euren Lehrbetrieb kennen. SCHRITT 02 2. Möglichkeiten entdecken Gemeinsam prüfen wir, welche Ausbildungsberufe und Rahmenbedingungen sich für eine sportfreundliche Lehre eignen. SCHRITT 03 3. Talente kennenlernen Sobald sich eine passende Möglichkeit ergibt, vernetzen wir euch mit interessierten Spielerinnen. SCHRITT 04 4. Zukunft gestalten Ihr ermöglicht die berufliche Ausbildung. Wir unterstützen euch bei der Vereinbarkeit mit dem Leistungssport. ANTWORTEN FÜR LEHRBETRIEBE Häufig gestellte Fragen Müssen wir ein anerkannter Sportlehrbetrieb sein?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nein. Auch Lehrbetriebe ohne bestehendes Sportlehrmodell können mit HER11 in Kontakt treten. Gemeinsam prüfen wir die Möglichkeiten und allfällige Anforderungen an eine offizielle Sportlehre."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Müssen wir zusätzliche Lehrstellen schaffen?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nein. Auch bereits bestehende Lehrstellen können für talentierte Fussballerinnen zugänglich gemacht werden."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wie viel Flexibilität müssen wir anbieten?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Das hängt vom Trainingsumfang der Spielerin und den Möglichkeiten eures Betriebs ab. Oft können bereits einzelne frühere Feierabende einen Unterschied machen."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Benötigen alle Spielerinnen Morgentrainings?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nein. Die Trainingszeiten unterscheiden sich je nach Verein, Altersstufe und Leistungsgefäss. Die Anforderungen werden individuell abgeklärt."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wer entscheidet über die Vergabe der Lehrstelle?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Die Entscheidung liegt weiterhin bei euch als Lehrbetrieb. HER11 unterstützt die Vernetzung und die Abstimmung der Rahmenbedingungen."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Können wir uns melden, wenn wir noch keine konkrete Lehrstelle anbieten?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ja, sehr gerne. Wir möchten frühzeitig mit interessierten Unternehmen in Kontakt treten und gemeinsam zukünftige Möglichkeiten entwickeln."
+          }
+        },
         {
           "@type": "Question",
           "name": "Was ist das Ziel der Schweizer Initiative HER11?",
@@ -2139,30 +2669,6 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "HER11 begleitet Spielerinnen bei der Berufswahl, optimiert Bewerbungsunterlagen, bereitet auf Vorstellungsgespräche vor und öffnet den direkten Zugang zu Schweizer Partnerbetrieben, die Trainings- und Spielpläne aktiv unterstützen."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Warum profitieren Schweizer Unternehmen als Partnerbetrieb von HER11?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Fussballerinnen bringen genau die Eigenschaften mit, die Lehrbetriebe und Arbeitgeber suchen: Teamfähigkeit, Disziplin, Zielstrebigkeit, Belastbarkeit und verlässliches Zeitmanagement. Partnerbetriebe gewinnen über HER11 motivierte Nachwuchskräfte und stärken ihre Arbeitgebermarke."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Ab welchem Alter können sich Spielerinnen und Eltern an HER11 wenden?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Eine Kontaktaufnahme lohnt sich bereits ab dem Übergang in die Oberstufe (ab ca. 13 bis 14 Jahren) vor der Lehrstellen- oder Mittelschulwahl sowie jederzeit während der Ausbildung, beim Einstieg ins Erwerbsleben oder bei einem Vereinswechsel."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Wie können sich Spielerinnen, Eltern oder Unternehmen bei HER11 anmelden?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Über die geführte Kontakt- und Anmeldemaske auf der Website können sich sowohl Spielerinnen und Eltern als auch interessierte Partnerunternehmen und Unterstützer direkt mit ihrer Rolle melden und ein persönliches Erstgespräch vereinbaren."
           }
         }
       ]
@@ -2187,7 +2693,7 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
       <div class="trust-strip-group">
         <a href="mailto:team@her11.ch" class="trust-strip-link" aria-label="E-Mail an info@her11.ch" data-wp-href-locked="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
-          <span data-slot="email">team@her11.ch</span>
+          <span data-slot="email">info@her11.ch</span>
         </a>
         <a href="ausbildung.html" class="trust-strip-link" aria-label="Sportfreundliche Lehrstellen">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
@@ -2212,7 +2718,7 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
         <a href="index.html" class="desk-nav-link" data-slot="nav_startseite">Startseite</a>
           <a href="ueber-uns.html" class="desk-nav-link" data-slot="nav_ueber-uns">Über uns</a>
           <a href="ausbildung.html" class="desk-nav-link" data-slot="nav_ausbildung">Für Spielerinnen</a>
-          <a href="begleitung.html" class="desk-nav-link active" data-slot="nav_begleitung" aria-current="page">Für Lehrbetriebe</a>
+          <a href="lehrbetriebe.html" class="desk-nav-link active" data-slot="nav_begleitung" aria-current="page">Für Lehrbetriebe</a>
           <a href="mach-mit.html" class="desk-nav-link" data-slot="nav_mach-mit">starte mit uns</a>
           <a href="kontakt.html" class="desk-nav-link" data-slot="nav_kontakt">Kontakt</a>
         <a href="mach-mit.html" class="btn-desk-cta" data-slot="nav_cta_btn" data-wp-href-locked="true">
@@ -2231,7 +2737,7 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
     <a href="index.html" class="drawer-nav-link" data-slot="drawer_startseite"><span>Startseite</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
       <a href="ueber-uns.html" class="drawer-nav-link" data-slot="drawer_ueber-uns"><span>Über uns</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
       <a href="ausbildung.html" class="drawer-nav-link" data-slot="drawer_ausbildung"><span>Für Spielerinnen</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
-      <a href="begleitung.html" class="drawer-nav-link active" data-slot="drawer_begleitung" aria-current="page"><span>Für Lehrbetriebe</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
+      <a href="lehrbetriebe.html" class="drawer-nav-link active" data-slot="drawer_begleitung" aria-current="page"><span>Für Lehrbetriebe</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
       <a href="mach-mit.html" class="drawer-nav-link" data-slot="drawer_mach-mit"><span>starte mit uns</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
       <a href="kontakt.html" class="drawer-nav-link" data-slot="drawer_kontakt"><span>Kontakt</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
     <a href="kontakt.html" class="btn-cta btn-cta-pink" style="margin-top: 8px;" data-slot="drawer_cta">
@@ -2240,255 +2746,491 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
   </div>
 
 
-  <!-- HERO SECTION (04 | BEGLEITUNG) -->
-  <section class="hero-wrap" id="begleitung-hero" data-section-id="begleitung-hero" data-section="begleitung-hero" data-section-label="04 | Begleitung: Du stehst im Mittelpunkt" data-wp-hidden="true">
+  
+  <!-- 01 – EINSTIEG (HERO) -->
+  <section class="hero-wrap" id="lehrbetriebe-hero" data-section-id="lehrbetriebe-hero" data-section="lehrbetriebe-hero" data-section-label="01 | Einstieg: Für Lehrbetriebe">
     <div class="hero-inner">
       <div>
-        <span class="hero-kicker" data-slot="begl_hero_kicker">BEGLEITUNG · GANZHEITLICHE FÖRDERUNG</span>
-        <h1 class="hero-title" data-slot="begl_hero_title">unsere partnern</h1>
-        <div class="hero-subheadline" data-slot="begl_hero_sub">...</div>
-        <p class="hero-lead" data-slot="begl_hero_p1">
-          .....</p>
+        <span class="hero-kicker" data-slot="lb_hero_kicker">FÜR LEHRBETRIEBE</span>
+        <span class="hero-title wp-summary-heading" data-slot="lb_hero_title" style="font:inherit;margin:0;display:inline;">IHR SCHAFFT PERSPEKTIVEN. <span>WIR VERBINDEN TALENTE.</span></span>
+        <p class="hero-lead" data-slot="lb_hero_p1">
+          Junge Fussballerinnen haben grosse Ziele – auf dem Platz und im Berufsleben. Gemeinsam mit euch schaffen wir Ausbildungsmöglichkeiten, die beides verbinden.
+        </p>
+        <p class="hero-lead" data-slot="lb_hero_p2">
+          Ob bestehende Lehrstelle oder neues Ausbildungsmodell: Wir unterstützen euch dabei, talentierten Spielerinnen eine berufliche Perspektive zu bieten.
+        </p>
         <div class="hero-actions">
-          <a href="kontakt.html?thema=beratung" class="btn-cta btn-cta-pink" data-slot="begl_hero_cta1">
-            <span>Ausbilungsbetrieb werden</span>
+          <a href="#lehrbetriebe-kontaktformular" class="btn-cta btn-cta-pink" data-slot="lb_hero_cta">
+            <span>Ausbildungspartner werden</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
           </a>
-          <a href="ausbildung.html" class="btn-cta btn-cta-outline-light" data-slot="begl_hero_cta2">
-            <span>Sportfreundliche Lehrstellen</span>
-          </a>
+        </div>
+        <div class="lb-hero-trust" data-slot="lb_hero_trust">
+          Unverbindlich kennenlernen · Gemeinsam Möglichkeiten entdecken
         </div>
       </div>
 
       <div class="hero-visual-card">
-        <img src="images/junge-athletin-im-goldenen-abendlicht.png" alt="Fokus und mentale Stärke einer jungen Fussballerin im Flutlicht" class="hero-visual-img" data-slot="begl_hero_img" width="1536" height="1024" fetchpriority="high" decoding="async" style="object-position: center center; height: 360px; max-height: none; object-fit: cover;">
+        <img src="images/partnerschaft-vor-modernem-buero.png" alt="Lehrbetrieb und junge Fussballerin im persönlichen Austausch vor einem Schweizer Unternehmen" class="hero-visual-img" data-slot="lb_hero_img" width="1671" height="941" fetchpriority="high" decoding="async">
         <div class="hero-visual-caption">
-          <span style="font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif; font-variant-numeric: tabular-nums; font-weight: 700; color: #FF0066;" data-slot="begl_cap_tag">5 BEREICHE · EIN ZIEL</span>
-          <span data-slot="begl_cap_text">Ganzheitliche Begleitung für Spielerin &amp; Familie.</span>
+          <span data-slot="lb_hero_cap_tag" style="font-weight: 700;">FÜR LEHRBETRIEBE</span>
+          <span data-slot="lb_hero_cap_text">Ausbildung und Leistungssport gemeinsam ermöglichen.</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- DIE 5 BEGLEITUNGS-BEREICHE (SEITE 6) -->
-  <section class="section-wrap" id="begleitung-bereiche" data-section-id="begleitung-bereiche" data-section="begleitung-bereiche" data-section-label="Die 5 Bereiche unserer Begleitung" data-wp-hidden="true">
+  <!-- 02 – WARUM FUSSBALLERINNEN? -->
+  <section class="section-wrap" id="warum-fussballerinnen" data-section-id="warum-fussballerinnen" data-section="warum-fussballerinnen" data-section-label="02 | Warum Fussballerinnen?">
     <div class="section-inner">
       <div class="section-header">
-        <span class="section-kicker" data-slot="bb_kicker">leistungssportfreundlichen Lehrbetrieb&nbsp;</span>
-        <h2 class="section-title" data-slot="bb_title">Lehrbetriebe</h2>
-        <p class="section-desc" data-slot="bb_desc">
-          ....</p>
+        <span class="section-kicker" data-slot="lb_warum_kicker">TALENTE MIT MEHRWERT</span>
+        <span class="section-title wp-summary-heading" data-slot="lb_warum_title" style="font:inherit;margin:0;display:inline;">Was auf dem Platz zählt, zählt auch im Berufsleben.</span>
+        <p class="section-desc" data-slot="lb_warum_desc">
+          Junge Leistungsfussballerinnen lernen bereits früh, Verantwortung zu übernehmen, mit Herausforderungen umzugehen und konsequent an ihren Zielen zu arbeiten. Eigenschaften, die auch im Berufsalltag einen echten Mehrwert bieten.
+        </p>
       </div>
 
-      <div class="begleitung-grid">
+      <div class="lb-editorial-grid">
+        <div class="lb-editorial-item">
+          <div class="lb-editorial-head">
+            <span class="lb-icon-inline" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            </span>
+            <span class="lb-editorial-title wp-summary-heading" data-slot="lb_wert_1_title" style="font:inherit;margin:0;display:inline;">Ehrgeiz</span>
+          </div>
+          <p class="lb-editorial-text" data-slot="lb_wert_1_text">Klare Ziele verfolgen und sich kontinuierlich weiterentwickeln.</p>
+        </div>
+
+        <div class="lb-editorial-item">
+          <div class="lb-editorial-head">
+            <span class="lb-icon-inline" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <span class="lb-editorial-title wp-summary-heading" data-slot="lb_wert_2_title" style="font:inherit;margin:0;display:inline;">Teamgeist</span>
+          </div>
+          <p class="lb-editorial-text" data-slot="lb_wert_2_text">Gemeinsam Verantwortung übernehmen und Lösungen finden.</p>
+        </div>
+
+        <div class="lb-editorial-item">
+          <div class="lb-editorial-head">
+            <span class="lb-icon-inline" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+            </span>
+            <span class="lb-editorial-title wp-summary-heading" data-slot="lb_wert_3_title" style="font:inherit;margin:0;display:inline;">Disziplin</span>
+          </div>
+          <p class="lb-editorial-text" data-slot="lb_wert_3_text">Verpflichtungen zuverlässig und strukturiert organisieren.</p>
+        </div>
+
+        <div class="lb-editorial-item">
+          <div class="lb-editorial-head">
+            <span class="lb-icon-inline" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <span class="lb-editorial-title wp-summary-heading" data-slot="lb_wert_4_title" style="font:inherit;margin:0;display:inline;">Belastbarkeit</span>
+          </div>
+          <p class="lb-editorial-text" data-slot="lb_wert_4_text">Mit Herausforderungen und Rückschlägen umgehen.</p>
+        </div>
+
+        <div class="lb-editorial-item">
+          <div class="lb-editorial-head">
+            <span class="lb-icon-inline" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </span>
+            <span class="lb-editorial-title wp-summary-heading" data-slot="lb_wert_5_title" style="font:inherit;margin:0;display:inline;">Lernbereitschaft</span>
+          </div>
+          <p class="lb-editorial-text" data-slot="lb_wert_5_text">Feedback annehmen und daran wachsen.</p>
+        </div>
+
+        <div class="lb-editorial-item">
+          <div class="lb-editorial-head">
+            <span class="lb-icon-inline" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </span>
+            <span class="lb-editorial-title wp-summary-heading" data-slot="lb_wert_6_title" style="font:inherit;margin:0;display:inline;">Engagement</span>
+          </div>
+          <p class="lb-editorial-text" data-slot="lb_wert_6_text">Sich mit Motivation und Leidenschaft einbringen.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 – ZWEI WEGE. EIN GEMEINSAMES ZIEL. -->
+  <section class="section-wrap section-surface" id="zwei-wege" data-section-id="zwei-wege" data-section="zwei-wege" data-section-label="03 | Zwei Wege. Ein gemeinsames Ziel.">
+    <div class="section-inner">
+      <div class="section-header">
+        <span class="section-kicker" data-slot="lb_wege_kicker">EURE MÖGLICHKEITEN</span>
+        <span class="section-title wp-summary-heading" data-slot="lb_wege_title" style="font:inherit;margin:0;display:inline;">Sportfreundliche Ausbildung beginnt mit Offenheit.</span>
+        <p class="section-desc" data-slot="lb_wege_desc">
+          Nicht jeder Lehrbetrieb muss ein spezielles Sportlehrmodell anbieten. Oft reichen bereits kleine Anpassungen, um einer talentierten Fussballerin die Vereinbarkeit von Ausbildung und Leistungssport zu ermöglichen.
+        </p>
+      </div>
+
+      <div class="lb-grid-2">
         <div class="her-card">
           <div class="card-top-row">
-            <span class="icon-box-pink">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="12 7 16.5 10.5 14.8 16 9.2 16 7.5 10.5 12 7"></polygon></svg>
+            <span class="icon-box-pink" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             </span>
-            <span class="card-tag-badge" data-slot="bb_1_badge">BEREICH 01</span>
+            <span class="card-tag-badge" data-slot="lb_weg_1_badge">01 / BESTEHEND</span>
           </div>
-          <h3 class="card-title" data-slot="bb_1_title">FUSSBALL</h3>
-          <p class="card-text" data-slot="bb_1_text">
-            Wir unterstützen dich bei Fragen zur Karriereplanung, Vereinswahl und persönlichen Entwicklung im Fussball.
+          <span class="card-title wp-summary-heading" data-slot="lb_weg_1_title" style="font:inherit;margin:0;display:inline;">01 / Bestehende Möglichkeiten nutzen.</span>
+          <p class="card-text" data-slot="lb_weg_1_text">
+            Ihr bietet bereits Lehrstellen an und könnt euch vorstellen, einer jungen Fussballerin etwas mehr Flexibilität zu ermöglichen? Gemeinsam prüfen wir, wie sich eure bestehenden Ausbildungsstrukturen mit dem Trainingsalltag vereinbaren lassen.
           </p>
+          <div class="lb-note-label" data-slot="lb_weg_1_extra">
+            Mögliche Anpassungen: <span>frühere Feierabende an Trainingstagen, flexible Arbeitszeiten und individuelle Absprachen.</span>
+          </div>
         </div>
 
         <div class="her-card">
           <div class="card-top-row">
-            <span class="icon-box-pink">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+            <span class="icon-box-pink" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
             </span>
-            <span class="card-tag-badge" data-slot="bb_2_badge">BEREICH 02</span>
+            <span class="card-tag-badge" data-slot="lb_weg_2_badge">02 / PERSPEKTIVE</span>
           </div>
-          <h3 class="card-title" data-slot="bb_2_title">AUSBILDUNG &amp; BERUF</h3>
-          <p class="card-text" data-slot="bb_2_text">
-            Wir begleiten dich bei der Wahl eines Ausbildungswegs, der zu deinen sportlichen Zielen passt.
+          <span class="card-title wp-summary-heading" data-slot="lb_weg_2_title" style="font:inherit;margin:0;display:inline;">02 / Neue Perspektiven schaffen.</span>
+          <p class="card-text" data-slot="lb_weg_2_text">
+            Ihr möchtet euch gezielt für die Förderung junger Sporttalente engagieren und sportgerechte Ausbildungsplätze schaffen? Wir unterstützen euch bei der Entwicklung eines passenden Ausbildungsmodells.
+          </p>
+          <div class="lb-note-label" data-slot="lb_weg_2_extra">
+            Mögliche Ansätze: <span>gezielte Sportlehrstellen, angepasste Ausbildungsmodelle und Abstimmung mit Vereinen und Berufsfachschulen.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lb-reassure-bar">
+        <p class="lb-reassure-title" data-slot="lb_wege_reassure_title">Ihr müsst noch keine fertige Lösung haben.</p>
+        <p class="lb-reassure-sub" data-slot="lb_wege_reassure_sub">Gemeinsam finden wir heraus, was in eurem Betrieb möglich ist.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 – VEREINBARKEIT IM ALLTAG -->
+  <section class="section-wrap" id="vereinbarkeit-alltag" data-section-id="vereinbarkeit-alltag" data-section="vereinbarkeit-alltag" data-section-label="04 | Vereinbarkeit im Alltag">
+    <div class="section-inner">
+      <div class="lb-alltag-grid">
+        <div class="lb-alltag-left">
+          <div>
+            <span class="section-kicker" data-slot="lb_alltag_kicker">VEREINBARKEIT IM ALLTAG</span>
+            <span class="section-title wp-summary-heading" data-slot="lb_alltag_title" style="font:inherit;margin:0;display:inline;">Zwei Ziele. Ein Alltag.</span>
+            <p class="section-desc" data-slot="lb_alltag_desc">
+              Eine Berufslehre und leistungsorientierter Fussball stellen hohe Anforderungen an junge Spielerinnen. Bereits mit gezielten Anpassungen im Arbeitsalltag könnt ihr einen entscheidenden Beitrag leisten – ohne dabei die Qualität der beruflichen Ausbildung aus den Augen zu verlieren.
+            </p>
+          </div>
+
+          <div class="lb-schedule-box">
+            <div class="lb-schedule-row">
+              <span class="lb-schedule-tag" data-slot="lb_alltag_ex1_tag">Ausgangslage im Alltag</span>
+              <span class="lb-schedule-val" data-slot="lb_alltag_ex1_val">Regulärer Arbeitstag bis 17.30 Uhr · Trainingsbeginn um 17.00 Uhr</span>
+            </div>
+            <div class="lb-schedule-row is-solution">
+              <span class="lb-schedule-tag" data-slot="lb_alltag_ex2_tag">Gezielte Anpassung an Trainingstagen</span>
+              <span class="lb-schedule-val" data-slot="lb_alltag_ex2_val">Früherer Feierabend um 16.00 Uhr ermöglicht die rechtzeitige Anreise</span>
+            </div>
+            <p class="lb-schedule-note" data-slot="lb_alltag_rule">
+              Die Arbeitszeit wird im Rahmen der geltenden Vorgaben individuell organisiert.
+            </p>
+            <p class="lb-disclaimer" data-slot="lb_alltag_disclaimer">
+              Illustratives Beispiel. Die tatsächlichen Arbeits- und Trainingszeiten werden individuell abgestimmt.
+            </p>
+          </div>
+        </div>
+
+        <div class="lb-alltag-media">
+          <img src="images/sportlerin-zwischen-lernen-und-training.png" alt="Junge Fussballerin zwischen Berufsausbildung und Training im Alltag" class="lb-alltag-img" data-slot="lb_alltag_img" width="1254" height="1254" loading="lazy" decoding="async">
+          <div class="hero-visual-caption">
+            <span data-slot="lb_alltag_cap_tag" style="font-weight: 700;">PRAXISBEISPIEL</span>
+            <span data-slot="lb_alltag_cap_text">Individuelle Abstimmung ohne Qualitätsverlust.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 – UNSERE LEISTUNGEN FÜR LEHRBETRIEBE -->
+  <section class="section-wrap section-dark" id="leistungen-lehrbetriebe" data-section-id="leistungen-lehrbetriebe" data-section="leistungen-lehrbetriebe" data-section-label="05 | Unsere Leistungen für Lehrbetriebe">
+    <div class="section-inner">
+      <div class="section-header">
+        <span class="section-kicker" data-slot="lb_leist_kicker">HER11 AN EURER SEITE</span>
+        <span class="section-title wp-summary-heading" data-slot="lb_leist_title" style="font:inherit;margin:0;display:inline;">Ihr bildet aus. Wir begleiten.</span>
+        <p class="section-desc" data-slot="lb_leist_desc">
+          Wir verstehen uns als Bindeglied zwischen Lehrbetrieben, Spielerinnen, Eltern, Vereinen und Bildungsinstitutionen. Unser Ziel ist es, gemeinsam Lösungen zu finden, die für alle Beteiligten funktionieren.
+        </p>
+      </div>
+
+      <div class="lb-grid-2">
+        <div class="her-card-dark">
+          <div class="card-top-row">
+            <span class="icon-box-pink" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </span>
+            <span class="card-tag-badge" data-slot="lb_leist_1_badge">LEISTUNG 01</span>
+          </div>
+          <span class="card-title wp-summary-heading" data-slot="lb_leist_1_title" style="font:inherit;margin:0;display:inline;">Beratung &amp; Bedürfnisabklärung</span>
+          <p class="card-text" data-slot="lb_leist_1_text">
+            Wir lernen euren Betrieb kennen und klären gemeinsam, welche Ausbildungsmöglichkeiten und zeitlichen Spielräume bestehen.
           </p>
         </div>
 
-        <div class="her-card">
+        <div class="her-card-dark">
           <div class="card-top-row">
-            <span class="icon-box-pink">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+            <span class="icon-box-pink" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
             </span>
-            <span class="card-tag-badge" data-slot="bb_3_badge">BEREICH 03</span>
+            <span class="card-tag-badge" data-slot="lb_leist_2_badge">LEISTUNG 02</span>
           </div>
-          <h3 class="card-title" data-slot="bb_3_title">GESUNDHEIT &amp; LEISTUNGSFÄHIGKEIT</h3>
-          <p class="card-text" data-slot="bb_3_text">
-            Wir helfen dir, bei Bedarf geeignete Fachpersonen für körperliche Entwicklung, Verletzungsprävention und Rehabilitation zu finden.
+          <span class="card-title wp-summary-heading" data-slot="lb_leist_2_title" style="font:inherit;margin:0;display:inline;">Vermittlung &amp; Vernetzung</span>
+          <p class="card-text" data-slot="lb_leist_2_text">
+            Wir bringen euch mit talentierten Fussballerinnen zusammen, deren berufliche Interessen zu eurem Ausbildungsangebot passen.
           </p>
         </div>
 
-        <div class="her-card">
+        <div class="her-card-dark">
           <div class="card-top-row">
-            <span class="icon-box-pink">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            <span class="icon-box-pink" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
             </span>
-            <span class="card-tag-badge" data-slot="bb_4_badge">BEREICH 04</span>
+            <span class="card-tag-badge" data-slot="lb_leist_3_badge">LEISTUNG 03</span>
           </div>
-          <h3 class="card-title" data-slot="bb_4_title">MENTALE STÄRKE</h3>
-          <p class="card-text" data-slot="bb_4_text">
-            Wir unterstützen dich bei Herausforderungen wie Leistungsdruck, Rückschlägen und Unsicherheiten und vermitteln bei Bedarf qualifizierte Fachpersonen.
+          <span class="card-title wp-summary-heading" data-slot="lb_leist_3_title" style="font:inherit;margin:0;display:inline;">Koordination &amp; Abstimmung</span>
+          <p class="card-text" data-slot="lb_leist_3_text">
+            Wir unterstützen den Austausch zwischen Lehrbetrieb, Spielerin, Eltern, Verein und weiteren beteiligten Stellen.
           </p>
         </div>
 
-        <div class="her-card">
+        <div class="her-card-dark">
           <div class="card-top-row">
-            <span class="icon-box-pink">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span class="icon-box-pink" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             </span>
-            <span class="card-tag-badge" data-slot="bb_5_badge">BEREICH 05</span>
+            <span class="card-tag-badge" data-slot="lb_leist_4_badge">LEISTUNG 04</span>
           </div>
-          <h3 class="card-title" data-slot="bb_5_title">FAMILIE &amp; UMFELD</h3>
-          <p class="card-text" data-slot="bb_5_text">
-            Wir stehen auch Eltern als unabhängige Ansprechstelle zur Seite.
+          <span class="card-title wp-summary-heading" data-slot="lb_leist_4_title" style="font:inherit;margin:0;display:inline;">Persönliche Begleitung</span>
+          <p class="card-text" data-slot="lb_leist_4_text">
+            Wir stehen euch bei Fragen rund um die Vereinbarkeit von Berufsbildung und Leistungssport als Ansprechstelle zur Verfügung.
           </p>
         </div>
       </div>
     </div>
   </section>
 
-<section data-section="lehrbetrieb-form" class="lehrbetrieb-suche">
-
-    <h2>Finde deinen leistungssportfreundlichen Lehrbetrieb</h2>
-
-    <p>
-        Finde einen passenden Lehrbetrieb, der dich bei der
-        Vereinbarkeit von Berufsausbildung und Leistungssport unterstützt.
-    </p>
-
-    <form id="lehrbetrieb-form">
-
-        <div class="suchfilter">
-
-            <!-- Kanton -->
-            <div class="filtergruppe">
-                <label for="kanton">Kanton</label>
-                <select id="kanton">
-                    <option value="">Alle Kantone</option>
-                    <option value="Zürich">Zürich</option>
-                    <option value="Aargau">Aargau</option>
-                </select>
-            </div>
-
-            <!-- Sportart -->
-            <div class="filtergruppe">
-                <label for="sportart">Sportart</label>
-                <select id="sportart">
-                    <option value="">Alle Sportarten</option>
-                    <option value="Frauenfussball">Frauenfussball</option>
-                </select>
-            </div>
-
-            <!-- Beruf -->
-            <div class="filtergruppe">
-                <label for="beruf">Beruf</label>
-                <select id="beruf">
-                    <option value="">Alle Berufe</option>
-                    <option value="Kauffrau EFZ">Kauffrau EFZ</option>
-                    <option value="Fachfrau Betreuung EFZ">
-                        Fachfrau Betreuung EFZ
-                    </option>
-                    <option value="Fachfrau Gesundheit EFZ">
-                        Fachfrau Gesundheit EFZ
-                    </option>
-                    <option value="Floristin EFZ">Floristin EFZ</option>
-                </select>
-            </div>
-
-        </div>
-
-        <div class="suchbuttons">
-            <button type="submit" class="suchen">
-                &#128269; Lehrbetriebe suchen
-            </button>
-
-            <button type="reset" class="reset">
-                Filter zurücksetzen
-            </button>
-        </div>
-
-    </form>
-
-    <!-- Suchergebnisse -->
-    <div class="suchergebnisse" aria-live="polite">
-        <h3 id="trefferanzahl"></h3>
-        <div id="ergebnisliste" class="ergebnisliste"></div>
-    </div>
-
-</section>
-
-<section class="section-wrap hero-section"
-             id="lehrbetriebe-hero"
-             data-section-id="lehrbetriebe-hero"
-             data-section="lehrbetriebe-hero"
-             data-section-label="Für Lehrbetriebe">
-
-      <div class="section-inner">
-
-        <span class="section-kicker"
-              data-slot="lb_hero_kicker">
-          ● FÜR LEHRBETRIEBE
-        </span>
-
-        <h1 class="section-title hero-title"
-            data-slot="lb_hero_title">
-          TALENTE FÖRDERN.<br>
-          <span class="accent-pink">
-            ZUKUNFT GESTALTEN.
-          </span>
-        </h1>
-
-        <p class="section-desc"
-           data-slot="lb_hero_text">
-          Junge Fussballtalente brauchen nicht nur
-          sportliche Perspektiven, sondern auch eine
-          berufliche Zukunft. Als sportfreundlicher
-          Lehrbetrieb ermöglichen Sie jungen Frauen,
-          ihre Leidenschaft für den Fussball mit einer
-          fundierten Berufsausbildung zu verbinden.
+  <!-- 06 – AUSBILDUNGSBERUFE -->
+  <section class="section-wrap" id="ausbildungsberufe" data-section-id="ausbildungsberufe" data-section="ausbildungsberufe" data-section-label="06 | Ausbildungsberufe">
+    <div class="section-inner">
+      <div class="section-header">
+        <span class="section-kicker" data-slot="lb_berufe_kicker">VIELFÄLTIGE TALENTE. VIELFÄLTIGE BERUFE.</span>
+        <span class="section-title wp-summary-heading" data-slot="lb_berufe_title" style="font:inherit;margin:0;display:inline;">Sportfreundliche Lehrstellen gehören in jede Branche.</span>
+        <p class="section-desc" data-slot="lb_berufe_desc">
+          Wir möchten jungen Fussballerinnen eine Berufswahl ermöglichen, die ihren persönlichen Interessen, Fähigkeiten und Zukunftsvorstellungen entspricht. Deshalb suchen wir Lehrbetriebe aus den unterschiedlichsten Branchen.
         </p>
-
-        <p class="section-desc"
-           data-slot="lb_hero_text2">
-          Gemeinsam schaffen wir Perspektiven für
-          motivierte Nachwuchstalente und stärken
-          die Fachkräfte von morgen.
-        </p>
-
-        <div class="btn-group">
-
-          <a href="kontakt.html?thema=betrieb"
-             class="btn-cta btn-cta-pink"
-             data-slot="lb_hero_cta">
-            JETZT AUSBILDUNGSPARTNER WERDEN
-            <span aria-hidden="true">→</span>
-          </a>
-
-          <a href="#lehrbetriebe-ablauf"
-             class="btn-cta btn-cta-outline-light">
-            SO FUNKTIONIERT ES
-          </a>
-
-        </div>
-
       </div>
 
-    </section>
+      <div class="lb-grid-3">
+        <div class="lb-branche-card">
+          <span class="lb-icon-inline" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </span>
+          <div>
+            <span class="lb-branche-title wp-summary-heading" data-slot="lb_branche_1_title" style="font:inherit;margin:0;display:inline;">Gesundheit &amp; Pflege</span>
+            <p class="lb-branche-sub" data-slot="lb_branche_1_sub">z. B. FaGe EFZ</p>
+          </div>
+        </div>
 
-  <!-- DEIN WEG MIT HER11 (SEITE 6) -->
-  <section class="section-wrap section-surface" id="dein-weg" data-section-id="dein-weg" data-section="dein-weg" data-section-label="Dein Weg mit HER11: Erstgespräch anfragen" data-wp-hidden="true">
+        <div class="lb-branche-card">
+          <span class="lb-icon-inline" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </span>
+          <div>
+            <span class="lb-branche-title wp-summary-heading" data-slot="lb_branche_2_title" style="font:inherit;margin:0;display:inline;">Betreuung &amp; Soziales</span>
+            <p class="lb-branche-sub" data-slot="lb_branche_2_sub">z. B. FaBe EFZ</p>
+          </div>
+        </div>
+
+        <div class="lb-branche-card">
+          <span class="lb-icon-inline" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          </span>
+          <div>
+            <span class="lb-branche-title wp-summary-heading" data-slot="lb_branche_3_title" style="font:inherit;margin:0;display:inline;">Kaufmännische Berufe</span>
+            <p class="lb-branche-sub" data-slot="lb_branche_3_sub">z. B. Kauffrau EFZ</p>
+          </div>
+        </div>
+
+        <div class="lb-branche-card">
+          <span class="lb-icon-inline" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </span>
+          <div>
+            <span class="lb-branche-title wp-summary-heading" data-slot="lb_branche_4_title" style="font:inherit;margin:0;display:inline;">IT &amp; Digitalisierung</span>
+            <p class="lb-branche-sub" data-slot="lb_branche_4_sub">z. B. Informatikerin EFZ</p>
+          </div>
+        </div>
+
+        <div class="lb-branche-card">
+          <span class="lb-icon-inline" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          </span>
+          <div>
+            <span class="lb-branche-title wp-summary-heading" data-slot="lb_branche_5_title" style="font:inherit;margin:0;display:inline;">Handwerk &amp; Technik</span>
+            <p class="lb-branche-sub" data-slot="lb_branche_5_sub">z. B. Schreinerin EFZ</p>
+          </div>
+        </div>
+
+        <div class="lb-branche-card">
+          <span class="lb-icon-inline" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </span>
+          <div>
+            <span class="lb-branche-title wp-summary-heading" data-slot="lb_branche_6_title" style="font:inherit;margin:0;display:inline;">Detailhandel &amp; Dienstleistungen</span>
+            <p class="lb-branche-sub" data-slot="lb_branche_6_sub">z. B. Detailhandelsfachfrau EFZ</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="lb-reassure-bar" style="background: var(--surface-light);">
+        <p class="lb-reassure-sub" style="color: var(--navy); font-weight: 600;" data-slot="lb_berufe_fazit">
+          Ob Kleinbetrieb, KMU oder Grossunternehmen – entscheidend ist eure Bereitschaft, gemeinsam Möglichkeiten zu schaffen.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 – DER WEG ZUR ZUSAMMENARBEIT -->
+  <section class="section-wrap section-surface" id="weg-zusammenarbeit" data-section-id="weg-zusammenarbeit" data-section="weg-zusammenarbeit" data-section-label="07 | Der Weg zur Zusammenarbeit">
+    <div class="section-inner">
+      <div class="section-header">
+        <span class="section-kicker" data-slot="lb_weg_kicker">UNKOMPLIZIERT UND PERSÖNLICH</span>
+        <span class="section-title wp-summary-heading" data-slot="lb_weg_title" style="font:inherit;margin:0;display:inline;">Gemeinsam starten.</span>
+      </div>
+
+      <div class="lb-steps-grid">
+        <div class="lb-step-col">
+          <span class="lb-step-num" data-slot="lb_step_1_num">SCHRITT 01</span>
+          <span class="lb-step-title wp-summary-heading" data-slot="lb_step_1_title" style="font:inherit;margin:0;display:inline;">1. Kennenlernen</span>
+          <p class="lb-step-desc" data-slot="lb_step_1_text">
+            In einem unverbindlichen Gespräch lernen wir euch und euren Lehrbetrieb kennen.
+          </p>
+        </div>
+
+        <div class="lb-step-col">
+          <span class="lb-step-num" data-slot="lb_step_2_num">SCHRITT 02</span>
+          <span class="lb-step-title wp-summary-heading" data-slot="lb_step_2_title" style="font:inherit;margin:0;display:inline;">2. Möglichkeiten entdecken</span>
+          <p class="lb-step-desc" data-slot="lb_step_2_text">
+            Gemeinsam prüfen wir, welche Ausbildungsberufe und Rahmenbedingungen sich für eine sportfreundliche Lehre eignen.
+          </p>
+        </div>
+
+        <div class="lb-step-col">
+          <span class="lb-step-num" data-slot="lb_step_3_num">SCHRITT 03</span>
+          <span class="lb-step-title wp-summary-heading" data-slot="lb_step_3_title" style="font:inherit;margin:0;display:inline;">3. Talente kennenlernen</span>
+          <p class="lb-step-desc" data-slot="lb_step_3_text">
+            Sobald sich eine passende Möglichkeit ergibt, vernetzen wir euch mit interessierten Spielerinnen.
+          </p>
+        </div>
+
+        <div class="lb-step-col">
+          <span class="lb-step-num" data-slot="lb_step_4_num">SCHRITT 04</span>
+          <span class="lb-step-title wp-summary-heading" data-slot="lb_step_4_title" style="font:inherit;margin:0;display:inline;">4. Zukunft gestalten</span>
+          <p class="lb-step-desc" data-slot="lb_step_4_text">
+            Ihr ermöglicht die berufliche Ausbildung. Wir unterstützen euch bei der Vereinbarkeit mit dem Leistungssport.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 – HÄUFIG GESTELLTE FRAGEN -->
+  <section class="section-wrap" id="haeufige-fragen" data-section-id="haeufige-fragen" data-section="haeufige-fragen" data-section-label="08 | Häufig gestellte Fragen">
+    <div class="section-inner">
+      <div class="section-header">
+        <span class="section-kicker" data-slot="lb_faq_kicker">ANTWORTEN FÜR LEHRBETRIEBE</span>
+        <span class="section-title wp-summary-heading" data-slot="lb_faq_title" style="font:inherit;margin:0;display:inline;">Häufig gestellte Fragen</span>
+      </div>
+
+      <div class="lb-faq-list">
+        <details class="lb-faq-item">
+          <summary class="lb-faq-q">
+            <span data-slot="lb_faq_1_q">Müssen wir ein anerkannter Sportlehrbetrieb sein?</span>
+            <svg class="lb-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="lb-faq-a">
+            <p data-slot="lb_faq_1_a">Nein. Auch Lehrbetriebe ohne bestehendes Sportlehrmodell können mit HER11 in Kontakt treten. Gemeinsam prüfen wir die Möglichkeiten und allfällige Anforderungen an eine offizielle Sportlehre.</p>
+          </div>
+        </details>
+
+        <details class="lb-faq-item">
+          <summary class="lb-faq-q">
+            <span data-slot="lb_faq_2_q">Müssen wir zusätzliche Lehrstellen schaffen?</span>
+            <svg class="lb-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="lb-faq-a">
+            <p data-slot="lb_faq_2_a">Nein. Auch bereits bestehende Lehrstellen können für talentierte Fussballerinnen zugänglich gemacht werden.</p>
+          </div>
+        </details>
+
+        <details class="lb-faq-item">
+          <summary class="lb-faq-q">
+            <span data-slot="lb_faq_3_q">Wie viel Flexibilität müssen wir anbieten?</span>
+            <svg class="lb-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="lb-faq-a">
+            <p data-slot="lb_faq_3_a">Das hängt vom Trainingsumfang der Spielerin und den Möglichkeiten eures Betriebs ab. Oft können bereits einzelne frühere Feierabende einen Unterschied machen.</p>
+          </div>
+        </details>
+
+        <details class="lb-faq-item">
+          <summary class="lb-faq-q">
+            <span data-slot="lb_faq_4_q">Benötigen alle Spielerinnen Morgentrainings?</span>
+            <svg class="lb-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="lb-faq-a">
+            <p data-slot="lb_faq_4_a">Nein. Die Trainingszeiten unterscheiden sich je nach Verein, Altersstufe und Leistungsgefäss. Die Anforderungen werden individuell abgeklärt.</p>
+          </div>
+        </details>
+
+        <details class="lb-faq-item">
+          <summary class="lb-faq-q">
+            <span data-slot="lb_faq_5_q">Wer entscheidet über die Vergabe der Lehrstelle?</span>
+            <svg class="lb-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="lb-faq-a">
+            <p data-slot="lb_faq_5_a">Die Entscheidung liegt weiterhin bei euch als Lehrbetrieb. HER11 unterstützt die Vernetzung und die Abstimmung der Rahmenbedingungen.</p>
+          </div>
+        </details>
+
+        <details class="lb-faq-item">
+          <summary class="lb-faq-q">
+            <span data-slot="lb_faq_6_q">Können wir uns melden, wenn wir noch keine konkrete Lehrstelle anbieten?</span>
+            <svg class="lb-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="lb-faq-a">
+            <p data-slot="lb_faq_6_a">Ja, sehr gerne. Wir möchten frühzeitig mit interessierten Unternehmen in Kontakt treten und gemeinsam zukünftige Möglichkeiten entwickeln.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 – ABSCHLUSS UND KONTAKT -->
+  <section class="section-wrap" id="abschluss-kontakt" data-section-id="abschluss-kontakt" data-section="abschluss-kontakt" data-section-label="09 | Abschluss und Kontakt">
     <div class="section-inner">
       <div class="cta-banner-box">
         <div style="max-width: 680px;">
-          <span class="section-kicker" data-slot="dw_kicker">GEMEINSAM SCHAFFEN WIR CHANCEN.<br></span>
-          <h2 class="section-title" style="color: #FFFFFF; margin-bottom: 10px;" data-slot="dw_title">mach mit!</h2>
-          <p style="font-size: 0.96rem; color: #CBD5E1; line-height: 1.65;" data-slot="dw_text">Talent allein reicht nicht immer aus. Junge Fussballerinnen brauchen Menschen und Unternehmen, die an sie glauben und bereit sind, sie auf ihrem Weg zu unterstützen. HER11 möchte ein starkes Netzwerk aufbauen, das jungen Frauen neue Möglichkeiten eröffnet.</p>
+          <span class="section-kicker" data-slot="lb_cta_kicker">WERDET AUSBILDUNGSPARTNER</span>
+          <h2 class="section-title" style="color: #FFFFFF; margin-bottom: 10px;" data-slot="lb_cta_title">GROSSE TALENTE BRAUCHEN UNTERNEHMEN, DIE AN SIE GLAUBEN.</h2>
+          <p style="font-size: 0.96rem; color: #CBD5E1; line-height: 1.65; margin-bottom: 10px;" data-slot="lb_cta_text">
+            Ihr möchtet jungen Fussballerinnen eine berufliche Perspektive ermöglichen und gleichzeitig engagierte Nachwuchskräfte für euren Betrieb gewinnen? Dann freuen wir uns darauf, euch kennenzulernen.
+          </p>
+          <p style="font-size: 0.96rem; color: #FFFFFF; font-weight: 700; margin: 0;" data-slot="lb_cta_sub">
+            Gemeinsam schaffen wir Möglichkeiten.
+          </p>
+          <div class="lb-cta-claim" data-slot="lb_cta_claim">DEIN TALENT. DEINE ZUKUNFT. DEIN WEG. · HER11</div>
         </div>
         <div>
-          <a href="kontakt.html?thema=beratung" class="btn-cta btn-cta-pink" data-slot="dw_cta_btn">
-            <span>Ausbildungsbetrieb werden</span>
+          <a href="#lehrbetriebe-kontaktformular" class="btn-cta btn-cta-pink" data-slot="lb_cta_btn">
+            <span>Unverbindlich Kontakt aufnehmen</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
           </a>
         </div>
@@ -2496,8 +3238,94 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
     </div>
   </section>
 
+  <!-- 10 – KONTAKTFORMULAR -->
+  <section class="section-wrap section-surface" id="lehrbetriebe-kontaktformular" data-section-id="lehrbetriebe-kontaktformular" data-section="lehrbetriebe-kontaktformular" data-section-label="10 | Kontaktformular für Lehrbetriebe">
+    <div class="section-inner">
+      <div class="section-header">
+        <span class="section-kicker" data-slot="lb_form_kicker">KONTAKTFORMULAR</span>
+        <h2 class="section-title" data-slot="lb_form_title">Wir möchten euch kennenlernen.</h2>
+        <p class="section-desc" data-slot="lb_form_desc">
+          Gemeinsam entdecken wir die Möglichkeiten in eurem Lehrbetrieb.
+        </p>
+      </div>
 
-  <!-- FUSSZEILE (SEITE 9 REDAKTIONSKONZEPT) -->
+      <div class="lb-form-card">
+        <form id="her11LehrbetriebForm" class="form-grid" onsubmit="return wpSubmitHer11Lehrbetrieb(event)" novalidate toolname="lehrbetrieb_interesse_vorbereiten" tooldescription="Bereitet eine unverbindliche Anfrage als Ausbildungsbetrieb bei HER11 zur Prüfung vor.">
+          <input type="text" name="website_url" id="wpLbHoneypot" value="" style="display:none !important;" tabindex="-1" autocomplete="off" form="wpTrapDetached">
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="lbCompany" class="form-label" data-slot="lb_lbl_company">Unternehmen *</label>
+              <input type="text" id="lbCompany" name="organization" autocomplete="organization" class="form-input" placeholder="Name Ihres Betriebs" required>
+            </div>
+            <div class="form-field">
+              <label for="lbProfessions" class="form-label" data-slot="lb_lbl_professions">Ausbildungsberufe</label>
+              <input type="text" id="lbProfessions" name="ausbildungsberufe" class="form-input" placeholder="z. B. Kauffrau EFZ, FaGe EFZ, Informatikerin EFZ" autocomplete="name">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="lbFirstName" class="form-label" data-slot="lb_lbl_firstname">Vorname *</label>
+              <input type="text" id="lbFirstName" name="given-name" autocomplete="given-name" class="form-input" placeholder="Ihr Vorname" required>
+            </div>
+            <div class="form-field">
+              <label for="lbLastName" class="form-label" data-slot="lb_lbl_lastname">Nachname *</label>
+              <input type="text" id="lbLastName" name="family-name" autocomplete="family-name" class="form-input" placeholder="Ihr Nachname" required>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="lbEmail" class="form-label" data-slot="lb_lbl_email">Geschäftliche E-Mail-Adresse *</label>
+            <input type="email" id="lbEmail" name="email" autocomplete="email" class="form-input" placeholder="name@unternehmen.ch" required>
+          </div>
+
+          <div class="form-field">
+            <span class="form-label" data-slot="lb_lbl_interest">Wir interessieren uns für:</span>
+            <div class="lb-check-list" role="group" aria-label="Interessensbereiche">
+              <label class="lb-check-item">
+                <input type="checkbox" name="lb_interest" value="Bestehende Lehrstellen sportfreundlich gestalten">
+                <span data-slot="lb_chk_1">Bestehende Lehrstellen sportfreundlich gestalten</span>
+              </label>
+              <label class="lb-check-item">
+                <input type="checkbox" name="lb_interest" value="Neue Sportlehrstellen schaffen">
+                <span data-slot="lb_chk_2">Neue Sportlehrstellen schaffen</span>
+              </label>
+              <label class="lb-check-item">
+                <input type="checkbox" name="lb_interest" value="Ein unverbindliches Beratungsgespräch">
+                <span data-slot="lb_chk_3">Ein unverbindliches Beratungsgespräch</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="lbMessage" class="form-label" data-slot="lb_lbl_message">Weitere Informationen (optional)</label>
+            <textarea id="lbMessage" name="message" class="form-textarea" placeholder="Erzählt uns gerne kurz von eurem Betrieb oder offenen Fragen."></textarea>
+          </div>
+
+          <div id="wpLbFormError" class="lb-form-error" role="alert"></div>
+
+          <div>
+            <button type="submit" id="wpLbSubmitBtn" class="btn-cta btn-cta-pink" data-slot="lb_btn_submit">
+              <span id="wpLbSubmitBtnText">Interesse bekunden</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+          </div>
+        </form>
+
+        <div id="wpLbFormSuccess" class="lb-form-success" aria-live="polite">
+          <h3>Vielen Dank für euer Interesse!</h3>
+          <p id="wpLbSuccessText">Eure Anfrage wurde erfolgreich übermittelt. Das Team von HER11 meldet sich persönlich bei euch.</p>
+          <p style="font-size: 0.84rem; font-weight: 700; margin-bottom: 14px;">Referenz: <span id="wpLbResRef">#WP-2026</span></p>
+          <button type="button" class="btn-cta btn-cta-navy" onclick="wpResetHer11Lehrbetrieb()">
+            <span>Weitere Nachricht senden</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<!-- FUSSZEILE (SEITE 9 REDAKTIONSKONZEPT) -->
   <footer class="footer-wrap" id="footer" data-section-id="footer" data-section="footer" data-section-label="Fusszeile &amp; Direktkontakt">
     <div class="footer-inner">
       <div class="footer-col">
@@ -2519,7 +3347,7 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
           <li><a href="index.html" class="footer-link-a" data-slot="footer_nav_1">Startseite</a></li>
           <li><a href="ueber-uns.html" class="footer-link-a" data-slot="footer_nav_2">Über uns</a></li>
           <li><a href="ausbildung.html" class="footer-link-a" data-slot="footer_nav_3">Ausbildung</a></li>
-          <li><a href="begleitung.html" class="footer-link-a" data-slot="footer_nav_4">Begleitung</a></li>
+          <li><a href="lehrbetriebe.html" class="footer-link-a" data-slot="footer_nav_4">Für Lehrbetriebe</a></li>
           <li><a href="mach-mit.html" class="footer-link-a" data-slot="footer_nav_5">Mach mit (Partner &amp; Sponsoren)</a></li>
           <li><a href="kontakt.html" class="footer-link-a" data-slot="footer_nav_6">Kontakt</a></li>
         </ul>
@@ -2562,7 +3390,7 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
       <div data-slot="copyright">© 2026 HER11 · Ihr Weg. Ihr Spiel. Ihre Zukunft. Alle Rechte vorbehalten.</div>
       <div style="display: inline-flex; align-items: center; gap: 8px;">
         <span style="display: inline-block; width: 6px; height: 6px; border-radius: 4px; background: #FF0066;"></span>
-        <span data-slot="hosting_status">Live-Betrieb & Hosting: Schweizer Edge · WebPilot Studio v3.4.1</span>
+        <span data-slot="hosting_status">Live-Betrieb & Hosting: Schweizer Edge · FastSite Studio v3.4.1</span>
       </div>
       <!-- === WEBPILOT-PARTNER-FOOTER-START === -->
         <button type="button" class="wp-partner-footer-btn" data-studio-ignore="true" onclick="wpOpenPartnerModal('footer')">
@@ -2819,5 +3647,108 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
     });
   </script>
   <!-- === WEBPILOT-PARTNER-MODAL-END === -->
+
+  <script>
+    function wpResetHer11Lehrbetrieb() {
+      var form = document.getElementById('her11LehrbetriebForm');
+      var okBox = document.getElementById('wpLbFormSuccess');
+      var errBox = document.getElementById('wpLbFormError');
+      if (form) { form.reset(); form.style.display = 'grid'; }
+      if (okBox) okBox.style.display = 'none';
+      if (errBox) errBox.style.display = 'none';
+    }
+
+    function wpSubmitHer11Lehrbetrieb(e) {
+      if (e) e.preventDefault();
+      var errBox = document.getElementById('wpLbFormError');
+      if (errBox) {
+        errBox.style.display = 'none';
+        errBox.textContent = '';
+      }
+
+      var company = (document.getElementById('lbCompany').value || '').trim();
+      var firstName = (document.getElementById('lbFirstName').value || '').trim();
+      var lastName = (document.getElementById('lbLastName').value || '').trim();
+      var email = (document.getElementById('lbEmail').value || '').trim();
+      var professions = (document.getElementById('lbProfessions').value || '').trim();
+      var msg = (document.getElementById('lbMessage').value || '').trim();
+      var hp = (document.getElementById('wpLbHoneypot').value || '').trim();
+
+      if (!company || !firstName || !lastName || !email || email.indexOf('@') === -1) {
+        if (errBox) {
+          errBox.textContent = 'Bitte füllt Unternehmen, Vorname, Nachname und eine gültige geschäftliche E-Mail-Adresse aus.';
+          errBox.style.display = 'block';
+        }
+        return false;
+      }
+
+      var interests = [];
+      var boxes = document.querySelectorAll('input[name="lb_interest"]:checked');
+      for (var i = 0; i < boxes.length; i++) {
+        interests.push(boxes[i].value);
+      }
+
+      var fullName = (firstName + ' ' + lastName).trim();
+      var interestSummary = interests.length ? interests.join(', ') : 'Allgemeines Interesse';
+
+      var btn = document.getElementById('wpLbSubmitBtn');
+      var btnTxt = document.getElementById('wpLbSubmitBtnText');
+      if (btn) btn.disabled = true;
+      if (btnTxt) btnTxt.textContent = 'Wird übermittelt...';
+
+      var payload = {
+        client_slug: 'her11',
+        source_page: 'preview-her11/lehrbetriebe.html',
+        website_url: hp,
+        category: 'Ausbildungsbetrieb werden',
+        sparte: 'Ausbildungsbetrieb werden',
+        urgency: 'Planbar / Nach Absprache',
+        name: fullName,
+        company: company,
+        email: email,
+        message: msg || ('Interesse als Lehrbetrieb: ' + interestSummary),
+        extra_fields: {
+          'Unternehmen': company,
+          'Ausbildungsberufe': professions || 'Keine Angabe',
+          'Interesse': interestSummary
+        },
+        self_test_mode: false
+      };
+
+      fetch('/api/lead-submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (btn) btn.disabled = false;
+        if (btnTxt) btnTxt.textContent = 'Interesse bekunden';
+        if (!res || !res.ok) {
+          if (errBox) {
+            errBox.textContent = (res && res.error) ? res.error : 'Übermittlung fehlgeschlagen. Bitte versucht es erneut.';
+            errBox.style.display = 'block';
+          }
+          return;
+        }
+        var form = document.getElementById('her11LehrbetriebForm');
+        var okBox = document.getElementById('wpLbFormSuccess');
+        var refEl = document.getElementById('wpLbResRef');
+        if (refEl) refEl.textContent = res.ref_code || '#WP-2026';
+        if (form) form.style.display = 'none';
+        if (okBox) okBox.style.display = 'block';
+      })
+      .catch(function() {
+        if (btn) btn.disabled = false;
+        if (btnTxt) btnTxt.textContent = 'Interesse bekunden';
+        if (errBox) {
+          errBox.textContent = 'Verbindungsfehler beim Senden. Bitte versucht es erneut oder schreibt direkt an team@her11.ch.';
+          errBox.style.display = 'block';
+        }
+      });
+      return false;
+    }
+  </script>
+
 </body>
 </html>

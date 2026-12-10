@@ -41,7 +41,7 @@ const ALL_PAGES = [
   'preview-her11/index.html',
   'preview-her11/ueber-uns.html',
   'preview-her11/ausbildung.html',
-  'preview-her11/begleitung.html',
+  'preview-her11/lehrbetriebe.html',
   'preview-her11/mach-mit.html',
   'preview-her11/kontakt.html',
   'preview-her11/cockpit.html',

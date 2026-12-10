@@ -117,5 +117,15 @@ export const TENANT_REDIRECTS = {
       "status": 301,
       "to": "/schaden-kontakt.html?tab=glas"
     }
+  },
+  "preview-her11": {
+    "/begleitung": {
+      "status": 301,
+      "to": "/lehrbetriebe.html"
+    },
+    "/begleitung.html": {
+      "status": 301,
+      "to": "/lehrbetriebe.html"
+    }
   }
 };

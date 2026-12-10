@@ -112,7 +112,7 @@
     ],
     "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-her11/images/logo-her11.png",
     "logo_white_bg": false,
-    "default_email": "info@her11.ch",
+    "default_email": "team@her11.ch",
     "default_phone": "+41 78 223 21 80",
     "emergency_phone": "",
     "service_area_label": "Schweizweites HER11 Partner- & Stützpunktnetz",
@@ -131,54 +131,55 @@
       "name": "Jenny Ettle & Ramona Bachmann",
       "role": "Initiantinnen & Geschäftsleitung HER11",
       "department": "HER11 Koordinationsstelle",
-      "phone": "info@her11.ch",
-      "email": "info@her11.ch"
+      "phone": "team@her11.ch",
+      "email": "team@her11.ch"
     },
     "routes": {
       "Ausbildung als Spielerin": {
         "name": "Jenny Ettle & Ramona Bachmann",
         "role": "Talent- & Karrierebegleitung HER11",
         "department": "Ausbildung als Spielerin",
-        "phone": "info@her11.ch",
-        "email": "info@her11.ch"
+        "phone": "team@her11.ch",
+        "email": "team@her11.ch"
       },
       "Beratung und Begleitung": {
         "name": "Jenny Ettle & Ramona Bachmann",
         "role": "Athletinnen- & Familienberatung HER11",
         "department": "Beratung und Begleitung",
-        "phone": "info@her11.ch",
-        "email": "info@her11.ch"
+        "phone": "team@her11.ch",
+        "email": "team@her11.ch"
       },
       "Ausbildungsbetrieb werden": {
         "name": "Jenny Ettle & Ramona Bachmann",
         "role": "Unternehmens- & Lehrstellen-Kooperationen",
         "department": "Ausbildungsbetrieb werden",
-        "phone": "info@her11.ch",
-        "email": "info@her11.ch"
+        "phone": "team@her11.ch",
+        "email": "team@her11.ch"
       },
       "Sponsoring / Partnerschaft": {
         "name": "Jenny Ettle & Ramona Bachmann",
         "role": "Sponsoring & Strategische Partnerschaften",
         "department": "Sponsoring / Partnerschaft",
-        "phone": "info@her11.ch",
-        "email": "info@her11.ch"
+        "phone": "team@her11.ch",
+        "email": "team@her11.ch"
       },
       "Netzwerkpartner werden": {
         "name": "Jenny Ettle & Ramona Bachmann",
         "role": "Netzwerk & Fachpartner HER11",
         "department": "Netzwerkpartner werden",
-        "phone": "info@her11.ch",
-        "email": "info@her11.ch"
+        "phone": "team@her11.ch",
+        "email": "team@her11.ch"
       },
       "Allgemeine Anfrage": {
         "name": "Jenny Ettle & Ramona Bachmann",
         "role": "Initiantinnen HER11",
         "department": "Allgemeine Anfrage",
-        "phone": "info@her11.ch",
-        "email": "info@her11.ch"
+        "phone": "team@her11.ch",
+        "email": "team@her11.ch"
       }
     },
-    "partner_id": "jenny"
+    "partner_id": "jenny",
+    "live_routing_enabled": true
   },
   "fcschlieren": {
     "company_name": "FC Schlieren",
