@@ -155,6 +155,44 @@ const ALL_PAGES = [
 
 const COCKPIT_STATES = [
   {
+    id: 'state_archived_banner',
+    label: 'archived-variant-banner',
+    activeScopeSelector: '#wp-archived-variant-banner',
+    open: () => {
+      if (typeof window.wpRenderArchivedVariantBanner === 'function') {
+        const mockSites = [
+          {
+            slug: 'preview-joma-v2',
+            display_name: 'JOMA Solar GmbH (Zeigeversion)',
+            agency_id: '5dd1c1de-4386-4a8c-9a21-c2e58c388999',
+            cockpit_mode: 'full',
+            variant_group: 'joma',
+            variant_status: 'active_favorite',
+            variant_note: 'Mit JOMA am 09.12. besprochen'
+          },
+          {
+            slug: 'preview-joma-original',
+            display_name: 'JOMA Solar GmbH (1:1 Original)',
+            agency_id: '5dd1c1de-4386-4a8c-9a21-c2e58c388999',
+            cockpit_mode: 'full',
+            variant_group: 'joma',
+            variant_status: 'archived',
+            variant_note: 'Alte 1:1 Original-Fassung'
+          }
+        ];
+        window.wpRenderArchivedVariantBanner(mockSites[1], mockSites, {
+          authenticated: true,
+          is_partner_portal_allowed: true
+        });
+      }
+    },
+    close: () => {
+      if (typeof window.wpDismissArchivedBanner === 'function') {
+        window.wpDismissArchivedBanner();
+      }
+    }
+  },
+  {
     id: 'state_inline_edit',
     label: 'inline-edit-dock',
     activeScopeSelector: '#acp-inline-edit-dock',
@@ -545,6 +583,44 @@ async function main() {
 
   for (const relPage of pagesToAudit) {
     const isPartnerPage = (relPage === 'partner/index.html');
+    const mockAuditAgencies = [
+      { id: '5dd1c1de-4386-4a8c-9a21-c2e58c388999', slug: 'je-mi', name: 'Je&Mi Agentur' }
+    ];
+    const mockAuditSites = [
+      {
+        slug: 'preview-joma-v2',
+        display_name: 'JOMA Solar GmbH (Zeigeversion)',
+        agency_id: '5dd1c1de-4386-4a8c-9a21-c2e58c388999',
+        cockpit_mode: 'full',
+        effective_mode: 'full',
+        effective_role: 'platform_owner',
+        variant_group: 'joma',
+        variant_status: 'active_favorite',
+        variant_note: 'Mit JOMA am 09.12. besprochen'
+      },
+      {
+        slug: 'preview-joma',
+        display_name: 'JOMA Solar GmbH',
+        agency_id: '5dd1c1de-4386-4a8c-9a21-c2e58c388999',
+        cockpit_mode: 'full',
+        effective_mode: 'full',
+        effective_role: 'platform_owner',
+        variant_group: 'joma',
+        variant_status: 'alternative',
+        variant_note: ''
+      },
+      {
+        slug: 'preview-joma-original',
+        display_name: 'JOMA Solar GmbH (1:1 Original)',
+        agency_id: '5dd1c1de-4386-4a8c-9a21-c2e58c388999',
+        cockpit_mode: 'full',
+        effective_mode: 'full',
+        effective_role: 'platform_owner',
+        variant_group: 'joma',
+        variant_status: 'archived',
+        variant_note: 'Alte 1:1 Original-Fassung'
+      }
+    ];
     const mockAuthMeRoute = async (route) => {
       await route.fulfill({
         status: 200,
@@ -556,9 +632,11 @@ async function main() {
           is_partner_portal_allowed: true,
           can_manage_team: true,
           highest_role: 'platform_owner',
+          owned_agency_ids: [],
+          partner_id: 'david',
           email: 'audit@magnet-xs.ch',
-          sites: [],
-          agencies: []
+          sites: mockAuditSites,
+          agencies: mockAuditAgencies
         })
       });
     };
@@ -805,14 +883,14 @@ async function main() {
 
     // 2c. Partner Studio Interactive States (Tab 1 List, Tab 1 Cards, Tab 2 Intake, Tab 3 Admin 2FA, Tab 3 Admin Email Custom)
     if (relPage === 'partner/index.html') {
-      const unlocked = await page.evaluate(() => {
+      const unlocked = await page.evaluate(({ sites, agencies }) => {
         if (typeof window.wpUnlockStudioForAudit === 'function') {
-          window.wpUnlockStudioForAudit(true);
+          window.wpUnlockStudioForAudit(true, sites, agencies);
           const sv = document.getElementById('studioView');
           return (sv && !sv.classList.contains('hidden')) ? '#studioView' : null;
         }
         return null;
-      });
+      }, { sites: mockAuditSites, agencies: mockAuditAgencies });
       if (!unlocked) {
         throw new Error('FATAL: partner/index.html failed to unlock #studioView for audit (possible /login redirect).');
       }
@@ -853,6 +931,15 @@ async function main() {
           setup: () => {
             if (typeof window.wpSwitchStudioTab === 'function') window.wpSwitchStudioTab('admin');
             if (typeof window.wpSelectLeadEmailModeForAudit === 'function') window.wpSelectLeadEmailModeForAudit('custom_domain');
+          }
+        },
+        {
+          suffix: '#sso-variants-archived',
+          scrollTargetSelector: '#wpSsoSitesPanel',
+          setup: () => {
+            if (typeof window.wpSwitchStudioTab === 'function') window.wpSwitchStudioTab('projects');
+            const archBtn = document.getElementById('wpSsoToggleArchivedBtn');
+            if (archBtn && archBtn.getAttribute('aria-pressed') !== 'true') archBtn.click();
           }
         }
       ];

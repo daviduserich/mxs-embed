@@ -1350,25 +1350,44 @@
     }
     .wp-sso-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
       margin-top: 14px;
+    }
+    @media (min-width: 769px) {
+      .wp-sso-grid > .wp-sso-card:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+    }
+    @media (max-width: 768px) {
+      .wp-sso-grid {
+        grid-template-columns: 1fr;
+      }
     }
     .wp-sso-card {
       background: rgba(15, 23, 42, 0.72);
       border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 10px;
+      border-radius: 8px;
       padding: 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
+      min-width: 0;
+    }
+    .wp-sso-card.is-favorite {
+      border-color: rgba(240, 133, 45, 0.45);
+      box-shadow: inset 0 1px 0 0 rgba(255, 168, 88, 0.18);
+    }
+    .wp-sso-card.is-archived {
+      opacity: 0.78;
+      border-style: dashed;
     }
     .wp-sso-title {
       font-weight: 700;
       font-size: 14.5px;
       color: #f8fafc;
-      margin: 0 0 3px;
+      margin: 0 0 4px;
     }
     .wp-sso-meta {
       font-size: 12px;
@@ -1379,14 +1398,134 @@
       align-items: center;
     }
     .wp-sso-pill {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       padding: 2px 8px;
-      border-radius: 999px;
+      border-radius: 4px;
       font-size: 11px;
       font-weight: 600;
       background: rgba(249, 115, 22, 0.14);
       color: #fdba74;
       border: 1px solid rgba(249, 115, 22, 0.35);
+    }
+    .wp-sso-variant-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .wp-sso-variant-badge.is-favorite {
+      background: rgba(240, 133, 45, 0.20);
+      color: #ffa858;
+      border: 1px solid rgba(240, 133, 45, 0.48);
+    }
+    .wp-sso-variant-badge.is-alternative {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.30);
+    }
+    .wp-sso-variant-badge.is-archived {
+      background: rgba(100, 116, 139, 0.16);
+      color: #94a3b8;
+      border: 1px solid rgba(100, 116, 139, 0.32);
+    }
+    .wp-sso-note-preview {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 2px solid rgba(240, 133, 45, 0.55);
+      padding: 4px 8px;
+      border-radius: 4px;
+      word-break: break-word;
+    }
+    .wp-sso-variant-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .wp-sso-variant-btns {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .wp-sso-vbtn {
+      min-height: 36px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.9);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .wp-sso-vbtn:hover:not(:disabled) {
+      border-color: rgba(240, 133, 45, 0.55);
+      color: #ffffff;
+    }
+    .wp-sso-vbtn.is-active {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+    }
+    .wp-sso-vbtn.is-active-fav {
+      background: rgba(240, 133, 45, 0.22);
+      border-color: rgba(240, 133, 45, 0.65);
+      color: #ffa858;
+    }
+    .wp-sso-vbtn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+    .wp-sso-note-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .wp-sso-note-input {
+      flex: 1 1 160px;
+      min-width: 0;
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 13px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.9);
+      color: #f8fafc;
+    }
+    .wp-sso-note-save {
+      min-height: 36px;
+      white-space: nowrap;
+    }
+    .wp-sso-inline-status {
+      font-size: 11.5px;
+      color: #ffa858;
+      min-height: 0;
+    }
+    .wp-sso-inline-status.is-error {
+      color: #fca5a5;
+    }
+    .wp-job-fav-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+    }
+    .wp-job-fav-note {
+      font-size: 12px;
+      color: #cbd5e1;
     }
     .wp-sso-pill.light {
       background: rgba(148, 163, 184, 0.14);
@@ -1903,6 +2042,14 @@
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <span id="wpSsoCountBadge" class="badge-4">0 Sites</span>
+            <button type="button" id="wpSsoToggleArchivedBtn" class="filter-pill" aria-pressed="false">
+              <svg class="lucide" viewBox="0 0 24 24">
+                <polyline points="21 8 21 21 3 21 3 8"></polyline>
+                <rect x="1" y="3" width="22" height="5"></rect>
+                <line x1="10" y1="12" x2="14" y2="12"></line>
+              </svg>
+              <span>Archivierte anzeigen (0)</span>
+            </button>
             <button type="button" id="wpPartnerTeamBtn" class="btn btn-secondary btn-sm hidden">
               <svg class="lucide" viewBox="0 0 24 24">
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -2033,9 +2180,9 @@
 
           <div class="toolbar-bottom-row">
             <div id="filterPillsBar" class="filter-pills-grid" role="group" aria-label="Projekte filtern">
-              <button type="button" class="filter-pill active" data-filter="all">Alle</button>
-              <button type="button" class="filter-pill" data-filter="active">Aktiv</button>
-              <button type="button" class="filter-pill" data-filter="inactive">Inaktiv / Archiv</button>
+              <button type="button" class="filter-pill" data-filter="all">Alle</button>
+              <button type="button" class="filter-pill active" data-filter="active">Aktiv</button>
+              <button type="button" class="filter-pill" data-filter="inactive">Archivierte anzeigen (0)</button>
               <button type="button" class="filter-pill" data-filter="jenny">Jenny Ettle</button>
               <button type="button" class="filter-pill" data-filter="david">David Hügli</button>
             </div>
@@ -2606,7 +2753,7 @@
 
       let activeTab = "projects";
       let currentViewMode = localStorage.getItem(STORAGE_VIEW_KEY) === "cards" ? "cards" : "list";
-      let currentFilter = "all";
+      let currentFilter = "active";
       let currentSearchQuery = "";
       let expandedJobDrawers = {};
 
@@ -3666,7 +3813,7 @@
         studioView.classList.remove("hidden");
         topbarUserArea.classList.remove("hidden");
 
-        const uname = String((user && user.username) || "").toLowerCase();
+        const uname = String((user && (user.partner_id || user.username)) || "").toLowerCase();
         const isAdmin = Boolean(user && (user.role === "admin" || uname === "david" || uname.indexOf("david.") === 0));
         tabBtnAdmin.classList.toggle("hidden", !isAdmin);
         studioTabsBar.classList.toggle("has-admin", isAdmin);
@@ -3818,7 +3965,9 @@
         }
       });
 
-      document.getElementById("btnRefreshJobs").addEventListener("click", loadJobs);
+      document.getElementById("btnRefreshJobs").addEventListener("click", async function () {
+        await Promise.all([refreshWpSsoSitesFromMe(), loadJobs()]);
+      });
 
       function isExcludedInternalJob(job) {
         if (!job) return true;
@@ -3837,13 +3986,47 @@
         );
       }
 
+      function wpDeriveVariantGroup(site) {
+        if (site && site.variant_group) return String(site.variant_group).trim();
+        var sl = String((site && site.slug) || "").trim();
+        if (sl === "hochuli-zimmermann" || sl === "preview-hochuli") return "hochuli";
+        return sl.replace(/^preview-/, "").replace(/-(?:vollversion|vv|v1|v2|original|modern)$/, "");
+      }
+
+      function getJobBaseSlug(job) {
+        return String((job && job.slug) || "").replace(/^preview-/, "").replace(/-(?:vollversion|vv|v1|v2|original|modern)$/, "").toLowerCase();
+      }
+
+      function getSitesForJobGroup(baseSlug) {
+        if (!baseSlug || !Array.isArray(wpSsoAllSites)) return [];
+        return wpSsoAllSites.filter(function (s) {
+          return wpDeriveVariantGroup(s).toLowerCase() === baseSlug;
+        });
+      }
+
+      function isJobArchived(job) {
+        if (!job) return false;
+        if (job.is_active === false) return true;
+        var groupSites = getSitesForJobGroup(getJobBaseSlug(job));
+        if (groupSites.length > 0 && groupSites.every(function (s) { return (s.variant_status || "alternative") === "archived"; })) {
+          return true;
+        }
+        return false;
+      }
+
+      function getFavoriteSiteForGroup(baseSlug) {
+        var groupSites = getSitesForJobGroup(baseSlug);
+        return groupSites.find(function (s) { return s.variant_status === "active_favorite"; }) || null;
+      }
+
       function getVisibleJobs() {
         const baseList = allJobsData.filter(function (j) { return !isExcludedInternalJob(j); });
-        const isAdmin = Boolean(currentUser && (currentUser.role === "admin" || currentUser.username === "david"));
+        const isAdmin = Boolean(currentUser && (currentUser.role === "admin" || currentUser.username === "david" || currentUser.partner_id === "david"));
         if (isAdmin) {
           return baseList;
         }
-        const uname = String((currentUser && currentUser.username) || "jenny").toLowerCase();
+        const uname = String((currentUser && (currentUser.partner_id || currentUser.username)) || "").toLowerCase();
+        if (!uname) return [];
         return baseList.filter(function (j) {
           const owner = String(j.partner_id || j.created_by || "").toLowerCase();
           return owner === uname;
@@ -3852,7 +4035,7 @@
       const getScopedJobsForCurrentUser = getVisibleJobs;
 
       async function loadJobs() {
-        if (!currentToken) {
+        if (!currentToken && !window.wpAuthMe) {
           allJobsData = FALLBACK_SEED_JOBS.slice();
           renderFilteredJobs();
           return;
@@ -3888,23 +4071,31 @@
       }
 
       async function toggleJobActive(job) {
-        const nextVal = !(job.is_active !== false);
+        const prevVal = job.is_active !== false;
+        const nextVal = !prevVal;
         job.is_active = nextVal;
         renderFilteredJobs();
-        if (!currentToken) return;
+        if (!currentToken && !window.wpAuthMe) return;
         try {
-          await apiCall("/api/partner/jobs/" + encodeURIComponent(job.job_id) + "/toggle-active", {
+          const resp = await apiCall("/api/partner/jobs/" + encodeURIComponent(job.job_id) + "/toggle-active", {
             method: "POST",
             body: JSON.stringify({ is_active: nextVal })
           });
-        } catch (e) {}
+          if (resp.status !== 200 || !resp.data || !resp.data.ok) {
+            job.is_active = prevVal;
+            renderFilteredJobs();
+          }
+        } catch (e) {
+          job.is_active = prevVal;
+          renderFilteredJobs();
+        }
       }
 
       function matchesJobFilter(job) {
-        const isAct = job.is_active !== false;
+        const isArch = isJobArchived(job);
         const creator = String((job.created_by || "") + " " + (job.partner_id || "") + " " + (job.created_by_name || "")).toLowerCase();
-        if (currentFilter === "active" && !isAct) return false;
-        if (currentFilter === "inactive" && isAct) return false;
+        if (currentFilter === "active" && isArch) return false;
+        if (currentFilter === "inactive" && !isArch) return false;
         if (currentFilter === "jenny" && creator.indexOf("jenny") === -1) return false;
         if (currentFilter === "david" && creator.indexOf("david") === -1) return false;
 
@@ -3930,13 +4121,13 @@
       }
 
       function updateFilterPillCounts(scopedJobs) {
-        const isAdmin = Boolean(currentUser && (currentUser.role === "admin" || currentUser.username === "david"));
+        const isAdmin = Boolean(currentUser && (currentUser.role === "admin" || currentUser.username === "david" || currentUser.partner_id === "david"));
         filterPillsBar.classList.toggle("is-admin-view", isAdmin);
         filterPillsBar.classList.toggle("is-partner-view", !isAdmin);
 
         const total = scopedJobs.length;
-        const actCount = scopedJobs.filter(function (j) { return j.is_active !== false; }).length;
-        const inactCount = total - actCount;
+        const inactCount = scopedJobs.filter(function (j) { return isJobArchived(j); }).length;
+        const actCount = total - inactCount;
         const jennyCount = scopedJobs.filter(function (j) {
           return String(j.partner_id || j.created_by || "").toLowerCase() === "jenny";
         }).length;
@@ -3954,7 +4145,7 @@
             pill.textContent = "Aktiv (" + actCount + ")";
             pill.classList.remove("hidden");
           } else if (f === "inactive") {
-            pill.textContent = "Inaktiv / Archiv (" + inactCount + ")";
+            pill.textContent = "Archivierte anzeigen (" + inactCount + ")";
             pill.classList.remove("hidden");
           } else if (f === "jenny") {
             pill.textContent = "Jenny Ettle (" + jennyCount + ")";
@@ -4077,6 +4268,25 @@
           }
           colComp.appendChild(compTitle);
           colComp.appendChild(compSub);
+          const favListSite = getFavoriteSiteForGroup(baseSlug);
+          if (favListSite) {
+            const favRow = document.createElement("div");
+            favRow.className = "wp-job-fav-row";
+            const favBadge = document.createElement("span");
+            favBadge.className = "wp-sso-variant-badge is-favorite";
+            favBadge.appendChild(createSvgIcon('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>'));
+            const favTxt = document.createElement("span");
+            favTxt.textContent = "Favorit: " + (favListSite.display_name || favListSite.slug);
+            favBadge.appendChild(favTxt);
+            favRow.appendChild(favBadge);
+            if (favListSite.variant_note) {
+              const favNote = document.createElement("span");
+              favNote.className = "wp-job-fav-note";
+              favNote.textContent = favListSite.variant_note;
+              favRow.appendChild(favNote);
+            }
+            colComp.appendChild(favRow);
+          }
 
           // 3. 2-Wege-Preismodell (Einmalig vs. Monats-Offerte 1. Jahr / ab 2. Jahr)
           const colPrice = document.createElement("div");
@@ -4170,6 +4380,21 @@
           primaryLinks.appendChild(btnV2);
           primaryLinks.appendChild(btnVoll);
           primaryLinks.appendChild(btnCockpit);
+          if (favListSite) {
+            const favListHref = wpResolveCockpitUrl(favListSite.slug, wpSsoAllSites);
+            if (favListHref && favListHref !== cockpitHref) {
+              const btnFavCockpit = document.createElement("a");
+              btnFavCockpit.className = "btn btn-secondary btn-sm";
+              btnFavCockpit.href = favListHref;
+              btnFavCockpit.target = "_blank";
+              btnFavCockpit.rel = "noopener noreferrer";
+              btnFavCockpit.appendChild(createSvgIcon('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>'));
+              const sFavCockpit = document.createElement("span");
+              sFavCockpit.textContent = "Favoriten-Cockpit";
+              btnFavCockpit.appendChild(sFavCockpit);
+              primaryLinks.appendChild(btnFavCockpit);
+            }
+          }
           primaryLinks.appendChild(btnCockpitLight);
           primaryLinks.appendChild(btnAuditPdf);
           primaryLinks.appendChild(btnOrig);
@@ -4365,6 +4590,26 @@
 
           titleWrap.appendChild(title);
           titleWrap.appendChild(metaRow);
+          const cardBaseSlug = getJobBaseSlug(job);
+          const favCardSite = getFavoriteSiteForGroup(cardBaseSlug);
+          if (favCardSite) {
+            const favCardRow = document.createElement("div");
+            favCardRow.className = "wp-job-fav-row";
+            const favCardBadge = document.createElement("span");
+            favCardBadge.className = "wp-sso-variant-badge is-favorite";
+            favCardBadge.appendChild(createSvgIcon('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>'));
+            const favCardTxt = document.createElement("span");
+            favCardTxt.textContent = "Favorit: " + (favCardSite.display_name || favCardSite.slug);
+            favCardBadge.appendChild(favCardTxt);
+            favCardRow.appendChild(favCardBadge);
+            if (favCardSite.variant_note) {
+              const favCardNote = document.createElement("span");
+              favCardNote.className = "wp-job-fav-note";
+              favCardNote.textContent = favCardSite.variant_note;
+              favCardRow.appendChild(favCardNote);
+            }
+            titleWrap.appendChild(favCardRow);
+          }
 
           const rightBadges = document.createElement("div");
           rightBadges.style.display = "flex";
@@ -4606,6 +4851,21 @@
           actions.appendChild(btnV2);
           actions.appendChild(btnVoll);
           actions.appendChild(btnCockpit);
+          if (favCardSite) {
+            const favCardHref = wpResolveCockpitUrl(favCardSite.slug, wpSsoAllSites);
+            if (favCardHref && favCardHref !== cockpitHref) {
+              const btnFavCardCockpit = document.createElement("a");
+              btnFavCardCockpit.className = "btn btn-secondary btn-sm";
+              btnFavCardCockpit.href = favCardHref;
+              btnFavCardCockpit.target = "_blank";
+              btnFavCardCockpit.rel = "noopener noreferrer";
+              btnFavCardCockpit.appendChild(createSvgIcon('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>'));
+              const sFavCard = document.createElement("span");
+              sFavCard.textContent = "Favoriten-Cockpit";
+              btnFavCardCockpit.appendChild(sFavCard);
+              actions.appendChild(btnFavCardCockpit);
+            }
+          }
           actions.appendChild(btnCockpitLight);
           actions.appendChild(btnAuditPdf);
           actions.appendChild(btnOrig);
@@ -4827,7 +5087,7 @@
       renderFilteredJobs();
       renderAdminPartners(FALLBACK_PARTNERS);
 
-      window.wpUnlockStudioForAudit = function (asAdmin) {
+      window.wpUnlockStudioForAudit = function (asAdmin, auditSites, auditAgencies) {
         window.__WP_AUDIT_MODE__ = true;
         if (asAdmin) {
           window.wpAuthMe = {
@@ -4836,9 +5096,17 @@
             is_partner_portal_allowed: true,
             can_manage_team: true,
             highest_role: "platform_owner",
+            owned_agency_ids: [],
+            partner_id: "david",
             email: "audit@magnet-xs.ch"
           };
-          enterStudio({ username: "david", display_name: "David Hügli", phone: "+41796326505", role: "admin" });
+          if (Array.isArray(auditSites)) wpSsoAllSites = auditSites.slice();
+          if (Array.isArray(auditAgencies)) {
+            wpSsoAgenciesById = {};
+            auditAgencies.forEach(function (a) { wpSsoAgenciesById[a.id] = a; });
+          }
+          renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
+          enterStudio({ username: "david", partner_id: "david", display_name: "David Hügli", phone: "+41796326505", role: "admin" });
           if (typeof window.wpSeedLeadEmailForAudit === "function") {
             window.wpSeedLeadEmailForAudit();
           }
@@ -4849,21 +5117,133 @@
             is_partner_portal_allowed: true,
             can_manage_team: false,
             highest_role: "agency_owner",
+            owned_agency_ids: ["5dd1c1de-4386-4a8c-9a21-c2e58c388999"],
+            partner_id: "jenny",
             email: "partner@magnet-xs.ch"
           };
-          enterStudio({ username: "jenny", display_name: "Jenny Ettle (JE-MI)", phone: "+41782232180", role: "partner" });
+          if (Array.isArray(auditSites)) wpSsoAllSites = auditSites.slice();
+          if (Array.isArray(auditAgencies)) {
+            wpSsoAgenciesById = {};
+            auditAgencies.forEach(function (a) { wpSsoAgenciesById[a.id] = a; });
+          }
+          renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
+          enterStudio({ username: "jenny", partner_id: "jenny", display_name: "Jenny Ettle (JE-MI)", phone: "+41782232180", role: "partner" });
         }
       };
 
       var wpSsoAllSites = [];
       var wpSsoAgenciesById = {};
+      var wpSsoShowArchived = false;
+      var wpVariantPendingBySlug = {};
+      var wpVariantRequestSeq = 0;
+      var wpAuthMeRefreshSeq = 0;
+
+      function wpCanEditSiteVariant(site) {
+        var me = window.wpAuthMe || {};
+        if (!site) return false;
+        if (me.highest_role === "platform_owner") return true;
+        if (me.highest_role === "agency_owner") {
+          var owned = Array.isArray(me.owned_agency_ids) ? me.owned_agency_ids : [];
+          return owned.indexOf(site.agency_id) !== -1;
+        }
+        return false;
+      }
+
+      async function refreshWpSsoSitesFromMe() {
+        var seq = ++wpAuthMeRefreshSeq;
+        try {
+          var res = await fetch("/api/auth/me", { method: "GET", credentials: "include" });
+          if (res.status !== 200) return;
+          var me = await res.json();
+          if (seq !== wpAuthMeRefreshSeq || !me || !me.authenticated) return;
+          window.wpAuthMe = me;
+          wpSsoAllSites = Array.isArray(me.sites) ? me.sites : [];
+          wpSsoAgenciesById = {};
+          (me.agencies || []).forEach(function (a) { wpSsoAgenciesById[a.id] = a; });
+          renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
+          renderFilteredJobs();
+        } catch (_) {}
+      }
+
+      async function wpSaveSiteVariant(siteSlug, variantStatus, optionalNote, inlineStatusEl, controlWrapEl) {
+        if (wpVariantPendingBySlug[siteSlug]) return;
+        wpVariantPendingBySlug[siteSlug] = true;
+        if (controlWrapEl) {
+          Array.from(controlWrapEl.querySelectorAll("button, input")).forEach(function (el) {
+            el.disabled = true;
+          });
+        }
+        if (inlineStatusEl) {
+          inlineStatusEl.className = "wp-sso-inline-status";
+          inlineStatusEl.textContent = "Speichere...";
+        }
+        var mySeq = ++wpVariantRequestSeq;
+        var payload = {
+          site_slug: siteSlug,
+          variant_status: variantStatus,
+          request_id: "vp_" + Date.now() + "_" + mySeq
+        };
+        if (optionalNote !== undefined) {
+          payload.variant_note = String(optionalNote);
+        }
+        try {
+          var res = await fetch("/api/auth/site/variant", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          var data = {};
+          try { data = await res.json(); } catch (_) {}
+          if (mySeq < wpAuthMeRefreshSeq) return;
+          if (!res.ok || !data || !data.ok || !data.site) {
+            if (inlineStatusEl) {
+              inlineStatusEl.className = "wp-sso-inline-status is-error";
+              inlineStatusEl.textContent = (data && data.error) || ("Fehler (" + res.status + ")");
+            }
+            return;
+          }
+          var updated = data.site;
+          var demoted = Array.isArray(updated.demoted_slugs) ? updated.demoted_slugs : [];
+          wpSsoAllSites = wpSsoAllSites.map(function (s) {
+            if (s.slug === updated.slug) {
+              return Object.assign({}, s, {
+                variant_group: updated.variant_group || s.variant_group,
+                variant_status: updated.variant_status,
+                variant_note: typeof updated.variant_note === "string" ? updated.variant_note : s.variant_note,
+                variant_updated_at: updated.variant_updated_at || s.variant_updated_at,
+                variant_updated_by: updated.variant_updated_by || s.variant_updated_by
+              });
+            }
+            if (demoted.indexOf(s.slug) !== -1) {
+              return Object.assign({}, s, { variant_status: "alternative" });
+            }
+            return s;
+          });
+          delete wpVariantPendingBySlug[siteSlug];
+          renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
+          renderFilteredJobs();
+        } catch (err) {
+          if (inlineStatusEl) {
+            inlineStatusEl.className = "wp-sso-inline-status is-error";
+            inlineStatusEl.textContent = "Netzwerkfehler beim Speichern.";
+          }
+        } finally {
+          delete wpVariantPendingBySlug[siteSlug];
+          if (controlWrapEl && controlWrapEl.isConnected) {
+            Array.from(controlWrapEl.querySelectorAll("button, input")).forEach(function (el) {
+              el.disabled = false;
+            });
+          }
+        }
+      }
 
       function wpResolveCockpitUrl(slug, allSites) {
         var s = String(slug || "");
         if (s.indexOf("preview-") === 0) {
           var rest = s.slice(8);
-          var hasV2 = allSites.some(function (x) { return x.slug === s + "-v2"; });
-          if (hasV2 && s.slice(-3) !== "-v2" && s.indexOf("-original") === -1) {
+          var hasV2 = (allSites || []).some(function (x) { return x.slug === s + "-v2"; });
+          if (hasV2 && s.slice(-3) !== "-v2" && s.indexOf("-original") === -1 && s.indexOf("-modern") === -1) {
             return "/" + rest + "-vollversion/cockpit";
           }
           return "/" + rest + "/cockpit";
@@ -4874,25 +5254,61 @@
       function renderWpSsoSites(filterText) {
         var grid = document.getElementById("wpSsoGrid");
         var badge = document.getElementById("wpSsoCountBadge");
+        var toggleArchBtn = document.getElementById("wpSsoToggleArchivedBtn");
         if (!grid) return;
         var q = String(filterText || "").trim().toLowerCase();
+        var archivedTotal = wpSsoAllSites.filter(function (s) {
+          return (s.variant_status || "alternative") === "archived";
+        }).length;
+        if (toggleArchBtn) {
+          toggleArchBtn.setAttribute("aria-pressed", wpSsoShowArchived ? "true" : "false");
+          toggleArchBtn.classList.toggle("active", wpSsoShowArchived);
+          var tSpan = toggleArchBtn.querySelector("span");
+          if (tSpan) {
+            tSpan.textContent = wpSsoShowArchived
+              ? ("Archivierte ausblenden (" + archivedTotal + ")")
+              : ("Archivierte anzeigen (" + archivedTotal + ")");
+          }
+        }
+        var statusRank = { active_favorite: 0, alternative: 1, archived: 2 };
         var filtered = wpSsoAllSites.filter(function (s) {
+          var vStat = s.variant_status || "alternative";
+          if (!wpSsoShowArchived && vStat === "archived") return false;
           if (!q) return true;
           return (String(s.display_name || "").toLowerCase().indexOf(q) !== -1) ||
-                 (String(s.slug || "").toLowerCase().indexOf(q) !== -1);
+                 (String(s.slug || "").toLowerCase().indexOf(q) !== -1) ||
+                 (wpDeriveVariantGroup(s).toLowerCase().indexOf(q) !== -1) ||
+                 (String(s.variant_note || "").toLowerCase().indexOf(q) !== -1);
+        }).slice().sort(function (a, b) {
+          var ga = wpDeriveVariantGroup(a).toLowerCase();
+          var gb = wpDeriveVariantGroup(b).toLowerCase();
+          if (ga !== gb) return ga.localeCompare(gb);
+          var ra = statusRank[a.variant_status || "alternative"];
+          var rb = statusRank[b.variant_status || "alternative"];
+          if (ra === undefined) ra = 1;
+          if (rb === undefined) rb = 1;
+          if (ra !== rb) return ra - rb;
+          return String(a.slug || "").localeCompare(String(b.slug || ""));
         });
         if (badge) badge.textContent = filtered.length + " Sites";
         grid.textContent = "";
         if (!filtered.length) {
           var empty = document.createElement("p");
           empty.style.color = "#94a3b8";
-          empty.textContent = "Keine passenden Websites gefunden.";
+          empty.textContent = (!wpSsoShowArchived && archivedTotal > 0)
+            ? ("Alle passenden Varianten sind archiviert. Nutze «Archivierte anzeigen (" + archivedTotal + ")» zum Einblenden.")
+            : "Keine passenden Websites gefunden.";
           grid.appendChild(empty);
           return;
         }
         filtered.forEach(function (site) {
+          var vStatus = site.variant_status || "alternative";
+          var isPending = Boolean(wpVariantPendingBySlug[site.slug]);
           var card = document.createElement("div");
-          card.className = "wp-sso-card";
+          card.className = "wp-sso-card"
+            + (vStatus === "archived" ? " is-archived" : "")
+            + (vStatus === "active_favorite" ? " is-favorite" : "");
+          card.setAttribute("data-site-slug", site.slug);
 
           var top = document.createElement("div");
           var h3 = document.createElement("h3");
@@ -4903,10 +5319,25 @@
           var ag = wpSsoAgenciesById[site.agency_id];
           var slugSpan = document.createElement("span");
           slugSpan.textContent = (ag ? ag.name + " · " : "") + site.slug;
+          var vBadge = document.createElement("span");
+          if (vStatus === "active_favorite") {
+            vBadge.className = "wp-sso-variant-badge is-favorite";
+            vBadge.appendChild(createSvgIcon('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>'));
+            var favLbl = document.createElement("span");
+            favLbl.textContent = "Kunden-Favorit";
+            vBadge.appendChild(favLbl);
+          } else if (vStatus === "archived") {
+            vBadge.className = "wp-sso-variant-badge is-archived";
+            vBadge.textContent = "Archiviert";
+          } else {
+            vBadge.className = "wp-sso-variant-badge is-alternative";
+            vBadge.textContent = "Alternative";
+          }
           var pill = document.createElement("span");
           var effMode = site.effective_mode || site.cockpit_mode || "full";
           pill.className = "wp-sso-pill" + (effMode === "light" ? " light" : "");
-          pill.textContent = (effMode === "full" ? "Voll-Cockpit" : "Light") + " · " + (site.effective_role || "");
+          pill.textContent = (effMode === "full" ? "Voll-Cockpit" : "Light") + (site.effective_role ? (" · " + site.effective_role) : "");
+          meta.appendChild(vBadge);
           meta.appendChild(slugSpan);
           meta.appendChild(pill);
           if (site.google_reviews_enabled === true) {
@@ -4917,6 +5348,82 @@
           }
           top.appendChild(h3);
           top.appendChild(meta);
+
+          if (site.variant_note) {
+            var notePrev = document.createElement("div");
+            notePrev.className = "wp-sso-note-preview";
+            notePrev.textContent = "Notiz: " + site.variant_note;
+            top.appendChild(notePrev);
+          }
+
+          var cardBodyWrap = document.createElement("div");
+          cardBodyWrap.style.display = "flex";
+          cardBodyWrap.style.flexDirection = "column";
+          cardBodyWrap.style.gap = "10px";
+
+          if (wpCanEditSiteVariant(site)) {
+            var ctrlWrap = document.createElement("div");
+            ctrlWrap.className = "wp-sso-variant-controls";
+
+            var inlineStatus = document.createElement("div");
+            inlineStatus.className = "wp-sso-inline-status";
+
+            var btnGroup = document.createElement("div");
+            btnGroup.className = "wp-sso-variant-btns";
+            btnGroup.setAttribute("role", "group");
+            btnGroup.setAttribute("aria-label", "Varianten-Status fuer " + site.slug);
+
+            [
+              { val: "active_favorite", label: "Favorit" },
+              { val: "alternative", label: "Alternative" },
+              { val: "archived", label: "Archivieren" }
+            ].forEach(function (opt) {
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = "wp-sso-vbtn"
+                + (vStatus === opt.val ? (opt.val === "active_favorite" ? " is-active-fav" : " is-active") : "");
+              b.setAttribute("aria-pressed", vStatus === opt.val ? "true" : "false");
+              b.disabled = isPending;
+              b.textContent = opt.label;
+              b.addEventListener("click", function () {
+                wpSaveSiteVariant(site.slug, opt.val, undefined, inlineStatus, ctrlWrap);
+              });
+              btnGroup.appendChild(b);
+            });
+
+            var noteRow = document.createElement("div");
+            noteRow.className = "wp-sso-note-row";
+            var noteInput = document.createElement("input");
+            noteInput.type = "text";
+            noteInput.className = "wp-sso-note-input";
+            noteInput.maxLength = 160;
+            noteInput.placeholder = "Notiz (z. B. Mit Kunde am 09.12. besprochen)";
+            noteInput.setAttribute("aria-label", "Varianten-Notiz fuer " + site.slug);
+            noteInput.value = site.variant_note || "";
+            noteInput.disabled = isPending;
+            noteInput.addEventListener("keydown", function (ev) {
+              if (ev.key === "Escape") {
+                noteInput.value = site.variant_note || "";
+                noteInput.blur();
+              }
+            });
+
+            var noteSaveBtn = document.createElement("button");
+            noteSaveBtn.type = "button";
+            noteSaveBtn.className = "btn btn-secondary btn-sm wp-sso-note-save";
+            noteSaveBtn.textContent = "Notiz speichern";
+            noteSaveBtn.disabled = isPending;
+            noteSaveBtn.addEventListener("click", function () {
+              wpSaveSiteVariant(site.slug, vStatus, noteInput.value, inlineStatus, ctrlWrap);
+            });
+
+            noteRow.appendChild(noteInput);
+            noteRow.appendChild(noteSaveBtn);
+            ctrlWrap.appendChild(btnGroup);
+            ctrlWrap.appendChild(noteRow);
+            ctrlWrap.appendChild(inlineStatus);
+            cardBodyWrap.appendChild(ctrlWrap);
+          }
 
           var acts = document.createElement("div");
           acts.className = "wp-sso-actions";
@@ -4933,14 +5440,18 @@
             var teamCardBtn = document.createElement("button");
             teamCardBtn.type = "button";
             teamCardBtn.className = "btn btn-ghost btn-sm";
-            teamCardBtn.textContent = "👥 Team";
+            teamCardBtn.appendChild(createSvgIcon('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path>'));
+            var teamLbl = document.createElement("span");
+            teamLbl.textContent = "Team";
+            teamCardBtn.appendChild(teamLbl);
             teamCardBtn.addEventListener("click", function () {
               openPartnerTeamModal({ scope: "site", siteSlug: site.slug });
             });
             acts.appendChild(teamCardBtn);
           }
+          cardBodyWrap.appendChild(acts);
           card.appendChild(top);
-          card.appendChild(acts);
+          card.appendChild(cardBodyWrap);
           grid.appendChild(card);
         });
       }
@@ -5460,6 +5971,13 @@
       if (ssoSearchInput) {
         ssoSearchInput.addEventListener("input", function () {
           renderWpSsoSites(ssoSearchInput.value);
+        });
+      }
+      var ssoToggleArchivedBtn = document.getElementById("wpSsoToggleArchivedBtn");
+      if (ssoToggleArchivedBtn) {
+        ssoToggleArchivedBtn.addEventListener("click", function () {
+          wpSsoShowArchived = !wpSsoShowArchived;
+          renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
         });
       }
 
@@ -6182,9 +6700,12 @@
           if (teamTopBtn) {
             teamTopBtn.classList.toggle("hidden", !me.can_manage_team);
           }
+          var serverPartnerId = String(me.partner_id || "").trim().toLowerCase();
           renderWpSsoSites("");
           enterStudio({
-            username: me.email,
+            username: serverPartnerId || me.email,
+            partner_id: serverPartnerId,
+            email: me.email,
             display_name: me.email + " (" + me.highest_role + ")",
             role: me.is_platform ? "admin" : "partner",
             highest_role: me.highest_role

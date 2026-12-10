@@ -4079,7 +4079,7 @@ body {
   font-weight: 600;
   padding: 6px 11px;
   min-height: 32px;
-  border-radius: 6px;
+  border-radius: 4px;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -4134,7 +4134,7 @@ body {
   width: 32px;
   min-width: 32px;
   height: 44px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.09);
   color: #94a3b8;
@@ -4158,7 +4158,7 @@ body {
   width: 32px;
   min-width: 32px;
   height: 44px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.06);
   color: #64748b;
@@ -6829,6 +6829,137 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
     margin: 0 !important;
     gap: 10px !important;
   }
+  #acp-new-section-modal .acp-modal.acp-modal-has-sticky {
+    margin: 4px auto !important;
+    max-height: calc(100dvh - 12px) !important;
+  }
+  #acp-new-section-modal .acp-modal.acp-modal-has-sticky > .acp-modal-sticky-head {
+    padding: 8px 12px !important;
+  }
+  #acp-new-section-modal .acp-modal.acp-modal-has-sticky > .acp-modal-scroll-pad {
+    padding: 8px 12px 10px !important;
+    gap: 6px !important;
+  }
+  #acp-new-section-modal .acp-modal.acp-modal-has-sticky > .acp-modal-scroll-pad > div {
+    margin-bottom: 2px !important;
+    margin-top: 2px !important;
+    padding: 6px 8px !important;
+  }
+  #acp-new-section-modal .acp-modal.acp-modal-has-sticky > .acp-modal-scroll-pad > div[style*="background"] > div > div[style*="color:#94a3b8"] {
+    display: none !important;
+  }
+  #acp-new-section-modal #acp-new-sec-code-input {
+    height: 48px !important;
+    max-height: 52px !important;
+    min-height: 44px !important;
+  }
+}
+
+/* Archivierte Varianten Schutz-Banner (#wp-archived-variant-banner, #UI-01/#UI-06/#UI-13) */
+.wp-archived-variant-banner {
+  background: rgba(245, 158, 11, 0.12);
+  border-bottom: 1px solid rgba(240, 133, 45, 0.35);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: 100%;
+  box-sizing: border-box;
+}
+.wp-archived-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1 1 280px;
+}
+.wp-archived-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(240, 133, 45, 0.20);
+  border: 1px solid rgba(240, 133, 45, 0.45);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #ffa858;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.wp-archived-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13px;
+  color: #f8fafc;
+  line-height: 1.35;
+}
+#wp-archived-detail {
+  font-size: 12px;
+  color: #cbd5e1;
+  word-break: break-word;
+}
+.wp-archived-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.wp-archived-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f0852d 0%, #d4651a 100%);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wp-archived-switch-btn:hover {
+  filter: brightness(1.06);
+}
+.wp-archived-dismiss-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wp-archived-dismiss-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+@media (max-width: 768px) {
+  .wp-archived-variant-banner {
+    padding: 10px 12px;
+  }
+  .wp-archived-banner-actions {
+    width: 100%;
+  }
+  .wp-archived-switch-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+  }
 }
 </style>
 </head>
@@ -7077,6 +7208,25 @@ body.acp-cockpit-light-mode #btn-seasonal-stoerer {
 <!-- ======================================================= -->
 <main class="acp-studio-canvas">
   <div class="acp-studio-stage" id="acp-studio-stage">
+    <div id="wp-archived-variant-banner" class="wp-archived-variant-banner" role="region" aria-label="Hinweis zu archivierter Variante" style="display:none;">
+      <div class="wp-archived-banner-left">
+        <span class="wp-archived-pill">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+          <span>ARCHIVIERTE VARIANTE</span>
+        </span>
+        <div class="wp-archived-copy">
+          <strong id="wp-archived-title">Diese Variante ist archiviert.</strong>
+          <span id="wp-archived-detail"></span>
+        </div>
+      </div>
+      <div class="wp-archived-banner-actions">
+        <a href="#" id="wp-archived-switch-btn" class="wp-archived-switch-btn" style="display:none;">
+          <span>Zur aktiven Kunden-Variante wechseln</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <button type="button" id="wp-archived-dismiss-btn" class="wp-archived-dismiss-btn" title="Hinweis fuer diese Ansicht ausblenden" onclick="wpDismissArchivedBanner()">Ausblenden</button>
+      </div>
+    </div>
     <div class="acp-stage-browser-bar">
       <div class="acp-browser-dots">
         <span class="b-dot red"></span>

@@ -11522,6 +11522,111 @@ function acpOpenTeamModal(siteSlug, siteName) {
   loadMembers();
 }
 
+
+function wpResolveTargetCockpitUrl(targetSlug, allSites) {
+  var s = String(targetSlug || "").trim();
+  if (!s) return "/partner/";
+  var isLight = (typeof acpIsLightMode === "function") ? acpIsLightMode() : false;
+  var lightQuery = isLight ? "?mode=light" : "";
+  var host = (window.location && window.location.hostname) ? window.location.hostname.toLowerCase() : "";
+  if (host.indexOf("vorschau.") !== -1) {
+    if (s === "preview-hiltbrand") {
+      return "/preview-hiltbrand/cockpit" + lightQuery;
+    }
+    if (s.indexOf("preview-") === 0) {
+      var rest = s.slice(8);
+      var hasV2 = Array.isArray(allSites) && allSites.some(function(x) { return x.slug === s + "-v2"; });
+      if (hasV2 && s.slice(-3) !== "-v2" && s.indexOf("-original") === -1 && s.indexOf("-modern") === -1) {
+        return "/" + rest + "-vollversion/cockpit" + lightQuery;
+      }
+      return "/" + rest + "/cockpit" + lightQuery;
+    }
+    return "/" + s + "/cockpit" + lightQuery;
+  }
+  return "/" + s + "/cockpit.html" + lightQuery;
+}
+
+function wpRenderArchivedVariantBanner(matchedSite, allSites, me) {
+  var banner = document.getElementById("wp-archived-variant-banner");
+  if (!banner) return;
+  if (!matchedSite || matchedSite.variant_status !== "archived") {
+    banner.style.display = "none";
+    return;
+  }
+  var titleEl = document.getElementById("wp-archived-title");
+  var detailEl = document.getElementById("wp-archived-detail");
+  var switchBtn = document.getElementById("wp-archived-switch-btn");
+
+  if (titleEl) {
+    titleEl.textContent = "Hinweis: Diese Variante (" + matchedSite.slug + ") ist archiviert.";
+  }
+
+  var grp = String(matchedSite.variant_group || "").trim();
+  var accessible = Array.isArray(allSites) ? allSites : [];
+  var fav = null;
+  if (grp) {
+    for (var i = 0; i < accessible.length; i++) {
+      var c1 = accessible[i];
+      if (String(c1.variant_group || "").trim() === grp && c1.slug !== matchedSite.slug && c1.variant_status === "active_favorite") {
+        fav = c1;
+        break;
+      }
+    }
+    if (!fav) {
+      for (var j = 0; j < accessible.length; j++) {
+        var c2 = accessible[j];
+        if (String(c2.variant_group || "").trim() === grp && c2.slug !== matchedSite.slug && c2.variant_status !== "archived") {
+          fav = c2;
+          break;
+        }
+      }
+    }
+  }
+
+  if (detailEl) {
+    var parts = [];
+    if (matchedSite.variant_note) {
+      parts.push("Notiz: " + matchedSite.variant_note);
+    }
+    if (fav) {
+      var prefix = (fav.variant_status === "active_favorite") ? "Aktive Kunden-Variante: " : "Aktive Variante: ";
+      var favDesc = prefix + (fav.display_name || fav.slug) + " (" + fav.slug + ")";
+      if (fav.variant_note) favDesc += " · " + fav.variant_note;
+      parts.push(favDesc);
+    }
+    detailEl.textContent = parts.join(" · ");
+  }
+
+  if (switchBtn) {
+    var btnLbl = switchBtn.querySelector("span");
+    if (fav) {
+      switchBtn.href = wpResolveTargetCockpitUrl(fav.slug, accessible);
+      if (btnLbl) {
+        btnLbl.textContent = (fav.variant_status === "active_favorite")
+          ? "Zur aktiven Kunden-Variante wechseln"
+          : "Zur aktiven Variante wechseln";
+      }
+      switchBtn.style.display = "inline-flex";
+    } else if (me && me.is_partner_portal_allowed) {
+      switchBtn.href = "/partner/";
+      if (btnLbl) btnLbl.textContent = "Zurück zum Partner-Dashboard";
+      switchBtn.style.display = "inline-flex";
+    } else {
+      switchBtn.style.display = "none";
+    }
+  }
+  banner.style.display = "flex";
+}
+
+function wpDismissArchivedBanner() {
+  var banner = document.getElementById("wp-archived-variant-banner");
+  if (banner) banner.style.display = "none";
+}
+
+window.wpResolveTargetCockpitUrl = wpResolveTargetCockpitUrl;
+window.wpRenderArchivedVariantBanner = wpRenderArchivedVariantBanner;
+window.wpDismissArchivedBanner = wpDismissArchivedBanner;
+
 function acpBootstrapAuthSession() {
   fetch("/api/auth/me", { method: "GET", credentials: "include" })
     .then(function(res) {
@@ -11537,18 +11642,30 @@ function acpBootstrapAuthSession() {
       if (!me || !me.authenticated) return;
       window.WP_AUTH_ME = me;
 
-      // Serverseitiger Modus-Lock (full vs light) pro Site
+      // Serverseitiger Modus-Lock (full vs light) pro Site (2-stufiges Matching)
       var curSlug = ((typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.slug) ? ACP_CLIENT_PROFILE.slug : (window.location.pathname.split("/")[1] || "")).toLowerCase();
       var matchedSite = null;
       if (Array.isArray(me.sites)) {
         for (var i = 0; i < me.sites.length; i++) {
-          var s = me.sites[i];
-          var ss = String(s.slug || "").toLowerCase();
-          if (ss === curSlug || ss.replace(/^preview-/, "") === curSlug.replace(/^preview-/, "").replace(/-(?:vollversion|vv)$/, "")) {
-            matchedSite = s;
+          var s1 = me.sites[i];
+          if (String(s1.slug || "").toLowerCase() === curSlug) {
+            matchedSite = s1;
             break;
           }
         }
+        if (!matchedSite) {
+          var normCur = curSlug.replace(/^preview-/, "").replace(/-(?:vollversion|vv)$/, "");
+          for (var j = 0; j < me.sites.length; j++) {
+            var s2 = me.sites[j];
+            if (String(s2.slug || "").toLowerCase().replace(/^preview-/, "") === normCur) {
+              matchedSite = s2;
+              break;
+            }
+          }
+        }
+      }
+      if (typeof window.wpRenderArchivedVariantBanner === "function") {
+        window.wpRenderArchivedVariantBanner(matchedSite, me.sites || [], me);
       }
       if (matchedSite && matchedSite.effective_mode === "light" && (matchedSite.effective_role === "client_owner" || matchedSite.effective_role === "client_staff")) {
         window.WP_SERVER_ENFORCED_MODE = "light";
