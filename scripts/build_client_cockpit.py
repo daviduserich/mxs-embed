@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-WebPilot Client Cockpit Compiler (v3.4.1)
+FastSite Client Cockpit Compiler (v4.1.0)
 ========================================
 Generiert aus den Vorlagen templates/cockpit-app.html und templates/cockpit-script-template.js
-ein vollständiges, voll funktionsfähiges WebPilot Studio Cockpit v{fw_version} für jeden Mandanten:
+ein vollständiges, voll funktionsfähiges FastSite Studio Cockpit v{fw_version} für jeden Mandanten:
 - Vollständige obere Studio-Leiste mit Magnet-XS Signet & Device Simulator (Desktop/Smartphone)
 - Vollständiges Bilder-Pool Modal mit Drag & Drop Upload, dynamischer Sortierung und Löschfunktion
 - Vollständiger 1-Klick Bildtausch Modus mit Spotlight & ESC-Abbruch
@@ -147,8 +147,10 @@ def get_client_profile(slug: str, client_dir: Path, name: str) -> dict:
         host_jobs_url = "https://dachdecker-berneroberland.ch/jobs/"
 
     is_website_studio = slug.startswith("preview-") or cfg_data.get("is_website_studio", False)
-    default_title = "WEBPILOT STUDIO" if is_website_studio else "KARRIERE-STUDIO"
+    default_title = "FASTSITE STUDIO" if is_website_studio else "KARRIERE-STUDIO"
     brand_title = cfg_data.get("studio_title") or default_title
+    if isinstance(brand_title, str):
+        brand_title = re.sub(r"WEBPILOT STUDIO", "FASTSITE STUDIO", brand_title)
 
     live_embeds = cfg_data.get("live_embeds", {})
     if not live_embeds and clean_slug == "hiltbrand":
@@ -367,7 +369,7 @@ def get_framework_version() -> str:
     return "3.4.1"
 
 def build_cockpit(slug: str):
-    """Kompiliert das vollwertige WebPilot Cockpit für den Mandanten."""
+    """Kompiliert das vollwertige FastSite Cockpit für den Mandanten."""
     client_dir = BASE_DIR / slug
     if not client_dir.exists():
         print(f"❌ Mandant {slug} nicht gefunden in {client_dir}")
@@ -447,10 +449,10 @@ def build_cockpit(slug: str):
         content = content.replace(placeholder, str(val))
 
     # Regex-Absicherungen für Alt-Templates / Fallbacks
-    content = re.sub(r'<title>.*?</title>', f'<title>{name} · WebPilot Studio · v{fw_version}</title>', content, flags=re.IGNORECASE)
-    content = re.sub(r'<span class="acp-version-badge"[^>]*>.*?</span>', f'<span class="acp-version-badge" id="acp-version-badge" title="WebPilot Framework v{fw_version}">v{fw_version}</span>', content)
+    content = re.sub(r'<title>.*?</title>', f'<title>{name} · FastSite Studio · v{fw_version}</title>', content, flags=re.IGNORECASE)
+    content = re.sub(r'<span class="acp-version-badge"[^>]*>.*?</span>', f'<span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v{fw_version}">v{fw_version}</span>', content)
     content = content.replace('<span class="acp-brand-text" id="acp-brand-label">KARRIERE-STUDIO</span>', f'<span class="acp-brand-text" id="acp-brand-label">{brand_title}</span>')
-    content = content.replace('Hiltbrand & Zurbuchen Karriere-Studio', f'{name} WebPilot Studio')
+    content = content.replace('Hiltbrand & Zurbuchen Karriere-Studio', f'{name} FastSite Studio')
     content = content.replace('id="picker-current-firm">Hiltbrand<', f'id="picker-current-firm">{name}<')
     content = content.replace('id="acp-stage-client-pill">Hiltbrand Gebäudehüllen AG<', f'id="acp-stage-client-pill">{name}<')
     content = content.replace('https://embed.magnet-xs.ch/hiltbrand/cockpit', f'https://embed.magnet-xs.ch/{slug}/cockpit')
@@ -461,13 +463,13 @@ def build_cockpit(slug: str):
         content = content.replace('<span class="nav-label">Stellen</span>', '<span class="nav-label">Seiten</span>')
         content = content.replace('title="Stellen-Zentrale: Mandanten &amp; Inserate"', 'title="Seiten-Zentrale: Navigation &amp; Entwürfe"')
         content = content.replace('<span>Stelle auswählen (<span id="dropdown-count">3</span>)</span>', f'<span>Seite auswählen (<span id="dropdown-count">{len(stellen)}</span>)</span>')
-        content = content.replace('WEBPILOT STUDIO · STELLEN-ZENTRALE &amp; INSERATE', 'WEBPILOT STUDIO · SEITEN-ZENTRALE &amp; NAVIGATION')
+        content = content.replace('FASTSITE STUDIO · STELLEN-ZENTRALE &amp; INSERATE', 'FASTSITE STUDIO · SEITEN-ZENTRALE &amp; NAVIGATION')
         content = content.replace('Stellen-Zentrale &amp; Inserate-Manager', 'Seiten-Zentrale &amp; Entwurfs-Manager')
         content = content.replace('Zentrale Verwaltung aller Stelleninserate. Ändere Inhalte lokal oder kopiere den fertigen Einbettungscode für den Webmaster.', 'Zentrale Übersicht aller Seiten und Entwürfe deiner Website auf Schweizer Edge-Infrastruktur.')
         content = content.replace('Jede Stelle ist eine eigenständige, responsive Web-Komponente auf Schweizer Edge-Infrastruktur.', 'Jede Unterseite ist eine eigenständige, responsive Web-Komponente auf Schweizer Edge-Infrastruktur.')
         content = content.replace('placeholder="Datei oder Stelle suchen..."', 'placeholder="Unterseite suchen..."')
         content = content.replace('<th>Stelle &amp; Mandant</th>', '<th>Seite &amp; Bereich</th>')
-        content = content.replace('So funktioniert dein Karriere-Cockpit', 'So funktioniert dein WebPilot Studio')
+        content = content.replace('So funktioniert dein Karriere-Cockpit', 'So funktioniert dein FastSite Studio')
         content = content.replace('Perfekt für deine Karriereseite: Lade hier gezielt Fotos für Stellenanzeigen, Team-Porträts und Baustellen hoch.', 'Perfekt für deine Firmen-Website: Lade hier gezielt Fotos für Team-Porträts, Referenzen und Baustellen hoch.')
         content = content.replace('Stellen-Katalog (MD) ↗', 'Seiten-Übersicht ↗')
 
@@ -486,7 +488,7 @@ def build_cockpit(slug: str):
 
     compiled_js = re.sub(r'var ACP_COCKPIT_VERSION = ".*?";', f'var ACP_COCKPIT_VERSION = "v{fw_version}";', js_template_code)
     compiled_js = re.sub(r'var ACP_COCKPIT_BUILD = ".*?";', f'var ACP_COCKPIT_BUILD = "{now_build}";', compiled_js)
-    compiled_js = compiled_js.replace('Magnet-XS Karriere-Cockpit', f'{name} WebPilot Studio')
+    compiled_js = compiled_js.replace('Magnet-XS Karriere-Cockpit', f'{name} FastSite Studio')
     compiled_js = compiled_js.replace("/* __BILDER_JSON__ */", bilder_json_str)
     compiled_js = compiled_js.replace("/* __STELLEN_JSON__ */", stellen_json_str)
     compiled_js = compiled_js.replace("/* __CLIENT_PROFILE_JSON__ */", profile_json_str)
@@ -525,7 +527,7 @@ def build_cockpit(slug: str):
 
     target_cockpit = client_dir / "cockpit.html"
     target_cockpit.write_text(content, encoding="utf-8")
-    print(f"✨ Vollwertiges WebPilot Studio Cockpit v{fw_version} für {name} ({slug}) generiert: {len(content)} Bytes")
+    print(f"✨ Vollwertiges FastSite Studio Cockpit v{fw_version} für {name} ({slug}) generiert: {len(content)} Bytes")
     return True
 
 if __name__ == "__main__":

@@ -228,9 +228,9 @@ function acpLog(level, message, details) {
   }
 
   if (level === 'error') {
-    console.error('[WebPilot Studio]', timeStr, message, details || '');
+    console.error('[FastSite Studio]', timeStr, message, details || '');
   } else {
-    console.log('[WebPilot Studio]', timeStr, message, details || '');
+    console.log('[FastSite Studio]', timeStr, message, details || '');
   }
 }
 
@@ -426,7 +426,7 @@ function acpBuildAirbagCorrectionPrompt(validation) {
   var tagPart = (validation && validation.tagName) ? ("<" + validation.tagName + ">") : "unerlaubter Code";
   var linePart = (validation && validation.lineNumber) ? (" auf Zeile " + validation.lineNumber) : "";
   return (
-    "Der WebPilot-Sicherheits-Airbag hat deine letzte HTML-Antwort" + linePart + " wegen " + tagPart + " blockiert.\n" +
+    "Der FastSite-Sicherheits-Airbag hat deine letzte HTML-Antwort" + linePart + " wegen " + tagPart + " blockiert.\n" +
     "Bitte gib mir denselben Abschnitt noch einmal komplett als reinen <section ...>...</section>-Block aus:\n" +
     "- STRIKT VERBOTEN: <style>, <script>, <!DOCTYPE>, <html>, <head>, <body>, <iframe>, <link>, <meta> sowie Inline-Event-Handler (onload/onerror/onclick).\n" +
     "- Nutze ausschliesslich bestehende CSS-Klassen und relative Bild-/Linkpfade ohne Auslassungs-Kommentare."
@@ -3151,7 +3151,7 @@ function renderDirectoryTable() {
   // Filter-Pills dynamisch rendern falls Pills-Container vorhanden
   var pillsContainer = document.getElementById("acp-jobs-filter-pills");
   if (pillsContainer) {
-    var isWebsite = (typeof ACP_CLIENT_PROFILE !== "undefined" && (ACP_CLIENT_PROFILE.is_website_studio || (ACP_CLIENT_PROFILE.studio_title && ACP_CLIENT_PROFILE.studio_title.indexOf("WEBPILOT") !== -1)));
+    var isWebsite = (typeof ACP_CLIENT_PROFILE !== "undefined" && (ACP_CLIENT_PROFILE.is_website_studio || (ACP_CLIENT_PROFILE.studio_title && (ACP_CLIENT_PROFILE.studio_title.indexOf("FASTSITE") !== -1 || ACP_CLIENT_PROFILE.studio_title.indexOf("WEBPILOT") !== -1))));
     var allLabel = isWebsite ? "Alle Seiten" : " Alle Inserate";
     var liveLabel = isWebsite ? "Live publiziert" : "Live eingebettet";
     var pillsHtml = '<button type="button" class="acp-job-filter-pill' + (acpCurrentJobFilter === 'alle' ? ' active' : '') + '" data-filter="alle" onclick="acpSetJobFilter(\'alle\')">' + allLabel + ' (<span id="count-jobs-all">' + countAll + '</span>)</button>';
@@ -3439,8 +3439,8 @@ function checkEnvironmentAndRender() {
   var badgeLabel = document.getElementById("acp-brand-label");
   var brandBadge = document.getElementById("acp-brand-badge");
   var onlineBtn = document.getElementById("acp-online-btn");
-  var studioTitle = (typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.studio_title) ? ACP_CLIENT_PROFILE.studio_title : "WEBPILOT STUDIO";
-  var isWebsiteStudio = (studioTitle.indexOf("WEBPILOT") !== -1 || (typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.is_website_studio));
+  var studioTitle = (typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.studio_title) ? ACP_CLIENT_PROFILE.studio_title : "FASTSITE STUDIO";
+  var isWebsiteStudio = (studioTitle.indexOf("FASTSITE") !== -1 || studioTitle.indexOf("WEBPILOT") !== -1 || (typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.is_website_studio));
 
   if (badgeLabel) badgeLabel.textContent = studioTitle;
   if (brandBadge) brandBadge.title = studioTitle + (isOnline ? " (Online auf Cloudflare Pages)" : " (Lokal)");
@@ -4438,7 +4438,7 @@ function acpBuildSectionCoachPrompt(targetSecId) {
 "GIB JETZT NOCH KEINEN PROGRAMMIERCODE AUS! KEIN HTML, KEIN CSS, KEIN JAVASCRIPT!\n" +
 "================================================================================\n\n" +
 
-"Du bist mein persönlicher WebPilot Sektions-Coach für " + companyName + " (" + industryLabel + ").\n" +
+"Du bist mein persönlicher FastSite Sektions-Coach für " + companyName + " (" + industryLabel + ").\n" +
 "Ich übergebe dir hier den aktuellen Stand unserer Webseiten-Sektion \"" + targetSec.title + "\" (data-section=\"" + targetSec.id + "\").\n\n" +
 
 "DEINE AUFGABE IN DIESEM CHAT:\n" +
@@ -4447,7 +4447,7 @@ function acpBuildSectionCoachPrompt(targetSecId) {
 "--------------------------------------------------------------------------------\n" +
 "ANTWORTE IN DEINEM ALLERERSTEN SCHRITT EXAKT IN DIESEM 4-PUNKTE-FORMAT:\n" +
 "--------------------------------------------------------------------------------\n" +
-"1. Freundliche Begrüssung: Begrüsse mich kurz und stelle dich als mein persönlicher WebPilot-Coach für die Sektion \"" + targetSec.title + "\" vor.\n" +
+"1. Freundliche Begrüssung: Begrüsse mich kurz und stelle dich als mein persönlicher FastSite-Coach für die Sektion \"" + targetSec.title + "\" vor.\n" +
 "2. Ehrlicher Status-Check: Fasse in 2 bis 3 Sätzen zusammen, wie dieser Abschnitt aktuell auf Schweizer Besucher und Fachkräfte wirkt und wo er noch Potenzial hat.\n" +
 "3. 3 bis 4 konkrete Coaching-Impulse: Mache mir 3-4 massgeschneiderte, sofort verständliche Vorschläge für diesen Abschnitt (z.B. A: Nutzenversprechen schärfen, B: Neues Team- oder Leistungselement hinzufügen, C: Tonalität & Vertrauensbeweise stärken, D: Spezifischer Wunsch nach meiner Wahl).\n" +
 "4. Die Coach-Frage: Frage mich am Ende direkt: «Welche dieser Richtungen spricht Sie am meisten an, oder was möchten Sie ganz konkret verändern?»\n\n" +
@@ -4458,7 +4458,7 @@ function acpBuildSectionCoachPrompt(targetSecId) {
 "Erst wenn wir die Änderungen gemeinsam besprochen haben und ich sage «Ja, bitte den Code ausgeben» oder «Erstelle den HTML-Code», gibst du mir den vollständigen, sauberen HTML-Codeblock von <section ...> bis </section> aus.\n" +
 "- 100% syntaktisch sauber: Alle Tags (<section>, <div>, <span>, <p>) vollständig geschlossen.\n" +
 "- Keine Code-Auslassungen (keine Platzhalter wie '... restlicher Code ...')!\n" +
-"- STRIKTE AIRBAG-REGEL: NIEMALS <style>, <script>, <iframe>, <link> oder <meta> Tags innerhalb der <section> ausgeben! Diese werden vom WebPilot-Sicherheits-Airbag blockiert. Nutze ausschliesslich bestehende CSS-Klassen; falls eine zentrale Layout-/Stylesheet-Änderung nötig wäre, weise im Text klar darauf hin, statt einen <style>-Block in die Sektion zu schreiben.\n\n" +
+"- STRIKTE AIRBAG-REGEL: NIEMALS <style>, <script>, <iframe>, <link> oder <meta> Tags innerhalb der <section> ausgeben! Diese werden vom FastSite-Sicherheits-Airbag blockiert. Nutze ausschliesslich bestehende CSS-Klassen; falls eine zentrale Layout-/Stylesheet-Änderung nötig wäre, weise im Text klar darauf hin, statt einen <style>-Block in die Sektion zu schreiben.\n\n" +
 
 "================================================================================\n" +
 "GESAMT-KONTEXT DER SEITE (NUR ZUR ORIENTIERUNG – NICHT MIT-AUSGEBEN):\n" +
@@ -4475,7 +4475,7 @@ function acpBuildSectionCoachPrompt(targetSecId) {
 promptRules + "\n" +
 "- Schweizer Typografie: Nutze die Klassen (.section-wrap, .section-inner, .section-kicker, .section-title, .section-desc).\n" +
 "- Kicker- & Sprach-Regel: <span class=\"section-kicker\">Kicker-Text</span> ist 100% freistehend, linksbündig in der Marken-Schriftart (ohne Box, ohne Vor-Strich, ohne JetBrains Mono). Keine englischen Gedankenstriche (—), sondern Komma, Doppelpunkt oder kurzer Schweizer Halbgeviertstrich (–).\n" +
-"- FLUIDE GRID-DOKTRIN (KEINE INLINE-GRIDS): Verwende NIEMALS inline style=\"grid-template-columns: ...\"! Das WebPilot-Design-System nutzt automatische fluide Grids 'repeat(auto-fit, minmax(300px, 1fr))'. Ob du 1, 2, 3 oder 4 Kacheln hast – das System verteilt sie auf Desktop automatisch gleichmässig über die volle Breite und bricht auf Smartphones automatisch sauber auf 1 Spalte um. Inline-Grids zerstören das Mobile-Layout!\n" +
+"- FLUIDE GRID-DOKTRIN (KEINE INLINE-GRIDS): Verwende NIEMALS inline style=\"grid-template-columns: ...\"! Das FastSite-Design-System nutzt automatische fluide Grids 'repeat(auto-fit, minmax(300px, 1fr))'. Ob du 1, 2, 3 oder 4 Kacheln hast – das System verteilt sie auf Desktop automatisch gleichmässig über die volle Breite und bricht auf Smartphones automatisch sauber auf 1 Spalte um. Inline-Grids zerstören das Mobile-Layout!\n" +
 "- Fluchtlinie: max-width 1100px mit margin 0 auto.\n" +
 "- BILDER & PLATZHALTER (STRIKT): Nutze für Bilder vorrangig echte vorhandene \"images/...\"-Dateipfade dieser Website als <img> mit eindeutigem data-slot=\"...\". Wenn ausdrücklich ein leerer Bildplatzhalter angelegt werden soll, nutze IMMER ein <div data-acp-image-placeholder=\"true\" data-slot=\"<eindeutiger_slot_name>\" style=\"aspect-ratio:4/3; border:1px dashed rgba(148,163,184,0.45); border-radius:12px; display:flex; align-items:center; justify-content:center; padding:24px;\">Bildplatzhalter</div> (oder ein echtes Kundenbild-<img>). Vergib pro Bildstelle zwingend einen eigenen, einmaligen data-slot (niemals denselben data-slot doppelt auf einer Seite verwenden!). Verwende NIEMALS 1x1-data:image/gif;base64-Pixel und NIEMALS unerkannte SVG-Attrappen ohne data-acp-image-placeholder=\"true\"!\n" + "\n" +
 
@@ -4487,7 +4487,7 @@ targetSec.outerHTML +
 "VERBINDLICHER CODE-EXPORT-VERTRAG (WENN DU DEN CODE AUSGIBST):\n" +
 "================================================================================\n" +
 "- Gib AUSSCHLIESSLICH diesen einen HTML-Block (<section ...>...</section> bzw. <header>...</header> / <footer>...</footer>) zurück.\n" +
-"- STRIKT VERBOTEN: <style>, <script>, <!DOCTYPE>, <html>, <head>, <body>, <iframe>, <link>, <meta> – diese Tags werden vom WebPilot-Airbag blockiert!\n" +
+"- STRIKT VERBOTEN: <style>, <script>, <!DOCTYPE>, <html>, <head>, <body>, <iframe>, <link>, <meta> – diese Tags werden vom FastSite-Airbag blockiert!\n" +
 "- Nutze ausschliesslich bestehende CSS-Klassen und relative Pfade (keine Platzhalter-Kommentare).";
 
   return prompt;
@@ -4912,7 +4912,7 @@ function acpNormalizeAndValidateSection(rawInput, secId) {
     };
   }
 
-  // Whitelist für legitime WebPilot-System-Handler (Navigation, Formulare, Stellen-Auswahl)
+  // Whitelist für legitime FastSite-System-Handler (Navigation, Formulare, Stellen-Auswahl)
   var allowedHandlers = /^(?:toggleDrawer\(\)|toggleMobileMenu\(\)|closeMobileMenu\(\)|document\.getElementById\(\x27(?:mobileDrawer|mobileNavDrawer)\x27\)\.classList\.(?:toggle|remove|add)\(\x27open\x27\)|document\.getElementById\(\x27[a-zA-Z0-9_-]+\x27\)\.scrollIntoView\([\s\S]*\)|filterSparten\([\s\S]*\)|filterRatgeber\([\s\S]*\)|ceSelectAdvisor\([\s\S]*\)|gfdSetCalc\([\s\S]*\)|closeJotFormModal\(\)|toggleFaq\([\s\S]*\)|selectQuizOpt\([\s\S]*\)|selectQuizOption\([\s\S]*\)|selectJobForApply\([\s\S]*\)|setJobChoice\([\s\S]*\)|toggleJobs\(\)|handleApplySubmit\(event\)|handleJobSubmit\(event\)|handleContactSubmit\(event\)|handleHer11Submit\(event\)|handleHer11ContactSubmit\(event\)|selectContactTopic\([\s\S]*\)|syncTopicChips\([\s\S]*\)|selectRolePill\([\s\S]*\)|wp[a-zA-Z0-9_]+\([\s\S]*\)|return\s+wp[a-zA-Z0-9_]+\([\s\S]*\)|handleExpressApply\(event\)|sendeBewerbung\(event\)|submitCotraApplication\([\s\S]*\)|playInterviewVideo\(this\)|openLightbox\([\s\S]*\)|closeLightbox\(\)|toggleLightboxZoom\(event\)|event\.preventDefault\(\).*?|history\.back\(\))$/i;
   var evRegex = /\s(on[a-zA-Z]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
   var evMatch;
@@ -5016,7 +5016,7 @@ function acpSubmitReplaceSection() {
 
   var targetSecId = validation.detectedSecId || acpActiveEditSectionId;
   if (validation.detectedSecId && validation.detectedSecId !== acpActiveEditSectionId) {
-    console.log("[WebPilot Studio] Zielsektion automatisch angepasst: " + acpActiveEditSectionId + " -> " + validation.detectedSecId);
+    console.log("[FastSite Studio] Zielsektion automatisch angepasst: " + acpActiveEditSectionId + " -> " + validation.detectedSecId);
   }
 
   var iframe = document.getElementById("acp-widget-viewport");
@@ -5948,7 +5948,7 @@ function acpToggleInlineEdit(forceState) {
         var doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
         if (doc) acpApplyInlineEditToIframe(doc);
       } catch (err) {
-        console.error("[WebPilot Studio] Iframe-Zugriffsfehler beim Starten:", err);
+        console.error("[FastSite Studio] Iframe-Zugriffsfehler beim Starten:", err);
       }
     }
   } else {
@@ -5971,7 +5971,7 @@ function acpToggleInlineEdit(forceState) {
         var doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
         if (doc) acpRemoveInlineEditFromIframe(doc);
       } catch (err) {
-        console.error("[WebPilot Studio] Iframe-Zugriffsfehler beim Beenden:", err);
+        console.error("[FastSite Studio] Iframe-Zugriffsfehler beim Beenden:", err);
       }
     }
   }
@@ -7864,7 +7864,7 @@ function acpSaveInlineEdits() {
   var savePromises = sectionsToSave.map(function(secId) {
     var secEl = acpFindSectionElementInDoc(doc, secId);
     if (!secEl) {
-      console.warn("[WebPilot Studio] Sektion nicht im DOM gefunden:", secId);
+      console.warn("[FastSite Studio] Sektion nicht im DOM gefunden:", secId);
       return Promise.reject(new Error("Sektion '" + secId + "' nicht im Dokument gefunden."));
     }
 
@@ -7946,7 +7946,7 @@ function acpSaveInlineEdits() {
     }, 1200);
   })
   .catch(function(err) {
-    console.error("[WebPilot Studio] Fehler beim Speichern der Inline-Änderungen:", err);
+    console.error("[FastSite Studio] Fehler beim Speichern der Inline-Änderungen:", err);
     acpShowToast("<strong>Fehler beim Speichern:</strong> " + acpEscapeHtml(err && err.message ? err.message : String(err)), 7000);
   })
   .finally(function() {
@@ -8197,7 +8197,7 @@ function acpCopyGeneratedNewSectionPrompt() {
 "1. ROLLE & STRIKTE REGEL FÜR ANTWORT 1 (NOCH KEIN CODE!):\n" +
 "GIB IN DEINER ALLERERSTEN ANTWORT NOCH KEIN HTML, KEIN CSS UND KEIN JAVASCRIPT AUS!\n" +
 "================================================================================\n\n" +
-"Du bist mein WebPilot Sektions-Coach für " + companyName + " (" + industryLabel + ").\n" +
+"Du bist mein FastSite Sektions-Coach für " + companyName + " (" + industryLabel + ").\n" +
 "Ich möchte einen NEUEN Abschnitt zum Thema \"" + topic + "\" erstellen.\n\n" +
 "WEG A (INTERVIEW) ODER WEG B (DOKUMENT):\n" +
 "- Antworte zuerst mit einer kurzen Begrüssung und 3 bis 5 präzisen Coaching-Fragen (Zielgruppe, Kernnutzen, Belege/Zahlen, gewünschter Aufbau und Call-to-Action).\n" +
@@ -8493,7 +8493,7 @@ function acpRemoveSection(secId) {
             } catch (_) {}
           }, 350);
         } catch(e) {
-          console.warn("[WebPilot Studio] Konnte Inline-Edit nach Iframe-Reload nicht reaktivieren:", e);
+          console.warn("[FastSite Studio] Konnte Inline-Edit nach Iframe-Reload nicht reaktivieren:", e);
         }
       }
     });
@@ -8501,7 +8501,7 @@ function acpRemoveSection(secId) {
 
 
 /* ============================================================================
- * WEBPILOT STUDIO v4.0 – FARBTABELLE, STIL-WELTEN & KI VIBE-CODING TO CSS
+ * FASTSITE STUDIO v4.1 – FARBTABELLE, STIL-WELTEN & KI VIBE-CODING TO CSS
  * ============================================================================ */
 var acpCurrentDesignState = {
   preset: "",
@@ -9045,7 +9045,7 @@ function acpReadCurrentColorsFromIframe() {
     var parsedMatrix = acpParseStyleMatrixFromText(existingCssText, doc);
     acpCurrentDesignState.styleMatrix = parsedMatrix;
   } catch (e) {
-    console.warn("[WebPilot Studio] Konnte Farben nicht aus Iframe lesen:", e);
+    console.warn("[FastSite Studio] Konnte Farben nicht aus Iframe lesen:", e);
   }
   acpSyncColorInputsFromState();
   acpSyncStyleMatrixUI();
@@ -10117,7 +10117,7 @@ function acpToggleVibeDictation() {
   acpVibeSpeechRec.start();
 }
 
-/* WEBPILOT SAISON-SEKTIONEN & AKTIONS-STOERER ENGINE (v2.0 - 3-Knopf-Entwurf) */
+/* FASTSITE SAISON-SEKTIONEN & AKTIONS-STOERER ENGINE (v2.0 - 3-Knopf-Entwurf) */
 var acpStoererState = {
   active: false,
   hasStoererDom: true,
@@ -11769,7 +11769,7 @@ function acpBootstrapAuthSession() {
         logoutBtn.type = "button";
         logoutBtn.className = "acp-nav-btn";
         logoutBtn.id = "wp-auth-logout-btn";
-        logoutBtn.title = "Vom WebPilot-Studio abmelden";
+        logoutBtn.title = "Vom FastSite Studio abmelden";
         logoutBtn.textContent = "Abmelden";
         logoutBtn.addEventListener("click", function() {
           fetch("/api/auth/logout", { method: "POST", credentials: "include" })
@@ -13101,7 +13101,7 @@ function acpConfirmAndRemoveSection() {
       }
       return;
     }
-    console.error("[WebPilot Studio] Fehler beim Entfernen der Sektion:", err);
+    console.error("[FastSite Studio] Fehler beim Entfernen der Sektion:", err);
     var msg = (err && err.message) ? err.message : String(err);
     if (errEl) {
       errEl.textContent = msg;
@@ -13246,7 +13246,7 @@ function acpCommitPendingSectionOrder() {
       }
       return;
     }
-    console.error("[WebPilot Studio] Fehler beim Speichern der Reihenfolge:", err);
+    console.error("[FastSite Studio] Fehler beim Speichern der Reihenfolge:", err);
     var msg = (err && err.message) ? err.message : String(err);
     if (typeof acpShowToast === "function") {
       acpShowToast("<strong>Reihenfolge fehlgeschlagen:</strong> " + acpEscapeHtml(msg), 6000);
@@ -13427,9 +13427,9 @@ function acpCopyNewPageCoachPrompt() {
 
   var prompt =
 "================================================================================\n" +
-"AUFGABE: NEUE WEBPILOT-UNTERSEITE ERSTELLEN (" + pageTitle + " / " + (slug || "neue-seite") + ".html)\n" +
+"AUFGABE: NEUE FASTSITE-UNTERSEITE ERSTELLEN (" + pageTitle + " / " + (slug || "neue-seite") + ".html)\n" +
 "================================================================================\n\n" +
-"Du bist mein persönlicher WebPilot Seiten-Coach für " + companyName + " (" + industryLabel + ").\n" +
+"Du bist mein persönlicher FastSite Seiten-Coach für " + companyName + " (" + industryLabel + ").\n" +
 "Erstelle den vollständigen Inhaltsbereich (2 bis 4 eigenständige <section>-Blöcke) für unsere neue Unterseite:\n" +
 "- Seitentitel: " + pageTitle + "\n" +
 "- Kicker: " + kicker + "\n" +
@@ -13442,13 +13442,13 @@ tokensLine + "\n" +
 promptRules + "\n" +
 "- Maximal 1 <h1> in der ersten Sektion, alle weiteren Sektionen nutzen <h2>/<h3>.\n" +
 "- Jede Sektion benötigt ein eindeutiges data-section=\"...\" und id=\"...\" Attribut.\n" +
-"- Keine Header-, Nav- oder Footer-Blöcke ausgeben – diese klont WebPilot automatisch!\n" +
+"- Keine Header-, Nav- oder Footer-Blöcke ausgeben – diese klont FastSite automatisch!\n" +
 "- BILDER & PLATZHALTER (STRIKT): Nutze für Bilder vorrangig echte vorhandene \"images/...\"-Dateipfade dieser Website als <img> mit eindeutigem data-slot=\"...\". Wenn ausdrücklich ein leerer Bildplatzhalter angelegt werden soll, nutze IMMER ein <div data-acp-image-placeholder=\"true\" data-slot=\"<eindeutiger_slot_name>\" style=\"aspect-ratio:4/3; border:1px dashed rgba(148,163,184,0.45); border-radius:12px; display:flex; align-items:center; justify-content:center; padding:24px;\">Bildplatzhalter</div> (oder ein echtes Kundenbild-<img>). Vergib pro Bildstelle zwingend einen eigenen, einmaligen data-slot (niemals denselben data-slot doppelt auf einer Seite verwenden!). Verwende NIEMALS 1x1-data:image/gif;base64-Pixel und NIEMALS unerkannte SVG-Attrappen ohne data-acp-image-placeholder=\"true\"!\n" + "\n" +
 "================================================================================\n" +
 "VERBINDLICHER CODE-EXPORT-VERTRAG (WENN DU DEN CODE AUSGIBST):\n" +
 "================================================================================\n" +
 "- Gib AUSSCHLIESSLICH einen oder mehrere saubere <section data-section=\"...\" id=\"...\">...</section>-Blöcke zurück.\n" +
-"- STRIKT VERBOTEN: <style>, <script>, <!DOCTYPE>, <html>, <head>, <body>, <iframe>, <link>, <meta>, <header>, <footer> sowie Inline-Event-Handler (onload/onerror/onclick) – diese werden vom WebPilot-Airbag blockiert!\n" +
+"- STRIKT VERBOTEN: <style>, <script>, <!DOCTYPE>, <html>, <head>, <body>, <iframe>, <link>, <meta>, <header>, <footer> sowie Inline-Event-Handler (onload/onerror/onclick) – diese werden vom FastSite-Airbag blockiert!\n" +
 "- Nutze ausschliesslich die oben genannten bestehenden CSS-Klassen und relative Pfade (z. B. kontakt.html), keine inline grid-template-columns.";
 
   if (navigator.clipboard && navigator.clipboard.writeText) {

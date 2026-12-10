@@ -7,7 +7,7 @@
   <meta http-equiv="X-Frame-Options" content="DENY">
   <meta http-equiv="X-XSS-Protection" content="1; mode=block">
   <meta name="referrer" content="no-referrer">
-  <title>WebPilot Partner-Studio · Kunden-Zentrale &amp; Auftrags-Cockpit</title>
+  <title>FastSite Partner-Studio · Kunden-Zentrale &amp; Auftrags-Cockpit</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -118,7 +118,8 @@
       width: 36px;
       height: 36px;
       border-radius: 8px;
-      background: var(--accent-gradient);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(245, 158, 11, 0.38);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1933,13 +1934,21 @@
     <div class="container-1100 topbar-inner">
       <div class="brand-group">
         <div class="brand-mark" aria-hidden="true">
-          <svg class="lucide" viewBox="0 0 24 24">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          <svg width="22" height="22" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="fsPartnerDeltaGrad" x1="20" y1="20" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FCD34D"/>
+                <stop offset="100%" stop-color="#F59E0B"/>
+              </linearGradient>
+            </defs>
+            <path d="M50 16 L18 78 L50 62 L82 78 L50 16 Z" fill="url(#fsPartnerDeltaGrad)"/>
+            <path d="M50 16 L50 62 L82 78 L50 16 Z" fill="#D97706"/>
+            <circle cx="50" cy="46" r="4" fill="#FFFFFF"/>
           </svg>
         </div>
         <div>
           <div class="brand-title">
-            <span>WebPilot Partner-Studio</span>
+            <span>FastSite Partner-Studio</span>
             <span class="badge-4">JENNY &amp; DAVID</span>
           </div>
         </div>
@@ -1981,7 +1990,7 @@
   <main id="loginView" class="login-stage">
     <div class="container-1100">
       <div class="obsidian-card login-box">
-        <span class="kicker">WEBPILOT PARTNER-STUDIO · ZUGANG</span>
+        <span class="kicker">FASTSITE PARTNER-STUDIO · ZUGANG</span>
         <h1 style="font-size: 24px; margin-bottom: 10px;">Partner-Anmeldung</h1>
 
         <div class="invite-only-notice">
@@ -2037,7 +2046,7 @@
             <span class="kicker">ZERO-TRUST SINGLE SIGN-ON</span>
             <h2>Websites &amp; 1-Klick-SSO</h2>
             <p class="section-desc">
-              Alle für dein Konto freigegebenen WebPilot-Cockpits. Klicke direkt auf «Cockpit öffnen» (ohne zweites Passwort) oder verwalte Benutzer unter «Team &amp; Zugänge».
+              Alle für dein Konto freigegebenen FastSite-Cockpits. Klicke direkt auf «Cockpit öffnen» (ohne zweites Passwort) oder verwalte Benutzer unter «Team &amp; Zugänge».
             </p>
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -2103,7 +2112,7 @@
             <span class="kicker">KUNDEN- &amp; URL-ZENTRALE · INKL. 2-STUFEN PREISEMPFEHLUNG</span>
             <h2>Vorhandene Projekte &amp; Direkt-Links</h2>
             <p class="section-desc">
-              Durchsuche alle WebPilot-Vorschauen in Echtzeit. Jedes Projekt enthält Zeigeversion (-v2), Vollversion (-vollversion), Studio Cockpit v4.0, Vorher/Nachher-Beweis-PDF sowie die 2-stufige Preisempfehlung (System-Score &amp; Markt-Richtwert).
+              Durchsuche alle FastSite-Vorschauen in Echtzeit. Jedes Projekt enthält Zeigeversion (-v2), Vollversion (-vollversion), Studio Cockpit v4.0, Vorher/Nachher-Beweis-PDF sowie die 2-stufige Preisempfehlung (System-Score &amp; Markt-Richtwert).
             </p>
           </div>
           <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -2198,7 +2207,7 @@
         <div class="section-head">
           <div>
             <span class="kicker">NEUER VORSCHAU-AUFTRAG · ANTIGRAVITY ENGINE</span>
-            <h2>Neuen WebPilot-Auftrag starten</h2>
+            <h2>Neuen FastSite-Auftrag starten</h2>
             <p class="section-desc">
               Gib eine bestehende Website-URL, deinen eigenen HTML-Entwurf aus ChatGPT oder beides zusammen ein. Antigravity baut daraus automatisch Zeigeversion (-v2), Vollversion (-vollversion) und Studio-Cockpit.
             </p>
@@ -3308,7 +3317,7 @@
                 "aha_points": [
                         "Starke Marken-Identität mit klarer Führung durch Ausbildung, Begleitung und Partner-Programm",
                         "Interaktive 3-Schritte Anfrage-Weiche für Spielerinnen, Vereine und Sponsoren",
-                        "Volle Eigenregie über Texte, Bilder und Sektionen im WebPilot Studio Cockpit v4.0"
+                        "Volle Eigenregie über Texte, Bilder und Sektionen im FastSite Studio Cockpit"
                 ],
                 "is_active": true,
                 "complexity_score": "5.8 / 10.0",
@@ -3412,7 +3421,7 @@
         const year2Chf = 35;
         const year2ProChf = 45;
         const planLabel = "CHF 35.— / Mt. (Basis: Hosting, Cockpit, SEO-/KI-Such-Autopilot & einfaches Standard-Kontaktformular) bzw. CHF 45.— / Mt. (Smart-Pro: inkl. geführtem Smart-Anfrage-Assistenten, Foto-Upload, Sparten-Routing, 1-Seiten-A4-PDF & WhatsApp-Service, statt CHF 295.—/Mt. bei separaten Formular-Anbietern)";
-        const rationale = job.pricing_rationale || "Marktgerechte WebPilot-Einstufung inklusive Zeigeversion, Vollversion und Studio Cockpit v4.0.";
+        const rationale = job.pricing_rationale || "Marktgerechte FastSite-Einstufung inklusive Zeigeversion, Vollversion und FastSite Studio Cockpit.";
         return {
           recPrice: recPrice,
           scoreVal: scoreVal,
@@ -3450,7 +3459,7 @@
           "Was im laufenden Betrieb enthalten ist:",
           "1. Laufender SEO- & KI-Such-Autopilot (Google & ChatGPT/GEO, in CHF 35.— & 45.—/Mt.): Automatische Pflege von Schema.org JSON-LD, FAQ-Strukturdaten, Local-SEO Bildbeschriftungen, Sitemap & /llms.txt bei jeder Änderung.",
           "2. Schweizer High-Speed-Hosting, SSL & einfaches Standard-Kontaktformular (in CHF 35.— & 45.—/Mt.): Pfeilschnelle Auslieferung auf Swiss Edge (Zürich/Genf < 50 ms) ohne Update-Rechnungen, inkl. klassischem Kontaktformular (Name, Kontakt, Nachricht per E-Mail).",
-          "3. WebPilot Studio-Cockpit v4.0 & Kunden-Cockpit Light (in CHF 35.— & 45.—/Mt.): Volle Wahlfreiheit – Sorglos-Betreuung durch uns oder jederzeit selbst Texte, Bilder & Sektionen in Echtzeit anpassen.",
+          "3. FastSite Studio-Cockpit & Kunden-Cockpit Light (in CHF 35.— & 45.—/Mt.): Volle Wahlfreiheit – Sorglos-Betreuung durch uns oder jederzeit selbst Texte, Bilder & Sektionen in Echtzeit anpassen.",
           "4. Geführte 3-Schritte Smart-Anfrage, Routing & PDF-Pro (in CHF 45.—/Mt. Smart-Pro, nur + CHF 10.—/Mt. statt CHF 295.—/Mt. bei separaten Formular-Anbietern): Mehrstufige Anfrage-Assistenten mit Foto-Upload, Sparten-Routing, 1-Seiten-A4-PDF mit 2 QR-Codes sowie WhatsApp-Sofortmeldung.",
           "• Hinweis Formular-Anpassungen: Individuelle Formular-Anpassungen (massgeschneiderte Fragen, zusätzliche Formulare oder Empfänger-Weichen) richten wir auf Wunsch gerne im Rahmen der Offerte passgenau für Sie ein."
         ].join("\n");
@@ -6207,7 +6216,7 @@
 
         function updateLivePreview() {
           var t = getCurrentTenant();
-          var companyFallback = t ? (t.company_name || t.base_slug) : "WebPilot";
+          var companyFallback = t ? (t.company_name || t.base_slug) : "FastSite";
           var defaultEmpfänger = t && t.default_email ? t.default_email : "Standard-Empfänger des Mandanten";
           var effectiveDisplay = String(elDisplayName.value || "").trim() || companyFallback;
 

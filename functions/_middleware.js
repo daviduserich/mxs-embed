@@ -1069,87 +1069,193 @@ async function handleRequestCore(context) {
     return response;
   }
 
+  const BLOCKED_INTERNAL_ROOTS = new Set([
+    'scripts', 'templates', 'config', 'artifacts', 'leads',
+    'team_submissions', 'visual-dna', 'partner-jobs', 'staging-mxs-talent', 'unsere-stellen',
+    'functions', 'version', 'version.json', '_headers', 'bilder.json', 'stellen.json'
+  ]);
+  const BLOCKED_INTERNAL_EXT_RE = /\.(?:md|log|py|sh|bak|sql|env|toml|yaml|yml|pem|key)$/i;
+  const BLOCKED_TENANT_META_FILES = new Set([
+    'company.json', 'config.json', 'bilder.json', 'stellen.json',
+    'announcements.json', 'cockpit_log.md', 'bilder_verzeichnis.md'
+  ]);
+
   // 1b. Hostname: webpilot.magnet-xs.ch
+  // Operative Pfade (/api/*, /login*, exakte Cockpits, /sites/preview-*, /preview-*) bleiben erreichbar;
+  // alle Marketing-Pfade werden per HTTP 301 kanonisch auf https://fastsite.ch/ weitergeleitet.
   if (hostname.startsWith('webpilot.')) {
-    let targetPath = url.pathname;
-    if (targetPath === '/login' || targetPath.startsWith('/login/')) {
-      return context.next();
-    }
-    const isCockpitSpecial = (targetPath === '/cockpit-app.html' || targetPath.includes('/cockpit'));
-    if (isCockpitSpecial) {
-      let edgeSite = (url.searchParams.get('site') || url.searchParams.get('client') || '').replace(/^sites\//, '').trim();
-      if (!edgeSite) {
-        const seg = targetPath.split('/').filter(Boolean)[0] || '';
-        if (seg && seg !== 'cockpit-app.html' && seg !== 'webpilot') edgeSite = seg;
-      }
-      const denyRes = await enforceWebPilotEdgeAuth(context, url, 'cockpit', edgeSite);
-      if (denyRes) return denyRes;
-    }
-    if (targetPath === '/cockpit-app.html') {
-      const siteParam = (url.searchParams.get('site') || 'preview-holz-susi').replace(/^sites\//, '');
-      targetPath = `/${siteParam}/cockpit.html`;
-    } else if (targetPath.startsWith('/sites/preview-')) {
-      targetPath = targetPath.replace(/^\/sites\//, '/');
-    } else if (targetPath.startsWith('/preview-')) {
-      targetPath = targetPath;
-    } else if (targetPath === '/' || targetPath === '') {
-      targetPath = '/webpilot/';
-    } else if (!targetPath.startsWith('/webpilot')) {
-      targetPath = `/webpilot${targetPath}`;
-    }
-
-    if (!isCockpitSpecial && !targetPath.startsWith('/preview-')) {
-      const relPath = url.pathname.startsWith('/webpilot/')
-        ? (url.pathname.slice('/webpilot'.length) || '/')
-        : (url.pathname === '/webpilot' ? '/' : (url.pathname || '/'));
-      const wpRedir = resolveTenantRedirect('webpilot', relPath, url, '');
-      if (wpRedir) return wpRedir;
-      if ((relPath === '/' || relPath === '/index.html') && wantsMarkdownNegotiation(context.request)) {
-        const mdRes = await serveMarkdownTwin(context, 'webpilot', url);
-        if (mdRes) return mdRes;
-      }
-    }
-
-    const rewriteUrl = new URL(targetPath, url.origin);
-    rewriteUrl.search = url.search;
-    const response = await context.env.ASSETS.fetch(new Request(rewriteUrl, context.request));
-
-    if (response.status === 404) {
-      if (targetPath.startsWith('/preview-')) {
-        const pFolder = targetPath.split('/').filter(Boolean)[0] || '';
-        return serveTenant404(context, pFolder, url, pFolder ? `/${pFolder}/` : '/');
-      }
+    let decodedPath = url.pathname || '/';
+    try {
+      decodedPath = decodeURIComponent(decodedPath);
+    } catch {
       return serveTenant404(context, 'webpilot', url, '/');
     }
-
-    if ([301, 302, 307, 308].includes(response.status)) {
-      const loc = response.headers.get('location');
-      if (loc && loc.startsWith('/webpilot')) {
-        const cleanLoc = loc.replace(/^\/webpilot/, '') || '/';
-        const newHeaders = new Headers(response.headers);
-        newHeaders.set('location', cleanLoc);
-        return new Response(response.body, {
-          status: response.status,
-          headers: newHeaders
-        });
-      }
+    if (decodedPath.includes('\x00') || decodedPath.includes('\\')) {
+      return serveTenant404(context, 'webpilot', url, '/');
     }
+    const rawSegments = decodedPath.split('/').filter(Boolean);
+    if (rawSegments.some((seg) => seg === '.' || seg === '..')) {
+      return serveTenant404(context, 'webpilot', url, '/');
+    }
+    const normPath = decodedPath.replace(/\/{2,}/g, '/') || '/';
+    const lowerPath = normPath.toLowerCase();
+    const firstSeg = (normPath.split('/').filter(Boolean)[0] || '').toLowerCase();
 
-    if (response.status === 200 && !isCockpitSpecial && !targetPath.startsWith('/preview-') && url.pathname !== '/404.html' && !url.pathname.endsWith('/404.html')) {
-      const ct = (response.headers.get('content-type') || '').toLowerCase();
-      if (ct.includes('text/html')) {
-        const newHeaders = new Headers(response.headers);
-        appendDiscoveryLinkHeader(newHeaders, '');
-        if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/webpilot' || url.pathname === '/webpilot/') {
-          newHeaders.append('Vary', 'Accept');
+    // 1. Interne Repo-/Systempfade fail-closed blocken (gemeinsame Blocklist)
+    if (BLOCKED_INTERNAL_EXT_RE.test(lowerPath) || BLOCKED_INTERNAL_ROOTS.has(firstSeg)) {
+      return new Response('Not Found', {
+        status: 404,
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'no-store'
         }
+      });
+    }
+
+    // 2. API-Endpunkte zwingend durchlassen (fuer /login/ und Cockpits auf webpilot.magnet-xs.ch)
+    if (lowerPath === '/api' || lowerPath.startsWith('/api/')) {
+      return context.next();
+    }
+
+    // 3. Zentrales Login-Portal mit Clickjacking- & No-Store-Schutz erhalten
+    if (lowerPath === '/login' || lowerPath.startsWith('/login/')) {
+      const loginRes = await context.next();
+      const hdrs = new Headers(loginRes.headers);
+      hdrs.set('X-Frame-Options', 'DENY');
+      hdrs.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+      return new Response(loginRes.body, {
+        status: loginRes.status,
+        statusText: loginRes.statusText,
+        headers: hdrs
+      });
+    }
+
+    // 4. Partner-Portal-Fallback -> kanonisches Partner-Studio
+    if (lowerPath === '/partner' || lowerPath.startsWith('/partner/')) {
+      return Response.redirect(`https://vorschau.magnet-xs.ch/partner/${url.search}`, 302);
+    }
+
+    // 5. Operative Cockpits & Previews erhalten (exaktes Cockpit-Matching, kanonischer lowercase-Slug)
+    const isCockpitApp = (
+      lowerPath === '/cockpit-app.html' ||
+      lowerPath === '/webpilot/cockpit-app.html'
+    );
+    const isCockpitPath = (
+      lowerPath.endsWith('/cockpit') ||
+      lowerPath.endsWith('/cockpit/') ||
+      lowerPath.endsWith('/cockpit.html')
+    );
+    const isCockpitSpecial = isCockpitApp || isCockpitPath;
+    const isPreviewPath = (
+      lowerPath.startsWith('/sites/preview-') ||
+      lowerPath.startsWith('/preview-')
+    );
+
+    if (isCockpitSpecial || isPreviewPath) {
+      const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
+      let targetPath = normPath;
+      let boundSlug = '';
+
+      if (isCockpitApp) {
+        const canonicalSite = (url.searchParams.get('site') || url.searchParams.get('client') || 'preview-holz-susi')
+          .replace(/^sites\//i, '').trim().toLowerCase();
+        if (!SLUG_RE.test(canonicalSite)) {
+          return serveTenant404(context, 'webpilot', url, '/');
+        }
+        const denyRes = await enforceWebPilotEdgeAuth(context, url, 'cockpit', canonicalSite);
+        if (denyRes) return denyRes;
+        targetPath = `/${canonicalSite}/cockpit.html`;
+        boundSlug = canonicalSite;
+      } else if (isCockpitPath) {
+        const strippedPath = normPath.replace(/^\/sites\//i, '/');
+        const pathParts = strippedPath.split('/').filter(Boolean);
+        if (pathParts.length < 2) {
+          return serveTenant404(context, 'webpilot', url, '/');
+        }
+        const pathSlug = (pathParts[0] || '').toLowerCase();
+        if (!SLUG_RE.test(pathSlug)) {
+          return serveTenant404(context, 'webpilot', url, '/');
+        }
+        const denyRes = await enforceWebPilotEdgeAuth(context, url, 'cockpit', pathSlug);
+        if (denyRes) return denyRes;
+        targetPath = `/${pathSlug}/cockpit.html`;
+        boundSlug = pathSlug;
+      } else {
+        if (lowerPath.startsWith('/sites/preview-')) {
+          targetPath = normPath.replace(/^\/sites\//i, '/');
+        }
+        const tParts = targetPath.split('/').filter(Boolean);
+        boundSlug = (tParts[0] || '').toLowerCase();
+        const lastSeg = (tParts[tParts.length - 1] || '').toLowerCase();
+        if (BLOCKED_TENANT_META_FILES.has(lastSeg)) {
+          return new Response('Not Found', {
+            status: 404,
+            headers: {
+              'Content-Type': 'text/plain; charset=utf-8',
+              'Cache-Control': 'no-store'
+            }
+          });
+        }
+      }
+
+      const fetchAssetFollowClean = async (assetPath, allowedSlug) => {
+        const curUrl = new URL(assetPath, url.origin);
+        let res = await context.env.ASSETS.fetch(new Request(curUrl, context.request));
+        if ([301, 302, 307, 308].includes(res.status)) {
+          const loc = res.headers.get('location');
+          if (loc) {
+            try {
+              const nextUrl = new URL(loc, url.origin);
+              const nextLowerPath = nextUrl.pathname.toLowerCase();
+              const nextParts = nextLowerPath.split('/').filter(Boolean);
+              const nextLastSeg = nextParts.length > 0 ? nextParts[nextParts.length - 1] : '';
+              if (
+                nextUrl.origin === url.origin &&
+                allowedSlug &&
+                nextLowerPath.startsWith(`/${allowedSlug}/`) &&
+                !BLOCKED_INTERNAL_EXT_RE.test(nextLowerPath) &&
+                !BLOCKED_TENANT_META_FILES.has(nextLastSeg)
+              ) {
+                res = await context.env.ASSETS.fetch(new Request(nextUrl, context.request));
+              }
+            } catch {}
+          }
+        }
+        return res;
+      };
+
+      const response = await fetchAssetFollowClean(targetPath, boundSlug);
+      if (response.status === 404) {
+        if (targetPath.toLowerCase().startsWith('/preview-')) {
+          const pFolder = targetPath.split('/').filter(Boolean)[0] || '';
+          return serveTenant404(context, pFolder, url, pFolder ? `/${pFolder}/` : '/');
+        }
+        return serveTenant404(context, 'webpilot', url, '/');
+      }
+      if (isCockpitSpecial) {
+        const cHdrs = new Headers(response.headers);
+        cHdrs.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+        cHdrs.delete('ETag');
         return new Response(response.body, {
           status: response.status,
-          headers: newHeaders
+          statusText: response.statusText,
+          headers: cHdrs
         });
       }
+      return response;
     }
-    return response;
+
+    // 6. Alle Marketing-Pfade kanonisch per 301 -> https://fastsite.ch/ (Boundary-sicherer /webpilot-Strip)
+    let redirectPath = normPath;
+    if (lowerPath === '/webpilot' || lowerPath.startsWith('/webpilot/')) {
+      redirectPath = redirectPath.replace(/^\/webpilot(?=\/|$)/i, '') || '/';
+    }
+    if (redirectPath.toLowerCase() === '/index.html') {
+      redirectPath = '/';
+    } else if (redirectPath.toLowerCase().endsWith('/index.html')) {
+      redirectPath = redirectPath.slice(0, -'index.html'.length);
+    }
+    return Response.redirect(`https://fastsite.ch${redirectPath}${url.search}`, 301);
   }
 
   // Pfad-Analyse für Mandanten
@@ -1176,13 +1282,8 @@ async function handleRequestCore(context) {
 
   // Default-Deny für interne Repo-/Systemdateien (Markdown, Logs, Python, Configs, Templates, Scripts)
   const lowerRoot = rootSegment.toLowerCase();
-  const BLOCKED_INTERNAL_ROOTS = new Set([
-    'scripts', 'templates', 'config', 'artifacts', 'leads',
-    'team_submissions', 'visual-dna', 'partner-jobs', 'staging-mxs-talent', 'unsere-stellen',
-    'functions', 'version', 'version.json', '_headers', 'bilder.json', 'stellen.json'
-  ]);
   if (
-    /\.(?:md|log|py|sh|bak|sql|env|toml|yaml|yml)$/i.test(url.pathname) ||
+    BLOCKED_INTERNAL_EXT_RE.test(url.pathname) ||
     BLOCKED_INTERNAL_ROOTS.has(lowerRoot)
   ) {
     return new Response('Not Found', {
