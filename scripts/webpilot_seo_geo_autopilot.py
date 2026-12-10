@@ -174,7 +174,7 @@ SITE_SEO_PROFILES = {
     },
     "webpilot": {
         "schema_type": "ProfessionalService",
-        "company_name": "WebPilot · magnet-Xs gmbh",
+        "company_name": "FastSite · magnet-Xs gmbh",
         "legal_name": "magnet-Xs gmbh",
         "city": "Zofingen",
         "canton": "AG",
@@ -186,7 +186,7 @@ SITE_SEO_PROFILES = {
         "source_url": "https://webpilot.magnet-xs.ch/",
         "hero_image": "images/hero.jpg",
         "summary_2s": (
-            "WebPilot (ein Produkt der magnet-Xs gmbh in 4800 Zofingen AG) ist die pfeilschnelle Schweizer Web- "
+            "FastSite (ein Produkt der magnet-Xs gmbh in 4800 Zofingen AG) ist die pfeilschnelle Schweizer Web- "
             "und KI-Plattform für KMU, Handwerksbetriebe, Praxen, Sportvereine und Partner-Agenturen mit "
             "Zwei-Wege-Freiheit: Kunden passen ihre Webseite entweder selbst in 10 Sekunden im Browser über das "
             "Studio Cockpit v4.0 und Kunden-Cockpit Light für CHF 0.— pro Änderung an oder wählen die "
@@ -209,23 +209,23 @@ SITE_SEO_PROFILES = {
         ],
         "core_faqs": [
             (
-                "Was bedeutet die Zwei-Wege-Freiheit bei WebPilot?",
-                "Bei WebPilot entscheiden Sie frei, wer am Steuer sitzt: Im Weg A bewirtschaften Macher, Teams und Vereine ihre Webseite selbst über das Kunden-Cockpit Light (Texte und Preise in 10 Sek. im Browser ändern) oder das Studio Cockpit v4.0 inklusive Übernahme eigener Text- und KI-Entwürfe für CHF 0.— pro Änderung. Im Weg B übernehmen unsere angeschlossenen Schweizer Partner-Agenturen Aufbau und laufende Änderungen auf Zuruf per WhatsApp im Sorglos-Paket. Beide Wege sind jederzeit frei kombinierbar."
+                "Was bedeutet die Zwei-Wege-Freiheit bei FastSite?",
+                "Bei FastSite entscheiden Sie frei, wer am Steuer sitzt: Im Weg A bewirtschaften Macher, Teams und Vereine ihre Webseite selbst über das Kunden-Cockpit Light (Texte und Preise in 10 Sek. im Browser ändern) oder das Studio Cockpit v4.0 inklusive Übernahme eigener Text- und KI-Entwürfe für CHF 0.— pro Änderung. Im Weg B übernehmen unsere angeschlossenen Schweizer Partner-Agenturen Aufbau und laufende Änderungen auf Zuruf per WhatsApp im Sorglos-Paket. Beide Wege sind jederzeit frei kombinierbar."
             ),
             (
-                "Was kostet eine WebPilot-Webseite und wie funktioniert das 2-Wege-Preismodell?",
+                "Was kostet eine FastSite-Webseite und wie funktioniert das 2-Wege-Preismodell?",
                 "Sie wählen zwischen zwei Zahlungswegen: Beim Einmal-Modell liegt der schlüsselfertige Aufbau für kompakte Seiten, Praxen und Vereine ab CHF 2'950.— einmalig (bzw. ab CHF 3'950.— für Mehrsparten-KMU und Grossvereine) plus CHF 35.— / Mt. (Basis) bzw. CHF 45.— / Mt. (Smart-Formular & PDF-Pro). Beim All-in-Monatsmodell ohne Start-Hürde zahlen Sie im 1. Jahr ab CHF 280.— / Monat (Aufbau bereits komplett eingerechnet), und ab dem 2. Jahr fällt der Preis automatisch auf nur noch CHF 35.— bzw. 45.— / Monat."
             ),
             (
                 "Was ist in den beiden Monats-Stufen (CHF 35.— Basis vs. CHF 45.— Smart-Formular & PDF-Pro) enthalten?",
-                "In WebPilot Basis (CHF 35.— / Monat) sind schnelles Schweizer Hosting in Zürich und Genf inklusive SSL ohne überraschende Update- oder Wartungsrechnungen, der volle Zugang zum Studio Cockpit v4.0 und Kunden-Cockpit Light (CHF 0.— Lizenz), die automatische Aufbereitung für Google und moderne KI-Suchen sowie ein einfaches Standard-Kontaktformular (Name, Kontakt, Nachricht direkt per E-Mail ans Büro) enthalten. Im Tarif WebPilot Smart-Formular & PDF-Pro (CHF 45.— / Monat, nur + CHF 10.— / Mt. statt CHF 195.— bis 295.—/Mt. bei separaten Formular-Anbietern) kommt der laufende Betrieb für geführte, mehrstufige Anfrage-, Offerten-, Bewerbungs- oder Vereinsformulare mit Handy-Foto-Upload, Sparten-/Mitarbeiter-Routing, druckfertigem 1-Seiten-A4-PDF inklusive 2 QR-Codes und WhatsApp-Sofortmeldung hinzu. Individuelle oder besonders umfangreiche Spezial-Formulare richten wir einmalig nach Aufwand passgenau ein."
+                "In FastSite Basis (CHF 35.— / Monat) sind schnelles Schweizer Hosting in Zürich und Genf inklusive SSL ohne überraschende Update- oder Wartungsrechnungen, der volle Zugang zum Studio Cockpit v4.0 und Kunden-Cockpit Light (CHF 0.— Lizenz), die automatische Aufbereitung für Google und moderne KI-Suchen sowie ein einfaches Standard-Kontaktformular (Name, Kontakt, Nachricht direkt per E-Mail ans Büro) enthalten. Im Tarif FastSite Smart-Formular & PDF-Pro (CHF 45.— / Monat, nur + CHF 10.— / Mt. statt CHF 195.— bis 295.—/Mt. bei separaten Formular-Anbietern) kommt der laufende Betrieb für geführte, mehrstufige Anfrage-, Offerten-, Bewerbungs- oder Vereinsformulare mit Handy-Foto-Upload, Sparten-/Mitarbeiter-Routing, druckfertigem 1-Seiten-A4-PDF inklusive 2 QR-Codes und WhatsApp-Sofortmeldung hinzu. Individuelle oder besonders umfangreiche Spezial-Formulare richten wir einmalig nach Aufwand passgenau ein."
             ),
             (
-                "Wie sorgt WebPilot dafür, dass meine Firma bei Google und in modernen KI-Suchen gefunden wird?",
+                "Wie sorgt FastSite dafür, dass meine Firma bei Google und in modernen KI-Suchen gefunden wird?",
                 "Ihre Webseite bereitet alle Leistungen, häufigen Kundenfragen, Bilder und regionalen Angaben bei jedem Speichervorgang im Hintergrund automatisch so auf, dass Kunden Ihren Betrieb sowohl bei Google als auch in modernen KI-Suchmaschinen sofort finden – ganz ohne teure monatliche SEO-Zusatzpakete."
             ),
             (
-                "Wie funktioniert das WebPilot Partner-Programm für Agenturen, Marketing-Berater und Webdesigner?",
+                "Wie funktioniert das FastSite Partner-Programm für Agenturen, Marketing-Berater und Webdesigner?",
                 "Angeschlossene Partner reichen im Partner-Studio einfach die bestehende Kunden-URL ein und erhalten innerhalb von 24 Stunden eine interaktive Zeigeversion samt Vorher/Nachher-Beweis-PDF. Das Studio Cockpit v4.0 steht Partnern für alle Kundenprojekte kostenlos (CHF 0.— Lizenzgebühr) zur Verfügung, und 100 % der laufenden Kundenbetreuung und Änderungspakete verbleiben auf der eigenen Rechnung des Partners."
             )
         ]
@@ -2836,7 +2836,8 @@ def generate_llms_txt(profile: dict, pages_intel: list[dict], human_now: str) ->
         lines.append(f"- **E-Mail:** {profile['email']}")
     if profile.get("source_url"):
         lines.append(f"- **Offizielle Website:** {profile['source_url']}")
-    lines.append(f"- **WebPilot Live-URL:** {profile['public_base_url']}")
+    live_label = "FastSite Live-URL" if profile.get("base_slug") == "webpilot" else "WebPilot Live-URL"
+    lines.append(f"- **{live_label}:** {profile['public_base_url']}")
     if profile.get("uid"):
         lines.append(f"- **UID / Verbandsnummer:** {profile['uid']}")
     lines.append(f"- **Einzugsgebiet & Region:** {', '.join(profile.get('area_served', []))}")
@@ -2973,8 +2974,9 @@ def generate_robots_txt(profile: dict) -> str:
         "Google-Extended",
         "Applebot-Extended",
     ]
+    brand_prefix = "FastSite" if profile.get("base_slug") == "webpilot" else "WebPilot"
     lines = [
-        f"# WebPilot Auto-SEO & GEO robots.txt – {profile['company_name']} ({profile['city']})",
+        f"# {brand_prefix} Auto-SEO & GEO robots.txt – {profile['company_name']} ({profile['city']})",
     ]
     for b in bots:
         lines.extend([
@@ -3086,7 +3088,7 @@ def generate_404_html(profile: dict, site_dir: Path) -> str:
     # 4. Markenname, Logo & Google Fonts ohne JetBrains Mono (#UI-01 Pt 4)
     comp_short = _ss(profile.get("company_name") or site_dir.name).split("\u2014")[0].split("·")[0].strip()
     if site_dir.name == "webpilot":
-        comp_short = "WebPilot"
+        comp_short = "FastSite"
     legal_footer = _ss(profile.get("legal_name") or comp_short)
     city_str = _ss(profile.get("city") or "")
     footer_line = f"{legal_footer} · {profile['postal_code']} {city_str}".strip() if profile.get("postal_code") and city_str else (f"{legal_footer} · {city_str}".strip(" ·"))
@@ -3095,12 +3097,14 @@ def generate_404_html(profile: dict, site_dir: Path) -> str:
     if site_dir.name == "webpilot":
         logo_html = (
             '<svg width="32" height="32" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
-            '<defs><linearGradient id="wpDelta404" x1="20" y1="80" x2="85" y2="20" gradientUnits="userSpaceOnUse">'
-            '<stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#fbbf24"/>'
+            '<defs><linearGradient id="wpDelta404" x1="20" y1="20" x2="80" y2="80" gradientUnits="userSpaceOnUse">'
+            '<stop offset="0%" stop-color="#FCD34D"/><stop offset="100%" stop-color="#F59E0B"/>'
             '</linearGradient></defs>'
-            '<path d="M18 76L82 22L54 82L46 58L18 76Z" fill="url(#wpDelta404)"/>'
+            '<path d="M50 16 L18 78 L50 62 L82 78 L50 16 Z" fill="url(#wpDelta404)"/>'
+            '<path d="M50 16 L50 62 L82 78 L50 16 Z" fill="#D97706"/>'
+            '<circle cx="50" cy="46" r="4" fill="#FFFFFF"/>'
             '</svg>'
-            '<span class="err-brand-name">WebPilot</span>'
+            '<span class="err-brand-name">Fast<span style="color:#f59e0b;">Site</span></span>'
         )
     else:
         body_m = re.search(r"<body[^>]*>([\s\S]{0,6000})", idx_html, re.I)

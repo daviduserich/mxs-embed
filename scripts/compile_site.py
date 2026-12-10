@@ -185,7 +185,8 @@ def compile_site_dir(site_dir: Path, lang: str = "de", dry_run: bool = False) ->
     from sync_company_slots import compute_derived_fields
     slot_data = compute_derived_fields(company_dict)
 
-    html_files = sorted(site_dir.glob("*.html"))
+    skip_names = {"cockpit.html", "onboarding.html", "cockpit-app.html"}
+    html_files = sorted(hf for hf in site_dir.glob("*.html") if hf.name not in skip_names)
     total_stats = {
         "site": site_dir.name,
         "lang": lang,
@@ -225,7 +226,7 @@ def compile_site_dir(site_dir: Path, lang: str = "de", dry_run: bool = False) ->
                 r_data = json.loads(ipa.LEAD_ROUTING_FILE.read_text(encoding="utf-8"))
                 cfg = ipa.SHOWCASE_CONFIGS[site_dir.name]
                 partner = ipa.load_partner_for_showcase(r_data, cfg["routing_slug"])
-                for hf in sorted(p for p in site_dir.glob("*.html") if p.name != "cockpit.html"):
+                for hf in sorted(p for p in site_dir.glob("*.html") if p.name not in skip_names):
                     if ipa.process_html_file(hf, partner, cfg):
                         total_stats["files_modified"] += 1
         except Exception:

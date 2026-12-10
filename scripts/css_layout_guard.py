@@ -83,7 +83,7 @@ def enforce_site_css_parity(site_dir: Path, auto_fix: bool = True) -> dict:
     index_defined = extract_defined_classes(index_css)
 
     for hf in sorted(site_dir.glob("*.html")):
-        if hf.name in ("cockpit.html", "onboarding.html"):
+        if hf.name in ("cockpit.html", "onboarding.html", "cockpit-app.html"):
             continue
         html = hf.read_text(encoding="utf-8")
         # Skip redirect stubs without <style>

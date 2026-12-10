@@ -98,7 +98,7 @@ PUBLIC_CLOUDFLARE_SLUG_MAP = {
     "preview-birchmeier": ("vorschau.magnet-xs.ch", "birchmeier"),
     "hiltbrand": ("embed.magnet-xs.ch", "hiltbrand"),
     "zurbuchen": ("embed.magnet-xs.ch", "zurbuchen"),
-    "webpilot": ("vorschau.magnet-xs.ch", "webpilot"),
+    "webpilot": ("webpilot.magnet-xs.ch", "webpilot"),
 }
 
 CURATED_COMPANY_NAMES = {
@@ -132,7 +132,7 @@ CURATED_COMPANY_NAMES = {
     "preview-joma": ("JOMA Solar GmbH (Vollversion)", "Wettingen AG"),
     "preview-joma-v2": ("JOMA Solar GmbH (Zeigeversion v2)", "Wettingen AG"),
     "preview-scfulenbach": ("SC Fulenbach", "Fulenbach SO"),
-    "webpilot": ("WebPilot Plattform · magnet-Xs gmbh", "Zofingen AG"),
+    "webpilot": ("FastSite · magnet-Xs gmbh", "Zofingen AG"),
 }
 
 FALLBACK_JOB_META = {

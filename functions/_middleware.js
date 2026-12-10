@@ -837,6 +837,20 @@ async function handleRequestCore(context) {
     return handleUnsereStellenRequest(context, url, hostname);
   }
 
+  // -0.5. Kanonische 301-Schutz-Weiterleitung aller FastSite Alias- & Schutz-Hosts -> https://fastsite.ch
+  const FASTSITE_REDIRECT_HOSTS = new Set([
+    'www.fastsite.ch',
+    'fastsites.ch',
+    'www.fastsites.ch',
+    'magnetweb.ch',
+    'www.magnetweb.ch',
+    'webmagnet.ch',
+    'www.webmagnet.ch'
+  ]);
+  if (FASTSITE_REDIRECT_HOSTS.has(hostname)) {
+    return Response.redirect(`https://fastsite.ch${url.pathname}${url.search}`, 301);
+  }
+
   // 0. Kontaktformular-Edge-Relay (/api/contact -> GCF_contact_form)
   if (url.pathname === '/api/contact') {
     if (context.request.method === 'OPTIONS') {
@@ -940,6 +954,110 @@ async function handleRequestCore(context) {
         const newHeaders = new Headers(response.headers);
         appendDiscoveryLinkHeader(newHeaders, '');
         if (isRootHtmlRoute) {
+          newHeaders.append('Vary', 'Accept');
+        }
+        return new Response(response.body, {
+          status: response.status,
+          headers: newHeaders
+        });
+      }
+    }
+    return response;
+  }
+
+  // 1b-pre. Hostname: fastsite.ch (Fail-Closed Marketing-Perimeter -> nur /webpilot/* ohne Cockpit/Previews/API)
+  if (hostname === 'fastsite.ch') {
+    let decodedPath = url.pathname || '/';
+    try {
+      decodedPath = decodeURIComponent(decodedPath);
+    } catch {
+      return serveTenant404(context, 'webpilot', url, '/');
+    }
+    if (decodedPath.includes('\x00') || decodedPath.includes('\\')) {
+      return serveTenant404(context, 'webpilot', url, '/');
+    }
+    const rawSegments = decodedPath.split('/').filter(Boolean);
+    if (rawSegments.some((seg) => seg === '.' || seg === '..')) {
+      return serveTenant404(context, 'webpilot', url, '/');
+    }
+    const normPath = decodedPath.replace(/\/{2,}/g, '/') || '/';
+    const lowerPath = normPath.toLowerCase();
+
+    if (
+      lowerPath === '/api' ||
+      lowerPath.startsWith('/api/') ||
+      lowerPath.startsWith('/preview-') ||
+      lowerPath.startsWith('/sites/preview-') ||
+      lowerPath === '/webpilot' ||
+      lowerPath.startsWith('/webpilot/') ||
+      lowerPath === '/login' ||
+      lowerPath.startsWith('/login/') ||
+      lowerPath.startsWith('/login.') ||
+      lowerPath.includes('cockpit')
+    ) {
+      return serveTenant404(context, 'webpilot', url, '/');
+    }
+
+    const relPath = normPath === '' ? '/' : normPath;
+    const fsRedir = resolveTenantRedirect('webpilot', relPath, url, '');
+    if (fsRedir) return fsRedir;
+
+    if ((relPath === '/' || relPath === '/index.html') && wantsMarkdownNegotiation(context.request)) {
+      const mdRes = await serveMarkdownTwin(context, 'webpilot', url);
+      if (mdRes) return mdRes;
+    }
+
+    const targetPath = relPath === '/' ? '/webpilot/' : `/webpilot${relPath.startsWith('/') ? relPath : `/${relPath}`}`;
+    const rewriteUrl = new URL(targetPath, url.origin);
+    rewriteUrl.search = url.search;
+    const resolvedAssetPath = rewriteUrl.pathname;
+
+    if (
+      rewriteUrl.origin !== url.origin ||
+      !resolvedAssetPath.startsWith('/webpilot/') ||
+      resolvedAssetPath.toLowerCase().includes('cockpit')
+    ) {
+      return serveTenant404(context, 'webpilot', url, '/');
+    }
+
+    const response = await context.env.ASSETS.fetch(new Request(rewriteUrl, context.request));
+
+    if (response.status === 404) {
+      return serveTenant404(context, 'webpilot', url, '/');
+    }
+
+    if ([301, 302, 307, 308].includes(response.status)) {
+      const loc = response.headers.get('location');
+      if (loc) {
+        let cleanLoc = loc;
+        if (cleanLoc.startsWith('/webpilot')) {
+          cleanLoc = cleanLoc.replace(/^\/webpilot/, '') || '/';
+        } else {
+          try {
+            const locUrl = new URL(cleanLoc, url.origin);
+            if (locUrl.origin === url.origin && locUrl.pathname.startsWith('/webpilot')) {
+              locUrl.pathname = locUrl.pathname.replace(/^\/webpilot/, '') || '/';
+              cleanLoc = locUrl.toString();
+            }
+          } catch {}
+        }
+        if (cleanLoc !== loc) {
+          const newHeaders = new Headers(response.headers);
+          newHeaders.set('location', cleanLoc);
+          return new Response(response.body, {
+            status: response.status,
+            headers: newHeaders
+          });
+        }
+      }
+    }
+
+    if (response.status === 200 && url.pathname !== '/404.html' && !url.pathname.endsWith('/404.html')) {
+      const ct = (response.headers.get('content-type') || '').toLowerCase();
+      if (ct.includes('text/html')) {
+        const newHeaders = new Headers(response.headers);
+        appendDiscoveryLinkHeader(newHeaders, '');
+        if (relPath === '/' || relPath === '/index.html') {
           newHeaders.append('Vary', 'Accept');
         }
         return new Response(response.body, {
