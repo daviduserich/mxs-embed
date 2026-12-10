@@ -589,8 +589,8 @@ async function main() {
           body: JSON.stringify({
             ok: true,
             file_sha256: '0'.repeat(64),
-            stage_a_email: 'anfrage@webpilot-mail.ch',
-            stage_a_domain: 'webpilot-mail.ch',
+            stage_a_email: 'anfrage@fastsite-mail.ch',
+            stage_a_domain: 'fastsite-mail.ch',
             tenants: [
               {
                 base_slug: 'hochuli',
@@ -623,7 +623,7 @@ async function main() {
                 route_confirmation_overrides: [],
                 sender_mode: 'alias',
                 alias_local: 'joma',
-                sender_email: 'joma@webpilot-mail.ch',
+                sender_email: 'joma@fastsite-mail.ch',
                 sender_display_name: 'JOMA Solar GmbH',
                 reply_to: 'anfragen@joma-solar.ch',
                 send_customer_confirmation: 'on'

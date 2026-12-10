@@ -50,7 +50,7 @@ def _load_supabase_creds() -> tuple[str, str]:
 
 SUPABASE_URL, SUPABASE_KEY = _load_supabase_creds()
 
-DEFAULT_STAGE_A_FROM = "anfrage@webpilot-mail.ch"
+DEFAULT_STAGE_A_FROM = "anfrage@fastsite-mail.ch"
 MAX_RESEND_PDF_BYTES = 4 * 1024 * 1024
 _SYNTHETIC_DOMAINS = (
     "example.com",
@@ -438,7 +438,7 @@ def _deliver_email(
         if log_fn:
             log_fn("webpilot-lead", "EMAIL_STAGE_B_FALLBACK", "WARN", f"from={stage_b_email} code={code_b} err={err_b}")
 
-    # Versuch 2: Resend Stufe A (Standard anfrage@webpilot-mail.ch)
+    # Versuch 2: Resend Stufe A (Standard anfrage@fastsite-mail.ch)
     if resend_api_key:
         ok_a, code_a, err_a = _send_via_resend(
             api_key=resend_api_key,

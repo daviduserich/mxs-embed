@@ -2293,7 +2293,7 @@
                     </svg>
                     <span>Standard (Stufe A)</span>
                   </span>
-                  <span class="le-mode-desc">Zentraler verifizierter WebPilot-Absender (anfrage@webpilot-mail.ch). Sofort einsatzbereit ohne DNS-Setup.</span>
+                  <span class="le-mode-desc">Zentraler verifizierter FastSite-Absender (anfrage@fastsite-mail.ch). Sofort einsatzbereit ohne DNS-Setup.</span>
                 </label>
 
                 <label class="le-mode-card" data-mode="alias" for="leadEmailModeAlias">
@@ -2305,7 +2305,7 @@
                     </svg>
                     <span>Firmen-Alias</span>
                   </span>
-                  <span class="le-mode-desc">Eigener Kurzname unter webpilot-mail.ch (z. B. firma@webpilot-mail.ch). Keine Kunden-DNS nötig.</span>
+                  <span class="le-mode-desc">Eigener Kurzname unter fastsite-mail.ch (z. B. firma@fastsite-mail.ch). Keine Kunden-DNS nötig.</span>
                 </label>
 
                 <label class="le-mode-card" data-mode="custom_domain" for="leadEmailModeCustom">
@@ -2327,7 +2327,7 @@
                 </label>
                 <div class="le-alias-row">
                   <input type="text" id="leadEmailAliasLocal" placeholder="z. B. hochuli" maxlength="63" autocomplete="off">
-                  <span id="leadEmailAliasSuffix" class="le-alias-suffix">@webpilot-mail.ch</span>
+                  <span id="leadEmailAliasSuffix" class="le-alias-suffix">@fastsite-mail.ch</span>
                 </div>
               </div>
 
@@ -2351,7 +2351,7 @@
                 </div>
                 <label class="le-checkbox-label" for="leadEmailDomainVerifiedChk">
                   <input type="checkbox" id="leadEmailDomainVerifiedChk">
-                  <span>Ich bestätige, dass diese Kundendomain im Resend-Dashboard (eu-west-1) vollständig verifiziert ist. Bei einem späteren DNS-Ausfall greift automatisch das Stufe-A-Failover (anfrage@webpilot-mail.ch).</span>
+                  <span>Ich bestätige, dass diese Kundendomain im Resend-Dashboard (eu-west-1) vollständig verifiziert ist. Bei einem späteren DNS-Ausfall greift automatisch das Stufe-A-Failover (anfrage@fastsite-mail.ch).</span>
                 </label>
               </div>
             </div>
@@ -2391,7 +2391,7 @@
               <div id="leadEmailPreviewBox" class="le-preview-box" aria-live="polite">
                 <div class="le-preview-row">
                   <span class="le-preview-key">From (Absender)</span>
-                  <span class="le-preview-val" id="lePrevFrom">anfrage@webpilot-mail.ch</span>
+                  <span class="le-preview-val" id="lePrevFrom">anfrage@fastsite-mail.ch</span>
                 </div>
                 <div class="le-preview-row">
                   <span class="le-preview-key">Reply-To (Kunden-Bestätigung)</span>
@@ -5512,8 +5512,8 @@
           isSaving: false,
           isCheckingDkim: false,
           fileSha256: "",
-          stageAEmail: "anfrage@webpilot-mail.ch",
-          stageADomain: "webpilot-mail.ch",
+          stageAEmail: "anfrage@fastsite-mail.ch",
+          stageADomain: "fastsite-mail.ch",
           tenants: [],
           selectedSlug: "",
           senderMode: "default",
@@ -5826,8 +5826,8 @@
             }
             state.loaded = true;
             state.fileSha256 = data.file_sha256 || "";
-            state.stageAEmail = data.stage_a_email || "anfrage@webpilot-mail.ch";
-            state.stageADomain = data.stage_a_domain || "webpilot-mail.ch";
+            state.stageAEmail = data.stage_a_email || "anfrage@fastsite-mail.ch";
+            state.stageADomain = data.stage_a_domain || "fastsite-mail.ch";
             state.tenants = Array.isArray(data.tenants) ? data.tenants : [];
 
             var targetSlug = o.keepSlug || state.selectedSlug;
@@ -6097,8 +6097,8 @@
         window.wpSeedLeadEmailForAudit = function () {
           state.loaded = true;
           state.fileSha256 = "0000000000000000000000000000000000000000000000000000000000000000";
-          state.stageAEmail = "anfrage@webpilot-mail.ch";
-          state.stageADomain = "webpilot-mail.ch";
+          state.stageAEmail = "anfrage@fastsite-mail.ch";
+          state.stageADomain = "fastsite-mail.ch";
           state.tenants = [
             {
               base_slug: "hochuli",
@@ -6131,7 +6131,7 @@
               route_confirmation_overrides: [],
               sender_mode: "alias",
               alias_local: "joma",
-              sender_email: "joma@webpilot-mail.ch",
+              sender_email: "joma@fastsite-mail.ch",
               sender_display_name: "JOMA Solar GmbH",
               reply_to: "anfragen@joma-solar.ch",
               send_customer_confirmation: "on"
