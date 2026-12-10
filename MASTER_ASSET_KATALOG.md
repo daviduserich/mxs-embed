@@ -7,7 +7,7 @@ status: aktiv
 
 # WebPilot Bilder- und Cloudflare-Asset-Katalog (Master-Verzeichnis)
 
-> **Stand:** 10.12.2026 08:09 Uhr | **Umfang:** **39 Webseiten-Ordner** mit insgesamt **1374 lokalen Medien-Assets** (**210.99 MB**)  
+> **Stand:** 10.12.2026 09:33 Uhr | **Umfang:** **39 Webseiten-Ordner** mit insgesamt **1374 lokalen Medien-Assets** (**210.99 MB**)  
 > **Verwendung:** **🟢 994 aktiv im HTML eingebunden** · **⚪ 380 frei im Bild-Pool verfügbar** · **Externe Hotlinks: 0 (100 % lokal auf Cloudflare Edge)**  
 > **Single Source of Truth:** Automatisch generiert und nach jedem Bild-Upload, Bild-Tausch, Bild-Löschen oder Job-Abschluss live aktualisiert durch `scripts/webpilot_asset_catalog.py`.
 
@@ -54,7 +54,7 @@ status: aktiv
 | **SC Fulenbach** (Fulenbach SO) | Jenny Ettle (JE-MI) | 02.11.2026 · 17:20 Uhr | `preview-scfulenbach/` | [vorschau.magnet-xs.ch/scfulenbach/](https://vorschau.magnet-xs.ch/scfulenbach/) | 95 | 🟢 91 | ⚪ 4 | 0 | 3.14 MB |
 | **Clean Equipe GmbH · Karolina Fabic (Vollversion)** (Oberkulm AG) | Jenny Ettle (JE-MI) | 18.11.2026 · 10:09 Uhr | `preview-seit/` | [vorschau.magnet-xs.ch/seit-vollversion/](https://vorschau.magnet-xs.ch/seit-vollversion/) | 17 | 🟢 12 | ⚪ 5 | 0 | 1.45 MB |
 | **Clean Equipe GmbH · Karolina Fabic (Zeigeversion v2)** (Oberkulm AG) | Jenny Ettle (JE-MI) | 18.11.2026 · 10:09 Uhr | `preview-seit-v2/` | [vorschau.magnet-xs.ch/seit-v2/](https://vorschau.magnet-xs.ch/seit-v2/) | 17 | 🟢 9 | ⚪ 8 | 0 | 1.45 MB |
-| **FastSite · magnet-Xs gmbh** (Zofingen AG) | David Hügli (Magnet XS · Produktseite) | 02.10.2026 · 20:14 Uhr | `webpilot/` | [webpilot.magnet-xs.ch/webpilot/](https://webpilot.magnet-xs.ch/webpilot/) | 4 | 🟢 1 | ⚪ 3 | 0 | 1.01 MB |
+| **FastSite · magnet-Xs gmbh** (Zofingen AG) | David Hügli (Magnet XS · Produktseite) | 02.10.2026 · 20:14 Uhr | `webpilot/` | [fastsite.ch/webpilot/](https://fastsite.ch/webpilot/) | 4 | 🟢 1 | ⚪ 3 | 0 | 1.01 MB |
 | **Zurbuchen Holzbau AG (Karriere-Cockpit)** (Spiez BE) | David Hügli (Magnet XS · Referenz) | 17.11.2026 · 18:00 Uhr | `zurbuchen/` | [embed.magnet-xs.ch/zurbuchen/](https://embed.magnet-xs.ch/zurbuchen/) | 13 | 🟢 8 | ⚪ 5 | 0 | 0.21 MB |
 | **TOTAL (39 Webseiten)** | **Alle Partner** | **–** | `mxs-embed/*` | **Cloudflare Swiss Edge** | **1374** | **🟢 994** | **⚪ 380** | **0** | **210.99 MB** |
 
@@ -1821,16 +1821,16 @@ Alle neu hochgeladenen oder importierten Bilder und Videos werden durch `publish
 ### 3.38 FastSite · magnet-Xs gmbh (`webpilot/`)
 
 - **Angefordert von (Partner):** David Hügli (Magnet XS · Produktseite) · **Eingereicht am:** 02.10.2026 · 20:14 Uhr
-- **Cloudflare-Basis-URL:** [webpilot.magnet-xs.ch/webpilot/](https://webpilot.magnet-xs.ch/webpilot/)
+- **Cloudflare-Basis-URL:** [fastsite.ch/webpilot/](https://fastsite.ch/webpilot/)
 - **HTML-Seiten (6):** `404.html`, `angebot.html`, `index.html`, `kontakt.html`, `technologie.html`, `ueber-uns.html`
 - **Bilanz:** **4 Dateien** (1.01 MB) – **🟢 1 aktiv im HTML** | **⚪ 3 frei im Pool** | **Externe Hotlinks: 0**
 
 | Nr. | Dateiname (Lokal) | Kategorie | Auflösung & Grösse | Verwendet auf Seite(n) | SEO/GEO Alt-Text | Direkt-Link auf Cloudflare |
 |---:|---|---|---|---|---|---|
-| 1 | `images/benefits_drohne.jpg` | Referenz, Projekt & Angebot (`ref`) | 1400×1050 px · 482.5 KB (JPG) | ⚪ Frei im Pool | Benefits Drohne: Referenz, Projekt & Angebot – FastSite in Zofingen (AG) | [webpilot.magnet-xs.ch/webpilot/images/benefits_drohne.jpg](https://webpilot.magnet-xs.ch/webpilot/images/benefits_drohne.jpg) |
-| 2 | `images/hero.jpg` | Startbühne & Header (`hero`) | 1400×933 px · 160.7 KB (JPG) | 🟢 Aktiv in `angebot.html`, `index.html`, `kontakt.html`, `technologie.html`, `ueber-uns.html` | Hero: Startbühne & Header – FastSite in Zofingen (AG) | [webpilot.magnet-xs.ch/webpilot/images/hero.jpg](https://webpilot.magnet-xs.ch/webpilot/images/hero.jpg) |
-| 3 | `images/michael.jpg` | Team, Porträt & Kader (`team`) | 834×788 px · 186.7 KB (JPG) | ⚪ Frei im Pool | Michael – Persönlicher Ansprechpartner und Fachteam bei FastSite in Zofingen (AG) | [webpilot.magnet-xs.ch/webpilot/images/michael.jpg](https://webpilot.magnet-xs.ch/webpilot/images/michael.jpg) |
-| 4 | `images/stefan.jpg` | Team, Porträt & Kader (`team`) | 1400×1337 px · 204.2 KB (JPG) | ⚪ Frei im Pool | Stefan – Persönlicher Ansprechpartner und Fachteam bei FastSite in Zofingen (AG) | [webpilot.magnet-xs.ch/webpilot/images/stefan.jpg](https://webpilot.magnet-xs.ch/webpilot/images/stefan.jpg) |
+| 1 | `images/benefits_drohne.jpg` | Referenz, Projekt & Angebot (`ref`) | 1400×1050 px · 482.5 KB (JPG) | ⚪ Frei im Pool | Benefits Drohne: Referenz, Projekt & Angebot – FastSite in Zofingen (AG) – FastSite in Zofingen (AG) | [fastsite.ch/webpilot/images/benefits_drohne.jpg](https://fastsite.ch/webpilot/images/benefits_drohne.jpg) |
+| 2 | `images/hero.jpg` | Startbühne & Header (`hero`) | 1400×933 px · 160.7 KB (JPG) | 🟢 Aktiv in `angebot.html`, `index.html`, `kontakt.html`, `technologie.html`, `ueber-uns.html` | Hero: Startbühne & Header – FastSite in Zofingen (AG) – FastSite in Zofingen (AG) | [fastsite.ch/webpilot/images/hero.jpg](https://fastsite.ch/webpilot/images/hero.jpg) |
+| 3 | `images/michael.jpg` | Team, Porträt & Kader (`team`) | 834×788 px · 186.7 KB (JPG) | ⚪ Frei im Pool | Michael – Persönlicher Ansprechpartner und Fachteam bei FastSite in Zofingen (AG) – Persönlicher Ansprechpartner und Fachteam bei FastSite in Zofingen (AG) | [fastsite.ch/webpilot/images/michael.jpg](https://fastsite.ch/webpilot/images/michael.jpg) |
+| 4 | `images/stefan.jpg` | Team, Porträt & Kader (`team`) | 1400×1337 px · 204.2 KB (JPG) | ⚪ Frei im Pool | Stefan – Persönlicher Ansprechpartner und Fachteam bei FastSite in Zofingen (AG) – Persönlicher Ansprechpartner und Fachteam bei FastSite in Zofingen (AG) | [fastsite.ch/webpilot/images/stefan.jpg](https://fastsite.ch/webpilot/images/stefan.jpg) |
 
 ### 3.39 Zurbuchen Holzbau AG (Karriere-Cockpit) (`zurbuchen/`)
 

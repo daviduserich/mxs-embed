@@ -98,7 +98,7 @@ PUBLIC_CLOUDFLARE_SLUG_MAP = {
     "preview-birchmeier": ("vorschau.magnet-xs.ch", "birchmeier"),
     "hiltbrand": ("embed.magnet-xs.ch", "hiltbrand"),
     "zurbuchen": ("embed.magnet-xs.ch", "zurbuchen"),
-    "webpilot": ("webpilot.magnet-xs.ch", "webpilot"),
+    "webpilot": ("fastsite.ch", "webpilot"),
 }
 
 CURATED_COMPANY_NAMES = {

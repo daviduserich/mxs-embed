@@ -183,7 +183,7 @@ SITE_SEO_PROFILES = {
         "phone": "+41 62 752 00 00",
         "email": "info@magnet-xs.ch",
         "uid": "",
-        "source_url": "https://webpilot.magnet-xs.ch/",
+        "source_url": "https://fastsite.ch/",
         "hero_image": "images/hero.jpg",
         "summary_2s": (
             "FastSite (ein Produkt der magnet-Xs gmbh in 4800 Zofingen AG) ist die pfeilschnelle Schweizer Web- "
@@ -1118,7 +1118,7 @@ def _resolve_public_base_url(site_dir: Path) -> str:
     """Gibt die kanonische Vorschau-Basis-URL mit abschliessendem Slash zurück."""
     folder = site_dir.name
     if folder == "webpilot":
-        return "https://webpilot.magnet-xs.ch/"
+        return "https://fastsite.ch/"
     if folder == "mxs-talent":
         return "https://mxs-talent-solutions.com/"
     pub_slug = PUBLIC_SLUG_MAP.get(folder)
