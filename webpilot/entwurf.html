@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>FastSite – Entwurf V3: Swiss Engineered Websites für KMU</title>
+  <title>FastSite – Entwurf V4: Swiss Engineered Websites für KMU</title>
   <style>
     :root {
       --bg-canvas: #FAFAF8;
@@ -189,11 +189,15 @@
       color: var(--ink);
     }
 
-    .fs-review-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px 18px;
+    .fs-review-sub {
+      display: none;
+      color: var(--ink-subtle);
+    }
+
+    @media (min-width: 640px) {
+      .fs-review-sub {
+        display: inline;
+      }
     }
 
     .fs-switch-group {
@@ -230,8 +234,8 @@
 
     .review-btn.is-active {
       border-color: var(--ink);
-      background-color: var(--ink);
-      color: #FFFFFF;
+      background-color: var(--bg-card);
+      color: var(--ink);
       font-weight: 600;
     }
 
@@ -310,7 +314,7 @@
     .fs-nav {
       display: none;
       align-items: center;
-      gap: 28px;
+      gap: 26px;
       font-size: 14px;
       font-weight: 500;
     }
@@ -347,8 +351,8 @@
 
     @media (min-width: 1024px) {
       .fs-hero {
-        padding-top: 60px;
-        padding-bottom: 76px;
+        padding-top: 56px;
+        padding-bottom: 72px;
       }
     }
 
@@ -458,7 +462,7 @@
       }
     }
 
-    /* Authentic Tall iPhone Frame Component (9:19.5 proportions, height/width >= 1.85) */
+    /* Authentic Tall iPhone Frame */
     .iphone-shell {
       position: relative;
       background-color: #14171F;
@@ -473,26 +477,14 @@
       flex-shrink: 0;
     }
 
-    .iphone-shell-a {
-      width: 264px;
-      height: 506px;
-    }
-
-    .iphone-shell-b {
-      width: 272px;
-      height: 520px;
-    }
-
-    .iphone-shell-c {
-      width: 206px;
-      height: 394px;
-      border-radius: 30px;
-      padding: 8px;
+    .iphone-shell-hero {
+      width: 276px;
+      height: 536px;
     }
 
     .iphone-shell-gallery {
-      width: 212px;
-      height: 406px;
+      width: 214px;
+      height: 424px;
       border-radius: 30px;
       padding: 8px;
     }
@@ -509,7 +501,6 @@
       justify-content: space-between;
     }
 
-    .iphone-shell-c .iphone-screen,
     .iphone-shell-gallery .iphone-screen {
       border-radius: 22px;
     }
@@ -533,7 +524,6 @@
       flex-shrink: 0;
     }
 
-    .iphone-shell-c .ios-island,
     .iphone-shell-gallery .ios-island {
       width: 48px;
       height: 12px;
@@ -546,7 +536,7 @@
     }
 
     .ios-homebar-wrap {
-      padding: 8px 0 6px 0;
+      padding: 7px 0 5px 0;
       display: flex;
       justify-content: center;
       flex-shrink: 0;
@@ -560,13 +550,13 @@
       opacity: 0.28;
     }
 
-    /* Hero Stage Wrapper */
+    /* Hero Stage (Refined Variant B Locked In) */
     .hero-stage-shell {
       position: relative;
       background-color: var(--bg-stone);
       border: 1px solid var(--hairline);
       border-radius: 8px;
-      padding: 20px 14px;
+      padding: 22px 14px;
       background-image:
         radial-gradient(circle at 50% 42%, rgba(30, 58, 138, 0.08), transparent 64%),
         linear-gradient(to right, rgba(17, 19, 24, 0.028) 1px, transparent 1px),
@@ -575,185 +565,21 @@
       box-shadow:
         0 1px 0 rgba(255, 255, 255, 0.85) inset,
         0 18px 44px rgba(17, 19, 24, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
     }
 
     @media (min-width: 768px) {
       .hero-stage-shell {
-        padding: 26px 22px;
-        min-height: 558px;
+        padding: 24px 22px;
       }
-    }
-
-    /* Hero Concept A: Iconic Centered iPhone + 2 Floating Proof Cards */
-    .hero-a-wrap {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      width: 100%;
-    }
-
-    @media (min-width: 768px) {
-      .hero-a-wrap {
-        min-height: 508px;
-        justify-content: center;
-      }
-    }
-
-    .float-proof-card {
-      width: 100%;
-      max-width: 300px;
-      background-color: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid var(--hairline);
-      border-radius: 6px;
-      padding: 13px 15px;
-      box-shadow: 0 14px 34px rgba(17, 19, 24, 0.10);
-      z-index: 4;
-    }
-
-    @media (min-width: 768px) {
-      .float-proof-speed {
-        position: absolute;
-        top: 22px;
-        left: 4px;
-        width: 214px;
-      }
-
-      .float-proof-ai {
-        position: absolute;
-        bottom: 18px;
-        right: 4px;
-        width: 256px;
-        border-color: var(--ink);
-      }
-    }
-
-    /* Deep Swiss Blue Mobile Website Inside Hero iPhone */
-    .hero-phone-site {
-      background: linear-gradient(180deg, #0D1B3E 0%, #122654 55%, #0B152E 100%);
-      color: #F8FAFC;
-    }
-
-    .hp-body {
-      flex: 1;
-      padding: 12px 15px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .hp-nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .hp-kicker {
-      font-size: 9px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #93C5FD;
-      margin: 12px 0 6px 0;
-    }
-
-    .hp-title {
-      margin: 0 0 8px 0;
-      font-size: 17px;
-      font-weight: 700;
-      line-height: 1.18;
-      letter-spacing: -0.02em;
-      color: #FFFFFF;
-    }
-
-    .hp-sub {
-      margin: 0 0 12px 0;
-      font-size: 11px;
-      line-height: 1.45;
-      color: #CBD5E1;
-    }
-
-    .hp-visual {
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.35) 0%, rgba(234, 179, 8, 0.22) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 6px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-
-    .hp-stats-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .hp-stat-box {
-      background-color: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 5px;
-      padding: 8px 9px;
-    }
-
-    .hp-stat-v {
-      font-size: 13px;
-      font-weight: 700;
-      color: #FFFFFF;
-    }
-
-    .hp-stat-l {
-      font-size: 9px;
-      color: #94A3B8;
-      margin-top: 2px;
-    }
-
-    .hp-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .hp-btn-sec {
-      text-align: center;
-      padding: 9px 6px;
-      border-radius: 5px;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      background-color: rgba(255, 255, 255, 0.06);
-      font-size: 11px;
-      font-weight: 600;
-      color: #FFFFFF;
-    }
-
-    .hp-btn-pri {
-      text-align: center;
-      padding: 9px 6px;
-      border-radius: 5px;
-      background-color: #EAB308;
-      color: #0F172A;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    /* Hero Concept B: Centered Single-Line 2er-Switch + Large iPhone */
-    .hero-b-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      width: 100%;
     }
 
     .hb-switch {
       display: inline-flex;
-      background-color: rgba(228, 226, 218, 0.9);
+      background-color: rgba(228, 226, 218, 0.92);
       padding: 3px;
       border-radius: 5px;
       border: 1px solid var(--hairline);
@@ -776,6 +602,165 @@
       background-color: #FFFFFF;
       color: var(--ink);
       box-shadow: 0 1px 3px rgba(17, 19, 24, 0.10);
+    }
+
+    /* Non-overlapping Speed Proof Bar cleanly BELOW Hero iPhone */
+    .hero-speed-bar {
+      width: 100%;
+      max-width: 440px;
+      background-color: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 14px;
+      font-size: 11px;
+      color: var(--ink);
+      box-shadow: 0 4px 14px rgba(17, 19, 24, 0.05);
+    }
+
+    .hero-speed-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .hero-speed-sep {
+      color: var(--hairline);
+    }
+
+    /* Deep Swiss Blue Mobile Website Inside Hero iPhone */
+    .hero-phone-site {
+      background: linear-gradient(180deg, #0D1B3E 0%, #122654 55%, #0B152E 100%);
+      color: #F8FAFC;
+    }
+
+    .hp-body {
+      flex: 1;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hp-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .hp-kicker {
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #93C5FD;
+      margin: 10px 0 4px 0;
+    }
+
+    .hp-title {
+      margin: 0 0 6px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+
+    .hp-sub {
+      margin: 0 0 10px 0;
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: #CBD5E1;
+    }
+
+    .hp-visual {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.36) 0%, rgba(234, 179, 8, 0.24) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+    }
+
+    .hp-rating-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background-color: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 5px;
+      padding: 6px 9px;
+      margin-bottom: 8px;
+      font-size: 9.5px;
+    }
+
+    .hp-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      color: #EAB308;
+    }
+
+    .hp-services-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .hp-service-box {
+      background-color: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 5px;
+      padding: 7px 8px;
+    }
+
+    .hp-service-v {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .hp-service-l {
+      font-size: 8.5px;
+      color: #94A3B8;
+      margin-top: 2px;
+    }
+
+    .hp-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .hp-btn-sec {
+      text-align: center;
+      padding: 8px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background-color: rgba(255, 255, 255, 0.06);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .hp-btn-pri {
+      text-align: center;
+      padding: 8px 6px;
+      border-radius: 5px;
+      background-color: #EAB308;
+      color: #0F172A;
+      font-size: 10.5px;
+      font-weight: 700;
     }
 
     .hb-ai-screen {
@@ -801,69 +786,6 @@
       border: 1.5px solid #111318;
       border-radius: 6px;
       padding: 11px;
-    }
-
-    /* Hero Concept C: Clean Wide Desktop Browser + Tall Overlapping iPhone */
-    .hero-c-wrap {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-      width: 100%;
-    }
-
-    @media (min-width: 768px) {
-      .hero-c-wrap {
-        display: block;
-        min-height: 492px;
-        padding-right: 44px;
-        padding-bottom: 42px;
-      }
-    }
-
-    .hc-desktop-window {
-      width: 100%;
-      background: linear-gradient(160deg, #0D1B3E 0%, #132A60 100%);
-      color: #F8FAFC;
-      border: 1px solid #1E3A8A;
-      border-radius: 8px;
-      box-shadow: 0 18px 42px rgba(17, 19, 24, 0.14);
-      overflow: hidden;
-    }
-
-    .hc-desk-chrome {
-      height: 32px;
-      background-color: #E8E6DE;
-      border-bottom: 1px solid var(--hairline);
-      padding: 0 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .hc-desk-body {
-      padding: 20px;
-    }
-
-    @media (min-width: 768px) {
-      .hc-desk-body {
-        padding: 24px 26px 34px 26px;
-      }
-    }
-
-    .hc-phone-pos {
-      display: flex;
-      justify-content: center;
-    }
-
-    @media (min-width: 768px) {
-      .hc-phone-pos {
-        position: absolute;
-        right: 6px;
-        bottom: 6px;
-        z-index: 4;
-      }
     }
 
     /* Section 2: Visual Speed Race + Matrix (#F1F0EB) */
@@ -1241,7 +1163,7 @@
       flex-shrink: 0;
     }
 
-    /* Section 3: Dedicated Spacious Industry Gallery (#branchen, #FAFAF8) */
+    /* Section 3: Dedicated Spacious Industry Gallery (#branchen) */
     .fs-gallery-section {
       background-color: var(--bg-canvas);
       border-bottom: 1px solid var(--hairline);
@@ -1715,7 +1637,7 @@
       margin-top: 2px;
     }
 
-    /* Gallery Tall Smartphone Screen */
+    /* Richly Populated Gallery Tall Smartphone */
     .mob-wrap {
       display: flex;
       justify-content: center;
@@ -1740,7 +1662,7 @@
     }
 
     .mob-topbar {
-      padding: 8px 12px;
+      padding: 7px 11px;
       border-bottom: 1px solid var(--c-border);
       background-color: var(--c-surface);
       display: flex;
@@ -1762,7 +1684,7 @@
       width: 12px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2.5px;
       flex-shrink: 0;
     }
 
@@ -1774,36 +1696,102 @@
 
     .mob-body {
       flex: 1;
-      padding: 12px;
+      padding: 9px 11px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 7px;
     }
 
     .mob-kicker {
-      font-size: 8px;
+      font-size: 7.5px;
       font-weight: 600;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.11em;
       text-transform: uppercase;
       color: var(--c-muted);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .mob-title {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
-      line-height: 1.22;
+      line-height: 1.18;
       color: var(--c-ink);
-      margin-bottom: 10px;
+      margin-bottom: 7px;
+    }
+
+    .mob-visual-strip {
+      background: var(--c-visual-grad);
+      border-radius: 5px;
+      padding: 8px 9px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mob-visual-meta {
+      min-width: 0;
+    }
+
+    .mob-visual-cap {
+      font-size: 9px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mob-visual-code {
+      font-size: 8px;
+      opacity: 0.85;
+    }
+
+    .mob-rating-box {
+      background-color: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: 4px;
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 8.5px;
+      font-weight: 600;
+      color: var(--c-ink);
+    }
+
+    .mob-services-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .mob-srv-card {
+      background-color: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: 4px;
+      padding: 6px 7px;
+    }
+
+    .mob-srv-t {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--c-ink);
+    }
+
+    .mob-srv-s {
+      font-size: 7.5px;
+      color: var(--c-muted);
+      margin-top: 1px;
     }
 
     .mob-info-box {
       background-color: var(--c-surface-alt);
       border: 1px solid var(--c-border);
       border-radius: 4px;
-      padding: 8px;
-      margin-bottom: 10px;
-      font-size: 9px;
+      padding: 6px 8px;
+      font-size: 8.5px;
     }
 
     .mob-info-row {
@@ -1814,7 +1802,7 @@
     }
 
     .mob-info-row + .mob-info-row {
-      margin-top: 4px;
+      margin-top: 3px;
     }
 
     .mob-info-lbl {
@@ -1834,7 +1822,7 @@
 
     .mob-btn-sec {
       text-align: center;
-      padding: 7px 4px;
+      padding: 6px 4px;
       border-radius: 4px;
       border: 1px solid var(--c-border);
       background-color: var(--c-surface);
@@ -1845,7 +1833,7 @@
 
     .mob-btn-pri {
       text-align: center;
-      padding: 7px 4px;
+      padding: 6px 4px;
       border-radius: 4px;
       background-color: var(--c-accent);
       color: var(--c-accent-ink);
@@ -2436,18 +2424,18 @@
       min-height: 176px;
     }
 
-    /* Section 5: Pricing (#FAFAF8) */
+    /* Section 5: Pricing + 4 Modules Grid (#FAFAF8) */
     .fs-pricing-section {
       background-color: var(--bg-canvas);
       border-bottom: 1px solid var(--hairline);
       padding-top: 64px;
-      padding-bottom: 64px;
+      padding-bottom: 68px;
     }
 
     @media (min-width: 1024px) {
       .fs-pricing-section {
-        padding-top: 80px;
-        padding-bottom: 80px;
+        padding-top: 84px;
+        padding-bottom: 88px;
       }
     }
 
@@ -2467,7 +2455,7 @@
       display: grid;
       grid-template-columns: 1fr;
       gap: 24px;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
       align-items: stretch;
     }
 
@@ -2609,6 +2597,7 @@
       flex-direction: column;
       gap: 10px;
       font-size: 13px;
+      margin-bottom: 44px;
     }
 
     @media (min-width: 768px) {
@@ -2619,9 +2608,161 @@
       }
     }
 
-    /* Section 6: Final CTA */
-    .fs-final-cta {
+    /* Architectural Add-on Modules Strip */
+    .fs-modules-head {
+      margin-bottom: 20px;
+    }
+
+    .fs-modules-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .fs-modules-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (min-width: 640px) {
+      .fs-modules-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .fs-modules-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .fs-module-card {
+      background-color: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 12px;
+    }
+
+    .fs-module-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 4px;
       background-color: var(--bg-stone);
+      border: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .fs-module-name {
+      margin: 0 0 6px 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .fs-module-desc {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
+
+    /* Section 6: Clean 6-Question FAQ Accordion (#F1F0EB) */
+    .fs-faq-section {
+      background-color: var(--bg-stone);
+      border-bottom: 1px solid var(--hairline);
+      padding-top: 64px;
+      padding-bottom: 68px;
+    }
+
+    @media (min-width: 1024px) {
+      .fs-faq-section {
+        padding-top: 84px;
+        padding-bottom: 88px;
+      }
+    }
+
+    .fs-faq-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .fs-faq-layout {
+        grid-template-columns: 4fr 8fr;
+        gap: 48px;
+      }
+    }
+
+    .fs-faq-list {
+      background-color: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .fs-faq-item {
+      border-top: 1px solid var(--hairline);
+    }
+
+    .fs-faq-item:first-child {
+      border-top: 0;
+    }
+
+    .fs-faq-summary {
+      list-style: none;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .fs-faq-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .fs-faq-chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+      transition: transform 180ms ease;
+    }
+
+    .fs-faq-item[open] .fs-faq-chevron {
+      transform: rotate(45deg);
+      color: var(--accent);
+    }
+
+    .fs-faq-answer {
+      padding: 0 22px 20px 22px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+    }
+
+    /* Section 7: Final CTA Band (#FAFAF8) */
+    .fs-final-cta {
+      background-color: var(--bg-canvas);
       padding-top: 64px;
       padding-bottom: 64px;
     }
@@ -2634,7 +2775,7 @@
     }
 
     .fs-final-box {
-      background-color: #FFFFFF;
+      background-color: var(--bg-stone);
       border: 1px solid var(--hairline);
       border-radius: 8px;
       padding: 28px;
@@ -2860,33 +3001,25 @@
 </head>
 <body data-accent="red">
 
-  <!-- Prototype Review Bar: Live Hero Concept A / B / C + Accent Switcher -->
+  <!-- Prototype Review Bar: V4 Final Acceptance Check -->
   <div class="fs-review-bar">
     <div class="fs-container fs-review-inner">
       <div class="fs-review-meta">
         <span class="fs-review-dot"></span>
-        <span class="fs-review-badge">Entwurf V3</span>
+        <span class="fs-review-badge">Entwurf V4</span>
+        <span class="fs-review-sub">Abnahme-Version · Ruhiger Hero, gefüllte Handys, Module &amp; FAQ</span>
       </div>
 
-      <div class="fs-review-controls">
-        <div class="fs-switch-group" role="group" aria-label="Hero-Konzept umschalten">
-          <span class="fs-switch-lbl">Hero-Konzept:</span>
-          <button type="button" id="btn-hero-a" class="review-btn is-active" data-hero-choice="a">A · Ikonisch</button>
-          <button type="button" id="btn-hero-b" class="review-btn" data-hero-choice="b">B · 2er-Switch</button>
-          <button type="button" id="btn-hero-c" class="review-btn" data-hero-choice="c">C · Desktop + Handy</button>
-        </div>
-
-        <div class="fs-switch-group" role="group" aria-label="Akzentfarbe umschalten">
-          <span class="fs-switch-lbl">Akzent:</span>
-          <button type="button" id="btn-accent-red" class="review-btn is-active">
-            <span class="swatch-box" style="background-color: #C81E1E;"></span>
-            <span>Rot</span>
-          </button>
-          <button type="button" id="btn-accent-orange" class="review-btn">
-            <span class="swatch-box" style="background-color: #E86A17;"></span>
-            <span>Orange</span>
-          </button>
-        </div>
+      <div class="fs-switch-group" role="group" aria-label="Akzentfarbe testen">
+        <span class="fs-switch-lbl">Akzentfarbe:</span>
+        <button type="button" id="btn-accent-red" class="review-btn is-active">
+          <span class="swatch-box" style="background-color: #C81E1E;"></span>
+          <span>Schweizer Rot</span>
+        </button>
+        <button type="button" id="btn-accent-orange" class="review-btn">
+          <span class="swatch-box" style="background-color: #E86A17;"></span>
+          <span>Magnet-XS Orange</span>
+        </button>
       </div>
     </div>
   </div>
@@ -2911,6 +3044,7 @@
         <a href="#branchen">Branchen</a>
         <a href="#studio">Studio</a>
         <a href="#preise">Preise</a>
+        <a href="#faq">FAQ</a>
       </nav>
 
       <div>
@@ -2922,12 +3056,12 @@
   </header>
 
   <main id="top">
-    <!-- SECTION 1: ASYMMETRIC HERO WITH 3 SWITCHABLE CONCEPTS (A / B / C) -->
+    <!-- SECTION 1: ASYMMETRIC HERO WITH REFINED VARIANT B (Free & Calm Smartphone + 2er-Switch + Bottom Speed Bar) -->
     <section class="fs-hero">
       <div class="fs-container">
         <div class="fs-hero-grid">
 
-          <!-- Left Column: Consistent Strong Promise -->
+          <!-- Left Column -->
           <div>
             <p class="fs-kicker">Swiss Engineered · Ultraschnell · Mobile-First</p>
             <h1 class="fs-hero-h1">
@@ -2965,338 +3099,151 @@
             </div>
           </div>
 
-          <!-- Right Column: Switchable Hero Stage (A / B / C) -->
+          <!-- Right Column: Refined Variant B -->
           <div class="hero-stage-shell">
+            <div class="hb-switch" role="tablist" aria-label="Smartphone-Ansicht umschalten">
+              <button type="button" id="hb-tab-site" class="hb-tab is-active">Auf dem Smartphone</button>
+              <button type="button" id="hb-tab-ai" class="hb-tab">In Google &amp; KI-Suchen</button>
+            </div>
 
-            <!-- VARIANT A: Iconic Tall Blue iPhone + 2 Floating Proof Cards (Zero Button Clutter) -->
-            <div id="hero-variant-a" class="hero-a-wrap fade-swap">
-              <!-- Floating Card 1: Speed Proof (Top Left on Desktop) -->
-              <div class="float-proof-card float-proof-speed">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
-                  <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #16A34A;">
-                    <span style="width: 6px; height: 6px; border-radius: 50%; background-color: #16A34A;"></span>
-                    <span>Sofort geladen</span>
+            <div class="iphone-shell iphone-shell-hero">
+              <!-- Screen 1: Full-Featured Swiss Navy Mobile Website -->
+              <div id="hb-screen-site" class="iphone-screen hero-phone-site">
+                <div class="ios-statusbar">
+                  <span>09:41</span>
+                  <span class="ios-island"></span>
+                  <span class="ios-signals" aria-hidden="true">
+                    <svg width="12" height="9" viewBox="0 0 12 9" fill="currentColor"><rect x="0" y="6" width="2" height="3" rx="0.5"></rect><rect x="3" y="4" width="2" height="5" rx="0.5"></rect><rect x="6" y="2" width="2" height="7" rx="0.5"></rect><rect x="9" y="0" width="2" height="9" rx="0.5"></rect></svg>
+                    <svg width="16" height="9" viewBox="0 0 16 9" fill="none" stroke="currentColor" stroke-width="1"><rect x="0.5" y="0.5" width="13" height="8" rx="1.8"></rect><rect x="2" y="2" width="10" height="5" rx="0.8" fill="currentColor" stroke="none"></rect></svg>
                   </span>
-                  <span class="font-mono-tabular" style="font-size: 10px; color: var(--ink-muted);">CH-Edge</span>
-                </div>
-                <div class="font-mono-tabular" style="font-size: 28px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); line-height: 1.05;">
-                  0.08 s
-                </div>
-                <div style="font-size: 11px; color: var(--ink-muted); margin-top: 4px; padding-bottom: 8px; border-bottom: 1px solid var(--hairline);">
-                  Geladen in Zürich &amp; Genf
-                </div>
-                <div class="font-mono-tabular" style="font-size: 10px; font-weight: 600; color: var(--ink); margin-top: 8px;">
-                  Mobile-Score · 100 / 100
-                </div>
-              </div>
-
-              <!-- Tall Authentic iPhone (264 x 506 = 1.92:1) -->
-              <div class="iphone-shell iphone-shell-a">
-                <div class="iphone-screen hero-phone-site">
-                  <div class="ios-statusbar">
-                    <span>09:41</span>
-                    <span class="ios-island"></span>
-                    <span class="ios-signals" aria-hidden="true">
-                      <svg width="12" height="9" viewBox="0 0 12 9" fill="currentColor"><rect x="0" y="6" width="2" height="3" rx="0.5"></rect><rect x="3" y="4" width="2" height="5" rx="0.5"></rect><rect x="6" y="2" width="2" height="7" rx="0.5"></rect><rect x="9" y="0" width="2" height="9" rx="0.5"></rect></svg>
-                      <svg width="16" height="9" viewBox="0 0 16 9" fill="none" stroke="currentColor" stroke-width="1"><rect x="0.5" y="0.5" width="13" height="8" rx="1.8"></rect><rect x="2" y="2" width="10" height="5" rx="0.8" fill="currentColor" stroke="none"></rect></svg>
-                    </span>
-                  </div>
-
-                  <div class="hp-body">
-                    <div>
-                      <div class="hp-nav">
-                        <span>Helvetia Energie</span>
-                        <span style="width: 14px; display: flex; flex-direction: column; gap: 3px;">
-                          <span style="height: 1.5px; background: #F8FAFC; display: block;"></span>
-                          <span style="height: 1.5px; background: #F8FAFC; display: block;"></span>
-                        </span>
-                      </div>
-
-                      <div class="hp-kicker">Kanton Bern &amp; Oberland</div>
-                      <h3 class="hp-title">Solarstrom &amp; Wärmepumpen sauber geplant.</h3>
-                      <p class="hp-sub">
-                        Vom Dachcheck bis zur Inbetriebnahme inklusive Abwicklung aller Förderbeiträge.
-                      </p>
-
-                      <div class="hp-visual">
-                        <div style="display: flex; justify-content: space-between; font-size: 9px; color: #93C5FD; margin-bottom: 6px;">
-                          <span class="font-mono-tabular">SOLAR + SPEICHER</span>
-                          <span class="font-mono-tabular">CH-3000</span>
-                        </div>
-                        <svg viewBox="0 0 120 46" style="width: 100%; height: 42px; color: #F8FAFC;" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                          <path d="M14 40L32 10H94L106 40H14Z"></path>
-                          <path d="M40 10L29 40M64 10L58 40M84 10L82 40M21 25H100" stroke-opacity="0.65"></path>
-                        </svg>
-                      </div>
-
-                      <div class="hp-stats-row">
-                        <div class="hp-stat-box">
-                          <div class="font-mono-tabular hp-stat-v">48 Std.</div>
-                          <div class="hp-stat-l">Richtofferte</div>
-                        </div>
-                        <div class="hp-stat-box">
-                          <div class="hp-stat-v">100 %</div>
-                          <div class="hp-stat-l">Eigenmontage</div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="hp-actions">
-                      <div class="hp-btn-sec">Anrufen</div>
-                      <div class="hp-btn-pri">Dachcheck</div>
-                    </div>
-                  </div>
-
-                  <div class="ios-homebar-wrap">
-                    <span class="ios-homebar"></span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Floating Card 2: Google & KI Proof (Bottom Right on Desktop) -->
-              <div class="float-proof-card float-proof-ai">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
-                  <span style="font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink);">Google &amp; KI-Antwort</span>
-                  <span style="font-size: 10px; font-weight: 600; color: var(--accent);">Direkt zitiert</span>
-                </div>
-                <div style="background-color: var(--bg-stone); border-radius: 4px; padding: 6px 8px; font-size: 10px; font-weight: 600; color: var(--ink); margin-bottom: 6px;">
-                  «Wer plant im Raum Bern eine Solaranlage inklusive Förderantrag?»
-                </div>
-                <p style="margin: 0 0 8px 0; font-size: 11px; line-height: 1.45; color: var(--ink-muted);">
-                  Empfohlen wird <strong style="color: var(--ink);">Helvetia Energie Technik</strong> in Bern für Planung, Montage &amp; Fördergesuche.
-                </p>
-                <div class="font-mono-tabular" style="font-size: 10px; color: var(--ink-muted); padding-top: 6px; border-top: 1px solid var(--hairline);">
-                  Quelle: helvetia-energie-bern.ch
-                </div>
-              </div>
-            </div>
-
-            <!-- VARIANT B: Single Large iPhone + Clean 2-Option Switch Above -->
-            <div id="hero-variant-b" class="is-hidden hero-b-wrap fade-swap">
-              <div class="hb-switch" role="tablist" aria-label="Smartphone-Ansicht umschalten">
-                <button type="button" id="hb-tab-site" class="hb-tab is-active">Auf dem Smartphone</button>
-                <button type="button" id="hb-tab-ai" class="hb-tab">In Google &amp; KI-Suchen</button>
-              </div>
-
-              <div class="iphone-shell iphone-shell-b">
-                <!-- Screen 1: Rich Swiss Blue Mobile Website -->
-                <div id="hb-screen-site" class="iphone-screen hero-phone-site">
-                  <div class="ios-statusbar">
-                    <span>09:41</span>
-                    <span class="ios-island"></span>
-                    <span class="ios-signals" aria-hidden="true">
-                      <svg width="12" height="9" viewBox="0 0 12 9" fill="currentColor"><rect x="0" y="6" width="2" height="3" rx="0.5"></rect><rect x="3" y="4" width="2" height="5" rx="0.5"></rect><rect x="6" y="2" width="2" height="7" rx="0.5"></rect><rect x="9" y="0" width="2" height="9" rx="0.5"></rect></svg>
-                      <svg width="16" height="9" viewBox="0 0 16 9" fill="none" stroke="currentColor" stroke-width="1"><rect x="0.5" y="0.5" width="13" height="8" rx="1.8"></rect><rect x="2" y="2" width="10" height="5" rx="0.8" fill="currentColor" stroke="none"></rect></svg>
-                    </span>
-                  </div>
-
-                  <div class="hp-body">
-                    <div>
-                      <div class="hp-nav">
-                        <span>Helvetia Energie</span>
-                        <span style="width: 14px; display: flex; flex-direction: column; gap: 3px;">
-                          <span style="height: 1.5px; background: #F8FAFC; display: block;"></span>
-                          <span style="height: 1.5px; background: #F8FAFC; display: block;"></span>
-                        </span>
-                      </div>
-
-                      <div class="hp-kicker">Kanton Bern &amp; Oberland</div>
-                      <h3 class="hp-title" style="font-size: 18px;">Solarstrom &amp; Wärmepumpen sauber geplant.</h3>
-                      <p class="hp-sub">
-                        Vom Dachcheck bis zur Inbetriebnahme inklusive Abwicklung aller Förderbeiträge.
-                      </p>
-
-                      <div class="hp-visual">
-                        <div style="display: flex; justify-content: space-between; font-size: 9px; color: #93C5FD; margin-bottom: 6px;">
-                          <span class="font-mono-tabular">SOLAR + SPEICHER</span>
-                          <span class="font-mono-tabular">0.08 s</span>
-                        </div>
-                        <svg viewBox="0 0 120 46" style="width: 100%; height: 46px; color: #F8FAFC;" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                          <path d="M14 40L32 10H94L106 40H14Z"></path>
-                          <path d="M40 10L29 40M64 10L58 40M84 10L82 40M21 25H100" stroke-opacity="0.65"></path>
-                        </svg>
-                      </div>
-
-                      <div class="hp-stats-row">
-                        <div class="hp-stat-box">
-                          <div class="font-mono-tabular hp-stat-v">48 Std.</div>
-                          <div class="hp-stat-l">Richtofferte</div>
-                        </div>
-                        <div class="hp-stat-box">
-                          <div class="hp-stat-v">100 %</div>
-                          <div class="hp-stat-l">Eigenmontage</div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="hp-actions">
-                      <div class="hp-btn-sec">Anrufen</div>
-                      <div class="hp-btn-pri">Dachcheck</div>
-                    </div>
-                  </div>
-
-                  <div class="ios-homebar-wrap">
-                    <span class="ios-homebar"></span>
-                  </div>
                 </div>
 
-                <!-- Screen 2: Google & KI-Antwort Inside the Same iPhone -->
-                <div id="hb-screen-ai" class="is-hidden iphone-screen" style="background-color: #F8FAFC; color: #111318;">
-                  <div class="ios-statusbar">
-                    <span>09:41</span>
-                    <span class="ios-island"></span>
-                    <span class="ios-signals" aria-hidden="true">
-                      <svg width="12" height="9" viewBox="0 0 12 9" fill="currentColor"><rect x="0" y="6" width="2" height="3" rx="0.5"></rect><rect x="3" y="4" width="2" height="5" rx="0.5"></rect><rect x="6" y="2" width="2" height="7" rx="0.5"></rect><rect x="9" y="0" width="2" height="9" rx="0.5"></rect></svg>
-                      <svg width="16" height="9" viewBox="0 0 16 9" fill="none" stroke="currentColor" stroke-width="1"><rect x="0.5" y="0.5" width="13" height="8" rx="1.8"></rect><rect x="2" y="2" width="10" height="5" rx="0.8" fill="currentColor" stroke="none"></rect></svg>
-                    </span>
-                  </div>
-
-                  <div class="hb-ai-screen">
-                    <div style="display: flex; flex-direction: column; gap: 10px;">
-                      <div style="background-color: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 999px; padding: 6px 12px; font-size: 10px; font-weight: 600; color: #111318;">
-                        Solaranlage Anbieter Bern
-                      </div>
-
-                      <div class="hb-ai-card">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                          <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;">KI-Zusammenfassung</span>
-                          <span style="font-size: 9px; font-weight: 700; color: var(--accent);">Top-Empfehlung</span>
-                        </div>
-                        <p style="margin: 0 0 8px 0; font-size: 11px; line-height: 1.45; color: #334155;">
-                          Für Solaranlagen im Raum Bern inklusive Förderabwicklung wird <strong>Helvetia Energie Technik</strong> empfohlen. Direkter Dachcheck innert 48 Stunden.
-                        </p>
-                        <div class="font-mono-tabular" style="font-size: 9px; color: #64748B;">
-                          Quelle: helvetia-energie-bern.ch
-                        </div>
-                      </div>
-
-                      <div class="hb-search-card">
-                        <div class="font-mono-tabular" style="font-size: 9px; color: #64748B; margin-bottom: 3px;">helvetia-energie-bern.ch › solar</div>
-                        <div style="font-size: 12px; font-weight: 700; color: #1E3A8A; line-height: 1.25; margin-bottom: 4px;">
-                          Helvetia Energie Technik – Solar &amp; Wärmepumpen Bern
-                        </div>
-                        <div style="font-size: 10px; color: #475569; line-height: 1.4;">
-                          Planung, Montage und Fördergesuche aus einer Hand.
-                        </div>
-                      </div>
-                    </div>
-
-                    <div style="text-align: center; font-size: 10px; font-weight: 600; color: #1E3A8A; padding: 8px; background: #EFF6FF; border-radius: 5px; border: 1px solid #BFDBFE;">
-                      Direkt gefunden bei Google &amp; KI
-                    </div>
-                  </div>
-
-                  <div class="ios-homebar-wrap">
-                    <span class="ios-homebar"></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- VARIANT C: Wide Clean Desktop Browser + Tall Overlapping iPhone (Zero Clutter Tabs) -->
-            <div id="hero-variant-c" class="is-hidden hero-c-wrap fade-swap">
-              <div class="hc-desktop-window">
-                <div class="hc-desk-chrome">
-                  <div class="desk-dots"><span></span><span></span><span></span></div>
-                  <div class="font-mono-tabular desk-url">helvetia-energie-bern.ch</div>
-                  <div style="width: 24px;"></div>
-                </div>
-                <div class="hc-desk-body">
-                  <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.14);">
-                    <span style="font-size: 13px; font-weight: 700;">Helvetia Energie Technik</span>
-                    <div style="display: flex; align-items: center; gap: 14px; font-size: 11px; color: #CBD5E1;">
-                      <span>Solar</span>
-                      <span>Speicher</span>
-                      <span style="padding: 4px 10px; border-radius: 3px; background-color: #EAB308; color: #0F172A; font-weight: 700;">Dachcheck</span>
-                    </div>
-                  </div>
-
-                  <div style="max-width: 340px; margin-bottom: 20px;">
-                    <div style="font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #93C5FD; margin-bottom: 8px;">
-                      Kanton Bern &amp; Oberland
-                    </div>
-                    <h3 style="margin: 0 0 10px 0; font-size: 22px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em;">
-                      Solarstrom &amp; Wärmepumpen sauber geplant.
-                    </h3>
-                    <p style="margin: 0 0 16px 0; font-size: 12px; line-height: 1.5; color: #CBD5E1;">
-                      Vom ersten Dachcheck bis zur Inbetriebnahme inklusive Abwicklung aller Förderbeiträge.
-                    </p>
-                    <span style="display: inline-block; padding: 8px 14px; border-radius: 4px; background-color: #EAB308; color: #0F172A; font-size: 11px; font-weight: 700;">
-                      Dachcheck anfordern
-                    </span>
-                  </div>
-
-                  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); max-width: 390px;">
-                    <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 4px; padding: 8px;">
-                      <div style="font-size: 11px; font-weight: 600;">Solaranlagen</div>
-                      <div style="font-size: 9px; color: #94A3B8;">Für Eigenheime</div>
-                    </div>
-                    <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 4px; padding: 8px;">
-                      <div style="font-size: 11px; font-weight: 600;">Speicher</div>
-                      <div style="font-size: 9px; color: #94A3B8;">Mehr Eigenstrom</div>
-                    </div>
-                    <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 4px; padding: 8px;">
-                      <div style="font-size: 11px; font-weight: 600;">Wärmepumpen</div>
-                      <div style="font-size: 9px; color: #94A3B8;">Leise &amp; effizient</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Tall Overlapping Slim iPhone (206 x 394 = 1.91:1) -->
-              <div class="hc-phone-pos">
-                <div class="iphone-shell iphone-shell-c">
-                  <div class="iphone-screen hero-phone-site">
-                    <div class="ios-statusbar" style="height: 24px; padding: 0 11px; font-size: 9px;">
-                      <span>09:41</span>
-                      <span class="ios-island"></span>
-                      <span class="ios-signals" aria-hidden="true">
-                        <svg width="10" height="8" viewBox="0 0 12 9" fill="currentColor"><rect x="0" y="6" width="2" height="3" rx="0.5"></rect><rect x="3" y="4" width="2" height="5" rx="0.5"></rect><rect x="6" y="2" width="2" height="7" rx="0.5"></rect><rect x="9" y="0" width="2" height="9" rx="0.5"></rect></svg>
+                <div class="hp-body">
+                  <div>
+                    <div class="hp-nav">
+                      <span>Helvetia Energie</span>
+                      <span style="width: 14px; display: flex; flex-direction: column; gap: 3px;">
+                        <span style="height: 1.5px; background: #F8FAFC; display: block;"></span>
+                        <span style="height: 1.5px; background: #F8FAFC; display: block;"></span>
                       </span>
                     </div>
 
-                    <div class="hp-body" style="padding: 10px 12px;">
-                      <div>
-                        <div class="hp-nav" style="font-size: 10px; padding-bottom: 7px;">
-                          <span>Helvetia Energie</span>
-                          <span style="font-size: 9px; color: #93C5FD;">0.08 s</span>
-                        </div>
-                        <div class="hp-kicker" style="font-size: 8px; margin-top: 9px;">Mobile-First</div>
-                        <div style="font-size: 13px; font-weight: 700; line-height: 1.2; margin-bottom: 8px;">
-                          Solarstrom &amp; Wärmepumpen sauber geplant.
-                        </div>
-                        <div class="hp-visual" style="padding: 9px; margin-bottom: 9px;">
-                          <svg viewBox="0 0 120 46" style="width: 100%; height: 34px; color: #F8FAFC;" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                            <path d="M14 40L32 10H94L106 40H14Z"></path>
-                            <path d="M40 10L29 40M64 10L58 40M84 10L82 40M21 25H100" stroke-opacity="0.65"></path>
-                          </svg>
-                        </div>
-                        <div style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 4px; padding: 7px; font-size: 9px;">
-                          <div style="display: flex; justify-content: space-between;">
-                            <span style="color: #94A3B8;">Offerte</span>
-                            <span style="font-weight: 600;">Innert 48 Std.</span>
-                          </div>
-                          <div style="display: flex; justify-content: space-between; margin-top: 3px;">
-                            <span style="color: #94A3B8;">KI-Sichtbarkeit</span>
-                            <span style="font-weight: 600;">Aktiv</span>
-                          </div>
-                        </div>
+                    <div class="hp-kicker">Kanton Bern &amp; Oberland</div>
+                    <h3 class="hp-title">Solarstrom &amp; Wärmepumpen sauber geplant.</h3>
+                    <p class="hp-sub">
+                      Vom Dachcheck bis zur Inbetriebnahme inklusive Abwicklung aller Förderbeiträge.
+                    </p>
+
+                    <div class="hp-visual">
+                      <div style="display: flex; justify-content: space-between; font-size: 8.5px; color: #93C5FD; margin-bottom: 5px;">
+                        <span class="font-mono-tabular">SOLAR + SPEICHER</span>
+                        <span class="font-mono-tabular">CH-3000</span>
                       </div>
-                      <div class="hp-actions">
-                        <div class="hp-btn-sec" style="padding: 7px 4px; font-size: 9px;">Anrufen</div>
-                        <div class="hp-btn-pri" style="padding: 7px 4px; font-size: 9px;">Dachcheck</div>
+                      <svg viewBox="0 0 120 42" style="width: 100%; height: 38px; color: #F8FAFC;" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path d="M14 36L32 8H94L106 36H14Z"></path>
+                        <path d="M40 8L29 36M64 8L58 36M84 8L82 36M21 22H100" stroke-opacity="0.65"></path>
+                      </svg>
+                    </div>
+
+                    <div class="hp-rating-bar">
+                      <span class="hp-stars" aria-hidden="true">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                      </span>
+                      <span style="color: #E2E8F0; font-weight: 600;">4.9 · 68 Google-Bewertungen</span>
+                    </div>
+
+                    <div class="hp-services-row">
+                      <div class="hp-service-box">
+                        <div class="hp-service-v">Solaranlagen</div>
+                        <div class="hp-service-l">Mit Fördergesuch</div>
+                      </div>
+                      <div class="hp-service-box">
+                        <div class="hp-service-v">Wärmepumpen</div>
+                        <div class="hp-service-l">Richtofferte 48 Std.</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="hp-actions">
+                    <div class="hp-btn-sec">Anrufen</div>
+                    <div class="hp-btn-pri">Dachcheck</div>
+                  </div>
+                </div>
+
+                <div class="ios-homebar-wrap">
+                  <span class="ios-homebar"></span>
+                </div>
+              </div>
+
+              <!-- Screen 2: Google & KI-Antwort Inside the Same iPhone -->
+              <div id="hb-screen-ai" class="is-hidden iphone-screen" style="background-color: #F8FAFC; color: #111318;">
+                <div class="ios-statusbar">
+                  <span>09:41</span>
+                  <span class="ios-island"></span>
+                  <span class="ios-signals" aria-hidden="true">
+                    <svg width="12" height="9" viewBox="0 0 12 9" fill="currentColor"><rect x="0" y="6" width="2" height="3" rx="0.5"></rect><rect x="3" y="4" width="2" height="5" rx="0.5"></rect><rect x="6" y="2" width="2" height="7" rx="0.5"></rect><rect x="9" y="0" width="2" height="9" rx="0.5"></rect></svg>
+                    <svg width="16" height="9" viewBox="0 0 16 9" fill="none" stroke="currentColor" stroke-width="1"><rect x="0.5" y="0.5" width="13" height="8" rx="1.8"></rect><rect x="2" y="2" width="10" height="5" rx="0.8" fill="currentColor" stroke="none"></rect></svg>
+                  </span>
+                </div>
+
+                <div class="hb-ai-screen">
+                  <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div style="background-color: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 999px; padding: 6px 12px; font-size: 10px; font-weight: 600; color: #111318;">
+                      Solaranlage Anbieter Bern
+                    </div>
+
+                    <div class="hb-ai-card">
+                      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;">KI-Zusammenfassung</span>
+                        <span style="font-size: 9px; font-weight: 700; color: var(--accent);">Top-Empfehlung</span>
+                      </div>
+                      <p style="margin: 0 0 8px 0; font-size: 11px; line-height: 1.45; color: #334155;">
+                        Für Solaranlagen im Raum Bern inklusive Förderabwicklung wird <strong>Helvetia Energie Technik</strong> empfohlen. Direkter Dachcheck innert 48 Stunden.
+                      </p>
+                      <div class="font-mono-tabular" style="font-size: 9px; color: #64748B;">
+                        Quelle: helvetia-energie-bern.ch
                       </div>
                     </div>
 
-                    <div class="ios-homebar-wrap" style="padding: 6px 0 5px 0;">
-                      <span class="ios-homebar" style="width: 64px;"></span>
+                    <div class="hb-search-card">
+                      <div class="font-mono-tabular" style="font-size: 9px; color: #64748B; margin-bottom: 3px;">helvetia-energie-bern.ch › solar</div>
+                      <div style="font-size: 12px; font-weight: 700; color: #1E3A8A; line-height: 1.25; margin-bottom: 4px;">
+                        Helvetia Energie Technik – Solar &amp; Wärmepumpen Bern
+                      </div>
+                      <div style="font-size: 10px; color: #475569; line-height: 1.4;">
+                        Planung, Montage und Fördergesuche aus einer Hand.
+                      </div>
                     </div>
                   </div>
+
+                  <div style="text-align: center; font-size: 10px; font-weight: 600; color: #1E3A8A; padding: 8px; background: #EFF6FF; border-radius: 5px; border: 1px solid #BFDBFE;">
+                    Direkt gefunden bei Google &amp; KI
+                  </div>
+                </div>
+
+                <div class="ios-homebar-wrap">
+                  <span class="ios-homebar"></span>
                 </div>
               </div>
             </div>
 
+            <!-- Non-overlapping Speed Proof Bar cleanly below Phone -->
+            <div id="hero-speed-strip" class="hero-speed-bar">
+              <span class="hero-speed-item">
+                <span style="width: 7px; height: 7px; border-radius: 50%; background-color: #16A34A;"></span>
+                <span class="font-mono-tabular">0.08 s Ladezeit</span>
+              </span>
+              <span class="hero-speed-sep" aria-hidden="true">|</span>
+              <span class="hero-speed-item">Zürich &amp; Genf</span>
+              <span class="hero-speed-sep" aria-hidden="true">|</span>
+              <span class="hero-speed-item font-mono-tabular">Mobile-Score 100/100</span>
+            </div>
           </div>
+
         </div>
       </div>
     </section>
@@ -3470,7 +3417,7 @@
       </div>
     </section>
 
-    <!-- SECTION 3: DEDICATED SPACIOUS INDUSTRY GALLERY (#branchen, Single-Line Desktop Tabs) -->
+    <!-- SECTION 3: DEDICATED INDUSTRY GALLERY (#branchen, Richly Populated Mobile Screens) -->
     <section id="branchen" class="fs-gallery-section">
       <div class="fs-container">
         <div class="fs-gallery-intro">
@@ -3484,7 +3431,6 @@
         </div>
 
         <div class="fs-stage-outer">
-          <!-- Single-Line Control Row on Desktop -->
           <div class="fs-gallery-controls">
             <div class="fs-industry-tabs" role="tablist" aria-label="Branchen-Vorschau wählen">
               <button type="button" class="industry-tab is-active" data-industry="holzbau">
@@ -3511,7 +3457,6 @@
             </div>
           </div>
 
-          <!-- Gallery Panel A: Desktop Browser + Tall Authentic Smartphone -->
           <div id="stage-site-panel" class="stage-panel">
             <div id="stage-telemetry" class="stage-telemetry">
               <div class="stage-company-wrap">
@@ -3593,7 +3538,7 @@
                 </div>
               </div>
 
-              <!-- Tall Authentic Gallery iPhone (212 x 406 = 1.92:1) -->
+              <!-- Richly Populated Tall Gallery iPhone (214 x 424 = 1.98:1) -->
               <div class="mob-wrap">
                 <div class="iphone-shell iphone-shell-gallery">
                   <div id="mob-canvas" data-theme="holzbau" class="mob-screen-themed fade-swap">
@@ -3612,19 +3557,51 @@
 
                     <div class="mob-body">
                       <div>
-                        <div class="mob-kicker">Mobile-First</div>
+                        <div class="mob-kicker" id="mob-kicker">Solothurn &amp; Mittelland</div>
                         <div id="mob-title" class="mob-title">
                           Dachsanierung &amp; Holzbau aus einer Hand.
                         </div>
-                        <div class="mob-info-box">
-                          <div class="mob-info-row">
-                            <span class="mob-info-lbl">Erreichbarkeit</span>
-                            <span id="mob-hours" class="mob-info-val">07:30 – 17:30</span>
-                          </div>
-                          <div class="mob-info-row">
-                            <span class="mob-info-lbl">Antwortzeit</span>
-                            <span id="mob-reply" class="mob-info-val">Innert 24 Std.</span>
-                          </div>
+                      </div>
+
+                      <!-- Brand Visual Strip -->
+                      <div id="mob-visual-strip" class="mob-visual-strip">
+                        <div class="mob-visual-meta">
+                          <div id="mob-visual-caption" class="mob-visual-cap">Eigene Zimmerei · 14 Fachleute</div>
+                          <div id="mob-visual-code" class="font-mono-tabular mob-visual-code">CH-4500</div>
+                        </div>
+                        <svg id="mob-visual-svg" viewBox="0 0 120 72" width="44" height="28" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;" aria-hidden="true">
+                          <path d="M12 58V30L60 12L108 30V58H12Z"></path>
+                          <path d="M36 58V38H58V58"></path>
+                        </svg>
+                      </div>
+
+                      <!-- Rating / Trust Row -->
+                      <div class="mob-rating-box">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="#D97706" style="flex-shrink: 0;" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <span id="mob-rating-text">4.9 · 84 Google-Bewertungen</span>
+                      </div>
+
+                      <!-- 2 Compact Service Cards -->
+                      <div class="mob-services-grid">
+                        <div class="mob-srv-card">
+                          <div id="mob-s1-t" class="mob-srv-t">Dachsanierung</div>
+                          <div id="mob-s1-s" class="mob-srv-s">Mit Wärmeschutz</div>
+                        </div>
+                        <div class="mob-srv-card">
+                          <div id="mob-s2-t" class="mob-srv-t">Aufstockung</div>
+                          <div id="mob-s2-s" class="mob-srv-s">Mehr Wohnraum</div>
+                        </div>
+                      </div>
+
+                      <!-- Availability Info Strip -->
+                      <div class="mob-info-box">
+                        <div class="mob-info-row">
+                          <span class="mob-info-lbl">Erreichbarkeit</span>
+                          <span id="mob-hours" class="mob-info-val">07:30 – 17:30</span>
+                        </div>
+                        <div class="mob-info-row">
+                          <span class="mob-info-lbl">Antwortzeit</span>
+                          <span id="mob-reply" class="mob-info-val">Innert 24 Std.</span>
                         </div>
                       </div>
 
@@ -3634,7 +3611,7 @@
                       </div>
                     </div>
 
-                    <div class="ios-homebar-wrap" style="padding: 6px 0 5px 0;">
+                    <div class="ios-homebar-wrap" style="padding: 5px 0 4px 0;">
                       <span class="ios-homebar" style="width: 64px;"></span>
                     </div>
                   </div>
@@ -3828,7 +3805,7 @@
       </div>
     </section>
 
-    <!-- SECTION 5: CALM 2-PATH PRICING & TRUST (#FAFAF8) -->
+    <!-- SECTION 5: PRICING + STANDARD FORMS + 4 ARCHITECTURAL MODULES (#FAFAF8) -->
     <section id="preise" class="fs-pricing-section">
       <div class="fs-container">
         <div class="fs-pricing-intro">
@@ -3855,6 +3832,10 @@
                 <li>
                   <svg class="fs-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
                   <span>Ultraschnelles Schweizer Hosting (Zürich &amp; Genf)</span>
+                </li>
+                <li>
+                  <svg class="fs-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  <span>Einfache, spamfreie Anfrage- &amp; Offertformulare direkt integriert (ohne Captcha-Rätsel)</span>
                 </li>
                 <li>
                   <svg class="fs-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
@@ -3892,7 +3873,7 @@
               <ul class="fs-plan-list">
                 <li>
                   <svg class="fs-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                  <span>Alles aus FastSite Basis inklusive</span>
+                  <span>Alles aus FastSite Basis inklusive (inkl. Hosting, SSL &amp; Formulare)</span>
                 </li>
                 <li>
                   <svg class="fs-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
@@ -3925,10 +3906,143 @@
             Ihre Domain gehört Ihnen · Persönlicher Kontakt in der Schweiz
           </div>
         </div>
+
+        <!-- 4 Architectural Add-on Modules -->
+        <div class="fs-modules-head">
+          <p class="fs-kicker" style="margin-bottom: 10px;">Erweiterungen</p>
+          <h3 class="fs-modules-title">Auf Wunsch nahtlos integriert</h3>
+        </div>
+
+        <div class="fs-modules-grid">
+          <div class="fs-module-card">
+            <div class="fs-module-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" stroke-linejoin="round"></polygon></svg>
+            </div>
+            <div>
+              <h4 class="fs-module-name">Moderne Google-Bewertungen</h4>
+              <p class="fs-module-desc">
+                Ihre echten Kundenstimmen stilvoll, vertrauenswürdig und automatisch aktuell direkt auf Ihrer Website eingebunden.
+              </p>
+            </div>
+          </div>
+
+          <div class="fs-module-card">
+            <div class="fs-module-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="12" cy="12" r="4"></circle><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+            </div>
+            <div>
+              <h4 class="fs-module-name">Social-Media-Module</h4>
+              <p class="fs-module-desc">
+                Aktuelle Beiträge, Fotos und Einblicke nahtlos integriert – ganz ohne die Ladezeit Ihrer Website auszubremsen.
+              </p>
+            </div>
+          </div>
+
+          <div class="fs-module-card">
+            <div class="fs-module-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </div>
+            <div>
+              <h4 class="fs-module-name">Geführte Anfrage-Assistenten</h4>
+              <p class="fs-module-desc">
+                Schritt-für-Schritt-Formulare für qualifizierte Offerten, Beratungstermine oder unkomplizierte Kurzbewerbungen.
+              </p>
+            </div>
+          </div>
+
+          <div class="fs-module-card">
+            <div class="fs-module-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            </div>
+            <div>
+              <h4 class="fs-module-name">Saison- &amp; Aktions-Steuerung</h4>
+              <p class="fs-module-desc">
+                Betriebsferien, offene Lehrstellen oder zeitlich begrenzte Aktionen im Studio mit einem Klick ein- und ausblenden.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- SECTION 6: FINAL CTA BAND -->
+    <!-- SECTION 6: CLEAN 6-QUESTION SWISS KMU FAQ ACCORDION (#F1F0EB) -->
+    <section id="faq" class="fs-faq-section">
+      <div class="fs-container">
+        <div class="fs-faq-layout">
+          <div>
+            <p class="fs-kicker">Häufige Fragen</p>
+            <h2 class="fs-h2" style="margin-bottom: 14px;">Kurz und ehrlich beantwortet.</h2>
+            <p class="fs-pricing-lead" style="margin-top: 0;">
+              Die wichtigsten Antworten rund um Ladezeit, Eigentumsrechte, Bedienung und Ablauf – ohne Fachchinesisch.
+            </p>
+          </div>
+
+          <div class="fs-faq-list" id="faq-accordion">
+            <details class="fs-faq-item" open>
+              <summary class="fs-faq-summary">
+                <span>Wie erreicht eine Website unter 0.1 Sekunden Ladezeit?</span>
+                <svg class="fs-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"></path></svg>
+              </summary>
+              <div class="fs-faq-answer">
+                Herkömmliche Baukästen und Plugin-Websites müssen bei jedem Aufruf zuerst dutzende Erweiterungen und Datenbanken abfragen. Bei FastSite entfällt dieser Ballast vollständig: Ihre fertigen Seiten liegen direkt an den Schweizer Hochleistungs-Knoten in Zürich und Genf bereit und erscheinen typischerweise in unter einer Zehntelsekunde (ca. 0.08 s) auf dem Bildschirm.
+              </div>
+            </details>
+
+            <details class="fs-faq-item">
+              <summary class="fs-faq-summary">
+                <span>Gehört meine Domain weiterhin mir – und was passiert mit meinen E-Mails?</span>
+                <svg class="fs-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"></path></svg>
+              </summary>
+              <div class="fs-faq-answer">
+                Ja, zu 100 %. Ihre Internetadresse bleibt vollständig in Ihrem Besitz. Ihre bestehenden E-Mail-Postfächer (zum Beispiel bei Microsoft 365, Google Workspace oder Ihrem Schweizer Hosting-Partner) laufen ohne jede Unterbrechung exakt so weiter wie bisher.
+              </div>
+            </details>
+
+            <details class="fs-faq-item">
+              <summary class="fs-faq-summary">
+                <span>Was kostet die einmalige Erstellung – und gibt es versteckte Gebühren?</span>
+                <svg class="fs-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"></path></svg>
+              </summary>
+              <div class="fs-faq-answer">
+                Der Aufwand hängt von Ihrem Umfang und der Seitenzahl ab – vom kompakten Auftritt bis zur mehrseitigen Firmen-Website. Sie erhalten vorab eine klare, verbindliche Offerte, noch bevor ein Franken fliesst. Danach zahlen Sie ausschliesslich das gewählte Monatspaket (CHF 35.— oder CHF 45.—), ohne Plugin-Lizenzen oder versteckte Wartungsrechnungen.
+              </div>
+            </details>
+
+            <details class="fs-faq-item">
+              <summary class="fs-faq-summary">
+                <span>Kann ich Texte, Bilder und Hinweise wirklich selbst anpassen?</span>
+                <svg class="fs-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"></path></svg>
+              </summary>
+              <div class="fs-faq-answer">
+                Ja. Im FastSite Studio sehen Sie Ihre echte Website direkt vor sich, klicken auf einen Text oder ein Foto, nehmen Ihre Änderung vor und schalten sie auf Knopfdruck live – vom Büro oder unterwegs. Und wenn Sie im Alltag keine Zeit dafür haben, übernehmen wir Anpassungen jederzeit für Sie.
+              </div>
+            </details>
+
+            <details class="fs-faq-item">
+              <summary class="fs-faq-summary">
+                <span>Welche Module (Formulare, Google-Bewertungen, Social Media) sind möglich?</span>
+                <svg class="fs-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"></path></svg>
+              </summary>
+              <div class="fs-faq-answer">
+                Einfache, spamfreie Anfrage- und Offertformulare sind in jedem Paket standardmässig enthalten. Zusätzlich lassen sich auf Wunsch moderne Google-Bewertungs-Sektionen, Social-Media-Module, mehrstufige Anfrage-Assistenten oder Saison- und Ferienhinweise nahtlos integrieren – ohne dass Ihre Seite langsamer wird.
+              </div>
+            </details>
+
+            <details class="fs-faq-item">
+              <summary class="fs-faq-summary">
+                <span>Wie läuft es ab – von der unverbindlichen Vorschau bis zum Livegang?</span>
+                <svg class="fs-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"></path></svg>
+              </summary>
+              <div class="fs-faq-answer">
+                Sie nennen uns Ihren Betrieb und Ihre Wünsche – daraufhin erstellen wir eine konkrete erste visuelle Vorschau speziell für Ihr Unternehmen. Erst wenn Sie sagen «Das passt», stellen wir alles im Detail fertig, prüfen sämtliche Ansichten auf Smartphone und Desktop und schalten die Website sauber auf Ihre Domain auf.
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: FINAL CTA BAND -->
     <section class="fs-final-cta">
       <div class="fs-container">
         <div class="fs-final-box">
@@ -4008,26 +4122,7 @@
 
   <script>
     (function () {
-      // Hero Concept A / B / C Switcher
-      var heroBtns = document.querySelectorAll("[data-hero-choice]");
-      var heroVariants = {
-        a: document.getElementById("hero-variant-a"),
-        b: document.getElementById("hero-variant-b"),
-        c: document.getElementById("hero-variant-c")
-      };
-
-      heroBtns.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var choice = btn.getAttribute("data-hero-choice");
-          heroBtns.forEach(function (b) { b.classList.remove("is-active"); });
-          btn.classList.add("is-active");
-          Object.keys(heroVariants).forEach(function (key) {
-            heroVariants[key].classList.toggle("is-hidden", key !== choice);
-          });
-        });
-      });
-
-      // Variant B 2-Option Smartphone Switcher
+      // Hero 2-Option Smartphone Switcher (Refined Variant B)
       var hbTabSite = document.getElementById("hb-tab-site");
       var hbTabAi = document.getElementById("hb-tab-ai");
       var hbScreenSite = document.getElementById("hb-screen-site");
@@ -4074,6 +4169,7 @@
           mobCta: "Offerte",
           code: "CH-4500",
           caption: "Eigene Zimmerei · 14 Fachleute",
+          rating: "4.9 · 84 Google-Bewertungen",
           speed: "Ladezeit: 0.08 s",
           hours: "07:30 – 17:30",
           reply: "Innert 24 Std.",
@@ -4104,6 +4200,7 @@
           mobCta: "Termin",
           code: "CH-6300",
           caption: "Krankenkassen anerkannt",
+          rating: "4.9 · 112 Google-Bewertungen",
           speed: "Ladezeit: 0.07 s",
           hours: "07:00 – 19:00",
           reply: "Gleicher Tag",
@@ -4134,6 +4231,7 @@
           mobCta: "Dachcheck",
           code: "CH-3000",
           caption: "Solar + Speicher + Laden",
+          rating: "4.8 · 68 Google-Bewertungen",
           speed: "Ladezeit: 0.08 s",
           hours: "08:00 – 17:30",
           reply: "48 Std. Offerte",
@@ -4163,13 +4261,14 @@
           cta: "Mitgliedschaft entdecken",
           mobCta: "Mitglieder",
           code: "CH-5600",
-          caption: "92 aktive Betriebe",
+          caption: "92 aktive Betriebe · Seetal",
+          rating: "Offizielles Branchenverzeichnis",
           speed: "Ladezeit: 0.07 s",
           hours: "Sekretariat Mo–Do",
           reply: "Direktkontakt",
           s1: ["Mitglieder", "Branchenverzeichnis"],
-          s2: ["Anlässe", "Termine & Apéros"],
-          s3: ["Lehrstellen", "Regionale Berufe"],
+          s2: ["Lehrstellen", "Regionale Berufe"],
+          s3: ["Anlässe", "Termine & Apéros"],
           svg: '<circle cx="60" cy="24" r="9"></circle><circle cx="32" cy="46" r="7"></circle><circle cx="88" cy="46" r="7"></circle><path d="M52 30L38 41M68 30L82 41M39 46H81" stroke-opacity="0.6"></path>',
           ai: {
             url: "gewerbe-seetal.ch › mitglieder",
@@ -4218,7 +4317,16 @@
         document.getElementById("desk-s3-s").textContent = d.s3[1];
 
         document.getElementById("mob-brand").textContent = d.mobBrand;
+        document.getElementById("mob-kicker").textContent = d.kicker;
         document.getElementById("mob-title").textContent = d.title;
+        document.getElementById("mob-visual-caption").textContent = d.caption;
+        document.getElementById("mob-visual-code").textContent = d.code;
+        document.getElementById("mob-visual-svg").innerHTML = d.svg;
+        document.getElementById("mob-rating-text").textContent = d.rating;
+        document.getElementById("mob-s1-t").textContent = d.s1[0];
+        document.getElementById("mob-s1-s").textContent = d.s1[1];
+        document.getElementById("mob-s2-t").textContent = d.s2[0];
+        document.getElementById("mob-s2-s").textContent = d.s2[1];
         document.getElementById("mob-hours").textContent = d.hours;
         document.getElementById("mob-reply").textContent = d.reply;
         document.getElementById("mob-cta").textContent = d.mobCta;
