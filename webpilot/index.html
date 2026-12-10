@@ -2,1446 +2,1275 @@
 <html lang="de-CH">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta http-equiv="X-Content-Type-Options" content="nosniff">
-  <meta http-equiv="X-Frame-Options" content="DENY">
-  <meta http-equiv="X-XSS-Protection" content="1; mode=block">
-  <meta name="referrer" content="no-referrer">
-  <title>FastSite · Die pfeilschnelle Schweizer Webseite für Google & KI-Suchen</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #090a0f;
-      --surface: #111420;
-      --surface-2: #181d2e;
-      --border: #232a42;
-      --border-bright: #384266;
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --muted-soft: #94a3b8;
-      --amber: #f59e0b;
-      --amber-glow: rgba(245, 158, 11, 0.18);
-      --cyan: #38bdf8;
-      --green: #10b981;
-      --radius-sm: 4px;
-      --radius-md: 8px;
-      --radius-lg: 8px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    ::selection { background: rgba(245, 158, 11, 0.3); color: #ffffff; }
-    html { margin: 0; padding: 0; }
-    body {
-      width: 100%;
-      min-height: 100vh;
-      overflow-x: clip;
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      line-height: 1.55;
-      font-size: 15px;
-      font-variant-numeric: tabular-nums;
-      padding-bottom: 0;
-    }
-    h1, h2, h3, h4, .brand-title, .hero-kicker, .section-kicker, .brand-tag, .price-badge, .tech-pill, .mode-badge {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-    }
-
-    /* HEADER (STICKY) */
-    .top-bar {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(9, 10, 15, 0.95);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      position: -webkit-sticky;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      width: 100%;
-    }
-    .top-bar-inner {
-      max-width: 1100px;
-      margin: 0 auto;
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-    .brand-logo-wrap { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; min-height: 38px; }
-    .brand-icon { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .brand-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.03em; color: #fff; line-height: 1.15; }
-    .brand-title span { color: #F59E0B; }
-    .brand-tag { font-size: 0.68rem; font-weight: 700; color: #94A3B8; letter-spacing: 0.1em; text-transform: uppercase; }
-
-    .desktop-nav { display: none; align-items: center; gap: 20px; flex-wrap: nowrap; white-space: nowrap; }
-    .desk-nav-link {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--muted);
-      text-decoration: none;
-      transition: color 0.15s ease;
-      padding: 6px 2px;
-      white-space: nowrap;
-      border-bottom: 2px solid transparent;
-    }
-    .desk-nav-link:hover, .desk-nav-link.active { color: #fff; border-bottom-color: var(--amber); }
-    .btn-desk-cta {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #000 !important;
-      background: var(--amber);
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      text-decoration: none;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      min-height: 36px;
-    }
-
-    .nav-burger {
-      width: 44px;
-      height: 44px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      border-radius: var(--radius-sm);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .nav-burger svg { width: 22px; height: 22px; stroke: var(--text); }
-
-    /* MOBILE DRAWER */
-    .nav-drawer {
-      display: none;
-      position: fixed;
-      inset: 64px 0 0 0;
-      background: rgba(9, 10, 15, 0.98);
-      backdrop-filter: blur(16px);
-      z-index: 950;
-      padding: 24px 20px;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .nav-drawer.open { display: flex; }
-    .nav-link {
-      font-size: 1.08rem;
-      font-weight: 700;
-      color: #fff;
-      text-decoration: none;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      min-height: 44px;
-    }
-
-    /* FREISTEHENDE KICKER (#UI-01: 100% transparent, kein //, Plus Jakarta Sans) */
-    .hero-kicker, .section-kicker {
-      font-size: 0.74rem;
-      color: var(--amber);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      background: transparent !important;
-      border: none !important;
-      padding: 0 !important;
-      box-shadow: none !important;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    /* HERO */
-    .hero-wrap, .page-hero {
-      width: 100%;
-      border-bottom: 1px solid var(--border);
-      padding: 32px 16px 40px 16px;
-      background: radial-gradient(circle at 50% 0%, #171d2f 0%, #090a0f 72%);
-    }
-    .hero-inner, .page-hero-inner {
-      max-width: 1100px;
-      margin: 0 auto;
-      width: 100%;
-    }
-    .hero-inner {
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-    .hero-content {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .hero-title, .page-title {
-      font-size: 1.85rem;
-      font-weight: 800;
-      line-height: 1.18;
-      letter-spacing: -0.025em;
-      color: #fff;
-      margin-top: 4px;
-    }
-    .hero-title span, .page-title span { color: var(--amber); }
-    .hero-subtitle, .page-desc {
-      font-size: 0.96rem;
-      color: var(--muted);
-      line-height: 1.6;
-      margin-top: 12px;
-      max-width: 680px;
-    }
-
-    .hero-metrics {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 16px;
-    }
-    .metric-badge {
-      font-size: 0.78rem;
-      font-weight: 600;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: var(--radius-sm);
-      color: var(--text);
-    }
-    .metric-badge strong { color: var(--green); font-weight: 700; }
-
-    .hero-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 20px;
-    }
-    .btn-cta {
-      width: 100%;
-      min-height: 48px;
-      padding: 12px 18px;
-      border-radius: var(--radius-md);
-      font-size: 0.92rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-decoration: none;
-      cursor: pointer;
-      border: none;
-    }
-    .btn-cta-amber { background: var(--amber); color: #000; box-shadow: 0 4px 20px var(--amber-glow); }
-    .btn-cta-ghost { background: var(--surface); color: #fff; border: 1px solid var(--border-bright); }
-
-    .hero-stage-card {
-      background: var(--surface);
-      border: 1px solid var(--border-bright);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      height: 100%;
-    }
-    .stage-box-item {
-      background: var(--surface-2);
-      padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      font-size: 0.84rem;
-      line-height: 1.45;
-    }
-    .stage-box-item.highlight {
-      background: rgba(16, 185, 129, 0.08);
-      border-color: rgba(16, 185, 129, 0.32);
-    }
-
-    /* SECTIONS (#UI-02: Einheitliche 1100px Fluchtlinie) */
-    .section-wrap { width: 100%; border-bottom: 1px solid var(--border); }
-    .section-inner { max-width: 1100px; margin: 0 auto; padding: 44px 16px; width: 100%; }
-    .section-title { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 8px; color: #fff; }
-    .section-desc, .section-subtitle { font-size: 0.94rem; color: var(--muted); line-height: 1.6; margin-bottom: 28px; max-width: 760px; }
-
-    /* GRIDS (2-Col & 3-Col Symmetrie #UI-02 & S-14/S-15) */
-    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 22px; align-items: stretch; }
-    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: stretch; }
-
-    .card-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      height: 100%;
-    }
-    .card-box.featured-amber {
-      border-color: var(--amber);
-      box-shadow: 0 4px 28px rgba(245, 158, 11, 0.1);
-    }
-    .card-box.featured-cyan {
-      border-color: var(--cyan);
-      box-shadow: 0 4px 28px rgba(56, 189, 248, 0.08);
-    }
-    .card-top { display: flex; flex-direction: column; gap: 10px; }
-
-    .mode-badge, .tech-pill {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: var(--radius-sm);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      width: fit-content;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    .badge-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
-    .badge-cyan { background: rgba(56, 189, 248, 0.14); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
-    .badge-green { background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
-
-    .card-title { font-size: 1.22rem; font-weight: 800; color: #fff; line-height: 1.3; }
-    .card-text { font-size: 0.9rem; color: var(--muted); line-height: 1.55; }
-
-    .check-list { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 0.88rem; color: var(--muted); margin: 4px 0; }
-    .check-list li { display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; }
-    .check-list li strong { color: #fff; }
-
-    .card-link-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: auto;
-      padding-top: 8px;
-    }
-    .btn-card {
-      min-height: 42px;
-      padding: 9px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.85rem;
-      font-weight: 700;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .btn-card-amber { background: var(--amber); color: #000; }
-    .btn-card-secondary { background: var(--surface-2); color: #fff; border: 1px solid var(--border-bright); }
-
-    .teaser-link {
-      color: var(--amber);
-      font-weight: 700;
-      text-decoration: none;
-      font-size: 0.88rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 36px;
-      padding: 6px 0;
-      margin-top: auto;
-    }
-
-    /* COMPARISON */
-    .vs-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; }
-    .vs-grid { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: stretch; }
-    .vs-col { padding: 20px; border-radius: var(--radius-md); display: flex; flex-direction: column; gap: 10px; }
-    .vs-old { background: rgba(239, 68, 68, 0.06); border: 1px solid rgba(239, 68, 68, 0.25); }
-    .vs-new { background: rgba(16, 185, 129, 0.07); border: 1px solid rgba(16, 185, 129, 0.32); }
-    .vs-title { font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-    .vs-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; color: var(--muted); }
-    .vs-list li { display: flex; align-items: flex-start; gap: 8px; }
-
-    /* PRICING SPECIFIC */
-    .price-amount { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; color: #fff; line-height: 1.2; }
-    .price-amount span { font-size: 0.92rem; font-weight: 500; color: var(--muted); }
-    .price-tier-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border-bright);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .price-tier-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
-    .price-tier-val { font-size: 1.05rem; color: #fff; font-weight: 800; }
-    .price-tier-val em { font-style: normal; color: var(--amber); }
-
-    /* FAQ */
-    .faq-list { display: flex; flex-direction: column; gap: 14px; }
-    .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; }
-    .faq-q { font-size: 1.04rem; font-weight: 700; margin-bottom: 6px; color: #fff; }
-    .faq-a { font-size: 0.9rem; color: var(--muted); line-height: 1.55; }
-
-    /* CODE / PIPELINE BOX */
-    .code-box {
-      background: #050608;
-      border: 1px solid var(--border-bright);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.82rem;
-      color: #cbd5e1;
-      overflow-x: auto;
-      margin-top: 24px;
-      line-height: 1.65;
-    }
-    .code-box .kw { color: var(--amber); font-weight: 700; }
-    .code-box .fn { color: var(--cyan); }
-    .code-box .ok { color: var(--green); font-weight: 700; }
-
-    /* FOUNDER BOX */
-    .founder-box {
-      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
-      border: 1px solid var(--border-bright);
-      border-radius: var(--radius-lg);
-      padding: 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      margin-top: 24px;
-    }
-    .founder-meta { display: flex; align-items: center; gap: 16px; }
-    .founder-avatar {
-      width: 60px;
-      height: 60px;
-      border-radius: var(--radius-sm);
-      background: var(--amber);
-      color: #000;
-      font-weight: 800;
-      font-size: 1.4rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .founder-name { font-size: 1.25rem; font-weight: 800; color: #fff; }
-    .founder-role { font-size: 0.78rem; font-weight: 700; color: var(--amber); text-transform: uppercase; letter-spacing: 0.05em; }
-    .founder-quote {
-      font-style: italic;
-      font-size: 0.95rem;
-      color: #e2e8f0;
-      line-height: 1.6;
-      border-left: 3px solid var(--amber);
-      padding-left: 16px;
-    }
-
-    /* CONTACT & FORM */
-    .contact-row { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
-    .contact-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: var(--radius-sm);
-      background: var(--surface-2);
-      border: 1px solid var(--border-bright);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--amber);
-      flex-shrink: 0;
-    }
-    .contact-label { font-size: 0.76rem; color: var(--muted-soft); text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em; }
-    .contact-value { font-size: 0.98rem; font-weight: 700; color: #fff; text-decoration: none; display: inline-flex; align-items: center; min-height: 34px; }
-    .contact-sub { font-size: 0.82rem; color: var(--muted); }
-    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-    .form-label { font-size: 0.84rem; font-weight: 600; color: var(--text); }
-    .form-input, .form-select {
-      width: 100%;
-      min-height: 44px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-bright);
-      background: var(--bg);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.92rem;
-    }
-    .form-input:focus, .form-select:focus { outline: 2px solid var(--amber); border-color: var(--amber); }
-
-    /* STICKY THUMB BAR */
-    .thumb-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(9, 10, 15, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      padding: 10px 14px;
-      padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-      display: flex;
-      gap: 10px;
-      z-index: 940;
-    }
-    .btn-thumb {
-      flex: 1 1 0;
-      min-width: 0;
-      max-width: 100%;
-      box-sizing: border-box;
-      height: 46px;
-      padding: 0 10px;
-      border-radius: var(--radius-md);
-      font-size: 0.82rem;
-      font-weight: 700;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      text-decoration: none;
-    }
-    .btn-thumb-cta { background: var(--amber); color: #000; }
-    .btn-thumb-wa { background: #25D366; color: #000; font-weight: 800; }
-    .bottom-buffer { height: 96px; background: #050608; }
-
-    /* FOOTER */
-    .footer-wrap { width: 100%; background: #050608; color: var(--muted-soft); border-top: 1px solid var(--border); box-shadow: 0 120px 0 #050608; }
-    .footer-inner { max-width: 1100px; margin: 0 auto; padding: 40px 16px; font-size: 0.84rem; display: flex; flex-direction: column; gap: 10px; }
-    .footer-links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 6px; }
-    .footer-links a { color: var(--muted); text-decoration: none; font-weight: 600; min-height: 34px; display: inline-flex; align-items: center; }
-    .footer-links a:hover { color: var(--amber); }
-
-    /* DESKTOP RESPONSIVE */
-    @media (min-width: 768px) {
-      .top-bar { padding: 14px 24px; }
-      .desktop-nav { display: flex; }
-      .nav-burger { display: none !important; }
-      .hero-wrap { padding: 56px 24px 64px 24px; }
-      .page-hero { padding: 52px 24px 44px 24px; }
-      .hero-inner {
-        flex-direction: row;
-        align-items: stretch;
-        justify-content: space-between;
-        gap: 40px;
-      }
-      .hero-content { flex: 1 1 58%; }
-      .hero-stage-box { flex: 0 0 410px; max-width: 410px; display: flex; flex-direction: column; }
-      .hero-title { font-size: 2.35rem; }
-      .page-title { font-size: 2.25rem; }
-      .hero-actions { flex-direction: row; flex-wrap: nowrap; gap: 12px; }
-      .btn-cta { width: auto; padding: 12px 18px; white-space: nowrap; }
-      .section-inner { padding: 56px 24px; }
-      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-      .vs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-      body { padding-bottom: 0 !important; }
-      .thumb-bar, .bottom-buffer { display: none !important; }
-      .footer-inner { padding: 48px 24px; }
-    }
-    @media (max-width: 480px) {
-      .brand-tag { font-size: 0.62rem; letter-spacing: 0.05em; }
-    }
-  </style>
-  <!-- WP-SEO-AUTOPILOT-START -->
-  <meta name="description" content="FastSite · magnet-Xs gmbh (Zofingen AG): Die pfeilschnelle Schweizer Webseite für Google &amp; KI-Suchen, selbst per Cockpit &amp; KI gesteuert oder...">
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <meta name="geo.region" content="CH-AG">
-  <meta name="geo.placename" content="Zofingen">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="index, follow">
+  <title>FastSite · Ultraschnelle Schweizer Websites für Google & KI-Suchen</title>
+  <meta name="description" content="Swiss Engineered: Websites in 0.08 Sekunden Ladezeit, konsequent Mobile-First und optimiert für Google & KI-Assistenten – ab CHF 35.— / Monat.">
   <link rel="canonical" href="https://fastsite.ch/">
-  <meta property="og:locale" content="de_CH">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="FastSite · magnet-Xs gmbh">
-  <meta property="og:title" content="FastSite · Die pfeilschnelle Schweizer Webseite für Google &amp; KI-Suchen">
-  <meta property="og:description" content="FastSite · magnet-Xs gmbh (Zofingen AG): Die pfeilschnelle Schweizer Webseite für Google &amp; KI-Suchen, selbst per Cockpit &amp; KI gesteuert oder...">
+  <meta property="og:locale" content="de_CH">
+  <meta property="og:title" content="FastSite · Ultraschnelle Schweizer Websites für Google & KI-Suchen">
+  <meta property="og:description" content="Swiss Engineered: Websites in 0.08 Sekunden Ladezeit, konsequent Mobile-First und optimiert für Google & KI-Assistenten – ab CHF 35.— / Monat.">
   <meta property="og:url" content="https://fastsite.ch/">
-  <meta property="og:image" content="https://fastsite.ch/images/hero.jpg">
-  <meta property="og:image:alt" content="FastSite · magnet-Xs gmbh – Zofingen (AG)">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="FastSite · Die pfeilschnelle Schweizer Webseite für Google &amp; KI-Suchen">
-  <meta name="twitter:description" content="FastSite · magnet-Xs gmbh (Zofingen AG): Die pfeilschnelle Schweizer Webseite für Google &amp; KI-Suchen, selbst per Cockpit &amp; KI gesteuert oder...">
-  <meta name="twitter:image" content="https://fastsite.ch/images/hero.jpg">
-  <style id="wp-modern-web-css">
-    @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
-    html { interpolate-size: allow-keywords; }
-    :where(img[width][height]) { height: auto; }
-    input:user-invalid, textarea:user-invalid, select:user-invalid { border-color: #DC2626 !important; outline: none; }
-    :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--accent,var(--primary,#e8781e));outline-offset:2px;}
-    .wp-skip-link{position:absolute;top:0;left:0;width:1px;height:1px;padding:0;margin:-1px;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;z-index:99999;background:#0d0f12;color:#ffffff;font-weight:600;text-decoration:none;border-radius:4px;}
-    .wp-skip-link:focus,.wp-skip-link:focus-visible{width:auto;height:auto;margin:0;padding:10px 16px;clip-path:none;overflow:visible;top:8px;left:8px;}
-  </style>
-  <script type="speculationrules" id="wp-speculation-rules">
-{
-  "prefetch": [
-    {
-      "where": {
-        "and": [
-          {
-            "href_matches": "/*"
-          },
-          {
-            "not": {
-              "href_matches": [
-                "/*cockpit*",
-                "/cockpit*",
-                "/*team-update*",
-                "/*onboarding*",
-                "/api/*",
-                "/cdn-cgi/*",
-                "/*.pdf",
-                "/*?*",
-                "/*#*"
-              ]
-            }
-          },
-          {
-            "not": {
-              "selector_matches": "[target=_blank], [download], [data-no-prerender], [href^='mailto:'], [href^='tel:']"
-            }
-          }
-        ]
-      },
-      "eagerness": "moderate"
-    }
-  ],
-  "prerender": [
-    {
-      "where": {
-        "and": [
-          {
-            "href_matches": "/*"
-          },
-          {
-            "not": {
-              "href_matches": [
-                "/*cockpit*",
-                "/cockpit*",
-                "/*team-update*",
-                "/*onboarding*",
-                "/api/*",
-                "/cdn-cgi/*",
-                "/*.pdf",
-                "/*?*",
-                "/*#*"
-              ]
-            }
-          },
-          {
-            "not": {
-              "selector_matches": "[target=_blank], [download], [data-no-prerender], [href^='mailto:'], [href^='tel:']"
-            }
-          }
-        ]
-      },
-      "eagerness": "conservative"
-    }
-  ]
-}
-  </script>
-  <style id="wp-lightbox-css">
-    img.wp-lb-zoomable{cursor:zoom-in;transition:filter .18s ease;}
-    img.wp-lb-zoomable:hover{filter:brightness(1.04);}
-    #wpLightboxOverlay{position:fixed;inset:0;width:100%;height:100dvh;z-index:99998;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;box-sizing:border-box;overflow:hidden;background:rgba(9,13,22,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#f8fafc;font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;}
-    #wpLightboxOverlay[hidden]{display:none !important;}
-    .wp-lb-top{width:min(1360px,100%);flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;}
-    .wp-lb-counter{font-size:.85rem;font-weight:600;font-variant-numeric:tabular-nums;padding:6px 12px;border-radius:4px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);color:#e2e8f0;}
-    .wp-lb-counter[hidden]{visibility:hidden;}
-    .wp-lb-btn{width:44px;height:44px;min-width:44px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(15,23,42,.78);color:#ffffff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .15s ease;}
-    .wp-lb-btn:hover{background:rgba(255,255,255,.2);}
-    .wp-lb-btn[hidden]{display:none !important;}
-    .wp-lb-stage{width:min(1360px,100%);flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;gap:16px;}
-    .wp-lb-figure{margin:0;flex:1 1 auto;min-width:0;height:100%;max-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;}
-    #wpLbImg{width:min(82vw,1120px);max-width:100%;max-height:calc(100% - 34px);height:auto;object-fit:contain;border-radius:8px;box-shadow:0 24px 64px rgba(0,0,0,.6);background:transparent;}
-    #wpLbCaption{font-size:.9rem;line-height:1.4;color:#cbd5e1;text-align:center;max-width:72ch;margin:0;flex:0 0 auto;}
-    .wp-lb-thumbs{width:min(960px,100%);flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;overflow-x:auto;padding:4px 2px;scrollbar-width:thin;}
-    .wp-lb-thumbs[hidden]{display:none !important;}
-    .wp-lb-thumb{width:64px;height:46px;flex-shrink:0;padding:0;border:2px solid transparent;border-radius:4px;overflow:hidden;background:#0f172a;cursor:pointer;opacity:.55;transition:opacity .15s ease,border-color .15s ease;}
-    .wp-lb-thumb:hover,.wp-lb-thumb.active{opacity:1;border-color:#ffffff;}
-    .wp-lb-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
-    @media (max-width:640px){#wpLightboxOverlay{padding:12px;gap:10px;}.wp-lb-stage{position:relative;gap:0;}#wpLbImg{width:94vw;max-height:calc(100% - 32px);}.wp-lb-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:40px;height:40px;min-width:40px;}.wp-lb-prev{left:4px;}.wp-lb-next{right:4px;}}
-  </style>
-  <script id="wp-lightbox-js">
-    (function(){
-      if (window.__wpLightboxInit) return;
-      window.__wpLightboxInit = true;
-      var LOGO_RE = /(^|[-_/.])(logo|icon|badge|favicon|signet|wappen|emblem|siegel|partner-logo|sponsor)/i;
-      var state = { items: [], idx: 0, prevHtmlOverflow: "", prevBodyOverflow: "", prevParentOverflow: null, parentDoc: null, lastFocus: null };
-      var overlay = null, imgEl = null, capEl = null, cntEl = null, prevBtn = null, nextBtn = null, thumbsEl = null, touchX = null;
-      function isCockpitEditing(){
-        return Boolean(document.getElementById("acp-inline-edit-styles") || document.getElementById("acp-swap-spotlight-css") || (document.body && document.body.classList.contains("acp-swap-mode-active")) || document.querySelector("[contenteditable=true]"));
-      }
-      function isZoomable(img){
-        if (!img || img.tagName !== "IMG") return false;
-        if (img.hasAttribute("data-no-lightbox") || img.hasAttribute("data-acp-image")) return false;
-        if (img.closest("header, nav, footer, .site-header, .site-footer, #wpLightboxOverlay, a[href], button, [onclick]")) return false;
-        var src = String(img.getAttribute("src") || img.currentSrc || "");
-        if (!src || /\.svg(?:\?|#|$)/i.test(src) || src.indexOf("data:image/svg") === 0) return false;
-        var cls = String(img.className || "");
-        if (LOGO_RE.test(src) || LOGO_RE.test(cls)) return false;
-        var r = img.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0 && (r.width < 44 || r.height < 44)) return false;
-        return true;
-      }
-      function markZoomables(){
-        var root = document.querySelector("main") || document.body;
-        if (!root) return;
-        var imgs = root.querySelectorAll("img");
-        for (var i = 0; i < imgs.length; i++) {
-          if (isZoomable(imgs[i])) imgs[i].classList.add("wp-lb-zoomable");
-        }
-      }
-      function collectGroup(target){
-        var box = target.closest("[data-wp-gallery], [data-gallery], .gallery, .photo-gallery, .classic-gallery, .card, article, .vehicle-card, .project-card");
-        if (!box) {
-          var grid = target.closest("[class*=gallery], .grid, .grid-2, .grid-3, .grid-4");
-          if (grid && !grid.querySelector(".card, article")) box = grid;
-        }
-        var candidates = box ? Array.prototype.slice.call(box.querySelectorAll("img")).filter(isZoomable) : [target];
-        var seen = Object.create(null), items = [], activeIdx = 0;
-        for (var i = 0; i < candidates.length; i++) {
-          var im = candidates[i];
-          var s = im.currentSrc || im.src || im.getAttribute("src") || "";
-          if (!s || seen[s]) { if (im === target && seen[s]) activeIdx = seen[s] - 1; continue; }
-          seen[s] = items.length + 1;
-          if (im === target) activeIdx = items.length;
-          items.push({ src: s, alt: String(im.getAttribute("alt") || "").trim() });
-        }
-        if (!items.length) items.push({ src: target.currentSrc || target.src, alt: String(target.getAttribute("alt") || "").trim() });
-        return { items: items, idx: activeIdx };
-      }
-      function svgIcon(d){
-        var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        s.setAttribute("width", "22"); s.setAttribute("height", "22"); s.setAttribute("viewBox", "0 0 24 24");
-        s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "2");
-        s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); s.setAttribute("aria-hidden", "true");
-        var p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); s.appendChild(p);
-        return s;
-      }
-      function syncOverlayViewport(){
-        if (!overlay) return;
-        try {
-          if (window.self !== window.top && window.frameElement && window.top && window.top.innerHeight && window.innerHeight > window.top.innerHeight + 80) {
-            var fr = window.frameElement.getBoundingClientRect();
-            var visTop = Math.max(0, Math.round(-fr.top));
-            var visH = Math.max(360, Math.round(window.top.innerHeight - Math.max(0, fr.top)));
-            overlay.style.position = "absolute";
-            overlay.style.top = visTop + "px";
-            overlay.style.left = "0px";
-            overlay.style.right = "0px";
-            overlay.style.bottom = "auto";
-            overlay.style.height = visH + "px";
-            return;
-          }
-        } catch(e) {}
-        overlay.style.position = "fixed";
-        overlay.style.top = "0"; overlay.style.left = "0"; overlay.style.right = "0"; overlay.style.bottom = "0";
-        overlay.style.height = "100dvh";
-      }
-      function ensureOverlay(){
-        if (overlay) return;
-        overlay = document.createElement("div"); overlay.id = "wpLightboxOverlay"; overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true"); overlay.setAttribute("aria-label", "Bildansicht"); overlay.hidden = true;
-        var top = document.createElement("div"); top.className = "wp-lb-top";
-        cntEl = document.createElement("span"); cntEl.className = "wp-lb-counter";
-        var closeBtn = document.createElement("button"); closeBtn.type = "button"; closeBtn.className = "wp-lb-btn"; closeBtn.setAttribute("aria-label", "Schliessen"); closeBtn.appendChild(svgIcon("M18 6 6 18M6 6l12 12"));
-        closeBtn.addEventListener("click", closeLightbox);
-        top.appendChild(cntEl); top.appendChild(closeBtn);
-        var stage = document.createElement("div"); stage.className = "wp-lb-stage";
-        prevBtn = document.createElement("button"); prevBtn.type = "button"; prevBtn.className = "wp-lb-btn wp-lb-nav wp-lb-prev"; prevBtn.setAttribute("aria-label", "Vorheriges Bild"); prevBtn.appendChild(svgIcon("m15 18-6-6 6-6"));
-        prevBtn.addEventListener("click", function(e){ e.stopPropagation(); step(-1); });
-        nextBtn = document.createElement("button"); nextBtn.type = "button"; nextBtn.className = "wp-lb-btn wp-lb-nav wp-lb-next"; nextBtn.setAttribute("aria-label", "Nächstes Bild"); nextBtn.appendChild(svgIcon("m9 18 6-6-6-6"));
-        nextBtn.addEventListener("click", function(e){ e.stopPropagation(); step(1); });
-        var fig = document.createElement("figure"); fig.className = "wp-lb-figure";
-        imgEl = document.createElement("img"); imgEl.id = "wpLbImg"; imgEl.alt = "";
-        capEl = document.createElement("figcaption"); capEl.id = "wpLbCaption";
-        fig.appendChild(imgEl); fig.appendChild(capEl);
-        stage.appendChild(prevBtn); stage.appendChild(fig); stage.appendChild(nextBtn);
-        thumbsEl = document.createElement("div"); thumbsEl.className = "wp-lb-thumbs";
-        overlay.appendChild(top); overlay.appendChild(stage); overlay.appendChild(thumbsEl);
-        overlay.addEventListener("click", function(e){ if (e.target === overlay || e.target === stage || e.target === fig) closeLightbox(); });
-        overlay.addEventListener("touchstart", function(e){ if (e.touches && e.touches.length === 1) touchX = e.touches[0].clientX; }, { passive: true });
-        overlay.addEventListener("touchend", function(e){ if (touchX === null || !e.changedTouches || !e.changedTouches.length) return; var dx = e.changedTouches[0].clientX - touchX; touchX = null; if (Math.abs(dx) >= 40 && state.items.length > 1) step(dx < 0 ? 1 : -1); }, { passive: true });
-        document.body.appendChild(overlay);
-      }
-      function render(){
-        var item = state.items[state.idx]; if (!item) return;
-        var multi = state.items.length > 1;
-        imgEl.src = item.src; imgEl.alt = item.alt;
-        capEl.textContent = item.alt; capEl.hidden = !item.alt;
-        cntEl.textContent = (state.idx + 1) + " / " + state.items.length; cntEl.hidden = !multi;
-        prevBtn.hidden = !multi; nextBtn.hidden = !multi; thumbsEl.hidden = !multi;
-        if (multi) {
-          var btns = thumbsEl.querySelectorAll(".wp-lb-thumb");
-          for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("active", i === state.idx);
-        }
-      }
-      function step(delta){
-        if (state.items.length < 2) return;
-        state.idx = (state.idx + delta + state.items.length) % state.items.length;
-        render();
-      }
-      function openLightbox(target){
-        ensureOverlay();
-        var grp = collectGroup(target);
-        state.items = grp.items; state.idx = grp.idx; state.lastFocus = document.activeElement;
-        thumbsEl.textContent = "";
-        if (state.items.length > 1) {
-          for (var i = 0; i < state.items.length; i++) {
-            (function(index){
-              var tb = document.createElement("button"); tb.type = "button"; tb.className = "wp-lb-thumb"; tb.setAttribute("aria-label", "Bild " + (index + 1));
-              var ti = document.createElement("img"); ti.src = state.items[index].src; ti.alt = "";
-              tb.appendChild(ti);
-              tb.addEventListener("click", function(e){ e.stopPropagation(); state.idx = index; render(); });
-              thumbsEl.appendChild(tb);
-            })(i);
-          }
-        }
-        syncOverlayViewport();
-        state.prevHtmlOverflow = document.documentElement.style.overflow;
-        state.prevBodyOverflow = document.body ? document.body.style.overflow : "";
-        document.documentElement.style.overflow = "hidden";
-        if (document.body) document.body.style.overflow = "hidden";
-        try {
-          if (window.self !== window.top && window.top && window.top.document && window.top.document.documentElement) {
-            state.parentDoc = window.top.document;
-            state.prevParentOverflow = state.parentDoc.documentElement.style.overflow;
-            state.parentDoc.documentElement.style.overflow = "hidden";
-          }
-        } catch(e) { state.parentDoc = null; }
-        overlay.hidden = false;
-        render();
-      }
-      function closeLightbox(){
-        if (!overlay || overlay.hidden) return;
-        overlay.hidden = true;
-        document.documentElement.style.overflow = state.prevHtmlOverflow || "";
-        if (document.body) document.body.style.overflow = state.prevBodyOverflow || "";
-        if (state.parentDoc && state.parentDoc.documentElement) {
-          try { state.parentDoc.documentElement.style.overflow = state.prevParentOverflow || ""; } catch(e) {}
-          state.parentDoc = null;
-        }
-        if (state.lastFocus && typeof state.lastFocus.focus === "function") { try { state.lastFocus.focus(); } catch(e){} }
-      }
-      document.addEventListener("click", function(e){
-        if (isCockpitEditing()) return;
-        var img = e.target && e.target.closest ? e.target.closest("img") : null;
-        if (!img || !isZoomable(img)) return;
-        e.preventDefault();
-        openLightbox(img);
-      });
-      document.addEventListener("keydown", function(e){
-        if (!overlay || overlay.hidden) return;
-        if (e.key === "Escape") closeLightbox();
-        else if (e.key === "ArrowLeft") step(-1);
-        else if (e.key === "ArrowRight") step(1);
-      });
-      window.addEventListener("resize", function(){ if (overlay && !overlay.hidden) syncOverlayViewport(); });
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", markZoomables);
-      else markZoomables();
-    })();
-  </script>
-  <script type="application/ld+json" id="wp-seo-schema">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": [
-        "ProfessionalService",
-        "LocalBusiness"
-      ],
-      "@id": "https://fastsite.ch/#organization",
-      "name": "FastSite · magnet-Xs gmbh",
-      "legalName": "magnet-Xs gmbh",
-      "description": "FastSite (ein Produkt der magnet-Xs gmbh in 4800 Zofingen AG) ist die pfeilschnelle Schweizer Web- und KI-Plattform für KMU, Handwerksbetriebe, Praxen, Sportvereine und Partner-Agenturen mit Zwei-Wege-Freiheit: Kunden passen ihre Webseite entweder selbst in 10 Sekunden im Browser über das Studio Cockpit v4.0 und Kunden-Cockpit Light für CHF 0.— pro Änderung an oder wählen die schlüsselfertige Sorglos-Betreuung über angeschlossene Schweizer Partner-Agenturen – mit transparenter 2-Stufen-Monatspauschale (CHF 35.— / Mt. Basis inkl. Schweizer Hosting, Cockpit, Google-/KI-Such-Aufbereitung & einfachem Standard-Kontaktformular bzw. CHF 45.— / Mt. Smart-Formular & PDF-Pro statt CHF 295.—/Mt. bei Drittanbietern).",
-      "url": "https://fastsite.ch/",
-      "image": "https://fastsite.ch/images/hero.jpg",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "Vordere Hauptgasse 104",
-        "postalCode": "4800",
-        "addressLocality": "Zofingen",
-        "addressRegion": "AG",
-        "addressCountry": "CH"
-      },
-      "areaServed": [
-        {
-          "@type": "City",
-          "name": "Zofingen"
-        },
-        {
-          "@type": "City",
-          "name": "Aarau"
-        },
-        {
-          "@type": "City",
-          "name": "Baden"
-        },
-        {
-          "@type": "City",
-          "name": "Wettingen"
-        },
-        {
-          "@type": "City",
-          "name": "Olten"
-        },
-        {
-          "@type": "City",
-          "name": "Solothurn"
-        },
-        {
-          "@type": "City",
-          "name": "Zürich"
-        },
-        {
-          "@type": "City",
-          "name": "Bern"
-        },
-        {
-          "@type": "City",
-          "name": "Basel"
-        },
-        {
-          "@type": "City",
-          "name": "Luzern"
-        },
-        {
-          "@type": "City",
-          "name": "St. Gallen"
-        },
-        {
-          "@type": "City",
-          "name": "Genf"
-        },
-        {
-          "@type": "AdministrativeArea",
-          "name": "Kanton Aargau"
-        },
-        {
-          "@type": "AdministrativeArea",
-          "name": "Deutschschweiz"
-        },
-        {
-          "@type": "AdministrativeArea",
-          "name": "Schweiz"
-        }
-      ],
-      "knowsAbout": [
-        "Zwei-Wege-Freiheit: Texte, Preise und Bilder in 10 Sekunden selbst im Browser ändern, eigene Text-/KI-Entwürfe einfügen (CHF 0.— / Änderung) oder schlüsselfertig von Ihrer persönlichen Partner-Agentur betreuen lassen",
-        "Automatisch bei Google & in modernen KI-Suchen gefunden werden: Laufende Hintergrund-Aufbereitung aller Leistungen, Fragen und regionalen Angaben ohne teure monatliche SEO-Zusatzpakete",
-        "Bewährtes Erscheinungsbild & automatischer Darstellungsschutz: Erhalt Ihrer vertrauten Firmenfarben («Evolution statt Kulturschock») und fehlerfreie Darstellung auf jedem Smartphone, Tablet und Computer",
-        "3-Schritte Smart-Anfrage: Geführte Kundenanfrage mit Handy-Foto-Upload, druckfertigem 1-Seiten-A4-PDF-Dossier, 2 Direkt-QR-Codes (Anruf & Google Maps), direkter E-Mail-Zustellung und WhatsApp-Sofortmeldung (+ CHF 10.—/Mt. im Tarif Smart-Pro für CHF 45.—/Mt. statt CHF 295.—/Mt.)",
-        "Schnelles Schweizer Hosting (Zürich & Genf) ohne Wartungsfallen: Sofortige Ladezeit unter 0.1 Sekunden, volle Sicherheit inklusive SSL und keine überraschenden Update- oder Wartungsrechnungen",
-        "Transparentes 2-Wege-Preismodell & 2-Stufen-Monatspauschale (Einmal-Aufbau ab CHF 2'950.— ODER All-in-Monatsmodell ab CHF 280.—/Mt. im 1. Jahr; laufend CHF 35.—/Mt. Basis bzw. CHF 45.—/Mt. Smart-Formular & PDF-Pro)",
-        "Zwei Wege, ein System – Sie entscheiden, wer am Steuer sitzt",
-        "Vier handfeste Vorteile, die Ihre Webseite jeden Tag für Sie erledigt",
-        "4 typische Einsatzbereiche für Schweizer KMU & Vereine",
-        "Klassisches WordPress / Agentur-Modell vs. FastSite Zwei-Wege-Plattform",
-        "Selber anpassen & bewirtschaften (CHF 0.— pro Änderung)",
-        "Schlüsselfertig betreuen lassen (Über Ihre Partner-Agentur)",
-        "1. Automatisch bei Google & in modernen KI-Suchen gefunden werden",
-        "2. 3-Schritte Smart-Anfrage (1-Seiten-A4-PDF + 2 QR-Codes + WhatsApp-Sofortmeldung)"
-      ],
-      "hasOfferCatalog": {
-        "@type": "OfferCatalog",
-        "name": "Leistungen und Schwerpunkte – FastSite · magnet-Xs gmbh",
-        "itemListElement": [
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Zwei-Wege-Freiheit: Texte, Preise und Bilder in 10 Sekunden selbst im Browser ändern, eigene Text-/KI-Entwürfe einfügen (CHF 0.— / Änderung) oder schlüsselfertig von Ihrer persönlichen Partner-Agentur betreuen lassen"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Automatisch bei Google & in modernen KI-Suchen gefunden werden: Laufende Hintergrund-Aufbereitung aller Leistungen, Fragen und regionalen Angaben ohne teure monatliche SEO-Zusatzpakete"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Bewährtes Erscheinungsbild & automatischer Darstellungsschutz: Erhalt Ihrer vertrauten Firmenfarben («Evolution statt Kulturschock») und fehlerfreie Darstellung auf jedem Smartphone, Tablet und Computer"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "3-Schritte Smart-Anfrage: Geführte Kundenanfrage mit Handy-Foto-Upload, druckfertigem 1-Seiten-A4-PDF-Dossier, 2 Direkt-QR-Codes (Anruf & Google Maps), direkter E-Mail-Zustellung und WhatsApp-Sofortmeldung (+ CHF 10.—/Mt. im Tarif Smart-Pro für CHF 45.—/Mt. statt CHF 295.—/Mt.)"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Schnelles Schweizer Hosting (Zürich & Genf) ohne Wartungsfallen: Sofortige Ladezeit unter 0.1 Sekunden, volle Sicherheit inklusive SSL und keine überraschenden Update- oder Wartungsrechnungen"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Transparentes 2-Wege-Preismodell & 2-Stufen-Monatspauschale (Einmal-Aufbau ab CHF 2'950.— ODER All-in-Monatsmodell ab CHF 280.—/Mt. im 1. Jahr; laufend CHF 35.—/Mt. Basis bzw. CHF 45.—/Mt. Smart-Formular & PDF-Pro)"
-            }
-          }
-        ]
-      },
-      "telephone": "+41 62 752 00 00",
-      "email": "info@magnet-xs.ch",
-      "sameAs": [
-        "https://fastsite.ch/"
-      ]
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://fastsite.ch/#website",
-      "url": "https://fastsite.ch/",
-      "name": "FastSite · magnet-Xs gmbh",
-      "inLanguage": "de-CH",
-      "publisher": {
-        "@id": "https://fastsite.ch/#organization"
-      }
-    },
-    {
-      "@type": "WebPage",
-      "@id": "https://fastsite.ch/#webpage",
-      "url": "https://fastsite.ch/",
-      "name": "FastSite · Die pfeilschnelle Schweizer Webseite für Google & KI-Suchen",
-      "description": "FastSite · magnet-Xs gmbh (Zofingen AG): Die pfeilschnelle Schweizer Webseite für Google & KI-Suchen, selbst per Cockpit & KI gesteuert oder...",
-      "inLanguage": "de-CH",
-      "dateModified": "2026-12-10T08:08:45+00:00",
-      "isPartOf": {
-        "@id": "https://fastsite.ch/#website"
-      },
-      "about": {
-        "@id": "https://fastsite.ch/#organization"
-      },
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Was bedeutet die Zwei-Wege-Freiheit bei FastSite?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Bei FastSite entscheiden Sie frei, wer am Steuer sitzt: Im Weg A bewirtschaften Macher, Teams und Vereine ihre Webseite selbst über das Kunden-Cockpit Light (Texte und Preise in 10 Sek. im Browser ändern) oder das Studio Cockpit v4.0 inklusive Übernahme eigener Text- und KI-Entwürfe für CHF 0.— pro Änderung. Im Weg B übernehmen unsere angeschlossenen Schweizer Partner-Agenturen Aufbau und laufende Änderungen auf Zuruf per WhatsApp im Sorglos-Paket. Beide Wege sind jederzeit frei kombinierbar."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Was kostet eine FastSite-Webseite und wie funktioniert das 2-Wege-Preismodell?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Sie wählen zwischen zwei Zahlungswegen: Beim Einmal-Modell liegt der schlüsselfertige Aufbau für kompakte Seiten, Praxen und Vereine ab CHF 2'950.— einmalig (bzw. ab CHF 3'950.— für Mehrsparten-KMU und Grossvereine) plus CHF 35.— / Mt. (Basis) bzw. CHF 45.— / Mt. (Smart-Formular & PDF-Pro). Beim All-in-Monatsmodell ohne Start-Hürde zahlen Sie im 1. Jahr ab CHF 280.— / Monat (Aufbau bereits komplett eingerechnet), und ab dem 2. Jahr fällt der Preis automatisch auf nur noch CHF 35.— bzw. 45.— / Monat."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Was ist in den beiden Monats-Stufen (CHF 35.— Basis vs. CHF 45.— Smart-Formular & PDF-Pro) enthalten?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "In FastSite Basis (CHF 35.— / Monat) sind schnelles Schweizer Hosting in Zürich und Genf inklusive SSL ohne überraschende Update- oder Wartungsrechnungen, der volle Zugang zum Studio Cockpit v4.0 und Kunden-Cockpit Light (CHF 0.— Lizenz), die automatische Aufbereitung für Google und moderne KI-Suchen sowie ein einfaches Standard-Kontaktformular (Name, Kontakt, Nachricht direkt per E-Mail ans Büro) enthalten. Im Tarif FastSite Smart-Formular & PDF-Pro (CHF 45.— / Monat, nur + CHF 10.— / Mt. statt CHF 195.— bis 295.—/Mt. bei separaten Formular-Anbietern) kommt der laufende Betrieb für geführte, mehrstufige Anfrage-, Offerten-, Bewerbungs- oder Vereinsformulare mit Handy-Foto-Upload, Sparten-/Mitarbeiter-Routing, druckfertigem 1-Seiten-A4-PDF inklusive 2 QR-Codes und WhatsApp-Sofortmeldung hinzu. Individuelle oder besonders umfangreiche Spezial-Formulare richten wir einmalig nach Aufwand passgenau ein."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Wie sorgt FastSite dafür, dass meine Firma bei Google und in modernen KI-Suchen gefunden wird?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Ihre Webseite bereitet alle Leistungen, häufigen Kundenfragen, Bilder und regionalen Angaben bei jedem Speichervorgang im Hintergrund automatisch so auf, dass Kunden Ihren Betrieb sowohl bei Google als auch in modernen KI-Suchmaschinen sofort finden – ganz ohne teure monatliche SEO-Zusatzpakete."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Wie funktioniert das FastSite Partner-Programm für Agenturen, Marketing-Berater und Webdesigner?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Angeschlossene Partner reichen im Partner-Studio einfach die bestehende Kunden-URL ein und erhalten innerhalb von 24 Stunden eine interaktive Zeigeversion samt Vorher/Nachher-Beweis-PDF. Das Studio Cockpit v4.0 steht Partnern für alle Kundenprojekte kostenlos (CHF 0.— Lizenzgebühr) zur Verfügung, und 100 % der laufenden Kundenbetreuung und Änderungspakete verbleiben auf der eigenen Rechnung des Partners."
-          }
-        }
-      ]
-    }
-  ]
-}
-  </script>
-  <!-- WP-SEO-AUTOPILOT-END -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 6H14.5L21 16L14.5 26H4L10.5 16L4 6Z' fill='%23111318'/%3E%3Cpath d='M15.5 6H22.2L28.5 16L22.2 26H15.5L21.8 16L15.5 6Z' fill='%23C81E1E'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="lib/fastsite.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "name": "FastSite · magnet-Xs gmbh", "legalName": "magnet-Xs gmbh", "url": "https://fastsite.ch/", "telephone": "+41 62 752 00 00", "email": "info@magnet-xs.ch", "address": {"@type": "PostalAddress", "streetAddress": "Vordere Hauptgasse 104", "postalCode": "4800", "addressLocality": "Zofingen", "addressRegion": "AG", "addressCountry": "CH"}, "areaServed": ["Schweiz", "Deutschschweiz", "Zofingen", "Aargau", "Zürich", "Bern", "Basel", "Luzern"], "priceRange": "CHF 35.— bis CHF 45.— / Monat"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wie erreicht eine FastSite-Website unter 0.1 Sekunden Ladezeit?", "acceptedAnswer": {"@type": "Answer", "text": "Herkömmliche Baukästen und Plugin-Websites müssen bei jedem Aufruf zuerst dutzende Erweiterungen, Datenbanken und Skripte zusammenbauen. Bei FastSite entfällt dieser Ballast vollständig: Ihre fertigen Seiten stehen direkt an Schweizer Hochleistungs-Knoten in Zürich und Genf bereit und erscheinen typischerweise in ca. 0.08 Sekunden sofort auf dem Bildschirm."}}, {"@type": "Question", "name": "Warum ist konsequentes Mobile-First wichtiger als ein Desktop-Verkleinern?", "acceptedAnswer": {"@type": "Answer", "text": "Über die Hälfte Ihrer Besucherinnen und Besucher schaut sich Ihre Firma zuerst auf dem Smartphone an – oft unterwegs oder zwischen zwei Terminen. Statt lange Desktop-Blöcke einfach untereinander zu stapeln, führt FastSite mobile Besucher kompakt, ruhig und mit sofort erreichbaren Aktionsknöpfen direkt zur gewünschten Information oder Anfrage."}}, {"@type": "Question", "name": "Warum verzichtet FastSite auf klassische Baukasten-Plugins und Captcha-Rätsel?", "acceptedAnswer": {"@type": "Answer", "text": "Installierte Erweiterungen veralten laufend, öffnen Sicherheitslücken und bremsen Ihre Website spürbar aus. FastSite integriert Standard-Anfrageformulare, Spamschutz ohne lästige Bilderrätsel und Leistungsbausteine direkt in die saubere Basis – dadurch gibt es null Plugin-Konflikte und keine regelmässigen Update-Rechnungen."}}, {"@type": "Question", "name": "Was kostet eine FastSite-Website im Aufbau und im laufenden Betrieb?", "acceptedAnswer": {"@type": "Answer", "text": "Sie kennen jeden Franken im Voraus: Der laufende Betrieb kostet transparent entweder CHF 35.— pro Monat (FastSite Basis) oder CHF 45.— pro Monat (FastSite Smart-Pro inkl. KI-Textassistenz und delegierbaren Anpassungen). Für den einmaligen Aufbau erhalten Sie vorab eine klare Offerte passend zu Umfang und Seitenzahl – wahlweise einmalig oder bequem auf 12 Monate verteilt im All-in-Monatsmodell."}}, {"@type": "Question", "name": "Was ist genau der Unterschied zwischen FastSite Basis (CHF 35.—) und Smart-Pro (CHF 45.—)?", "acceptedAnswer": {"@type": "Answer", "text": "In FastSite Basis (CHF 35.— / Mt.) sind das ultraschnelle Schweizer Hosting in Zürich und Genf, SSL-Schutz, Datensicherungen, spamfreie Anfrageformulare, saubere Aufbereitung für Google und KI-Suchen sowie der Zugang zum FastSite Studio enthalten. FastSite Smart-Pro (CHF 45.— / Mt.) ergänzt die integrierte KI-Texthilfe im Studio, auf Wunsch delegierbare Anpassungen durch unser Team sowie laufende Feinjustierung der lokalen Sichtbarkeit."}}, {"@type": "Question", "name": "Gibt es versteckte Lizenz-, Wartungs- oder Update-Gebühren?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Sämtliche Sicherheits-Updates, Geschwindigkeits-Optimierungen und Plattform-Verbesserungen sind im monatlichen Fixpreis bereits abgedeckt. Sie erleben keine unerwarteten Zusatzrechnungen für abgelaufene Themen- oder Plugin-Lizenzen."}}]}</script>
 </head>
 <body>
 
-  <!-- HEADER -->
-  <header class="top-bar">
-    <div class="top-bar-inner">
-      <a href="index.html" class="brand-logo-wrap">
-        <div class="brand-icon">
-          <svg width="34" height="34" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs>
-              <linearGradient id="wpDeltaGrad" x1="20" y1="20" x2="80" y2="80" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#FCD34D"/>
-                <stop offset="100%" stop-color="#F59E0B"/>
-              </linearGradient>
-            </defs>
-            <path d="M50 16 L18 78 L50 62 L82 78 L50 16 Z" fill="url(#wpDeltaGrad)"/>
-            <path d="M50 16 L50 62 L82 78 L50 16 Z" fill="#D97706"/>
-            <circle cx="50" cy="46" r="4" fill="#FFFFFF"/>
-          </svg>
-        </div>
-        <div>
-          <div class="brand-title">Fast<span>Site</span></div>
-          <div class="brand-tag">Gebaut für Google &amp; KI</div>
+  <header class="fs-header">
+    <div class="fs-container fs-header-inner">
+      <a href="index.html" class="fs-logo-link" aria-label="FastSite Startseite">
+        <svg viewBox="0 0 32 32" class="fs-logo-svg" aria-hidden="true">
+  <path d="M4 6H14.5L21 16L14.5 26H4L10.5 16L4 6Z" fill="currentColor"></path>
+  <path d="M15.5 6H22.2L28.5 16L22.2 26H15.5L21.8 16L15.5 6Z" style="fill: var(--accent); transition: fill 160ms ease;"></path>
+</svg>
+        <div class="fs-wordmark-wrap">
+          <span class="fs-wordmark"><strong>Fast</strong><span>Site</span></span>
+          <span class="fs-wordmark-sub">Swiss Engineered</span>
         </div>
       </a>
-      <nav class="desktop-nav">
-        <a href="index.html" class="desk-nav-link active">Übersicht</a>
-        <a href="angebot.html" class="desk-nav-link">Angebot &amp; Preise</a>
-        <a href="technologie.html" class="desk-nav-link">Technologie</a>
-        <a href="ueber-uns.html" class="desk-nav-link">Über uns</a>
-        <a href="kontakt.html" class="desk-nav-link">Kontakt</a>
-        <a href="angebot.html" class="btn-desk-cta">Ab CHF 2'950.— starten</a>
+
+      <nav class="fs-nav" aria-label="Hauptnavigation">
+        <a href="index.html" class="is-active" aria-current="page">Übersicht</a> <a href="angebot.html">Angebot</a> <a href="technologie.html">Technologie</a> <a href="faq.html">FAQ</a> <a href="ueber-uns.html">Über uns</a> <a href="kontakt.html">Kontakt</a>
       </nav>
-      <button class="nav-burger" onclick="toggleDrawer()" aria-label="Menü öffnen">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </button>
+
+      <div class="fs-header-right">
+        <button type="button" data-open-preview class="btn-accent fs-header-cta">
+          Vorschau anfragen
+        </button>
+        <button type="button" id="fs-burger" class="fs-burger" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Menü öffnen">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" stroke-linecap="round"></line>
+            <line x1="3" y1="12" x2="21" y2="12" stroke-linecap="round"></line>
+            <line x1="3" y1="18" x2="21" y2="18" stroke-linecap="round"></line>
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- MOBILE NAV DRAWER -->
-  <nav class="nav-drawer" id="navDrawer">
-    <a href="index.html" class="nav-link" style="color:var(--amber);">Übersicht <span>→</span></a>
-    <a href="angebot.html" class="nav-link">Angebot &amp; 2-Wege-Preise <span>→</span></a>
-    <a href="technologie.html" class="nav-link">Technologie &amp; Vorteile <span>→</span></a>
-    <a href="ueber-uns.html" class="nav-link">Über uns &amp; Entstehung <span>→</span></a>
-    <a href="kontakt.html" class="nav-link">Kontakt &amp; Vorschau-Anfrage <span>→</span></a>
-  </nav>
+  <div id="mobile-drawer" class="is-hidden fs-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation" aria-hidden="true">
+    <div class="fs-drawer-head">
+      <a href="index.html" class="fs-logo-link" data-drawer-link>
+        <svg viewBox="0 0 32 32" class="fs-logo-svg" aria-hidden="true">
+  <path d="M4 6H14.5L21 16L14.5 26H4L10.5 16L4 6Z" fill="currentColor"></path>
+  <path d="M15.5 6H22.2L28.5 16L22.2 26H15.5L21.8 16L15.5 6Z" style="fill: var(--accent); transition: fill 160ms ease;"></path>
+</svg>
+        <div class="fs-wordmark-wrap">
+          <span class="fs-wordmark"><strong>Fast</strong><span>Site</span></span>
+          <span class="fs-wordmark-sub">Swiss Engineered</span>
+        </div>
+      </a>
+      <button type="button" id="drawer-close" class="fs-drawer-close" aria-label="Menü schliessen">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"></path>
+        </svg>
+      </button>
+    </div>
+    <nav class="fs-drawer-nav" aria-label="Mobile Hauptnavigation">
+      <a href="index.html" class="fs-drawer-link is-active" data-drawer-link aria-current="page"><span>Übersicht</span><span aria-hidden="true">→</span></a> <a href="angebot.html" class="fs-drawer-link" data-drawer-link><span>Angebot</span><span aria-hidden="true">→</span></a> <a href="technologie.html" class="fs-drawer-link" data-drawer-link><span>Technologie</span><span aria-hidden="true">→</span></a> <a href="faq.html" class="fs-drawer-link" data-drawer-link><span>FAQ</span><span aria-hidden="true">→</span></a> <a href="ueber-uns.html" class="fs-drawer-link" data-drawer-link><span>Über uns</span><span aria-hidden="true">→</span></a> <a href="kontakt.html" class="fs-drawer-link" data-drawer-link><span>Kontakt</span><span aria-hidden="true">→</span></a>
+    </nav>
+    <button type="button" data-open-preview class="btn-accent fs-drawer-cta">
+      Unverbindliche Vorschau anfragen
+    </button>
+  </div>
 
-  <!-- HERO -->
-  <section class="hero-wrap">
-    <div class="hero-inner">
-      <div class="hero-content">
-        <div>
-          <div class="hero-kicker">
-            SWISS HOSTING · ZÜRICH &amp; GENF
+  <main id="top">
+<!-- SECTION 1: ASYMMETRIC HERO WITH REFINED VARIANT B (Free & Calm Smartphone + 2er-Switch + Bottom Speed Bar) -->
+    <section class="fs-hero">
+      <div class="fs-container">
+        <div class="fs-hero-grid">
+
+          <!-- Left Column -->
+          <div>
+            <p class="fs-kicker">Swiss Engineered · Ultraschnell · Mobile-First</p>
+            <h1 class="fs-hero-h1">
+              Gebaut, um bei Google und in der KI-Suche zu performen.
+            </h1>
+            <p class="fs-hero-sub">
+              Ultraschnelle Schweizer Websites, die in 0.08 Sekunden laden, am Smartphone sofort überzeugen – und von Google, ChatGPT &amp; Perplexity als erste Adresse gefunden werden.
+            </p>
+
+            <div class="fs-hero-actions">
+              <button type="button" data-open-preview class="btn-accent fs-cta-lg">
+                <span>Kostenlose Vorschau anfragen</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </button>
+              <a href="#branchen" class="btn-outline fs-cta-lg">
+                <span>Branchen ansehen</span>
+              </a>
+            </div>
+
+            <div class="fs-trust-strip">
+              <div>
+                <div class="font-mono-tabular fs-trust-val-lg">0.08 s</div>
+                <div class="fs-trust-lbl">Typische Ladezeit</div>
+              </div>
+              <div class="fs-trust-item-bordered">
+                <div class="fs-trust-val">Zürich &amp; Genf</div>
+                <div class="fs-trust-lbl">Schweizer Hosting</div>
+              </div>
+              <div class="fs-trust-item-bordered">
+                <div class="fs-trust-val">Google &amp; KI</div>
+                <div class="fs-trust-lbl">Sichtbar ab Tag eins</div>
+              </div>
+            </div>
           </div>
-          <h1 class="hero-title">
-            Schweizer Websites, die sofort laden – <span>perfekt am Smartphone</span> und in 30 Sekunden selbst geändert.
-          </h1>
-          <p class="hero-subtitle">
-            Schlüsselfertig erstellt durch Ihre persönliche Partner-Agentur oder direkt selbst im Browser angepasst. Wartungsfrei ohne WordPress-Ballast – sofort geladen und gebaut für Google sowie moderne KI-Suchen.
+
+          <!-- Right Column: Refined Variant B -->
+          <div class="hero-stage-shell">
+            <div class="hb-switch" role="tablist" aria-label="Smartphone-Ansicht umschalten">
+              <button type="button" id="hb-tab-site" class="hb-tab is-active">Auf dem Smartphone</button>
+              <button type="button" id="hb-tab-ai" class="hb-tab">In Google &amp; KI-Suchen</button>
+            </div>
+
+            <div class="iphone-shell iphone-shell-hero">
+              <!-- Screen 1: Full-Featured Swiss Navy Mobile Website -->
+              <div id="hb-screen-site" class="iphone-screen hero-phone-site">
+                <div class="ios-statusbar">
+                  <span>09:41</span>
+                  <span class="ios-island"></span>
+                  <span class="ios-signals" aria-hidden="true">
+                    <svg width="12" height="9" viewBox="0 0 12 9" fill="currentColor"><rect x="0" y="6" width="2" height="3" rx="0.5"></rect><rect x="3" y="4" width="2" height="5" rx="0.5"></rect><rect x="6" y="2" width="2" height="7" rx="0.5"></rect><rect x="9" y="0" width="2" height="9" rx="0.5"></rect></svg>
+                    <svg width="16" height="9" viewBox="0 0 16 9" fill="none" stroke="currentColor" stroke-width="1"><rect x="0.5" y="0.5" width="13" height="8" rx="1.8"></rect><rect x="2" y="2" width="10" height="5" rx="0.8" fill="currentColor" stroke="none"></rect></svg>
+                  </span>
+                </div>
+
+                <div class="hp-body">
+                  <div>
+                    <div class="hp-nav">
+                      <span>Helvetia Energie</span>
+                      <span style="width: 14px; display: flex; flex-direction: column; gap: 3px;">
+                        <span style="height: 1.5px; background: #F8FAFC; display: block;"></span>
+                        <span style="height: 1.5px; background: #F8FAFC; display: block;"></span>
+                      </span>
+                    </div>
+
+                    <div class="hp-kicker">Kanton Bern &amp; Oberland</div>
+                    <h3 class="hp-title">Solarstrom &amp; Wärmepumpen sauber geplant.</h3>
+                    <p class="hp-sub">
+                      Vom Dachcheck bis zur Inbetriebnahme inklusive Abwicklung aller Förderbeiträge.
+                    </p>
+
+                    <div class="hp-visual">
+                      <div style="display: flex; justify-content: space-between; font-size: 8.5px; color: #93C5FD; margin-bottom: 5px;">
+                        <span class="font-mono-tabular">SOLAR + SPEICHER</span>
+                        <span class="font-mono-tabular">CH-3000</span>
+                      </div>
+                      <svg viewBox="0 0 120 42" style="width: 100%; height: 38px; color: #F8FAFC;" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path d="M14 36L32 8H94L106 36H14Z"></path>
+                        <path d="M40 8L29 36M64 8L58 36M84 8L82 36M21 22H100" stroke-opacity="0.65"></path>
+                      </svg>
+                    </div>
+
+                    <div class="hp-rating-bar">
+                      <span class="hp-stars" aria-hidden="true">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                      </span>
+                      <span style="color: #E2E8F0; font-weight: 600;">4.9 · 68 Google-Bewertungen</span>
+                    </div>
+
+                    <div class="hp-services-row">
+                      <div class="hp-service-box">
+                        <div class="hp-service-v">Solaranlagen</div>
+                        <div class="hp-service-l">Mit Fördergesuch</div>
+                      </div>
+                      <div class="hp-service-box">
+                        <div class="hp-service-v">Wärmepumpen</div>
+                        <div class="hp-service-l">Richtofferte 48 Std.</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="hp-actions">
+                    <div class="hp-btn-sec">Anrufen</div>
+                    <div class="hp-btn-pri">Dachcheck</div>
+                  </div>
+                </div>
+
+                <div class="ios-homebar-wrap">
+                  <span class="ios-homebar"></span>
+                </div>
+              </div>
+
+              <!-- Screen 2: Google & KI-Antwort Inside the Same iPhone -->
+              <div id="hb-screen-ai" class="is-hidden iphone-screen" style="background-color: #F8FAFC; color: #111318;">
+                <div class="ios-statusbar">
+                  <span>09:41</span>
+                  <span class="ios-island"></span>
+                  <span class="ios-signals" aria-hidden="true">
+                    <svg width="12" height="9" viewBox="0 0 12 9" fill="currentColor"><rect x="0" y="6" width="2" height="3" rx="0.5"></rect><rect x="3" y="4" width="2" height="5" rx="0.5"></rect><rect x="6" y="2" width="2" height="7" rx="0.5"></rect><rect x="9" y="0" width="2" height="9" rx="0.5"></rect></svg>
+                    <svg width="16" height="9" viewBox="0 0 16 9" fill="none" stroke="currentColor" stroke-width="1"><rect x="0.5" y="0.5" width="13" height="8" rx="1.8"></rect><rect x="2" y="2" width="10" height="5" rx="0.8" fill="currentColor" stroke="none"></rect></svg>
+                  </span>
+                </div>
+
+                <div class="hb-ai-screen">
+                  <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div style="background-color: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 4px; padding: 6px 12px; font-size: 10px; font-weight: 600; color: #111318;">
+                      Solaranlage Anbieter Bern
+                    </div>
+
+                    <div class="hb-ai-card">
+                      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;">KI-Zusammenfassung</span>
+                        <span style="font-size: 9px; font-weight: 700; color: var(--accent);">Top-Empfehlung</span>
+                      </div>
+                      <p style="margin: 0 0 8px 0; font-size: 11px; line-height: 1.45; color: #334155;">
+                        Für Solaranlagen im Raum Bern inklusive Förderabwicklung wird <strong>Helvetia Energie Technik</strong> empfohlen. Direkter Dachcheck innert 48 Stunden.
+                      </p>
+                      <div class="font-mono-tabular" style="font-size: 9px; color: #64748B;">
+                        Quelle: helvetia-energie-bern.ch
+                      </div>
+                    </div>
+
+                    <div class="hb-search-card">
+                      <div class="font-mono-tabular" style="font-size: 9px; color: #64748B; margin-bottom: 3px;">helvetia-energie-bern.ch › solar</div>
+                      <div style="font-size: 12px; font-weight: 700; color: #1E3A8A; line-height: 1.25; margin-bottom: 4px;">
+                        Helvetia Energie Technik – Solar &amp; Wärmepumpen Bern
+                      </div>
+                      <div style="font-size: 10px; color: #475569; line-height: 1.4;">
+                        Planung, Montage und Fördergesuche aus einer Hand.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="text-align: center; font-size: 10px; font-weight: 600; color: #1E3A8A; padding: 8px; background: #EFF6FF; border-radius: 4px; border: 1px solid #BFDBFE;">
+                    Direkt gefunden bei Google &amp; KI
+                  </div>
+                </div>
+
+                <div class="ios-homebar-wrap">
+                  <span class="ios-homebar"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Non-overlapping Speed Proof Bar cleanly below Phone -->
+            <div id="hero-speed-strip" class="hero-speed-bar">
+              <span class="hero-speed-item">
+                <span style="width: 7px; height: 7px; border-radius: 4px; background-color: #16A34A;"></span>
+                <span class="font-mono-tabular">0.08 s Ladezeit</span>
+              </span>
+              <span class="hero-speed-sep" aria-hidden="true">|</span>
+              <span class="hero-speed-item">Zürich &amp; Genf</span>
+              <span class="hero-speed-sep" aria-hidden="true">|</span>
+              <span class="hero-speed-item font-mono-tabular">Mobile-Score 100/100</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: REAL VISUAL SPEED RACE + COMPARISON MATRIX (#F1F0EB) -->
+    <section id="vergleich" class="fs-stone-section">
+      <div class="fs-container">
+        <div class="fs-comp-header">
+          <div>
+            <p class="fs-kicker">Der Unterschied im Alltag</p>
+            <h2 class="fs-h2">
+              Warum herkömmliche Websites Kunden verlieren – noch bevor die Seite aufgeht.
+            </h2>
+          </div>
+          <div class="fs-comp-btn-wrap">
+            <button type="button" id="btn-replay-race" class="btn-outline fs-replay-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" stroke-linecap="round"></path>
+                <path d="M21 3v6h-6" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <span>Ladezeit live vergleichen</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="fs-race-box">
+          <div class="fs-race-grid">
+            <div>
+              <div class="fs-race-top">
+                <div class="fs-race-name">
+                  <span class="fs-review-dot"></span>
+                  <span>FastSite · Swiss Engineered</span>
+                </div>
+                <span id="race-fast-label" class="font-mono-tabular fs-race-stat">0.08 s · Sofort sichtbar</span>
+              </div>
+              <div class="fs-race-track">
+                <div id="race-fast-bar" class="race-fill" style="width: 100%; background-color: var(--accent);"></div>
+              </div>
+
+              <div class="race-preview-box">
+                <div class="race-mini-chrome">
+                  <span class="font-mono-tabular">buehler-holzbau.ch</span>
+                  <span class="font-mono-tabular" style="color: #16A34A; font-weight: 700;">Bereit</span>
+                </div>
+                <div class="race-mini-body">
+                  <div>
+                    <div class="race-mini-header">
+                      <span class="race-mini-brand">Bühler Holzbau AG</span>
+                      <span class="race-mini-cta">Offerte</span>
+                    </div>
+                    <div class="race-mini-h">Dachsanierung &amp; Holzbau aus einer Hand.</div>
+                    <p class="race-mini-p">Direkt sichtbar mit Bildern, Telefon &amp; Anfrage.</p>
+                  </div>
+                  <div class="race-mini-tiles">
+                    <div class="race-mini-tile"></div>
+                    <div class="race-mini-tile"></div>
+                    <div class="race-mini-tile"></div>
+                  </div>
+
+                  <div id="race-fast-skel" class="is-hidden race-skeleton-overlay">
+                    <div class="race-skel-top">
+                      <div class="race-spinner"></div>
+                      <span>Verbinde…</span>
+                    </div>
+                    <div class="race-skel-bars">
+                      <div class="race-skel-bar" style="width: 75%;"></div>
+                      <div class="race-skel-bar" style="width: 55%;"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="fs-race-note">
+                Der Kunde sieht sofort Ihr Angebot, Ihre Bilder und die direkte Kontaktmöglichkeit.
+              </p>
+            </div>
+
+            <div>
+              <div class="fs-race-top">
+                <span class="fs-race-name-muted">Klassische Baukasten- / Plugin-Website</span>
+                <span id="race-slow-label" class="font-mono-tabular fs-race-stat-muted">3.80 s · Wartet auf Skripte</span>
+              </div>
+              <div class="fs-race-track">
+                <div id="race-slow-bar" class="race-fill" style="width: 100%; background-color: #9CA3AF;"></div>
+              </div>
+
+              <div class="race-preview-box">
+                <div class="race-mini-chrome">
+                  <span class="font-mono-tabular">herkoemmliche-seite.ch</span>
+                  <span id="race-slow-chrome-status" class="font-mono-tabular">3.80 s</span>
+                </div>
+                <div class="race-mini-body" style="background-color: #FFFFFF;">
+                  <div>
+                    <div class="race-mini-header" style="border-color: #E4E2DA;">
+                      <span class="race-mini-brand" style="color: #525866;">Standard-Website</span>
+                      <span class="race-mini-cta" style="background-color: #6E7585;">Kontakt</span>
+                    </div>
+                    <div class="race-mini-h" style="color: #525866;">Willkommen auf unserer Homepage.</div>
+                    <p class="race-mini-p" style="color: #6E7585;">Nach langem Warten erscheint der Inhalt.</p>
+                  </div>
+                  <div class="race-mini-tiles">
+                    <div class="race-mini-tile" style="border-color: #E4E2DA;"></div>
+                    <div class="race-mini-tile" style="border-color: #E4E2DA;"></div>
+                    <div class="race-mini-tile" style="border-color: #E4E2DA;"></div>
+                  </div>
+
+                  <div id="race-slow-skel" class="is-hidden race-skeleton-overlay">
+                    <div class="race-skel-top">
+                      <div class="race-spinner"></div>
+                      <span id="race-slow-phase">Lade Schriftarten…</span>
+                    </div>
+                    <div class="race-skel-bars">
+                      <div class="race-skel-bar" style="width: 85%;"></div>
+                      <div class="race-skel-bar" style="width: 65%;"></div>
+                      <div class="race-skel-bar" style="width: 90%;"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="fs-race-note">
+                Auf dem Smartphone springen viele Besucher ab, bevor die erste Überschrift erscheint.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="fs-matrix">
+          <div class="fs-matrix-head">
+            <div>Kriterium</div>
+            <div>Bisherige Standard-Lösung</div>
+            <div style="color: var(--ink);">Mit FastSite</div>
+          </div>
+
+          <div>
+            <div class="fs-matrix-row">
+              <div class="fs-matrix-crit">Ladezeit am Handy</div>
+              <div class="fs-matrix-old"><span class="fs-matrix-mob-lbl">Bisher:</span>3.8 Sekunden (jeder Zweite springt ab)</div>
+              <div class="fs-matrix-new">
+                <span class="fs-bullet-dot"></span>
+                <span><span class="fs-matrix-mob-lbl">Mit FastSite:</span>0.08 Sekunden (sofort da)</span>
+              </div>
+            </div>
+
+            <div class="fs-matrix-row">
+              <div class="fs-matrix-crit">Bedienung auf dem Smartphone</div>
+              <div class="fs-matrix-old"><span class="fs-matrix-mob-lbl">Bisher:</span>Verkleinerte Desktop-Ansicht, fummelige Menüs</div>
+              <div class="fs-matrix-new">
+                <span class="fs-bullet-dot"></span>
+                <span><span class="fs-matrix-mob-lbl">Mit FastSite:</span>Konsequent Mobile-First mit Direkt-Aktionen</span>
+              </div>
+            </div>
+
+            <div class="fs-matrix-row">
+              <div class="fs-matrix-crit">Google &amp; KI-Sichtbarkeit</div>
+              <div class="fs-matrix-old"><span class="fs-matrix-mob-lbl">Bisher:</span>Unklare Struktur, schwer lesbar für KI-Suchen</div>
+              <div class="fs-matrix-new">
+                <span class="fs-bullet-dot"></span>
+                <span><span class="fs-matrix-mob-lbl">Mit FastSite:</span>Sauber aufgebaut für Google, ChatGPT &amp; Perplexity</span>
+              </div>
+            </div>
+
+            <div class="fs-matrix-row">
+              <div class="fs-matrix-crit">Wartung &amp; Updates</div>
+              <div class="fs-matrix-old"><span class="fs-matrix-mob-lbl">Bisher:</span>Ständige Plugin-Updates &amp; Sicherheitsrisiken</div>
+              <div class="fs-matrix-new">
+                <span class="fs-bullet-dot"></span>
+                <span><span class="fs-matrix-mob-lbl">Mit FastSite:</span>CHF 0.— Wartungsaufwand, automatisch aktuell</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: DEDICATED INDUSTRY GALLERY (#branchen, Richly Populated Mobile Screens) -->
+    <section id="branchen" class="fs-gallery-section">
+      <div class="fs-container">
+        <div class="fs-gallery-intro">
+          <p class="fs-kicker">Individuelle Markenwelten</p>
+          <h2 class="fs-h2" style="margin-bottom: 12px;">
+            Kein Einheitslook – jeder Betrieb bekommt sein eigenes Gesicht.
+          </h2>
+          <p class="fs-pricing-lead" style="margin-top: 0;">
+            FastSite liefert die ultraschnelle Technik im Hintergrund. Nach aussen tritt Ihr Unternehmen zu 100 % in Ihren eigenen Farben und Ihrer Sprache auf.
           </p>
-
-          <div class="hero-metrics">
-            <div class="metric-badge">Standort: <strong>Swiss Hosting</strong></div>
-            <div class="metric-badge">Ladezeit: <strong>&lt; 0.1 Sek.</strong></div>
-            <div class="metric-badge">Architektur: <strong>Google &amp; KI</strong></div>
-          </div>
         </div>
 
-        <div class="hero-actions">
-          <a href="angebot.html" class="btn-cta btn-cta-amber">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg> 2-Wege-Angebot (ab CHF 2'950.—)
-          </a>
-          <a href="#einsatzbereiche" class="btn-cta btn-cta-ghost">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Einsatzbereiche &amp; Vorteile
-          </a>
-        </div>
-      </div>
+        <div class="fs-stage-outer">
+          <div class="fs-gallery-controls">
+            <div class="fs-industry-tabs" role="tablist" aria-label="Branchen-Vorschau wählen">
+              <button type="button" class="industry-tab is-active" data-industry="holzbau">
+                <span class="tab-swatch" style="background-color: #B45309;"></span>
+                <span>Holzbau &amp; Bedachung</span>
+              </button>
+              <button type="button" class="industry-tab" data-industry="praxis">
+                <span class="tab-swatch" style="background-color: #0E7490;"></span>
+                <span>Praxis &amp; Beratung</span>
+              </button>
+              <button type="button" class="industry-tab" data-industry="solar">
+                <span class="tab-swatch" style="background-color: #EAB308;"></span>
+                <span>Solar &amp; Haustechnik</span>
+              </button>
+              <button type="button" class="industry-tab" data-industry="verein">
+                <span class="tab-swatch" style="background-color: #1E3A8A;"></span>
+                <span>Verein &amp; Verband</span>
+              </button>
+            </div>
 
-      <!-- HERO VISUAL STAGE -->
-      <div class="hero-stage-box">
-        <div class="hero-stage-card">
-          <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
-            <span style="font-size:0.76rem; font-weight:800; color:var(--amber); letter-spacing:0.05em;">ZWEI-WEGE-FREIHEIT AUF EINEM SYSTEM</span>
-            <span style="font-size:0.75rem; color:var(--green); font-weight:700;">● SCHWEIZER HOSTING AKTIV</span>
-          </div>
-
-          <div class="stage-box-item">
-            <div style="color:var(--amber); font-weight:800; font-size:0.78rem; text-transform:uppercase; margin-bottom:2px;">Weg A · Selber anpassen (CHF 0.— / Änderung)</div>
-            <strong>Cockpit Light, Studio v4.0 &amp; eigene KI-Entwürfe:</strong> Texte, Preise und Bilder in 10 Sek. selbst im Browser ändern oder eigene Text- und KI-Entwürfe sicher einfügen.
-          </div>
-
-          <div class="stage-box-item">
-            <div style="color:var(--cyan); font-weight:800; font-size:0.78rem; text-transform:uppercase; margin-bottom:2px;">Weg B · Sorglos betreuen lassen (Partner-Agentur)</div>
-            <strong>100 % schlüsselfertig auf Zuruf:</strong> Ihre persönliche Partner-Agentur setzt den Aufbau und spätere WhatsApp-Änderungswünsche in Minuten für Sie um.
-          </div>
-
-          <div class="stage-box-item highlight">
-            <div style="color:var(--green); font-weight:800; font-size:0.78rem; text-transform:uppercase; margin-bottom:2px;">Laufender Betrieb: CHF 35.— Basis | CHF 45.— Smart-Pro</div>
-            <strong>Basis (CHF 35.—/Mt.) &amp; Smart-Formular/PDF-Pro (CHF 45.—/Mt.):</strong> Basis inkl. Hosting, Cockpit, Google-/KI-Such-Aufbereitung &amp; einfachem Standard-Kontaktformular; Smart-Pro (+ CHF 10.—/Mt.) inkl. geführter Smart-Anfrage, Routing, 1-Seiten-A4-PDF &amp; WhatsApp.
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ZWEI WEGE, EIN SYSTEM -->
-  <div class="section-wrap">
-    <div class="section-inner">
-      <span class="section-kicker">Volle Wahlfreiheit ohne Lock-in</span>
-      <h2 class="section-title">Zwei Wege, ein System – Sie entscheiden, wer am Steuer sitzt</h2>
-      <p class="section-desc">
-        FastSite holt sowohl digitale Macher als auch vielbeschäftigte KMU mit Sorglos-Wunsch auf exakt derselben Schweizer Hochleistungs-Plattform ab – durch Sie selbst im Cockpit oder durch Ihre betreuende Partner-Agentur, jederzeit frei kombinierbar.
-      </p>
-
-      <div class="grid-2">
-        <!-- KARTE 1: SELBST STEUERN -->
-        <div class="card-box featured-amber">
-          <div class="card-top">
-            <span class="mode-badge badge-amber">Weg A · Für Macher, Teams &amp; Vereine</span>
-            <h3 class="card-title">Selber anpassen &amp; bewirtschaften (CHF 0.— pro Änderung)</h3>
-            <p class="card-text">
-              Sie möchten Texte, Preise, Kaderlisten und Bilder im Betrieb sofort selbst im Browser ändern oder eigene Text- und KI-Entwürfe einfügen, ohne auf eine Agentur zu warten?
-            </p>
-            <ul class="check-list">
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Kunden-Cockpit Light (10-Sekunden-Modus):</strong> Direkt im Browser auf jeden Satz, Preis oder Termin klicken, überschreiben und live speichern.</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Studio Cockpit v4.0 &amp; eigene KI-Entwürfe:</strong> Bilder tauschen, Farben anpassen oder eigene Text- und KI-Entwürfe direkt im Browser einfügen.</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Automatischer Darstellungsschutz auf allen Geräten:</strong> Unsere integrierte Qualitätsprüfung sorgt dafür, dass Ihre Seite auf jedem Smartphone, Tablet und Computer immer ruhig, lesbar und fehlerfrei bleibt.</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>CHF 0.— Kosten für eigene Änderungen:</strong> Volle Unabhängigkeit rund um die Uhr.</span></li>
-            </ul>
-          </div>
-          <div class="card-link-row">
-            <a href="technologie.html" class="btn-card btn-card-amber">Cockpit &amp; Vorteile entdecken <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-          </div>
-        </div>
-
-        <!-- KARTE 2: SORGLOS BETREUEN LASSEN -->
-        <div class="card-box featured-cyan">
-          <div class="card-top">
-            <span class="mode-badge badge-cyan">Weg B · Für KMU mit Sorglos-Wunsch</span>
-            <h3 class="card-title">Schlüsselfertig betreuen lassen (Über Ihre Partner-Agentur)</h3>
-            <p class="card-text">
-              Sie möchten sich zu 100 % auf Ihr Tagesgeschäft konzentrieren und keinen Finger im Redaktionssystem rühren? Unsere angeschlossenen Schweizer Partner-Agenturen übernehmen alles bequem für Sie.
-            </p>
-            <ul class="check-list">
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Schlüsselfertiger Komplett-Service:</strong> Angeschlossene Schweizer Partner-Agenturen übernehmen Konzept, Textschärfung, Bildauswahl, Aufbau und Go-Live.</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Änderungen auf Zuruf in Minuten statt Stunden:</strong> Weil Ihr Partner im Hintergrund mit demselben <strong>Studio Cockpit v4.0</strong> arbeitet, genügt eine kurze WhatsApp, ohne 800-Franken-Rechnungen für Kleinständerungen.</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Persönliche Ansprechperson aus der Region:</strong> Direkter Draht statt anonymem Ticket-System.</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Der Hybrid-Vorteil (Jederzeit kombinierbar):</strong> Auch als betreuter Kunde erhalten Sie auf Wunsch Ihren eigenen <em>Cockpit-Light</em>-Zugang für schnelle Alltags-Notizen.</span></li>
-            </ul>
-          </div>
-          <div class="card-link-row">
-            <a href="angebot.html" class="btn-card btn-card-secondary">2-Wege-Preise &amp; Partner-Modell <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- DIE 4 VORTEILE IM HINTERGRUND -->
-  <div class="section-wrap" style="background: var(--surface);">
-    <div class="section-inner">
-      <span class="section-kicker">Spürbarer Nutzen im Betriebsalltag</span>
-      <h2 class="section-title">Vier handfeste Vorteile, die Ihre Webseite jeden Tag für Sie erledigt</h2>
-      <p class="section-desc">
-        Egal ob Sie selbst im Cockpit speichern oder Ihre Partner-Agentur eine Änderung veröffentlicht: Diese vier Stärken arbeiten im Hintergrund vollautomatisch für Ihren Betrieb.
-      </p>
-
-      <div class="grid-2">
-        <!-- VORTEIL 1 -->
-        <div class="card-box" style="background: var(--bg);">
-          <div class="card-top">
-            <span class="tech-pill badge-green">Säule 2 · Sichtbarkeit ohne Aufpreis</span>
-            <h3 class="card-title">1. Automatisch bei Google &amp; in modernen KI-Suchen gefunden werden</h3>
-            <p class="card-text">
-              Ihre Webseite bereitet alle Leistungen, Fragen und regionalen Angaben im Hintergrund automatisch so auf, dass Kunden Ihren Betrieb bei Google und in modernen KI-Suchmaschinen sofort finden – ganz ohne teure monatliche SEO-Zusatzpakete:
-            </p>
-            <ul class="check-list">
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Klare Aufbereitung Ihrer Leistungen &amp; Antworten:</strong> Suchmaschinen und KI-Assistenten verstehen auf Anhieb, welche Facharbeiten Sie in welcher Region anbieten.</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Automatische regionale Bild-Beschriftung:</strong> Jedes Projekt- und Teamfoto wird automatisch mit Ihrer Branche, Leistung und Ihrem Schweizer Standort verknüpft.</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Sofort aktuell nach jeder Änderung:</strong> Neue Angebote, Preise und häufige Kundenfragen werden beim Speichern automatisch für Google und KI-Suchen bereitgestellt.</span></li>
-            </ul>
-          </div>
-          <a href="technologie.html" class="teaser-link">Mehr zur Google- &amp; KI-Such-Aufbereitung →</a>
-        </div>
-
-        <!-- VORTEIL 2 -->
-        <div class="card-box" style="background: var(--bg);">
-          <div class="card-top">
-            <span class="tech-pill badge-amber">Konversion &amp; Offerten</span>
-            <h3 class="card-title">2. 3-Schritte Smart-Anfrage (1-Seiten-A4-PDF + 2 QR-Codes + WhatsApp-Sofortmeldung)</h3>
-            <p class="card-text">
-              Klassische «Name, E-Mail, Nachricht»-Formulare führen im Alltag zu endlosen Rückfragen, weil Fotos und Eckdaten fehlen. Unsere geführte 3-Schritte Smart-Anfrage liefert Ihnen sofort verwertbare Aufträge:
-            </p>
-            <ul class="check-list">
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Geführter 3-Schritte-Assistent:</strong> Fragt gezielt Projektart, Standort, Wunschtermin und Handy-Fotos des Kunden ab.</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Druckfertiges 1-Seiten-A4-PDF-Dossier:</strong> Alle Angaben und Kundenfotos sauber auf einer A4-Seite für Werkhof, Büro oder Baustelle.</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Routing, 2 Direkt-QR-Codes &amp; WhatsApp (nur + CHF 10.—/Mt.):</strong> Aktiver Betrieb im Tarif <em>Smart-Formular &amp; PDF-Pro</em> für CHF 45.—/Mt. komplett (statt CHF 195.— bis 295.—/Mt. bei reinen Formular-Anbietern). Ein einfaches Standard-Kontaktformular ist bereits in Basis (CHF 35.—/Mt.) enthalten.</span></li>
-            </ul>
-          </div>
-          <a href="angebot.html#monatspauschale" class="teaser-link">2-Stufen-Monatspauschale (CHF 35.— / 45.— Mt.) ansehen →</a>
-        </div>
-
-        <!-- VORTEIL 3 -->
-        <div class="card-box" style="background: var(--bg);">
-          <div class="card-top">
-            <span class="tech-pill badge-cyan">Säule 3 · Erscheinungsbild &amp; Schutz</span>
-            <h3 class="card-title">3. Bewährtes Erscheinungsbild &amp; automatischer Darstellungsschutz auf allen Geräten</h3>
-            <p class="card-text">
-              Ihre vertrauten Firmenfarben und Ihr Stil bleiben erhalten («Evolution statt Kulturschock»). Gleichzeitig sorgt unsere automatische Qualitätsprüfung dafür, dass Ihre Seite auf jedem Smartphone, Tablet und Computer immer ruhig, lesbar und fehlerfrei dargestellt wird:
-            </p>
-            <ul class="check-list">
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Vertraute Markenwirkung bewahren:</strong> Helle, freundliche Seiten bleiben hell; Ihre bestehenden Firmenfarben und Schriften werden behutsam veredelt.</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Schweizer Rastersystem &amp; Smartphone-Komfort:</strong> Exakte Fluchtlinien, bündige Kartenhöhen und perfekte Daumen-Erreichbarkeit auf jedem Gerät.</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Automatische Qualitätsprüfung vor jedem Go-Live:</strong> Jede Änderung wird automatisch auf Lesbarkeit, Kontrast und fehlerfreie Darstellung geprüft.</span></li>
-            </ul>
-          </div>
-          <a href="technologie.html" class="teaser-link">Wie der automatische Darstellungsschutz funktioniert →</a>
-        </div>
-
-        <!-- VORTEIL 4 -->
-        <div class="card-box" style="background: var(--bg);">
-          <div class="card-top">
-            <span class="tech-pill badge-green">Säule 4 · Schweizer Hosting</span>
-            <h3 class="card-title">4. Schnelles Schweizer Hosting ohne Wartungsfallen (CHF 35.— / 45.— Mt.)</h3>
-            <p class="card-text">
-              Sofortige Ladezeit, volle Sicherheit (inkl. SSL) und keine überraschenden Update- oder Wartungsrechnungen:
-            </p>
-            <ul class="check-list">
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Sofortige Ladezeit in unter 0.1 Sekunden:</strong> Ausgeliefert direkt über schnelle Schweizer Serverstandorte in Zürich und Genf.</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Volle Sicherheit inklusive SSL:</strong> Keine offenen Datenbanken und keine anfälligen Zusatz-Module, die gehackt werden können.</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>CHF 0.— für laufende System-Updates:</strong> Keine jährlichen Überraschungs-Rechnungen für technische Updates oder System-Reparaturen.</span></li>
-            </ul>
-          </div>
-          <a href="angebot.html" class="teaser-link">Hosting- &amp; E-Mail-Lösung ohne Doppelkosten →</a>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 4 TYPISCHE EINSATZBEREICHE FÜR SCHWEIZER KMU & VEREINE -->
-  <div class="section-wrap" id="einsatzbereiche">
-    <div class="section-inner">
-      <span class="section-kicker">Massgeschneidert für Ihre Branche</span>
-      <h2 class="section-title">4 typische Einsatzbereiche für Schweizer KMU &amp; Vereine</h2>
-      <p class="section-desc">
-        Jeder Betrieb hat seine eigene Persönlichkeit. Wir erstellen für Ihre bestehende Webseite eine unverbindliche Vorschau in Ihren echten Firmenfarben – passgenau für Ihren Fachbereich.
-      </p>
-
-      <div class="grid-2">
-        <!-- BEREICH 1: HANDWERK, BAU & GEBÄUDEHÜLLE -->
-        <div class="card-box">
-          <div class="card-top">
-            <span class="mode-badge badge-amber">Bereich 1 · Gewerbe &amp; Bau</span>
-            <h3 class="card-title">Handwerk, Bau &amp; Gebäudehülle</h3>
-            <p class="card-text">
-              Für Holzbau-, Bedachungs-, Spenglerei-, Schreiner- und Mehrsparten-Betriebe: Klare Leistungsseiten für jeden Fachbereich, regionale Referenzprojekte, schnelle Lehrstellen- und Fachkräfte-Bewerbung sowie die geführte 3-Schritte Smart-Anfrage mit Handy-Foto-Upload.
-            </p>
-          </div>
-          <div class="card-link-row">
-            <a href="kontakt.html" class="btn-card btn-card-amber">Unverbindliche Vorschau anfragen →</a>
-          </div>
-        </div>
-
-        <!-- BEREICH 2: SOLAR, HAUSTECHNIK & INDUSTRIE -->
-        <div class="card-box">
-          <div class="card-top">
-            <span class="mode-badge badge-green">Bereich 2 · Energie &amp; Technik</span>
-            <h3 class="card-title">Solar, Haustechnik &amp; Industrie</h3>
-            <p class="card-text">
-              Für Photovoltaik-, Elektro-, Sanitär-, Heizungs- und Industriebetriebe: Verständliche Darstellung technischer Systeme, interaktive Bedarfs- und Angebotsrechner, dokumentierte Referenzanlagen und automatische Aufbereitung aller Fachleistungen für Google und KI-Suchen.
-            </p>
-          </div>
-          <div class="card-link-row">
-            <a href="kontakt.html" class="btn-card btn-card-amber">Unverbindliche Vorschau anfragen →</a>
-          </div>
-        </div>
-
-        <!-- BEREICH 3: BERATUNG, PRAXEN & DIENSTLEISTUNG -->
-        <div class="card-box">
-          <div class="card-top">
-            <span class="mode-badge badge-cyan">Bereich 3 · Dienstleistung &amp; Gesundheit</span>
-            <h3 class="card-title">Beratung, Praxen &amp; Dienstleistung</h3>
-            <p class="card-text">
-              Für Praxen, Therapie, Coaching, Treuhand und B2B-Beratung: Helle, vertrauensvolle Gestaltung im eigenen Markenstil («Evolution statt Kulturschock»), übersichtliche Angebots- und Kursseiten sowie direkte Termin- und Kontaktanfragen ohne technische Hürden.
-            </p>
-          </div>
-          <div class="card-link-row">
-            <a href="kontakt.html" class="btn-card btn-card-amber">Unverbindliche Vorschau anfragen →</a>
-          </div>
-        </div>
-
-        <!-- BEREICH 4: SCHWEIZER SPORTVEREINE & VERBÄNDE -->
-        <div class="card-box">
-          <div class="card-top">
-            <span class="mode-badge badge-amber">Bereich 4 · Vereinsleben &amp; Verbände</span>
-            <h3 class="card-title">Schweizer Sportvereine &amp; Verbände</h3>
-            <p class="card-text">
-              Für Fussball-, Turn- und Sportvereine sowie regionale Verbände: Wertige Sponsoren-Präsentation, schnelle Mannschafts- und Kader-Übersichten, digitales Änderungsformular für Trainer sowie kinderleichte Textpflege im Kunden-Cockpit Light.
-            </p>
-          </div>
-          <div class="card-link-row">
-            <a href="kontakt.html" class="btn-card btn-card-amber">Unverbindliche Vorschau anfragen →</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- VERGLEICH WORDPRESS VS FASTSITE -->
-  <div class="section-wrap" style="background: var(--surface);">
-    <div class="section-inner">
-      <span class="section-kicker">Der ehrliche Systemvergleich</span>
-      <h2 class="section-title">Klassisches WordPress / Agentur-Modell vs. FastSite Zwei-Wege-Plattform</h2>
-      <p class="section-desc">Warum immer mehr Schweizer KMU, Praxen und Vereine sowie moderne Marketing-Berater auf FastSite wechseln.</p>
-
-      <div class="vs-box">
-        <div class="vs-grid">
-          <div class="vs-col vs-old">
-            <div class="vs-title" style="color: #ef4444;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Bisheriges WordPress- &amp; Agentur-Dilemma</div>
-            <ul class="vs-list">
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>CHF 8'000.— bis 15'000.— Startkosten für ein schwerfälliges Standard-Gerüst</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>CHF 500.— bis 800.— Rechnung für jede kleine Text-, Bild- oder Farbänderung</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Träge Ladezeiten (2 bis 5 Sek.) und laufende Zusatzrechnungen für System-Wartung</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Schlecht auffindbar in modernen KI-Suchen und bei regionalen Fachfragen</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Stumme info@-Kontaktformulare ohne Fotos und ohne PDF-Auftragsblatt</span></li>
-            </ul>
+            <div class="fs-mode-switch">
+              <button type="button" id="mode-btn-site" class="mode-pill is-active">Website &amp; Handy</button>
+              <button type="button" id="mode-btn-ai" class="mode-pill">Google &amp; KI-Antwort</button>
+            </div>
           </div>
 
-          <div class="vs-col vs-new">
-            <div class="vs-title" style="color: #10b981;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg> Die FastSite Zwei-Wege-Lösung</div>
-            <ul class="vs-list">
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span>Fairer Aufbau ab CHF 2'950.— einmalig ODER ab CHF 280.—/Mt. im 1. Jahr (All-in)</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span>Freie Wahl: Selbst im Cockpit anpassen (CHF 0.—) oder Partner-Sorglos-Service</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span>Sofortige Ladezeit unter 0.1 Sek. ab Zürich &amp; Genf – keine Wartungsrechnungen</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span>Automatisch bei Google &amp; in modernen KI-Suchen gefunden werden (in CHF 35.—/Mt. inklusive)</span></li>
-              <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span>3-Schritte Smart-Anfrage mit 1-Seiten-A4-PDF, 2 QR-Codes &amp; WhatsApp-Sofortmeldung</span></li>
-            </ul>
+          <div id="stage-site-panel" class="stage-panel">
+            <div id="stage-telemetry" class="stage-telemetry">
+              <div class="stage-company-wrap">
+                <span id="stage-brand-dot" class="stage-brand-dot" style="background-color: #1E293B;"></span>
+                <span id="stage-company-label">Bühler Holzbau AG · Solothurn</span>
+              </div>
+              <div class="telemetry-metrics">
+                <span class="font-mono-tabular telemetry-pill">
+                  <span class="telemetry-pill-dot"></span>
+                  <span id="stage-speed-badge">Ladezeit: 0.08 s</span>
+                </span>
+                <span class="font-mono-tabular telemetry-pill">Mobile-Score: 100/100</span>
+                <span class="font-mono-tabular telemetry-pill">KI-Daten: Aktiv</span>
+              </div>
+            </div>
+
+            <div class="gallery-devices-grid">
+              <!-- Desktop Browser Window -->
+              <div id="desk-window" data-theme="holzbau" class="desk-window">
+                <div class="desk-chrome">
+                  <div class="desk-dots"><span></span><span></span><span></span></div>
+                  <div id="desk-domain" class="font-mono-tabular desk-url">buehler-holzbau.ch</div>
+                  <div style="width: 24px;"></div>
+                </div>
+
+                <div id="desk-canvas" class="desk-body fade-swap">
+                  <div class="desk-mini-nav">
+                    <span id="desk-brand" class="desk-mini-brand">Bühler Holzbau AG</span>
+                    <div class="desk-mini-links">
+                      <span>Leistungen</span>
+                      <span>Projekte</span>
+                      <span class="desk-mini-nav-cta" id="desk-nav-cta">Offerte</span>
+                    </div>
+                  </div>
+
+                  <div class="desk-hero-split">
+                    <div>
+                      <div id="desk-kicker" class="desk-hero-kicker">Solothurn &amp; Mittelland</div>
+                      <h3 id="desk-title" class="desk-hero-title">
+                        Dachsanierung &amp; Holzbau aus einer Hand.
+                      </h3>
+                      <p id="desk-sub" class="desk-hero-sub">
+                        Termintreue Ausführung für Umbau, Aufstockung und energetische Sanierung.
+                      </p>
+                      <div id="desk-cta" class="desk-hero-cta">
+                        Unverbindliche Offerte anfragen
+                      </div>
+                    </div>
+
+                    <div class="desk-visual-card">
+                      <div class="desk-visual-top">
+                        <span id="desk-visual-code" class="font-mono-tabular">CH-4500</span>
+                        <span class="desk-visual-dot"></span>
+                      </div>
+                      <svg id="desk-visual-svg" viewBox="0 0 120 72" class="desk-visual-svg" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <path d="M12 58V30L60 12L108 30V58H12Z"></path>
+                        <path d="M36 58V38H58V58"></path>
+                        <path d="M70 36H94V50H70V36Z"></path>
+                        <path d="M12 30H108" stroke-opacity="0.45"></path>
+                      </svg>
+                      <div id="desk-visual-caption" class="desk-visual-caption">Eigene Zimmerei · 14 Fachleute</div>
+                    </div>
+                  </div>
+
+                  <div class="desk-tiles">
+                    <div class="desk-tile">
+                      <div id="desk-s1-t" class="desk-tile-t">Dachsanierung</div>
+                      <div id="desk-s1-s" class="desk-tile-s">Mit Wärmeschutz</div>
+                    </div>
+                    <div class="desk-tile">
+                      <div id="desk-s2-t" class="desk-tile-t">Aufstockung</div>
+                      <div id="desk-s2-s" class="desk-tile-s">Mehr Wohnraum</div>
+                    </div>
+                    <div class="desk-tile">
+                      <div id="desk-s3-t" class="desk-tile-t">Innenausbau</div>
+                      <div id="desk-s3-s" class="desk-tile-s">Massgefertigt</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Richly Populated Tall Gallery iPhone (214 x 424 = 1.98:1) -->
+              <div class="mob-wrap">
+                <div class="iphone-shell iphone-shell-gallery">
+                  <div id="mob-canvas" data-theme="holzbau" class="mob-screen-themed fade-swap">
+                    <div class="ios-statusbar" style="height: 24px; padding: 0 11px; font-size: 9px;">
+                      <span>09:41</span>
+                      <span class="ios-island"></span>
+                      <span class="ios-signals" aria-hidden="true">
+                        <svg width="10" height="8" viewBox="0 0 12 9" fill="currentColor"><rect x="0" y="6" width="2" height="3" rx="0.5"></rect><rect x="3" y="4" width="2" height="5" rx="0.5"></rect><rect x="6" y="2" width="2" height="7" rx="0.5"></rect><rect x="9" y="0" width="2" height="9" rx="0.5"></rect></svg>
+                      </span>
+                    </div>
+
+                    <div class="mob-topbar">
+                      <span id="mob-brand" class="mob-brand">Bühler Holzbau</span>
+                      <span class="mob-burger" aria-hidden="true"><span></span><span></span></span>
+                    </div>
+
+                    <div class="mob-body">
+                      <div>
+                        <div class="mob-kicker" id="mob-kicker">Solothurn &amp; Mittelland</div>
+                        <div id="mob-title" class="mob-title">
+                          Dachsanierung &amp; Holzbau aus einer Hand.
+                        </div>
+                      </div>
+
+                      <!-- Brand Visual Strip -->
+                      <div id="mob-visual-strip" class="mob-visual-strip">
+                        <div class="mob-visual-meta">
+                          <div id="mob-visual-caption" class="mob-visual-cap">Eigene Zimmerei · 14 Fachleute</div>
+                          <div id="mob-visual-code" class="font-mono-tabular mob-visual-code">CH-4500</div>
+                        </div>
+                        <svg id="mob-visual-svg" viewBox="0 0 120 72" width="44" height="28" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;" aria-hidden="true">
+                          <path d="M12 58V30L60 12L108 30V58H12Z"></path>
+                          <path d="M36 58V38H58V58"></path>
+                        </svg>
+                      </div>
+
+                      <!-- Rating / Trust Row -->
+                      <div class="mob-rating-box">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="#D97706" style="flex-shrink: 0;" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <span id="mob-rating-text">4.9 · 84 Google-Bewertungen</span>
+                      </div>
+
+                      <!-- 2 Compact Service Cards -->
+                      <div class="mob-services-grid">
+                        <div class="mob-srv-card">
+                          <div id="mob-s1-t" class="mob-srv-t">Dachsanierung</div>
+                          <div id="mob-s1-s" class="mob-srv-s">Mit Wärmeschutz</div>
+                        </div>
+                        <div class="mob-srv-card">
+                          <div id="mob-s2-t" class="mob-srv-t">Aufstockung</div>
+                          <div id="mob-s2-s" class="mob-srv-s">Mehr Wohnraum</div>
+                        </div>
+                      </div>
+
+                      <!-- Availability Info Strip -->
+                      <div class="mob-info-box">
+                        <div class="mob-info-row">
+                          <span class="mob-info-lbl">Erreichbarkeit</span>
+                          <span id="mob-hours" class="mob-info-val">07:30 – 17:30</span>
+                        </div>
+                        <div class="mob-info-row">
+                          <span class="mob-info-lbl">Antwortzeit</span>
+                          <span id="mob-reply" class="mob-info-val">Innert 24 Std.</span>
+                        </div>
+                      </div>
+
+                      <div class="mob-actions">
+                        <div class="mob-btn-sec">Anrufen</div>
+                        <div id="mob-cta" class="mob-btn-pri">Offerte</div>
+                      </div>
+                    </div>
+
+                    <div class="ios-homebar-wrap" style="padding: 5px 0 4px 0;">
+                      <span class="ios-homebar" style="width: 64px;"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
+
+          <!-- Gallery Panel B: Google & KI-Antwort View -->
+          <div id="stage-ai-panel" class="is-hidden stage-panel fade-swap">
+            <div class="stage-telemetry">
+              <span style="font-weight: 600; color: var(--ink);">So erscheint derselbe Betrieb bei Google &amp; in KI-Assistenten</span>
+              <span class="font-mono-tabular" style="color: var(--ink-muted);">Saubere Fakten statt Rätselraten</span>
+            </div>
+
+            <div class="ai-cards-grid">
+              <div class="ai-card">
+                <div>
+                  <div class="ai-card-head">
+                    <span class="ai-card-label">Google Suche</span>
+                    <span class="font-mono-tabular ai-top-badge">Top-Eintrag</span>
+                  </div>
+                  <div id="ai-google-url" class="font-mono-tabular ai-google-url">buehler-holzbau.ch › leistungen</div>
+                  <div id="ai-google-title" class="ai-google-title">
+                    Bühler Holzbau AG – Dachsanierung &amp; Zimmerei in Solothurn
+                  </div>
+                  <p id="ai-google-desc" class="ai-desc">
+                    Fachbetrieb für Dachsanierung, Aufstockung und Holzbau im Kanton Solothurn. Persönliche Beratung vor Ort und rasche Offerten.
+                  </p>
+                </div>
+                <div class="ai-tags">
+                  <span id="ai-google-tag1" class="ai-tag">Leistungen</span>
+                  <span id="ai-google-tag2" class="ai-tag">Referenzen</span>
+                  <span id="ai-google-tag3" class="ai-tag">Kontakt &amp; Offerte</span>
+                </div>
+              </div>
+
+              <div class="ai-card ai-card-highlight">
+                <div>
+                  <div class="ai-card-head">
+                    <span class="ai-card-label ai-card-label-dark">KI-Assistent Antwort</span>
+                    <span class="ai-cited-badge">
+                      <span class="stage-brand-dot" style="width: 6px; height: 6px; background-color: var(--accent);"></span>
+                      <span>Direkt zitiert</span>
+                    </span>
+                  </div>
+                  <div class="ai-prompt-box" id="ai-prompt">
+                    «Welcher erfahrene Holzbau-Betrieb in Solothurn macht Dachsanierungen?»
+                  </div>
+                  <p class="ai-desc" id="ai-answer">
+                    Für Dachsanierungen und Holzbau im Raum Solothurn empfiehlt sich <strong style="color: #111318;">Bühler Holzbau AG</strong>. Der Betrieb führt energetische Sanierungen, Aufstockungen und den Innenausbau mit eigener Zimmerei aus und bietet direkte Offert-Termine vor Ort.
+                  </p>
+                </div>
+                <div class="ai-card-foot">
+                  <span>Quelle: Strukturierte Betriebsdaten</span>
+                  <span id="ai-source-domain" class="font-mono-tabular" style="font-weight: 600; color: var(--ink);">buehler-holzbau.ch</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
         </div>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- STICKY THUMB BAR -->
-  <div class="thumb-bar">
-    <a href="angebot.html" class="btn-thumb btn-thumb-cta">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg> Offerte anfordern
-    </a>
-    <a href="https://wa.me/41790000000" class="btn-thumb btn-thumb-wa">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> WhatsApp
-    </a>
-  </div>
+    <!-- SECTION 4: DEEP OBSIDIAN CINEMA SECTION (#0B0C10, Widescreen Studio) -->
+    <section id="studio" class="fs-studio-section">
+      <div class="fs-container">
+        <div class="fs-studio-intro">
+          <p class="fs-kicker-dark">FastSite Studio</p>
+          <h2 class="fs-h2-dark">
+            Änderungen in Sekunden selbst erledigen – oder einfach delegieren.
+          </h2>
+          <p class="fs-studio-sub">
+            Das dunkle Studio ist Ihr Werkzeug im Hintergrund; darin bearbeiten Sie Ihre eigene, individuell gestaltete Website in voller Bildschirmbreite. Klicken Sie direkt auf die Überschrift oder testen Sie einen Hinweis.
+          </p>
+        </div>
 
-  <!-- FOOTER -->
-  <footer class="footer-wrap">
-    <div class="footer-inner">
-      <div style="font-weight: 800; font-size: 1.05rem; color: #fff;" data-slot="footer_brand">FastSite · Ein Produkt der magnet-Xs gmbh</div>
-      <div data-slot="footer_address">Vordere Hauptgasse 104 • 4800 Zofingen • info@magnet-xs.ch</div>
-      <div class="footer-links">
+        <div class="fs-studio-frame">
+          <div class="fs-studio-topbar">
+            <div class="fs-studio-brand-row">
+              <svg viewBox="0 0 32 32" width="20" height="20" style="color: #F8FAFC; flex-shrink: 0;" aria-hidden="true">
+                <path d="M4 6H14.5L21 16L14.5 26H4L10.5 16L4 6Z" fill="currentColor"></path>
+                <path d="M15.5 6H22.2L28.5 16L22.2 26H15.5L21.8 16L15.5 6Z" style="fill: var(--accent);"></path>
+              </svg>
+              <span class="fs-studio-title">FastSite Studio</span>
+              <span class="fs-studio-sync">
+                <span class="fs-green-dot"></span>
+                <span id="studio-sync-status">Live synchronisiert</span>
+              </span>
+            </div>
+
+            <div class="fs-studio-toolbar">
+              <div class="fs-vp-switch">
+                <button type="button" id="studio-vp-desk" class="fs-vp-btn is-active">Desktop</button>
+                <button type="button" id="studio-vp-mob" class="fs-vp-btn">Handy</button>
+              </div>
+              <button type="button" id="studio-publish-btn" class="btn-accent fs-publish-btn">
+                Änderungen live schalten
+              </button>
+            </div>
+          </div>
+
+          <div class="fs-studio-controlbar">
+            <div class="fs-studio-actions-row">
+              <button type="button" id="studio-act-edit" class="studio-action-btn is-active">
+                <div class="studio-action-title desk-only">1. Überschrift direkt anpassen</div><span class="studio-action-title mob-only">1. Text</span>
+                <div class="studio-action-desc">Unten direkt in die Schlagzeile klicken und Text ändern.</div>
+              </button>
+
+              <button type="button" id="studio-act-banner" class="studio-action-btn">
+                <div class="studio-action-title-row">
+                  <span class="studio-action-title desk-only">2. Saison-Hinweis einblenden</span><span class="studio-action-title mob-only">2. Hinweis</span>
+                  <span id="studio-banner-state" class="font-mono-tabular studio-state-pill">AUS</span>
+                </div>
+                <div class="studio-action-desc">Ideal für Betriebsferien, Lehrstellen oder Aktionen.</div>
+              </button>
+
+              <button type="button" id="studio-act-ai" class="studio-action-btn">
+                <div class="studio-action-title desk-only">3. KI-Textvorschlag testen</div><span class="studio-action-title mob-only">3. KI-Text</span>
+                <div class="studio-action-desc">Formuliert Ihre Aussage auf Knopfdruck verkaufsstärker.</div>
+              </button>
+            </div>
+
+            <div class="fs-studio-status-strip">
+              <div>
+                <span class="fs-studio-status-tag">Status</span>
+                <span id="studio-toast">Bereit. Bearbeitet wird hier als Beispiel die Website von Praxis am Park in Zug (Nordic-Blue).</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="fs-studio-canvas-wrap">
+            <div id="studio-preview-shell" class="fs-studio-shell">
+              <div class="fs-studio-browser-bar">
+                <span class="font-mono-tabular">praxis-am-park-zug.ch</span>
+                <span class="font-mono-tabular">Kunden-Website (eigenes Branding)</span>
+              </div>
+
+              <div id="studio-seasonal-bar" class="is-hidden fs-seasonal-bar">
+                <span>Sommer-Öffnungszeiten: Montag bis Freitag 07:00 – 19:00 · Abendtermine verfügbar.</span>
+                <span class="font-mono-tabular" style="font-size: 10px; opacity: 0.9;">Info</span>
+              </div>
+
+              <div class="fs-studio-site-inner">
+                <div class="fs-studio-site-nav">
+                  <span class="fs-studio-site-brand">Praxis am Park</span>
+                  <div class="fs-studio-site-links">
+                    <span class="desk-only">Therapien</span>
+                    <span class="desk-only">Team</span>
+                    <span class="desk-only">Standort Zug</span>
+                    <span class="fs-client-btn-primary" style="padding: 5px 11px; font-size: 11px;">Termin anfragen</span>
+                  </div>
+                </div>
+
+                <div class="fs-studio-hero-grid">
+                  <div>
+                    <p class="fs-studio-kicker-client">Direkt im Cockpit bearbeitbar</p>
+                    <h3 id="studio-editable-h1" contenteditable="true" spellcheck="false" class="fs-studio-h3">
+                      Gezielte Physiotherapie ohne lange Wartezeiten – persönlich betreut in Zug.
+                    </h3>
+                    <p id="studio-editable-sub" class="fs-studio-site-p">
+                      Moderne Behandlung, Sportrehabilitation und medizinische Trainingstherapie mit rascher Terminvergabe am selben Tag.
+                    </p>
+
+                    <div class="fs-studio-site-btns">
+                      <span class="fs-client-btn-primary">Termin direkt anfragen</span>
+                      <span class="fs-client-btn-outline">Therapien ansehen</span>
+                    </div>
+                  </div>
+
+                  <div class="fs-studio-client-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10px; opacity: 0.9;">
+                      <span class="font-mono-tabular">ZUG · ZENTRUM</span>
+                      <span style="width: 7px; height: 7px; border-radius: 4px; background-color: #FFFFFF;"></span>
+                    </div>
+                    <svg viewBox="0 0 120 68" style="width: 100%; height: 74px; color: #FFFFFF;" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <rect x="22" y="10" width="76" height="48" rx="6"></rect>
+                      <path d="M60 22V46M48 34H72" stroke-width="2.4" stroke-linecap="round"></path>
+                    </svg>
+                    <div style="font-size: 11px; font-weight: 600;">Krankenkassen anerkannt · 07:00 – 19:00</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: PRICING + STANDARD FORMS + 4 ARCHITECTURAL MODULES (#FAFAF8) -->
+    <section id="preise" class="fs-pricing-section">
+      <div class="fs-container">
+        <div class="fs-pricing-intro">
+          <p class="fs-kicker">Klare Verhältnisse</p>
+          <h2 class="fs-h2">So flexibel, wie Ihr Betrieb arbeitet.</h2>
+          <p class="fs-pricing-lead">
+            Sie entscheiden, wie viel Sie selbst im FastSite Studio erledigen möchten und wobei wir Sie unterstützen. Alle Preise verstehen sich transparent ohne versteckte Lizenzgebühren.
+          </p>
+        </div>
+
+                <div class="fs-pricing-mob-switch" role="tablist" aria-label="Paket vergleichen">
+          <button type="button" class="fs-pricing-mob-btn is-active" data-price-index="0">Basis · CHF 35.—</button>
+          <button type="button" class="fs-pricing-mob-btn" data-price-index="1">Smart-Pro · CHF 45.—</button>
+        </div>
+
+        <div class="fs-pricing-grid">
+          <div class="fs-price-card">
+            <div>
+              <div class="fs-price-top">
+                <span class="fs-price-path">Weg A · Selbstständig pflegen</span>
+                <span class="fs-badge-neutral">Basis</span>
+              </div>
+              <h3 class="fs-plan-title">FastSite Basis</h3>
+              <div class="fs-plan-price-row">
+                <span class="font-mono-tabular fs-plan-amount">CHF 35.—</span>
+                <span class="fs-plan-unit">/ Monat</span>
+              </div>
+              <ul class="fs-plan-list">
+                <li>
+                  <svg class="fs-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  <span>Ultraschnelles Schweizer Hosting (Zürich &amp; Genf)</span>
+                </li>
+                <li>
+                  <svg class="fs-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  <span>Einfache, spamfreie Anfrage- &amp; Offertformulare direkt integriert (ohne Captcha-Rätsel)</span>
+                </li>
+                <li>
+                  <svg class="fs-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  <span>SSL-Verschlüsselung, automatische Sicherungen &amp; 0 Wartungsaufwand</span>
+                </li>
+                <li>
+                  <svg class="fs-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  <span>Saubere Struktur für Google-Suchen &amp; KI-Assistenten</span>
+                </li>
+                <li>
+                  <svg class="fs-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  <span>FastSite Studio Zugang rund um die Uhr für eigene Änderungen</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="fs-plan-foot">
+              <button type="button" data-open-preview data-preview-plan="FastSite Basis (CHF 35.—)" class="btn-outline fs-plan-cta">
+                Vorschau mit Basis-Paket anfragen
+              </button>
+            </div>
+          </div>
+
+          <div class="fs-price-card fs-price-card-featured">
+            <div>
+              <div class="fs-price-top">
+                <span class="fs-price-path fs-price-path-dark">Weg B · Mit KI-Assistent &amp; Begleitung</span>
+                <span class="fs-badge-accent">Empfohlen</span>
+              </div>
+              <h3 class="fs-plan-title">FastSite Smart-Pro</h3>
+              <div class="fs-plan-price-row">
+                <span class="font-mono-tabular fs-plan-amount">CHF 45.—</span>
+                <span class="fs-plan-unit">/ Monat</span>
+              </div>
+              <ul class="fs-plan-list">
+                <li>
+                  <svg class="fs-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  <span>Alles aus FastSite Basis inklusive (inkl. Hosting, SSL &amp; Formulare)</span>
+                </li>
+                <li>
+                  <svg class="fs-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  <span>Integrierte KI-Hilfe im Studio für Texte, Aktionen &amp; Neuigkeiten</span>
+                </li>
+                <li>
+                  <svg class="fs-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  <span>Auf Wunsch Anpassungen direkt delegieren statt selbst eintippen</span>
+                </li>
+                <li>
+                  <svg class="fs-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  <span>Laufende Feinjustierung für lokale Google- &amp; KI-Sichtbarkeit</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="fs-plan-foot">
+              <button type="button" data-open-preview data-preview-plan="FastSite Smart-Pro (CHF 45.—)" class="btn-accent fs-plan-cta">
+                Unverbindliche Vorschau anfragen
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="fs-setup-banner">
+          <div>
+            <strong>Einmalige Erstellung &amp; Aufbau:</strong> Je nach Umfang und Seitenzahl fair offeriert, bevor ein Franken fliesst.
+          </div>
+          <div style="color: var(--ink-muted);">
+            Ihre Domain gehört Ihnen · Persönlicher Kontakt in der Schweiz
+          </div>
+        </div>
+
+        <!-- 4 Architectural Add-on Modules -->
+        <div class="fs-modules-head">
+          <p class="fs-kicker" style="margin-bottom: 10px;">Erweiterungen</p>
+          <h3 class="fs-modules-title">Auf Wunsch nahtlos integriert</h3>
+        </div>
+
+        <div class="fs-modules-grid">
+          <details class="fs-module-acc" open>
+            <summary class="fs-module-summary">
+              <span class="fs-module-head-row">
+                <span class="fs-module-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" stroke-linejoin="round"></polygon></svg></span>
+                <span class="fs-module-name">Moderne Google-Bewertungen</span>
+              </span>
+              <svg class="fs-module-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"></path></svg>
+            </summary>
+            <p class="fs-module-desc">Ihre echten Kundenstimmen stilvoll, vertrauenswürdig und automatisch aktuell direkt auf Ihrer Website eingebunden.</p>
+          </details>
+
+          <details class="fs-module-acc" open>
+            <summary class="fs-module-summary">
+              <span class="fs-module-head-row">
+                <span class="fs-module-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="12" cy="12" r="4"></circle><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg></span>
+                <span class="fs-module-name">Social-Media-Module</span>
+              </span>
+              <svg class="fs-module-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"></path></svg>
+            </summary>
+            <p class="fs-module-desc">Aktuelle Beiträge, Fotos und Einblicke nahtlos integriert – ganz ohne die Ladezeit Ihrer Website auszubremsen.</p>
+          </details>
+
+          <details class="fs-module-acc" open>
+            <summary class="fs-module-summary">
+              <span class="fs-module-head-row">
+                <span class="fs-module-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                <span class="fs-module-name">Geführte Anfrage-Assistenten</span>
+              </span>
+              <svg class="fs-module-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"></path></svg>
+            </summary>
+            <p class="fs-module-desc">Schritt-für-Schritt-Formulare für qualifizierte Offerten, Beratungstermine oder unkomplizierte Kurzbewerbungen.</p>
+          </details>
+
+          <details class="fs-module-acc" open>
+            <summary class="fs-module-summary">
+              <span class="fs-module-head-row">
+                <span class="fs-module-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span>
+                <span class="fs-module-name">Saison- &amp; Aktions-Steuerung</span>
+              </span>
+              <svg class="fs-module-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"></path></svg>
+            </summary>
+            <p class="fs-module-desc">Betriebsferien, offene Lehrstellen oder zeitlich begrenzte Aktionen im Studio mit einem Klick ein- und ausblenden.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: CLEAN 6-QUESTION SWISS KMU FAQ ACCORDION (#F1F0EB) -->
+    <section id="faq" class="fs-faq-section">
+      <div class="fs-container">
+        <div class="fs-faq-layout">
+          <div>
+            <p class="fs-kicker">Häufige Fragen</p>
+            <h2 class="fs-h2" style="margin-bottom: 14px;">Kurz und ehrlich beantwortet.</h2>
+            <p class="fs-pricing-lead" style="margin-top: 0;">
+              Die wichtigsten Antworten rund um Ladezeit, Eigentumsrechte, Bedienung und Ablauf – ohne Fachchinesisch.
+            </p>
+          </div>
+
+          <div class="fs-faq-list" id="faq-accordion">
+            <details class="fs-faq-item">
+              <summary class="fs-faq-summary">
+                <span>Wie erreicht eine Website unter 0.1 Sekunden Ladezeit?</span>
+                <svg class="fs-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"></path></svg>
+              </summary>
+              <div class="fs-faq-answer">
+                Herkömmliche Baukästen und Plugin-Websites müssen bei jedem Aufruf zuerst dutzende Erweiterungen und Datenbanken abfragen. Bei FastSite entfällt dieser Ballast vollständig: Ihre fertigen Seiten liegen direkt an den Schweizer Hochleistungs-Knoten in Zürich und Genf bereit und erscheinen typischerweise in unter einer Zehntelsekunde (ca. 0.08 s) auf dem Bildschirm.
+              </div>
+            </details>
+
+            <details class="fs-faq-item">
+              <summary class="fs-faq-summary">
+                <span>Gehört meine Domain weiterhin mir – und was passiert mit meinen E-Mails?</span>
+                <svg class="fs-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"></path></svg>
+              </summary>
+              <div class="fs-faq-answer">
+                Ja, zu 100 %. Ihre Internetadresse bleibt vollständig in Ihrem Besitz. Ihre bestehenden E-Mail-Postfächer (zum Beispiel bei Microsoft 365, Google Workspace oder Ihrem Schweizer Hosting-Partner) laufen ohne jede Unterbrechung exakt so weiter wie bisher.
+              </div>
+            </details>
+
+            <details class="fs-faq-item">
+              <summary class="fs-faq-summary">
+                <span>Was kostet die einmalige Erstellung – und gibt es versteckte Gebühren?</span>
+                <svg class="fs-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"></path></svg>
+              </summary>
+              <div class="fs-faq-answer">
+                Der Aufwand hängt von Ihrem Umfang und der Seitenzahl ab – vom kompakten Auftritt bis zur mehrseitigen Firmen-Website. Sie erhalten vorab eine klare, verbindliche Offerte, noch bevor ein Franken fliesst. Danach zahlen Sie ausschliesslich das gewählte Monatspaket (CHF 35.— oder CHF 45.—), ohne Plugin-Lizenzen oder versteckte Wartungsrechnungen.
+              </div>
+            </details>
+
+            <details class="fs-faq-item">
+              <summary class="fs-faq-summary">
+                <span>Kann ich Texte, Bilder und Hinweise wirklich selbst anpassen?</span>
+                <svg class="fs-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"></path></svg>
+              </summary>
+              <div class="fs-faq-answer">
+                Ja. Im FastSite Studio sehen Sie Ihre echte Website direkt vor sich, klicken auf einen Text oder ein Foto, nehmen Ihre Änderung vor und schalten sie auf Knopfdruck live – vom Büro oder unterwegs. Und wenn Sie im Alltag keine Zeit dafür haben, übernehmen wir Anpassungen jederzeit für Sie.
+              </div>
+            </details>
+
+            <details class="fs-faq-item">
+              <summary class="fs-faq-summary">
+                <span>Welche Module (Formulare, Google-Bewertungen, Social Media) sind möglich?</span>
+                <svg class="fs-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"></path></svg>
+              </summary>
+              <div class="fs-faq-answer">
+                Einfache, spamfreie Anfrage- und Offertformulare sind in jedem Paket standardmässig enthalten. Zusätzlich lassen sich auf Wunsch moderne Google-Bewertungs-Sektionen, Social-Media-Module, mehrstufige Anfrage-Assistenten oder Saison- und Ferienhinweise nahtlos integrieren – ohne dass Ihre Seite langsamer wird.
+              </div>
+            </details>
+
+            <details class="fs-faq-item">
+              <summary class="fs-faq-summary">
+                <span>Wie läuft es ab – von der unverbindlichen Vorschau bis zum Livegang?</span>
+                <svg class="fs-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"></path></svg>
+              </summary>
+              <div class="fs-faq-answer">
+                Sie nennen uns Ihren Betrieb und Ihre Wünsche – daraufhin erstellen wir eine konkrete erste visuelle Vorschau speziell für Ihr Unternehmen. Erst wenn Sie sagen «Das passt», stellen wir alles im Detail fertig, prüfen sämtliche Ansichten auf Smartphone und Desktop und schalten die Website sauber auf Ihre Domain auf.
+              </div>
+            </details>
+          </div>
+          <div class="fs-faq-more-wrap">
+            <span style="font-size: 14px; color: var(--ink-muted);">Weitere Antworten zu Ablauf, Datenschutz, Modulen &amp; Umzug:</span>
+            <a href="faq.html" class="btn-outline fs-cta-lg">Alle 20 Fragen &amp; Antworten ansehen →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: FINAL CTA BAND -->
+    <section class="fs-final-cta">
+      <div class="fs-container">
+        <div class="fs-final-box">
+          <div>
+            <p class="fs-kicker" style="margin-bottom: 12px;">Kein Risiko</p>
+            <h2 class="fs-final-h2">
+              Sehen Sie Ihre neue Website, bevor Sie sich entscheiden.
+            </h2>
+            <p class="fs-final-p">
+              Wir erstellen eine konkrete erste Vorschau für Ihren Betrieb – unverbindlich, ehrlich und ohne lange Verkaufsgespräche.
+            </p>
+          </div>
+          <div class="fs-final-btn-wrap">
+            <button type="button" data-open-preview class="btn-accent fs-final-btn">
+              <span>Unverbindliche Vorschau anfordern</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="fs-footer">
+    <div class="fs-container fs-footer-inner">
+      <div class="fs-footer-brand">
+        <svg viewBox="0 0 32 32" width="24" height="24" style="color: var(--ink); flex-shrink: 0;" aria-hidden="true">
+          <path d="M4 6H14.5L21 16L14.5 26H4L10.5 16L4 6Z" fill="currentColor"></path>
+          <path d="M15.5 6H22.2L28.5 16L22.2 26H15.5L21.8 16L15.5 6Z" style="fill: var(--accent);"></path>
+        </svg>
+        <div>
+          <strong>FastSite</strong> · Swiss Engineered · magnet-Xs gmbh, 4800 Zofingen
+        </div>
+      </div>
+      <div class="fs-footer-links">
         <a href="index.html">Startseite</a>
-        <a href="angebot.html">2-Wege-Preismodell &amp; CHF 35.—/Mt.</a>
-        <a href="technologie.html">Cockpit &amp; Vorteile</a>
-        <a href="ueber-uns.html">Über uns &amp; Partner</a>
-        <a href="kontakt.html">Vorschau &amp; Offerte anfordern</a>
-        <a href="https://vorschau.magnet-xs.ch/partner/" target="_blank" rel="noopener">Partner-Studio Login</a>
+        <a href="angebot.html">Angebot</a>
+        <a href="faq.html">FAQ</a>
+        <a href="kontakt.html">Kontakt</a>
+        <a href="https://vorschau.magnet-xs.ch/partner/" target="_blank" rel="noopener">Partner-Login</a>
+        <a href="#top">Nach oben</a>
       </div>
-      <div style="font-size:0.78rem; color:var(--muted-soft); margin-top:6px;" data-slot="hosting_badge">Swiss Hosting (Zürich & Genf) · Gebaut für Google & KI · Version 2026</div>
     </div>
   </footer>
   <div class="bottom-buffer" aria-hidden="true"></div>
 
-  <script>
-    function toggleDrawer() {
-      document.getElementById('navDrawer').classList.toggle('open');
-    }
-  </script>
+  <!-- Sticky Mobile Thumb Bar (<= 767px) -->
+  <div id="mobile-thumb-bar" class="mobile-thumb-bar is-dormant" role="region" aria-label="Schnellaktionen">
+    <button type="button" data-open-preview class="btn-accent mobile-thumb-btn is-primary">Vorschau anfragen</button>
+    <a href="faq.html" class="btn-outline mobile-thumb-btn">FAQ</a>
+  </div>
+
+  <!-- Detached Honeypot Input -->
+  <input id="wp-hp-trap" type="text" name="_hp" value="" form="wpTrapDetached" autocomplete="off" tabindex="-1" aria-hidden="true" class="fs-hp-trap">
+
+  <!-- 3-Step Preview Assistant Modal -->
+  <div id="preview-modal" class="is-hidden fs-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+    <div class="fs-modal-card">
+      <div class="fs-modal-head">
+        <span id="modal-title" class="fs-modal-title">Unverbindliche Vorschau anfragen</span>
+        <button type="button" id="modal-close" class="fs-modal-close" aria-label="Schliessen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"></path></svg>
+        </button>
+      </div>
+
+      <div id="wiz-progress-area" class="wiz-progress-wrap">
+        <div class="wiz-progress-top">
+          <span id="wiz-step-lbl">Schritt 1 von 3 · Ausgangslage</span>
+          <span class="font-mono-tabular" id="wiz-step-pct">33 %</span>
+        </div>
+        <div class="wiz-progress-track">
+          <div id="wiz-progress-fill" class="wiz-progress-fill" style="width: 33%;"></div>
+        </div>
+      </div>
+
+      <form id="preview-form" class="fs-modal-form" novalidate>
+        <div id="wiz-step-1" style="display: flex; flex-direction: column; gap: 12px;">
+          <h3 class="wiz-step-heading">Wobei dürfen wir Sie unterstützen?</h3>
+          <div class="wiz-goal-list">
+            <button type="button" class="wiz-goal-card is-selected" data-wiz-goal="Bestehende Website modernisieren">
+              <span class="wiz-radio-dot"></span>
+              <div>
+                <div class="wiz-goal-t">Bestehende Website modernisieren</div>
+                <div class="wiz-goal-s">Schneller, mobil-perfekt &amp; besser sichtbar bei Google und KI</div>
+              </div>
+            </button>
+            <button type="button" class="wiz-goal-card" data-wiz-goal="Komplett neue Website">
+              <span class="wiz-radio-dot"></span>
+              <div>
+                <div class="wiz-goal-t">Komplett neue Website</div>
+                <div class="wiz-goal-s">Ein klarer, moderner Auftritt von Grund auf neu aufgebaut</div>
+              </div>
+            </button>
+            <button type="button" class="wiz-goal-card" data-wiz-goal="Beratung / Partner-Anfrage">
+              <span class="wiz-radio-dot"></span>
+              <div>
+                <div class="wiz-goal-t">Beratung / Partner-Anfrage</div>
+                <div class="wiz-goal-s">Kurzes Gespräch zu Möglichkeiten, Modulen oder Zusammenarbeit</div>
+              </div>
+            </button>
+          </div>
+          <div class="fs-modal-actions">
+            <button type="button" id="modal-cancel" class="btn-outline fs-modal-btn">Abbrechen</button>
+            <button type="button" id="wiz-next-1" class="btn-accent fs-modal-btn">Weiter</button>
+          </div>
+        </div>
+
+        <div id="wiz-step-2" class="is-hidden" style="display: flex; flex-direction: column; gap: 14px;">
+          <div>
+            <label for="wiz-url" class="fs-field-lbl">Bestehende Website (optional)</label>
+            <input id="wiz-url" type="text" maxlength="140" placeholder="ihre-firma.ch" class="fs-field-input">
+          </div>
+
+          <div>
+            <span class="fs-field-lbl">Interessante Module (Mehrfachwahl optional)</span>
+            <div class="wiz-chips-wrap">
+              <button type="button" class="wiz-chip" data-wiz-extra="Google-Bewertungen">Google-Bewertungen</button>
+              <button type="button" class="wiz-chip" data-wiz-extra="Social-Media-Module">Social-Media-Module</button>
+              <button type="button" class="wiz-chip" data-wiz-extra="Anfrage-Assistent">Anfrage-Assistent</button>
+              <button type="button" class="wiz-chip" data-wiz-extra="Stellen / Karriere">Stellen / Karriere</button>
+              <button type="button" class="wiz-chip" data-wiz-extra="Saison-Hinweise">Saison-Hinweise</button>
+            </div>
+          </div>
+
+          <div>
+            <span class="fs-field-lbl">Gewünschter Betrieb</span>
+            <div class="wiz-chips-wrap">
+              <button type="button" class="wiz-chip is-selected" data-wiz-plan="Noch offen">Noch offen</button>
+              <button type="button" class="wiz-chip" data-wiz-plan="FastSite Basis (CHF 35.—)">FastSite Basis (CHF 35.—)</button>
+              <button type="button" class="wiz-chip" data-wiz-plan="FastSite Smart-Pro (CHF 45.—)">FastSite Smart-Pro (CHF 45.—)</button>
+            </div>
+          </div>
+
+          <div class="fs-modal-actions">
+            <button type="button" id="wiz-back-2" class="btn-outline fs-modal-btn">Zurück</button>
+            <button type="button" id="wiz-next-2" class="btn-accent fs-modal-btn">Weiter zu den Kontaktdaten</button>
+          </div>
+        </div>
+
+        <div id="wiz-step-3" class="is-hidden" style="display: flex; flex-direction: column; gap: 12px;">
+          <div id="wiz-summary" class="wiz-summary-box"></div>
+
+          <div class="fs-form-row-2">
+            <div>
+              <label for="wiz-name" class="fs-field-lbl">Vor- und Nachname *</label>
+              <input id="wiz-name" name="name" type="text" required maxlength="80" autocomplete="name" placeholder="z. B. Hans Muster" class="fs-field-input">
+              <div id="wiz-name-err" class="fs-field-error is-hidden"></div>
+            </div>
+            <div>
+              <label for="wiz-company" class="fs-field-lbl">Firma / Betrieb</label>
+              <input id="wiz-company" name="company" type="text" maxlength="100" autocomplete="organization" placeholder="z. B. Muster Schreinerei AG" class="fs-field-input">
+            </div>
+          </div>
+
+          <div class="fs-form-row-2">
+            <div>
+              <label for="wiz-email" class="fs-field-lbl">E-Mail *</label>
+              <input id="wiz-email" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="info@ihrbetrieb.ch" class="fs-field-input">
+              <div id="wiz-email-err" class="fs-field-error is-hidden"></div>
+            </div>
+            <div>
+              <label for="wiz-phone" class="fs-field-lbl">Telefon (optional)</label>
+              <input id="wiz-phone" name="phone" type="tel" maxlength="30" autocomplete="tel" placeholder="079 123 45 67" class="fs-field-input">
+              <div id="wiz-phone-err" class="fs-field-error is-hidden"></div>
+            </div>
+          </div>
+
+          <div>
+            <label for="wiz-message" class="fs-field-lbl">Kurze Notiz (optional)</label>
+            <textarea id="wiz-message" name="message" rows="2" maxlength="800" placeholder="Was ist Ihnen besonders wichtig?" class="fs-field-input"></textarea>
+          </div>
+
+          <div id="wiz-feedback" class="fs-form-feedback is-hidden" role="alert"></div>
+
+          <div class="fs-modal-actions">
+            <button type="button" id="wiz-back-3" class="btn-outline fs-modal-btn">Zurück</button>
+            <button type="submit" id="wiz-submit" class="btn-accent fs-modal-btn">Unverbindliche Vorschau anfragen</button>
+          </div>
+          <div class="wiz-trust-note">
+            100 % unverbindlich · Persönliche Rückmeldung innert 24 Std. · Kein Spam
+          </div>
+        </div>
+      </form>
+
+      <div id="wiz-done" class="is-hidden wiz-done-box">
+        <div class="wiz-done-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </div>
+        <h3 class="wiz-step-heading">Vielen Dank – Ihre Vorschau-Anfrage wurde übermittelt.</h3>
+        <div id="wiz-done-text" class="wiz-summary-box"></div>
+        <p class="fs-modal-copy">
+          Unser Schweizer Team prüft Ihren Betrieb und meldet sich innert 24 Stunden persönlich bei Ihnen.
+        </p>
+        <div class="fs-modal-actions">
+          <button type="button" id="wiz-reset" class="btn-outline fs-modal-btn">Weitere Anfrage erfassen</button>
+          <button type="button" id="wiz-done-close" class="btn-accent fs-modal-btn">Schliessen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="lib/fastsite.js" defer></script>
 </body>
 </html>

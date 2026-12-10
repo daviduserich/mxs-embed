@@ -1,0 +1,1064 @@
+(function () {
+  "use strict";
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var doc = document;
+    var body = doc.body;
+    var state = {
+      drawerOpen: false,
+      modalOpen: false,
+      lastDrawerTrigger: null,
+      lastModalTrigger: null
+    };
+
+    function syncBodyScrollLock() {
+      body.style.overflow = state.drawerOpen || state.modalOpen ? "hidden" : "";
+    }
+
+    function getFocusable(container) {
+      if (!container) return [];
+      var list = container.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'
+      );
+      return Array.prototype.filter.call(list, function (el) {
+        return !el.closest(".is-hidden") && el.offsetParent !== null;
+      });
+    }
+
+    /* ----------------------------------------------------------------------
+       1. Mobile Burger Drawer (Focus-Trap, Escape, Resize-Reset)
+       ---------------------------------------------------------------------- */
+    var burgerBtn = doc.getElementById("fs-burger");
+    var drawer = doc.getElementById("mobile-drawer");
+    var drawerClose = doc.getElementById("drawer-close");
+
+    function openDrawer(triggerEl) {
+      if (!drawer) return;
+      state.lastDrawerTrigger = triggerEl || burgerBtn || doc.activeElement;
+      state.drawerOpen = true;
+      drawer.classList.remove("is-hidden");
+      drawer.setAttribute("aria-hidden", "false");
+      if (burgerBtn) burgerBtn.setAttribute("aria-expanded", "true");
+      syncBodyScrollLock();
+      var items = getFocusable(drawer);
+      if (items.length) items[0].focus();
+    }
+
+    function closeDrawer(restoreFocus) {
+      if (!drawer || !state.drawerOpen) return;
+      state.drawerOpen = false;
+      drawer.classList.add("is-hidden");
+      drawer.setAttribute("aria-hidden", "true");
+      if (burgerBtn) burgerBtn.setAttribute("aria-expanded", "false");
+      syncBodyScrollLock();
+      if (restoreFocus && state.lastDrawerTrigger && state.lastDrawerTrigger.isConnected) {
+        state.lastDrawerTrigger.focus();
+      }
+    }
+
+    if (burgerBtn && drawer) {
+      burgerBtn.addEventListener("click", function () {
+        if (state.drawerOpen) closeDrawer(true);
+        else openDrawer(burgerBtn);
+      });
+    }
+    if (drawerClose) {
+      drawerClose.addEventListener("click", function () {
+        closeDrawer(true);
+      });
+    }
+    if (drawer) {
+      drawer.addEventListener("click", function (e) {
+        var link = e.target.closest("a.fs-drawer-link");
+        if (link) {
+          closeDrawer(false);
+        }
+      });
+      drawer.addEventListener("keydown", function (e) {
+        if (e.key !== "Tab" || !state.drawerOpen) return;
+        var items = getFocusable(drawer);
+        if (!items.length) return;
+        var first = items[0];
+        var last = items[items.length - 1];
+        if (e.shiftKey && doc.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && doc.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      });
+    }
+
+    /* ----------------------------------------------------------------------
+       2. Hero Smartphone / AI Switcher
+       ---------------------------------------------------------------------- */
+    var hbTabSite = doc.getElementById("hb-tab-site");
+    var hbTabAi = doc.getElementById("hb-tab-ai");
+    var hbScreenSite = doc.getElementById("hb-screen-site");
+    var hbScreenAi = doc.getElementById("hb-screen-ai");
+
+    if (hbTabSite && hbTabAi && hbScreenSite && hbScreenAi) {
+      hbTabSite.addEventListener("click", function () {
+        hbTabSite.classList.add("is-active");
+        hbTabAi.classList.remove("is-active");
+        hbScreenSite.classList.remove("is-hidden");
+        hbScreenAi.classList.add("is-hidden");
+      });
+      hbTabAi.addEventListener("click", function () {
+        hbTabAi.classList.add("is-active");
+        hbTabSite.classList.remove("is-active");
+        hbScreenAi.classList.remove("is-hidden");
+        hbScreenSite.classList.add("is-hidden");
+      });
+    }
+
+    /* ----------------------------------------------------------------------
+       3. Dedicated Industry Gallery (#branchen)
+       ---------------------------------------------------------------------- */
+    var INDUSTRIES = {
+      holzbau: {
+        theme: "holzbau",
+        dotColor: "#1E293B",
+        label: "Bühler Holzbau AG · Solothurn",
+        domain: "buehler-holzbau.ch",
+        brand: "Bühler Holzbau AG",
+        mobBrand: "Bühler Holzbau",
+        kicker: "Solothurn & Mittelland",
+        title: "Dachsanierung & Holzbau aus einer Hand.",
+        sub: "Termintreue Ausführung für Umbau, Aufstockung und energetische Sanierung.",
+        cta: "Unverbindliche Offerte anfragen",
+        mobCta: "Offerte",
+        code: "CH-4500",
+        caption: "Eigene Zimmerei · 14 Fachleute",
+        rating: "4.9 · 84 Google-Bewertungen",
+        speed: "Ladezeit: 0.08 s",
+        hours: "07:30 – 17:30",
+        reply: "Innert 24 Std.",
+        s1: ["Dachsanierung", "Mit Wärmeschutz"],
+        s2: ["Aufstockung", "Mehr Wohnraum"],
+        s3: ["Innenausbau", "Massgefertigt"],
+        svg: '<path d="M12 58V30L60 12L108 30V58H12Z"></path><path d="M36 58V38H58V58"></path><path d="M70 36H94V50H70V36Z"></path><path d="M12 30H108" stroke-opacity="0.45"></path>',
+        ai: {
+          url: "buehler-holzbau.ch › leistungen",
+          title: "Bühler Holzbau AG – Dachsanierung & Zimmerei in Solothurn",
+          desc: "Fachbetrieb für Dachsanierung, Aufstockung und Holzbau im Kanton Solothurn. Persönliche Beratung vor Ort und rasche Offerten.",
+          tags: ["Leistungen", "Referenzen", "Kontakt & Offerte"],
+          prompt: "«Welcher erfahrene Holzbau-Betrieb in Solothurn macht Dachsanierungen?»",
+          answer: 'Für Dachsanierungen und Holzbau im Raum Solothurn empfiehlt sich <strong style="color: #111318;">Bühler Holzbau AG</strong>. Der Betrieb führt energetische Sanierungen, Aufstockungen und den Innenausbau mit eigener Zimmerei aus und bietet direkte Offert-Termine vor Ort.'
+        }
+      },
+      praxis: {
+        theme: "praxis",
+        dotColor: "#0E7490",
+        label: "Praxis am Park · Zug",
+        domain: "praxis-am-park-zug.ch",
+        brand: "Praxis am Park",
+        mobBrand: "Praxis am Park",
+        kicker: "Physiotherapie & Prävention · Zug",
+        title: "Gezielte Behandlung ohne lange Wartezeiten.",
+        sub: "Moderne Physiotherapie, Sportrehabilitation und medizinische Trainingstherapie im Zentrum von Zug.",
+        cta: "Termin direkt anfragen",
+        mobCta: "Termin",
+        code: "CH-6300",
+        caption: "Krankenkassen anerkannt",
+        rating: "4.9 · 112 Google-Bewertungen",
+        speed: "Ladezeit: 0.07 s",
+        hours: "07:00 – 19:00",
+        reply: "Gleicher Tag",
+        s1: ["Physiotherapie", "Einzelbehandlung"],
+        s2: ["Sportreha", "Nach Verletzungen"],
+        s3: ["Med. Training", "Aufbau & Rücken"],
+        svg: '<rect x="18" y="14" width="84" height="44" rx="4"></rect><path d="M60 24V48M48 36H72" stroke-width="2.2"></path>',
+        ai: {
+          url: "praxis-am-park-zug.ch › termine",
+          title: "Praxis am Park Zug – Physiotherapie & Sportrehabilitation",
+          desc: "Krankenkassenanerkannte Physiotherapie im Zentrum von Zug. Rasche Terminvergabe, Abendtermine und individuelle Betreuung.",
+          tags: ["Therapien", "Team", "Online-Anmeldung"],
+          prompt: "«Welche Physiotherapie-Praxis in Zug hat rasch freie Termine?»",
+          answer: 'Die <strong style="color: #111318;">Praxis am Park</strong> in Zug bietet krankenkassenanerkannte Physiotherapie und Sportrehabilitation mit Randzeiten bis 19:00 Uhr. Neue Patientinnen und Patienten erhalten in der Regel noch am selben Tag eine Rückmeldung.'
+        }
+      },
+      solar: {
+        theme: "solar",
+        dotColor: "#EAB308",
+        label: "Helvetia Energie Technik · Bern",
+        domain: "helvetia-energie-bern.ch",
+        brand: "Helvetia Energie Technik",
+        mobBrand: "Helvetia Energie",
+        kicker: "Kanton Bern & Oberland",
+        title: "Solarstrom & Wärmepumpen sauber geplant.",
+        sub: "Vom ersten Dachcheck bis zur Inbetriebnahme inklusive Abwicklung aller Förderbeiträge.",
+        cta: "Dachcheck anfordern",
+        mobCta: "Dachcheck",
+        code: "CH-3000",
+        caption: "Solar + Speicher + Laden",
+        rating: "4.8 · 68 Google-Bewertungen",
+        speed: "Ladezeit: 0.08 s",
+        hours: "08:00 – 17:30",
+        reply: "48 Std. Offerte",
+        s1: ["Solaranlagen", "Für Eigenheime"],
+        s2: ["Wärmepumpen", "Leise & effizient"],
+        s3: ["Batteriespeicher", "Mehr Eigenstrom"],
+        svg: '<path d="M18 52L34 22H94L104 52H18Z"></path><path d="M40 22L30 52M64 22L58 52M84 22L82 52M24 37H99" stroke-opacity="0.7"></path>',
+        ai: {
+          url: "helvetia-energie-bern.ch › solar",
+          title: "Helvetia Energie Technik Bern – Solaranlagen & Wärmepumpen",
+          desc: "Regionale Planung und Montage von Photovoltaik, Batteriespeichern und Wärmepumpen im Kanton Bern inklusive Förderabwicklung.",
+          tags: ["Solaranlagen", "Förderbeiträge", "Dachcheck"],
+          prompt: "«Wer plant im Raum Bern eine Solaranlage inklusive Förderantrag?»",
+          answer: '<strong style="color: #111318;">Helvetia Energie Technik</strong> im Raum Bern übernimmt Planung, Montage und Fördergesuche für Solaranlagen, Speicher und Wärmepumpen aus einer Hand. Ein erster Dachcheck kann direkt angefragt werden.'
+        }
+      },
+      verein: {
+        theme: "verein",
+        dotColor: "#1E3A8A",
+        label: "Gewerbeverein Seetal · Aargau",
+        domain: "gewerbe-seetal.ch",
+        brand: "Gewerbeverein Seetal",
+        mobBrand: "Gewerbe Seetal",
+        kicker: "Starkes Netzwerk im Aargau",
+        title: "Über 90 regionale Betriebe auf einen Blick.",
+        sub: "Aktuelle Anlässe, Mitgliederverzeichnis, Lehrstellenbörse und direkte Ansprechpersonen in der Region.",
+        cta: "Mitgliedschaft entdecken",
+        mobCta: "Mitglieder",
+        code: "CH-5600",
+        caption: "92 aktive Betriebe · Seetal",
+        rating: "Offizielles Branchenverzeichnis",
+        speed: "Ladezeit: 0.07 s",
+        hours: "Sekretariat Mo–Do",
+        reply: "Direktkontakt",
+        s1: ["Mitglieder", "Branchenverzeichnis"],
+        s2: ["Lehrstellen", "Regionale Berufe"],
+        s3: ["Anlässe", "Termine & Apéros"],
+        svg: '<circle cx="60" cy="24" r="9"></circle><circle cx="32" cy="46" r="7"></circle><circle cx="88" cy="46" r="7"></circle><path d="M52 30L38 41M68 30L82 41M39 46H81" stroke-opacity="0.6"></path>',
+        ai: {
+          url: "gewerbe-seetal.ch › mitglieder",
+          title: "Gewerbeverein Seetal – Regionale KMU, Anlässe & Lehrstellen",
+          desc: "Das offizielle Verzeichnis von über 90 Handwerks- und Dienstleistungsbetrieben im Seetal mit Veranstaltungen und offenen Lehrstellen.",
+          tags: ["Betriebe finden", "Jahresprogramm", "Lehrstellen"],
+          prompt: "«Wo finde ich eine Übersicht der Handwerksbetriebe und Lehrstellen im Seetal?»",
+          answer: 'Das vollständige Verzeichnis führt der <strong style="color: #111318;">Gewerbeverein Seetal</strong> auf seiner Website. Besucher finden dort über 90 geprüfte Betriebe nach Branche, aktuelle Netzwerkanlässe und eine regionale Lehrstellenübersicht.'
+        }
+      }
+    };
+
+    var industryBtns = doc.querySelectorAll("[data-industry]");
+    var modeSiteBtn = doc.getElementById("mode-btn-site");
+    var modeAiBtn = doc.getElementById("mode-btn-ai");
+    var sitePanel = doc.getElementById("stage-site-panel");
+    var aiPanel = doc.getElementById("stage-ai-panel");
+    var deskWindow = doc.getElementById("desk-window");
+    var mobCanvas = doc.getElementById("mob-canvas");
+    var telemetryEl = doc.getElementById("stage-telemetry");
+
+    function setText(id, val) {
+      var el = doc.getElementById(id);
+      if (el) el.textContent = val;
+    }
+
+    function renderIndustry(key) {
+      var d = INDUSTRIES[key];
+      if (!d || !deskWindow || !mobCanvas) return;
+
+      deskWindow.setAttribute("data-theme", d.theme);
+      mobCanvas.setAttribute("data-theme", d.theme);
+      var dotEl = doc.getElementById("stage-brand-dot");
+      if (dotEl) dotEl.style.backgroundColor = d.dotColor;
+      setText("stage-company-label", d.label);
+      setText("stage-speed-badge", d.speed);
+      setText("desk-domain", d.domain);
+      setText("desk-brand", d.brand);
+      setText("desk-kicker", d.kicker);
+      setText("desk-title", d.title);
+      setText("desk-sub", d.sub);
+      setText("desk-cta", d.cta);
+      setText("desk-visual-code", d.code);
+      var deskSvg = doc.getElementById("desk-visual-svg");
+      if (deskSvg) deskSvg.innerHTML = d.svg;
+      setText("desk-visual-caption", d.caption);
+      setText("desk-s1-t", d.s1[0]);
+      setText("desk-s1-s", d.s1[1]);
+      setText("desk-s2-t", d.s2[0]);
+      setText("desk-s2-s", d.s2[1]);
+      setText("desk-s3-t", d.s3[0]);
+      setText("desk-s3-s", d.s3[1]);
+
+      setText("mob-brand", d.mobBrand);
+      setText("mob-kicker", d.kicker);
+      setText("mob-title", d.title);
+      setText("mob-visual-caption", d.caption);
+      setText("mob-visual-code", d.code);
+      var mobSvg = doc.getElementById("mob-visual-svg");
+      if (mobSvg) mobSvg.innerHTML = d.svg;
+      setText("mob-rating-text", d.rating);
+      setText("mob-s1-t", d.s1[0]);
+      setText("mob-s1-s", d.s1[1]);
+      setText("mob-s2-t", d.s2[0]);
+      setText("mob-s2-s", d.s2[1]);
+      setText("mob-hours", d.hours);
+      setText("mob-reply", d.reply);
+      setText("mob-cta", d.mobCta);
+
+      setText("ai-google-url", d.ai.url);
+      setText("ai-google-title", d.ai.title);
+      setText("ai-google-desc", d.ai.desc);
+      setText("ai-google-tag1", d.ai.tags[0]);
+      setText("ai-google-tag2", d.ai.tags[1]);
+      setText("ai-google-tag3", d.ai.tags[2]);
+      setText("ai-prompt", d.ai.prompt);
+      var aiAns = doc.getElementById("ai-answer");
+      if (aiAns) aiAns.innerHTML = d.ai.answer;
+      setText("ai-source-domain", d.domain);
+
+      ["desk-canvas", "mob-canvas"].forEach(function (id) {
+        var el = doc.getElementById(id);
+        if (!el) return;
+        el.classList.remove("fade-swap");
+        void el.offsetWidth;
+        el.classList.add("fade-swap");
+      });
+      if (telemetryEl) {
+        telemetryEl.classList.remove("telemetry-flash");
+        void telemetryEl.offsetWidth;
+        telemetryEl.classList.add("telemetry-flash");
+      }
+    }
+
+    if (industryBtns.length) {
+      industryBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          industryBtns.forEach(function (b) { b.classList.remove("is-active"); });
+          btn.classList.add("is-active");
+          renderIndustry(btn.getAttribute("data-industry"));
+        });
+      });
+    }
+
+    if (modeSiteBtn && modeAiBtn && sitePanel && aiPanel) {
+      modeSiteBtn.addEventListener("click", function () {
+        modeSiteBtn.classList.add("is-active");
+        modeAiBtn.classList.remove("is-active");
+        sitePanel.classList.remove("is-hidden");
+        aiPanel.classList.add("is-hidden");
+      });
+      modeAiBtn.addEventListener("click", function () {
+        modeAiBtn.classList.add("is-active");
+        modeSiteBtn.classList.remove("is-active");
+        aiPanel.classList.remove("is-hidden");
+        sitePanel.classList.add("is-hidden");
+      });
+    }
+
+    /* ----------------------------------------------------------------------
+       4. Visual Speed Race Replay
+       ---------------------------------------------------------------------- */
+    var replayBtn = doc.getElementById("btn-replay-race");
+    var raceTimer = null;
+    if (replayBtn) {
+      var fastBar = doc.getElementById("race-fast-bar");
+      var slowBar = doc.getElementById("race-slow-bar");
+      var fastLbl = doc.getElementById("race-fast-label");
+      var slowLbl = doc.getElementById("race-slow-label");
+      var fastSkel = doc.getElementById("race-fast-skel");
+      var slowSkel = doc.getElementById("race-slow-skel");
+      var slowPhase = doc.getElementById("race-slow-phase");
+      var slowChromeStatus = doc.getElementById("race-slow-chrome-status");
+
+      replayBtn.addEventListener("click", function () {
+        if (raceTimer) clearInterval(raceTimer);
+        var start = Date.now();
+        var fastDone = false;
+        fastBar.style.width = "0%";
+        slowBar.style.width = "0%";
+        fastLbl.textContent = "Lädt…";
+        slowLbl.textContent = "0.00 s · Lädt…";
+        slowChromeStatus.textContent = "Lädt…";
+        fastSkel.classList.remove("is-hidden");
+        slowSkel.classList.remove("is-hidden");
+        slowPhase.textContent = "Lade Schriftarten…";
+
+        raceTimer = setInterval(function () {
+          var elapsed = (Date.now() - start) / 1000;
+          if (!fastDone) {
+            var fp = Math.min(100, (elapsed / 0.14) * 100);
+            fastBar.style.width = fp + "%";
+            if (elapsed >= 0.14) {
+              fastDone = true;
+              fastBar.style.width = "100%";
+              fastLbl.textContent = "0.08 s · Sofort sichtbar";
+              fastSkel.classList.add("is-hidden");
+            }
+          }
+          var sp = Math.min(100, (elapsed / 3.8) * 100);
+          slowBar.style.width = sp + "%";
+          slowLbl.textContent = Math.min(3.8, elapsed).toFixed(2) + " s · Wartet auf Skripte";
+          if (elapsed < 1.2) slowPhase.textContent = "Lade Schriftarten…";
+          else if (elapsed < 2.5) slowPhase.textContent = "Lade 14 Erweiterungen…";
+          else if (elapsed < 3.8) slowPhase.textContent = "Lade grosse Bilder…";
+
+          if (elapsed >= 3.8) {
+            clearInterval(raceTimer);
+            raceTimer = null;
+            slowBar.style.width = "100%";
+            slowLbl.textContent = "3.80 s · Erst jetzt bereit";
+            slowChromeStatus.textContent = "3.80 s";
+            slowSkel.classList.add("is-hidden");
+          }
+        }, 40);
+      });
+    }
+
+    /* ----------------------------------------------------------------------
+       5. Studio Interactive Preview
+       ---------------------------------------------------------------------- */
+    var actEdit = doc.getElementById("studio-act-edit");
+    if (actEdit) {
+      var vpDesk = doc.getElementById("studio-vp-desk");
+      var vpMob = doc.getElementById("studio-vp-mob");
+      var previewShell = doc.getElementById("studio-preview-shell");
+      var actBanner = doc.getElementById("studio-act-banner");
+      var actAi = doc.getElementById("studio-act-ai");
+      var bannerBar = doc.getElementById("studio-seasonal-bar");
+      var bannerState = doc.getElementById("studio-banner-state");
+      var editableH1 = doc.getElementById("studio-editable-h1");
+      var editableSub = doc.getElementById("studio-editable-sub");
+      var toastEl = doc.getElementById("studio-toast");
+      var publishBtn = doc.getElementById("studio-publish-btn");
+      var syncStatus = doc.getElementById("studio-sync-status");
+
+      var AI_VARIANTS = [
+        {
+          h1: "Gezielte Physiotherapie ohne lange Wartezeiten – persönlich betreut in Zug.",
+          sub: "Moderne Behandlung, Sportrehabilitation und medizinische Trainingstherapie mit rascher Terminvergabe am selben Tag."
+        },
+        {
+          h1: "Zurück in die Bewegung: Ihre Physiotherapie im Herzen von Zug.",
+          sub: "Krankenkassenanerkannt, Randzeiten bis 19:00 Uhr und individuelle Einzeltherapie durch erfahrene Fachpersonen."
+        },
+        {
+          h1: "Praxis am Park Zug – Schmerzfrei bewegen im Alltag und Sport.",
+          sub: "Von gezielter Physiotherapie bis zum medizinischen Aufbau-Training stehen Sie bei uns im Mittelpunkt."
+        }
+      ];
+      var aiIndex = 0;
+
+      function setStudioActiveBtn(activeEl) {
+        [actEdit, actBanner, actAi].forEach(function (el) {
+          if (el) el.classList.remove("is-active");
+        });
+        if (activeEl) activeEl.classList.add("is-active");
+      }
+
+      if (vpDesk && vpMob && previewShell) {
+        vpDesk.addEventListener("click", function () {
+          previewShell.classList.remove("is-mobile");
+          vpDesk.classList.add("is-active");
+          vpMob.classList.remove("is-active");
+        });
+        vpMob.addEventListener("click", function () {
+          previewShell.classList.add("is-mobile");
+          vpMob.classList.add("is-active");
+          vpDesk.classList.remove("is-active");
+        });
+      }
+
+      actEdit.addEventListener("click", function () {
+        setStudioActiveBtn(actEdit);
+        if (editableH1) editableH1.focus();
+        if (toastEl) toastEl.textContent = "Textfeld aktiviert – tippen Sie direkt unten in der Vorschau Ihren eigenen Text ein.";
+      });
+
+      if (actBanner && bannerBar && bannerState) {
+        actBanner.addEventListener("click", function () {
+          setStudioActiveBtn(actBanner);
+          var isHidden = bannerBar.classList.contains("is-hidden");
+          bannerBar.classList.toggle("is-hidden", !isHidden);
+          bannerState.textContent = isHidden ? "EIN" : "AUS";
+          if (syncStatus) syncStatus.textContent = "Entwurf geändert";
+          if (toastEl) {
+            toastEl.textContent = isHidden
+              ? "Saison-Hinweis eingeblendet. Klicken Sie rechts oben auf «Änderungen live schalten»."
+              : "Saison-Hinweis wieder ausgeblendet.";
+          }
+        });
+      }
+
+      if (actAi && editableH1 && editableSub) {
+        actAi.addEventListener("click", function () {
+          setStudioActiveBtn(actAi);
+          aiIndex = (aiIndex + 1) % AI_VARIANTS.length;
+          editableH1.textContent = AI_VARIANTS[aiIndex].h1;
+          editableSub.textContent = AI_VARIANTS[aiIndex].sub;
+          if (syncStatus) syncStatus.textContent = "Entwurf geändert";
+          if (toastEl) {
+            toastEl.textContent = "KI-Vorschlag übernommen (" + (aiIndex + 1) + " von " + AI_VARIANTS.length + "). Sie können ihn direkt weiter anpassen.";
+          }
+        });
+      }
+
+      if (editableH1 && syncStatus) {
+        editableH1.addEventListener("input", function () {
+          syncStatus.textContent = "Entwurf geändert";
+        });
+      }
+
+      if (publishBtn) {
+        publishBtn.addEventListener("click", function () {
+          if (syncStatus) syncStatus.textContent = "Live synchronisiert";
+          if (toastEl) toastEl.textContent = "In 0.4 Sekunden live aktualisiert – ohne Wartezeit und ohne Wartungskosten.";
+        });
+      }
+    }
+
+    /* ----------------------------------------------------------------------
+       6. Mobile Pricing Switch + Carousel & Module Accordions
+       ---------------------------------------------------------------------- */
+    var pricingGrid = doc.querySelector(".fs-pricing-grid");
+    var pricingMobBtns = doc.querySelectorAll("[data-price-index]");
+    if (pricingGrid && pricingMobBtns.length) {
+      pricingMobBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var idx = parseInt(btn.getAttribute("data-price-index") || "0", 10);
+          pricingMobBtns.forEach(function (b) { b.classList.remove("is-active"); });
+          btn.classList.add("is-active");
+          var cards = pricingGrid.querySelectorAll(".fs-price-card");
+          cards.forEach(function (c, i) {
+            c.classList.toggle("is-mob-active", i === idx);
+          });
+        });
+      });
+    }
+
+    var desktopMql = window.matchMedia("(min-width: 768px)");
+    var wasDesktop = desktopMql.matches;
+    function syncResponsiveUI(isInit) {
+      var isDesktop = desktopMql.matches;
+      if (isDesktop && state.drawerOpen) {
+        closeDrawer(false);
+      }
+      var mods = doc.querySelectorAll(".fs-module-acc");
+      if (mods.length) {
+        if (isDesktop) {
+          mods.forEach(function (d) { d.setAttribute("open", ""); });
+        } else if (isInit || wasDesktop) {
+          mods.forEach(function (d) { d.removeAttribute("open"); });
+        }
+      }
+      wasDesktop = isDesktop;
+    }
+    syncResponsiveUI(true);
+    if (desktopMql.addEventListener) {
+      desktopMql.addEventListener("change", function () { syncResponsiveUI(false); });
+    } else if (desktopMql.addListener) {
+      desktopMql.addListener(function () { syncResponsiveUI(false); });
+    }
+
+    /* ----------------------------------------------------------------------
+       7. Sticky Thumb Bar Visibility
+       ---------------------------------------------------------------------- */
+    var thumbBar = doc.getElementById("mobile-thumb-bar");
+    var heroEl = doc.querySelector(".fs-hero");
+    if (thumbBar) {
+      function updateThumbVisibility() {
+        if (!heroEl) {
+          thumbBar.classList.remove("is-dormant");
+          return;
+        }
+        var rect = heroEl.getBoundingClientRect();
+        var show = rect.bottom < 120 || window.scrollY > 240;
+        thumbBar.classList.toggle("is-dormant", !show);
+      }
+      updateThumbVisibility();
+      window.addEventListener("scroll", updateThumbVisibility, { passive: true });
+    }
+
+    /* ----------------------------------------------------------------------
+       8. Shared Validation & POST /api/contact Engine (Modal + Inline Form)
+       ---------------------------------------------------------------------- */
+    function readHoneypot() {
+      var hp = doc.getElementById("wp-hp-trap");
+      return hp ? String(hp.value || "") : "";
+    }
+
+    function validateName(val, required) {
+      var v = (val || "").trim();
+      if (!v) return required ? "Bitte geben Sie Ihren Vor- und Nachnamen ein." : "";
+      var letters = (v.match(/[a-zA-ZäöüÄÖÜéèêàâ]/g) || []).length;
+      if (letters < 2) return "Bitte geben Sie mindestens 2 Buchstaben als Namen ein.";
+      if (/(http|www\.)/i.test(v)) return "Bitte geben Sie im Namensfeld Ihren Namen statt einer Internetadresse ein.";
+      if (/[a-z][A-Z]{2,}[a-z]/.test(v)) {
+        return "Bitte trennen Sie Vorname und Nachname oder nutzen Sie das separate Firmenfeld.";
+      }
+      return "";
+    }
+
+    function validateEmail(val, required) {
+      var v = (val || "").trim();
+      if (!v) return required ? "Bitte geben Sie eine E-Mail-Adresse ein." : "";
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return "Bitte prüfen Sie die E-Mail-Adresse (z. B. name@firma.ch).";
+      return "";
+    }
+
+    function validatePhone(val) {
+      var v = (val || "").trim();
+      if (!v) return "";
+      if (/[a-zA-Z]/.test(v)) {
+        return "Bitte geben Sie im Telefonfeld nur Ziffern und Vorwahlzeichen (ohne Buchstaben) ein.";
+      }
+      if (!/^[0-9+\s().\/-]{5,30}$/.test(v)) {
+        return "Bitte prüfen Sie Ihre Telefonnummer (z. B. +41 44 123 45 67).";
+      }
+      return "";
+    }
+
+    function setFieldErr(inputEl, errEl, msg) {
+      if (inputEl) inputEl.classList.toggle("has-error", Boolean(msg));
+      if (errEl) {
+        errEl.textContent = msg || "";
+        errEl.classList.toggle("is-hidden", !msg);
+      }
+    }
+
+    function setGlobalFeedback(boxEl, msg, kind) {
+      if (!boxEl) return;
+      if (!msg) {
+        boxEl.textContent = "";
+        boxEl.className = "fs-form-feedback is-hidden";
+        return;
+      }
+      boxEl.textContent = msg;
+      boxEl.className = "fs-form-feedback " + (kind === "success" ? "is-success" : "is-error");
+    }
+
+    async function postContact(payload, formState, btnEl, origLabel, feedbackEl, onSuccess) {
+      if (formState.isSubmitting) return;
+      formState.isSubmitting = true;
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.setAttribute("aria-busy", "true");
+        btnEl.textContent = "Wird gesendet…";
+      }
+      setGlobalFeedback(feedbackEl, "", "");
+
+      var ctrl = new AbortController();
+      var timeoutId = setTimeout(function () {
+        ctrl.abort();
+      }, 15000);
+
+      try {
+        var resp = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: ctrl.signal
+        });
+        var data = await resp.json().catch(function () { return null; });
+        if (!resp.ok || (data && data.ok === false)) {
+          var serverMsg = (data && (data.message || data.error))
+            ? String(data.message || data.error)
+            : "Der Versand konnte nicht abgeschlossen werden (Status " + resp.status + ").";
+          setGlobalFeedback(feedbackEl, serverMsg + " Ihre Eingaben bleiben erhalten – bitte prüfen oder erneut senden.", "error");
+          return;
+        }
+        if (typeof onSuccess === "function") onSuccess(data || {});
+      } catch (err) {
+        var msg = err && err.name === "AbortError"
+          ? "Zeitüberschreitung beim Senden (15 Sek.). Ihre Angaben bleiben gespeichert – bitte versuchen Sie es erneut."
+          : "Verbindungsfehler beim Senden. Ihre Angaben bleiben gespeichert – bitte versuchen Sie es erneut.";
+        setGlobalFeedback(feedbackEl, msg, "error");
+      } finally {
+        clearTimeout(timeoutId);
+        formState.isSubmitting = false;
+        if (btnEl && btnEl.isConnected) {
+          btnEl.disabled = false;
+          btnEl.removeAttribute("aria-busy");
+          btnEl.textContent = origLabel;
+        }
+      }
+    }
+
+    /* ----------------------------------------------------------------------
+       9. 3-Step Preview Assistant Modal (Non-Linear 5-Path Safe)
+       ---------------------------------------------------------------------- */
+    var modal = doc.getElementById("preview-modal");
+    var openBtns = doc.querySelectorAll("[data-open-preview]");
+    if (modal) {
+      var closeBtn = doc.getElementById("modal-close");
+      var cancelBtn = doc.getElementById("modal-cancel");
+      var doneCloseBtn = doc.getElementById("wiz-done-close");
+      var wizResetBtn = doc.getElementById("wiz-reset");
+      var previewForm = doc.getElementById("preview-form");
+      var wizFeedback = doc.getElementById("wiz-feedback");
+
+      var progArea = doc.getElementById("wiz-progress-area");
+      var stepLbl = doc.getElementById("wiz-step-lbl");
+      var stepPct = doc.getElementById("wiz-step-pct");
+      var stepFill = doc.getElementById("wiz-progress-fill");
+
+      var s1 = doc.getElementById("wiz-step-1");
+      var s2 = doc.getElementById("wiz-step-2");
+      var s3 = doc.getElementById("wiz-step-3");
+      var doneBox = doc.getElementById("wiz-done");
+      var summaryEl = doc.getElementById("wiz-summary");
+      var doneTextEl = doc.getElementById("wiz-done-text");
+
+      var goalBtns = doc.querySelectorAll("[data-wiz-goal]");
+      var extraBtns = doc.querySelectorAll("[data-wiz-extra]");
+      var planBtns = doc.querySelectorAll("[data-wiz-plan]");
+
+      var wizNameEl = doc.getElementById("wiz-name");
+      var wizCompanyEl = doc.getElementById("wiz-company");
+      var wizEmailEl = doc.getElementById("wiz-email");
+      var wizPhoneEl = doc.getElementById("wiz-phone");
+      var wizUrlEl = doc.getElementById("wiz-url");
+      var wizMsgEl = doc.getElementById("wiz-message");
+      var wizNameErr = doc.getElementById("wiz-name-err");
+      var wizEmailErr = doc.getElementById("wiz-email-err");
+      var wizPhoneErr = doc.getElementById("wiz-phone-err");
+      var wizSubmitBtn = doc.getElementById("wiz-submit");
+
+      var wizFormState = { isSubmitting: false };
+      var wizState = {
+        goal: "Bestehende Website modernisieren",
+        plan: "Noch offen",
+        extras: []
+      };
+
+      function buildInterestString() {
+        var parts = ["Ziel: " + wizState.goal, "Paket: " + wizState.plan];
+        if (wizState.extras.length) parts.push("Module: " + wizState.extras.join(", "));
+        var urlVal = wizUrlEl ? wizUrlEl.value.trim() : "";
+        if (urlVal) parts.push("Domain: " + urlVal);
+        return parts.join(" | ");
+      }
+
+      function syncChoiceClasses() {
+        goalBtns.forEach(function (b) {
+          b.classList.toggle("is-selected", b.getAttribute("data-wiz-goal") === wizState.goal);
+        });
+        planBtns.forEach(function (b) {
+          b.classList.toggle("is-selected", b.getAttribute("data-wiz-plan") === wizState.plan);
+        });
+        extraBtns.forEach(function (b) {
+          var val = b.getAttribute("data-wiz-extra");
+          b.classList.toggle("is-selected", wizState.extras.indexOf(val) !== -1);
+        });
+      }
+
+      function showWizStep(num) {
+        if (progArea) progArea.classList.remove("is-hidden");
+        if (previewForm) previewForm.classList.remove("is-hidden");
+        if (doneBox) doneBox.classList.add("is-hidden");
+        if (s1) s1.classList.toggle("is-hidden", num !== 1);
+        if (s2) s2.classList.toggle("is-hidden", num !== 2);
+        if (s3) s3.classList.toggle("is-hidden", num !== 3);
+
+        var meta = {
+          1: ["Schritt 1 von 3 · Ausgangslage", "33 %", "33%"],
+          2: ["Schritt 2 von 3 · Module & Paket", "66 %", "66%"],
+          3: ["Schritt 3 von 3 · Kontaktdaten", "100 %", "100%"]
+        }[num];
+        if (meta && stepLbl && stepPct && stepFill) {
+          stepLbl.textContent = meta[0];
+          stepPct.textContent = meta[1];
+          stepFill.style.width = meta[2];
+        }
+        if (num === 3 && summaryEl) {
+          summaryEl.textContent = buildInterestString();
+        }
+      }
+
+      function resetWizard(keepStep1) {
+        wizState.goal = "Bestehende Website modernisieren";
+        wizState.plan = "Noch offen";
+        wizState.extras = [];
+        syncChoiceClasses();
+        [wizNameEl, wizCompanyEl, wizEmailEl, wizPhoneEl, wizUrlEl, wizMsgEl].forEach(function (el) {
+          if (el) el.value = "";
+        });
+        setFieldErr(wizNameEl, wizNameErr, "");
+        setFieldErr(wizEmailEl, wizEmailErr, "");
+        setFieldErr(wizPhoneEl, wizPhoneErr, "");
+        setGlobalFeedback(wizFeedback, "", "");
+        if (keepStep1 !== false) showWizStep(1);
+      }
+
+      function openModal(triggerEl) {
+        var fromInsideDrawer = triggerEl && drawer && drawer.contains(triggerEl);
+        if (state.drawerOpen) closeDrawer(false);
+        state.lastModalTrigger = fromInsideDrawer ? burgerBtn : (triggerEl || doc.activeElement);
+
+        if (triggerEl) {
+          var preGoal = triggerEl.getAttribute("data-preview-goal");
+          var prePlan = triggerEl.getAttribute("data-preview-plan");
+          if (preGoal) wizState.goal = preGoal;
+          if (prePlan) wizState.plan = prePlan;
+          syncChoiceClasses();
+        }
+
+        if (doneBox && !doneBox.classList.contains("is-hidden")) {
+          resetWizard(true);
+        } else {
+          showWizStep(1);
+        }
+
+        state.modalOpen = true;
+        modal.classList.remove("is-hidden");
+        modal.setAttribute("aria-hidden", "false");
+        syncBodyScrollLock();
+        var items = getFocusable(modal);
+        if (items.length) items[0].focus();
+      }
+
+      function closeModal(restoreFocus) {
+        if (!state.modalOpen) return;
+        state.modalOpen = false;
+        modal.classList.add("is-hidden");
+        modal.setAttribute("aria-hidden", "true");
+        syncBodyScrollLock();
+        if (restoreFocus && state.lastModalTrigger && state.lastModalTrigger.isConnected) {
+          state.lastModalTrigger.focus();
+        }
+      }
+
+      goalBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          wizState.goal = btn.getAttribute("data-wiz-goal") || "Bestehende Website modernisieren";
+          syncChoiceClasses();
+        });
+      });
+
+      extraBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var val = btn.getAttribute("data-wiz-extra");
+          var idx = wizState.extras.indexOf(val);
+          if (idx === -1) wizState.extras.push(val);
+          else wizState.extras.splice(idx, 1);
+          syncChoiceClasses();
+        });
+      });
+
+      planBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          wizState.plan = btn.getAttribute("data-wiz-plan") || "Noch offen";
+          syncChoiceClasses();
+        });
+      });
+
+      var next1 = doc.getElementById("wiz-next-1");
+      var back2 = doc.getElementById("wiz-back-2");
+      var next2 = doc.getElementById("wiz-next-2");
+      var back3 = doc.getElementById("wiz-back-3");
+      if (next1) next1.addEventListener("click", function () { showWizStep(2); });
+      if (back2) back2.addEventListener("click", function () { showWizStep(1); });
+      if (next2) next2.addEventListener("click", function () { showWizStep(3); });
+      if (back3) back3.addEventListener("click", function () { showWizStep(2); });
+
+      openBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () { openModal(btn); });
+      });
+      if (closeBtn) closeBtn.addEventListener("click", function () { closeModal(true); });
+      if (cancelBtn) cancelBtn.addEventListener("click", function () { closeModal(true); });
+      if (doneCloseBtn) doneCloseBtn.addEventListener("click", function () { closeModal(true); });
+      if (wizResetBtn) wizResetBtn.addEventListener("click", function () { resetWizard(true); });
+
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeModal(true);
+      });
+
+      modal.addEventListener("keydown", function (e) {
+        if (e.key !== "Tab" || !state.modalOpen) return;
+        var items = getFocusable(modal);
+        if (!items.length) return;
+        var first = items[0];
+        var last = items[items.length - 1];
+        if (e.shiftKey && doc.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && doc.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      });
+
+      if (wizNameEl) {
+        wizNameEl.addEventListener("input", function () {
+          setFieldErr(wizNameEl, wizNameErr, validateName(wizNameEl.value, false));
+        });
+      }
+      if (wizEmailEl) {
+        wizEmailEl.addEventListener("input", function () {
+          var v = wizEmailEl.value.trim();
+          setFieldErr(wizEmailEl, wizEmailErr, v ? validateEmail(v, false) : "");
+        });
+      }
+      if (wizPhoneEl) {
+        wizPhoneEl.addEventListener("input", function () {
+          setFieldErr(wizPhoneEl, wizPhoneErr, validatePhone(wizPhoneEl.value));
+        });
+      }
+
+      if (previewForm) {
+        var origWizLabel = wizSubmitBtn ? wizSubmitBtn.textContent : "Unverbindliche Vorschau anfragen";
+        previewForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (wizFormState.isSubmitting) return;
+
+          var nameVal = wizNameEl ? wizNameEl.value.trim() : "";
+          var compVal = wizCompanyEl ? wizCompanyEl.value.trim() : "";
+          var mailVal = wizEmailEl ? wizEmailEl.value.trim() : "";
+          var phoneVal = wizPhoneEl ? wizPhoneEl.value.trim() : "";
+          var webVal = wizUrlEl ? wizUrlEl.value.trim() : "";
+          var msgVal = wizMsgEl ? wizMsgEl.value.trim() : "";
+
+          var errN = validateName(nameVal, true);
+          var errE = validateEmail(mailVal, true);
+          var errP = validatePhone(phoneVal);
+          setFieldErr(wizNameEl, wizNameErr, errN);
+          setFieldErr(wizEmailEl, wizEmailErr, errE);
+          setFieldErr(wizPhoneEl, wizPhoneErr, errP);
+
+          if (errN || errE || errP) {
+            setGlobalFeedback(wizFeedback, "Bitte prüfen Sie die markierten Felder vor dem Absenden.", "error");
+            return;
+          }
+
+          var payload = {
+            name: nameVal,
+            company: compVal,
+            email: mailVal,
+            phone: phoneVal,
+            interest: buildInterestString(),
+            message: msgVal,
+            web: webVal,
+            source: "fastsite.ch",
+            _hp: readHoneypot()
+          };
+
+          postContact(payload, wizFormState, wizSubmitBtn, origWizLabel, wizFeedback, function () {
+            if (doneTextEl) {
+              var info = [nameVal + (compVal ? " (" + compVal + ")" : ""), mailVal, buildInterestString()];
+              doneTextEl.textContent = info.join(" · ");
+            }
+            if (progArea) progArea.classList.add("is-hidden");
+            if (previewForm) previewForm.classList.add("is-hidden");
+            if (doneBox) doneBox.classList.remove("is-hidden");
+          });
+        });
+      }
+    }
+
+    doc.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      if (state.modalOpen && modal) {
+        var btn = doc.getElementById("modal-close");
+        if (btn) btn.click();
+      } else if (state.drawerOpen) {
+        closeDrawer(true);
+      }
+    });
+
+    /* ----------------------------------------------------------------------
+       10. Inline Contact Form on /kontakt
+       ---------------------------------------------------------------------- */
+    var contactForm = doc.getElementById("contact-form");
+    if (contactForm) {
+      var cNameEl = doc.getElementById("c-name");
+      var cCompEl = doc.getElementById("c-company");
+      var cMailEl = doc.getElementById("c-email");
+      var cPhoneEl = doc.getElementById("c-phone");
+      var cWebEl = doc.getElementById("c-web");
+      var cIntEl = doc.getElementById("c-interest");
+      var cMsgEl = doc.getElementById("c-message");
+      var cNameErr = doc.getElementById("c-name-err");
+      var cMailErr = doc.getElementById("c-email-err");
+      var cPhoneErr = doc.getElementById("c-phone-err");
+      var cFeedback = doc.getElementById("c-feedback");
+      var cSubmitBtn = doc.getElementById("c-submit");
+      var cDoneBox = doc.getElementById("contact-done");
+      var cDoneText = doc.getElementById("contact-done-text");
+      var cResetBtn = doc.getElementById("contact-reset");
+      var contactState = { isSubmitting: false };
+      var origContactLabel = cSubmitBtn ? cSubmitBtn.textContent : "Anfrage senden";
+
+      if (cNameEl) {
+        cNameEl.addEventListener("input", function () {
+          setFieldErr(cNameEl, cNameErr, validateName(cNameEl.value, false));
+        });
+      }
+      if (cMailEl) {
+        cMailEl.addEventListener("input", function () {
+          var v = cMailEl.value.trim();
+          setFieldErr(cMailEl, cMailErr, v ? validateEmail(v, false) : "");
+        });
+      }
+      if (cPhoneEl) {
+        cPhoneEl.addEventListener("input", function () {
+          setFieldErr(cPhoneEl, cPhoneErr, validatePhone(cPhoneEl.value));
+        });
+      }
+
+      if (cResetBtn) {
+        cResetBtn.addEventListener("click", function () {
+          [cNameEl, cCompEl, cMailEl, cPhoneEl, cWebEl, cMsgEl].forEach(function (el) {
+            if (el) el.value = "";
+          });
+          if (cIntEl) cIntEl.selectedIndex = 0;
+          setFieldErr(cNameEl, cNameErr, "");
+          setFieldErr(cMailEl, cMailErr, "");
+          setFieldErr(cPhoneEl, cPhoneErr, "");
+          setGlobalFeedback(cFeedback, "", "");
+          if (cDoneBox) cDoneBox.classList.add("is-hidden");
+          contactForm.classList.remove("is-hidden");
+          if (cNameEl) cNameEl.focus();
+        });
+      }
+
+      contactForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (contactState.isSubmitting) return;
+
+        var nameVal = cNameEl ? cNameEl.value.trim() : "";
+        var compVal = cCompEl ? cCompEl.value.trim() : "";
+        var mailVal = cMailEl ? cMailEl.value.trim() : "";
+        var phoneVal = cPhoneEl ? cPhoneEl.value.trim() : "";
+        var webVal = cWebEl ? cWebEl.value.trim() : "";
+        var intVal = cIntEl ? cIntEl.value.trim() : "Vorschau anfragen";
+        var msgVal = cMsgEl ? cMsgEl.value.trim() : "";
+
+        var errN = validateName(nameVal, true);
+        var errE = validateEmail(mailVal, true);
+        var errP = validatePhone(phoneVal);
+        setFieldErr(cNameEl, cNameErr, errN);
+        setFieldErr(cMailEl, cMailErr, errE);
+        setFieldErr(cPhoneEl, cPhoneErr, errP);
+
+        if (errN || errE || errP) {
+          setGlobalFeedback(cFeedback, "Bitte prüfen Sie die markierten Felder vor dem Absenden.", "error");
+          return;
+        }
+
+        var payload = {
+          name: nameVal,
+          company: compVal,
+          email: mailVal,
+          phone: phoneVal,
+          interest: intVal,
+          message: msgVal,
+          web: webVal,
+          source: "fastsite.ch",
+          _hp: readHoneypot()
+        };
+
+        postContact(payload, contactState, cSubmitBtn, origContactLabel, cFeedback, function () {
+          if (cDoneText) {
+            cDoneText.textContent = nameVal + (compVal ? " (" + compVal + ")" : "") + " · " + mailVal + " · Thema: " + intVal;
+          }
+          contactForm.classList.add("is-hidden");
+          if (cDoneBox) cDoneBox.classList.remove("is-hidden");
+        });
+      });
+    }
+  });
+})();

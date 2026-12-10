@@ -186,47 +186,45 @@ SITE_SEO_PROFILES = {
         "source_url": "https://fastsite.ch/",
         "hero_image": "images/hero.jpg",
         "summary_2s": (
-            "FastSite (ein Produkt der magnet-Xs gmbh in 4800 Zofingen AG) ist die pfeilschnelle Schweizer Web- "
-            "und KI-Plattform für KMU, Handwerksbetriebe, Praxen, Sportvereine und Partner-Agenturen mit "
-            "Zwei-Wege-Freiheit: Kunden passen ihre Webseite entweder selbst in 10 Sekunden im Browser über das "
-            "Studio Cockpit v4.0 und Kunden-Cockpit Light für CHF 0.— pro Änderung an oder wählen die "
-            "schlüsselfertige Sorglos-Betreuung über angeschlossene Schweizer Partner-Agenturen – "
-            "mit transparenter 2-Stufen-Monatspauschale (CHF 35.— / Mt. Basis inkl. Schweizer Hosting, Cockpit, "
-            "Google-/KI-Such-Aufbereitung & einfachem Standard-Kontaktformular bzw. CHF 45.— / Mt. Smart-Formular & PDF-Pro statt CHF 295.—/Mt. bei Drittanbietern)."
+            "FastSite (ein Produkt der magnet-Xs gmbh in 4800 Zofingen AG) baut ultraschnelle Schweizer Websites "
+            "mit typischer Ladezeit von 0.08 Sekunden, konsequenter Mobile-First-Bedienung und sauberer Struktur "
+            "für Google sowie KI-Assistenten. Dank Zwei-Wege-Freiheit steuern KMU Inhalte selbst im FastSite Studio "
+            "(CHF 0.— pro Änderung) oder delegieren Anpassungen – bei klarer Monatspauschale von CHF 35.— (Basis) "
+            "bzw. CHF 45.— (Smart-Pro) und transparenter Einmal-Offerte vor Start."
         ),
         "area_served": [
             "Zofingen", "Aarau", "Baden", "Wettingen", "Olten", "Solothurn",
-            "Zürich", "Bern", "Basel", "Luzern", "St. Gallen", "Genf",
+            "Zürich", "Bern", "Basel", "Luzern", "Zug", "St. Gallen",
             "Kanton Aargau", "Deutschschweiz", "Schweiz"
         ],
         "services": [
-            "Zwei-Wege-Freiheit: Texte, Preise und Bilder in 10 Sekunden selbst im Browser ändern, eigene Text-/KI-Entwürfe einfügen (CHF 0.— / Änderung) oder schlüsselfertig von Ihrer persönlichen Partner-Agentur betreuen lassen",
-            "Automatisch bei Google & in modernen KI-Suchen gefunden werden: Laufende Hintergrund-Aufbereitung aller Leistungen, Fragen und regionalen Angaben ohne teure monatliche SEO-Zusatzpakete",
-            "Bewährtes Erscheinungsbild & automatischer Darstellungsschutz: Erhalt Ihrer vertrauten Firmenfarben («Evolution statt Kulturschock») und fehlerfreie Darstellung auf jedem Smartphone, Tablet und Computer",
-            "3-Schritte Smart-Anfrage: Geführte Kundenanfrage mit Handy-Foto-Upload, druckfertigem 1-Seiten-A4-PDF-Dossier, 2 Direkt-QR-Codes (Anruf & Google Maps), direkter E-Mail-Zustellung und WhatsApp-Sofortmeldung (+ CHF 10.—/Mt. im Tarif Smart-Pro für CHF 45.—/Mt. statt CHF 295.—/Mt.)",
-            "Schnelles Schweizer Hosting (Zürich & Genf) ohne Wartungsfallen: Sofortige Ladezeit unter 0.1 Sekunden, volle Sicherheit inklusive SSL und keine überraschenden Update- oder Wartungsrechnungen",
-            "Transparentes 2-Wege-Preismodell & 2-Stufen-Monatspauschale (Einmal-Aufbau ab CHF 2'950.— ODER All-in-Monatsmodell ab CHF 280.—/Mt. im 1. Jahr; laufend CHF 35.—/Mt. Basis bzw. CHF 45.—/Mt. Smart-Formular & PDF-Pro)"
+            "Zwei-Wege-Freiheit im FastSite Studio: Texte, Preise und Hinweise in Sekunden selbst live schalten oder bequem delegieren",
+            "Ultraschnelles Schweizer Hosting in Zürich & Genf (ca. 0.08 s Ladezeit, SSL-Schutz, 0 Plugin-Wartung)",
+            "Konsequente Mobile-First-Bedienung mit kompakten Sektionen, grossen Touch-Zielen und direkter Daumen-Navigation",
+            "Automatische Aufbereitung für Google-Suchen und KI-Assistenten (z. B. ChatGPT & Perplexity) – weitere Details auf fastsite.ch/faq",
+            "Spamfreie Anfrageformulare ohne Captcha-Rätsel sowie optionale 3-Schritte Smart-Anfragen mit Handy-Foto & A4-Dossier",
+            "Transparente Preise: Einmal-Erstellung vorab nach Umfang offeriert, laufend CHF 35.—/Mt. (Basis) oder CHF 45.—/Mt. (Smart-Pro)"
         ],
         "core_faqs": [
             (
-                "Was bedeutet die Zwei-Wege-Freiheit bei FastSite?",
-                "Bei FastSite entscheiden Sie frei, wer am Steuer sitzt: Im Weg A bewirtschaften Macher, Teams und Vereine ihre Webseite selbst über das Kunden-Cockpit Light (Texte und Preise in 10 Sek. im Browser ändern) oder das Studio Cockpit v4.0 inklusive Übernahme eigener Text- und KI-Entwürfe für CHF 0.— pro Änderung. Im Weg B übernehmen unsere angeschlossenen Schweizer Partner-Agenturen Aufbau und laufende Änderungen auf Zuruf per WhatsApp im Sorglos-Paket. Beide Wege sind jederzeit frei kombinierbar."
+                "Wie erreicht eine FastSite-Website unter 0.1 Sekunden Ladezeit?",
+                "Herkömmliche Baukästen und Plugin-Websites müssen bei jedem Aufruf zuerst dutzende Erweiterungen und Datenbanken abfragen. Bei FastSite liegen Ihre fertigen Seiten direkt an Schweizer Hochleistungs-Knoten in Zürich und Genf bereit und erscheinen typischerweise in ca. 0.08 Sekunden sofort auf dem Bildschirm."
             ),
             (
-                "Was kostet eine FastSite-Webseite und wie funktioniert das 2-Wege-Preismodell?",
-                "Sie wählen zwischen zwei Zahlungswegen: Beim Einmal-Modell liegt der schlüsselfertige Aufbau für kompakte Seiten, Praxen und Vereine ab CHF 2'950.— einmalig (bzw. ab CHF 3'950.— für Mehrsparten-KMU und Grossvereine) plus CHF 35.— / Mt. (Basis) bzw. CHF 45.— / Mt. (Smart-Formular & PDF-Pro). Beim All-in-Monatsmodell ohne Start-Hürde zahlen Sie im 1. Jahr ab CHF 280.— / Monat (Aufbau bereits komplett eingerechnet), und ab dem 2. Jahr fällt der Preis automatisch auf nur noch CHF 35.— bzw. 45.— / Monat."
+                "Was kostet eine FastSite-Website im Aufbau und im laufenden Betrieb?",
+                "Der laufende Betrieb kostet transparent CHF 35.— pro Monat (FastSite Basis) oder CHF 45.— pro Monat (FastSite Smart-Pro inkl. KI-Textassistenz und delegierbaren Anpassungen). Den einmaligen Aufbau offerieren wir vorab fair nach Umfang und Seitenzahl – wahlweise einmalig oder im 12-Monats-All-in-Modell. Weitere Antworten finden Sie unter https://fastsite.ch/faq."
             ),
             (
-                "Was ist in den beiden Monats-Stufen (CHF 35.— Basis vs. CHF 45.— Smart-Formular & PDF-Pro) enthalten?",
-                "In FastSite Basis (CHF 35.— / Monat) sind schnelles Schweizer Hosting in Zürich und Genf inklusive SSL ohne überraschende Update- oder Wartungsrechnungen, der volle Zugang zum Studio Cockpit v4.0 und Kunden-Cockpit Light (CHF 0.— Lizenz), die automatische Aufbereitung für Google und moderne KI-Suchen sowie ein einfaches Standard-Kontaktformular (Name, Kontakt, Nachricht direkt per E-Mail ans Büro) enthalten. Im Tarif FastSite Smart-Formular & PDF-Pro (CHF 45.— / Monat, nur + CHF 10.— / Mt. statt CHF 195.— bis 295.—/Mt. bei separaten Formular-Anbietern) kommt der laufende Betrieb für geführte, mehrstufige Anfrage-, Offerten-, Bewerbungs- oder Vereinsformulare mit Handy-Foto-Upload, Sparten-/Mitarbeiter-Routing, druckfertigem 1-Seiten-A4-PDF inklusive 2 QR-Codes und WhatsApp-Sofortmeldung hinzu. Individuelle oder besonders umfangreiche Spezial-Formulare richten wir einmalig nach Aufwand passgenau ein."
+                "Kann ich Texte, Öffnungszeiten und Hinweise im FastSite Studio selbst ändern?",
+                "Ja. Im FastSite Studio klicken Sie direkt auf Ihre echte Website, passen Texte oder Saison-Hinweise innert Sekunden selbst an und schalten per Klick live – mit Layoutschutz und automatischer Sicherheitskopie. Wenn Ihnen die Zeit fehlt, delegieren Sie Anpassungen jederzeit an unser Schweizer Team."
             ),
             (
-                "Wie sorgt FastSite dafür, dass meine Firma bei Google und in modernen KI-Suchen gefunden wird?",
-                "Ihre Webseite bereitet alle Leistungen, häufigen Kundenfragen, Bilder und regionalen Angaben bei jedem Speichervorgang im Hintergrund automatisch so auf, dass Kunden Ihren Betrieb sowohl bei Google als auch in modernen KI-Suchmaschinen sofort finden – ganz ohne teure monatliche SEO-Zusatzpakete."
+                "Gehört meine Domain weiterhin mir – und was passiert mit meinen E-Mails?",
+                "Ja, zu 100 %. Ihre Domain bleibt vollständig in Ihrem Besitz, und bestehende E-Mail-Postfächer (z. B. Microsoft 365, Google Workspace oder bestehende Schweizer Hosting-Pakete) laufen ohne jede Unterbrechung weiter."
             ),
             (
-                "Wie funktioniert das FastSite Partner-Programm für Agenturen, Marketing-Berater und Webdesigner?",
-                "Angeschlossene Partner reichen im Partner-Studio einfach die bestehende Kunden-URL ein und erhalten innerhalb von 24 Stunden eine interaktive Zeigeversion samt Vorher/Nachher-Beweis-PDF. Das Studio Cockpit v4.0 steht Partnern für alle Kundenprojekte kostenlos (CHF 0.— Lizenzgebühr) zur Verfügung, und 100 % der laufenden Kundenbetreuung und Änderungspakete verbleiben auf der eigenen Rechnung des Partners."
+                "Welche Module (Formulare, Google-Bewertungen, Social Media) sind möglich?",
+                "Spamfreie Anfrage- und Offertformulare sind in jedem Paket enthalten. Optional lassen sich moderne Google-Bewertungen, Social-Media-Module, geführte 3-Schritte-Assistenten, Karriere-Bereiche und Mehrsprachigkeit nahtlos einbinden – alle 20 FAQ stehen unter https://fastsite.ch/faq."
             )
         ]
     },

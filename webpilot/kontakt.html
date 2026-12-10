@@ -2,1250 +2,371 @@
 <html lang="de-CH">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta http-equiv="X-Content-Type-Options" content="nosniff">
-  <meta http-equiv="X-Frame-Options" content="DENY">
-  <meta http-equiv="X-XSS-Protection" content="1; mode=block">
-  <meta name="referrer" content="no-referrer">
-  <title>Kontakt, Vorschau & Partner-Anfrage · FastSite · magnet-Xs gmbh</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #090a0f;
-      --surface: #111420;
-      --surface-2: #181d2e;
-      --border: #232a42;
-      --border-bright: #384266;
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --muted-soft: #94a3b8;
-      --amber: #f59e0b;
-      --amber-glow: rgba(245, 158, 11, 0.18);
-      --cyan: #38bdf8;
-      --green: #10b981;
-      --radius-sm: 4px;
-      --radius-md: 8px;
-      --radius-lg: 8px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    ::selection { background: rgba(245, 158, 11, 0.3); color: #ffffff; }
-    html { margin: 0; padding: 0; }
-    body {
-      width: 100%;
-      min-height: 100vh;
-      overflow-x: clip;
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      line-height: 1.55;
-      font-size: 15px;
-      font-variant-numeric: tabular-nums;
-      padding-bottom: 0;
-    }
-    h1, h2, h3, h4, .brand-title, .hero-kicker, .section-kicker, .brand-tag, .price-badge, .tech-pill, .mode-badge {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-    }
-
-    /* HEADER (STICKY) */
-    .top-bar {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(9, 10, 15, 0.95);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      position: -webkit-sticky;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      width: 100%;
-    }
-    .top-bar-inner {
-      max-width: 1100px;
-      margin: 0 auto;
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-    .brand-logo-wrap { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; min-height: 38px; }
-    .brand-icon { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .brand-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.03em; color: #fff; line-height: 1.15; }
-    .brand-title span { color: #F59E0B; }
-    .brand-tag { font-size: 0.68rem; font-weight: 700; color: #94A3B8; letter-spacing: 0.1em; text-transform: uppercase; }
-
-    .desktop-nav { display: none; align-items: center; gap: 20px; flex-wrap: nowrap; white-space: nowrap; }
-    .desk-nav-link {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--muted);
-      text-decoration: none;
-      transition: color 0.15s ease;
-      padding: 6px 2px;
-      white-space: nowrap;
-      border-bottom: 2px solid transparent;
-    }
-    .desk-nav-link:hover, .desk-nav-link.active { color: #fff; border-bottom-color: var(--amber); }
-    .btn-desk-cta {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #000 !important;
-      background: var(--amber);
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      text-decoration: none;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      min-height: 36px;
-    }
-
-    .nav-burger {
-      width: 44px;
-      height: 44px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      border-radius: var(--radius-sm);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .nav-burger svg { width: 22px; height: 22px; stroke: var(--text); }
-
-    /* MOBILE DRAWER */
-    .nav-drawer {
-      display: none;
-      position: fixed;
-      inset: 64px 0 0 0;
-      background: rgba(9, 10, 15, 0.98);
-      backdrop-filter: blur(16px);
-      z-index: 950;
-      padding: 24px 20px;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .nav-drawer.open { display: flex; }
-    .nav-link {
-      font-size: 1.08rem;
-      font-weight: 700;
-      color: #fff;
-      text-decoration: none;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      min-height: 44px;
-    }
-
-    /* FREISTEHENDE KICKER (#UI-01: 100% transparent, kein //, Plus Jakarta Sans) */
-    .hero-kicker, .section-kicker {
-      font-size: 0.74rem;
-      color: var(--amber);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      background: transparent !important;
-      border: none !important;
-      padding: 0 !important;
-      box-shadow: none !important;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    /* HERO */
-    .hero-wrap, .page-hero {
-      width: 100%;
-      border-bottom: 1px solid var(--border);
-      padding: 32px 16px 40px 16px;
-      background: radial-gradient(circle at 50% 0%, #171d2f 0%, #090a0f 72%);
-    }
-    .hero-inner, .page-hero-inner {
-      max-width: 1100px;
-      margin: 0 auto;
-      width: 100%;
-    }
-    .hero-inner {
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-    .hero-content {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .hero-title, .page-title {
-      font-size: 1.85rem;
-      font-weight: 800;
-      line-height: 1.18;
-      letter-spacing: -0.025em;
-      color: #fff;
-      margin-top: 4px;
-    }
-    .hero-title span, .page-title span { color: var(--amber); }
-    .hero-subtitle, .page-desc {
-      font-size: 0.96rem;
-      color: var(--muted);
-      line-height: 1.6;
-      margin-top: 12px;
-      max-width: 680px;
-    }
-
-    .hero-metrics {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 16px;
-    }
-    .metric-badge {
-      font-size: 0.78rem;
-      font-weight: 600;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: var(--radius-sm);
-      color: var(--text);
-    }
-    .metric-badge strong { color: var(--green); font-weight: 700; }
-
-    .hero-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 20px;
-    }
-    .btn-cta {
-      width: 100%;
-      min-height: 48px;
-      padding: 12px 18px;
-      border-radius: var(--radius-md);
-      font-size: 0.92rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-decoration: none;
-      cursor: pointer;
-      border: none;
-    }
-    .btn-cta-amber { background: var(--amber); color: #000; box-shadow: 0 4px 20px var(--amber-glow); }
-    .btn-cta-ghost { background: var(--surface); color: #fff; border: 1px solid var(--border-bright); }
-
-    .hero-stage-card {
-      background: var(--surface);
-      border: 1px solid var(--border-bright);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      height: 100%;
-    }
-    .stage-box-item {
-      background: var(--surface-2);
-      padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      font-size: 0.84rem;
-      line-height: 1.45;
-    }
-    .stage-box-item.highlight {
-      background: rgba(16, 185, 129, 0.08);
-      border-color: rgba(16, 185, 129, 0.32);
-    }
-
-    /* SECTIONS (#UI-02: Einheitliche 1100px Fluchtlinie) */
-    .section-wrap { width: 100%; border-bottom: 1px solid var(--border); }
-    .section-inner { max-width: 1100px; margin: 0 auto; padding: 44px 16px; width: 100%; }
-    .section-title { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 8px; color: #fff; }
-    .section-desc, .section-subtitle { font-size: 0.94rem; color: var(--muted); line-height: 1.6; margin-bottom: 28px; max-width: 760px; }
-
-    /* GRIDS (2-Col & 3-Col Symmetrie #UI-02 & S-14/S-15) */
-    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 22px; align-items: stretch; }
-    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: stretch; }
-
-    .card-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      height: 100%;
-    }
-    .card-box.featured-amber {
-      border-color: var(--amber);
-      box-shadow: 0 4px 28px rgba(245, 158, 11, 0.1);
-    }
-    .card-box.featured-cyan {
-      border-color: var(--cyan);
-      box-shadow: 0 4px 28px rgba(56, 189, 248, 0.08);
-    }
-    .card-top { display: flex; flex-direction: column; gap: 10px; }
-
-    .mode-badge, .tech-pill {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: var(--radius-sm);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      width: fit-content;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    .badge-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
-    .badge-cyan { background: rgba(56, 189, 248, 0.14); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
-    .badge-green { background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
-
-    .card-title { font-size: 1.22rem; font-weight: 800; color: #fff; line-height: 1.3; }
-    .card-text { font-size: 0.9rem; color: var(--muted); line-height: 1.55; }
-
-    .check-list { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 0.88rem; color: var(--muted); margin: 4px 0; }
-    .check-list li { display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; }
-    .check-list li strong { color: #fff; }
-
-    .card-link-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: auto;
-      padding-top: 8px;
-    }
-    .btn-card {
-      min-height: 42px;
-      padding: 9px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.85rem;
-      font-weight: 700;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .btn-card-amber { background: var(--amber); color: #000; }
-    .btn-card-secondary { background: var(--surface-2); color: #fff; border: 1px solid var(--border-bright); }
-
-    .teaser-link {
-      color: var(--amber);
-      font-weight: 700;
-      text-decoration: none;
-      font-size: 0.88rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 36px;
-      padding: 6px 0;
-      margin-top: auto;
-    }
-
-    /* COMPARISON */
-    .vs-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; }
-    .vs-grid { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: stretch; }
-    .vs-col { padding: 20px; border-radius: var(--radius-md); display: flex; flex-direction: column; gap: 10px; }
-    .vs-old { background: rgba(239, 68, 68, 0.06); border: 1px solid rgba(239, 68, 68, 0.25); }
-    .vs-new { background: rgba(16, 185, 129, 0.07); border: 1px solid rgba(16, 185, 129, 0.32); }
-    .vs-title { font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-    .vs-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; color: var(--muted); }
-    .vs-list li { display: flex; align-items: flex-start; gap: 8px; }
-
-    /* PRICING SPECIFIC */
-    .price-amount { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; color: #fff; line-height: 1.2; }
-    .price-amount span { font-size: 0.92rem; font-weight: 500; color: var(--muted); }
-    .price-tier-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border-bright);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .price-tier-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
-    .price-tier-val { font-size: 1.05rem; color: #fff; font-weight: 800; }
-    .price-tier-val em { font-style: normal; color: var(--amber); }
-
-    /* FAQ */
-    .faq-list { display: flex; flex-direction: column; gap: 14px; }
-    .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; }
-    .faq-q { font-size: 1.04rem; font-weight: 700; margin-bottom: 6px; color: #fff; }
-    .faq-a { font-size: 0.9rem; color: var(--muted); line-height: 1.55; }
-
-    /* CODE / PIPELINE BOX */
-    .code-box {
-      background: #050608;
-      border: 1px solid var(--border-bright);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.82rem;
-      color: #cbd5e1;
-      overflow-x: auto;
-      margin-top: 24px;
-      line-height: 1.65;
-    }
-    .code-box .kw { color: var(--amber); font-weight: 700; }
-    .code-box .fn { color: var(--cyan); }
-    .code-box .ok { color: var(--green); font-weight: 700; }
-
-    /* FOUNDER BOX */
-    .founder-box {
-      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
-      border: 1px solid var(--border-bright);
-      border-radius: var(--radius-lg);
-      padding: 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      margin-top: 24px;
-    }
-    .founder-meta { display: flex; align-items: center; gap: 16px; }
-    .founder-avatar {
-      width: 60px;
-      height: 60px;
-      border-radius: var(--radius-sm);
-      background: var(--amber);
-      color: #000;
-      font-weight: 800;
-      font-size: 1.4rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .founder-name { font-size: 1.25rem; font-weight: 800; color: #fff; }
-    .founder-role { font-size: 0.78rem; font-weight: 700; color: var(--amber); text-transform: uppercase; letter-spacing: 0.05em; }
-    .founder-quote {
-      font-style: italic;
-      font-size: 0.95rem;
-      color: #e2e8f0;
-      line-height: 1.6;
-      border-left: 3px solid var(--amber);
-      padding-left: 16px;
-    }
-
-    /* CONTACT & FORM */
-    .contact-row { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
-    .contact-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: var(--radius-sm);
-      background: var(--surface-2);
-      border: 1px solid var(--border-bright);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--amber);
-      flex-shrink: 0;
-    }
-    .contact-label { font-size: 0.76rem; color: var(--muted-soft); text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em; }
-    .contact-value { font-size: 0.98rem; font-weight: 700; color: #fff; text-decoration: none; display: inline-flex; align-items: center; min-height: 34px; }
-    .contact-sub { font-size: 0.82rem; color: var(--muted); }
-    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-    .form-label { font-size: 0.84rem; font-weight: 600; color: var(--text); }
-    .form-input, .form-select {
-      width: 100%;
-      min-height: 44px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-bright);
-      background: var(--bg);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.92rem;
-    }
-    .form-input:focus, .form-select:focus { outline: 2px solid var(--amber); border-color: var(--amber); }
-
-    /* STICKY THUMB BAR */
-    .thumb-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(9, 10, 15, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      padding: 10px 14px;
-      padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-      display: flex;
-      gap: 10px;
-      z-index: 940;
-    }
-    .btn-thumb {
-      flex: 1 1 0;
-      min-width: 0;
-      max-width: 100%;
-      box-sizing: border-box;
-      height: 46px;
-      padding: 0 10px;
-      border-radius: var(--radius-md);
-      font-size: 0.82rem;
-      font-weight: 700;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      text-decoration: none;
-    }
-    .btn-thumb-cta { background: var(--amber); color: #000; }
-    .btn-thumb-wa { background: #25D366; color: #000; font-weight: 800; }
-    .bottom-buffer { height: 96px; background: #050608; }
-
-    /* FOOTER */
-    .footer-wrap { width: 100%; background: #050608; color: var(--muted-soft); border-top: 1px solid var(--border); box-shadow: 0 120px 0 #050608; }
-    .footer-inner { max-width: 1100px; margin: 0 auto; padding: 40px 16px; font-size: 0.84rem; display: flex; flex-direction: column; gap: 10px; }
-    .footer-links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 6px; }
-    .footer-links a { color: var(--muted); text-decoration: none; font-weight: 600; min-height: 34px; display: inline-flex; align-items: center; }
-    .footer-links a:hover { color: var(--amber); }
-
-    /* DESKTOP RESPONSIVE */
-    @media (min-width: 768px) {
-      .top-bar { padding: 14px 24px; }
-      .desktop-nav { display: flex; }
-      .nav-burger { display: none !important; }
-      .hero-wrap { padding: 56px 24px 64px 24px; }
-      .page-hero { padding: 52px 24px 44px 24px; }
-      .hero-inner {
-        flex-direction: row;
-        align-items: stretch;
-        justify-content: space-between;
-        gap: 40px;
-      }
-      .hero-content { flex: 1 1 58%; }
-      .hero-stage-box { flex: 0 0 410px; max-width: 410px; display: flex; flex-direction: column; }
-      .hero-title { font-size: 2.35rem; }
-      .page-title { font-size: 2.25rem; }
-      .hero-actions { flex-direction: row; flex-wrap: nowrap; gap: 12px; }
-      .btn-cta { width: auto; padding: 12px 18px; white-space: nowrap; }
-      .section-inner { padding: 56px 24px; }
-      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-      .vs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-      body { padding-bottom: 0 !important; }
-      .thumb-bar, .bottom-buffer { display: none !important; }
-      .footer-inner { padding: 48px 24px; }
-    }
-    @media (max-width: 480px) {
-      .brand-tag { font-size: 0.62rem; letter-spacing: 0.05em; }
-    }
-  </style>
-  <!-- WP-SEO-AUTOPILOT-START -->
-  <meta name="description" content="FastSite · magnet-Xs gmbh (Zofingen AG): Fordern Sie Ihren Vorher/Nachher-Beweis oder Ihren -v2-Vorschau-Entwurf an. – Ob Sie Ihre Webseite künftig selbst...">
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <meta name="geo.region" content="CH-AG">
-  <meta name="geo.placename" content="Zofingen">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="index, follow">
+  <title>Kontakt & Vorschau anfragen · FastSite · magnet-Xs gmbh</title>
+  <meta name="description" content="Fordern Sie Ihre unverbindliche FastSite-Vorschau an oder kontaktieren Sie die magnet-Xs gmbh in 4800 Zofingen telefonisch oder per E-Mail.">
   <link rel="canonical" href="https://fastsite.ch/kontakt.html">
-  <meta property="og:locale" content="de_CH">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="FastSite · magnet-Xs gmbh">
-  <meta property="og:title" content="Kontakt, Vorschau &amp; Partner-Anfrage · FastSite · magnet-Xs gmbh">
-  <meta property="og:description" content="FastSite · magnet-Xs gmbh (Zofingen AG): Fordern Sie Ihren Vorher/Nachher-Beweis oder Ihren -v2-Vorschau-Entwurf an. – Ob Sie Ihre Webseite künftig selbst...">
+  <meta property="og:locale" content="de_CH">
+  <meta property="og:title" content="Kontakt & Vorschau anfragen · FastSite · magnet-Xs gmbh">
+  <meta property="og:description" content="Fordern Sie Ihre unverbindliche FastSite-Vorschau an oder kontaktieren Sie die magnet-Xs gmbh in 4800 Zofingen telefonisch oder per E-Mail.">
   <meta property="og:url" content="https://fastsite.ch/kontakt.html">
-  <meta property="og:image" content="https://fastsite.ch/images/hero.jpg">
-  <meta property="og:image:alt" content="FastSite · magnet-Xs gmbh – Zofingen (AG)">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Kontakt, Vorschau &amp; Partner-Anfrage · FastSite · magnet-Xs gmbh">
-  <meta name="twitter:description" content="FastSite · magnet-Xs gmbh (Zofingen AG): Fordern Sie Ihren Vorher/Nachher-Beweis oder Ihren -v2-Vorschau-Entwurf an. – Ob Sie Ihre Webseite künftig selbst...">
-  <meta name="twitter:image" content="https://fastsite.ch/images/hero.jpg">
-  <style id="wp-modern-web-css">
-    @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
-    html { interpolate-size: allow-keywords; }
-    :where(img[width][height]) { height: auto; }
-    input:user-invalid, textarea:user-invalid, select:user-invalid { border-color: #DC2626 !important; outline: none; }
-    :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--accent,var(--primary,#e8781e));outline-offset:2px;}
-    .wp-skip-link{position:absolute;top:0;left:0;width:1px;height:1px;padding:0;margin:-1px;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;z-index:99999;background:#0d0f12;color:#ffffff;font-weight:600;text-decoration:none;border-radius:4px;}
-    .wp-skip-link:focus,.wp-skip-link:focus-visible{width:auto;height:auto;margin:0;padding:10px 16px;clip-path:none;overflow:visible;top:8px;left:8px;}
-  </style>
-  <script type="speculationrules" id="wp-speculation-rules">
-{
-  "prefetch": [
-    {
-      "where": {
-        "and": [
-          {
-            "href_matches": "/*"
-          },
-          {
-            "not": {
-              "href_matches": [
-                "/*cockpit*",
-                "/cockpit*",
-                "/*team-update*",
-                "/*onboarding*",
-                "/api/*",
-                "/cdn-cgi/*",
-                "/*.pdf",
-                "/*?*",
-                "/*#*"
-              ]
-            }
-          },
-          {
-            "not": {
-              "selector_matches": "[target=_blank], [download], [data-no-prerender], [href^='mailto:'], [href^='tel:']"
-            }
-          }
-        ]
-      },
-      "eagerness": "moderate"
-    }
-  ],
-  "prerender": [
-    {
-      "where": {
-        "and": [
-          {
-            "href_matches": "/*"
-          },
-          {
-            "not": {
-              "href_matches": [
-                "/*cockpit*",
-                "/cockpit*",
-                "/*team-update*",
-                "/*onboarding*",
-                "/api/*",
-                "/cdn-cgi/*",
-                "/*.pdf",
-                "/*?*",
-                "/*#*"
-              ]
-            }
-          },
-          {
-            "not": {
-              "selector_matches": "[target=_blank], [download], [data-no-prerender], [href^='mailto:'], [href^='tel:']"
-            }
-          }
-        ]
-      },
-      "eagerness": "conservative"
-    }
-  ]
-}
-  </script>
-  <style id="wp-lightbox-css">
-    img.wp-lb-zoomable{cursor:zoom-in;transition:filter .18s ease;}
-    img.wp-lb-zoomable:hover{filter:brightness(1.04);}
-    #wpLightboxOverlay{position:fixed;inset:0;width:100%;height:100dvh;z-index:99998;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;box-sizing:border-box;overflow:hidden;background:rgba(9,13,22,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#f8fafc;font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;}
-    #wpLightboxOverlay[hidden]{display:none !important;}
-    .wp-lb-top{width:min(1360px,100%);flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;}
-    .wp-lb-counter{font-size:.85rem;font-weight:600;font-variant-numeric:tabular-nums;padding:6px 12px;border-radius:4px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);color:#e2e8f0;}
-    .wp-lb-counter[hidden]{visibility:hidden;}
-    .wp-lb-btn{width:44px;height:44px;min-width:44px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(15,23,42,.78);color:#ffffff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .15s ease;}
-    .wp-lb-btn:hover{background:rgba(255,255,255,.2);}
-    .wp-lb-btn[hidden]{display:none !important;}
-    .wp-lb-stage{width:min(1360px,100%);flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;gap:16px;}
-    .wp-lb-figure{margin:0;flex:1 1 auto;min-width:0;height:100%;max-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;}
-    #wpLbImg{width:min(82vw,1120px);max-width:100%;max-height:calc(100% - 34px);height:auto;object-fit:contain;border-radius:8px;box-shadow:0 24px 64px rgba(0,0,0,.6);background:transparent;}
-    #wpLbCaption{font-size:.9rem;line-height:1.4;color:#cbd5e1;text-align:center;max-width:72ch;margin:0;flex:0 0 auto;}
-    .wp-lb-thumbs{width:min(960px,100%);flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;overflow-x:auto;padding:4px 2px;scrollbar-width:thin;}
-    .wp-lb-thumbs[hidden]{display:none !important;}
-    .wp-lb-thumb{width:64px;height:46px;flex-shrink:0;padding:0;border:2px solid transparent;border-radius:4px;overflow:hidden;background:#0f172a;cursor:pointer;opacity:.55;transition:opacity .15s ease,border-color .15s ease;}
-    .wp-lb-thumb:hover,.wp-lb-thumb.active{opacity:1;border-color:#ffffff;}
-    .wp-lb-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
-    @media (max-width:640px){#wpLightboxOverlay{padding:12px;gap:10px;}.wp-lb-stage{position:relative;gap:0;}#wpLbImg{width:94vw;max-height:calc(100% - 32px);}.wp-lb-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:40px;height:40px;min-width:40px;}.wp-lb-prev{left:4px;}.wp-lb-next{right:4px;}}
-  </style>
-  <script id="wp-lightbox-js">
-    (function(){
-      if (window.__wpLightboxInit) return;
-      window.__wpLightboxInit = true;
-      var LOGO_RE = /(^|[-_/.])(logo|icon|badge|favicon|signet|wappen|emblem|siegel|partner-logo|sponsor)/i;
-      var state = { items: [], idx: 0, prevHtmlOverflow: "", prevBodyOverflow: "", prevParentOverflow: null, parentDoc: null, lastFocus: null };
-      var overlay = null, imgEl = null, capEl = null, cntEl = null, prevBtn = null, nextBtn = null, thumbsEl = null, touchX = null;
-      function isCockpitEditing(){
-        return Boolean(document.getElementById("acp-inline-edit-styles") || document.getElementById("acp-swap-spotlight-css") || (document.body && document.body.classList.contains("acp-swap-mode-active")) || document.querySelector("[contenteditable=true]"));
-      }
-      function isZoomable(img){
-        if (!img || img.tagName !== "IMG") return false;
-        if (img.hasAttribute("data-no-lightbox") || img.hasAttribute("data-acp-image")) return false;
-        if (img.closest("header, nav, footer, .site-header, .site-footer, #wpLightboxOverlay, a[href], button, [onclick]")) return false;
-        var src = String(img.getAttribute("src") || img.currentSrc || "");
-        if (!src || /\.svg(?:\?|#|$)/i.test(src) || src.indexOf("data:image/svg") === 0) return false;
-        var cls = String(img.className || "");
-        if (LOGO_RE.test(src) || LOGO_RE.test(cls)) return false;
-        var r = img.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0 && (r.width < 44 || r.height < 44)) return false;
-        return true;
-      }
-      function markZoomables(){
-        var root = document.querySelector("main") || document.body;
-        if (!root) return;
-        var imgs = root.querySelectorAll("img");
-        for (var i = 0; i < imgs.length; i++) {
-          if (isZoomable(imgs[i])) imgs[i].classList.add("wp-lb-zoomable");
-        }
-      }
-      function collectGroup(target){
-        var box = target.closest("[data-wp-gallery], [data-gallery], .gallery, .photo-gallery, .classic-gallery, .card, article, .vehicle-card, .project-card");
-        if (!box) {
-          var grid = target.closest("[class*=gallery], .grid, .grid-2, .grid-3, .grid-4");
-          if (grid && !grid.querySelector(".card, article")) box = grid;
-        }
-        var candidates = box ? Array.prototype.slice.call(box.querySelectorAll("img")).filter(isZoomable) : [target];
-        var seen = Object.create(null), items = [], activeIdx = 0;
-        for (var i = 0; i < candidates.length; i++) {
-          var im = candidates[i];
-          var s = im.currentSrc || im.src || im.getAttribute("src") || "";
-          if (!s || seen[s]) { if (im === target && seen[s]) activeIdx = seen[s] - 1; continue; }
-          seen[s] = items.length + 1;
-          if (im === target) activeIdx = items.length;
-          items.push({ src: s, alt: String(im.getAttribute("alt") || "").trim() });
-        }
-        if (!items.length) items.push({ src: target.currentSrc || target.src, alt: String(target.getAttribute("alt") || "").trim() });
-        return { items: items, idx: activeIdx };
-      }
-      function svgIcon(d){
-        var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        s.setAttribute("width", "22"); s.setAttribute("height", "22"); s.setAttribute("viewBox", "0 0 24 24");
-        s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "2");
-        s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); s.setAttribute("aria-hidden", "true");
-        var p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); s.appendChild(p);
-        return s;
-      }
-      function syncOverlayViewport(){
-        if (!overlay) return;
-        try {
-          if (window.self !== window.top && window.frameElement && window.top && window.top.innerHeight && window.innerHeight > window.top.innerHeight + 80) {
-            var fr = window.frameElement.getBoundingClientRect();
-            var visTop = Math.max(0, Math.round(-fr.top));
-            var visH = Math.max(360, Math.round(window.top.innerHeight - Math.max(0, fr.top)));
-            overlay.style.position = "absolute";
-            overlay.style.top = visTop + "px";
-            overlay.style.left = "0px";
-            overlay.style.right = "0px";
-            overlay.style.bottom = "auto";
-            overlay.style.height = visH + "px";
-            return;
-          }
-        } catch(e) {}
-        overlay.style.position = "fixed";
-        overlay.style.top = "0"; overlay.style.left = "0"; overlay.style.right = "0"; overlay.style.bottom = "0";
-        overlay.style.height = "100dvh";
-      }
-      function ensureOverlay(){
-        if (overlay) return;
-        overlay = document.createElement("div"); overlay.id = "wpLightboxOverlay"; overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true"); overlay.setAttribute("aria-label", "Bildansicht"); overlay.hidden = true;
-        var top = document.createElement("div"); top.className = "wp-lb-top";
-        cntEl = document.createElement("span"); cntEl.className = "wp-lb-counter";
-        var closeBtn = document.createElement("button"); closeBtn.type = "button"; closeBtn.className = "wp-lb-btn"; closeBtn.setAttribute("aria-label", "Schliessen"); closeBtn.appendChild(svgIcon("M18 6 6 18M6 6l12 12"));
-        closeBtn.addEventListener("click", closeLightbox);
-        top.appendChild(cntEl); top.appendChild(closeBtn);
-        var stage = document.createElement("div"); stage.className = "wp-lb-stage";
-        prevBtn = document.createElement("button"); prevBtn.type = "button"; prevBtn.className = "wp-lb-btn wp-lb-nav wp-lb-prev"; prevBtn.setAttribute("aria-label", "Vorheriges Bild"); prevBtn.appendChild(svgIcon("m15 18-6-6 6-6"));
-        prevBtn.addEventListener("click", function(e){ e.stopPropagation(); step(-1); });
-        nextBtn = document.createElement("button"); nextBtn.type = "button"; nextBtn.className = "wp-lb-btn wp-lb-nav wp-lb-next"; nextBtn.setAttribute("aria-label", "Nächstes Bild"); nextBtn.appendChild(svgIcon("m9 18 6-6-6-6"));
-        nextBtn.addEventListener("click", function(e){ e.stopPropagation(); step(1); });
-        var fig = document.createElement("figure"); fig.className = "wp-lb-figure";
-        imgEl = document.createElement("img"); imgEl.id = "wpLbImg"; imgEl.alt = "";
-        capEl = document.createElement("figcaption"); capEl.id = "wpLbCaption";
-        fig.appendChild(imgEl); fig.appendChild(capEl);
-        stage.appendChild(prevBtn); stage.appendChild(fig); stage.appendChild(nextBtn);
-        thumbsEl = document.createElement("div"); thumbsEl.className = "wp-lb-thumbs";
-        overlay.appendChild(top); overlay.appendChild(stage); overlay.appendChild(thumbsEl);
-        overlay.addEventListener("click", function(e){ if (e.target === overlay || e.target === stage || e.target === fig) closeLightbox(); });
-        overlay.addEventListener("touchstart", function(e){ if (e.touches && e.touches.length === 1) touchX = e.touches[0].clientX; }, { passive: true });
-        overlay.addEventListener("touchend", function(e){ if (touchX === null || !e.changedTouches || !e.changedTouches.length) return; var dx = e.changedTouches[0].clientX - touchX; touchX = null; if (Math.abs(dx) >= 40 && state.items.length > 1) step(dx < 0 ? 1 : -1); }, { passive: true });
-        document.body.appendChild(overlay);
-      }
-      function render(){
-        var item = state.items[state.idx]; if (!item) return;
-        var multi = state.items.length > 1;
-        imgEl.src = item.src; imgEl.alt = item.alt;
-        capEl.textContent = item.alt; capEl.hidden = !item.alt;
-        cntEl.textContent = (state.idx + 1) + " / " + state.items.length; cntEl.hidden = !multi;
-        prevBtn.hidden = !multi; nextBtn.hidden = !multi; thumbsEl.hidden = !multi;
-        if (multi) {
-          var btns = thumbsEl.querySelectorAll(".wp-lb-thumb");
-          for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("active", i === state.idx);
-        }
-      }
-      function step(delta){
-        if (state.items.length < 2) return;
-        state.idx = (state.idx + delta + state.items.length) % state.items.length;
-        render();
-      }
-      function openLightbox(target){
-        ensureOverlay();
-        var grp = collectGroup(target);
-        state.items = grp.items; state.idx = grp.idx; state.lastFocus = document.activeElement;
-        thumbsEl.textContent = "";
-        if (state.items.length > 1) {
-          for (var i = 0; i < state.items.length; i++) {
-            (function(index){
-              var tb = document.createElement("button"); tb.type = "button"; tb.className = "wp-lb-thumb"; tb.setAttribute("aria-label", "Bild " + (index + 1));
-              var ti = document.createElement("img"); ti.src = state.items[index].src; ti.alt = "";
-              tb.appendChild(ti);
-              tb.addEventListener("click", function(e){ e.stopPropagation(); state.idx = index; render(); });
-              thumbsEl.appendChild(tb);
-            })(i);
-          }
-        }
-        syncOverlayViewport();
-        state.prevHtmlOverflow = document.documentElement.style.overflow;
-        state.prevBodyOverflow = document.body ? document.body.style.overflow : "";
-        document.documentElement.style.overflow = "hidden";
-        if (document.body) document.body.style.overflow = "hidden";
-        try {
-          if (window.self !== window.top && window.top && window.top.document && window.top.document.documentElement) {
-            state.parentDoc = window.top.document;
-            state.prevParentOverflow = state.parentDoc.documentElement.style.overflow;
-            state.parentDoc.documentElement.style.overflow = "hidden";
-          }
-        } catch(e) { state.parentDoc = null; }
-        overlay.hidden = false;
-        render();
-      }
-      function closeLightbox(){
-        if (!overlay || overlay.hidden) return;
-        overlay.hidden = true;
-        document.documentElement.style.overflow = state.prevHtmlOverflow || "";
-        if (document.body) document.body.style.overflow = state.prevBodyOverflow || "";
-        if (state.parentDoc && state.parentDoc.documentElement) {
-          try { state.parentDoc.documentElement.style.overflow = state.prevParentOverflow || ""; } catch(e) {}
-          state.parentDoc = null;
-        }
-        if (state.lastFocus && typeof state.lastFocus.focus === "function") { try { state.lastFocus.focus(); } catch(e){} }
-      }
-      document.addEventListener("click", function(e){
-        if (isCockpitEditing()) return;
-        var img = e.target && e.target.closest ? e.target.closest("img") : null;
-        if (!img || !isZoomable(img)) return;
-        e.preventDefault();
-        openLightbox(img);
-      });
-      document.addEventListener("keydown", function(e){
-        if (!overlay || overlay.hidden) return;
-        if (e.key === "Escape") closeLightbox();
-        else if (e.key === "ArrowLeft") step(-1);
-        else if (e.key === "ArrowRight") step(1);
-      });
-      window.addEventListener("resize", function(){ if (overlay && !overlay.hidden) syncOverlayViewport(); });
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", markZoomables);
-      else markZoomables();
-    })();
-  </script>
-  <script type="application/ld+json" id="wp-seo-schema">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": [
-        "ProfessionalService",
-        "LocalBusiness"
-      ],
-      "@id": "https://fastsite.ch/#organization",
-      "name": "FastSite · magnet-Xs gmbh",
-      "legalName": "magnet-Xs gmbh",
-      "description": "FastSite (ein Produkt der magnet-Xs gmbh in 4800 Zofingen AG) ist die pfeilschnelle Schweizer Web- und KI-Plattform für KMU, Handwerksbetriebe, Praxen, Sportvereine und Partner-Agenturen mit Zwei-Wege-Freiheit: Kunden passen ihre Webseite entweder selbst in 10 Sekunden im Browser über das Studio Cockpit v4.0 und Kunden-Cockpit Light für CHF 0.— pro Änderung an oder wählen die schlüsselfertige Sorglos-Betreuung über angeschlossene Schweizer Partner-Agenturen – mit transparenter 2-Stufen-Monatspauschale (CHF 35.— / Mt. Basis inkl. Schweizer Hosting, Cockpit, Google-/KI-Such-Aufbereitung & einfachem Standard-Kontaktformular bzw. CHF 45.— / Mt. Smart-Formular & PDF-Pro statt CHF 295.—/Mt. bei Drittanbietern).",
-      "url": "https://fastsite.ch/",
-      "image": "https://fastsite.ch/images/hero.jpg",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "Vordere Hauptgasse 104",
-        "postalCode": "4800",
-        "addressLocality": "Zofingen",
-        "addressRegion": "AG",
-        "addressCountry": "CH"
-      },
-      "areaServed": [
-        {
-          "@type": "City",
-          "name": "Zofingen"
-        },
-        {
-          "@type": "City",
-          "name": "Aarau"
-        },
-        {
-          "@type": "City",
-          "name": "Baden"
-        },
-        {
-          "@type": "City",
-          "name": "Wettingen"
-        },
-        {
-          "@type": "City",
-          "name": "Olten"
-        },
-        {
-          "@type": "City",
-          "name": "Solothurn"
-        },
-        {
-          "@type": "City",
-          "name": "Zürich"
-        },
-        {
-          "@type": "City",
-          "name": "Bern"
-        },
-        {
-          "@type": "City",
-          "name": "Basel"
-        },
-        {
-          "@type": "City",
-          "name": "Luzern"
-        },
-        {
-          "@type": "City",
-          "name": "St. Gallen"
-        },
-        {
-          "@type": "City",
-          "name": "Genf"
-        },
-        {
-          "@type": "AdministrativeArea",
-          "name": "Kanton Aargau"
-        },
-        {
-          "@type": "AdministrativeArea",
-          "name": "Deutschschweiz"
-        },
-        {
-          "@type": "AdministrativeArea",
-          "name": "Schweiz"
-        }
-      ],
-      "knowsAbout": [
-        "Zwei-Wege-Freiheit: Texte, Preise und Bilder in 10 Sekunden selbst im Browser ändern, eigene Text-/KI-Entwürfe einfügen (CHF 0.— / Änderung) oder schlüsselfertig von Ihrer persönlichen Partner-Agentur betreuen lassen",
-        "Automatisch bei Google & in modernen KI-Suchen gefunden werden: Laufende Hintergrund-Aufbereitung aller Leistungen, Fragen und regionalen Angaben ohne teure monatliche SEO-Zusatzpakete",
-        "Bewährtes Erscheinungsbild & automatischer Darstellungsschutz: Erhalt Ihrer vertrauten Firmenfarben («Evolution statt Kulturschock») und fehlerfreie Darstellung auf jedem Smartphone, Tablet und Computer",
-        "3-Schritte Smart-Anfrage: Geführte Kundenanfrage mit Handy-Foto-Upload, druckfertigem 1-Seiten-A4-PDF-Dossier, 2 Direkt-QR-Codes (Anruf & Google Maps), direkter E-Mail-Zustellung und WhatsApp-Sofortmeldung (+ CHF 10.—/Mt. im Tarif Smart-Pro für CHF 45.—/Mt. statt CHF 295.—/Mt.)",
-        "Schnelles Schweizer Hosting (Zürich & Genf) ohne Wartungsfallen: Sofortige Ladezeit unter 0.1 Sekunden, volle Sicherheit inklusive SSL und keine überraschenden Update- oder Wartungsrechnungen",
-        "Transparentes 2-Wege-Preismodell & 2-Stufen-Monatspauschale (Einmal-Aufbau ab CHF 2'950.— ODER All-in-Monatsmodell ab CHF 280.—/Mt. im 1. Jahr; laufend CHF 35.—/Mt. Basis bzw. CHF 45.—/Mt. Smart-Formular & PDF-Pro)",
-        "magnet-Xs gmbh · FastSite Zentrale",
-        "Jetzt Website-URL prüfen lassen"
-      ],
-      "hasOfferCatalog": {
-        "@type": "OfferCatalog",
-        "name": "Leistungen und Schwerpunkte – FastSite · magnet-Xs gmbh",
-        "itemListElement": [
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Zwei-Wege-Freiheit: Texte, Preise und Bilder in 10 Sekunden selbst im Browser ändern, eigene Text-/KI-Entwürfe einfügen (CHF 0.— / Änderung) oder schlüsselfertig von Ihrer persönlichen Partner-Agentur betreuen lassen"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Automatisch bei Google & in modernen KI-Suchen gefunden werden: Laufende Hintergrund-Aufbereitung aller Leistungen, Fragen und regionalen Angaben ohne teure monatliche SEO-Zusatzpakete"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Bewährtes Erscheinungsbild & automatischer Darstellungsschutz: Erhalt Ihrer vertrauten Firmenfarben («Evolution statt Kulturschock») und fehlerfreie Darstellung auf jedem Smartphone, Tablet und Computer"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "3-Schritte Smart-Anfrage: Geführte Kundenanfrage mit Handy-Foto-Upload, druckfertigem 1-Seiten-A4-PDF-Dossier, 2 Direkt-QR-Codes (Anruf & Google Maps), direkter E-Mail-Zustellung und WhatsApp-Sofortmeldung (+ CHF 10.—/Mt. im Tarif Smart-Pro für CHF 45.—/Mt. statt CHF 295.—/Mt.)"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Schnelles Schweizer Hosting (Zürich & Genf) ohne Wartungsfallen: Sofortige Ladezeit unter 0.1 Sekunden, volle Sicherheit inklusive SSL und keine überraschenden Update- oder Wartungsrechnungen"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Transparentes 2-Wege-Preismodell & 2-Stufen-Monatspauschale (Einmal-Aufbau ab CHF 2'950.— ODER All-in-Monatsmodell ab CHF 280.—/Mt. im 1. Jahr; laufend CHF 35.—/Mt. Basis bzw. CHF 45.—/Mt. Smart-Formular & PDF-Pro)"
-            }
-          }
-        ]
-      },
-      "telephone": "+41 62 752 00 00",
-      "email": "info@magnet-xs.ch",
-      "sameAs": [
-        "https://fastsite.ch/"
-      ]
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://fastsite.ch/#website",
-      "url": "https://fastsite.ch/",
-      "name": "FastSite · magnet-Xs gmbh",
-      "inLanguage": "de-CH",
-      "publisher": {
-        "@id": "https://fastsite.ch/#organization"
-      }
-    },
-    {
-      "@type": "WebPage",
-      "@id": "https://fastsite.ch/kontakt.html#webpage",
-      "url": "https://fastsite.ch/kontakt.html",
-      "name": "Kontakt, Vorschau & Partner-Anfrage · FastSite · magnet-Xs gmbh",
-      "description": "FastSite · magnet-Xs gmbh (Zofingen AG): Fordern Sie Ihren Vorher/Nachher-Beweis oder Ihren -v2-Vorschau-Entwurf an. – Ob Sie Ihre Webseite künftig selbst...",
-      "inLanguage": "de-CH",
-      "dateModified": "2026-12-10T08:08:45+00:00",
-      "isPartOf": {
-        "@id": "https://fastsite.ch/#website"
-      },
-      "about": {
-        "@id": "https://fastsite.ch/#organization"
-      },
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Was bedeutet die Zwei-Wege-Freiheit bei FastSite?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Bei FastSite entscheiden Sie frei, wer am Steuer sitzt: Im Weg A bewirtschaften Macher, Teams und Vereine ihre Webseite selbst über das Kunden-Cockpit Light (Texte und Preise in 10 Sek. im Browser ändern) oder das Studio Cockpit v4.0 inklusive Übernahme eigener Text- und KI-Entwürfe für CHF 0.— pro Änderung. Im Weg B übernehmen unsere angeschlossenen Schweizer Partner-Agenturen Aufbau und laufende Änderungen auf Zuruf per WhatsApp im Sorglos-Paket. Beide Wege sind jederzeit frei kombinierbar."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Was kostet eine FastSite-Webseite und wie funktioniert das 2-Wege-Preismodell?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Sie wählen zwischen zwei Zahlungswegen: Beim Einmal-Modell liegt der schlüsselfertige Aufbau für kompakte Seiten, Praxen und Vereine ab CHF 2'950.— einmalig (bzw. ab CHF 3'950.— für Mehrsparten-KMU und Grossvereine) plus CHF 35.— / Mt. (Basis) bzw. CHF 45.— / Mt. (Smart-Formular & PDF-Pro). Beim All-in-Monatsmodell ohne Start-Hürde zahlen Sie im 1. Jahr ab CHF 280.— / Monat (Aufbau bereits komplett eingerechnet), und ab dem 2. Jahr fällt der Preis automatisch auf nur noch CHF 35.— bzw. 45.— / Monat."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Was ist in den beiden Monats-Stufen (CHF 35.— Basis vs. CHF 45.— Smart-Formular & PDF-Pro) enthalten?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "In FastSite Basis (CHF 35.— / Monat) sind schnelles Schweizer Hosting in Zürich und Genf inklusive SSL ohne überraschende Update- oder Wartungsrechnungen, der volle Zugang zum Studio Cockpit v4.0 und Kunden-Cockpit Light (CHF 0.— Lizenz), die automatische Aufbereitung für Google und moderne KI-Suchen sowie ein einfaches Standard-Kontaktformular (Name, Kontakt, Nachricht direkt per E-Mail ans Büro) enthalten. Im Tarif FastSite Smart-Formular & PDF-Pro (CHF 45.— / Monat, nur + CHF 10.— / Mt. statt CHF 195.— bis 295.—/Mt. bei separaten Formular-Anbietern) kommt der laufende Betrieb für geführte, mehrstufige Anfrage-, Offerten-, Bewerbungs- oder Vereinsformulare mit Handy-Foto-Upload, Sparten-/Mitarbeiter-Routing, druckfertigem 1-Seiten-A4-PDF inklusive 2 QR-Codes und WhatsApp-Sofortmeldung hinzu. Individuelle oder besonders umfangreiche Spezial-Formulare richten wir einmalig nach Aufwand passgenau ein."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Wie sorgt FastSite dafür, dass meine Firma bei Google und in modernen KI-Suchen gefunden wird?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Ihre Webseite bereitet alle Leistungen, häufigen Kundenfragen, Bilder und regionalen Angaben bei jedem Speichervorgang im Hintergrund automatisch so auf, dass Kunden Ihren Betrieb sowohl bei Google als auch in modernen KI-Suchmaschinen sofort finden – ganz ohne teure monatliche SEO-Zusatzpakete."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Wie funktioniert das FastSite Partner-Programm für Agenturen, Marketing-Berater und Webdesigner?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Angeschlossene Partner reichen im Partner-Studio einfach die bestehende Kunden-URL ein und erhalten innerhalb von 24 Stunden eine interaktive Zeigeversion samt Vorher/Nachher-Beweis-PDF. Das Studio Cockpit v4.0 steht Partnern für alle Kundenprojekte kostenlos (CHF 0.— Lizenzgebühr) zur Verfügung, und 100 % der laufenden Kundenbetreuung und Änderungspakete verbleiben auf der eigenen Rechnung des Partners."
-          }
-        }
-      ]
-    }
-  ]
-}
-  </script>
-  <!-- WP-SEO-AUTOPILOT-END -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 6H14.5L21 16L14.5 26H4L10.5 16L4 6Z' fill='%23111318'/%3E%3Cpath d='M15.5 6H22.2L28.5 16L22.2 26H15.5L21.8 16L15.5 6Z' fill='%23C81E1E'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="lib/fastsite.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "name": "FastSite · magnet-Xs gmbh", "legalName": "magnet-Xs gmbh", "url": "https://fastsite.ch/", "telephone": "+41 62 752 00 00", "email": "info@magnet-xs.ch", "address": {"@type": "PostalAddress", "streetAddress": "Vordere Hauptgasse 104", "postalCode": "4800", "addressLocality": "Zofingen", "addressRegion": "AG", "addressCountry": "CH"}, "areaServed": ["Schweiz", "Deutschschweiz", "Zofingen", "Aargau", "Zürich", "Bern", "Basel", "Luzern"], "priceRange": "CHF 35.— bis CHF 45.— / Monat"}</script>
 </head>
 <body>
 
-  <!-- HEADER -->
-  <header class="top-bar">
-    <div class="top-bar-inner">
-      <a href="index.html" class="brand-logo-wrap">
-        <div class="brand-icon">
-          <svg width="34" height="34" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs>
-              <linearGradient id="wpDeltaGrad" x1="20" y1="20" x2="80" y2="80" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#FCD34D"/>
-                <stop offset="100%" stop-color="#F59E0B"/>
-              </linearGradient>
-            </defs>
-            <path d="M50 16 L18 78 L50 62 L82 78 L50 16 Z" fill="url(#wpDeltaGrad)"/>
-            <path d="M50 16 L50 62 L82 78 L50 16 Z" fill="#D97706"/>
-            <circle cx="50" cy="46" r="4" fill="#FFFFFF"/>
-          </svg>
-        </div>
-        <div>
-          <div class="brand-title">Fast<span>Site</span></div>
-          <div class="brand-tag">Gebaut für Google &amp; KI</div>
+  <header class="fs-header">
+    <div class="fs-container fs-header-inner">
+      <a href="index.html" class="fs-logo-link" aria-label="FastSite Startseite">
+        <svg viewBox="0 0 32 32" class="fs-logo-svg" aria-hidden="true">
+  <path d="M4 6H14.5L21 16L14.5 26H4L10.5 16L4 6Z" fill="currentColor"></path>
+  <path d="M15.5 6H22.2L28.5 16L22.2 26H15.5L21.8 16L15.5 6Z" style="fill: var(--accent); transition: fill 160ms ease;"></path>
+</svg>
+        <div class="fs-wordmark-wrap">
+          <span class="fs-wordmark"><strong>Fast</strong><span>Site</span></span>
+          <span class="fs-wordmark-sub">Swiss Engineered</span>
         </div>
       </a>
-      <nav class="desktop-nav">
-        <a href="index.html" class="desk-nav-link">Übersicht</a>
-        <a href="angebot.html" class="desk-nav-link">Angebot &amp; Preise</a>
-        <a href="technologie.html" class="desk-nav-link">Technologie</a>
-        <a href="ueber-uns.html" class="desk-nav-link">Über uns</a>
-        <a href="kontakt.html" class="desk-nav-link active">Kontakt</a>
-        <a href="angebot.html" class="btn-desk-cta">Ab CHF 2'950.— starten</a>
+
+      <nav class="fs-nav" aria-label="Hauptnavigation">
+        <a href="index.html">Übersicht</a> <a href="angebot.html">Angebot</a> <a href="technologie.html">Technologie</a> <a href="faq.html">FAQ</a> <a href="ueber-uns.html">Über uns</a> <a href="kontakt.html" class="is-active" aria-current="page">Kontakt</a>
       </nav>
-      <button class="nav-burger" onclick="toggleDrawer()" aria-label="Menü öffnen">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </button>
+
+      <div class="fs-header-right">
+        <button type="button" data-open-preview class="btn-accent fs-header-cta">
+          Vorschau anfragen
+        </button>
+        <button type="button" id="fs-burger" class="fs-burger" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Menü öffnen">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" stroke-linecap="round"></line>
+            <line x1="3" y1="12" x2="21" y2="12" stroke-linecap="round"></line>
+            <line x1="3" y1="18" x2="21" y2="18" stroke-linecap="round"></line>
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- MOBILE NAV DRAWER -->
-  <nav class="nav-drawer" id="navDrawer">
-    <a href="index.html" class="nav-link">Übersicht <span>→</span></a>
-    <a href="angebot.html" class="nav-link">Angebot &amp; 2-Wege-Preise <span>→</span></a>
-    <a href="technologie.html" class="nav-link">Technologie &amp; Vorteile <span>→</span></a>
-    <a href="ueber-uns.html" class="nav-link">Über uns &amp; Entstehung <span>→</span></a>
-    <a href="kontakt.html" class="nav-link" style="color:var(--amber);">Kontakt &amp; Vorschau-Anfrage <span>→</span></a>
-  </nav>
-
-  <!-- HERO -->
-  <section class="page-hero">
-    <div class="page-hero-inner">
-      <span class="section-kicker">Direkter Draht nach Zofingen &amp; ins Partner-Netzwerk</span>
-      <h1 class="page-title">Fordern Sie Ihren <span>Vorher/Nachher-Beweis</span> oder Ihren <span>-v2-Vorschau-Entwurf</span> an.</h1>
-      <p class="page-desc">
-        Ob Sie Ihre Webseite künftig selbst per Studio-Cockpit &amp; ChatGPT steuern möchten, das schlüsselfertige Sorglos-Paket über eine Partner-Agentur suchen oder selbst als Agentur-Partner starten wollen: Wir melden uns innerhalb von 24 Stunden.
-      </p>
-    </div>
-  </section>
-
-  <!-- CONTENT -->
-  <div class="section-wrap">
-    <div class="section-inner">
-      <div class="grid-2">
-        <!-- DETAILS -->
-        <div class="card-box">
-          <div class="card-top">
-            <span class="section-kicker">Persönlicher Kontakt</span>
-            <h2 style="font-size: 1.35rem; font-weight: 800; color: #fff; margin-bottom: 6px;">magnet-Xs gmbh · FastSite Zentrale</h2>
-
-            <div class="contact-row">
-              <div class="contact-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-              </div>
-              <div>
-                <div class="contact-label">Standort &amp; Entwicklung</div>
-                <div class="contact-value">4800 Zofingen AG</div>
-                <div class="contact-sub">Vordere Hauptgasse 104 · Schweiz</div>
-              </div>
-            </div>
-
-            <div class="contact-row">
-              <div class="contact-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-              </div>
-              <div>
-                <div class="contact-label">E-Mail Direktkontakt</div>
-                <a href="mailto:info@magnet-xs.ch" class="contact-value">info@magnet-xs.ch</a>
-                <div class="contact-sub">Persönliche Rückmeldung innerhalb von 24 Stunden</div>
-              </div>
-            </div>
-
-            <div class="contact-row">
-              <div class="contact-icon">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-              </div>
-              <div>
-                <div class="contact-label">WhatsApp Direktkanal</div>
-                <a href="https://wa.me/41790000000" class="contact-value" style="color: #25D366;">WhatsApp Chat starten</a>
-                <div class="contact-sub">Unkompliziert URL durchgeben &amp; Ersteinschätzung erhalten</div>
-              </div>
-            </div>
-
-            <div style="background: var(--surface-2); border-radius: var(--radius-sm); padding: 16px; margin-top: 10px; font-size: 0.86rem; color: var(--muted); border: 1px solid var(--border-bright);">
-              <strong style="color: #fff; display:inline-flex; align-items:center; gap:6px; margin-bottom:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Was Sie bei einer Anfrage erhalten:</strong>
-              <ul class="check-list" style="margin-top:6px;">
-                <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Vorher/Nachher-Beweis-Report (PDF):</strong> Messung von Ladezeit, Mobile-Darstellung sowie Google-SEO &amp; ChatGPT-Auffindbarkeit Ihrer aktuellen Seite.</span></li>
-                <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Transparente 2-Wege-Offerte:</strong> Einmal-Aufbau (ab CHF 2'950.— + CHF 35.—/Mt.) vs. All-in-Monatsmodell (ab CHF 280.—/Mt. im 1. Jahr, ab 2. Jahr CHF 35.—/Mt.).</span></li>
-                <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:3px;"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Wahl Ihres Betriebs-Modus:</strong> Selbst steuern per Cockpit &amp; ChatGPT-HTML oder schlüsselfertige Betreuung durch unsere Partner-Agenturen.</span></li>
-              </ul>
-            </div>
-          </div>
+  <div id="mobile-drawer" class="is-hidden fs-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation" aria-hidden="true">
+    <div class="fs-drawer-head">
+      <a href="index.html" class="fs-logo-link" data-drawer-link>
+        <svg viewBox="0 0 32 32" class="fs-logo-svg" aria-hidden="true">
+  <path d="M4 6H14.5L21 16L14.5 26H4L10.5 16L4 6Z" fill="currentColor"></path>
+  <path d="M15.5 6H22.2L28.5 16L22.2 26H15.5L21.8 16L15.5 6Z" style="fill: var(--accent); transition: fill 160ms ease;"></path>
+</svg>
+        <div class="fs-wordmark-wrap">
+          <span class="fs-wordmark"><strong>Fast</strong><span>Site</span></span>
+          <span class="fs-wordmark-sub">Swiss Engineered</span>
         </div>
+      </a>
+      <button type="button" id="drawer-close" class="fs-drawer-close" aria-label="Menü schliessen">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"></path>
+        </svg>
+      </button>
+    </div>
+    <nav class="fs-drawer-nav" aria-label="Mobile Hauptnavigation">
+      <a href="index.html" class="fs-drawer-link" data-drawer-link><span>Übersicht</span><span aria-hidden="true">→</span></a> <a href="angebot.html" class="fs-drawer-link" data-drawer-link><span>Angebot</span><span aria-hidden="true">→</span></a> <a href="technologie.html" class="fs-drawer-link" data-drawer-link><span>Technologie</span><span aria-hidden="true">→</span></a> <a href="faq.html" class="fs-drawer-link" data-drawer-link><span>FAQ</span><span aria-hidden="true">→</span></a> <a href="ueber-uns.html" class="fs-drawer-link" data-drawer-link><span>Über uns</span><span aria-hidden="true">→</span></a> <a href="kontakt.html" class="fs-drawer-link is-active" data-drawer-link aria-current="page"><span>Kontakt</span><span aria-hidden="true">→</span></a>
+    </nav>
+    <button type="button" data-open-preview class="btn-accent fs-drawer-cta">
+      Unverbindliche Vorschau anfragen
+    </button>
+  </div>
 
-        <!-- FORM -->
-        <div class="card-box featured-amber">
-          <div class="card-top">
-            <span class="section-kicker">Kostenlose Ersteinschätzung &amp; Offerte</span>
-            <h3 style="font-size: 1.3rem; font-weight: 800; color: #fff; margin-bottom: 12px;">Jetzt Website-URL prüfen lassen</h3>
+  <main id="top">
+    <section class="fs-subhero">
+      <div class="fs-container">
+        <p class="fs-kicker">Kontakt &amp; Vorschau-Anfrage</p>
+        <h1 class="fs-subhero-h1">Lassen Sie sich eine erste Vorschau für Ihren Betrieb erstellen – innert 24 Stunden.</h1>
+        <p class="fs-subhero-lead">
+          Unverbindlich, kostenlos und ohne langes Verkaufsgespräch. Nennen Sie uns kurz Ihren Betrieb oder nutzen Sie direkt unseren 3-Schritte-Assistenten.
+        </p>
+      </div>
+    </section>
 
-            <form onsubmit="event.preventDefault(); alert('Vielen Dank! Wir haben Ihre Angaben erhalten und erstellen Ihren Speed- & KI-Such-Report samt 2-Wege-Offerte.');" toolname="kontakt_anfrage_vorbereiten" tooldescription="Bereitet eine unverbindliche Anfrage bei FastSite · magnet-Xs gmbh (Zofingen) zur Prüfung durch die Besucherin oder den Besucher vor.">
-              <div class="form-group">
-                <label class="form-label" for="wpUrl">Ihre aktuelle Website-URL *</label>
-                <input id="wpUrl" type="url" class="form-input" placeholder="https://ihre-firma.ch" required name="url" autocomplete="url">
+    <section class="fs-section-stone">
+      <div class="fs-container">
+        <div class="fs-contact-grid">
+          <div class="fs-card">
+            <h2 class="fs-card-title" style="margin-bottom: 6px;">Direkte Anfrage senden</h2>
+            <p class="fs-card-p" style="margin-bottom: 20px;">Alle mit * markierten Felder sind Pflichtfelder. Wir melden uns persönlich innert 24 Stunden.</p>
+
+            <form id="contact-form" style="display:flex; flex-direction:column; gap:14px;" novalidate>
+              <div class="fs-form-row-2">
+                <div>
+                  <label for="c-name" class="fs-field-lbl">Vor- und Nachname *</label>
+                  <input id="c-name" name="name" type="text" required maxlength="80" autocomplete="name" placeholder="z. B. Hans Muster" class="fs-field-input">
+                  <div id="c-name-err" class="fs-field-error is-hidden"></div>
+                </div>
+                <div>
+                  <label for="c-company" class="fs-field-lbl">Firma / Betrieb</label>
+                  <input id="c-company" name="company" type="text" maxlength="100" autocomplete="organization" placeholder="z. B. Muster Schreinerei AG" class="fs-field-input">
+                </div>
               </div>
-              <div class="form-group">
-                <label class="form-label" for="wpMode">Wie möchten Sie Ihre Webseite betreiben? *</label>
-                <select id="wpMode" class="form-select" name="mode">
-                  <option value="sorglos">Weg B: Schlüsselfertig betreuen lassen (Sorglos-Paket über Partner-Agentur)</option>
-                  <option value="selbst">Weg A: Selbst per Studio-Cockpit &amp; ChatGPT-HTML steuern (CHF 0.— / Änderung)</option>
-                  <option value="hybrid">Hybrid: Schlüsselfertig starten + eigener Cockpit-Light-Zugang für Texte</option>
-                  <option value="partner">Ich bin Agentur / Berater und möchte FastSite-Partner werden</option>
-                </select>
+
+              <div class="fs-form-row-2">
+                <div>
+                  <label for="c-email" class="fs-field-lbl">E-Mail *</label>
+                  <input id="c-email" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="info@ihrbetrieb.ch" class="fs-field-input">
+                  <div id="c-email-err" class="fs-field-error is-hidden"></div>
+                </div>
+                <div>
+                  <label for="c-phone" class="fs-field-lbl">Telefon (optional)</label>
+                  <input id="c-phone" name="phone" type="tel" maxlength="30" autocomplete="tel" placeholder="+41 62 752 00 00" class="fs-field-input">
+                  <div id="c-phone-err" class="fs-field-error is-hidden"></div>
+                </div>
               </div>
-              <div class="form-group">
-                <label class="form-label" for="wpName">Vor- und Nachname / Firma *</label>
-                <input id="wpName" type="text" class="form-input" placeholder="Hans Muster · Muster AG" required name="name" autocomplete="name">
+
+              <div class="fs-form-row-2">
+                <div>
+                  <label for="c-web" class="fs-field-lbl">Bestehende Website (optional)</label>
+                  <input id="c-web" name="web" type="text" maxlength="140" placeholder="ihre-firma.ch" class="fs-field-input">
+                </div>
+                <div>
+                  <label for="c-interest" class="fs-field-lbl">Anliegen</label>
+                  <select id="c-interest" name="interest" class="fs-field-input">
+                    <option value="Unverbindliche Vorschau anfragen">Unverbindliche Vorschau anfragen</option>
+                    <option value="FastSite Basis (CHF 35.— / Mt.)">FastSite Basis (CHF 35.— / Mt.)</option>
+                    <option value="FastSite Smart-Pro (CHF 45.— / Mt.)">FastSite Smart-Pro (CHF 45.— / Mt.)</option>
+                    <option value="Partner-Anfrage für Agenturen">Partner-Anfrage für Agenturen</option>
+                    <option value="Allgemeine Beratung">Allgemeine Beratung</option>
+                  </select>
+                </div>
               </div>
-              <div class="form-group">
-                <label class="form-label" for="wpEmail">E-Mail-Adresse *</label>
-                <input id="wpEmail" type="email" class="form-input" placeholder="hans@muster.ch" required name="email" autocomplete="email">
+
+              <div>
+                <label for="c-message" class="fs-field-lbl">Nachricht (optional)</label>
+                <textarea id="c-message" name="message" rows="3" maxlength="1200" placeholder="Kurze Hinweise zu Ihrem Betrieb, Zielen oder gewünschten Modulen…" class="fs-field-input"></textarea>
               </div>
-              <div class="form-group">
-                <label class="form-label" for="wpPhone">Telefon / Natel für Rückfragen (optional)</label>
-                <input id="wpPhone" type="tel" class="form-input" placeholder="079 123 45 67" name="tel" autocomplete="tel">
+
+              <div id="c-feedback" class="fs-form-feedback is-hidden" role="alert"></div>
+
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding-top:4px;">
+                <span style="font-size:12px; color:var(--ink-muted);">Ohne Captcha-Rätsel · Schweizer Datenschutz (revDSG)</span>
+                <button type="submit" id="c-submit" class="btn-accent fs-cta-lg">Anfrage absenden</button>
               </div>
-              <button type="submit" class="btn-cta btn-cta-amber" style="width:100%; margin-top:6px;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg> Analyse &amp; 2-Wege-Offerte anfordern
-              </button>
             </form>
+
+            <div id="contact-done" class="is-hidden wiz-done-box" style="padding: 8px 0;">
+              <div class="wiz-done-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </div>
+              <h3 class="wiz-step-heading">Vielen Dank – Ihre Anfrage wurde erfolgreich versendet.</h3>
+              <div id="contact-done-text" class="wiz-summary-box"></div>
+              <p class="fs-modal-copy">Wir prüfen Ihre Angaben und melden uns innert 24 Stunden persönlich bei Ihnen.</p>
+              <div>
+                <button type="button" id="contact-reset" class="btn-outline fs-cta-lg">Weitere Anfrage erfassen</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="fs-card">
+              <p class="fs-kicker" style="margin-bottom:8px;">Geführter Schnellstart</p>
+              <h3 class="fs-card-title">Lieber Schritt für Schritt zusammenstellen?</h3>
+              <p class="fs-card-p" style="margin-bottom:16px;">Wählen Sie in 3 kurzen Klicks Ausgangslage, Wunsch-Module (z. B. Google-Bewertungen oder Anfrage-Assistent) und gewünschtes Paket.</p>
+              <button type="button" data-open-preview class="btn-accent fs-cta-lg" style="width:100%;">3-Schritte-Assistent starten</button>
+            </div>
+
+            <div class="fs-card">
+              <p class="fs-kicker" style="margin-bottom:8px;">Direktkontakt</p>
+              <h3 class="fs-card-title">magnet-Xs gmbh · FastSite</h3>
+              <p class="fs-card-p" style="margin-bottom:12px;">
+                Vordere Hauptgasse 104<br>
+                CH-4800 Zofingen (AG)
+              </p>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <a href="tel:+41627520000" class="btn-outline fs-cta-lg" style="justify-content:flex-start;">Telefon: +41 62 752 00 00</a>
+                <a href="mailto:info@magnet-xs.ch" class="btn-outline fs-cta-lg" style="justify-content:flex-start;">E-Mail: info@magnet-xs.ch</a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
-  <!-- STICKY THUMB BAR -->
-  <div class="thumb-bar">
-    <a href="mailto:info@magnet-xs.ch" class="btn-thumb btn-thumb-cta">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg> E-Mail schreiben
-    </a>
-    <a href="https://wa.me/41790000000" class="btn-thumb btn-thumb-wa">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> WhatsApp
-    </a>
-  </div>
-
-  <!-- FOOTER -->
-  <footer class="footer-wrap">
-    <div class="footer-inner">
-      <div style="font-weight: 800; font-size: 1.05rem; color: #fff;" data-slot="footer_brand">FastSite · Ein Produkt der magnet-Xs gmbh</div>
-      <div data-slot="footer_address">Vordere Hauptgasse 104 • 4800 Zofingen • info@magnet-xs.ch</div>
-      <div class="footer-links">
-        <a href="index.html">Startseite</a>
-        <a href="angebot.html">2-Wege-Preismodell &amp; CHF 35.—/Mt.</a>
-        <a href="technologie.html">Cockpit &amp; Vorteile</a>
-        <a href="ueber-uns.html">Über uns &amp; Partner</a>
-        <a href="kontakt.html">Vorschau &amp; Offerte anfordern</a>
-        <a href="https://vorschau.magnet-xs.ch/partner/" target="_blank" rel="noopener">Partner-Studio Login</a>
+  <footer class="fs-footer">
+    <div class="fs-container fs-footer-inner">
+      <div class="fs-footer-brand">
+        <svg viewBox="0 0 32 32" width="24" height="24" style="color: var(--ink); flex-shrink: 0;" aria-hidden="true">
+          <path d="M4 6H14.5L21 16L14.5 26H4L10.5 16L4 6Z" fill="currentColor"></path>
+          <path d="M15.5 6H22.2L28.5 16L22.2 26H15.5L21.8 16L15.5 6Z" style="fill: var(--accent);"></path>
+        </svg>
+        <div>
+          <strong>FastSite</strong> · Swiss Engineered · magnet-Xs gmbh, 4800 Zofingen
+        </div>
       </div>
-      <div style="font-size:0.78rem; color:var(--muted-soft); margin-top:6px;" data-slot="hosting_badge">Swiss Hosting (Zürich & Genf) · Gebaut für Google & KI · Version 2026</div>
+      <div class="fs-footer-links">
+        <a href="index.html">Startseite</a>
+        <a href="angebot.html">Angebot</a>
+        <a href="faq.html">FAQ</a>
+        <a href="kontakt.html">Kontakt</a>
+        <a href="https://vorschau.magnet-xs.ch/partner/" target="_blank" rel="noopener">Partner-Login</a>
+        <a href="#top">Nach oben</a>
+      </div>
     </div>
   </footer>
   <div class="bottom-buffer" aria-hidden="true"></div>
 
-  <script>
-    function toggleDrawer() {
-      document.getElementById('navDrawer').classList.toggle('open');
-    }
-  </script>
+  <!-- Sticky Mobile Thumb Bar (<= 767px) -->
+  <div id="mobile-thumb-bar" class="mobile-thumb-bar is-dormant" role="region" aria-label="Schnellaktionen">
+    <button type="button" data-open-preview class="btn-accent mobile-thumb-btn is-primary">Vorschau anfragen</button>
+    <a href="faq.html" class="btn-outline mobile-thumb-btn">FAQ</a>
+  </div>
+
+  <!-- Detached Honeypot Input -->
+  <input id="wp-hp-trap" type="text" name="_hp" value="" form="wpTrapDetached" autocomplete="off" tabindex="-1" aria-hidden="true" class="fs-hp-trap">
+
+  <!-- 3-Step Preview Assistant Modal -->
+  <div id="preview-modal" class="is-hidden fs-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+    <div class="fs-modal-card">
+      <div class="fs-modal-head">
+        <span id="modal-title" class="fs-modal-title">Unverbindliche Vorschau anfragen</span>
+        <button type="button" id="modal-close" class="fs-modal-close" aria-label="Schliessen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"></path></svg>
+        </button>
+      </div>
+
+      <div id="wiz-progress-area" class="wiz-progress-wrap">
+        <div class="wiz-progress-top">
+          <span id="wiz-step-lbl">Schritt 1 von 3 · Ausgangslage</span>
+          <span class="font-mono-tabular" id="wiz-step-pct">33 %</span>
+        </div>
+        <div class="wiz-progress-track">
+          <div id="wiz-progress-fill" class="wiz-progress-fill" style="width: 33%;"></div>
+        </div>
+      </div>
+
+      <form id="preview-form" class="fs-modal-form" novalidate>
+        <div id="wiz-step-1" style="display: flex; flex-direction: column; gap: 12px;">
+          <h3 class="wiz-step-heading">Wobei dürfen wir Sie unterstützen?</h3>
+          <div class="wiz-goal-list">
+            <button type="button" class="wiz-goal-card is-selected" data-wiz-goal="Bestehende Website modernisieren">
+              <span class="wiz-radio-dot"></span>
+              <div>
+                <div class="wiz-goal-t">Bestehende Website modernisieren</div>
+                <div class="wiz-goal-s">Schneller, mobil-perfekt &amp; besser sichtbar bei Google und KI</div>
+              </div>
+            </button>
+            <button type="button" class="wiz-goal-card" data-wiz-goal="Komplett neue Website">
+              <span class="wiz-radio-dot"></span>
+              <div>
+                <div class="wiz-goal-t">Komplett neue Website</div>
+                <div class="wiz-goal-s">Ein klarer, moderner Auftritt von Grund auf neu aufgebaut</div>
+              </div>
+            </button>
+            <button type="button" class="wiz-goal-card" data-wiz-goal="Beratung / Partner-Anfrage">
+              <span class="wiz-radio-dot"></span>
+              <div>
+                <div class="wiz-goal-t">Beratung / Partner-Anfrage</div>
+                <div class="wiz-goal-s">Kurzes Gespräch zu Möglichkeiten, Modulen oder Zusammenarbeit</div>
+              </div>
+            </button>
+          </div>
+          <div class="fs-modal-actions">
+            <button type="button" id="modal-cancel" class="btn-outline fs-modal-btn">Abbrechen</button>
+            <button type="button" id="wiz-next-1" class="btn-accent fs-modal-btn">Weiter</button>
+          </div>
+        </div>
+
+        <div id="wiz-step-2" class="is-hidden" style="display: flex; flex-direction: column; gap: 14px;">
+          <div>
+            <label for="wiz-url" class="fs-field-lbl">Bestehende Website (optional)</label>
+            <input id="wiz-url" type="text" maxlength="140" placeholder="ihre-firma.ch" class="fs-field-input">
+          </div>
+
+          <div>
+            <span class="fs-field-lbl">Interessante Module (Mehrfachwahl optional)</span>
+            <div class="wiz-chips-wrap">
+              <button type="button" class="wiz-chip" data-wiz-extra="Google-Bewertungen">Google-Bewertungen</button>
+              <button type="button" class="wiz-chip" data-wiz-extra="Social-Media-Module">Social-Media-Module</button>
+              <button type="button" class="wiz-chip" data-wiz-extra="Anfrage-Assistent">Anfrage-Assistent</button>
+              <button type="button" class="wiz-chip" data-wiz-extra="Stellen / Karriere">Stellen / Karriere</button>
+              <button type="button" class="wiz-chip" data-wiz-extra="Saison-Hinweise">Saison-Hinweise</button>
+            </div>
+          </div>
+
+          <div>
+            <span class="fs-field-lbl">Gewünschter Betrieb</span>
+            <div class="wiz-chips-wrap">
+              <button type="button" class="wiz-chip is-selected" data-wiz-plan="Noch offen">Noch offen</button>
+              <button type="button" class="wiz-chip" data-wiz-plan="FastSite Basis (CHF 35.—)">FastSite Basis (CHF 35.—)</button>
+              <button type="button" class="wiz-chip" data-wiz-plan="FastSite Smart-Pro (CHF 45.—)">FastSite Smart-Pro (CHF 45.—)</button>
+            </div>
+          </div>
+
+          <div class="fs-modal-actions">
+            <button type="button" id="wiz-back-2" class="btn-outline fs-modal-btn">Zurück</button>
+            <button type="button" id="wiz-next-2" class="btn-accent fs-modal-btn">Weiter zu den Kontaktdaten</button>
+          </div>
+        </div>
+
+        <div id="wiz-step-3" class="is-hidden" style="display: flex; flex-direction: column; gap: 12px;">
+          <div id="wiz-summary" class="wiz-summary-box"></div>
+
+          <div class="fs-form-row-2">
+            <div>
+              <label for="wiz-name" class="fs-field-lbl">Vor- und Nachname *</label>
+              <input id="wiz-name" name="name" type="text" required maxlength="80" autocomplete="name" placeholder="z. B. Hans Muster" class="fs-field-input">
+              <div id="wiz-name-err" class="fs-field-error is-hidden"></div>
+            </div>
+            <div>
+              <label for="wiz-company" class="fs-field-lbl">Firma / Betrieb</label>
+              <input id="wiz-company" name="company" type="text" maxlength="100" autocomplete="organization" placeholder="z. B. Muster Schreinerei AG" class="fs-field-input">
+            </div>
+          </div>
+
+          <div class="fs-form-row-2">
+            <div>
+              <label for="wiz-email" class="fs-field-lbl">E-Mail *</label>
+              <input id="wiz-email" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="info@ihrbetrieb.ch" class="fs-field-input">
+              <div id="wiz-email-err" class="fs-field-error is-hidden"></div>
+            </div>
+            <div>
+              <label for="wiz-phone" class="fs-field-lbl">Telefon (optional)</label>
+              <input id="wiz-phone" name="phone" type="tel" maxlength="30" autocomplete="tel" placeholder="079 123 45 67" class="fs-field-input">
+              <div id="wiz-phone-err" class="fs-field-error is-hidden"></div>
+            </div>
+          </div>
+
+          <div>
+            <label for="wiz-message" class="fs-field-lbl">Kurze Notiz (optional)</label>
+            <textarea id="wiz-message" name="message" rows="2" maxlength="800" placeholder="Was ist Ihnen besonders wichtig?" class="fs-field-input"></textarea>
+          </div>
+
+          <div id="wiz-feedback" class="fs-form-feedback is-hidden" role="alert"></div>
+
+          <div class="fs-modal-actions">
+            <button type="button" id="wiz-back-3" class="btn-outline fs-modal-btn">Zurück</button>
+            <button type="submit" id="wiz-submit" class="btn-accent fs-modal-btn">Unverbindliche Vorschau anfragen</button>
+          </div>
+          <div class="wiz-trust-note">
+            100 % unverbindlich · Persönliche Rückmeldung innert 24 Std. · Kein Spam
+          </div>
+        </div>
+      </form>
+
+      <div id="wiz-done" class="is-hidden wiz-done-box">
+        <div class="wiz-done-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </div>
+        <h3 class="wiz-step-heading">Vielen Dank – Ihre Vorschau-Anfrage wurde übermittelt.</h3>
+        <div id="wiz-done-text" class="wiz-summary-box"></div>
+        <p class="fs-modal-copy">
+          Unser Schweizer Team prüft Ihren Betrieb und meldet sich innert 24 Stunden persönlich bei Ihnen.
+        </p>
+        <div class="fs-modal-actions">
+          <button type="button" id="wiz-reset" class="btn-outline fs-modal-btn">Weitere Anfrage erfassen</button>
+          <button type="button" id="wiz-done-close" class="btn-accent fs-modal-btn">Schliessen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="lib/fastsite.js" defer></script>
 </body>
 </html>
