@@ -1589,6 +1589,126 @@
       background: rgba(15, 23, 42, 0.9);
       color: #f8fafc;
     }
+    .wp-sso-inline-status:empty {
+      display: none;
+    }
+    .wp-sso-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 14px;
+    }
+    #wpSsoGrid.wp-sso-grid .wp-sso-card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #wpSsoGrid.wp-sso-grid .wp-sso-note-toggle {
+      display: none;
+    }
+    #wpSsoGrid.wp-sso-list .wp-sso-note-row {
+      display: none;
+    }
+    #wpSsoGrid.wp-sso-list .wp-sso-card.is-note-open .wp-sso-note-row {
+      display: flex;
+    }
+    @media (min-width: 1025px) {
+      #wpSsoGrid.wp-sso-list .wp-sso-card {
+        display: grid;
+        grid-template-columns: minmax(220px, 1fr) auto auto;
+        align-items: center;
+        gap: 6px 12px;
+        padding: 8px 12px;
+      }
+      #wpSsoGrid.wp-sso-list .wp-sso-card > div:first-child {
+        grid-column: 1;
+        grid-row: 1;
+        min-width: 0;
+      }
+      #wpSsoGrid.wp-sso-list .wp-sso-title {
+        font-size: 13.5px;
+        line-height: 1.25;
+        margin: 0 0 3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #wpSsoGrid.wp-sso-list .wp-sso-meta {
+        font-size: 11.5px;
+        gap: 4px 6px;
+      }
+      #wpSsoGrid.wp-sso-list .wp-sso-note-preview {
+        margin-top: 4px;
+        padding: 2px 6px;
+        font-size: 11.5px;
+      }
+      #wpSsoGrid.wp-sso-list .wp-sso-card-body,
+      #wpSsoGrid.wp-sso-list .wp-sso-variant-controls {
+        display: contents;
+      }
+      #wpSsoGrid.wp-sso-list .wp-sso-variant-btns {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+      }
+      #wpSsoGrid.wp-sso-list .wp-sso-actions {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+        justify-content: flex-end;
+        flex-wrap: nowrap;
+        gap: 6px;
+        margin-top: 0;
+      }
+      #wpSsoGrid.wp-sso-list .wp-sso-vbtn,
+      #wpSsoGrid.wp-sso-list .wp-sso-actions .btn {
+        min-height: 32px;
+        padding: 5px 10px;
+        font-size: 12px;
+      }
+      #wpSsoGrid.wp-sso-list .wp-sso-card.is-note-open .wp-sso-note-row {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100%;
+        margin-top: 4px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(148, 163, 184, 0.14);
+      }
+      #wpSsoGrid.wp-sso-list .wp-sso-inline-status {
+        grid-column: 1 / -1;
+        grid-row: 3;
+      }
+    }
+    @media (max-width: 1024.98px) {
+      #wpSsoGrid.wp-sso-list .wp-sso-card {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 11px 12px;
+      }
+      #wpSsoGrid.wp-sso-list .wp-sso-card-body,
+      #wpSsoGrid.wp-sso-list .wp-sso-variant-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      #wpSsoGrid.wp-sso-list .wp-sso-actions {
+        flex-wrap: wrap;
+      }
+    }
+    @media (max-width: 768px) {
+      .wp-sso-vbtn,
+      .wp-sso-note-toggle,
+      .wp-sso-note-save,
+      .wp-sso-note-input,
+      .wp-sso-actions .btn {
+        min-height: 44px;
+      }
+      .wp-sso-note-input {
+        font-size: 16px;
+      }
+    }
 
     /* Formular-E-Mail-Administration (#adminLeadEmailSection, Luminous Obsidian #UI-01/#UI-02/#UI-13) */
     .le-admin-module {
@@ -2068,10 +2188,32 @@
               </svg>
               <span>Team &amp; Zugänge</span>
             </button>
+            <div id="wpSsoViewToggle" class="view-mode-group" role="group" aria-label="Ansicht umschalten">
+              <button type="button" id="wpSsoBtnViewList" class="view-btn active" aria-pressed="true">
+                <svg class="lucide" viewBox="0 0 24 24">
+                  <line x1="8" y1="6" x2="21" y2="6"></line>
+                  <line x1="8" y1="12" x2="21" y2="12"></line>
+                  <line x1="8" y1="18" x2="21" y2="18"></line>
+                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+                <span>Liste</span>
+              </button>
+              <button type="button" id="wpSsoBtnViewCards" class="view-btn" aria-pressed="false">
+                <svg class="lucide" viewBox="0 0 24 24">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>Kacheln</span>
+              </button>
+            </div>
             <input id="wpSsoSearch" class="wp-sso-search" type="search" placeholder="Website oder Slug suchen...">
           </div>
         </div>
-        <div id="wpSsoGrid" class="wp-sso-grid"></div>
+        <div id="wpSsoGrid" class="wp-sso-list"></div>
       </section>
 
       <!-- HAUPT-TABS NAVIGATION -->
@@ -3831,20 +3973,41 @@
           currentFilter = "all";
         }
 
-        const JENNY_SHEET_URL = "https://docs.google.com/spreadsheets/d/1O3EqOCqGS5HbE5rWxIBoTk8lLA0a2Pz30F7yKiEbRms/edit";
-        const DAVID_MASTER_SHEET_URL = "https://docs.google.com/spreadsheets/d/1horD2vDfLDnVb9SEoBmXc-tjP8auMAMaqfdrb_g-Sho/edit";
+        const JENNY_SHEET_URL = "https://docs.google.com/spreadsheets/d/1O3EqOCqGS5HbE5rWxIBoTk8lLA0a2Pz30F7yKiEbRms/edit#gid=1120274994";
+        const DAVID_MASTER_SHEET_URL = "https://docs.google.com/spreadsheets/d/1horD2vDfLDnVb9SEoBmXc-tjP8auMAMaqfdrb_g-Sho/edit#gid=1724433308";
+        function wpNormalizeSheetUrl(rawUrl) {
+          try {
+            var u = new URL(String(rawUrl || "").trim());
+            if (u.protocol !== "https:" || u.hostname !== "docs.google.com") return "about:blank";
+            var gidMap = {
+              "1horD2vDfLDnVb9SEoBmXc-tjP8auMAMaqfdrb_g-Sho": "1724433308",
+              "1O3EqOCqGS5HbE5rWxIBoTk8lLA0a2Pz30F7yKiEbRms": "1120274994"
+            };
+            var m = u.pathname.match(/^\/spreadsheets\/d\/([A-Za-z0-9_-]+)/);
+            if (!m || !gidMap[m[1]]) return "about:blank";
+            u.searchParams.delete("gid");
+            u.hash = "gid=" + gidMap[m[1]];
+            return u.toString();
+          } catch (_) {
+            return "about:blank";
+          }
+        }
+        window.wpNormalizeSheetUrl = wpNormalizeSheetUrl;
         const hasSheetAccess = isAdmin || uname === "jenny" || uname.indexOf("jenny@") === 0 || Boolean(user && user.google_sheet_url);
-        const targetSheetUrl = (user && user.google_sheet_url) ? user.google_sheet_url : (isAdmin ? DAVID_MASTER_SHEET_URL : JENNY_SHEET_URL);
+        const rawTargetSheetUrl = (user && user.google_sheet_url) ? user.google_sheet_url : (isAdmin ? DAVID_MASTER_SHEET_URL : JENNY_SHEET_URL);
+        const targetSheetUrl = wpNormalizeSheetUrl(rawTargetSheetUrl);
         const b1 = document.getElementById("btnTopGoogleSheet");
         const b2 = document.getElementById("btnSectionGoogleSheet");
-        if (b1) {
-          b1.classList.toggle("hidden", !hasSheetAccess);
-          b1.href = targetSheetUrl;
-        }
-        if (b2) {
-          b2.classList.toggle("hidden", !hasSheetAccess);
-          b2.href = targetSheetUrl;
-        }
+        [b1, b2].forEach(function (btnEl) {
+          if (!btnEl) return;
+          if (!hasSheetAccess || targetSheetUrl === "about:blank") {
+            btnEl.classList.add("hidden");
+            btnEl.removeAttribute("href");
+          } else {
+            btnEl.classList.remove("hidden");
+            btnEl.href = targetSheetUrl;
+          }
+        });
 
         userMetaDisplay.textContent = "";
         const strong = document.createElement("strong");
@@ -4075,8 +4238,17 @@
           if (resp.data.google_sheet_url) {
             const b1 = document.getElementById("btnTopGoogleSheet");
             const b2 = document.getElementById("btnSectionGoogleSheet");
-            if (b1) b1.href = resp.data.google_sheet_url;
-            if (b2) b2.href = resp.data.google_sheet_url;
+            const normUrl = (typeof window.wpNormalizeSheetUrl === "function") ? window.wpNormalizeSheetUrl(resp.data.google_sheet_url) : "about:blank";
+            [b1, b2].forEach(function (btnEl) {
+              if (!btnEl) return;
+              if (normUrl === "about:blank") {
+                btnEl.classList.add("hidden");
+                btnEl.removeAttribute("href");
+              } else {
+                btnEl.classList.remove("hidden");
+                btnEl.href = normUrl;
+              }
+            });
           }
           if (resp.data.quota) {
             const q = resp.data.quota;
@@ -5164,12 +5336,41 @@
         }
       };
 
+      var WP_SSO_VIEW_KEY = "fastsite_sso_view_mode";
+      var wpSsoViewMode = "list";
+      try {
+        var savedSsoView = window.localStorage.getItem(WP_SSO_VIEW_KEY);
+        if (savedSsoView === "list" || savedSsoView === "cards") wpSsoViewMode = savedSsoView;
+      } catch (_) {}
+      var wpSsoOpenNotesBySlug = {};
       var wpSsoAllSites = [];
       var wpSsoAgenciesById = {};
       var wpSsoShowArchived = false;
       var wpVariantPendingBySlug = {};
       var wpVariantRequestSeq = 0;
       var wpAuthMeRefreshSeq = 0;
+
+      function setWpSsoViewMode(mode) {
+        wpSsoViewMode = mode === "cards" ? "cards" : "list";
+        try {
+          window.localStorage.setItem(WP_SSO_VIEW_KEY, wpSsoViewMode);
+        } catch (_) {}
+        var grid = document.getElementById("wpSsoGrid");
+        var btnList = document.getElementById("wpSsoBtnViewList");
+        var btnCards = document.getElementById("wpSsoBtnViewCards");
+        if (grid) {
+          grid.className = wpSsoViewMode === "cards" ? "wp-sso-grid" : "wp-sso-list";
+        }
+        if (btnList) {
+          btnList.classList.toggle("active", wpSsoViewMode === "list");
+          btnList.setAttribute("aria-pressed", wpSsoViewMode === "list" ? "true" : "false");
+        }
+        if (btnCards) {
+          btnCards.classList.toggle("active", wpSsoViewMode === "cards");
+          btnCards.setAttribute("aria-pressed", wpSsoViewMode === "cards" ? "true" : "false");
+        }
+      }
+      window.setWpSsoViewMode = setWpSsoViewMode;
 
       function wpCanEditSiteVariant(site) {
         var me = window.wpAuthMe || {};
@@ -5389,12 +5590,17 @@
             top.appendChild(notePrev);
           }
 
-          var cardBodyWrap = document.createElement("div");
-          cardBodyWrap.style.display = "flex";
-          cardBodyWrap.style.flexDirection = "column";
-          cardBodyWrap.style.gap = "10px";
+          var canEditVariant = wpCanEditSiteVariant(site);
+          var isNoteOpen = Boolean(canEditVariant && wpSsoOpenNotesBySlug[site.slug]);
+          if (isNoteOpen) {
+            card.classList.add("is-note-open");
+          }
 
-          if (wpCanEditSiteVariant(site)) {
+          var cardBodyWrap = document.createElement("div");
+          cardBodyWrap.className = "wp-sso-card-body";
+          var noteInputRef = null;
+
+          if (canEditVariant) {
             var ctrlWrap = document.createElement("div");
             ctrlWrap.className = "wp-sso-variant-controls";
 
@@ -5450,6 +5656,7 @@
               wpSaveSiteVariant(site.slug, vStatus, noteInput.value, inlineStatus, ctrlWrap);
             });
 
+            noteInputRef = noteInput;
             noteRow.appendChild(noteInput);
             noteRow.appendChild(noteSaveBtn);
             ctrlWrap.appendChild(btnGroup);
@@ -5469,6 +5676,29 @@
           openLink.textContent = "Cockpit öffnen";
 
           acts.appendChild(openLink);
+          if (canEditVariant) {
+            var noteToggleBtn = document.createElement("button");
+            noteToggleBtn.type = "button";
+            noteToggleBtn.className = "btn btn-ghost btn-sm wp-sso-note-toggle";
+            noteToggleBtn.setAttribute("aria-expanded", isNoteOpen ? "true" : "false");
+            noteToggleBtn.textContent = site.variant_note ? "Notiz*" : "Notiz";
+            noteToggleBtn.title = "Notiz zu dieser Variante anzeigen / bearbeiten";
+            noteToggleBtn.addEventListener("click", function () {
+              var nextOpen = !card.classList.contains("is-note-open");
+              if (nextOpen) {
+                wpSsoOpenNotesBySlug[site.slug] = true;
+                card.classList.add("is-note-open");
+              } else {
+                delete wpSsoOpenNotesBySlug[site.slug];
+                card.classList.remove("is-note-open");
+              }
+              noteToggleBtn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+              if (nextOpen && noteInputRef) {
+                noteInputRef.focus();
+              }
+            });
+            acts.appendChild(noteToggleBtn);
+          }
           if (window.wpAuthMe && window.wpAuthMe.can_manage_team) {
             var teamCardBtn = document.createElement("button");
             teamCardBtn.type = "button";
@@ -6013,6 +6243,15 @@
           renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
         });
       }
+      var ssoBtnViewList = document.getElementById("wpSsoBtnViewList");
+      var ssoBtnViewCards = document.getElementById("wpSsoBtnViewCards");
+      if (ssoBtnViewList) {
+        ssoBtnViewList.addEventListener("click", function () { setWpSsoViewMode("list"); });
+      }
+      if (ssoBtnViewCards) {
+        ssoBtnViewCards.addEventListener("click", function () { setWpSsoViewMode("cards"); });
+      }
+      setWpSsoViewMode(wpSsoViewMode);
 
       // =========================================================================
       // FORMULAR-E-MAIL-ADMINISTRATION CONTROLLER (100 % DOM createElement/textContent)
