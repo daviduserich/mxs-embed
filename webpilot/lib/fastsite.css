@@ -4370,7 +4370,25 @@ textarea.fs-field-input.has-error {
   gap: 6px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.30);
   font-family: var(--font-body);
+  width: max-content;
   max-width: calc(100vw - 24px);
+}
+
+@media (max-width: 639px) {
+  #fs-logo-preview-bar {
+    bottom: 10px;
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    padding: 5px 6px;
+    gap: 4px;
+  }
+  .fs-lp-btn {
+    padding: 6px 7px;
+    font-size: 11px;
+  }
+  .fs-lp-sep {
+    display: none;
+  }
 }
 
 .fs-lp-btn {
