@@ -1132,7 +1132,7 @@ async function handleRequestCore(context) {
 
     // 4. Partner-Portal-Fallback -> kanonisches Partner-Studio
     if (lowerPath === '/partner' || lowerPath.startsWith('/partner/')) {
-      return Response.redirect(`https://vorschau.magnet-xs.ch/partner/${url.search}`, 302);
+      return Response.redirect(`https://vorschau.fastsite.ch/partner/${url.search}`, 302);
     }
 
     // 5. Operative Cockpits & Previews erhalten (exaktes Cockpit-Matching, kanonischer lowercase-Slug)
@@ -1335,7 +1335,7 @@ async function handleRequestCore(context) {
   // 3. Hostname: vorschau.magnet-xs.ch (Dynamisches & Rate-sicheres Mandanten-Routing)
   if (hostname.startsWith('vorschau.') || hostname.startsWith('embed.') || hostname.endsWith('.pages.dev')) {
     if (url.pathname === '/' || url.pathname === '') {
-      return Response.redirect('https://magnet-xs.com', 302);
+      return Response.redirect(hostname.startsWith('vorschau.') ? 'https://fastsite.ch/' : 'https://magnet-xs.com', 302);
     }
 
     // Direkte /preview-[slug] Aufrufe auf saubere /[slug] URL umleiten

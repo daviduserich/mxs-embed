@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-WebPilot Client Provisioning Engine (CLI v2.0)
+FastSite Client Provisioning Engine (CLI v2.0)
 ==============================================
 Erstellt innerhalb von unter 10 Sekunden eine voll funktionsfähige, unzerstörbare
-WebPilot-Instanz für einen Neukunden:
+FastSite-Instanz für einen Neukunden:
 - Echte Schweizer Handwerker- & Baustellenfotos (keine toten SVGs!)
-- Vollständiges WebPilot Studio Cockpit v3.3.0 (Bilder-Pool Modal, 1-Klick Bildtausch, Device Simulator)
+- Vollständiges FastSite Studio Cockpit v3.3.0 (Bilder-Pool Modal, 1-Klick Bildtausch, Device Simulator)
 - Semantische Slots & Instant Notfall-Banner (<0.01s)
 - Automatisches Git-Deployment auf Cloudflare Pages
 
@@ -98,7 +98,7 @@ def generate_index_html(config: dict) -> str:
       padding: 0 24px;
       width: 100%;
     }}
-    /* Bimodale Weiche (§ 1.1 WebPilot): Widget-Modus vs. Standalone-Modus */
+    /* Bimodale Weiche (§ 1.1 FastSite): Widget-Modus vs. Standalone-Modus */
     body.is-embedded header,
     body.is-embedded footer {{
       display: none !important;
@@ -417,7 +417,7 @@ def generate_index_html(config: dict) -> str:
         <span style="font-size: 11px; color: var(--text-muted);">🇨🇭 100% gehostet in Zürich (ZRH) · Zero-Cookie · revDSG-konform</span>
       </div>
       <div style="display: flex; gap: 16px; align-items: center;">
-        <span>🔒 Zero-Cookie WebPilot</span>
+        <span>🔒 Zero-Cookie FastSite</span>
         <span>⚡ &lt; 50ms Swiss Edge</span>
       </div>
     </footer>
@@ -477,7 +477,7 @@ def generate_index_html(config: dict) -> str:
       if (document.body) ro.observe(document.body);
     }}
 
-    // WebPilot PostMessage Bridge für Cockpit
+    // FastSite PostMessage Bridge für Cockpit
     window.addEventListener("message", function(e) {{
       if (!e.data) return;
       if (e.data.type === "acp-set-swap-mode" || e.data.type === "acp-toggle-swap-mode") {{
@@ -565,7 +565,7 @@ def generate_index_html(config: dict) -> str:
 </html>"""
 
 def main():
-    parser = argparse.ArgumentParser(description="WebPilot Client Provisioning Engine v2.0")
+    parser = argparse.ArgumentParser(description="FastSite Client Provisioning Engine v2.0")
     parser.add_argument("--slug", required=True, help="Mandanten-Slug (z. B. musterbau)")
     parser.add_argument("--name", required=True, help="Firmenname (z. B. 'Musterbau AG')")
     parser.add_argument("--industry", default="Handwerk & Bau", help="Branche")
@@ -582,7 +582,7 @@ def main():
     target_dir = BASE_DIR / slug
     images_dir = target_dir / "images"
     
-    print(f"🚀 [WebPilot Provisioning v2.0] Starte Mandanten-Setup für: {args.name} ({slug})...")
+    print(f"🚀 [FastSite Provisioning v2.0] Starte Mandanten-Setup für: {args.name} ({slug})...")
     
     # 1. Verzeichnisse anlegen
     target_dir.mkdir(parents=True, exist_ok=True)
@@ -626,7 +626,7 @@ def main():
     with open(target_dir / "index.html", "w", encoding="utf-8") as f:
         f.write(index_html)
         
-    # 4. Vollwertiges WebPilot Studio Cockpit v3.3.0 kompilieren
+    # 4. Vollwertiges FastSite Studio Cockpit v3.3.0 kompilieren
     build_cockpit(slug)
     
     duration = time.time() - start_time
@@ -639,7 +639,7 @@ def main():
         print("🌐 Führe Git Push nach Cloudflare Pages aus...")
         try:
             subprocess.run(["git", "add", slug], cwd=str(BASE_DIR), check=True)
-            commit_msg = f"feat(client): provision full WebPilot site for {args.name} ({slug})"
+            commit_msg = f"feat(client): provision full FastSite site for {args.name} ({slug})"
             subprocess.run(["git", "commit", "-m", commit_msg], cwd=str(BASE_DIR), check=True)
             subprocess.run(["git", "push", "origin", "main"], cwd=str(BASE_DIR), check=True)
             print("🚀 Git Push erfolgreich! Cloudflare Pages Edge Deployment gestartet.")

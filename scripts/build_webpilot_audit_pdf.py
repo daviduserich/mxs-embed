@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-build_webpilot_audit_pdf.py – WebPilot Vorher/Nachher-Beweis-Report Generator (HTML & A4-PDF)
+build_webpilot_audit_pdf.py – FastSite Vorher/Nachher-Beweis-Report Generator (HTML & A4-PDF)
 =============================================================================================
-Erzeugt fuer jedes WebPilot-Projekt (oder beliebige neue Slugs per Live-Probe)
+Erzeugt fuer jedes FastSite-Projekt (oder beliebige neue Slugs per Live-Probe)
 einen standardisierten Vorher/Nachher-Beweis-Report in 6 festen Pruef-Kategorien
 inkl. Maximalwert-Pflicht (#UI-07 Punkt 3: X.X / 10.0), 100 % Schweizer Hochdeutsch (ss),
 0 Unicode-Emojis (100 % Lucide SVGs) sowie A4-PDF-Export via Playwright Chromium.
@@ -12,8 +12,8 @@ Ausgabe-Pfade:
 - /home/brainuser/workspaces/mxs-embed/reports/<slug>-vorher-nachher-report.html
 - /home/brainuser/workspaces/mxs-embed/reports/<slug>-vorher-nachher-report.pdf
 Live-URLs:
-- https://vorschau.magnet-xs.ch/reports/<slug>-vorher-nachher-report.pdf
-- https://vorschau.magnet-xs.ch/reports/<slug>-vorher-nachher-report.html
+- https://vorschau.fastsite.ch/reports/<slug>-vorher-nachher-report.pdf
+- https://vorschau.fastsite.ch/reports/<slug>-vorher-nachher-report.html
 
 Regel-Konformitaet:
 - UI-LAYOUT-RULES.md (Canary: UI-LAYOUT-2026-V1, #UI-01, #UI-02, #UI-07, #UI-08, #UI-10, #UI-13, #UI-14)
@@ -195,7 +195,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
         "overall_before": "4.6 / 10.0",
         "overall_after": "9.9 / 10.0",
         "overall_delta": "+5.3 / 10.0",
-        "subtitle": "Gegenüberstellung des bisherigen Weebly-Baukastens (goodfordogs.ch) mit der neuen WebPilot Hundeschul-Plattform inklusive interaktivem 15-Sekunden-Kursfinder und geführter 3-Schritte-Kursanmeldung.",
+        "subtitle": "Gegenüberstellung des bisherigen Weebly-Baukastens (goodfordogs.ch) mit der neuen FastSite Hundeschul-Plattform inklusive interaktivem 15-Sekunden-Kursfinder und geführter 3-Schritte-Kursanmeldung.",
         "kpis_before": [
             ("Baukasten & Zusatzlast", "Weebly-System mit Cookie-Banner & Bilderrätsel"),
             ("Kurs-Orientierung", "6 Angebote auf 8 einzelne Unterseiten verteilt"),
@@ -306,7 +306,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
         "overall_before": "4.4 / 10.0",
         "overall_after": "9.9 / 10.0",
         "overall_delta": "+5.5 / 10.0",
-        "subtitle": "Gegenüberstellung des bisherigen WordPress-One-Pagers (get-more-sales.org) mit der neuen 5-seitigen WebPilot B2B-Verkaufsberatungs- & Trainingsplattform inklusive interaktivem Potenzial-Rechner und 3-Schritte Smart-Anfrage.",
+        "subtitle": "Gegenüberstellung des bisherigen WordPress-One-Pagers (get-more-sales.org) mit der neuen 5-seitigen FastSite B2B-Verkaufsberatungs- & Trainingsplattform inklusive interaktivem Potenzial-Rechner und 3-Schritte Smart-Anfrage.",
         "kpis_before": [
             ("Seitenstruktur & Tiefe", "Nur eine Einzelseite ohne Angebots-Unterseiten"),
             ("Kontaktaufnahme", "Kein Formular (Sprung auf E-Mail-Text)"),
@@ -417,7 +417,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
         "overall_before": "4.3 / 10.0",
         "overall_after": "9.9 / 10.0",
         "overall_delta": "+5.6 / 10.0",
-        "subtitle": "Gegenüberstellung der bestehenden WordPress-/Elementor-Seite (mondocani.ch) mit der neuen WebPilot Mensch-Hund-Begleitungsplattform inklusive interaktivem Begleitungs-Finder und 3-Schritte Smart-Anfrage.",
+        "subtitle": "Gegenüberstellung der bestehenden WordPress-/Elementor-Seite (mondocani.ch) mit der neuen FastSite Mensch-Hund-Begleitungsplattform inklusive interaktivem Begleitungs-Finder und 3-Schritte Smart-Anfrage.",
         "kpis_before": [
             ("Menü-Verlinkung", "Toter Menüpunkt (?page_id=2361 → 404)"),
             ("Seiten-Gewicht & Skripte", "Schweres Elementor-Baukastensystem"),
@@ -511,7 +511,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
                 "score_after": "9.9 / 10.0",
                 "metric_before": "Verschachtelte Bearbeitung im WordPress-Baukasten",
                 "desc_before": "Das Anpassen von Gruppenzeiten am Freitag, Workshop-Daten oder neuen Blog-Impulsen erforderte bisher mehrere Schritte im Baukasten.",
-                "metric_after": "WebPilot Studio Cockpit v4.0 + einfaches Kunden-Cockpit Light",
+                "metric_after": "FastSite Studio Cockpit v4.0 + einfaches Kunden-Cockpit Light",
                 "desc_after": "Dorette Sieber kann Texte, Rudeltreff-Zeiten, Preise und Hundefotos jederzeit in 30 Sekunden direkt im Browser anpassen.",
             },
         ],
@@ -528,7 +528,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
         "overall_before": "4.2 / 10.0",
         "overall_after": "9.9 / 10.0",
         "overall_delta": "+5.7 / 10.0",
-        "subtitle": "Gegenüberstellung des bestehenden FunnelCockpit-Auftritts (holz-susi.ch) mit der neuen WebPilot Holzbau- & Bauleitungs-Plattform inkl. interaktivem Projektberater ab Schweizer Servern.",
+        "subtitle": "Gegenüberstellung des bestehenden FunnelCockpit-Auftritts (holz-susi.ch) mit der neuen FastSite Holzbau- & Bauleitungs-Plattform inkl. interaktivem Projektberater ab Schweizer Servern.",
         "kpis_before": [
             ("Kundenstimmen / Texte", "3× «Lorem ipsum» Blindtexte live"),
             ("Footer & Rechtliches", "Englischer Facebook-TM-Disclaimer"),
@@ -622,7 +622,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
                 "score_after": "9.9 / 10.0",
                 "metric_before": "Aufwendige Doppel-Pflege von Desktop- und Mobile-Elementen in FunnelCockpit",
                 "desc_before": "Jede Text- oder Bildänderung musste im bisherigen Baukasten mehrfach für verschiedene Ansichten nachgezogen werden.",
-                "metric_after": "WebPilot Studio Cockpit v4.0 + Kunden-Cockpit Light (?mode=light)",
+                "metric_after": "FastSite Studio Cockpit v4.0 + Kunden-Cockpit Light (?mode=light)",
                 "desc_after": "Texte, Öffnungszeiten, Bluescht-Beiz-Termine und Referenzbilder jederzeit in 30 Sekunden im Browser anpassen.",
             },
         ],
@@ -639,7 +639,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
         "overall_before": "4.8 / 10.0",
         "overall_after": "9.9 / 10.0",
         "overall_delta": "+5.1 / 10.0",
-        "subtitle": "Gegenüberstellung des bestehenden Webflow-Auftritts (joma-solar.ch) mit der neuen WebPilot Solar- & Speicher-Plattform inkl. interaktivem Ertragsrechner ab Schweizer Servern.",
+        "subtitle": "Gegenüberstellung des bestehenden Webflow-Auftritts (joma-solar.ch) mit der neuen FastSite Solar- & Speicher-Plattform inkl. interaktivem Ertragsrechner ab Schweizer Servern.",
         "kpis_before": [
             ("HTML-Sprachcode", "lang=\"en\" (Englisch statt de-CH)"),
             ("Bild-Alt-Texte (SEO)", "Englische Template-Platzhalter"),
@@ -722,7 +722,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
                 "score_after": "9.8 / 10.0",
                 "metric_before": "1 / 5 Server-Schutzregeln aktiv · US-Font- & CDN-Einbindungen",
                 "desc_before": "Es fehlten X-Frame-Options, X-Content-Type-Options, Referrer-Policy und Permissions-Policy.",
-                "metric_after": "4 / 4 WebPilot Sicherheits- & Datenschutz-Schutz aktiv · CH-revDSG-konforme Auslieferung",
+                "metric_after": "4 / 4 FastSite Sicherheits- & Datenschutz-Schutz aktiv · CH-revDSG-konforme Auslieferung",
                 "desc_after": "Vollständiger Schutz durch nosniff, XSS-Guard und no-referrer sowie transparentes Impressum & Datenschutz-Modal.",
             },
             {
@@ -733,7 +733,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
                 "score_after": "9.9 / 10.0",
                 "metric_before": "Komplexer Webflow-Designer mit englischen Klassen- und CMS-Strukturen",
                 "desc_before": "Änderungen an Texten oder neuen Referenzprojekten erfordern Einarbeitung in das verschachtelte Webflow-Backend.",
-                "metric_after": "WebPilot Studio Cockpit v4.0 + Kunden-Cockpit Light (Nur Texte)",
+                "metric_after": "FastSite Studio Cockpit v4.0 + Kunden-Cockpit Light (Nur Texte)",
                 "desc_after": "Texte, Team-Angaben und neue Referenzanlagen jederzeit in 30 Sekunden im Browser anpassen, ohne Layout-Risiko.",
             },
         ],
@@ -863,7 +863,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
         "overall_before": "3.2 / 10.0",
         "overall_after": "9.8 / 10.0",
         "overall_delta": "+6.6 / 10.0",
-        "subtitle": "Gegenüberstellung des bestehenden Wix-Baukastens (frees.ch) mit der 5-seitigen WebPilot-Neuaufbereitung ab Schweizer Servern.",
+        "subtitle": "Gegenüberstellung des bestehenden Wix-Baukastens (frees.ch) mit der 5-seitigen FastSite-Neuaufbereitung ab Schweizer Servern.",
         "kpis_before": [
             ("Wartezeit beim Seitenaufruf", "1'158 ms (Wix-Baukasten)"),
             ("HTML- & Skript-Last", "408.9 KB · 63 Skripte"),
@@ -946,7 +946,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
                 "score_after": "9.8 / 10.0",
                 "metric_before": "US-Cloud-Abhängigkeit (wixstatic / parastorage) · 2 / 5 Server-Schutzregeln",
                 "desc_before": "63 eingebundene Baukasten-Skripte und fehlende Frame-/Referrer-Schutzheader.",
-                "metric_after": "4 / 4 WebPilot Sicherheits- & Datenschutz-Schutz aktiv · Lokale Auslieferung ab Schweizer Servern",
+                "metric_after": "4 / 4 FastSite Sicherheits- & Datenschutz-Schutz aktiv · Lokale Auslieferung ab Schweizer Servern",
                 "desc_after": "Vollständiger Schutz durch nosniff, X-Frame-Options, XSS-Guard und no-referrer ohne fremde Werbe-Tracker.",
             },
             {
@@ -957,7 +957,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
                 "score_after": "9.7 / 10.0",
                 "metric_before": "Schwerfälliger Wix-Editor mit Risiko verschobener Mobile-Boxen",
                 "desc_before": "Kleine Bild- oder Katalog-Updates kosten im Baukasten unnötig Zeit und gefährden oft die mobile Darstellung.",
-                "metric_after": "WebPilot Studio Cockpit v4.0 · 1-Klick-Bildertausch in 30 Sekunden",
+                "metric_after": "FastSite Studio Cockpit v4.0 · 1-Klick-Bildertausch in 30 Sekunden",
                 "desc_after": "Neue Referenzfotos aus dem Atelier oder aktualisierte Katalog-Links jederzeit sicher im Browser tauschen.",
             },
         ],
@@ -974,7 +974,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
         "overall_before": "4.3 / 10.0",
         "overall_after": "9.8 / 10.0",
         "overall_delta": "+5.5 / 10.0",
-        "subtitle": "Gegenüberstellung des bestehenden TYPO3-Auftritts (innere-staerke.business) mit der 5-seitigen WebPilot Executive-Plattform ab Schweizer Servern.",
+        "subtitle": "Gegenüberstellung des bestehenden TYPO3-Auftritts (innere-staerke.business) mit der 5-seitigen FastSite Executive-Plattform ab Schweizer Servern.",
         "kpis_before": [
             ("Wartezeit beim Seitenaufruf", "377 ms (TYPO3 CMS)"),
             ("Bilder ohne Alt-Text", "10 von 14 Bildern (71 %)"),
@@ -1057,7 +1057,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
                 "score_after": "9.8 / 10.0",
                 "metric_before": "Nur 1 / 5 Server-Schutzregeln aktiv (nur X-Content-Type-Options)",
                 "desc_before": "X-Frame-Options, Content-Security-Policy und Referrer-Policy fehlen auf dem bisherigen Webserver.",
-                "metric_after": "4 / 4 WebPilot Sicherheits- & Datenschutz-Schutz aktiv · 100 % Schweizer Hosting Auslieferung",
+                "metric_after": "4 / 4 FastSite Sicherheits- & Datenschutz-Schutz aktiv · 100 % Schweizer Hosting Auslieferung",
                 "desc_after": "Gehärtete Auslieferung ohne CMS-Angriffsfläche und ohne externe Dritt-Tracker (CH-revDSG-konform).",
             },
             {
@@ -1068,7 +1068,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
                 "score_after": "9.7 / 10.0",
                 "metric_before": "Schwerfälliges TYPO3-Backend für Text- und Seminar-Updates",
                 "desc_before": "TYPO3 gehört zu den komplexesten Redaktionssystemen; kleine Anpassungen kosten im Alltag unnötig Zeit.",
-                "metric_after": "WebPilot Studio Cockpit v4.0 · Inhalte in 30 Sekunden selbst pflegen",
+                "metric_after": "FastSite Studio Cockpit v4.0 · Inhalte in 30 Sekunden selbst pflegen",
                 "desc_after": "Texte, Kundenstimmen und Bilder per Klick im Browser anpassen, geschützt durch den automatischen Sicherheits-Airbag.",
             },
         ],
@@ -1085,7 +1085,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
         "overall_before": "3.1 / 10.0",
         "overall_after": "9.8 / 10.0",
         "overall_delta": "+6.7 / 10.0",
-        "subtitle": "Gegenüberstellung der bestehenden Vereinswebseite (fcschlieren.ch) mit der WebPilot Vereins-Plattform für 33 Teams inkl. Team-Self-Service ab Schweizer Servern.",
+        "subtitle": "Gegenüberstellung der bestehenden Vereinswebseite (fcschlieren.ch) mit der FastSite Vereins-Plattform für 33 Teams inkl. Team-Self-Service ab Schweizer Servern.",
         "kpis_before": [
             ("Hintergrund-Programme & Wartezeit", "75 Skripte (31 extern) · 524 ms"),
             ("Überschriften im HTML", "0× H1 · 0× H2 auf Startseite"),
@@ -1168,7 +1168,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
                 "score_after": "9.8 / 10.0",
                 "metric_before": "31 externe Skript-Einbindungen · X-Frame-Options fehlt (3 / 5 Header)",
                 "desc_before": "Viele Drittskripte erschweren die Einhaltung des Schweizer Datenschutzgesetzes (CH-revDSG) gerade bei Junioren-Seiten.",
-                "metric_after": "4 / 4 WebPilot Sicherheits- & Datenschutz-Schutz aktiv · Lokale Assets ab Schweizer Servern",
+                "metric_after": "4 / 4 FastSite Sicherheits- & Datenschutz-Schutz aktiv · Lokale Assets ab Schweizer Servern",
                 "desc_after": "Saubere, trackerfreie Auslieferung ab Schweizer Edge-Infrastruktur mit vollem Header-Schutz.",
             },
             {
@@ -1179,7 +1179,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
                 "score_after": "9.9 / 10.0",
                 "metric_before": "Hoher manueller Pflegeaufwand beim Webmaster für 33 Mannschaften",
                 "desc_before": "Jedes neue Mannschaftsfoto und jede geänderte Trainingszeit muss einzeln beim Webmaster eingereicht und eingepflegt werden.",
-                "metric_after": "Dezentrales Smartphone Team-Update-Formular + WebPilot Studio Cockpit v4.0",
+                "metric_after": "Dezentrales Smartphone Team-Update-Formular + FastSite Studio Cockpit v4.0",
                 "desc_after": "Trainer liefern Kader, Trainingszeiten und Sponsoren in 2 Minuten per Handy ein; der Vorstand steuert alles zentral in 30 Sekunden.",
             },
         ],
@@ -1196,7 +1196,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
         "overall_before": "3.0 / 10.0",
         "overall_after": "9.8 / 10.0",
         "overall_delta": "+6.8 / 10.0",
-        "subtitle": "Gegenüberstellung der bestehenden ClubDesk-Webseite (scfulenbach.ch) mit der modernen WebPilot Vereins-Plattform für 14 Teams ab Schweizer Servern.",
+        "subtitle": "Gegenüberstellung der bestehenden ClubDesk-Webseite (scfulenbach.ch) mit der modernen FastSite Vereins-Plattform für 14 Teams ab Schweizer Servern.",
         "kpis_before": [
             ("ClubDesk Bilder-Flut", "100 Einzelbilder auf Startseite"),
             ("Hauptüberschrift (H1)", "0× H1 auf Startseite"),
@@ -1279,7 +1279,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
                 "score_after": "9.8 / 10.0",
                 "metric_before": "0 von 5 Server-Schutzregeln aktiv (keine X-Frame-Options, kein nosniff, kein HSTS)",
                 "desc_before": "Der bestehende Server liefert keinen einzigen der 5 geprüften Standard-Sicherheitsheader aus.",
-                "metric_after": "4 / 4 WebPilot Sicherheits- & Datenschutz-Schutz aktiv · Sichere Schweizer Auslieferung",
+                "metric_after": "4 / 4 FastSite Sicherheits- & Datenschutz-Schutz aktiv · Sichere Schweizer Auslieferung",
                 "desc_after": "Vollständiger Schutz gegen Clickjacking und MIME-Sniffing sowie 100 % CH-revDSG-konforme Datenhaltung.",
             },
             {
@@ -1290,7 +1290,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
                 "score_after": "9.9 / 10.0",
                 "metric_before": "Unflexible ClubDesk-Masken · Hoher Abstimmungsaufwand im Vorstand",
                 "desc_before": "Design- und Inhaltsanpassungen ausserhalb starrer Vereins-Tabellen sind in ClubDesk kaum möglich.",
-                "metric_after": "Smartphone Team-Update-Onboarding + WebPilot Studio Cockpit v4.0",
+                "metric_after": "Smartphone Team-Update-Onboarding + FastSite Studio Cockpit v4.0",
                 "desc_after": "Trainer reichen Updates per Handy ein; der Vorstand pflegt Sponsoren, News und Bilder in 30 Sekunden selbst.",
             },
         ],
@@ -1307,7 +1307,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
         "overall_before": "3.4 / 10.0",
         "overall_after": "9.8 / 10.0",
         "overall_delta": "+6.4 / 10.0",
-        "subtitle": "Gegenüberstellung der bestehenden Joomla-Webseite (fcattiswil.ch) mit der modernen WebPilot Vereins-Plattform für 14 Teams ab Schweizer Servern.",
+        "subtitle": "Gegenüberstellung der bestehenden Joomla-Webseite (fcattiswil.ch) mit der modernen FastSite Vereins-Plattform für 14 Teams ab Schweizer Servern.",
         "kpis_before": [
             ("Wartezeit beim Seitenaufruf", "727 ms (Joomla CMS)"),
             ("Skript-Einbindungen", "26 Skripte (22 extern)"),
@@ -1401,7 +1401,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
                 "score_after": "9.9 / 10.0",
                 "metric_before": "Verschachteltes Joomla-Administrationsmenü für Vorstandsmitglieder",
                 "desc_before": "Änderungen an Kaderlisten oder Sponsorenlogos erfordern Einarbeitung ins Joomla-Backend.",
-                "metric_after": "5-Blöcke Smartphone Team-Onboarding + WebPilot Studio Cockpit v4.0",
+                "metric_after": "5-Blöcke Smartphone Team-Onboarding + FastSite Studio Cockpit v4.0",
                 "desc_after": "Trainer reichen Team-Updates direkt per Handy ein; der Vorstand aktualisiert Inhalte in 30 Sekunden im Browser.",
             },
         ],
@@ -1418,7 +1418,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
         "overall_before": "3.3 / 10.0",
         "overall_after": "9.8 / 10.0",
         "overall_delta": "+6.5 / 10.0",
-        "subtitle": "Gegenüberstellung der bisherigen WordPress-Seite (her11.ch) mit dem 6-seitigen WebPilot Marken-Auftritt inkl. Studio Cockpit v4.0 ab Schweizer Servern.",
+        "subtitle": "Gegenüberstellung der bisherigen WordPress-Seite (her11.ch) mit dem 6-seitigen FastSite Marken-Auftritt inkl. Studio Cockpit v4.0 ab Schweizer Servern.",
         "kpis_before": [
             ("Wartezeit beim Seitenaufruf", "1'112 ms (WordPress)"),
             ("Seitentitel & H1", "Fremdtitel «JeMi...» · 0× H1"),
@@ -1501,7 +1501,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
                 "score_after": "9.8 / 10.0",
                 "metric_before": "11 externe Skripte · 3 von 5 Server-Schutzregeln fehlen (nosniff, X-Frame, Referrer)",
                 "desc_before": "Fehlende Schutzheader und externe WordPress-Abhängigkeiten.",
-                "metric_after": "4 / 4 WebPilot Sicherheits- & Datenschutz-Schutz aktiv · Lokale Assets ab Schweizer Servern",
+                "metric_after": "4 / 4 FastSite Sicherheits- & Datenschutz-Schutz aktiv · Lokale Assets ab Schweizer Servern",
                 "desc_after": "Vollständig geschützte Auslieferung ohne Drittanbieter-Tracking (100 % CH-revDSG-konform).",
             },
             {
@@ -1512,7 +1512,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
                 "score_after": "9.8 / 10.0",
                 "metric_before": "Zeitaufwendige Pflege im WordPress-Page-Builder",
                 "desc_before": "Neue Lookbook-Bilder, Partner-Logos oder Programm-Inhalte erfordern manuelle Layout-Arbeit im CMS.",
-                "metric_after": "WebPilot Studio Cockpit v4.0 · Volle Eigenregie in 30 Sekunden",
+                "metric_after": "FastSite Studio Cockpit v4.0 · Volle Eigenregie in 30 Sekunden",
                 "desc_after": "Bilder, Texte und ganze Sektionen auf allen 6 Seiten mit einem Klick und Sicherheits-Airbag selbst tauschen.",
             },
         ],
@@ -1529,7 +1529,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
         "overall_before": "3.5 / 10.0",
         "overall_after": "9.8 / 10.0",
         "overall_delta": "+6.3 / 10.0",
-        "subtitle": "Gegenüberstellung des bestehenden Auftritts (hochuli-schlossrued.ch / hochuli-gruppe.ch) mit der 5-Sparten WebPilot-Plattform inkl. Mulden-Rechner ab Schweizer Servern.",
+        "subtitle": "Gegenüberstellung des bestehenden Auftritts (hochuli-schlossrued.ch / hochuli-gruppe.ch) mit der 5-Sparten FastSite-Plattform inkl. Mulden-Rechner ab Schweizer Servern.",
         "kpis_before": [
             ("SSL auf hochuli-schlossrued.ch", "Port 443 Connection Refused"),
             ("Hauptüberschrift (H1)", "0× H1 auf Startseite"),
@@ -1612,7 +1612,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
                 "score_after": "9.8 / 10.0",
                 "metric_before": "HTTPS Port 443 Fehler auf hochuli-schlossrued.ch · 28 externe Skripte",
                 "desc_before": "Der direkte HTTPS-Aufruf von www.hochuli-schlossrued.ch wird vom Server abgewiesen (Connection Refused).",
-                "metric_after": "Durchgängiges SSL/HTTPS ab Schweizer Servern · 4 / 4 WebPilot Sicherheits- & Datenschutz-Schutz",
+                "metric_after": "Durchgängiges SSL/HTTPS ab Schweizer Servern · 4 / 4 FastSite Sicherheits- & Datenschutz-Schutz",
                 "desc_after": "Sichere, verschlüsselte Auslieferung mit nosniff, X-Frame-Options, XSS-Protection und lokaler Asset-Haltung (CH-revDSG).",
             },
             {
@@ -1623,7 +1623,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
                 "score_after": "9.8 / 10.0",
                 "metric_before": "Abhängigkeit vom klassischen CMS bei neuen Referenzfotos & Immobilien",
                 "desc_before": "Neue Baustellenbilder oder Immobilien-Objekte bleiben im Tagesgeschäft oft liegen, weil das CMS zu umständlich ist.",
-                "metric_after": "WebPilot Studio Cockpit v4.0 · Baustellenfotos in 30 Sekunden tauschen",
+                "metric_after": "FastSite Studio Cockpit v4.0 · Baustellenfotos in 30 Sekunden tauschen",
                 "desc_after": "1-Klick-Bildertausch, Text-Editor und KI-Sektions-Assistent mit deterministischem Sicherheits-Airbag.",
             },
         ],
@@ -1640,7 +1640,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
         "overall_before": "1.9 / 10.0",
         "overall_after": "9.8 / 10.0",
         "overall_delta": "+7.9 / 10.0",
-        "subtitle": "Schonungslose Bestandsanalyse des aktuellen GoHighLevel-Funnels (imp-marketing.ch) im Vergleich zur authentischen Schweizer WebPilot-Neuaufbereitung ab Schweizer Servern.",
+        "subtitle": "Schonungslose Bestandsanalyse des aktuellen GoHighLevel-Funnels (imp-marketing.ch) im Vergleich zur authentischen Schweizer FastSite-Neuaufbereitung ab Schweizer Servern.",
         "kpis_before": [
             ("Startseiten-<title> & Meta", "FEHLT KOMPLETT (0 Zeichen)"),
             ("Englische Dummy-Leichen", "6× Jane/John Doe · [Your Agency Name]"),
@@ -1723,7 +1723,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
                 "score_after": "9.8 / 10.0",
                 "metric_before": "0 von 5 Server-Schutzregeln aktiv · US-Datentransfers (msgsndr.com / filesafe.space)",
                 "desc_before": "Weder X-Content-Type-Options noch X-Frame-Options oder HSTS sind gesetzt; sämtliche Medien laden direkt aus US-Clouds.",
-                "metric_after": "4 / 4 WebPilot Sicherheits- & Datenschutz-Schutz aktiv · 100 % lokale Assets ab Schweizer Servern",
+                "metric_after": "4 / 4 FastSite Sicherheits- & Datenschutz-Schutz aktiv · 100 % lokale Assets ab Schweizer Servern",
                 "desc_after": "Volle Einhaltung des Schweizer Datenschutzgesetzes (CH-revDSG) ohne US-Funnel-Tracking.",
             },
             {
@@ -1734,7 +1734,7 @@ PROJECTS_DATA: Dict[str, Dict[str, Any]] = {
                 "score_after": "9.8 / 10.0",
                 "metric_before": "Fehleranfälliger GoHighLevel Funnel-Builder ohne Qualitäts-Airbag",
                 "desc_before": "Beim Kopieren von Funnel-Seiten blieben unbemerkt «Thank you»-Seitentitel, «Abschnitt folgt bald» und englische FAQ-Blöcke online stehen.",
-                "metric_after": "WebPilot Studio Cockpit v4.0 mit deterministischem Sicherheits-Airbag",
+                "metric_after": "FastSite Studio Cockpit v4.0 mit deterministischem Sicherheits-Airbag",
                 "desc_after": "Texte, Referenzen und Bilder in 30 Sekunden selbst anpassen, der integrierte Airbag blockiert Platzhalter und SEO-Fehler automatisch vor dem Publizieren.",
             },
         ],
@@ -1966,11 +1966,11 @@ def render_report_html(data: Dict[str, Any]) -> str:
         "{{OVERALL_AFTER}}": _esc(data["overall_after"]),
         "{{OVERALL_DELTA}}": _esc(data["overall_delta"]),
         "{{SUBTITLE_TEXT}}": _esc(data["subtitle"]),
-        "{{PDF_URL}}": _esc(f"https://vorschau.magnet-xs.ch/reports/{slug}-vorher-nachher-report.pdf"),
-        "{{HTML_URL}}": _esc(f"https://vorschau.magnet-xs.ch/reports/{slug}-vorher-nachher-report.html"),
-        "{{V2_URL}}": _esc(f"https://vorschau.magnet-xs.ch/{slug}-v2/"),
-        "{{VOLLVERSION_URL}}": _esc(f"https://vorschau.magnet-xs.ch/{slug}-vollversion/"),
-        "{{COCKPIT_URL}}": _esc(f"https://vorschau.magnet-xs.ch/{slug}-vollversion/cockpit?token={slug}2026"),
+        "{{PDF_URL}}": _esc(f"https://vorschau.fastsite.ch/reports/{slug}-vorher-nachher-report.pdf"),
+        "{{HTML_URL}}": _esc(f"https://vorschau.fastsite.ch/reports/{slug}-vorher-nachher-report.html"),
+        "{{V2_URL}}": _esc(f"https://vorschau.fastsite.ch/{slug}-v2/"),
+        "{{VOLLVERSION_URL}}": _esc(f"https://vorschau.fastsite.ch/{slug}-vollversion/"),
+        "{{COCKPIT_URL}}": _esc(f"https://vorschau.fastsite.ch/{slug}-vollversion/cockpit?token={slug}2026"),
         "{{KPI_BEFORE_HTML}}": "\n".join(kpi_before_parts),
         "{{KPI_AFTER_HTML}}": "\n".join(kpi_after_parts),
         "{{HIGHLIGHTS_HTML}}": "\n".join(highlights_parts),
@@ -2137,7 +2137,7 @@ def generate_reports(target_slugs: List[str], source_url: str = "", company: str
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="WebPilot Vorher/Nachher-Beweis-Report Generator (HTML & PDF)")
+    parser = argparse.ArgumentParser(description="FastSite Vorher/Nachher-Beweis-Report Generator (HTML & PDF)")
     parser.add_argument("--all", action="store_true", help="Generiert alle Standard-Reports")
     parser.add_argument("--slug", type=str, default="", help="Einzelner Mandanten-Slug (z. B. die-schule)")
     parser.add_argument("--legacy-scan", type=str, default="", help="Fuehrt die reine Python-Fakten-Kurzdiagnose (DISABLE_TELEMETRY=1) fuer eine URL aus")

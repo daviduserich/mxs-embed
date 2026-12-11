@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-WebPilot Unified Compiler (compile_site.py)
+FastSite Unified Compiler (compile_site.py)
 ===========================================
 Führt das ACP-Standard-Paradigma (data-i18n für UI-Strings, data-slot für Mandanten-Daten)
 in einem einzigen deterministischen Edge-Compiler zusammen.
@@ -255,7 +255,7 @@ def compile_site_dir(site_dir: Path, lang: str = "de", dry_run: bool = False) ->
         except Exception as seo_ex:
             total_stats["seo_geo_error"] = str(seo_ex)
 
-    # 7. WebPilot Bilder- & Cloudflare-Asset-Katalog (BILDER_VERZEICHNIS.md, bilder.json & Master-Katalog)
+    # 7. FastSite Bilder- & Cloudflare-Asset-Katalog (BILDER_VERZEICHNIS.md, bilder.json & Master-Katalog)
     if not dry_run:
         try:
             from webpilot_asset_catalog import update_asset_catalog
@@ -269,7 +269,7 @@ def compile_site_dir(site_dir: Path, lang: str = "de", dry_run: bool = False) ->
 
 
 def main():
-    parser = argparse.ArgumentParser(description="WebPilot i18n & Slot Unified Compiler")
+    parser = argparse.ArgumentParser(description="FastSite i18n & Slot Unified Compiler")
     parser.add_argument("--site", "--slug", dest="site", help="Site-Ordner oder Slug (z.B. hochuli, preview-hochuli, her11)")
     parser.add_argument("--lang", default="de", help="Sprache (de, fr, en)")
     parser.add_argument("--all", action="store_true", help="Alle Mandanten kompilieren")

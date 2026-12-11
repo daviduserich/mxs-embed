@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Generator-First WebPilot Showcase für Wüest + Paneduro («Innere Stärke entwickeln»)
+Generator-First FastSite Showcase für Wüest + Paneduro («Innere Stärke entwickeln»)
 URL: https://www.innere-staerke.business/
 Erzeugt deterministisch beide Varianten:
   1. Komplettversion: preview-innere-staerke/ (index.html, angebot.html, ueber-uns.html, referenzen.html, kontakt.html + before.json)
@@ -288,10 +288,10 @@ base_company_data = {
     "work_category_label": "Coaching, Workshops & Referenzen",
     "studio_title": "WEBPILOT STUDIO",
     "is_website_studio": True,
-    "host_url": "https://vorschau.magnet-xs.ch/innere-staerke-vollversion/cockpit?token=innerestaerke2026",
-    "host_jobs_url": "https://vorschau.magnet-xs.ch/innere-staerke-vollversion/",
+    "host_url": "https://vorschau.fastsite.ch/innere-staerke-vollversion/cockpit?token=innerestaerke2026",
+    "host_jobs_url": "https://vorschau.fastsite.ch/innere-staerke-vollversion/",
     "copyright": "© 2026 Nino Paneduro GmbH (Wüest + Paneduro · Businesspark Sursee). Alle Rechte vorbehalten.",
-    "hosting_status": "Live-Betrieb & Hosting: Schweizer Edge · WebPilot Studio v4.0",
+    "hosting_status": "Live-Betrieb & Hosting: Schweizer Edge · FastSite Studio v4.0",
     "linkedin_profile": "https://www.linkedin.com/company/mentalfitnesscenter/",
     "facebook_profile": "https://www.facebook.com/groups/mentalfitnesscenter/"
 }
@@ -299,7 +299,7 @@ base_company_data = {
 (V1_DIR / "company.json").write_text(json.dumps(base_company_data, indent=2, ensure_ascii=False), encoding="utf-8")
 v1_config = dict(base_company_data)
 v1_config.update({
-    "preview_url": "https://vorschau.magnet-xs.ch/innere-staerke-vollversion/",
+    "preview_url": "https://vorschau.fastsite.ch/innere-staerke-vollversion/",
     "cockpit_token": "innerestaerke2026",
     "template": "executive-coaching-flagship-v1",
     "pages": ["index.html", "angebot.html", "ueber-uns.html", "referenzen.html", "kontakt.html"]
@@ -320,13 +320,13 @@ v2_company = dict(base_company_data)
 v2_company.update({
     "slug": "innere-staerke-v2",
     "name": "Wüest + Paneduro (Zeigeversion)",
-    "host_url": "https://vorschau.magnet-xs.ch/innere-staerke-v2/cockpit?token=innerestaerke2026",
-    "host_jobs_url": "https://vorschau.magnet-xs.ch/innere-staerke-v2/"
+    "host_url": "https://vorschau.fastsite.ch/innere-staerke-v2/cockpit?token=innerestaerke2026",
+    "host_jobs_url": "https://vorschau.fastsite.ch/innere-staerke-v2/"
 })
 (V2_DIR / "company.json").write_text(json.dumps(v2_company, indent=2, ensure_ascii=False), encoding="utf-8")
 v2_config = dict(v2_company)
 v2_config.update({
-    "preview_url": "https://vorschau.magnet-xs.ch/innere-staerke-v2/",
+    "preview_url": "https://vorschau.fastsite.ch/innere-staerke-v2/",
     "cockpit_token": "innerestaerke2026",
     "template": "executive-coaching-preview-v2",
     "pages": ["index.html", "kontakt.html"]

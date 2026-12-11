@@ -3,12 +3,12 @@
 """
 inject_partner_attribution.py – Zentraler Partner-Attributions- & Vorschau-Modal-Baustein
 ===========================================================================================
-Stattet alle WebPilot-Showcases (preview-fcschlieren, preview-fcschlieren-v2,
+Stattet alle FastSite-Showcases (preview-fcschlieren, preview-fcschlieren-v2,
 preview-scfulenbach, preview-fcattiswil, preview-her11, preview-hochuli) idempotent aus mit:
   1. Platzierung A (Direkt unterhalb des 3-Schritte Smart-Anfrage-Formulars auf kontakt.html):
-     Edle Partner-Empfehlungs-Leiste ("Powered by WebPilot · Beratung & Umsetzung: ...")
+     Edle Partner-Empfehlungs-Leiste ("Powered by FastSite · Beratung & Umsetzung: ...")
   2. Platzierung B (Im Footer jeder Unterseite in .footer-bottom):
-     Klickbarer Partner-Button ("Powered by WebPilot · Partner: ... · Kontakt & Infos")
+     Klickbarer Partner-Button ("Powered by FastSite · Partner: ... · Kontakt & Infos")
   3. Partner-Visitenkarten- & 15-Sekunden-Vorschau-Modal (#wpPartnerModal):
      - Teil 1: Direkte Partner-Visitenkarte mit 3 Direkt-Buttons (WhatsApp, Anruf, E-Mail)
      - Teil 2: 15-Sekunden-Schnellanfrage -> POST /api/lead-submit (client_slug: "webpilot_partner")
@@ -698,7 +698,7 @@ def build_partner_bar_html(partner: dict, cfg: dict) -> str:
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
               </span>
               <div class="wp-partner-attr-text">
-                <div class="wp-partner-attr-title">Powered by WebPilot · {role_prefix}: {p_name} ({p_short})</div>
+                <div class="wp-partner-attr-title">Powered by FastSite · {role_prefix}: {p_name} ({p_short})</div>
                 <p class="wp-partner-attr-sub">Gefällt Ihnen dieser moderne Webauftritt oder der 3-Schritte Smart-Anfrage-Assistent?</p>
               </div>
             </div>
@@ -716,7 +716,7 @@ def build_partner_footer_html(partner: dict) -> str:
     return f"""{FOOTER_START}
         <button type="button" class="wp-partner-footer-btn" data-studio-ignore="true" onclick="wpOpenPartnerModal('footer')">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          <span>Powered by WebPilot · Partner: {p_name} ({p_short}) · Kontakt &amp; Infos</span>
+          <span>Powered by FastSite · Partner: {p_name} ({p_short}) · Kontakt &amp; Infos</span>
         </button>
         {FOOTER_END}"""
 
@@ -734,10 +734,10 @@ def build_partner_modal_html(partner: dict, cfg: dict) -> str:
     entity_hint = cfg["entity_hint"]
 
     wa_text = urllib.parse.quote(
-        f"Guten Tag {p_name}, ich habe den WebPilot-Auftritt von {site_label} gesehen und interessiere mich für einen unverbindlichen Vorschau-Entwurf / eine Smart-Anfrage-Zentrale."
+        f"Guten Tag {p_name}, ich habe den FastSite-Auftritt von {site_label} gesehen und interessiere mich für einen unverbindlichen Vorschau-Entwurf / eine Smart-Anfrage-Zentrale."
     )
     wa_href = f"{partner['whatsapp_url']}?text={wa_text}"
-    mail_subj = urllib.parse.quote(f"Anfrage WebPilot Vorschau-Entwurf (gesehen auf {site_label})")
+    mail_subj = urllib.parse.quote(f"Anfrage FastSite Vorschau-Entwurf (gesehen auf {site_label})")
     mail_href = f"mailto:{p_email}?subject={mail_subj}"
 
     return f"""
@@ -747,7 +747,7 @@ def build_partner_modal_html(partner: dict, cfg: dict) -> str:
       <div class="wp-partner-modal-head">
         <div>
           <span class="wp-partner-modal-kicker">WEBPILOT PARTNER-KONTAKT · {p_agency.upper()}</span>
-          <h3 class="wp-partner-modal-title" id="wpPartnerModalTitle">WebPilot Partner-Kontakt · Eigene Webseite oder Smart-Anfrage modernisieren</h3>
+          <h3 class="wp-partner-modal-title" id="wpPartnerModalTitle">FastSite Partner-Kontakt · Eigene Webseite oder Smart-Anfrage modernisieren</h3>
         </div>
         <button type="button" class="wp-partner-modal-close" aria-label="Partner-Dialog schliessen" onclick="wpClosePartnerModal()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -787,7 +787,7 @@ def build_partner_modal_html(partner: dict, cfg: dict) -> str:
       <div class="wp-partner-form-box">
         <div class="wp-partner-form-title">15-Sekunden-Schnellanfrage: Unverbindlicher Vorschau-Entwurf</div>
         <p class="wp-partner-form-sub">
-          Geben Sie Ihre bestehende Webseiten-URL oder den Namen Ihres Vereins / Betriebs an. {p_name} ({p_short}) zeigt Ihnen unverbindlich, wie Ihr moderner WebPilot-Auftritt aussieht.
+          Geben Sie Ihre bestehende Webseiten-URL oder den Namen Ihres Vereins / Betriebs an. {p_name} ({p_short}) zeigt Ihnen unverbindlich, wie Ihr moderner FastSite-Auftritt aussieht.
         </p>
 
         <form id="wpPartnerLeadForm" onsubmit="return wpSubmitPartnerLead(event)" novalidate>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-build_team_onboarding_form.py – Generator für das WebPilot «Mannschafts-Daten & Kader-Einreichungs-Formular»
+build_team_onboarding_form.py – Generator für das FastSite «Mannschafts-Daten & Kader-Einreichungs-Formular»
 =============================================================================================================
 Liest das Quell-Template `templates/team-update-src.html` (#UI-08) und erzeugt für unsere Fussball-Showcases
 jeweils die massgeschneiderte, in den echten Vereinsfarben & mit dem echten Vereinswappen gebrandete Seite

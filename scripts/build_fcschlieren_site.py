@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Builds the complete 3-page WebPilot showcase for FC Schlieren (preview-fcschlieren):
+Builds the complete 3-page FastSite showcase for FC Schlieren (preview-fcschlieren):
   - index.html (Das Vereins-Flaggschiff mit 100% Original-Daten & allen 11 Sponsoren)
   - herren-1.html (Die Beispiel-Team-Seite Herren 1 & Frauen 1 + 33-Teams-Matrix + Blaupausen-Modal)
   - kontakt.html (Die zentrale Vereins-, Probetraining-, Spielbetriebs- & Sponsoring-Zentrale)
@@ -45,7 +45,7 @@ config_data = {
     "name": "FC Schlieren",
     "company_name": "FC Schlieren",
     "domain": "fcschlieren.ch",
-    "preview_url": "https://vorschau.magnet-xs.ch/fcschlieren-vollversion/",
+    "preview_url": "https://vorschau.fastsite.ch/fcschlieren-vollversion/",
     "cockpit_token": "fcschlieren2026",
     "template": "sports-club-flagship-v1",
     "pages": ["index.html", "herren-1.html", "kontakt.html"]

@@ -148,7 +148,7 @@ function acpGetActivePreviewUrl() {
   var iframe = document.getElementById("acp-widget-viewport");
   var profileSlug = (typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.slug) ? ACP_CLIENT_PROFILE.slug : "";
   var clientSlug = acpResolveActiveClientSlug() || profileSlug;
-  var cleanClient = (window.location.origin.indexOf("vorschau.magnet-xs.ch") !== -1) ? acpGetVorschauClientSlug(clientSlug) : clientSlug.replace("preview-", "");
+  var cleanClient = (window.location.hostname.indexOf("vorschau.") === 0) ? acpGetVorschauClientSlug(clientSlug) : clientSlug.replace("preview-", "");
 
   var targetFile = "index.html";
   var job = (typeof getActiveJob === "function") ? getActiveJob() : null;
@@ -161,7 +161,7 @@ function acpGetActivePreviewUrl() {
   var cleanPage = targetFile.replace(/\.html$/, "");
   if (cleanPage === "index") cleanPage = "";
 
-  var isDirectHost = (window.location.origin.indexOf("vorschau.magnet-xs.ch") !== -1);
+  var isDirectHost = (window.location.hostname.indexOf("vorschau.") === 0);
   var url = "";
 
   if (isDirectHost) {
@@ -859,10 +859,10 @@ function acpUpdateStageForJob(job) {
   var stagePill = document.getElementById("acp-stage-client-pill");
   var profileSlug = (typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.slug) ? ACP_CLIENT_PROFILE.slug : "";
   var subfolder = job.folder || profileSlug || ((job.firma && job.firma.indexOf("Zurbuchen") !== -1) ? "zurbuchen" : "hiltbrand");
-  var cleanClient = (window.location.origin.indexOf("vorschau.magnet-xs.ch") !== -1) ? acpGetVorschauClientSlug(subfolder) : (profileSlug.replace("preview-", "") || subfolder.replace("preview-", ""));
+  var cleanClient = (window.location.hostname.indexOf("vorschau.") === 0) ? acpGetVorschauClientSlug(subfolder) : (profileSlug.replace("preview-", "") || subfolder.replace("preview-", ""));
   var edgePreviewUrl = job.edge_url || ("https://embed.magnet-xs.ch/" + subfolder + "/" + job.datei);
 
-  var isDirectHost = (window.location.origin.indexOf("vorschau.magnet-xs.ch") !== -1);
+  var isDirectHost = (window.location.hostname.indexOf("vorschau.") === 0);
   var cleanPage = (job.datei || "index.html").replace(/\.html$/, "");
   if (cleanPage === "index") cleanPage = "";
 

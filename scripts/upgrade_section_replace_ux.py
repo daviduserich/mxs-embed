@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-WebPilot Studio Section Replace UX Upgrade (upgrade_section_replace_ux.py)
+FastSite Studio Section Replace UX Upgrade (upgrade_section_replace_ux.py)
 ========================================================================
 Behebt das Problem der modalen Sichtbarkeit (opacity: 0 durch fehlende .is-open Klasse)
 und implementiert Davids gewünschte "Text ist drin -> Klicken absenden" Experience:
@@ -449,7 +449,7 @@ function acpSubmitReplaceSection() {
     SCRIPT_JS.write_text(content, encoding="utf-8")
 
 def main():
-    print("Starte Upgrade der WebPilot Studio Section Replace UX...")
+    print("Starte Upgrade der FastSite Studio Section Replace UX...")
     update_cockpit_app_html()
     update_cockpit_script_js()
     print("Upgrade erfolgreich durchgeführt!")

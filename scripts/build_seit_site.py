@@ -7,9 +7,9 @@ Quell-URL: https://clean-equipe.ch/
 
 Erzeugt beide Versionen nach dem 3-Stufen «Source Visual DNA & Design-Sommelier»-Standard (#UI-16):
 - Vollversion:  /home/brainuser/workspaces/mxs-embed/preview-seit
-                Live-URL: https://vorschau.magnet-xs.ch/seit-vollversion/ (5 Seiten + Studio Cockpit v4.0 + Light)
+                Live-URL: https://vorschau.fastsite.ch/seit-vollversion/ (5 Seiten + Studio Cockpit v4.0 + Light)
 - Zeigeversion: /home/brainuser/workspaces/mxs-embed/preview-seit-v2
-                Live-URL: https://vorschau.magnet-xs.ch/seit-v2/ (Startseite + 3-Schritte-Kontakt + #wpBlueprintModal)
+                Live-URL: https://vorschau.fastsite.ch/seit-v2/ (Startseite + 3-Schritte-Kontakt + #wpBlueprintModal)
 
 Regel-Konformitaet:
 - UI-LAYOUT-RULES.md (Canary: UI-LAYOUT-2026-V1, #UI-01, #UI-02, #UI-10, #UI-13, #UI-14, #UI-16, #UI-22, #UI-23)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-WebPilot Client Intake & Gap-Closing Engine (onboard_client.py)
+FastSite Client Intake & Gap-Closing Engine (onboard_client.py)
 ==============================================================
 Vollautomatisierter Pre-Scraper & Provisioning-Engine für Neukunden:
 1. Web-Crawl der bestehenden Domain (Metadaten, Logo, Mail, Telefon, Social Media)
@@ -224,7 +224,7 @@ def lookup_zefix(company_name: str) -> dict:
     
     url = "https://www.zefix.admin.ch/ZefixREST/api/v1/firm/search"
     payload = json.dumps({"name": clean_query, "languageKey": "de", "maxEntries": 5}).encode("utf-8")
-    headers = {"Content-Type": "application/json", "User-Agent": "WebPilot-Ingestion/2.0"}
+    headers = {"Content-Type": "application/json", "User-Agent": "FastSite-Ingestion/2.0"}
 
     zefix_data = {
         "verified": False,
@@ -432,7 +432,7 @@ def provision_client(domain: str, name: str = "", slug: str = "", city: str = ""
         name = clean_domain.split(".")[0].capitalize()
 
     print(f"\n=======================================================")
-    print(f"🚀 [WebPilot Intake Engine] Initialisiere Mandant: {name} ({slug})")
+    print(f"🚀 [FastSite Intake Engine] Initialisiere Mandant: {name} ({slug})")
     print(f"=======================================================\n")
 
     # 1. Webseiten-Crawl
@@ -591,7 +591,7 @@ def provision_client(domain: str, name: str = "", slug: str = "", city: str = ""
 
 
 def main():
-    parser = argparse.ArgumentParser(description="WebPilot Automated Client Intake & Gap-Closing Engine")
+    parser = argparse.ArgumentParser(description="FastSite Automated Client Intake & Gap-Closing Engine")
     parser.add_argument("--domain", required=True, help="Domain des Kunden (z.B. hiltbrand-ag.ch)")
     parser.add_argument("--name", default="", help="Optionaler Firmenname (wird sonst aus Zefix/Webseite ermittelt)")
     parser.add_argument("--slug", default="", help="Optionaler Ordner-Slug (z.B. preview-hiltbrand)")

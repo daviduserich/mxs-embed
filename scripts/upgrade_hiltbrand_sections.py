@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-WebPilot Hiltbrand Section Upgrade Engine (v3.4.1)
+FastSite Hiltbrand Section Upgrade Engine (v3.4.1)
 ==================================================
 Upgrade der Hiltbrand HTML-Stelleninserate auf standardisierte data-section Attribute:
 - Hiltbrand_Dachdecker_Pragmatisch.html (Live-Widget)

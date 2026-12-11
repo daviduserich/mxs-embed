@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Generator für die WebPilot-Referenz-Aufbereitung von joma-solar.ch (JOMA Solar GmbH, Wettingen AG):
+Generator für die FastSite-Referenz-Aufbereitung von joma-solar.ch (JOMA Solar GmbH, Wettingen AG):
 - Variante 1 (Vollversion): /home/brainuser/workspaces/mxs-embed/preview-joma
-  Live-URL: https://vorschau.magnet-xs.ch/joma-vollversion/ (5 voll ausgebaute Seiten + Studio Cockpit v4.0)
+  Live-URL: https://vorschau.fastsite.ch/joma-vollversion/ (5 voll ausgebaute Seiten + Studio Cockpit v4.0)
 - Variante 2 (Zeigeversion / Vorschau-Entwurf): /home/brainuser/workspaces/mxs-embed/preview-joma-v2
-  Live-URL: https://vorschau.magnet-xs.ch/joma-v2/ (2 ausgearbeitete Beispiel-Seiten: Startseite inkl. Solar-Rechner + 3-Schritte Smart-Anfrage,
+  Live-URL: https://vorschau.fastsite.ch/joma-v2/ (2 ausgearbeitete Beispiel-Seiten: Startseite inkl. Solar-Rechner + 3-Schritte Smart-Anfrage,
   plus anschauliche Themenbereich-Vorschaukarten für die 3 weiteren Unterseiten).
 
 Strikt nach:

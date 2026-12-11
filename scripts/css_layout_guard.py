@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-WebPilot Multi-Page CSS & Layout Parity Guard (css_layout_guard.py)
+FastSite Multi-Page CSS & Layout Parity Guard (css_layout_guard.py)
 ===================================================================
 Verhindert deterministisch:
 1. Unbalancierte geschweifte Klammern { / } in <style>-Blöcken und @media-Queries (Root Cause #061).

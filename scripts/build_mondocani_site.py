@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Generator für die WebPilot-Referenz-Aufbereitung von mondocani.ch (MONDOCANI · Die mobile Hundeschule · Dorette Sieber, Flumenthal / Solothurn & Trainingsplatz Derendingen):
+Generator für die FastSite-Referenz-Aufbereitung von mondocani.ch (MONDOCANI · Die mobile Hundeschule · Dorette Sieber, Flumenthal / Solothurn & Trainingsplatz Derendingen):
 - Variante 1 (Vollversion): /home/brainuser/workspaces/mxs-embed/preview-mondocani
-  Live-URL: https://vorschau.magnet-xs.ch/mondocani-vollversion/ (5 voll ausgebaute Seiten + Studio Cockpit v4.0)
+  Live-URL: https://vorschau.fastsite.ch/mondocani-vollversion/ (5 voll ausgebaute Seiten + Studio Cockpit v4.0)
 - Variante 2 (Zeigeversion / Vorschau-Entwurf): /home/brainuser/workspaces/mxs-embed/preview-mondocani-v2
-  Live-URL: https://vorschau.magnet-xs.ch/mondocani-v2/ (2 ausgearbeitete Beispiel-Seiten: Startseite inkl. Mensch-Hund-Angebotsfinder + 3-Schritte Smart-Anfrage,
+  Live-URL: https://vorschau.fastsite.ch/mondocani-v2/ (2 ausgearbeitete Beispiel-Seiten: Startseite inkl. Mensch-Hund-Angebotsfinder + 3-Schritte Smart-Anfrage,
   plus transparente Themenbereich-Vorschaukarten für die 3 weiteren Unterseiten).
 
 Strikt nach:

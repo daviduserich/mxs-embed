@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-WebPilot Metadata & Semantic Slot Compiler (sync_company_slots.py)
+FastSite Metadata & Semantic Slot Compiler (sync_company_slots.py)
 ===================================================================
 Zentraler Compiler zur blitzschnellen Aktualisierung von Firmen-, Kontakt-
-und Footer-Metadaten über alle HTML-Dateien eines WebPilot-Mandanten.
+und Footer-Metadaten über alle HTML-Dateien eines FastSite-Mandanten.
 
 Doktrin: Single Source of Truth
 - Alle Stammdaten liegen exklusiv in 'company.json' im jeweiligen Mandanten-Ordner.
@@ -126,7 +126,7 @@ def update_html_slots(html: str, data: dict) -> tuple[str, int, list]:
 
 
 def sync_site(site_dir: Path, set_fields: dict = None, dry_run: bool = False) -> dict:
-    """Synchronisiert eine einzelne WebPilot-Instanz."""
+    """Synchronisiert eine einzelne FastSite-Instanz."""
     config_file = site_dir / "company.json"
     if not config_file.exists():
         return {"success": False, "error": f"Keine company.json in {site_dir} gefunden."}
@@ -185,7 +185,7 @@ def sync_site(site_dir: Path, set_fields: dict = None, dry_run: bool = False) ->
 
 def main():
     parser = argparse.ArgumentParser(
-        description="WebPilot Semantic Slot & Metadata Sync Engine",
+        description="FastSite Semantic Slot & Metadata Sync Engine",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("--site", help="Name des Site-Ordners (z.B. webpilot, preview-hiltbrand)")

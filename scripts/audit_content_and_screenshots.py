@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-WebPilot Adversarial Content & Screenshot Auditor (Vorher-vs.-Nachher Fakten-, Text- & Vision-Pruefmaschine)
+FastSite Adversarial Content & Screenshot Auditor (Vorher-vs.-Nachher Fakten-, Text- & Vision-Pruefmaschine)
 ============================================================================================================
-Prueft fertige WebPilot-Vorschauen vor Kundenabgabe in 3 Stufen:
+Prueft fertige FastSite-Vorschauen vor Kundenabgabe in 3 Stufen:
   1. Deterministischer Fakten-, Zahlen-, Preis- & Begriffs-Diff gegen das gecrawlte Original
   2. Unbestechlicher Text- & Fakten-Staatsanwalt (OpenRouter LLM: anthropic/claude-sonnet-5.5)
   3. Multimodaler Full-Page Screenshot-Kritiker (Playwright + OpenRouter Vision: google/gemini-3.8-flash)
@@ -122,7 +122,7 @@ def openrouter_chat(api_key: str, model: str, messages: List[Dict[str, Any]], ma
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
             "HTTP-Referer": "https://webpilot.magnet-xs.ch",
-            "X-Title": "WebPilot Adversarial Auditor",
+            "X-Title": "FastSite Adversarial Auditor",
         },
     )
     with urllib.request.urlopen(req, timeout=180) as r:
@@ -237,7 +237,7 @@ fs.writeFileSync({json.dumps(str(manifest_out))}, JSON.stringify(manifest, null,
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="WebPilot Adversarial Vorher/Nachher Text-, Fakten- & Screenshot-Auditor")
+    ap = argparse.ArgumentParser(description="FastSite Adversarial Vorher/Nachher Text-, Fakten- & Screenshot-Auditor")
     ap.add_argument("--site", required=True, help="z. B. preview-autohauser-v2")
     ap.add_argument("--source-json", default="", help="Optionales Scrape-JSON der Original-Website(s)")
     ap.add_argument("--source-urls", nargs="*", default=[], help="Original-URLs fuer den Vorher-Vergleich")

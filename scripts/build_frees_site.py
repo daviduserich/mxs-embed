@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Generator-First WebPilot Showcase für Free's · Studio für Textildesign, Textildruck & Stickerei
+Generator-First FastSite Showcase für Free's · Studio für Textildesign, Textildruck & Stickerei
 URL: https://www.frees.ch/
 Erzeugt deterministisch beide Varianten:
   1. Komplettversion: preview-frees/ (index.html, dienstleistungen.html, textilsortiment.html, profil.html, kontakt.html + before.json + cockpit.html)
@@ -156,15 +156,15 @@ COMMON_COMPANY = {
     "studio_title": "WEBPILOT STUDIO",
     "is_website_studio": True,
     "copyright": "© 2026 Free's Stefan Fritschi (CH-5443 Niederrohrdorf). Alle Rechte vorbehalten.",
-    "hosting_status": "Live-Betrieb & Hosting: Schweizer Edge · WebPilot Studio v4.0",
+    "hosting_status": "Live-Betrieb & Hosting: Schweizer Edge · FastSite Studio v4.0",
 }
 
-v1_comp = dict(COMMON_COMPANY, slug="frees", host_url="https://vorschau.magnet-xs.ch/frees-vollversion/cockpit?token=frees2026", host_jobs_url="https://vorschau.magnet-xs.ch/frees-vollversion/")
-v1_cfg = dict(v1_comp, preview_url="https://vorschau.magnet-xs.ch/frees-vollversion/", cockpit_token="frees2026", template="textil-design-flagship-v1", pages=["index.html", "dienstleistungen.html", "textilsortiment.html", "profil.html", "kontakt.html"])
+v1_comp = dict(COMMON_COMPANY, slug="frees", host_url="https://vorschau.fastsite.ch/frees-vollversion/cockpit?token=frees2026", host_jobs_url="https://vorschau.fastsite.ch/frees-vollversion/")
+v1_cfg = dict(v1_comp, preview_url="https://vorschau.fastsite.ch/frees-vollversion/", cockpit_token="frees2026", template="textil-design-flagship-v1", pages=["index.html", "dienstleistungen.html", "textilsortiment.html", "profil.html", "kontakt.html"])
 v1_site = {"slug": "preview-frees", "public_slug": "frees", "token": "frees2026", "name": "Free's · Studio für Textildesign, Textildruck & Stickerei", "Updated": "2026-11-03", "PagesCount": 5, "CatalogsCount": 14}
 
-v2_comp = dict(COMMON_COMPANY, slug="frees-v2", name="Free's (Zeigeversion)", host_url="https://vorschau.magnet-xs.ch/frees-v2/cockpit?token=frees2026", host_jobs_url="https://vorschau.magnet-xs.ch/frees-v2/")
-v2_cfg = dict(v2_comp, preview_url="https://vorschau.magnet-xs.ch/frees-v2/", cockpit_token="frees2026", template="textil-design-preview-v2", pages=["index.html", "kontakt.html"])
+v2_comp = dict(COMMON_COMPANY, slug="frees-v2", name="Free's (Zeigeversion)", host_url="https://vorschau.fastsite.ch/frees-v2/cockpit?token=frees2026", host_jobs_url="https://vorschau.fastsite.ch/frees-v2/")
+v2_cfg = dict(v2_comp, preview_url="https://vorschau.fastsite.ch/frees-v2/", cockpit_token="frees2026", template="textil-design-preview-v2", pages=["index.html", "kontakt.html"])
 v2_site = {"slug": "preview-frees-v2", "public_slug": "frees-v2", "token": "frees2026", "name": "Free's (Zeigeversion / Vorschau-Entwurf)", "Updated": "2026-11-03", "PagesCount": 2, "CatalogsCount": 14}
 
 (V1_DIR / "company.json").write_text(json.dumps(v1_comp, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -3531,7 +3531,7 @@ def build_kontakt_body(client_slug: str, source_page: str) -> str:
       name: name,
       email: email,
       phone: phone,
-      message: (details ? details : 'Smart-Anfrage über WebPilot Vorschau (' + category + ')'),
+      message: (details ? details : 'Smart-Anfrage über FastSite Vorschau (' + category + ')'),
       source_page: '{source_page}',
       extra_fields: {{
         Firma_oder_Verein: company || 'Nicht angegeben',
@@ -3599,7 +3599,7 @@ def main():
         "kontakt.html": (
             "Kontakt, Öffnungszeiten & Smart-Anfrage | Free's CH-5443 Niederrohrdorf",
             "kontakt",
-            build_kontakt_body("frees", "https://vorschau.magnet-xs.ch/frees/kontakt.html"),
+            build_kontakt_body("frees", "https://vorschau.fastsite.ch/frees/kontakt.html"),
         ),
     }
 
@@ -3618,7 +3618,7 @@ def main():
         "kontakt.html": (
             "Kontakt & 3-Schritte Smart-Anfrage | Free's Niederrohrdorf (Zeigeversion)",
             "kontakt",
-            build_kontakt_body("frees-v2", "https://vorschau.magnet-xs.ch/frees-v2/kontakt.html"),
+            build_kontakt_body("frees-v2", "https://vorschau.fastsite.ch/frees-v2/kontakt.html"),
         ),
     }
 

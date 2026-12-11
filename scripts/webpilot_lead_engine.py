@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-webpilot_lead_engine.py – WebPilot Smart-Anfrage & Dual-Delivery Engine
+webpilot_lead_engine.py – FastSite Smart-Anfrage & Dual-Delivery Engine
 =======================================================================
 Verarbeitet eingehende 3-Schritte Smart-Anfragen (preview-hochuli, preview-her11, etc.),
 erzeugt das 1-seitige A4-Auftrags-PDF («Monika-&-Monteur-Blatt») via lead_pdf_generator.py
@@ -91,7 +91,7 @@ def get_smtp_config() -> dict:
     return _smtp_cfg_cache["data"] or {}
 
 
-def _sanitize_header_text(val: str, fallback: str = "WebPilot") -> str:
+def _sanitize_header_text(val: str, fallback: str = "FastSite") -> str:
     """Bereinigt Display-Namen strikt gegen RFC-5322-Header-Injection und Umlaut-Altlasten."""
     s = str(val or "").replace("\u00df", "ss")
     s = re.sub(r'[\r\n\x00<>",;:@\\]+', " ", s)
@@ -137,8 +137,8 @@ def _resolve_sender_config(brand_cfg: dict, smtp_cfg: dict, suffix: str = "") ->
     base_display = _sanitize_header_text(
         (brand_cfg or {}).get("sender_display_name")
         or (brand_cfg or {}).get("company_name")
-        or "WebPilot",
-        fallback="WebPilot",
+        or "FastSite",
+        fallback="FastSite",
     )
     clean_suffix = _sanitize_header_text(suffix, fallback="") if suffix else ""
     display_name = f"{base_display} {clean_suffix}".strip() if clean_suffix else base_display
@@ -550,7 +550,7 @@ def send_lead_email_with_pdf(
     pdf_path: Path,
     pdf_filename: str,
     log_fn=None,
-    company_name: str = "WebPilot",
+    company_name: str = "FastSite",
     cc_email: str = "",
     brand_cfg: dict | None = None,
     lead_id: str = "",
@@ -588,7 +588,7 @@ def send_lead_email_with_pdf(
 
     effective_brand_cfg = dict(brand_cfg or {})
     if not effective_brand_cfg.get("company_name"):
-        effective_brand_cfg["company_name"] = company_name or "WebPilot"
+        effective_brand_cfg["company_name"] = company_name or "FastSite"
 
     clean_lead_id = str(lead_id or "").strip()
     idem_prefix = f"wp-lead-{clean_lead_id}" if clean_lead_id else ""
@@ -610,7 +610,7 @@ def send_lead_email_with_pdf(
 
 def format_lead_whatsapp_message(lead_data: dict, brand_cfg: dict) -> str:
     """Erstellt den praegnanten WhatsApp-Sofortmeldungs-Text inkl. Direktlink zum 1-Seiten-PDF & wa.me Antwortlink."""
-    company_name = brand_cfg.get("company_name") or "WebPilot"
+    company_name = brand_cfg.get("company_name") or "FastSite"
     ref_code = lead_data.get("ref_code") or "#WP-2026"
     urgency = lead_data.get("urgency") or "Planbar"
     sparte = lead_data.get("sparte") or lead_data.get("category") or "Allgemein"
@@ -660,7 +660,7 @@ def format_lead_whatsapp_message(lead_data: dict, brand_cfg: dict) -> str:
 
 def build_lead_email_html(lead_data: dict, brand_cfg: dict) -> tuple[str, str]:
     """Erzeugt HTML- & Plaintext-Body fuer die Auftrags-E-Mail."""
-    company_name = brand_cfg.get("company_name") or "WebPilot"
+    company_name = brand_cfg.get("company_name") or "FastSite"
     primary_rgb = brand_cfg.get("primary_color") or [227, 6, 19]
     dark_rgb = brand_cfg.get("dark_color") or [15, 23, 42]
     primary_hex = "#{:02x}{:02x}{:02x}".format(*primary_rgb)
@@ -895,7 +895,7 @@ def process_lead_submission(data: dict, client_ip: str, referer: str, resolve_cl
     lead_id = f"lead_{clean_slug}_{now_ch.strftime('%Y%m%d_%H%M%S')}_{rand_num}"
     sec_token = secrets.token_hex(8)
 
-    public_origin = "https://vorschau.magnet-xs.ch"
+    public_origin = "https://vorschau.fastsite.ch"
     pdf_url = f"{public_origin}/api/lead-pdf/{lead_id}.pdf?t={sec_token}"
 
     lead_record = {

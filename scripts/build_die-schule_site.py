@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Generator fuer die WebPilot-Referenz-Aufbereitung von goodfordogs.ch
+Generator fuer die FastSite-Referenz-Aufbereitung von goodfordogs.ch
 (Hundeschule Good for Dogs · Die Schule fuer Halter (und Hund) · Martina Sidler (Good), 5406 Baden & Uebungsplatz 5413 Birmenstorf):
 - Variante 1 (Vollversion): /home/brainuser/workspaces/mxs-embed/preview-die-schule
-  Live-URL: https://vorschau.magnet-xs.ch/die-schule-vollversion/ (5 voll ausgebaute Seiten + Studio Cockpit v4.0)
+  Live-URL: https://vorschau.fastsite.ch/die-schule-vollversion/ (5 voll ausgebaute Seiten + Studio Cockpit v4.0)
 - Variante 2 (Zeigeversion / Vorschau-Entwurf): /home/brainuser/workspaces/mxs-embed/preview-die-schule-v2
-  Live-URL: https://vorschau.magnet-xs.ch/die-schule-v2/ (2 ausgearbeitete Beispiel-Seiten: Startseite inkl. Kurs-Finder + 3-Schritte Smart-Anmeldung,
+  Live-URL: https://vorschau.fastsite.ch/die-schule-v2/ (2 ausgearbeitete Beispiel-Seiten: Startseite inkl. Kurs-Finder + 3-Schritte Smart-Anmeldung,
   plus transparente Themenbereich-Vorschaukarten fuer die 3 weiteren Unterseiten).
 
 Strikt nach:

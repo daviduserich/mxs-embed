@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-WebPilot ACP Live-Sync (sync_acp_stories.py)
+FastSite ACP Live-Sync (sync_acp_stories.py)
 ===========================================
 Synchronisiert echte, in ACP veröffentlichte Social-Media-Posts (Instagram/LinkedIn)
 als performantes, unzerstörbares Baustellen-Karussell direkt in die statische Website.
@@ -162,7 +162,7 @@ def extract_hook_and_desc(post_text: str) -> tuple[str, str, str]:
 def fetch_widget_feed_posts(slug: str, limit: int = 3) -> list[dict]:
     """Lädt die kuratierten Top-Kacheln direkt aus dem GCF Social-Widget-Feed (GCS CDN)."""
     feed_url = f"https://storage.googleapis.com/pro-0396-video-uploads/widgets/social/{slug}/feed.json"
-    req = urllib.request.Request(feed_url, headers={"User-Agent": "ACP-WebPilot-Sync/1.0", "Cache-Control": "no-cache"})
+    req = urllib.request.Request(feed_url, headers={"User-Agent": "ACP-FastSite-Sync/1.0", "Cache-Control": "no-cache"})
     try:
         with urllib.request.urlopen(req, timeout=10) as resp:
             payload = json.loads(resp.read().decode("utf-8"))
@@ -355,7 +355,7 @@ def generate_stories_section_html(posts: list[dict], company_info: dict = None, 
 
 
 def main():
-    parser = argparse.ArgumentParser(description="WebPilot ACP Live-Sync Engine")
+    parser = argparse.ArgumentParser(description="FastSite ACP Live-Sync Engine")
     parser.add_argument("--site", default="preview-hiltbrand", help="Site-Ordner (z.B. preview-hiltbrand)")
     parser.add_argument("--client-id", help="Explizite ACP Client-ID (überschreibt company.json)")
     parser.add_argument("--widget-slug", help="Optionaler ACP Social-Widget Slug (z.B. hiltbrand-gebaeudehuellen-ag) für GCF-Feed")

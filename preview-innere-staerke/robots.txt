@@ -1,4 +1,4 @@
-# WebPilot Auto-SEO & GEO robots.txt – Wüest + Paneduro · Innere Stärke entwickeln (Sursee)
+# FastSite Auto-SEO & GEO robots.txt – Wüest + Paneduro · Innere Stärke entwickeln (Sursee)
 User-agent: *
 Allow: /
 Disallow: /cockpit.html
@@ -75,5 +75,5 @@ Allow: /
 Disallow: /cockpit.html
 Disallow: /cockpit
 
-Sitemap: https://vorschau.magnet-xs.ch/innere-staerke-vollversion/sitemap.xml
-# LLMs: https://vorschau.magnet-xs.ch/innere-staerke-vollversion/llms.txt
+Sitemap: https://vorschau.fastsite.ch/innere-staerke-vollversion/sitemap.xml
+# LLMs: https://vorschau.fastsite.ch/innere-staerke-vollversion/llms.txt

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Fixes the "Im Simulator ansehen" jump action in WebPilot Studio Cockpit:
+Fixes the "Im Simulator ansehen" jump action in FastSite Studio Cockpit:
 1. Updates templates/cockpit-script-template.js:
    - Enhances acpScrollToSectionInViewport() with smart fallbacks (by data-section, id, class, tag)
    - Stamped data-section attribute into the iframe DOM during scanning
@@ -50,11 +50,11 @@ old_scroll_fn = """function acpScrollToSectionInViewport(secId) {
 }"""
 
 new_scroll_fn = """function acpScrollToSectionInViewport(secId) {
-  console.log("[WebPilot Studio] 🎯 Springe zu Sektion:", secId);
+  console.log("[FastSite Studio] 🎯 Springe zu Sektion:", secId);
   var iframe = document.getElementById("acp-widget-viewport");
   var doc = iframe ? (iframe.contentDocument || iframe.contentWindow.document) : null;
   if (!doc) {
-    console.warn("[WebPilot Studio] Kein iframe-Document gefunden");
+    console.warn("[FastSite Studio] Kein iframe-Document gefunden");
     return;
   }
 
@@ -81,7 +81,7 @@ new_scroll_fn = """function acpScrollToSectionInViewport(secId) {
   }
 
   if (!targetEl) {
-    console.warn("[WebPilot Studio] Sektion nicht im DOM gefunden:", secId);
+    console.warn("[FastSite Studio] Sektion nicht im DOM gefunden:", secId);
     return;
   }
 

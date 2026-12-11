@@ -1,4 +1,4 @@
-# WebPilot Auto-SEO & GEO robots.txt – MONDOCANI · Die mobile Hundeschule · Dorette Sieber (Flumenthal / Solothurn)
+# FastSite Auto-SEO & GEO robots.txt – MONDOCANI · Die mobile Hundeschule · Dorette Sieber (Flumenthal / Solothurn)
 User-agent: *
 Allow: /
 Disallow: /cockpit.html
@@ -75,5 +75,5 @@ Allow: /
 Disallow: /cockpit.html
 Disallow: /cockpit
 
-Sitemap: https://vorschau.magnet-xs.ch/mondocani-v2/sitemap.xml
-# LLMs: https://vorschau.magnet-xs.ch/mondocani-v2/llms.txt
+Sitemap: https://vorschau.fastsite.ch/mondocani-v2/sitemap.xml
+# LLMs: https://vorschau.fastsite.ch/mondocani-v2/llms.txt

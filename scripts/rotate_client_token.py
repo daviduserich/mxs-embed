@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-WebPilot Client Token Rotation & Killswitch Utility
+FastSite Client Token Rotation & Killswitch Utility
 ==================================================
 Ermöglicht blitzschnelles Rotieren oder Deaktivieren von Mandanten-Tokens auf Cloudflare Pages.
 """
@@ -47,7 +47,7 @@ def push_changes(msg):
     print(f"🚀 Cloudflare Pages synchronisiert: {msg}")
 
 def main():
-    parser = argparse.ArgumentParser(description="WebPilot Client Token Manager")
+    parser = argparse.ArgumentParser(description="FastSite Client Token Manager")
     parser.add_argument("--client", default="birchmeier", help="Mandanten-Slug")
     parser.add_argument("--revoke", action="store_true", help="Token sperren (Zugriff blockieren)")
     parser.add_argument("--rotate", action="store_true", help="Neuen kryptischen Token erzeugen")
@@ -78,7 +78,7 @@ def main():
         set_tokens(safe_tokens, args.client)
         push_changes(f"security({args.client}): rotate sales token to {new_tok}")
         print(f"🔑 Neuer kryptischer Token für {args.client}: {new_tok}")
-        print(f"👉 Neuer Live-Link: https://vorschau.magnet-xs.ch/{args.client}/?token={new_tok}")
+        print(f"👉 Neuer Live-Link: https://vorschau.fastsite.ch/{args.client}/?token={new_tok}")
 
 if __name__ == "__main__":
     main()

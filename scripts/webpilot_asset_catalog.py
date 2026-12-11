@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-WebPilot Bilder- & Cloudflare-Asset-Katalog (webpilot_asset_catalog.py)
+FastSite Bilder- & Cloudflare-Asset-Katalog (webpilot_asset_catalog.py)
 =======================================================================
 Zentrales Katalog-, Kategorisierungs- und Namens-Standard-Modul für alle
-WebPilot-Webseiten (/home/brainuser/workspaces/mxs-embed/).
+FastSite-Webseiten (/home/brainuser/workspaces/mxs-embed/).
 
 Funktionen:
 1. Verbindlicher Schweizer kebab-case Benennungs-Standard (normalize_upload_filename):
@@ -22,7 +22,7 @@ Funktionen:
 3. Zentraler Master-Katalog über alle 20 Webseiten:
    - /home/brainuser/workspaces/mxs-embed/MASTER_ASSET_KATALOG.md
    - /home/brainuser/workspaces/mxs-embed/config/master_asset_inventory.json
-   - /home/brainuser/vault-plain/10-Projects/WebPilot-Pro0416/03-Fulfillment/WEBPILOT-BILDER-UND-ASSET-KATALOG.md
+   - /home/brainuser/vault-plain/10-Projects/FastSite-Pro0416/03-Fulfillment/WEBPILOT-BILDER-UND-ASSET-KATALOG.md
 """
 
 import os
@@ -46,10 +46,10 @@ except ImportError:
 
 BASE_DIR = Path("/home/brainuser/workspaces/mxs-embed")
 VAULT_CATALOG_PATH = Path(
-    "/home/brainuser/vault-plain/10-Projects/WebPilot-Pro0416/03-Fulfillment/WEBPILOT-BILDER-UND-ASSET-KATALOG.md"
+    "/home/brainuser/vault-plain/10-Projects/FastSite-Pro0416/03-Fulfillment/WEBPILOT-BILDER-UND-ASSET-KATALOG.md"
 )
 VAULT_SCRIPT_MIRROR_PATH = Path(
-    "/home/brainuser/vault-plain/10-Projects/WebPilot-Pro0416/03-Fulfillment/webpilot_asset_catalog.py"
+    "/home/brainuser/vault-plain/10-Projects/FastSite-Pro0416/03-Fulfillment/webpilot_asset_catalog.py"
 )
 MASTER_CATALOG_MD = BASE_DIR / "MASTER_ASSET_KATALOG.md"
 MASTER_INVENTORY_JSON = BASE_DIR / "config" / "master_asset_inventory.json"
@@ -68,34 +68,34 @@ CATEGORY_DEFINITIONS = {
 
 # Kanonisches Cloudflare-Routing gemäss functions/_middleware.js
 PUBLIC_CLOUDFLARE_SLUG_MAP = {
-    "preview-seit": ("vorschau.magnet-xs.ch", "seit-vollversion"),
-    "preview-seit-v2": ("vorschau.magnet-xs.ch", "seit-v2"),
-    "preview-get-more-sales": ("vorschau.magnet-xs.ch", "get-more-sales-vollversion"),
-    "preview-get-more-sales-v2": ("vorschau.magnet-xs.ch", "get-more-sales-v2"),
-    "preview-die-schule": ("vorschau.magnet-xs.ch", "die-schule-vollversion"),
-    "preview-die-schule-v2": ("vorschau.magnet-xs.ch", "die-schule-v2"),
-    "preview-mondocani": ("vorschau.magnet-xs.ch", "mondocani-vollversion"),
-    "preview-mondocani-v2": ("vorschau.magnet-xs.ch", "mondocani-v2"),
-    "preview-holz-susi": ("vorschau.magnet-xs.ch", "holz-susi-vollversion"),
-    "preview-holz-susi-v2": ("vorschau.magnet-xs.ch", "holz-susi-v2"),
-    "preview-joma": ("vorschau.magnet-xs.ch", "joma-vollversion"),
-    "preview-joma-v2": ("vorschau.magnet-xs.ch", "joma-v2"),
-    "preview-imp-marketing": ("vorschau.magnet-xs.ch", "imp-marketing-vollversion"),
-    "preview-imp-marketing-v2": ("vorschau.magnet-xs.ch", "imp-marketing-v2"),
-    "preview-herzensarbeit": ("vorschau.magnet-xs.ch", "herzensarbeit-vollversion"),
-    "preview-herzensarbeit-v2": ("vorschau.magnet-xs.ch", "herzensarbeit-v2"),
-    "preview-innere-staerke": ("vorschau.magnet-xs.ch", "innere-staerke-vollversion"),
-    "preview-innere-staerke-v2": ("vorschau.magnet-xs.ch", "innere-staerke-v2"),
-    "preview-frees": ("vorschau.magnet-xs.ch", "frees-vollversion"),
-    "preview-frees-v2": ("vorschau.magnet-xs.ch", "frees-v2"),
-    "preview-fcschlieren": ("vorschau.magnet-xs.ch", "fcschlieren-vollversion"),
-    "preview-fcschlieren-v2": ("vorschau.magnet-xs.ch", "fcschlieren-v2"),
-    "preview-scfulenbach": ("vorschau.magnet-xs.ch", "scfulenbach"),
-    "preview-fcattiswil": ("vorschau.magnet-xs.ch", "fcattiswil"),
-    "preview-her11": ("vorschau.magnet-xs.ch", "her11"),
-    "preview-hochuli": ("vorschau.magnet-xs.ch", "hochuli"),
-    "preview-hiltbrand": ("vorschau.magnet-xs.ch", "hiltbrand"),
-    "preview-birchmeier": ("vorschau.magnet-xs.ch", "birchmeier"),
+    "preview-seit": ("vorschau.fastsite.ch", "seit-vollversion"),
+    "preview-seit-v2": ("vorschau.fastsite.ch", "seit-v2"),
+    "preview-get-more-sales": ("vorschau.fastsite.ch", "get-more-sales-vollversion"),
+    "preview-get-more-sales-v2": ("vorschau.fastsite.ch", "get-more-sales-v2"),
+    "preview-die-schule": ("vorschau.fastsite.ch", "die-schule-vollversion"),
+    "preview-die-schule-v2": ("vorschau.fastsite.ch", "die-schule-v2"),
+    "preview-mondocani": ("vorschau.fastsite.ch", "mondocani-vollversion"),
+    "preview-mondocani-v2": ("vorschau.fastsite.ch", "mondocani-v2"),
+    "preview-holz-susi": ("vorschau.fastsite.ch", "holz-susi-vollversion"),
+    "preview-holz-susi-v2": ("vorschau.fastsite.ch", "holz-susi-v2"),
+    "preview-joma": ("vorschau.fastsite.ch", "joma-vollversion"),
+    "preview-joma-v2": ("vorschau.fastsite.ch", "joma-v2"),
+    "preview-imp-marketing": ("vorschau.fastsite.ch", "imp-marketing-vollversion"),
+    "preview-imp-marketing-v2": ("vorschau.fastsite.ch", "imp-marketing-v2"),
+    "preview-herzensarbeit": ("vorschau.fastsite.ch", "herzensarbeit-vollversion"),
+    "preview-herzensarbeit-v2": ("vorschau.fastsite.ch", "herzensarbeit-v2"),
+    "preview-innere-staerke": ("vorschau.fastsite.ch", "innere-staerke-vollversion"),
+    "preview-innere-staerke-v2": ("vorschau.fastsite.ch", "innere-staerke-v2"),
+    "preview-frees": ("vorschau.fastsite.ch", "frees-vollversion"),
+    "preview-frees-v2": ("vorschau.fastsite.ch", "frees-v2"),
+    "preview-fcschlieren": ("vorschau.fastsite.ch", "fcschlieren-vollversion"),
+    "preview-fcschlieren-v2": ("vorschau.fastsite.ch", "fcschlieren-v2"),
+    "preview-scfulenbach": ("vorschau.fastsite.ch", "scfulenbach"),
+    "preview-fcattiswil": ("vorschau.fastsite.ch", "fcattiswil"),
+    "preview-her11": ("vorschau.fastsite.ch", "her11"),
+    "preview-hochuli": ("vorschau.fastsite.ch", "hochuli"),
+    "preview-hiltbrand": ("vorschau.fastsite.ch", "hiltbrand"),
+    "preview-birchmeier": ("vorschau.fastsite.ch", "birchmeier"),
     "hiltbrand": ("embed.magnet-xs.ch", "hiltbrand"),
     "zurbuchen": ("embed.magnet-xs.ch", "zurbuchen"),
     "webpilot": ("fastsite.ch", "webpilot"),
@@ -115,7 +115,7 @@ CURATED_COMPANY_NAMES = {
     "preview-her11": ("HER11 · Frauenfussball-Förderung", "Zürich ZH"),
     "preview-herzensarbeit": ("Herzensarbeit · Anne-Katrin Koch (Vollversion)", "Härkingen SO"),
     "preview-herzensarbeit-v2": ("Herzensarbeit · Anne-Katrin Koch (Zeigeversion v2)", "Härkingen SO"),
-    "preview-hiltbrand": ("Hiltbrand Gebäudehüllen AG (WebPilot)", "Krattigen BE"),
+    "preview-hiltbrand": ("Hiltbrand Gebäudehüllen AG (FastSite)", "Krattigen BE"),
     "preview-hochuli": ("Hochuli Schlossrued AG", "Schlossrued AG"),
     "preview-get-more-sales": ("get.more.sales · Carmen Caselli (Vollversion)", "Zofingen AG"),
     "preview-get-more-sales-v2": ("get.more.sales · Carmen Caselli (Zeigeversion v2)", "Zofingen AG"),
@@ -271,7 +271,7 @@ def normalize_upload_filename(raw_name: str, category_hint: str = "", slug: str 
 
 
 def discover_site_dirs(base_dir: Path = BASE_DIR) -> list[Path]:
-    """Liefert alle 20 aktiven WebPilot- und Karriere-Ordner in definierter Reihenfolge."""
+    """Liefert alle 20 aktiven FastSite- und Karriere-Ordner in definierter Reihenfolge."""
     if not base_dir.exists():
         return []
     dirs = [
@@ -285,7 +285,7 @@ def discover_site_dirs(base_dir: Path = BASE_DIR) -> list[Path]:
 def resolve_cloudflare_base_url(site_dir: Path) -> tuple[str, str]:
     """
     Gibt (full_base_url, short_host_path) zurück, z.B.:
-    ('https://vorschau.magnet-xs.ch/joma-vollversion/', 'vorschau.magnet-xs.ch/joma-vollversion')
+    ('https://vorschau.fastsite.ch/joma-vollversion/', 'vorschau.fastsite.ch/joma-vollversion')
     """
     folder = site_dir.name
     if folder in PUBLIC_CLOUDFLARE_SLUG_MAP:
@@ -297,7 +297,7 @@ def resolve_cloudflare_base_url(site_dir: Path) -> tuple[str, str]:
         pub_slug = f"{clean}-vollversion"
     else:
         pub_slug = clean
-    host = "vorschau.magnet-xs.ch"
+    host = "vorschau.fastsite.ch"
     return f"https://{host}/{pub_slug}/", f"{host}/{pub_slug}"
 
 
@@ -483,7 +483,7 @@ def _humanize_stem(filename: str) -> str:
 
 
 def _fallback_seo_alt(filename: str, cat_code: str, company_name: str, city: str) -> str:
-    clean_comp = re.sub(r"\s*\((?:Vollversion|Zeigeversion[^)]*|Karriere-Cockpit|WebPilot)\)\s*", "", company_name).strip()
+    clean_comp = re.sub(r"\s*\((?:Vollversion|Zeigeversion[^)]*|Karriere-Cockpit|FastSite)\)\s*", "", company_name).strip()
     human_topic = _humanize_stem(filename)
     if cat_code == "logo":
         return _ss(f"{clean_comp} ({city}) – Offizielles Marken-Logo ({human_topic})")
@@ -800,7 +800,7 @@ def build_master_catalog_markdown(site_reports: list[dict]) -> str:
         "status: aktiv",
         "---",
         "",
-        "# WebPilot Bilder- und Cloudflare-Asset-Katalog (Master-Verzeichnis)",
+        "# FastSite Bilder- und Cloudflare-Asset-Katalog (Master-Verzeichnis)",
         "",
         f"> **Stand:** {now_human} Uhr | **Umfang:** **{total_sites} Webseiten-Ordner** mit insgesamt **{total_assets} lokalen Medien-Assets** (**{total_mb:.2f} MB**)  ",
         f"> **Verwendung:** **🟢 {total_active} aktiv im HTML eingebunden** · **⚪ {total_pool} frei im Bild-Pool verfügbar** · **Externe Hotlinks: {total_hotlinks} (100 % lokal auf Cloudflare Edge)**  ",
@@ -852,9 +852,9 @@ def build_master_catalog_markdown(site_reports: list[dict]) -> str:
             "   - Es werden **keine externen Hotlinks** auf fremde Kundenseiten oder externe Buckets im HTML verwendet (`external_hotlinks = 0` über alle 22 Ordner).",
             "2. **Manifeste pro Webseite (`bilder.json` & `BILDER_VERZEICHNIS.md`):**",
             "   - In jedem der 22 Ordner liegen `bilder.json` (für das Studio-Cockpit `cockpit.html` und den 1-Klick-Bildtausch) sowie `BILDER_VERZEICHNIS.md` (menschenlesbare Markdown-Tabelle mit Direkt-Links).",
-            "3. **Globale Auslieferung über Cloudflare Pages (`vorschau.magnet-xs.ch` & `embed.magnet-xs.ch`):**",
+            "3. **Globale Auslieferung über Cloudflare Pages (`vorschau.fastsite.ch` & `embed.magnet-xs.ch`):**",
             "   - Jeder Git-Push in `mxs-embed` (`main`) repliziert sämtliche Bilder innert Sekunden auf das Schweizer Cloudflare Edge-CDN.",
-            "   - Die Edge-Middleware (`functions/_middleware.js`) löst sprechende Vorschau-Links (wie `https://vorschau.magnet-xs.ch/joma-vollversion/images/...` oder `https://vorschau.magnet-xs.ch/joma-v2/images/...`) direkt auf den jeweiligen Mandanten-Ordner auf.",
+            "   - Die Edge-Middleware (`functions/_middleware.js`) löst sprechende Vorschau-Links (wie `https://vorschau.fastsite.ch/joma-vollversion/images/...` oder `https://vorschau.fastsite.ch/joma-v2/images/...`) direkt auf den jeweiligen Mandanten-Ordner auf.",
             "",
             "---",
             "",
@@ -963,7 +963,7 @@ def update_asset_catalog(site_dir: Optional[Path] = None, update_master: bool = 
 
 
 def main():
-    parser = argparse.ArgumentParser(description="WebPilot Bilder- & Cloudflare-Asset-Katalog")
+    parser = argparse.ArgumentParser(description="FastSite Bilder- & Cloudflare-Asset-Katalog")
     parser.add_argument("--site", help="Einzelner Site-Ordner (z. B. preview-joma)")
     parser.add_argument("--all", action="store_true", help="Alle 20 Webseiten-Ordner scannen & Master-Katalog bauen")
     parser.add_argument("--verify", action="store_true", help="Prüft BILDER_VERZEICHNIS.md, bilder.json & external_hotlinks == 0")
@@ -981,7 +981,7 @@ def main():
         res = update_asset_catalog(site_dir=None, update_master=True)
 
     print(
-        f"✅ WebPilot Asset-Katalog aktualisiert: {res['sites_processed']} Webseiten | "
+        f"✅ FastSite Asset-Katalog aktualisiert: {res['sites_processed']} Webseiten | "
         f"{res['total_assets']} Assets ({res['total_active']} aktiv, {res['total_pool']} im Pool) | "
         f"Externe Hotlinks: {res['external_hotlinks']} | {res['elapsed_ms']} ms"
     )

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-lead_pdf_generator.py – WebPilot 1-Seiten-A4-PDF-Generator («Das Monika-&-Monteur-Blatt»)
+lead_pdf_generator.py – FastSite 1-Seiten-A4-PDF-Generator («Das Monika-&-Monteur-Blatt»)
 =========================================================================================
 Erzeugt in < 150 ms ein druckfertiges, exakt 1-seitiges A4-Auftrags- & Anfrage-Blatt
-im jeweiligen Mandanten-Markendesign (Hochuli / HER11 / WebPilot) mit:
+im jeweiligen Mandanten-Markendesign (Hochuli / HER11 / FastSite) mit:
 - Mandanten-Logo, Referenz-ID (#WP-2026-XXXX) & Eingangszeitstempel
 - 3 farbigen Status-Badges (Dringlichkeit, Einzugsgebiet, Zustaendigkeit/Routing)
 - 2-spaltigem Kunden- & Fach-Steckbrief + Kundennachricht
@@ -157,7 +157,7 @@ def generate_lead_pdf(lead_data: dict, brand_cfg: dict, output_pdf_path: str | P
 
     primary_rgb = tuple(brand_cfg.get("primary_color") or [227, 6, 19])
     dark_rgb = tuple(brand_cfg.get("dark_color") or [15, 23, 42])
-    company_name = _pdf_safe(brand_cfg.get("company_name") or "WebPilot Mandant")
+    company_name = _pdf_safe(brand_cfg.get("company_name") or "FastSite Mandant")
     brand_subtitle = _pdf_safe(brand_cfg.get("brand_subtitle") or "Strukturierter Kundenauftrag")
     logo_path = brand_cfg.get("logo_path") or ""
     logo_white_bg = bool(brand_cfg.get("logo_white_bg", True))
@@ -260,7 +260,7 @@ def generate_lead_pdf(lead_data: dict, brand_cfg: dict, output_pdf_path: str | P
         pdf.set_xy(142, 18.8)
         pdf.set_font("helvetica", "B", 7.5)
         pdf.set_text_color(148, 163, 184)
-        pdf.cell(56, 4.5, "Quelle: WebPilot Smart-Anfrage", border=0, align="R")
+        pdf.cell(56, 4.5, "Quelle: FastSite Smart-Anfrage", border=0, align="R")
 
         # ── 2. STATUS-BADGES ZEILE (y = 38..46mm) ───────────────────────────────
         y_badge = 38.0
@@ -563,7 +563,7 @@ def generate_lead_pdf(lead_data: dict, brand_cfg: dict, output_pdf_path: str | P
         pdf.cell(
             120,
             4.0,
-            _pdf_safe(f"{company_name} · Automatisch generiert durch WebPilot Smart-Anfrage & Dual-Delivery Engine"),
+            _pdf_safe(f"{company_name} · Automatisch generiert durch FastSite Smart-Anfrage & Dual-Delivery Engine"),
             align="L",
         )
         pdf.set_xy(132, 285.2)

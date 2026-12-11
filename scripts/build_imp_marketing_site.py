@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Generator für die WebPilot-Referenz-Aufbereitung von imp-marketing.ch (IMP GmbH · Matthias Iseli, Obersteckholz BE):
+Generator für die FastSite-Referenz-Aufbereitung von imp-marketing.ch (IMP GmbH · Matthias Iseli, Obersteckholz BE):
 - Variante 1 (Vollversion): /home/brainuser/workspaces/mxs-embed/preview-imp-marketing
-  Live-URL: https://vorschau.magnet-xs.ch/imp-marketing-vollversion/ (5 voll ausgebaute Seiten + Studio Cockpit v4.0)
+  Live-URL: https://vorschau.fastsite.ch/imp-marketing-vollversion/ (5 voll ausgebaute Seiten + Studio Cockpit v4.0)
 - Variante 2 (Zeigeversion / Vorschau-Entwurf): /home/brainuser/workspaces/mxs-embed/preview-imp-marketing-v2
-  Live-URL: https://vorschau.magnet-xs.ch/imp-marketing-v2/ (Startseite index.html 100 % voll ausgebaut +
+  Live-URL: https://vorschau.fastsite.ch/imp-marketing-v2/ (Startseite index.html 100 % voll ausgebaut +
   die 4 Unterseiten als edler Vorschau-Entwurf / Ausbaustufe mit interaktiver Smart-Anfrage-Schublade «Ausbau dieser Seite anfragen»).
 
 Strikt nach:
@@ -172,13 +172,13 @@ base_company_data = {
 v1_company = dict(base_company_data)
 v1_company.update({
     "slug": "imp-marketing",
-    "host_url": "https://vorschau.magnet-xs.ch/imp-marketing-vollversion/cockpit.html?token=impmarketing2026",
-    "host_jobs_url": "https://vorschau.magnet-xs.ch/imp-marketing-vollversion/"
+    "host_url": "https://vorschau.fastsite.ch/imp-marketing-vollversion/cockpit.html?token=impmarketing2026",
+    "host_jobs_url": "https://vorschau.fastsite.ch/imp-marketing-vollversion/"
 })
 (V1_DIR / "company.json").write_text(json.dumps(v1_company, indent=2, ensure_ascii=False), encoding="utf-8")
 v1_config = dict(v1_company)
 v1_config.update({
-    "preview_url": "https://vorschau.magnet-xs.ch/imp-marketing-vollversion/",
+    "preview_url": "https://vorschau.fastsite.ch/imp-marketing-vollversion/",
     "cockpit_token": "impmarketing2026",
     "template": "carpentry-b2b-flagship-v1",
     "pages": ["index.html", "leistungen.html", "methode.html", "ueber-uns.html", "kontakt.html"]
@@ -199,13 +199,13 @@ v2_company = dict(base_company_data)
 v2_company.update({
     "slug": "imp-marketing-v2",
     "name": "IMP GmbH · Matthias Iseli (Zeigeversion)",
-    "host_url": "https://vorschau.magnet-xs.ch/imp-marketing-v2/cockpit.html?token=impmarketing2026",
-    "host_jobs_url": "https://vorschau.magnet-xs.ch/imp-marketing-v2/"
+    "host_url": "https://vorschau.fastsite.ch/imp-marketing-v2/cockpit.html?token=impmarketing2026",
+    "host_jobs_url": "https://vorschau.fastsite.ch/imp-marketing-v2/"
 })
 (V2_DIR / "company.json").write_text(json.dumps(v2_company, indent=2, ensure_ascii=False), encoding="utf-8")
 v2_config = dict(v2_company)
 v2_config.update({
-    "preview_url": "https://vorschau.magnet-xs.ch/imp-marketing-v2/",
+    "preview_url": "https://vorschau.fastsite.ch/imp-marketing-v2/",
     "cockpit_token": "impmarketing2026",
     "template": "carpentry-b2b-preview-v2",
     "pages": ["index.html", "leistungen.html", "methode.html", "ueber-uns.html", "kontakt.html"]
@@ -227,7 +227,7 @@ print("Wrote before.json, company.json, config.json, site.json for V1 and V2.")
 # ---------------------------------------------------------
 # 2. CSS STYLESHEET (style.css) – Eichen-Gold & Werkbank-Anthrazit
 # ---------------------------------------------------------
-STYLE_CSS = """/* WebPilot Showcase – IMP GmbH (Matthias Iseli, Obersteckholz)
+STYLE_CSS = """/* FastSite Showcase – IMP GmbH (Matthias Iseli, Obersteckholz)
    Design-System: Schweizer Handwerks- & Architektur-Ästhetik
    Farben: Werkbank-Anthrazit (#14181d), Eichen-/Nussbaum-Gold (#c88a36 / #8c5811), Werkplan-Elfenbein (#faf8f5)
    Fonts: Plus Jakarta Sans (Display & UI), Inter (Body) – 0 JetBrains Mono, 0 // */

@@ -8,7 +8,7 @@
   <meta http-equiv="X-XSS-Protection" content="1; mode=block">
   <meta name="referrer" content="no-referrer">
   <title>Mannschafts-Daten &amp; Kader-Assistent · {{CLUB_NAME}}</title>
-  <meta name="description" content="WebPilot Mannschafts-Daten &amp; Kader-Einreichungs-Formular für {{CLUB_NAME}}. Trainingszeiten, Mannschaftsfoto, Trainerstab und Spielerkader einfach ohne Login einreichen.">
+  <meta name="description" content="FastSite Mannschafts-Daten &amp; Kader-Einreichungs-Formular für {{CLUB_NAME}}. Trainingszeiten, Mannschaftsfoto, Trainerstab und Spielerkader einfach ohne Login einreichen.">
   <link rel="icon" type="image/png" href="images/favicon-32x32.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1506,7 +1506,7 @@
   <footer class="site-footer">
     <div class="container">
       <div class="footer-bottom">
-        <div>&copy; 2026 {{CLUB_NAME}} · WebPilot Mannschafts-Daten &amp; Kader-Assistent (Self-Service ohne Login).</div>
+        <div>&copy; 2026 {{CLUB_NAME}} · FastSite Mannschafts-Daten &amp; Kader-Assistent (Self-Service ohne Login).</div>
         <div style="display:flex;gap:16px;flex-wrap:wrap;">
           <a href="herren-1.html" style="color:#FBBF24;font-weight:700;">Zurück zur Mannschafts-Übersicht</a>
           <a href="index.html" style="color:#E2E8F0;">Startseite</a>
@@ -2676,7 +2676,7 @@
       const teamName = document.getElementById('inpTeamName').value || currentTeamSlug;
       const shareUrl = getShareUrlForCurrentTeam();
       const text =
-        'Hoi! Hier ist der direkte WebPilot-Link für die Mannschafts-Daten & das Kader von «' +
+        'Hoi! Hier ist der direkte FastSite-Link für die Mannschafts-Daten & das Kader von «' +
         teamName + '» (' + CLUB_CONFIG.club_name + '). Bereits bekannte Daten sind schon vorausgefüllt – ' +
         'du kannst Änderungen, Trainingszeiten oder Fotos direkt ohne Login eintragen: ' + shareUrl;
       window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');

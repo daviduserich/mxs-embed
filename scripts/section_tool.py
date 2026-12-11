@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-WebPilot Section Surgery Engine (section_tool.py)
+FastSite Section Surgery Engine (section_tool.py)
 =================================================
 Chirurgisches Werkzeug zur isolierten Verwaltung, Bearbeitung und Erweiterung
-von WebPilot-Sektionen, ohne den Rest der HTML-Seite zu berühren.
+von FastSite-Sektionen, ohne den Rest der HTML-Seite zu berühren.
 
 Doktrin:
 - Jede Sektion trägt das Attribut data-section="<id>"
@@ -422,7 +422,7 @@ def git_commit_push(site_name: str, message: str):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="WebPilot Section Surgery Engine",
+        description="FastSite Section Surgery Engine",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("--site", required=True, help="Site-Ordner (z.B. preview-hiltbrand, webpilot)")

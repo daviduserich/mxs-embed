@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Builds the 3-page WebPilot showcase Variant 2 for FC Schlieren (preview-fcschlieren-v2):
+Builds the 3-page FastSite showcase Variant 2 for FC Schlieren (preview-fcschlieren-v2):
 «6-%-Bauplan- & Musterhaus-Modus» (3 von 48 Seiten / 1 von 33 Teams ausgearbeitet, 94% vorbereitet-Bauplan).
 Strict adherence to #UI-01..#UI-14, #LANG-01..#LANG-02 (100% ss, zero emojis in DOM, 2-Radius 0/4/8px).
 """
@@ -29,7 +29,7 @@ config_data = {
     "name": "FC Schlieren (V2 Bauplan)",
     "company_name": "FC Schlieren",
     "domain": "fcschlieren.ch",
-    "preview_url": "https://vorschau.magnet-xs.ch/fcschlieren-v2/",
+    "preview_url": "https://vorschau.fastsite.ch/fcschlieren-v2/",
     "cockpit_token": "fcschlieren2026",
     "template": "sports-club-blueprint-v2",
     "pages": ["index.html", "herren-1.html", "kontakt.html"]

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Generator für die WebPilot-Referenz-Aufbereitung von holz-susi.ch (Holz-Susi GmbH · Susanne Schmid, Frick AG):
+Generator für die FastSite-Referenz-Aufbereitung von holz-susi.ch (Holz-Susi GmbH · Susanne Schmid, Frick AG):
 - Variante 1 (Vollversion): /home/brainuser/workspaces/mxs-embed/preview-holz-susi
-  Live-URL: https://vorschau.magnet-xs.ch/holz-susi-vollversion/ (5 voll ausgebaute Seiten + Studio Cockpit v4.0)
+  Live-URL: https://vorschau.fastsite.ch/holz-susi-vollversion/ (5 voll ausgebaute Seiten + Studio Cockpit v4.0)
 - Variante 2 (Zeigeversion / Vorschau-Entwurf): /home/brainuser/workspaces/mxs-embed/preview-holz-susi-v2
-  Live-URL: https://vorschau.magnet-xs.ch/holz-susi-v2/ (2 ausgearbeitete Beispiel-Seiten: Startseite inkl. Holzbau-Projektberater + 3-Schritte Smart-Anfrage,
+  Live-URL: https://vorschau.fastsite.ch/holz-susi-v2/ (2 ausgearbeitete Beispiel-Seiten: Startseite inkl. Holzbau-Projektberater + 3-Schritte Smart-Anfrage,
   plus anschauliche Themenbereich-Vorschaukarten für die 3 weiteren Unterseiten).
 
 Strikt nach:

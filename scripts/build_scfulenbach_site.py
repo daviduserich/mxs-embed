@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Builds the complete 3-page WebPilot showcase for SC Fulenbach (preview-scfulenbach)
+Builds the complete 3-page FastSite showcase for SC Fulenbach (preview-scfulenbach)
 directly in Variant 2 («Bauplan- & Musterhaus-Modus»):
   - index.html (Startseite im Bauplan- & Musterhaus-Modus: Hero + 100% Original-Sponsoren + 4 weitere Bereiche für 40 offene Seiten)
   - herren-1.html (Beispiel-Team 1. Mannschaft 2. Liga regional fertig + 13 weitere Mannschaften als Rohbau-Drahtgitter in der 14-Teams-Matrix)
@@ -52,7 +52,7 @@ config_data = {
     "name": "SC Fulenbach",
     "company_name": "SC Fulenbach",
     "domain": "scfulenbach.ch",
-    "preview_url": "https://vorschau.magnet-xs.ch/scfulenbach/",
+    "preview_url": "https://vorschau.fastsite.ch/scfulenbach/",
     "cockpit_token": "scfulenbach2026",
     "template": "sports-club-blueprint-v2",
     "pages": ["index.html", "herren-1.html", "kontakt.html"]

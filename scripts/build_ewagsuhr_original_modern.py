@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Generator für die beiden EWAG / E. Widmer AG (Suhr AG) WebPilot-Varianten:
-1. preview-ewagsuhr-original/ -> Echte 1:1 Original-Übernahme (https://vorschau.magnet-xs.ch/ewagsuhr-original/)
-2. preview-ewagsuhr-modern/   -> 1:1 Struktur & Wiedererkennung + Tweak auf modern (https://vorschau.magnet-xs.ch/ewagsuhr-modern/)
+Generator für die beiden EWAG / E. Widmer AG (Suhr AG) FastSite-Varianten:
+1. preview-ewagsuhr-original/ -> Echte 1:1 Original-Übernahme (https://vorschau.fastsite.ch/ewagsuhr-original/)
+2. preview-ewagsuhr-modern/   -> 1:1 Struktur & Wiedererkennung + Tweak auf modern (https://vorschau.fastsite.ch/ewagsuhr-modern/)
 
 Regel-Konformität:
 - UI-LAYOUT-RULES.md (Canary: UI-LAYOUT-2026-V1, #UI-01, #UI-02, #UI-10, #UI-13, #UI-14, #UI-16, #UI-23)

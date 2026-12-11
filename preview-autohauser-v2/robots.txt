@@ -1,4 +1,4 @@
-# WebPilot Auto-SEO & GEO robots.txt – Jakob Hauser AG · autohauser® (Oftringen)
+# FastSite Auto-SEO & GEO robots.txt – Jakob Hauser AG · autohauser® (Oftringen)
 User-agent: *
 Allow: /
 Disallow: /cockpit.html
@@ -75,5 +75,5 @@ Allow: /
 Disallow: /cockpit.html
 Disallow: /cockpit
 
-Sitemap: https://vorschau.magnet-xs.ch/autohauser-v2/sitemap.xml
-# LLMs: https://vorschau.magnet-xs.ch/autohauser-v2/llms.txt
+Sitemap: https://vorschau.fastsite.ch/autohauser-v2/sitemap.xml
+# LLMs: https://vorschau.fastsite.ch/autohauser-v2/llms.txt

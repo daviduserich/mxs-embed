@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Generator für die WebPilot-Referenz-Aufbereitung von get-more-sales.org (get.more.sales · Carmen Caselli, Zofingen, Kanton Aargau):
+Generator für die FastSite-Referenz-Aufbereitung von get-more-sales.org (get.more.sales · Carmen Caselli, Zofingen, Kanton Aargau):
 - Variante 1 (Vollversion): /home/brainuser/workspaces/mxs-embed/preview-get-more-sales
-  Live-URL: https://vorschau.magnet-xs.ch/get-more-sales-vollversion/ (5 voll ausgebaute Seiten + Studio Cockpit v4.0)
+  Live-URL: https://vorschau.fastsite.ch/get-more-sales-vollversion/ (5 voll ausgebaute Seiten + Studio Cockpit v4.0)
 - Variante 2 (Zeigeversion / Vorschau-Entwurf): /home/brainuser/workspaces/mxs-embed/preview-get-more-sales-v2
-  Live-URL: https://vorschau.magnet-xs.ch/get-more-sales-v2/ (2 ausgearbeitete Beispiel-Seiten: Startseite inkl. B2B-Potenzial-Rechner + 3-Schritte Smart-Anfrage,
+  Live-URL: https://vorschau.fastsite.ch/get-more-sales-v2/ (2 ausgearbeitete Beispiel-Seiten: Startseite inkl. B2B-Potenzial-Rechner + 3-Schritte Smart-Anfrage,
   plus transparente Themenbereich-Vorschaukarten für die 3 weiteren Unterseiten).
 
 Exklusiv zugeordnet auf: David Hügli (Magnet XS) — partner_id = "david"

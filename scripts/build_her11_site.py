@@ -37,10 +37,10 @@ company_data = {
     "work_category_label": "Spielerinnen, Ausbildung & Stadion",
     "studio_title": "WEBPILOT STUDIO",
     "is_website_studio": True,
-    "host_url": "https://vorschau.magnet-xs.ch/her11/cockpit.html",
-    "host_jobs_url": "https://vorschau.magnet-xs.ch/her11/",
+    "host_url": "https://vorschau.fastsite.ch/her11/cockpit.html",
+    "host_jobs_url": "https://vorschau.fastsite.ch/her11/",
     "copyright": "© 2026 HER11 · Ihr Weg. Ihr Spiel. Ihre Zukunft. Alle Rechte vorbehalten.",
-    "hosting_status": "Live-Betrieb & Hosting: Schweizer Edge · WebPilot Studio v3.4.1",
+    "hosting_status": "Live-Betrieb & Hosting: Schweizer Edge · FastSite Studio v3.4.1",
     "instagram_profile": "https://www.instagram.com/",
     "linkedin_profile": "https://www.linkedin.com/",
     "enabled_sections": {

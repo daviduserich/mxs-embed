@@ -1,4 +1,4 @@
-# WebPilot Auto-SEO & GEO robots.txt – Herzensarbeit · Anne-Katrin Koch (Härkingen)
+# FastSite Auto-SEO & GEO robots.txt – Herzensarbeit · Anne-Katrin Koch (Härkingen)
 User-agent: *
 Allow: /
 Disallow: /cockpit.html
@@ -75,5 +75,5 @@ Allow: /
 Disallow: /cockpit.html
 Disallow: /cockpit
 
-Sitemap: https://vorschau.magnet-xs.ch/herzensarbeit-v2/sitemap.xml
-# LLMs: https://vorschau.magnet-xs.ch/herzensarbeit-v2/llms.txt
+Sitemap: https://vorschau.fastsite.ch/herzensarbeit-v2/sitemap.xml
+# LLMs: https://vorschau.fastsite.ch/herzensarbeit-v2/llms.txt

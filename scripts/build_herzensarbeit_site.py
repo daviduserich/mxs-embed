@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Generator für die WebPilot-Referenz-Aufbereitung von herzensarbeit.ch (Anne-Katrin Koch, Härkingen & Oensingen SO):
+Generator für die FastSite-Referenz-Aufbereitung von herzensarbeit.ch (Anne-Katrin Koch, Härkingen & Oensingen SO):
 - Variante 1 (Vollversion): /home/brainuser/workspaces/mxs-embed/preview-herzensarbeit
-  Live-URL: https://vorschau.magnet-xs.ch/herzensarbeit-vollversion/ (5 voll ausgebaute Seiten + Studio Cockpit v4.0)
+  Live-URL: https://vorschau.fastsite.ch/herzensarbeit-vollversion/ (5 voll ausgebaute Seiten + Studio Cockpit v4.0)
 - Variante 2 (Zeigeversion / Vorschau-Entwurf): /home/brainuser/workspaces/mxs-embed/preview-herzensarbeit-v2
-  Live-URL: https://vorschau.magnet-xs.ch/herzensarbeit-v2/ (2 ausgearbeitete Beispiel-Seiten: Startseite + 3-Schritte Smart-Anfrage,
+  Live-URL: https://vorschau.fastsite.ch/herzensarbeit-v2/ (2 ausgearbeitete Beispiel-Seiten: Startseite + 3-Schritte Smart-Anfrage,
   plus anschauliche Themenbereich-Vorschaukarten für die 3 weiteren Unterseiten).
 
 Strikt nach:
@@ -179,17 +179,17 @@ base_company_data = {
     "work_category_label": "Begleitungs-Angebote, Workshops & Klienten-Stimmen",
     "studio_title": "WEBPILOT STUDIO",
     "is_website_studio": True,
-    "host_url": "https://vorschau.magnet-xs.ch/herzensarbeit-vollversion/cockpit?token=herzensarbeit2026",
-    "host_jobs_url": "https://vorschau.magnet-xs.ch/herzensarbeit-vollversion/",
+    "host_url": "https://vorschau.fastsite.ch/herzensarbeit-vollversion/cockpit?token=herzensarbeit2026",
+    "host_jobs_url": "https://vorschau.fastsite.ch/herzensarbeit-vollversion/",
     "copyright": "© 2026 Herzensarbeit · Anne-Katrin Koch (Usserdorf 24, CH-4624 Härkingen SO). Alle Rechte vorbehalten.",
-    "hosting_status": "Live-Betrieb & Hosting: Schweizer Edge · WebPilot Studio v4.0",
+    "hosting_status": "Live-Betrieb & Hosting: Schweizer Edge · FastSite Studio v4.0",
     "provenexpert_profile": "https://www.provenexpert.com/herzensarbeit-anne-katrin-koch/"
 }
 
 (V1_DIR / "company.json").write_text(json.dumps(base_company_data, indent=2, ensure_ascii=False), encoding="utf-8")
 v1_config = dict(base_company_data)
 v1_config.update({
-    "preview_url": "https://vorschau.magnet-xs.ch/herzensarbeit-vollversion/",
+    "preview_url": "https://vorschau.fastsite.ch/herzensarbeit-vollversion/",
     "cockpit_token": "herzensarbeit2026",
     "template": "coaching-therapy-flagship-v1",
     "pages": ["index.html", "angebot.html", "workshops.html", "ueber-mich.html", "kontakt.html"]
@@ -210,13 +210,13 @@ v2_company = dict(base_company_data)
 v2_company.update({
     "slug": "herzensarbeit-v2",
     "name": "Herzensarbeit · Anne-Katrin Koch (Zeigeversion)",
-    "host_url": "https://vorschau.magnet-xs.ch/herzensarbeit-v2/cockpit?token=herzensarbeit2026",
-    "host_jobs_url": "https://vorschau.magnet-xs.ch/herzensarbeit-v2/"
+    "host_url": "https://vorschau.fastsite.ch/herzensarbeit-v2/cockpit?token=herzensarbeit2026",
+    "host_jobs_url": "https://vorschau.fastsite.ch/herzensarbeit-v2/"
 })
 (V2_DIR / "company.json").write_text(json.dumps(v2_company, indent=2, ensure_ascii=False), encoding="utf-8")
 v2_config = dict(v2_company)
 v2_config.update({
-    "preview_url": "https://vorschau.magnet-xs.ch/herzensarbeit-v2/",
+    "preview_url": "https://vorschau.fastsite.ch/herzensarbeit-v2/",
     "cockpit_token": "herzensarbeit2026",
     "template": "coaching-therapy-preview-v2",
     "pages": ["index.html", "kontakt.html"]

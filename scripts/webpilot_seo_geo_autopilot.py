@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-WebPilot Auto-SEO & GEO Hintergrund-Autopilot (webpilot_seo_geo_autopilot.py)
+FastSite Auto-SEO & GEO Hintergrund-Autopilot (webpilot_seo_geo_autopilot.py)
 =============================================================================
 Deterministischer, blitzschneller (< 150 ms pro Showcase, 0 externe API-Latenzen,
 100 % idempotent) Hintergrund-Autopilot fuer Suchmaschinen-Optimierung (SEO) und
@@ -1065,7 +1065,7 @@ SITE_SEO_PROFILES = {
     }
 }
 
-# Mapping von Ordnername auf die öffentliche Vorschau-URL auf vorschau.magnet-xs.ch
+# Mapping von Ordnername auf die öffentliche Vorschau-URL auf vorschau.fastsite.ch
 PUBLIC_SLUG_MAP = {
     "preview-seit": "seit-vollversion",
     "preview-seit-v2": "seit-v2",
@@ -1123,7 +1123,7 @@ def _resolve_public_base_url(site_dir: Path) -> str:
     if not pub_slug:
         clean = folder[len("preview-"):] if folder.startswith("preview-") else folder
         pub_slug = clean
-    return f"https://vorschau.magnet-xs.ch/{pub_slug}/"
+    return f"https://vorschau.fastsite.ch/{pub_slug}/"
 
 
 def _load_json_safe(path: Path) -> dict:
@@ -2834,7 +2834,7 @@ def generate_llms_txt(profile: dict, pages_intel: list[dict], human_now: str) ->
         lines.append(f"- **E-Mail:** {profile['email']}")
     if profile.get("source_url"):
         lines.append(f"- **Offizielle Website:** {profile['source_url']}")
-    live_label = "FastSite Live-URL" if profile.get("base_slug") == "webpilot" else "WebPilot Live-URL"
+    live_label = "FastSite Live-URL" if profile.get("base_slug") == "webpilot" else "FastSite Live-URL"
     lines.append(f"- **{live_label}:** {profile['public_base_url']}")
     if profile.get("uid"):
         lines.append(f"- **UID / Verbandsnummer:** {profile['uid']}")
@@ -2972,7 +2972,7 @@ def generate_robots_txt(profile: dict) -> str:
         "Google-Extended",
         "Applebot-Extended",
     ]
-    brand_prefix = "FastSite" if profile.get("base_slug") == "webpilot" else "WebPilot"
+    brand_prefix = "FastSite" if profile.get("base_slug") == "webpilot" else "FastSite"
     lines = [
         f"# {brand_prefix} Auto-SEO & GEO robots.txt – {profile['company_name']} ({profile['city']})",
     ]
@@ -3757,7 +3757,7 @@ def verify_showcase_dir(site_dir: Path) -> dict:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="WebPilot Auto-SEO & GEO Hintergrund-Autopilot")
+    parser = argparse.ArgumentParser(description="FastSite Auto-SEO & GEO Hintergrund-Autopilot")
     parser.add_argument("--site", "--slug", dest="site", help="Einzelner Showcase-Ordner (z. B. preview-joma oder joma)")
     parser.add_argument("--all", action="store_true", help="Alle preview-* Showcases sowie webpilot & mxs-talent im Workspace verarbeiten")
     parser.add_argument("--verify", action="store_true", help="Verifiziert alle verarbeiteten Showcases auf 100 %% SEO/GEO-Parität")

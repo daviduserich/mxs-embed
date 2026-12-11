@@ -1,4 +1,4 @@
-const ALLOWED_ORIGIN_RE = /^https:\/\/([a-z0-9-]+\.)?(magnet-xs\.ch|magnet-xs\.com|pages\.dev|acp-authentic-content-pilot\.com)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
+const ALLOWED_ORIGIN_RE = /^https:\/\/(?:(?:[a-z0-9-]+\.)?(?:magnet-xs\.ch|magnet-xs\.com|pages\.dev|acp-authentic-content-pilot\.com)|(?:vorschau\.)?fastsite\.ch)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
 
 function applyCorsHeaders(headers, reqOrigin) {
   if (reqOrigin && ALLOWED_ORIGIN_RE.test(reqOrigin)) {
@@ -6,7 +6,8 @@ function applyCorsHeaders(headers, reqOrigin) {
     headers.set("Access-Control-Allow-Credentials", "true");
     headers.append("Vary", "Origin");
   } else {
-    headers.set("Access-Control-Allow-Origin", "*");
+    headers.delete("Access-Control-Allow-Origin");
+    headers.delete("Access-Control-Allow-Credentials");
   }
   headers.set("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
   headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Partner-Token, X-WebPilot-Relay-Key, X-Boardroom-Key");

@@ -162,7 +162,7 @@ def creator_for_slug(canonical_slug: str) -> str:
 
 
 def allowed_origins_for_client(client_dir: Path) -> list[str]:
-    origins = ["vorschau.magnet-xs.ch", "embed.magnet-xs.ch"]
+    origins = ["vorschau.fastsite.ch", "vorschau.magnet-xs.ch", "embed.magnet-xs.ch"]
     comp_file = client_dir / "company.json"
     if comp_file.is_file():
         try:
@@ -410,7 +410,7 @@ def cmd_janitor(cfg: dict) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="WebPilot Cloudflare Stream Inventar- & Controlling-CLI")
+    parser = argparse.ArgumentParser(description="FastSite Cloudflare Stream Inventar- & Controlling-CLI")
     parser.add_argument("--usage", action="store_true", help="Gruppierte Nutzung pro Creator (Default)")
     parser.add_argument("--client", type=str, help="Mandanten-Slug (z. B. preview-autohauser)")
     parser.add_argument("--sync-origins", action="store_true", help="Synchronisiert allowedOrigins fuer --client")

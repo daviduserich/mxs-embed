@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-WebPilot – Kunden- & URL-Zentrale (Dual Google Sheets Live-Sync: Partner-Isolation + David Master-Sheet)
+FastSite – Kunden- & URL-Zentrale (Dual Google Sheets Live-Sync: Partner-Isolation + David Master-Sheet)
 ========================================================================================================
-Synchronisiert alle WebPilot-Vorschauen (Aktiv, Firma/Verein, Einmal-Preis & Score,
+Synchronisiert alle FastSite-Vorschauen (Aktiv, Firma/Verein, Einmal-Preis & Score,
 Monats-Offerte 1. Jahr / ab 2. Jahr, Preis-Begruendung & Aha-Punkte, Zeigeversion -v2,
 Vollversion -vollversion, Studio Cockpit v4.0, Kunden-Cockpit Light, Vorher/Nachher-Report PDF,
 klickbare Ursprungs-Webseite Original, Branche & Kontext, Partner, Status & Datum)
@@ -11,7 +11,7 @@ parallel in zwei getrennte Google-Tabellen:
 1. Jenny Ettle (JE-MI) Partner-Sheet (1O3EqOCqGS5HbE5rWxIBoTk8lLA0a2Pz30F7yKiEbRms):
    - Strikte Mandanten-Trennung: Enthaelt AUSSCHLIESSLICH die Projekte von Jenny Ettle (JE-MI).
 2. David Huegli (Magnet XS) Master-Sheet (1horD2vDfLDnVb9SEoBmXc-tjP8auMAMaqfdrb_g-Sho):
-   - Enthaelt ALLE aktiven WebPilot-Projekte ueber alle Partner hinweg (David Huegli / IMP GmbH
+   - Enthaelt ALLE aktiven FastSite-Projekte ueber alle Partner hinweg (David Huegli / IMP GmbH
      sowie alle Projekte von Jenny Ettle / JE-MI), identischer 14-Spalten-Aufbau (A-N) mit
      aktiviertem 1-Klick-Filter auf Spalte M (Partner).
 
@@ -27,6 +27,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import time
 import urllib.parse
 from datetime import datetime
@@ -39,11 +40,11 @@ from google.oauth2 import service_account
 
 JENNY_SPREADSHEET_ID = "1O3EqOCqGS5HbE5rWxIBoTk8lLA0a2Pz30F7yKiEbRms"
 JENNY_SPREADSHEET_URL = f"https://docs.google.com/spreadsheets/d/{JENNY_SPREADSHEET_ID}/edit"
-JENNY_SPREADSHEET_TITLE = "WebPilot – Kunden- & URL-Zentrale (Jenny Ettle · JE-MI)"
+JENNY_SPREADSHEET_TITLE = "FastSite – Kunden- & URL-Zentrale (Jenny Ettle · JE-MI)"
 
 DAVID_SPREADSHEET_ID = "1horD2vDfLDnVb9SEoBmXc-tjP8auMAMaqfdrb_g-Sho"
 DAVID_SPREADSHEET_URL = f"https://docs.google.com/spreadsheets/d/{DAVID_SPREADSHEET_ID}/edit"
-DAVID_SPREADSHEET_TITLE = "WebPilot – Master-Kunden- & URL-Zentrale (David Hügli · Alle Partner)"
+DAVID_SPREADSHEET_TITLE = "FastSite – Master-Kunden- & URL-Zentrale (David Hügli · Alle Partner)"
 
 DEFAULT_SPREADSHEET_ID = JENNY_SPREADSHEET_ID
 DEFAULT_SPREADSHEET_URL = JENNY_SPREADSHEET_URL
@@ -83,7 +84,7 @@ SA_PATHS = [
 ]
 
 PARTNER_CONFIG_PATHS = [
-    Path("/home/brainuser/vault-plain/10-Projects/WebPilot-Pro0416/03-Fulfillment/partner_config.json"),
+    Path("/home/brainuser/vault-plain/10-Projects/FastSite-Pro0416/03-Fulfillment/partner_config.json"),
     Path("/home/brainuser/workspaces/mxs-embed/config/partner_config.json"),
 ]
 
@@ -111,8 +112,8 @@ HEADERS = [
 def resolve_variant_urls(clean_slug: str) -> Tuple[str, str]:
     """Ermittelt automatisch 1:1 Original- & Modern-Tweak-URLs anhand realer Ordner (#SYS-01)."""
     base_dir = Path("/home/brainuser/workspaces/mxs-embed")
-    orig_url = f"https://vorschau.magnet-xs.ch/{clean_slug}-original/" if (base_dir / f"preview-{clean_slug}-original").is_dir() else ""
-    mod_url = f"https://vorschau.magnet-xs.ch/{clean_slug}-modern/" if (base_dir / f"preview-{clean_slug}-modern").is_dir() else ""
+    orig_url = f"https://vorschau.fastsite.ch/{clean_slug}-original/" if (base_dir / f"preview-{clean_slug}-original").is_dir() else ""
+    mod_url = f"https://vorschau.fastsite.ch/{clean_slug}-modern/" if (base_dir / f"preview-{clean_slug}-modern").is_dir() else ""
     return orig_url, mod_url
 
 
@@ -201,13 +202,13 @@ SEED_PROJECTS = [
         "complexity_score": "3.0 / 10.0",
         "pricing_formula_chf": "CHF 1'200.—",
         "pricing_rationale": "Pragmatischer, edler One-Pager «Flyer = Webseite» direkt ab Original-PDF-Flyer (Hero mit Original-Spa-Foto & AP-Monogramm, alle 3 Praxisbehandlungen Small CHF 79.– / Standard CHF 89.– / Premium CHF 115.–, Mobile Fusspflege nach Aufwand, Direktkontakt inkl. WhatsApp & einfaches Standard-Terminformular im CHF 35.—/Mt. Basis-Tarif plus Studio Cockpit v4.0).",
-        "v2_url": "https://vorschau.magnet-xs.ch/atelier-piede/",
-        "vollversion_url": "https://vorschau.magnet-xs.ch/atelier-piede/",
-        "original_url": "https://vorschau.magnet-xs.ch/atelier-piede/",
+        "v2_url": "https://vorschau.fastsite.ch/atelier-piede/",
+        "vollversion_url": "https://vorschau.fastsite.ch/atelier-piede/",
+        "original_url": "https://vorschau.fastsite.ch/atelier-piede/",
         "modern_url": "",
-        "cockpit_url": "https://vorschau.magnet-xs.ch/atelier-piede/cockpit.html?token=atelierpiede2026",
-        "cockpit_light_url": "https://vorschau.magnet-xs.ch/atelier-piede/cockpit.html?token=atelierpiede2026&mode=light",
-        "audit_report_url": "https://vorschau.magnet-xs.ch/atelier-piede/assets/atelier-piede-flyer.pdf",
+        "cockpit_url": "https://vorschau.fastsite.ch/atelier-piede/cockpit.html?token=atelierpiede2026",
+        "cockpit_light_url": "https://vorschau.fastsite.ch/atelier-piede/cockpit.html?token=atelierpiede2026&mode=light",
+        "audit_report_url": "https://vorschau.fastsite.ch/atelier-piede/assets/atelier-piede-flyer.pdf",
         "source_url": "https://www.atelierpiede.ch",
         "branch_context": "One-Pager ab PDF-Flyer · Praxis für Fusspflege & Mobile Fusspflege (5742 Kölliken AG)",
         "partner": "Jenny Ettle (JE-MI)",
@@ -222,12 +223,12 @@ SEED_PROJECTS = [
         "complexity_score": "5.4 / 10.0",
         "pricing_formula_chf": "CHF 2'350.—",
         "pricing_rationale": "Traditionsreicher Elektro-Fachbetrieb seit 1925 (45 Mitarbeitende, 11 Dienstleistungen, 11 Referenzen EFH/MFH/Gewerbe, Ausstellung & Verkaufsladen, 24h-Pikett, 4 offene EFZ-/Lehrstellen 2027) – komplett als 1:1 Original-Übernahme und 1:1 Modern-Tweak inkl. 3-Schritte Smart-Anfrage & Studio Cockpit v4.0.",
-        "v2_url": "https://vorschau.magnet-xs.ch/ewagsuhr-modern/",
-        "vollversion_url": "https://vorschau.magnet-xs.ch/ewagsuhr-original/",
-        "original_url": "https://vorschau.magnet-xs.ch/ewagsuhr-original/",
-        "modern_url": "https://vorschau.magnet-xs.ch/ewagsuhr-modern/",
-        "cockpit_url": "https://vorschau.magnet-xs.ch/ewagsuhr-modern/cockpit.html?token=ewagsuhr2026",
-        "cockpit_light_url": "https://vorschau.magnet-xs.ch/ewagsuhr-modern/cockpit.html?token=ewagsuhr2026&mode=light",
+        "v2_url": "https://vorschau.fastsite.ch/ewagsuhr-modern/",
+        "vollversion_url": "https://vorschau.fastsite.ch/ewagsuhr-original/",
+        "original_url": "https://vorschau.fastsite.ch/ewagsuhr-original/",
+        "modern_url": "https://vorschau.fastsite.ch/ewagsuhr-modern/",
+        "cockpit_url": "https://vorschau.fastsite.ch/ewagsuhr-modern/cockpit.html?token=ewagsuhr2026",
+        "cockpit_light_url": "https://vorschau.fastsite.ch/ewagsuhr-modern/cockpit.html?token=ewagsuhr2026&mode=light",
         "audit_report_url": "",
         "source_url": "https://www.ewagsuhr.ch/",
         "branch_context": "Elektro-, Telecom- & Netzwerkinstallationen, Gebäudeautomation, PV, e-Mobilität, Haushaltsgeräte, Ausstellung & 24h-Pikett in 5034 Suhr AG",
@@ -243,11 +244,11 @@ SEED_PROJECTS = [
         "complexity_score": "8.8 / 10.0",
         "pricing_formula_chf": "CHF 3'900.—",
         "pricing_rationale": "Kompletter 3-Sparten-Webauftritt für alle 3 Domains (autohauser.ch Unfall/Hagel/Glas, autohauser-beschriftung.ch folioCar® & autohauser-classics.ch mit Fahrzeugangeboten & YellowFox®), 26 statischen Ratgeber-Seiten, 72 lokal gehosteten PDFs, 5 nativen 60-Sekunden-Foto-/PDF-Formularen inkl. sicherem Abteilungs-Mail-Routing plus Lazy-Einbindung aller aktiven Spezial-JotForms (behebt 503-Fehler & totes Glas-Formular) sowie Studio Cockpit v4.0 + Stil-Matrix.",
-        "v2_url": "https://vorschau.magnet-xs.ch/autohauser-v2/",
-        "vollversion_url": "https://vorschau.magnet-xs.ch/autohauser-vollversion/",
-        "cockpit_url": "https://vorschau.magnet-xs.ch/autohauser-vollversion/cockpit.html?token=autohauser2026",
-        "cockpit_light_url": "https://vorschau.magnet-xs.ch/autohauser-vollversion/cockpit.html?token=autohauser2026&mode=light",
-        "audit_report_url": "https://vorschau.magnet-xs.ch/reports/autohauser-vorher-nachher-report.pdf",
+        "v2_url": "https://vorschau.fastsite.ch/autohauser-v2/",
+        "vollversion_url": "https://vorschau.fastsite.ch/autohauser-vollversion/",
+        "cockpit_url": "https://vorschau.fastsite.ch/autohauser-vollversion/cockpit.html?token=autohauser2026",
+        "cockpit_light_url": "https://vorschau.fastsite.ch/autohauser-vollversion/cockpit.html?token=autohauser2026&mode=light",
+        "audit_report_url": "https://vorschau.fastsite.ch/reports/autohauser-vorher-nachher-report.pdf",
         "source_url": "https://www.autohauser.ch/",
         "branch_context": "3-Sparten-Carrosseriebetrieb seit 1948 (Unfallreparatur, Autobeschriftung, Classic Cars · CHE-103.749.299) in 4665 Oftringen AG",
         "partner": "David Hügli (Magnet XS)",
@@ -261,11 +262,11 @@ SEED_PROJECTS = [
         "complexity_score": "4.8 / 10.0",
         "pricing_formula_chf": "CHF 2'150.—",
         "pricing_rationale": "Vertrauensvoller 5-Seiten-Auftritt im Evolution-Modus für die Clean Equipe GmbH (dunkle Marken-Startbühne + helle Tinted-Neutral-Architektur in Blau/Grün, interaktiver Reinigungs-Intervall-Berater, Unterhalts-, Büro-, Fenster- & Baureinigung, echte Google-Bewertungen, Social- & Ratgeber-Einblicke sowie 3-Schritte Smart-Offerte) inkl. Studio Cockpit v4.0 + Light.",
-        "v2_url": "https://vorschau.magnet-xs.ch/seit-v2/",
-        "vollversion_url": "https://vorschau.magnet-xs.ch/seit-vollversion/",
-        "cockpit_url": "https://vorschau.magnet-xs.ch/seit-vollversion/cockpit.html?token=seit2026",
-        "cockpit_light_url": "https://vorschau.magnet-xs.ch/seit-vollversion/cockpit.html?token=seit2026&mode=light",
-        "audit_report_url": "https://vorschau.magnet-xs.ch/reports/seit-vorher-nachher-report.pdf",
+        "v2_url": "https://vorschau.fastsite.ch/seit-v2/",
+        "vollversion_url": "https://vorschau.fastsite.ch/seit-vollversion/",
+        "cockpit_url": "https://vorschau.fastsite.ch/seit-vollversion/cockpit.html?token=seit2026",
+        "cockpit_light_url": "https://vorschau.fastsite.ch/seit-vollversion/cockpit.html?token=seit2026&mode=light",
+        "audit_report_url": "https://vorschau.fastsite.ch/reports/seit-vorher-nachher-report.pdf",
         "source_url": "https://clean-equipe.ch/",
         "branch_context": "Reinigungsunternehmen (CHE-115.334.918, seit 20+ Jahren): Unterhaltsreinigung, Büroreinigung, Fenster/Storen, Bügelservice & Baureinigung in 5727 Oberkulm & Kanton Aargau",
         "partner": "Jenny Ettle (JE-MI)",
@@ -279,11 +280,11 @@ SEED_PROJECTS = [
         "complexity_score": "4.8 / 10.0",
         "pricing_formula_chf": "CHF 2'150.—",
         "pricing_rationale": "Freundlicher, heller 5-Seiten-Auftritt im Evolution-Modus für die Hundeschule Good for Dogs (Startseite mit allen 6 Kursen, interaktivem 15-Sekunden-Kursfinder, Social- & Ratgeber-Sektionen, Angebotsseite, Einblicke Birmenstorf, Über Martina Sidler inkl. Certodog®/FBA sowie 3-Schritte Smart-Kursanmeldung) inkl. Studio Cockpit v4.0 + Light.",
-        "v2_url": "https://vorschau.magnet-xs.ch/die-schule-v2/",
-        "vollversion_url": "https://vorschau.magnet-xs.ch/die-schule-vollversion/",
-        "cockpit_url": "https://vorschau.magnet-xs.ch/die-schule-vollversion/cockpit.html?token=die-schule2026",
-        "cockpit_light_url": "https://vorschau.magnet-xs.ch/die-schule-vollversion/cockpit.html?token=die-schule2026&mode=light",
-        "audit_report_url": "https://vorschau.magnet-xs.ch/reports/die-schule-vorher-nachher-report.pdf",
+        "v2_url": "https://vorschau.fastsite.ch/die-schule-v2/",
+        "vollversion_url": "https://vorschau.fastsite.ch/die-schule-vollversion/",
+        "cockpit_url": "https://vorschau.fastsite.ch/die-schule-vollversion/cockpit.html?token=die-schule2026",
+        "cockpit_light_url": "https://vorschau.fastsite.ch/die-schule-vollversion/cockpit.html?token=die-schule2026&mode=light",
+        "audit_report_url": "https://vorschau.fastsite.ch/reports/die-schule-vorher-nachher-report.pdf",
         "source_url": "https://goodfordogs.ch/index.html",
         "branch_context": "Gewaltfreie Hundeschule (Certodog® & Fairplay mit Hund): Einzeltraining, Welpen, Junghunde, Familienhunde & Schnüffelspass in Baden, Birmenstorf & Region Lenzburg",
         "partner": "Jenny Ettle (JE-MI)",
@@ -297,11 +298,11 @@ SEED_PROJECTS = [
         "complexity_score": "4.4 / 10.0",
         "pricing_formula_chf": "CHF 1'950.—",
         "pricing_rationale": "Souveräner 5-Seiten-B2B-Auftritt für get.more.sales · Carmen Caselli (Startseite mit interaktivem B2B-Potenzial- & Sparring-Finder, 6 Leistungs-Modulen, Kundenstimmen & Praxis-Resultaten, Über Carmen Caselli inkl. 18 Jahren Finanzpraxis & LinkedIn-Brücke sowie 3-Schritte Smart-Anfrage) inkl. Studio Cockpit v4.0 + Light.",
-        "v2_url": "https://vorschau.magnet-xs.ch/get-more-sales-v2/",
-        "vollversion_url": "https://vorschau.magnet-xs.ch/get-more-sales-vollversion/",
-        "cockpit_url": "https://vorschau.magnet-xs.ch/get-more-sales-vollversion/cockpit.html?token=getmoresales2026",
-        "cockpit_light_url": "https://vorschau.magnet-xs.ch/get-more-sales-vollversion/cockpit.html?token=getmoresales2026&mode=light",
-        "audit_report_url": "https://vorschau.magnet-xs.ch/reports/get-more-sales-vorher-nachher-report.pdf",
+        "v2_url": "https://vorschau.fastsite.ch/get-more-sales-v2/",
+        "vollversion_url": "https://vorschau.fastsite.ch/get-more-sales-vollversion/",
+        "cockpit_url": "https://vorschau.fastsite.ch/get-more-sales-vollversion/cockpit.html?token=getmoresales2026",
+        "cockpit_light_url": "https://vorschau.fastsite.ch/get-more-sales-vollversion/cockpit.html?token=getmoresales2026&mode=light",
+        "audit_report_url": "https://vorschau.fastsite.ch/reports/get-more-sales-vorher-nachher-report.pdf",
         "source_url": "https://get-more-sales.org/",
         "branch_context": "B2B-Verkaufsberatung, Marktforschung, Vertriebstraining & 1:1 Executive Sales-Sparring in Zofingen (AG) & DACH (CHE-471.125.841)",
         "partner": "David Hügli (Magnet XS)",
@@ -315,11 +316,11 @@ SEED_PROJECTS = [
         "complexity_score": "3.8 / 10.0",
         "pricing_formula_chf": "CHF 1'700.—",
         "pricing_rationale": "Herzlicher, naturverbundener 5-Seiten-Auftritt für die mobile Hundeschule MONDOCANI (Startseite mit interaktivem Begleitungs-Finder, Angebot & Preise, Kundenstimmen & Blog-Impulse, Über Dorette Sieber & Philosophie sowie 3-Schritte Smart-Anfrage) inkl. Studio Cockpit v4.0 + Light.",
-        "v2_url": "https://vorschau.magnet-xs.ch/mondocani-v2/",
-        "vollversion_url": "https://vorschau.magnet-xs.ch/mondocani-vollversion/",
-        "cockpit_url": "https://vorschau.magnet-xs.ch/mondocani-vollversion/cockpit.html?token=mondocani2026",
-        "cockpit_light_url": "https://vorschau.magnet-xs.ch/mondocani-vollversion/cockpit.html?token=mondocani2026&mode=light",
-        "audit_report_url": "https://vorschau.magnet-xs.ch/reports/mondocani-vorher-nachher-report.pdf",
+        "v2_url": "https://vorschau.fastsite.ch/mondocani-v2/",
+        "vollversion_url": "https://vorschau.fastsite.ch/mondocani-vollversion/",
+        "cockpit_url": "https://vorschau.fastsite.ch/mondocani-vollversion/cockpit.html?token=mondocani2026",
+        "cockpit_light_url": "https://vorschau.fastsite.ch/mondocani-vollversion/cockpit.html?token=mondocani2026&mode=light",
+        "audit_report_url": "https://vorschau.fastsite.ch/reports/mondocani-vorher-nachher-report.pdf",
         "source_url": "https://mondocani.ch/",
         "branch_context": "Mobile Hundeschule, Freitags-Rudeltreffen (4552 Derendingen), Strassenhunde-Begleitung & Hundegestütztes Coaching in Solothurn, Bern & Basel",
         "partner": "Jenny Ettle (JE-MI)",
@@ -333,11 +334,11 @@ SEED_PROJECTS = [
         "complexity_score": "4.6 / 10.0",
         "pricing_formula_chf": "CHF 2'050.—",
         "pricing_rationale": "Authentischer 5-Seiten-Holzbau- & Zimmerei-Auftritt (Startbühne, Leistungen, Referenzen mit 8 Vorher/Nachher-Projekten, Über uns & Kontakt) inkl. interaktivem Holzbau- & Dach-Berater, 3-Schritte Smart-Anfrage sowie Studio Cockpit v4.0 + Light.",
-        "v2_url": "https://vorschau.magnet-xs.ch/holz-susi-v2/",
-        "vollversion_url": "https://vorschau.magnet-xs.ch/holz-susi-vollversion/",
-        "cockpit_url": "https://vorschau.magnet-xs.ch/holz-susi-vollversion/cockpit.html?token=holzsusi2026",
-        "cockpit_light_url": "https://vorschau.magnet-xs.ch/holz-susi-vollversion/cockpit.html?token=holz-susi2026&mode=light",
-        "audit_report_url": "https://vorschau.magnet-xs.ch/reports/holz-susi-vorher-nachher-report.pdf",
+        "v2_url": "https://vorschau.fastsite.ch/holz-susi-v2/",
+        "vollversion_url": "https://vorschau.fastsite.ch/holz-susi-vollversion/",
+        "cockpit_url": "https://vorschau.fastsite.ch/holz-susi-vollversion/cockpit.html?token=holzsusi2026",
+        "cockpit_light_url": "https://vorschau.fastsite.ch/holz-susi-vollversion/cockpit.html?token=holz-susi2026&mode=light",
+        "audit_report_url": "https://vorschau.fastsite.ch/reports/holz-susi-vorher-nachher-report.pdf",
         "source_url": "https://holz-susi.ch/",
         "branch_context": "Holzbau & Zimmerei im Fricktal (Dachsanierung, Dachfenster, Innenausbau, Terrassen, Bauleitung & Rückbau) in Frick AG",
         "partner": "David Hügli (Magnet XS)",
@@ -351,11 +352,11 @@ SEED_PROJECTS = [
         "complexity_score": "4.8 / 10.0",
         "pricing_formula_chf": "CHF 2'150.—",
         "pricing_rationale": "Spezialisierter 5-Seiten-B2B-Auftritt für Schreinerei- & Holzbau-Marketing inkl. 16 Prozess-Visuals, interaktivem Schreinerei-Potenzial-Rechner, 6 Fach-FAQs und 3-Schritte Smart-Anfrage. Durch ein einziges gewonnenes Schreinerei-Mandat mehrfach refinanziert.",
-        "v2_url": "https://vorschau.magnet-xs.ch/imp-marketing-v2/",
-        "vollversion_url": "https://vorschau.magnet-xs.ch/imp-marketing-vollversion/",
-        "cockpit_url": "https://vorschau.magnet-xs.ch/imp-marketing-vollversion/cockpit.html?token=impmarketing2026",
-        "cockpit_light_url": "https://vorschau.magnet-xs.ch/imp-marketing-vollversion/cockpit.html?token=imp-marketing2026&mode=light",
-        "audit_report_url": "https://vorschau.magnet-xs.ch/reports/imp-marketing-vorher-nachher-report.pdf",
+        "v2_url": "https://vorschau.fastsite.ch/imp-marketing-v2/",
+        "vollversion_url": "https://vorschau.fastsite.ch/imp-marketing-vollversion/",
+        "cockpit_url": "https://vorschau.fastsite.ch/imp-marketing-vollversion/cockpit.html?token=impmarketing2026",
+        "cockpit_light_url": "https://vorschau.fastsite.ch/imp-marketing-vollversion/cockpit.html?token=imp-marketing2026&mode=light",
+        "audit_report_url": "https://vorschau.fastsite.ch/reports/imp-marketing-vorher-nachher-report.pdf",
         "source_url": "https://imp-marketing.ch/",
         "branch_context": "Sichtbarkeits-Systeme & Anfrage-Vorqualifizierung für Schreinereien & Holzbau (1–15 Mitarbeitende) in Obersteckholz BE",
         "partner": "David Hügli (Magnet XS)",
@@ -369,11 +370,11 @@ SEED_PROJECTS = [
         "complexity_score": "4.8 / 10.0",
         "pricing_formula_chf": "CHF 2'150.—",
         "pricing_rationale": "Umfangreiche Solar- & Speicher-Plattform (Privatkunden, Gewerbekunden, Batteriespeicher, Grossanlagen, Contracting, 7 Referenzprojekte inkl. Video-Fallstudie & 5er-Team) inkl. interaktivem Solar-Rechner.",
-        "v2_url": "https://vorschau.magnet-xs.ch/joma-v2/",
-        "vollversion_url": "https://vorschau.magnet-xs.ch/joma-vollversion/",
-        "cockpit_url": "https://vorschau.magnet-xs.ch/joma-vollversion/cockpit.html?token=joma2026",
-        "cockpit_light_url": "https://vorschau.magnet-xs.ch/joma-vollversion/cockpit.html?token=joma2026&mode=light",
-        "audit_report_url": "https://vorschau.magnet-xs.ch/reports/joma-vorher-nachher-report.pdf",
+        "v2_url": "https://vorschau.fastsite.ch/joma-v2/",
+        "vollversion_url": "https://vorschau.fastsite.ch/joma-vollversion/",
+        "cockpit_url": "https://vorschau.fastsite.ch/joma-vollversion/cockpit.html?token=joma2026",
+        "cockpit_light_url": "https://vorschau.fastsite.ch/joma-vollversion/cockpit.html?token=joma2026&mode=light",
+        "audit_report_url": "https://vorschau.fastsite.ch/reports/joma-vorher-nachher-report.pdf",
         "source_url": "https://www.joma-solar.ch/",
         "branch_context": "Photovoltaik, Batteriespeicher, Solar Manager, ZEV & Contracting in Wettingen AG",
         "partner": "Jenny Ettle (JE-MI)",
@@ -387,10 +388,10 @@ SEED_PROJECTS = [
         "complexity_score": "3.5 / 10.0",
         "pricing_formula_chf": "CHF 1'650.—",
         "pricing_rationale": "Kompakte 5-Seiten-Praxiswebseite (Coaching & Kinesiologie) mit ca. 15 Bildern und Workshop-Sektion. Durch einen einzigen ausgebuchten Workshop (8 Teilnehmende) bereits zu 100 % amortisiert.",
-        "v2_url": "https://vorschau.magnet-xs.ch/herzensarbeit-v2/",
-        "vollversion_url": "https://vorschau.magnet-xs.ch/herzensarbeit-vollversion/",
-        "cockpit_url": "https://vorschau.magnet-xs.ch/herzensarbeit-vollversion/cockpit?token=herzensarbeit2026",
-        "cockpit_light_url": "https://vorschau.magnet-xs.ch/herzensarbeit-vollversion/cockpit.html?token=herzensarbeit2026&mode=light",
+        "v2_url": "https://vorschau.fastsite.ch/herzensarbeit-v2/",
+        "vollversion_url": "https://vorschau.fastsite.ch/herzensarbeit-vollversion/",
+        "cockpit_url": "https://vorschau.fastsite.ch/herzensarbeit-vollversion/cockpit?token=herzensarbeit2026",
+        "cockpit_light_url": "https://vorschau.fastsite.ch/herzensarbeit-vollversion/cockpit.html?token=herzensarbeit2026&mode=light",
         "source_url": "https://herzensarbeit.ch/",
         "branch_context": "Paartherapie, Trennungsberatung, Trauerbegleitung & Frauen-Workshops in Härkingen SO",
         "partner": "Jenny Ettle (JE-MI)",
@@ -404,10 +405,10 @@ SEED_PROJECTS = [
         "complexity_score": "3.2 / 10.0",
         "pricing_formula_chf": "CHF 1'550.—",
         "pricing_rationale": "Schlanke 5-Seiten-Gewerbeseite (Teamsport & Textildruck) mit 14 extern verlinkten Marken-Katalogen ohne komplexes Daten-Backend. Perfekter Einstiegs-Sweet-Spot für sofortige Zusage.",
-        "v2_url": "https://vorschau.magnet-xs.ch/frees-v2/",
-        "vollversion_url": "https://vorschau.magnet-xs.ch/frees-vollversion/",
-        "cockpit_url": "https://vorschau.magnet-xs.ch/frees-vollversion/cockpit?token=frees2026",
-        "cockpit_light_url": "https://vorschau.magnet-xs.ch/frees-vollversion/cockpit.html?token=frees2026&mode=light",
+        "v2_url": "https://vorschau.fastsite.ch/frees-v2/",
+        "vollversion_url": "https://vorschau.fastsite.ch/frees-vollversion/",
+        "cockpit_url": "https://vorschau.fastsite.ch/frees-vollversion/cockpit?token=frees2026",
+        "cockpit_light_url": "https://vorschau.fastsite.ch/frees-vollversion/cockpit.html?token=frees2026&mode=light",
         "source_url": "https://www.frees.ch/",
         "branch_context": "Studio für Textildesign, Textildruck, Stickerei, Teamsport & Promowear in Niederrohrdorf AG",
         "partner": "Jenny Ettle (JE-MI)",
@@ -421,10 +422,10 @@ SEED_PROJECTS = [
         "complexity_score": "4.2 / 10.0",
         "pricing_formula_chf": "CHF 1'900.—",
         "pricing_rationale": "5-Seiten-Auftritt für 2 Partnerinnen im B2B-Führungskräfte-Coaching inkl. Buch-Integration. Hoher Kundenwert pro B2B-Mandat rechtfertigt CHF 2'200.— mühelos.",
-        "v2_url": "https://vorschau.magnet-xs.ch/innere-staerke-v2/",
-        "vollversion_url": "https://vorschau.magnet-xs.ch/innere-staerke-vollversion/",
-        "cockpit_url": "https://vorschau.magnet-xs.ch/innere-staerke-vollversion/cockpit?token=innerestaerke2026",
-        "cockpit_light_url": "https://vorschau.magnet-xs.ch/innere-staerke-vollversion/cockpit.html?token=innere-staerke2026&mode=light",
+        "v2_url": "https://vorschau.fastsite.ch/innere-staerke-v2/",
+        "vollversion_url": "https://vorschau.fastsite.ch/innere-staerke-vollversion/",
+        "cockpit_url": "https://vorschau.fastsite.ch/innere-staerke-vollversion/cockpit?token=innerestaerke2026",
+        "cockpit_light_url": "https://vorschau.fastsite.ch/innere-staerke-vollversion/cockpit.html?token=innere-staerke2026&mode=light",
         "source_url": "https://www.innere-staerke.business/",
         "branch_context": "Führungskräfte-Training, Resilienz & Persönlichkeitsentwicklung in Sursee LU",
         "partner": "Jenny Ettle (JE-MI)",
@@ -438,10 +439,10 @@ SEED_PROJECTS = [
         "complexity_score": "9.4 / 10.0",
         "pricing_formula_chf": "CHF 4'300.—",
         "pricing_rationale": "Grossverein im Raum Zürich (über 20 Teams, hunderte Spieler-/Kaderdaten, Sponsoren-Architektur & Team-Onboarding-Engine). Gegenüber einer klassischen 12'000-Franken-Agenturofferte extrem attraktiv.",
-        "v2_url": "https://vorschau.magnet-xs.ch/fcschlieren-v2/",
-        "vollversion_url": "https://vorschau.magnet-xs.ch/fcschlieren-vollversion/",
-        "cockpit_url": "https://vorschau.magnet-xs.ch/fcschlieren-vollversion/cockpit?token=fcschlieren2026",
-        "cockpit_light_url": "https://vorschau.magnet-xs.ch/fcschlieren-vollversion/cockpit.html?token=fcschlieren2026&mode=light",
+        "v2_url": "https://vorschau.fastsite.ch/fcschlieren-v2/",
+        "vollversion_url": "https://vorschau.fastsite.ch/fcschlieren-vollversion/",
+        "cockpit_url": "https://vorschau.fastsite.ch/fcschlieren-vollversion/cockpit?token=fcschlieren2026",
+        "cockpit_light_url": "https://vorschau.fastsite.ch/fcschlieren-vollversion/cockpit.html?token=fcschlieren2026&mode=light",
         "source_url": "https://www.fcschlieren.ch/",
         "branch_context": "Fussballclub Schlieren ZH (33 Teams, Sponsoren-Matrix & Team-Hub)",
         "partner": "Jenny Ettle (JE-MI)",
@@ -455,10 +456,10 @@ SEED_PROJECTS = [
         "complexity_score": "8.5 / 10.0",
         "pricing_formula_chf": "CHF 3'850.—",
         "pricing_rationale": "Traditionsverein mit breiter Aktiv-/Junioren-Struktur, Sponsoren-Matrix, Vereinschronik und dezentralem Team-Onboarding-Formular.",
-        "v2_url": "https://vorschau.magnet-xs.ch/scfulenbach-v2/",
-        "vollversion_url": "https://vorschau.magnet-xs.ch/scfulenbach-vollversion/",
-        "cockpit_url": "https://vorschau.magnet-xs.ch/scfulenbach-vollversion/cockpit?token=scfulenbach2026",
-        "cockpit_light_url": "https://vorschau.magnet-xs.ch/scfulenbach-vollversion/cockpit.html?token=scfulenbach2026&mode=light",
+        "v2_url": "https://vorschau.fastsite.ch/scfulenbach-v2/",
+        "vollversion_url": "https://vorschau.fastsite.ch/scfulenbach-vollversion/",
+        "cockpit_url": "https://vorschau.fastsite.ch/scfulenbach-vollversion/cockpit?token=scfulenbach2026",
+        "cockpit_light_url": "https://vorschau.fastsite.ch/scfulenbach-vollversion/cockpit.html?token=scfulenbach2026&mode=light",
         "source_url": "https://www.scfulenbach.ch/",
         "branch_context": "Sportclub Fulenbach SO (14 Teams, Vereinsleben & Sponsoren)",
         "partner": "Jenny Ettle (JE-MI)",
@@ -472,10 +473,10 @@ SEED_PROJECTS = [
         "complexity_score": "8.2 / 10.0",
         "pricing_formula_chf": "CHF 3'700.—",
         "pricing_rationale": "Fussballverein mit vielen Mannschaften, Junioren, Sponsoren-Präsenz & 5-Blöcke Team-Einreichungs-Engine. Ein einziger neuer Hauptsponsor refinanziert bereits die halbe Webseite.",
-        "v2_url": "https://vorschau.magnet-xs.ch/fcattiswil-v2/",
-        "vollversion_url": "https://vorschau.magnet-xs.ch/fcattiswil-vollversion/",
-        "cockpit_url": "https://vorschau.magnet-xs.ch/fcattiswil-vollversion/cockpit?token=fcattiswil2026",
-        "cockpit_light_url": "https://vorschau.magnet-xs.ch/fcattiswil-vollversion/cockpit.html?token=fcattiswil2026&mode=light",
+        "v2_url": "https://vorschau.fastsite.ch/fcattiswil-v2/",
+        "vollversion_url": "https://vorschau.fastsite.ch/fcattiswil-vollversion/",
+        "cockpit_url": "https://vorschau.fastsite.ch/fcattiswil-vollversion/cockpit?token=fcattiswil2026",
+        "cockpit_light_url": "https://vorschau.fastsite.ch/fcattiswil-vollversion/cockpit.html?token=fcattiswil2026&mode=light",
         "source_url": "https://www.fcattiswil.ch/",
         "branch_context": "Fussballclub Attiswil BE (14 Teams, Junioren & Sponsoren)",
         "partner": "Jenny Ettle (JE-MI)",
@@ -489,10 +490,10 @@ SEED_PROJECTS = [
         "complexity_score": "5.8 / 10.0",
         "pricing_formula_chf": "CHF 2'600.—",
         "pricing_rationale": "Gehobene Marken- & Lookbook-Inszenierung mit hoher Bilddichte und laufendem Kollektions-Wechsel über das Studio Cockpit v4.0.",
-        "v2_url": "https://vorschau.magnet-xs.ch/her11-v2/",
-        "vollversion_url": "https://vorschau.magnet-xs.ch/her11-vollversion/",
-        "cockpit_url": "https://vorschau.magnet-xs.ch/her11-vollversion/cockpit?token=her112026",
-        "cockpit_light_url": "https://vorschau.magnet-xs.ch/her11-vollversion/cockpit.html?token=her112026&mode=light",
+        "v2_url": "https://vorschau.fastsite.ch/her11-v2/",
+        "vollversion_url": "https://vorschau.fastsite.ch/her11-vollversion/",
+        "cockpit_url": "https://vorschau.fastsite.ch/her11-vollversion/cockpit?token=her112026",
+        "cockpit_light_url": "https://vorschau.fastsite.ch/her11-vollversion/cockpit.html?token=her112026&mode=light",
         "source_url": "https://www.her11.ch/",
         "branch_context": "HER11 Frauenfussball & Sport-Marketing (Jenny Ettle / JE-MI)",
         "partner": "Jenny Ettle (JE-MI)",
@@ -1048,8 +1049,8 @@ def _seed_single_spreadsheet(
         def_sub, def_stat = DEFAULT_SUBMITTED_MAP.get(slug, ("05.11.2026 · 12:00 Uhr", item["status"]))
         submitted_str = submitted_by_slug.get(slug) or item.get("submitted_at") or def_sub
         status_str = status_by_slug.get(slug) or def_stat
-        audit_pdf_url = item.get("audit_report_url") or f"https://vorschau.magnet-xs.ch/reports/{slug}-vorher-nachher-report.pdf"
-        cockpit_light_url = item.get("cockpit_light_url") or f"https://vorschau.magnet-xs.ch/{slug}-vollversion/cockpit.html?token={slug}2026&mode=light"
+        audit_pdf_url = item.get("audit_report_url") or f"https://vorschau.fastsite.ch/reports/{slug}-vorher-nachher-report.pdf"
+        cockpit_light_url = item.get("cockpit_light_url") or f"https://vorschau.fastsite.ch/{slug}-vollversion/cockpit.html?token={slug}2026&mode=light"
         einmal_cell = format_einmal_price_sheet_cell(
             item["pricing_recommended_chf"],
             item["complexity_score"],
@@ -1188,8 +1189,8 @@ def _upsert_into_single_sheet(
             existing_row = r
             break
 
-    default_audit_url = f"https://vorschau.magnet-xs.ch/reports/{clean_slug}-vorher-nachher-report.pdf" if clean_slug else ""
-    default_cockpit_light_url = f"https://vorschau.magnet-xs.ch/{clean_slug}-vollversion/cockpit.html?token={clean_slug}2026&mode=light" if clean_slug else ""
+    default_audit_url = f"https://vorschau.fastsite.ch/reports/{clean_slug}-vorher-nachher-report.pdf" if clean_slug else ""
+    default_cockpit_light_url = f"https://vorschau.fastsite.ch/{clean_slug}-vollversion/cockpit.html?token={clean_slug}2026&mode=light" if clean_slug else ""
 
     auto_orig_url, auto_mod_url = resolve_variant_urls(clean_slug)
     resolved_orig = (original_url or auto_orig_url).strip()
@@ -1350,10 +1351,10 @@ def upsert_webpilot_sheet_row(
         status_text = f"🟢 Bereit zum Zeigen (Fertig: {now_full_str})" if v2_url else f"⏳ In Arbeit (Eingereicht: {submitted_fmt or now_full_str})"
 
     partner_norm = _normalize_partner_label(partner, slug=clean_slug)
-    default_audit_url = f"https://vorschau.magnet-xs.ch/reports/{clean_slug}-vorher-nachher-report.pdf" if clean_slug else ""
+    default_audit_url = f"https://vorschau.fastsite.ch/reports/{clean_slug}-vorher-nachher-report.pdf" if clean_slug else ""
     if not audit_report_url:
         audit_report_url = default_audit_url
-    default_cockpit_light_url = f"https://vorschau.magnet-xs.ch/{clean_slug}-vollversion/cockpit.html?token={clean_slug}2026&mode=light" if clean_slug else ""
+    default_cockpit_light_url = f"https://vorschau.fastsite.ch/{clean_slug}-vollversion/cockpit.html?token={clean_slug}2026&mode=light" if clean_slug else ""
     if not cockpit_light_url:
         cockpit_light_url = default_cockpit_light_url
 
@@ -1509,11 +1510,236 @@ def verify_sheet() -> Dict[str, Any]:
     }
 
 
+
+def _col_to_a1(col_idx_1based: int) -> str:
+    res = ""
+    n = col_idx_1based
+    while n > 0:
+        n, rem = divmod(n - 1, 26)
+        res = chr(65 + rem) + res
+    return res
+
+
+def _single_shot_request(method: str, url: str, **kwargs) -> requests.Response:
+    """Single-shot HTTP call WITHOUT automatic retries for mutating Sheets operations."""
+    headers = _get_auth_headers()
+    r = requests.request(method, url, headers=headers, timeout=25, **kwargs)
+    if r.status_code >= 400:
+        raise RuntimeError(f"Single-shot Sheets HTTP {r.status_code}: {r.text[:400]}")
+    return r
+
+
+def _verify_sheets_backup_integrity(backup_dir: Path) -> Dict[str, Path]:
+    if not backup_dir.is_dir():
+        raise RuntimeError(f"Backup-Verzeichnis fehlt: {backup_dir}")
+    chk = backup_dir / "checksums.sha256"
+    jenny_f = backup_dir / "sheets_pre_jenny.json"
+    david_f = backup_dir / "sheets_pre_david.json"
+    for req_f in (chk, jenny_f, david_f):
+        if not req_f.is_file():
+            raise RuntimeError(f"Pflicht-Backup-Datei fehlt: {req_f}")
+    res = subprocess.run(
+        ["sha256sum", "-c", "checksums.sha256"],
+        cwd=str(backup_dir),
+        capture_output=True,
+        text=True,
+    )
+    if res.returncode != 0:
+        raise RuntimeError(f"sha256sum -c fehlgeschlagen: {res.stdout} {res.stderr}")
+    for jf in (jenny_f, david_f):
+        data = json.loads(jf.read_text(encoding="utf-8"))
+        if not data.get("tabs") or int(data.get("row_count_before") or 0) <= 0:
+            raise RuntimeError(f"Ungueltiger Backup-Dump: {jf}")
+    return {"jenny": jenny_f, "david": david_f}
+
+
+def export_sheets_backup(out_dir: str) -> Dict[str, Any]:
+    out_path = Path(out_dir)
+    out_path.mkdir(parents=True, exist_ok=True)
+    os.chmod(out_path, 0o700)
+    cfg = get_sheet_config()
+    targets = {
+        "jenny": cfg["spreadsheet_id"],
+        "david": cfg["david_spreadsheet_id"],
+    }
+    summary = {}
+    for name, sid in targets.items():
+        meta_r = _single_shot_request(
+            "GET",
+            f"https://sheets.googleapis.com/v4/spreadsheets/{sid}",
+            params={"fields": "properties.title,sheets.properties(sheetId,title,gridProperties)"},
+        )
+        meta = meta_r.json()
+        tabs = {}
+        row_count = 0
+        formula_count = 0
+        for sh in meta.get("sheets", []):
+            title = sh["properties"]["title"]
+            rng = urllib.parse.quote(f"{title}!A1:ZZ5000", safe="!")
+            val_r = _single_shot_request(
+                "GET",
+                f"https://sheets.googleapis.com/v4/spreadsheets/{sid}/values/{rng}",
+                params={"valueRenderOption": "FORMULA"},
+            )
+            vals = val_r.json().get("values", [])
+            tabs[title] = vals
+            row_count += len(vals)
+            for row in vals:
+                for cell in row:
+                    if isinstance(cell, str) and cell.startswith("="):
+                        formula_count += 1
+        assert row_count > 0, f"Empty sheet dump for {name}"
+        out_f = out_path / f"sheets_pre_{name}.json"
+        payload = {
+            "spreadsheetId": sid,
+            "title": meta.get("properties", {}).get("title"),
+            "sheets": meta.get("sheets", []),
+            "row_count_before": row_count,
+            "formula_count_before": formula_count,
+            "tabs": tabs,
+        }
+        out_f.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.chmod(out_f, 0o600)
+        summary[name] = {"file": str(out_f), "rows": row_count, "formulas": formula_count}
+    return {"ok": True, "exported": summary}
+
+
+def migrate_fastsite_urls(backup_dir: str, dry_run: bool = False) -> Dict[str, Any]:
+    _verify_sheets_backup_integrity(Path(backup_dir))
+    cfg = get_sheet_config()
+    targets = [
+        ("jenny", cfg["spreadsheet_id"], JENNY_SPREADSHEET_TITLE),
+        ("david", cfg["david_spreadsheet_id"], DAVID_SPREADSHEET_TITLE),
+    ]
+    report: Dict[str, Any] = {"ok": True, "dry_run": bool(dry_run), "sheets": {}}
+    for key, sid, target_title in targets:
+        meta = _single_shot_request(
+            "GET",
+            f"https://sheets.googleapis.com/v4/spreadsheets/{sid}",
+            params={"fields": "properties.title,sheets.properties(sheetId,title)"},
+        ).json()
+        current_title = (meta.get("properties") or {}).get("title", "")
+        rng = urllib.parse.quote(f"'{DEFAULT_TAB_TITLE}'!A1:ZZ5000", safe="!")
+        vals = _single_shot_request(
+            "GET",
+            f"https://sheets.googleapis.com/v4/spreadsheets/{sid}/values/{rng}",
+            params={"valueRenderOption": "FORMULA"},
+        ).json().get("values", [])
+        rows_before = len(vals)
+        formulas_before = 0
+        formulas_after = 0
+        updates: List[Dict[str, Any]] = []
+        for r_idx, row in enumerate(vals, start=1):
+            for c_idx, cell in enumerate(row, start=1):
+                if isinstance(cell, str):
+                    if cell.startswith("="):
+                        formulas_before += 1
+                    new_val = cell.replace("https://vorschau.magnet-xs.ch", "https://vorschau.fastsite.ch").replace("WebPilot", "FastSite")
+                    if new_val.startswith("="):
+                        formulas_after += 1
+                    if new_val != cell:
+                        updates.append({
+                            "range": f"'{DEFAULT_TAB_TITLE}'!{_col_to_a1(c_idx)}{r_idx}",
+                            "values": [[new_val]],
+                        })
+        assert len(vals) == rows_before
+        assert formulas_after >= formulas_before, f"Formula loss detected on {key}: {formulas_after} < {formulas_before}"
+        title_change = current_title != target_title
+        if not dry_run:
+            if updates:
+                _single_shot_request(
+                    "POST",
+                    f"https://sheets.googleapis.com/v4/spreadsheets/{sid}/values:batchUpdate",
+                    json={"valueInputOption": "USER_ENTERED", "data": updates},
+                )
+            if title_change:
+                _single_shot_request(
+                    "POST",
+                    f"https://sheets.googleapis.com/v4/spreadsheets/{sid}:batchUpdate",
+                    json={"requests": [{"updateSpreadsheetProperties": {"properties": {"title": target_title}, "fields": "title"}}]},
+                )
+        report["sheets"][key] = {
+            "spreadsheet_id": sid,
+            "tab": DEFAULT_TAB_TITLE,
+            "rows_before": rows_before,
+            "rows_after": len(vals),
+            "formulas_before": formulas_before,
+            "formulas_after": formulas_after,
+            "changed_cells": len(updates),
+            "title_before": current_title,
+            "title_after": target_title if (not dry_run and title_change) else current_title,
+            "title_change_planned": title_change,
+        }
+    return report
+
+
+def restore_sheet_backup(sheet_key: str, backup_file: str) -> Dict[str, Any]:
+    bpath = Path(backup_file)
+    if not bpath.is_file():
+        raise RuntimeError(f"Backup-Datei nicht gefunden: {bpath}")
+    chk = bpath.parent / "checksums.sha256"
+    if not chk.is_file():
+        raise RuntimeError(f"checksums.sha256 fehlt in {bpath.parent}")
+    chk_lines = [ln for ln in chk.read_text(encoding="utf-8").splitlines() if bpath.name in ln]
+    if not chk_lines:
+        raise RuntimeError(f"{bpath.name} fehlt in checksums.sha256")
+    res = subprocess.run(
+        ["sha256sum", "-c", "--ignore-missing", "checksums.sha256"],
+        cwd=str(bpath.parent),
+        capture_output=True,
+        text=True,
+    )
+    if res.returncode != 0:
+        raise RuntimeError(f"Backup-Checksumme ungueltig: {res.stdout} {res.stderr}")
+    payload = json.loads(bpath.read_text(encoding="utf-8"))
+    sid = payload["spreadsheetId"]
+    orig_title = payload.get("title") or ""
+    rows = (payload.get("tabs") or {}).get(DEFAULT_TAB_TITLE)
+    if not rows:
+        raise RuntimeError(f"Tab {DEFAULT_TAB_TITLE!r} fehlt im Backup {bpath}")
+    rng_cur = urllib.parse.quote(f"'{DEFAULT_TAB_TITLE}'!A1:ZZ5000", safe="!")
+    cur_vals = _single_shot_request(
+        "GET",
+        f"https://sheets.googleapis.com/v4/spreadsheets/{sid}/values/{rng_cur}",
+        params={"valueRenderOption": "FORMULA"},
+    ).json().get("values", [])
+    max_rows = max(len(rows), len(cur_vals))
+    max_cols = max((len(r) for r in rows + cur_vals), default=1)
+    padded_matrix: List[List[Any]] = []
+    for r_i in range(max_rows):
+        src_r = list(rows[r_i]) if r_i < len(rows) else []
+        if len(src_r) < max_cols:
+            src_r.extend([""] * (max_cols - len(src_r)))
+        padded_matrix.append(src_r)
+    end_col = _col_to_a1(max_cols)
+    target_rng = f"'{DEFAULT_TAB_TITLE}'!A1:{end_col}{max_rows}"
+    _single_shot_request(
+        "POST",
+        f"https://sheets.googleapis.com/v4/spreadsheets/{sid}/values:batchUpdate",
+        json={"valueInputOption": "USER_ENTERED", "data": [{"range": target_rng, "values": padded_matrix}]},
+    )
+    if orig_title:
+        _single_shot_request(
+            "POST",
+            f"https://sheets.googleapis.com/v4/spreadsheets/{sid}:batchUpdate",
+            json={"requests": [{"updateSpreadsheetProperties": {"properties": {"title": orig_title}, "fields": "title"}}]},
+        )
+    return {"ok": True, "sheet": sheet_key, "spreadsheet_id": sid, "restored_rows": len(rows), "restored_title": orig_title}
+
+
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="WebPilot Google Sheets Sync")
+    parser = argparse.ArgumentParser(description="FastSite Google Sheets Sync")
     parser.add_argument("--init", action="store_true", help="Initialisiert & befuellt beide Google Sheets (Jenny + David Master)")
     parser.add_argument("--verify", action="store_true", help="Prueft Checkboxen, Klick-Links, Filter & Public Access auf beiden Sheets")
     parser.add_argument("--upsert", action="store_true", help="Fuegt eine Zeile ein oder aktualisiert sie")
+    parser.add_argument("--export-backup", action="store_true", help="Exportiert vollständige JSON-Dumps (FORMULA) in --out-dir")
+    parser.add_argument("--out-dir", type=str, default="", help="Zielverzeichnis fuer --export-backup")
+    parser.add_argument("--migrate-fastsite-urls", action="store_true", help="Chirurgische In-Place-Migration auf vorschau.fastsite.ch / FastSite")
+    parser.add_argument("--dry-run", action="store_true", help="Nur geplante Aenderungen pruefen ohne Schreibzugriff")
+    parser.add_argument("--backup-dir", type=str, default="/home/brainuser/.acp-incident-backups/FASTSITE_PHASE3_20261211", help="Verifiziertes Backup-Verzeichnis")
+    parser.add_argument("--restore-backup", action="store_true", help="Spielt ein Backup atomar per USER_ENTERED zurueck")
+    parser.add_argument("--sheet", type=str, choices=["jenny", "david"], default="jenny", help="Ziel-Sheet fuer --restore-backup")
+    parser.add_argument("--backup-file", type=str, default="", help="Pfad zur Backup-JSON fuer --restore-backup")
     parser.add_argument("--slug", type=str, default="", help="Mandanten-Slug")
     parser.add_argument("--company", type=str, default="", help="Firma / Verein")
     parser.add_argument("--v2-url", type=str, default="", help="Zeigeversion (-v2) URL")
@@ -1524,7 +1750,17 @@ if __name__ == "__main__":
     parser.add_argument("--status", type=str, default="", help="Status & Datum")
     args = parser.parse_args()
 
-    if args.init:
+    if args.export_backup:
+        if not args.out_dir:
+            raise SystemExit("--out-dir ist erforderlich fuer --export-backup")
+        print(json.dumps(export_sheets_backup(args.out_dir), indent=2, ensure_ascii=False))
+    elif args.migrate_fastsite_urls:
+        print(json.dumps(migrate_fastsite_urls(args.backup_dir, dry_run=args.dry_run), indent=2, ensure_ascii=False))
+    elif args.restore_backup:
+        if not args.backup_file:
+            raise SystemExit("--backup-file ist erforderlich fuer --restore-backup")
+        print(json.dumps(restore_sheet_backup(args.sheet, args.backup_file), indent=2, ensure_ascii=False))
+    elif args.init:
         print(json.dumps(init_and_seed_sheet(), indent=2, ensure_ascii=False))
     elif args.verify:
         print(json.dumps(verify_sheet(), indent=2, ensure_ascii=False))

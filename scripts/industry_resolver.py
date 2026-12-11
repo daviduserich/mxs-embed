@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-WebPilot Swiss Industry Resolver & Research Gate (industry_resolver.py)
+FastSite Swiss Industry Resolver & Research Gate (industry_resolver.py)
 ======================================================================
-Identifiziert die Branche eines WebPilot-Mandanten, prüft das zentrale Schweizer
+Identifiziert die Branche eines FastSite-Mandanten, prüft das zentrale Schweizer
 Branchenverzeichnis (swiss_industry_catalog.json) und löst bei unbekannten Branchen
 automatisch die semantische Recherche-Pipeline aus.
 
@@ -98,7 +98,7 @@ def list_available_industries() -> list[dict]:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="WebPilot Swiss Industry Resolver & Catalog")
+    parser = argparse.ArgumentParser(description="FastSite Swiss Industry Resolver & Catalog")
     parser.add_argument("--query", help="Branche, Begriff oder Gewerk suchen (z.B. 'Dachdecker', 'Sanitär')")
     parser.add_argument("--list", action="store_true", help="Alle verfügbaren Branchen anzeigen")
     parser.add_argument("--check", help="Prüfen, ob Branche bereits erforscht ist; falls nein, Warnung ausgeben")

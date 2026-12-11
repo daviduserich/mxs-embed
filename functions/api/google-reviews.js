@@ -3,7 +3,7 @@ const GOOGLE_PLACES_TIMEOUT_MS = 5000;
 const STALE_MAX_AGE_DAYS = 14;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,79}$/;
 const PLACE_ID_RE = /^[A-Za-z0-9_-]{10,120}$/;
-const ALLOWED_ORIGIN_RE = /^https:\/\/([a-z0-9-]+\.)?(magnet-xs\.ch|magnet-xs\.com|pages\.dev|acp-authentic-content-pilot\.com)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
+const ALLOWED_ORIGIN_RE = /^https:\/\/(?:(?:[a-z0-9-]+\.)?(?:magnet-xs\.ch|magnet-xs\.com|pages\.dev|acp-authentic-content-pilot\.com)|(?:vorschau\.)?fastsite\.ch)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
 const GOOGLE_MAPS_URI_RE = /^https:\/\/(maps\.google\.com|www\.google\.com\/maps|maps\.app\.goo\.gl)\//i;
 const GOOGLE_FIELD_MASK = [
   'displayName',

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-WebPilot Multi-Domain Site Generator: Jakob Hauser AG / autohauser® (Oftringen)
+FastSite Multi-Domain Site Generator: Jakob Hauser AG / autohauser® (Oftringen)
 Erzeugt:
-  - preview-autohauser (Vollversion inkl. WebPilot Studio Cockpit & Stil-Matrix)
+  - preview-autohauser (Vollversion inkl. FastSite Studio Cockpit & Stil-Matrix)
   - preview-autohauser-v2 (Zeigeversion ohne Cockpit-Links)
 Inkl. aller 3 Sparten (Unfallreparatur, Autobeschriftung, Classic Cars),
 26 Ratgeber-Detailseiten, 72 lokalen PDFs, 6 Team-Portraits & Smart-Pro Lead-Assistent.
@@ -923,7 +923,7 @@ def render_header(active_sparte: str, active_nav: str, dims: dict, prefix: str =
         for href, label, key in nav_items
     )
     cockpit_btn = (
-        f'<a href="{prefix}cockpit.html" class="btn btn-outline btn-sm btn-desktop-only" title="WebPilot Studio Cockpit öffnen">Cockpit</a>'
+        f'<a href="{prefix}cockpit.html" class="btn btn-outline btn-sm btn-desktop-only" title="FastSite Studio Cockpit öffnen">Cockpit</a>'
         if show_cockpit else ""
     )
     return f"""
@@ -969,7 +969,7 @@ def render_header(active_sparte: str, active_nav: str, dims: dict, prefix: str =
   </header>"""
 
 def render_footer(prefix: str = "", show_cockpit: bool = False) -> str:
-    cockpit_li = f'<li><a href="{prefix}cockpit.html">WebPilot Studio Cockpit</a></li>' if show_cockpit else ""
+    cockpit_li = f'<li><a href="{prefix}cockpit.html">FastSite Studio Cockpit</a></li>' if show_cockpit else ""
     return f"""
   <footer class="site-footer">
     <div class="container">
