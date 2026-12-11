@@ -225,3 +225,5 @@
 - `2026-12-11 08:42:45` · **Farben, Menü & KI-Design gespeichert:** `Individuelle Konfiguration` + 7 Menüpunkte (underline) auf allen Unterseiten (6 Dateien) aktiviert.
 - `2026-12-11 08:43:27` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (208.5 ms).
 - `2026-12-11 08:43:27` · **Farben, Menü & KI-Design gespeichert:** `Individuelle Konfiguration` + 7 Menüpunkte (underline) auf allen Unterseiten (6 Dateien) aktiviert.
+- `2026-12-11 08:44:46` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (236.7 ms).
+- `2026-12-11 08:44:46` · **Farben, Menü & KI-Design gespeichert:** `Individuelle Konfiguration` + 7 Menüpunkte (underline) auf allen Unterseiten (6 Dateien) aktiviert.
