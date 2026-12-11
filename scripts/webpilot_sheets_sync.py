@@ -1318,7 +1318,7 @@ def apply_links_sheet_formatting(
                     "wrapStrategy": "WRAP",
                 }
             },
-            "fields": "userEnteredFormat(backgroundColor,textFormat,verticalAlignment,wrapStrategy)",
+            "fields": "userEnteredFormat(backgroundColor,verticalAlignment,wrapStrategy,textFormat(fontSize,bold,underline,foregroundColor))",
         }
     })
     # Spalten B..G CLIP (damit Spalte E einzeilig fuer Ctrl+C bleibt)
@@ -2205,6 +2205,7 @@ def _verify_single_sheet(
         and stale_right_cells == 0
         and links_newline_cells == 0
         and links_empty_cells == 0
+        and links_non_clickable == 0
         and len(offers_summary) > 0
         and checkbox_count == len(offers_summary)
         and len(links_rows_summary) > 0
