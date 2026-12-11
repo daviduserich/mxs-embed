@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+"""Offline-Unit-, Tenancy-, Fail-Closed-, Reconciliation- & Rollback-Tests fuer webpilot_sheets_sync.py (2-Tab)."""
+import importlib.util
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+SYNC_PATH = os.environ.get(
+    "WEBPILOT_SHEETS_SYNC_PATH",
+    "/home/brainuser/workspaces/mxs-embed/scripts/webpilot_sheets_sync.py",
+)
+
+spec = importlib.util.spec_from_file_location("webpilot_sheets_sync", SYNC_PATH)
+assert spec and spec.loader
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+
+
+class _DummyResp:
+    def __init__(self, status_code: int, payload: dict):
+        self.status_code = status_code
+        self._payload = payload
+        self.text = json.dumps(payload)
+
+    def raise_for_status(self) -> None:
+        if self.status_code >= 400:
+            raise RuntimeError(f"HTTP {self.status_code}")
+
+    def json(self) -> dict:
+        return self._payload
+
+
+class TestWebpilotSheets2Tab(unittest.TestCase):
+    def test_01_extract_labeled_urls_zero_newlines(self):
+        ewag_v2 = (
+            "1:1 Original (Vorschau):\nhttps://vorschau.fastsite.ch/ewagsuhr-original-v2-04d543b9f2622700/\n\n"
+            "1:1 Modern-Tweak (Vorschau):\nhttps://vorschau.fastsite.ch/ewagsuhr-modern-v2-b458d9cb919b9238/"
+        )
+        pairs = mod._extract_labeled_urls(ewag_v2)
+        self.assertEqual(len(pairs), 2)
+        self.assertEqual(pairs[0][0], "1:1 Original (Vorschau)")
+        self.assertEqual(pairs[0][1], "https://vorschau.fastsite.ch/ewagsuhr-original-v2-04d543b9f2622700/")
+        self.assertEqual(pairs[1][1], "https://vorschau.fastsite.ch/ewagsuhr-modern-v2-b458d9cb919b9238/")
+        for _, u in pairs:
+            self.assertNotIn("\n", u)
+            self.assertNotIn("\r", u)
+
+        joma_demo = "Hero-Slider (?demo=slider):\nhttps://vorschau.fastsite.ch/joma-original/?demo=slider"
+        jp = mod._extract_labeled_urls(joma_demo)
+        self.assertEqual(jp, [("Hero-Slider (?demo=slider)", "https://vorschau.fastsite.ch/joma-original/?demo=slider")])
+
+        hl = '=HYPERLINK("https://www.ewagsuhr.ch/", "www.ewagsuhr.ch")'
+        hp = mod._extract_labeled_urls(hl)
+        self.assertEqual(hp, [("www.ewagsuhr.ch", "https://www.ewagsuhr.ch/")])
+        self.assertEqual(mod._extract_labeled_urls(""), [])
+
+    def test_02_build_link_rows_ewag_joma_piede_and_no_dead_report(self):
+        # EWAG: 9 echte Zeilen (kein toter 404 PDF-Report!)
+        ewag_rows = mod._build_link_rows_for_project(
+            company="EWAG / E. Widmer AG (Suhr AG)",
+            partner="Jenny Ettle (JE-MI)",
+            v2_url=(
+                "1:1 Original (Vorschau):\nhttps://vorschau.fastsite.ch/ewagsuhr-original-v2-04d543b9f2622700/\n\n"
+                "1:1 Modern-Tweak (Vorschau):\nhttps://vorschau.fastsite.ch/ewagsuhr-modern-v2-b458d9cb919b9238/"
+            ),
+            full_share_url=(
+                "1:1 Original (Vollversion):\nhttps://vorschau.fastsite.ch/ewagsuhr-original-f-bf3e65d9aa180800/\n\n"
+                "1:1 Modern-Tweak (Vollversion):\nhttps://vorschau.fastsite.ch/ewagsuhr-modern-f-de6e94d2e3e21a72/"
+            ),
+            original_1to1_url="https://vorschau.fastsite.ch/ewagsuhr-original/",
+            modern_1to1_url="https://vorschau.fastsite.ch/ewagsuhr-modern/",
+            cockpit_light_url="https://vorschau.fastsite.ch/ewagsuhr-modern/cockpit.html?token=ewagsuhr2026&mode=light",
+            cockpit_url="https://vorschau.fastsite.ch/ewagsuhr-modern/cockpit.html?token=ewagsuhr2026",
+            audit_report_url=mod._resolve_report_url("ewagsuhr", ""),
+            source_url="https://www.ewagsuhr.ch/",
+        )
+        self.assertEqual(len(ewag_rows), 9)
+        self.assertEqual(ewag_rows[0][1], "🟢 Kunden-Vorschau (Hash)")
+        self.assertEqual(ewag_rows[2][1], "🟠 Kunden-Freigabe Vollversion (Hash)")
+        self.assertEqual(ewag_rows[4][1], "🔒 Intern (Zero-Trust Login)")
+        self.assertEqual(ewag_rows[6][1], "⚙️ Cockpit Light (Kunde)")
+        self.assertEqual(ewag_rows[8][1], "🌐 Ursprungs-Website")
+        for r in ewag_rows:
+            self.assertEqual(len(r), 8)
+            self.assertNotIn("\n", r[4])
+
+        # JOMA: Spezial-Demo ?demo=slider
+        joma_rows = mod._build_link_rows_for_project(
+            company="JOMA Solar GmbH (Wettingen AG)",
+            partner="Jenny Ettle (JE-MI)",
+            v2_url="https://vorschau.fastsite.ch/joma-v2/",
+            special_demos="Hero-Slider (?demo=slider):\nhttps://vorschau.fastsite.ch/joma-original/?demo=slider",
+            original_1to1_url="https://vorschau.fastsite.ch/joma-original/",
+            vollversion_url="https://vorschau.fastsite.ch/joma-vollversion/",
+        )
+        demos = [r for r in joma_rows if r[1] == "🟣 Spezial-Demo"]
+        self.assertEqual(len(demos), 1)
+        self.assertEqual(demos[0][4], "https://vorschau.fastsite.ch/joma-original/?demo=slider")
+        self.assertIn("?demo=slider", demos[0][5])
+
+        # Atelier Piede Deduplizierung
+        piede_rows = mod._build_link_rows_for_project(
+            company="Atelier Piede",
+            partner="Jenny Ettle (JE-MI)",
+            original_1to1_url="https://vorschau.fastsite.ch/atelier-piede/",
+            vollversion_url="https://vorschau.fastsite.ch/atelier-piede/",
+        )
+        self.assertEqual(len(piede_rows), 1)
+        self.assertEqual(piede_rows[0][2], "1:1 Original")
+
+    def test_03_merge_company_link_rows_preserves_hashes_and_other_firms(self):
+        existing = [
+            list(mod.LINKS_HEADERS),
+            ["Firma A", "🟢 Kunden-Vorschau (-v2)", "Redesign", "Zeigeversion (2 Seiten)", "https://vorschau.fastsite.ch/a-v2/", "", "Jenny", ""],
+            ["EWAG / E. Widmer AG (Suhr AG)", "🟠 Kunden-Freigabe Vollversion (Hash)", "1:1 Original", "Vollversion (komplett)", "https://vorschau.fastsite.ch/ewagsuhr-original-f-bf3e65d9aa180800/", "", "Jenny", "Hash"],
+            ["EWAG / E. Widmer AG (Suhr AG)", "🟢 Kunden-Vorschau (Hash)", "1:1 Original", "Zeigeversion (2 Seiten)", "https://vorschau.fastsite.ch/ewagsuhr-original-v2-04d543b9f2622700/", "", "Jenny", "Old"],
+            ["Firma Z", "🔵 Intern (Vollversion)", "Redesign", "Vollversion (komplett)", "https://vorschau.fastsite.ch/z-vollversion/", "", "David", ""],
+        ]
+        new_ewag = [
+            ["EWAG kurz", "🟢 Kunden-Vorschau (Hash)", "1:1 Original", "Zeigeversion (2 Seiten)", "https://vorschau.fastsite.ch/ewagsuhr-original-v2-04d543b9f2622700/", "", "Jenny", "Neu"],
+            ["EWAG kurz", "🟣 Spezial-Demo", "1:1 Modern", "Spezial-Demo", "https://vorschau.fastsite.ch/ewagsuhr-modern/?demo=x", "?demo=x", "Jenny", "Neu"],
+        ]
+        merged, starts = mod._merge_company_link_rows(existing, "EWAG", new_ewag, clean_slug="ewagsuhr")
+        urls = [r[4] for r in merged[1:]]
+        self.assertIn("https://vorschau.fastsite.ch/a-v2/", urls)
+        self.assertIn("https://vorschau.fastsite.ch/z-vollversion/", urls)
+        self.assertIn("https://vorschau.fastsite.ch/ewagsuhr-original-f-bf3e65d9aa180800/", urls)
+        self.assertIn("https://vorschau.fastsite.ch/ewagsuhr-modern/?demo=x", urls)
+        # Kanonischer Name der Bestandszeile bleibt erhalten
+        ewag_comps = {r[0] for r in merged[1:] if "ewag" in r[4]}
+        self.assertEqual(ewag_comps, {"EWAG / E. Widmer AG (Suhr AG)"})
+        self.assertEqual(starts, [1, 2, 5])
+
+    def test_04_resolve_offers_tab_fail_closed_and_quoting(self):
+        self.assertEqual(mod._quote_a1_tab("🧪 Prototyp: Link-Zentrale"), "'🧪 Prototyp: Link-Zentrale'")
+        self.assertEqual(mod._quote_a1_tab("Free's Test"), "'Free''s Test'")
+
+        # Wenn weder Offerten-Tab noch sheetId=0 existieren -> niemals sheets[0] (Domain-Matrix)!
+        fake_tabs = {
+            "properties": {"title": "Master"},
+            "sheets": [{"properties": {"sheetId": 1649650937, "title": "🌐 Domain- & Firewall-Matrix", "index": 0}}],
+        }
+        with mock.patch.object(mod, "_get_spreadsheet_tabs", return_value=fake_tabs):
+            with self.assertRaises(RuntimeError):
+                mod._resolve_offers_tab_meta("SID_TEST")
+
+    def test_05_jenny_tenancy_guard_blocks_david_slug(self):
+        with self.assertRaises(RuntimeError):
+            mod._assert_sheet_write_allowed("autohauser", "David Hügli (Magnet XS)", "jenny")
+        with self.assertRaises(RuntimeError):
+            mod._assert_sheet_write_allowed("holz-susi", "Jenny Ettle (JE-MI)", "jenny")
+        with self.assertRaises(RuntimeError):
+            mod._assert_sheet_write_allowed("hiltbrand", "Jenny Ettle (JE-MI)", None)
+        # Gueltiger Jenny-Fall passiert
+        mod._assert_sheet_write_allowed("ewagsuhr", "Jenny Ettle (JE-MI)", "jenny")
+
+    def test_06_verify_sheet_fail_closed_on_corrupt_header_or_newline_or_prototype(self):
+        def fake_verify_env(prototype_exists=False, bad_link_newline=False, bad_header=False):
+            tab_list = [
+                {"properties": {"sheetId": 111, "title": mod.LINKS_TAB_TITLE, "index": 0}},
+                {"properties": {"sheetId": 0, "title": mod.OFFERS_TAB_TITLE, "index": 1}},
+            ]
+            if prototype_exists:
+                tab_list.append({"properties": {"sheetId": 1289221044, "title": mod.PROTOTYPE_TAB_TITLE, "index": 2}})
+            offers_hdr = list(mod.OFFERS_HEADERS)
+            if bad_header:
+                offers_hdr[0] = "KAPUTT"
+            link_url = "https://a\nhttps://b" if bad_link_newline else "https://vorschau.fastsite.ch/ewagsuhr-v2/"
+
+            def _cell(v, hl=False):
+                d = {"userEnteredValue": {"stringValue": v} if not isinstance(v, bool) else {"boolValue": v}}
+                if hl:
+                    d["hyperlink"] = v
+                return d
+
+            offers_rows = [
+                {"values": [_cell(h) for h in offers_hdr]},
+                {"values": [{"userEnteredValue": {"boolValue": True}, "dataValidation": {"condition": {"type": "BOOLEAN"}}}, _cell("EWAG"), _cell("CHF"), _cell("M"), _cell("R"), _cell("B"), _cell("Jenny"), _cell("D"), _cell("S")]},
+            ]
+            links_rows = [
+                {"values": [_cell(h) for h in mod.LINKS_HEADERS]},
+                {"values": [_cell("EWAG"), _cell("🟢"), _cell("Orig"), _cell("2S"), _cell(link_url, hl=True), _cell(""), _cell("Jenny"), _cell("H")]},
+            ]
+
+            def fake_retry(method, url, **kwargs):
+                params = kwargs.get("params") or {}
+                if "ranges" in params:
+                    return _DummyResp(200, {
+                        "properties": {"title": "Test"},
+                        "sheets": [
+                            {"properties": {"sheetId": 0, "title": mod.OFFERS_TAB_TITLE}, "data": [{"rowData": offers_rows}]},
+                            {"properties": {"sheetId": 111, "title": mod.LINKS_TAB_TITLE}, "data": [{"rowData": links_rows}]},
+                        ],
+                    })
+                return _DummyResp(200, {"properties": {"title": "Test"}, "sheets": tab_list})
+
+            return fake_retry
+
+        # Happy path Jenny (mit is_master=False)
+        with mock.patch.object(mod, "_request_with_retry", side_effect=fake_verify_env()), \
+             mock.patch.object(mod.requests, "get", return_value=_DummyResp(200, {})):
+            res_ok = mod._verify_single_sheet("S_J", "https://example.com", is_master=False)
+            self.assertTrue(res_ok["ok"])
+
+        # Negativ 1: Prototyp-Tab noch da -> ok == False
+        with mock.patch.object(mod, "_request_with_retry", side_effect=fake_verify_env(prototype_exists=True)), \
+             mock.patch.object(mod.requests, "get", return_value=_DummyResp(200, {})):
+            res_p = mod._verify_single_sheet("S_J", "https://example.com", is_master=False)
+            self.assertFalse(res_p["ok"])
+
+        # Negativ 2: Newline in Link-Spalte E -> verify_sheet()["ok"] == False
+        with mock.patch.object(mod, "_verify_single_sheet", side_effect=[{"ok": True}, {"ok": False}]):
+            top = mod.verify_sheet()
+            self.assertFalse(top["ok"])
+
+        with mock.patch.object(mod, "_request_with_retry", side_effect=fake_verify_env(bad_link_newline=True)), \
+             mock.patch.object(mod.requests, "get", return_value=_DummyResp(200, {})):
+            res_nl = mod._verify_single_sheet("S_J", "https://example.com", is_master=False)
+            self.assertFalse(res_nl["ok"])
+
+        # Negativ 3: Defekter Header -> ok == False
+        with mock.patch.object(mod, "_request_with_retry", side_effect=fake_verify_env(bad_header=True)), \
+             mock.patch.object(mod.requests, "get", return_value=_DummyResp(200, {})):
+            res_hd = mod._verify_single_sheet("S_J", "https://example.com", is_master=False)
+            self.assertFalse(res_hd["ok"])
+
+    def test_07_upsert_3_caller_patterns_and_active_toggle_guard(self):
+        offers_state = [
+            list(mod.OFFERS_HEADERS),
+            [True, "EWAG / E. Widmer AG (Suhr AG)", "CHF 2'400.—", "ODER...", "Begr", "Metall", "Jenny Ettle (JE-MI)", "26.11.2026 · 22:00 Uhr", "🟢 Bereit"],
+        ]
+        links_state = [
+            list(mod.LINKS_HEADERS),
+            ["EWAG / E. Widmer AG (Suhr AG)", "🟢 Kunden-Vorschau (Hash)", "1:1 Original", "Zeigeversion (2 Seiten)", "https://vorschau.fastsite.ch/ewagsuhr-original-v2-04d543b9f2622700/", "", "Jenny Ettle (JE-MI)", ""],
+        ]
+        puts = []
+
+        def fake_single_shot(method, url, **kwargs):
+            puts.append((method, url, kwargs.get("json")))
+            return _DummyResp(200, {"replies": []})
+
+        fake_tabs = {
+            "properties": {"title": "Test"},
+            "sheets": [
+                {"properties": {"sheetId": 111, "title": mod.LINKS_TAB_TITLE, "index": 0}},
+                {"properties": {"sheetId": 0, "title": mod.OFFERS_TAB_TITLE, "index": 1}},
+            ],
+        }
+
+        def fake_get_all(sid, title, value_render="FORMATTED_VALUE"):
+            return links_state if title == mod.LINKS_TAB_TITLE else offers_state
+
+        # Pattern 1: active toggle only (publish_service.py:3991) -> 0 PUTs auf Link-Zentrale & Firma erhalten
+        with mock.patch.object(mod, "_get_spreadsheet_tabs", return_value=fake_tabs), \
+             mock.patch.object(mod, "get_all_rows", side_effect=fake_get_all), \
+             mock.patch.object(mod, "_single_shot_request", side_effect=fake_single_shot), \
+             mock.patch.object(mod, "apply_sheet_formatting"), \
+             mock.patch.object(mod, "apply_links_sheet_formatting"):
+            res = mod._upsert_into_single_sheet(
+                spreadsheet_id="S1",
+                spreadsheet_url="https://x",
+                clean_slug="ewagsuhr",
+                company_name="EWAG",
+                v2_url="",
+                vollversion_url="",
+                cockpit_url="",
+                cockpit_light_url="",
+                audit_report_url="",
+                parsed_url="",
+                parsed_ctx="",
+                partner_norm="Jenny Ettle (JE-MI)",
+                submitted_at="",
+                status_text="",
+                active=False,
+                pricing_display="CHF 1",
+                monthly_sheet_display="M",
+                pricing_rationale="R",
+                owner_filter="jenny",
+            )
+            self.assertFalse(res["links_updated"])
+            self.assertEqual(res["values"][0], False)
+            self.assertEqual(res["values"][1], "EWAG / E. Widmer AG (Suhr AG)")
+            self.assertEqual(len(puts), 1)  # Nur Offerten-Tab PUT, nicht Link-Zentrale!
+
+        # Pattern 2 & 3: complete job mit URLs -> aktualisiert Link-Zentrale per Merge
+        puts.clear()
+        with mock.patch.object(mod, "_get_spreadsheet_tabs", return_value=fake_tabs), \
+             mock.patch.object(mod, "get_all_rows", side_effect=fake_get_all), \
+             mock.patch.object(mod, "_single_shot_request", side_effect=fake_single_shot), \
+             mock.patch.object(mod, "apply_sheet_formatting"), \
+             mock.patch.object(mod, "apply_links_sheet_formatting"):
+            res2 = mod._upsert_into_single_sheet(
+                spreadsheet_id="S1",
+                spreadsheet_url="https://x",
+                clean_slug="ewagsuhr",
+                company_name="EWAG",
+                v2_url="https://vorschau.fastsite.ch/ewagsuhr-modern-v2-b458d9cb919b9238/",
+                vollversion_url="",
+                cockpit_url="https://vorschau.fastsite.ch/ewagsuhr-modern/cockpit.html?token=ewagsuhr2026",
+                cockpit_light_url="",
+                audit_report_url="",
+                parsed_url="https://www.ewagsuhr.ch/",
+                parsed_ctx="Metall",
+                partner_norm="Jenny Ettle (JE-MI)",
+                submitted_at="",
+                status_text="🟢 Bereit",
+                active=True,
+                pricing_display="CHF 1",
+                monthly_sheet_display="M",
+                pricing_rationale="R",
+                owner_filter="jenny",
+            )
+            self.assertTrue(res2["links_updated"])
+            self.assertEqual(len(puts), 2)
+
+    def test_08_reconciliation_rejects_unknown_live_company(self):
+        fake_tabs = {
+            "properties": {"title": "Jenny"},
+            "sheets": [{"properties": {"sheetId": 0, "title": mod.LEGACY_TAB_TITLE, "index": 0}}],
+        }
+        unknown_live = [list(mod.LEGACY_19_HEADERS), ["TRUE", "Unbekannte Geisterfirma GmbH", "CHF 100"]]
+        with mock.patch.object(mod, "_get_spreadsheet_tabs", return_value=fake_tabs), \
+             mock.patch.object(mod, "get_all_rows", return_value=unknown_live):
+            with self.assertRaises(RuntimeError):
+                mod._seed_single_spreadsheet("S_J", "https://x", "Jenny", owner_filter="jenny")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
