@@ -4349,7 +4349,7 @@ textarea.fs-field-input.has-error {
   .fs-grid-3 .fs-card-title { min-height: 48px; }
 }
 /* ----------------------------------------------------------------------
-   URL-Gated Live Logo Preview Switcher (?logo=ist|m1|m2|m3|test)
+   URL-Gated Live Logo Preview Switcher (?logo=ist|m1|m2|m3|m4|m5|test)
    ---------------------------------------------------------------------- */
 #fs-logo-preview-bar {
   position: fixed;
@@ -4426,7 +4426,9 @@ textarea.fs-field-input.has-error {
 
 body[data-logo-preview="m1"] .fs-logo-link,
 body[data-logo-preview="m2"] .fs-logo-link,
-body[data-logo-preview="m3"] .fs-logo-link {
+body[data-logo-preview="m3"] .fs-logo-link,
+body[data-logo-preview="m4"] .fs-logo-link,
+body[data-logo-preview="m5"] .fs-logo-link {
   gap: 10px;
 }
 
@@ -4436,14 +4438,18 @@ body[data-logo-preview="m2"] .fs-logo-svg {
   height: 34px;
 }
 
-body[data-logo-preview="m3"] .fs-logo-svg {
+body[data-logo-preview="m3"] .fs-logo-svg,
+body[data-logo-preview="m4"] .fs-logo-svg,
+body[data-logo-preview="m5"] .fs-logo-svg {
   width: auto;
   height: 36px;
 }
 
 body[data-logo-preview="m1"] .fs-wordmark,
 body[data-logo-preview="m2"] .fs-wordmark,
-body[data-logo-preview="m3"] .fs-wordmark {
+body[data-logo-preview="m3"] .fs-wordmark,
+body[data-logo-preview="m4"] .fs-wordmark,
+body[data-logo-preview="m5"] .fs-wordmark {
   display: inline-block;
   font-size: 22px;
   letter-spacing: -0.025em;
@@ -4453,20 +4459,26 @@ body[data-logo-preview="m3"] .fs-wordmark {
 
 body[data-logo-preview="m1"] .fs-wordmark strong,
 body[data-logo-preview="m2"] .fs-wordmark strong,
-body[data-logo-preview="m3"] .fs-wordmark strong {
+body[data-logo-preview="m3"] .fs-wordmark strong,
+body[data-logo-preview="m4"] .fs-wordmark strong,
+body[data-logo-preview="m5"] .fs-wordmark strong {
   font-weight: 800;
   letter-spacing: -0.025em;
 }
 
 body[data-logo-preview="m1"] .fs-wordmark span,
 body[data-logo-preview="m2"] .fs-wordmark span,
-body[data-logo-preview="m3"] .fs-wordmark span {
+body[data-logo-preview="m3"] .fs-wordmark span,
+body[data-logo-preview="m4"] .fs-wordmark span,
+body[data-logo-preview="m5"] .fs-wordmark span {
   font-weight: 400;
 }
 
 body[data-logo-preview="m1"] .fs-wordmark-sub,
 body[data-logo-preview="m2"] .fs-wordmark-sub,
-body[data-logo-preview="m3"] .fs-wordmark-sub {
+body[data-logo-preview="m3"] .fs-wordmark-sub,
+body[data-logo-preview="m4"] .fs-wordmark-sub,
+body[data-logo-preview="m5"] .fs-wordmark-sub {
   display: inline-block;
   font-size: 8.5px;
   margin-top: 4px;
