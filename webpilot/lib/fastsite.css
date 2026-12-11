@@ -4348,3 +4348,118 @@ textarea.fs-field-input.has-error {
 @media (min-width: 768px) {
   .fs-grid-3 .fs-card-title { min-height: 48px; }
 }
+/* ----------------------------------------------------------------------
+   URL-Gated Live Logo Preview Switcher (?logo=ist|m1|m2|m3|test)
+   ---------------------------------------------------------------------- */
+#fs-logo-preview-bar {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 99999;
+  background: rgba(11, 12, 16, 0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  padding: 6px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.30);
+  font-family: var(--font-body);
+  max-width: calc(100vw - 24px);
+}
+
+.fs-lp-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: #D1D5DB;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 7px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.fs-lp-btn:hover {
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+.fs-lp-btn.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.fs-lp-sep {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.18);
+  margin: 0 2px;
+}
+
+body[data-logo-preview="m1"] .fs-logo-link,
+body[data-logo-preview="m2"] .fs-logo-link,
+body[data-logo-preview="m3"] .fs-logo-link {
+  gap: 10px;
+}
+
+body[data-logo-preview="m1"] .fs-logo-svg,
+body[data-logo-preview="m2"] .fs-logo-svg {
+  width: auto;
+  height: 34px;
+}
+
+body[data-logo-preview="m3"] .fs-logo-svg {
+  width: auto;
+  height: 36px;
+}
+
+body[data-logo-preview="m1"] .fs-wordmark,
+body[data-logo-preview="m2"] .fs-wordmark,
+body[data-logo-preview="m3"] .fs-wordmark {
+  display: inline-block;
+  font-size: 22px;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+body[data-logo-preview="m1"] .fs-wordmark strong,
+body[data-logo-preview="m2"] .fs-wordmark strong,
+body[data-logo-preview="m3"] .fs-wordmark strong {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+body[data-logo-preview="m1"] .fs-wordmark span,
+body[data-logo-preview="m2"] .fs-wordmark span,
+body[data-logo-preview="m3"] .fs-wordmark span {
+  font-weight: 400;
+}
+
+body[data-logo-preview="m1"] .fs-wordmark-sub,
+body[data-logo-preview="m2"] .fs-wordmark-sub,
+body[data-logo-preview="m3"] .fs-wordmark-sub {
+  display: inline-block;
+  font-size: 8.5px;
+  margin-top: 4px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+body[data-logo-preview] .fs-logo-link .fs-red-part {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body[data-logo-preview] .fs-logo-link:hover .fs-red-part {
+  transform: translateX(1.6px);
+}
