@@ -1,5 +1,10 @@
 import { TENANT_REDIRECTS } from './lib/tenant_redirects.js';
 import {
+  HASH_PREVIEW_ROUTES,
+  PROTECTED_PREVIEW_FOLDERS,
+  BLOCKED_PREVIEW_META_FILES
+} from './lib/preview_access_map.js';
+import {
   isAllowedHost,
   resolveTenantFromPathname,
   extractClientIp,
@@ -81,6 +86,8 @@ const VORSCHAU_SLUG_TO_FOLDER = {
   'ewagsuhr': 'preview-ewagsuhr-modern',
   'ewagsuhr-original': 'preview-ewagsuhr-original',
   'ewagsuhr-modern': 'preview-ewagsuhr-modern',
+  'ewagsuhr-original-v2': 'preview-ewagsuhr-original-v2',
+  'ewagsuhr-modern-v2': 'preview-ewagsuhr-modern-v2',
 
   // IMP GmbH · Matthias Iseli (Schreinerei- & Holzbau-Marketing): Zeigeversion (-v2, -v1, ohne Suffix) -> preview-imp-marketing-v2 | Vollversion (-vollversion, -vv) -> preview-imp-marketing
   'imp-marketing': 'preview-imp-marketing-v2',
@@ -1187,7 +1194,7 @@ async function handleRequestCore(context) {
         const tParts = targetPath.split('/').filter(Boolean);
         boundSlug = (tParts[0] || '').toLowerCase();
         const lastSeg = (tParts[tParts.length - 1] || '').toLowerCase();
-        if (BLOCKED_TENANT_META_FILES.has(lastSeg)) {
+        if (BLOCKED_TENANT_META_FILES.has(lastSeg) || BLOCKED_PREVIEW_META_FILES.has(lastSeg)) {
           return new Response('Not Found', {
             status: 404,
             headers: {
@@ -1195,6 +1202,10 @@ async function handleRequestCore(context) {
               'Cache-Control': 'no-store'
             }
           });
+        }
+        if (PROTECTED_PREVIEW_FOLDERS.has(boundSlug)) {
+          const denyProtected = await enforceWebPilotEdgeAuth(context, url, 'cockpit', boundSlug);
+          if (denyProtected) return denyProtected;
         }
       }
 
@@ -1232,9 +1243,11 @@ async function handleRequestCore(context) {
         }
         return serveTenant404(context, 'webpilot', url, '/');
       }
-      if (isCockpitSpecial) {
+      if (isCockpitSpecial || PROTECTED_PREVIEW_FOLDERS.has(boundSlug)) {
         const cHdrs = new Headers(response.headers);
         cHdrs.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+        cHdrs.set('CDN-Cache-Control', 'no-store');
+        cHdrs.set('X-Robots-Tag', 'noindex, nofollow');
         cHdrs.delete('ETag');
         return new Response(response.body, {
           status: response.status,
@@ -1322,8 +1335,16 @@ async function handleRequestCore(context) {
 
   // 2. Zero-Trust Edge Auth Guard fuer alle Cockpits (statische Read-Only-Vorschauen bleiben lesbar)
   if (rootSegment && (!isReservedRoot || rootSegment === 'webpilot')) {
-    const isCockpit = url.pathname.includes('/cockpit') || url.pathname.endsWith('/cockpit.html');
+    const lowerRootSeg = rootSegment.toLowerCase();
+    const lowerPathAll = url.pathname.toLowerCase();
+    const isCockpit = lowerPathAll.includes('/cockpit') || lowerPathAll.endsWith('/cockpit.html');
     if (isCockpit) {
+      const hashEntryEarly = Object.prototype.hasOwnProperty.call(HASH_PREVIEW_ROUTES, lowerRootSeg)
+        ? HASH_PREVIEW_ROUTES[lowerRootSeg]
+        : null;
+      if (hashEntryEarly) {
+        return serveTenant404(context, hashEntryEarly.folder, url, `/${lowerRootSeg}/`);
+      }
       const edgeSite = (rootSegment === 'webpilot')
         ? (url.searchParams.get('site') || url.searchParams.get('client') || 'webpilot').trim()
         : rootSegment;
@@ -1339,8 +1360,8 @@ async function handleRequestCore(context) {
     }
 
     // Direkte /preview-[slug] Aufrufe auf saubere /[slug] URL umleiten
-    if (url.pathname.startsWith('/preview-')) {
-      const cleanPath = url.pathname.replace(/^\/preview-/, '/');
+    if (url.pathname.toLowerCase().startsWith('/preview-')) {
+      const cleanPath = url.pathname.replace(/^\/preview-/i, '/');
       const redirectUrl = new URL(cleanPath, url.origin);
       redirectUrl.search = url.search;
       return Response.redirect(redirectUrl.toString(), 302);
@@ -1351,6 +1372,16 @@ async function handleRequestCore(context) {
     let activeClientSlug = '';
     let targetFolder = '';
     let isPublicClientHtml = false;
+    let activeHashRoute = null;
+    let isProtectedPreview = false;
+    let isDemoVariant = false;
+    let preFetchedDemoResponse = null;
+    const DEMO_NAME_RE = /^[a-z0-9][a-z0-9-]{0,31}$/;
+    const RESERVED_DEMO_QUERY_KEYS = new Set([
+      'token', 'mode', 'site', 'client', 'next', 'studio', 'embed',
+      'dev', 'cb', 'v', 'utm_source', 'utm_medium', 'utm_campaign',
+      'utm_content', 'utm_term', 'fbclid', 'gclid', 'thema'
+    ]);
 
     const DIRECT_ONLY_FOLDERS = ['zurbuchen', 'cotra', 'muster-holzbau', 'hochuli-zimmermann'];
     const DUAL_EMBED_AND_PREVIEW_FOLDERS = ['hiltbrand'];
@@ -1362,47 +1393,81 @@ async function handleRequestCore(context) {
 
       // Erzwinge Trailing Slash auf dem Root-Pfad eines Mandanten, damit relative Links (images/..., kontakt.html) immer stimmen
       if (!rest) {
-        const slashUrl = new URL(`/${match[1]}/${url.search}`, url.origin);
+        const slashUrl = new URL(`/${activeClientSlug}/${url.search}`, url.origin);
         return Response.redirect(slashUrl.toString(), 302);
       }
 
       const lowerRest = rest.toLowerCase();
+      const lastSeg = (rest.split('/').filter(Boolean).pop() || '').toLowerCase();
       if (activeClientSlug === 'hiltbrand' && (lowerRest === '/zurbuchen_holzbauer_november.html' || lowerRest === '/zurbuchen_holzbauer.html')) {
         const redirectUrl = new URL(`/zurbuchen/${url.search}`, url.origin);
         return Response.redirect(redirectUrl.toString(), 302);
       }
 
+      activeHashRoute = Object.prototype.hasOwnProperty.call(HASH_PREVIEW_ROUTES, activeClientSlug)
+        ? HASH_PREVIEW_ROUTES[activeClientSlug]
+        : null;
       const isDirectEmbedHost = hostname.startsWith('embed.') || hostname.endsWith('.pages.dev');
       const baseSlugFolder = activeClientSlug.replace(/-(?:vollversion|vv|v1|v2)$/, '');
-      const isCockpitRoute = (rest === '/cockpit' || rest === '/cockpit/' || rest === '/cockpit.html');
+      const isCockpitRoute = (lowerRest === '/cockpit' || lowerRest === '/cockpit/' || lowerRest.startsWith('/cockpit/') || lowerRest === '/cockpit.html');
       const fullVersionFolder = VORSCHAU_SLUG_TO_FOLDER[`${baseSlugFolder}-vollversion`];
       const defaultSlugFolder = VORSCHAU_SLUG_TO_FOLDER[activeClientSlug];
 
-      // Standard-Routing für Cockpits: /<slug>/cockpit öffnet bei Dual-Varianten-Projekten
-      // automatisch die 5-Seiten-Vollversion (/<slug>-vollversion/cockpit), während Besucher auf
-      // /<slug>/ weiterhin die 2-Seiten-Zeigeversion sehen.
-      if (!isDirectEmbedHost && isCockpitRoute && activeClientSlug === baseSlugFolder && fullVersionFolder && fullVersionFolder !== defaultSlugFolder) {
-        const redirectUrl = new URL(`/${baseSlugFolder}-vollversion/cockpit${url.search}`, url.origin);
-        const redirectHeaders = new Headers({
-          'Location': redirectUrl.toString(),
-          'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0'
-        });
-
-        return new Response(null, { status: 302, headers: redirectHeaders });
-      }
-
-      if (DIRECT_ONLY_FOLDERS.includes(activeClientSlug) || (isDirectEmbedHost && DUAL_EMBED_AND_PREVIEW_FOLDERS.includes(activeClientSlug))) {
-        targetFolder = activeClientSlug;
+      if (activeHashRoute) {
+        targetFolder = activeHashRoute.folder;
+        if (
+          isCockpitRoute ||
+          lowerRest === '/onboarding' || lowerRest.startsWith('/onboarding/') || lowerRest === '/onboarding.html' ||
+          lowerRest === '/sitemap.xml' || lowerRest === '/llms.txt' || lowerRest === '/robots.txt'
+        ) {
+          return serveTenant404(context, targetFolder, url, `/${activeClientSlug}/`);
+        }
+        if (BLOCKED_PREVIEW_META_FILES.has(lastSeg)) {
+          return new Response(context.request.method === 'HEAD' ? null : 'Not Found', {
+            status: 404,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+          });
+        }
       } else {
-        targetFolder = VORSCHAU_SLUG_TO_FOLDER[activeClientSlug] || ((activeClientSlug.endsWith('-vollversion') || activeClientSlug.endsWith('-vv')) ? `preview-${baseSlugFolder}` : `preview-${activeClientSlug}`);
+        // Standard-Routing für Cockpits: /<slug>/cockpit öffnet bei Dual-Varianten-Projekten
+        // automatisch die 5-Seiten-Vollversion (/<slug>-vollversion/cockpit), während Besucher auf
+        // /<slug>/ weiterhin die 2-Seiten-Zeigeversion sehen.
+        if (!isDirectEmbedHost && isCockpitRoute && activeClientSlug === baseSlugFolder && fullVersionFolder && fullVersionFolder !== defaultSlugFolder) {
+          const redirectUrl = new URL(`/${baseSlugFolder}-vollversion/cockpit${url.search}`, url.origin);
+          const redirectHeaders = new Headers({
+            'Location': redirectUrl.toString(),
+            'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0'
+          });
+          return new Response(null, { status: 302, headers: redirectHeaders });
+        }
+
+        if (DIRECT_ONLY_FOLDERS.includes(activeClientSlug) || (isDirectEmbedHost && DUAL_EMBED_AND_PREVIEW_FOLDERS.includes(activeClientSlug))) {
+          targetFolder = activeClientSlug;
+        } else {
+          targetFolder = VORSCHAU_SLUG_TO_FOLDER[activeClientSlug] || ((activeClientSlug.endsWith('-vollversion') || activeClientSlug.endsWith('-vv')) ? `preview-${baseSlugFolder}` : `preview-${activeClientSlug}`);
+        }
+
+        if (PROTECTED_PREVIEW_FOLDERS.has(targetFolder)) {
+          isProtectedPreview = true;
+          if (BLOCKED_PREVIEW_META_FILES.has(lastSeg)) {
+            return new Response(context.request.method === 'HEAD' ? null : 'Not Found', {
+              status: 404,
+              headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+            });
+          }
+          if (!isCockpitRoute) {
+            const denyProtected = await enforceWebPilotEdgeAuth(context, url, 'cockpit', targetFolder);
+            if (denyProtected) return denyProtected;
+          }
+        }
       }
 
-      if (rest === '/onboarding' || rest === '/onboarding.html') {
+      if (lowerRest === '/onboarding' || lowerRest === '/onboarding.html') {
         targetPath = `/${targetFolder}/onboarding`;
-      } else if (rest === '/cockpit/') {
+      } else if (lowerRest === '/cockpit/') {
         const cleanCockpitUrl = new URL(`/${activeClientSlug}/cockpit${url.search}`, url.origin);
         return Response.redirect(cleanCockpitUrl.toString(), 302);
-      } else if (rest === '/cockpit' || rest === '/cockpit.html') {
+      } else if (lowerRest === '/cockpit' || lowerRest === '/cockpit.html') {
         targetPath = `/${targetFolder}/cockpit.html`;
       } else {
         const clientRedir = resolveTenantRedirect(targetFolder, rest, url, `/${activeClientSlug}`);
@@ -1424,13 +1489,49 @@ async function handleRequestCore(context) {
           isPublicClientHtml = false;
         } else if (activeClientSlug === 'zurbuchen' && (lowerRest === '/zurbuchen_holzbauer_november.html' || lowerRest === '/zurbuchen_holzbauer.html')) {
           targetPath = '/zurbuchen/index.html';
-          if (!DIRECT_ONLY_FOLDERS.includes(activeClientSlug)) {
+          if (!DIRECT_ONLY_FOLDERS.includes(activeClientSlug) && !activeHashRoute && !isProtectedPreview) {
             isPublicClientHtml = true;
           }
         } else {
-          targetPath = `/${targetFolder}${rest}`;
-          if (!DIRECT_ONLY_FOLDERS.includes(activeClientSlug)) {
-            isPublicClientHtml = true;
+          const isRootDoc = (rest === '/' || rest === '' || lowerRest === '/index.html');
+          const explicitDemoRaw = isRootDoc ? url.searchParams.get('demo') : null;
+          if (explicitDemoRaw !== null) {
+            const demoName = explicitDemoRaw.trim().toLowerCase();
+            if (!DEMO_NAME_RE.test(demoName)) {
+              return serveTenant404(context, targetFolder, url, `/${activeClientSlug}/`);
+            }
+            targetPath = `/${targetFolder}/demos/${demoName}.html`;
+            isDemoVariant = true;
+            isPublicClientHtml = false;
+          } else {
+            let matchedShorthand = false;
+            if (isRootDoc) {
+              const probeHdrs = new Headers(context.request.headers);
+              probeHdrs.delete('if-none-match');
+              probeHdrs.delete('if-modified-since');
+              for (const [qk, qv] of url.searchParams.entries()) {
+                const qLower = (qk || '').trim().toLowerCase();
+                const vLower = (qv || '').trim().toLowerCase();
+                if ((vLower === '' || vLower === '1' || vLower === 'true') && !RESERVED_DEMO_QUERY_KEYS.has(qLower) && DEMO_NAME_RE.test(qLower)) {
+                  const candPath = `/${targetFolder}/demos/${qLower}.html`;
+                  const candUrl = new URL(candPath, url.origin);
+                  const candRes = await context.env.ASSETS.fetch(new Request(candUrl, { method: context.request.method, headers: probeHdrs }));
+                  if (candRes.status === 200) {
+                    preFetchedDemoResponse = candRes;
+                    targetPath = candPath;
+                    isDemoVariant = true;
+                    matchedShorthand = true;
+                    break;
+                  }
+                }
+              }
+            }
+            if (!matchedShorthand) {
+              targetPath = `/${targetFolder}${rest}`;
+              if (!DIRECT_ONLY_FOLDERS.includes(activeClientSlug) && !activeHashRoute && !isProtectedPreview) {
+                isPublicClientHtml = true;
+              }
+            }
           }
         }
       }
@@ -1447,7 +1548,7 @@ async function handleRequestCore(context) {
       cleanReqHeaders.delete('if-none-match');
       cleanReqHeaders.delete('if-modified-since');
     }
-    let response = await context.env.ASSETS.fetch(new Request(rewriteUrl, {
+    let response = preFetchedDemoResponse || await context.env.ASSETS.fetch(new Request(rewriteUrl, {
       method: context.request.method,
       headers: cleanReqHeaders
     }));
@@ -1489,8 +1590,20 @@ async function handleRequestCore(context) {
           appendDiscoveryLinkHeader(newHeaders, activeClientSlug);
         }
       }
-      if (activeClientSlug === 'joma-original-slider') {
+      if (activeClientSlug === 'joma-original-slider' || isDemoVariant) {
         newHeaders.set('X-Robots-Tag', 'noindex, nofollow');
+      }
+      if (activeHashRoute) {
+        newHeaders.set('X-Robots-Tag', 'noindex, nofollow');
+        newHeaders.set('Referrer-Policy', 'no-referrer');
+        newHeaders.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+        newHeaders.set('CDN-Cache-Control', 'no-store');
+        newHeaders.delete('ETag');
+      } else if (isProtectedPreview) {
+        newHeaders.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+        newHeaders.set('CDN-Cache-Control', 'no-store');
+        newHeaders.set('X-Robots-Tag', 'noindex, nofollow');
+        newHeaders.delete('ETag');
       }
 
     } else if (response.status === 200 && ct.includes('text/html') && url.pathname !== '/404.html' && !url.pathname.endsWith('/404.html')) {

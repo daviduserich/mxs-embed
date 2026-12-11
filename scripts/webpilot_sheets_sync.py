@@ -94,10 +94,12 @@ HEADERS = [
     "Option 1: Einmal-Preis & Score",
     "Option 2: ODER Monats-Offerte (ohne Einmalzahlung)",
     "Preis-Begründung & Aha-Punkte",
-    "Zeigeversion (-v2 für Kunden)",
-    "Vollversion (-vollversion für uns)",
-    "1:1 Original-Übernahme",
-    "1:1 Modern-Tweak",
+    "Für Kunden: Zeigeversion (-v2)",
+    "Intern: Vollversion (Redesign)",
+    "Intern: 1:1 Original-Übernahme",
+    "Intern: 1:1 Modern-Tweak",
+    "Kunden-Freigabe Vollversion (Hash-Link)",
+    "Spezial-Demos & Parameter (?demo=...)",
     "Studio Cockpit v4.0",
     "Kunden-Cockpit Light (Nur Texte)",
     "Vorher/Nachher-Report (PDF)",
@@ -202,10 +204,12 @@ SEED_PROJECTS = [
         "complexity_score": "3.0 / 10.0",
         "pricing_formula_chf": "CHF 1'200.—",
         "pricing_rationale": "Pragmatischer, edler One-Pager «Flyer = Webseite» direkt ab Original-PDF-Flyer (Hero mit Original-Spa-Foto & AP-Monogramm, alle 3 Praxisbehandlungen Small CHF 79.– / Standard CHF 89.– / Premium CHF 115.–, Mobile Fusspflege nach Aufwand, Direktkontakt inkl. WhatsApp & einfaches Standard-Terminformular im CHF 35.—/Mt. Basis-Tarif plus Studio Cockpit v4.0).",
-        "v2_url": "https://vorschau.fastsite.ch/atelier-piede/",
-        "vollversion_url": "https://vorschau.fastsite.ch/atelier-piede/",
+        "v2_url": "",
+        "vollversion_url": "",
         "original_url": "https://vorschau.fastsite.ch/atelier-piede/",
         "modern_url": "",
+        "full_share_url": "",
+        "special_demos": "",
         "cockpit_url": "https://vorschau.fastsite.ch/atelier-piede/cockpit.html?token=atelierpiede2026",
         "cockpit_light_url": "https://vorschau.fastsite.ch/atelier-piede/cockpit.html?token=atelierpiede2026&mode=light",
         "audit_report_url": "https://vorschau.fastsite.ch/atelier-piede/assets/atelier-piede-flyer.pdf",
@@ -223,10 +227,22 @@ SEED_PROJECTS = [
         "complexity_score": "5.4 / 10.0",
         "pricing_formula_chf": "CHF 2'350.—",
         "pricing_rationale": "Traditionsreicher Elektro-Fachbetrieb seit 1925 (45 Mitarbeitende, 11 Dienstleistungen, 11 Referenzen EFH/MFH/Gewerbe, Ausstellung & Verkaufsladen, 24h-Pikett, 4 offene EFZ-/Lehrstellen 2027) – komplett als 1:1 Original-Übernahme und 1:1 Modern-Tweak inkl. 3-Schritte Smart-Anfrage & Studio Cockpit v4.0.",
-        "v2_url": "https://vorschau.fastsite.ch/ewagsuhr-modern/",
-        "vollversion_url": "https://vorschau.fastsite.ch/ewagsuhr-original/",
+        "v2_url": (
+            "1:1 Original (Vorschau):\n"
+            "https://vorschau.fastsite.ch/ewagsuhr-original-v2-04d543b9f2622700/\n\n"
+            "1:1 Modern-Tweak (Vorschau):\n"
+            "https://vorschau.fastsite.ch/ewagsuhr-modern-v2-b458d9cb919b9238/"
+        ),
+        "vollversion_url": "",
         "original_url": "https://vorschau.fastsite.ch/ewagsuhr-original/",
         "modern_url": "https://vorschau.fastsite.ch/ewagsuhr-modern/",
+        "full_share_url": (
+            "1:1 Original (Vollversion):\n"
+            "https://vorschau.fastsite.ch/ewagsuhr-original-f-bf3e65d9aa180800/\n\n"
+            "1:1 Modern-Tweak (Vollversion):\n"
+            "https://vorschau.fastsite.ch/ewagsuhr-modern-f-de6e94d2e3e21a72/"
+        ),
+        "special_demos": "",
         "cockpit_url": "https://vorschau.fastsite.ch/ewagsuhr-modern/cockpit.html?token=ewagsuhr2026",
         "cockpit_light_url": "https://vorschau.fastsite.ch/ewagsuhr-modern/cockpit.html?token=ewagsuhr2026&mode=light",
         "audit_report_url": "",
@@ -372,6 +388,11 @@ SEED_PROJECTS = [
         "pricing_rationale": "Umfangreiche Solar- & Speicher-Plattform (Privatkunden, Gewerbekunden, Batteriespeicher, Grossanlagen, Contracting, 7 Referenzprojekte inkl. Video-Fallstudie & 5er-Team) inkl. interaktivem Solar-Rechner.",
         "v2_url": "https://vorschau.fastsite.ch/joma-v2/",
         "vollversion_url": "https://vorschau.fastsite.ch/joma-vollversion/",
+        "full_share_url": "",
+        "special_demos": (
+            "Hero-Slider (?demo=slider):\n"
+            "https://vorschau.fastsite.ch/joma-original/?demo=slider"
+        ),
         "cockpit_url": "https://vorschau.fastsite.ch/joma-vollversion/cockpit.html?token=joma2026",
         "cockpit_light_url": "https://vorschau.fastsite.ch/joma-vollversion/cockpit.html?token=joma2026&mode=light",
         "audit_report_url": "https://vorschau.fastsite.ch/reports/joma-vorher-nachher-report.pdf",
@@ -636,7 +657,7 @@ def apply_sheet_formatting(
 ) -> None:
     """Wendet Header-Fixierung, Auto-Filter, echte BOOLEAN-Checkboxen, blaue Link-Spalten & Spaltenbreiten (A-N) an."""
     requests_list: List[Dict[str, Any]] = []
-    num_cols = len(HEADERS)  # 14 Spalten (A bis N)
+    num_cols = len(HEADERS)  # 19 Spalten (A bis S)
 
     if spreadsheet_doc_title:
         requests_list.append({
@@ -689,6 +710,39 @@ def apply_sheet_formatting(
         }
     })
 
+    # 2b. Visuelle Farbtrennung im Header: F (Kunden-Zeigeversion Gruen), J (Vollversions-Freigabe Amber), K (Spezial-Demos Indigo)
+    for col_idx, bg in [
+        (5, {"red": 0.078, "green": 0.325, "blue": 0.176}),
+        (9, {"red": 0.486, "green": 0.176, "blue": 0.071}),
+        (10, {"red": 0.118, "green": 0.227, "blue": 0.373}),
+    ]:
+        requests_list.append({
+            "repeatCell": {
+                "range": {
+                    "sheetId": sheet_id,
+                    "startRowIndex": 0,
+                    "endRowIndex": 1,
+                    "startColumnIndex": col_idx,
+                    "endColumnIndex": col_idx + 1,
+                },
+                "cell": {
+                    "userEnteredFormat": {
+                        "backgroundColor": bg,
+                        "textFormat": {
+                            "bold": True,
+                            "underline": False,
+                            "fontSize": 10,
+                            "foregroundColor": {"red": 1.0, "green": 1.0, "blue": 1.0},
+                        },
+                        "horizontalAlignment": "LEFT",
+                        "verticalAlignment": "MIDDLE",
+                        "wrapStrategy": "WRAP",
+                    }
+                },
+                "fields": "userEnteredFormat(backgroundColor,textFormat,horizontalAlignment,verticalAlignment,wrapStrategy)",
+            }
+        })
+
     requests_list.append({
         "updateDimensionProperties": {
             "range": {
@@ -710,7 +764,7 @@ def apply_sheet_formatting(
                 "startRowIndex": 1,
                 "endRowIndex": max(total_rows, 100),
                 "startColumnIndex": 0,
-                "endColumnIndex": max(num_cols, 17),
+                "endColumnIndex": max(num_cols, 20),
             },
             "cell": {
                 "userEnteredFormat": {
@@ -793,7 +847,7 @@ def apply_sheet_formatting(
         }
     })
 
-    # 5b. URL-Spalten F bis M (Index 5..13: v2, Vollversion, 1:1 Original, 1:1 Modern, Cockpit, Cockpit Light, PDF, Ursprungs-Webseite) explizit blau & unterstrichen (#1d4ed8)
+    # 5b. URL-Spalten F bis O (Index 5..14: Zeigeversion, Vollversion, 1:1 Original, 1:1 Modern, Kunden-Freigabe, Spezial-Demos, Cockpit, Cockpit Light, PDF, Ursprungs-Webseite) explizit blau & unterstrichen (#1d4ed8)
     requests_list.append({
         "repeatCell": {
             "range": {
@@ -801,7 +855,7 @@ def apply_sheet_formatting(
                 "startRowIndex": 1,
                 "endRowIndex": max(total_rows, 100),
                 "startColumnIndex": 5,
-                "endColumnIndex": 13,
+                "endColumnIndex": 15,
             },
             "cell": {
                 "userEnteredFormat": {
@@ -817,15 +871,15 @@ def apply_sheet_formatting(
         }
     })
 
-    # 5c. Spalte O (Partner, Index 14) fett hervorheben fuer schnelle Filterung
+    # 5c. Spalte Q (Partner, Index 16) fett hervorheben fuer schnelle Filterung
     requests_list.append({
         "repeatCell": {
             "range": {
                 "sheetId": sheet_id,
                 "startRowIndex": 1,
                 "endRowIndex": max(total_rows, 100),
-                "startColumnIndex": 14,
-                "endColumnIndex": 15,
+                "startColumnIndex": 16,
+                "endColumnIndex": 17,
             },
             "cell": {
                 "userEnteredFormat": {
@@ -863,18 +917,20 @@ def apply_sheet_formatting(
         (2, 3, 260),    # C: Option 1: Einmal-Preis & Score
         (3, 4, 295),    # D: Option 2: ODER Monats-Offerte (ohne Einmalzahlung)
         (4, 5, 370),    # E: Preis-Begruendung & Aha-Punkte
-        (5, 6, 300),    # F: Zeigeversion (-v2)
-        (6, 7, 320),    # G: Vollversion (-vollversion)
-        (7, 8, 310),    # H: 1:1 Original-Uebernahme
-        (8, 9, 310),    # I: 1:1 Modern-Tweak
-        (9, 10, 380),   # J: Studio Cockpit v4.0
-        (10, 11, 410),  # K: Kunden-Cockpit Light (Nur Texte)
-        (11, 12, 380),  # L: Vorher/Nachher-Report (PDF)
-        (12, 13, 260),  # M: Ursprungs-Webseite (Original)
-        (13, 14, 320),  # N: Branche & Kontext
-        (14, 15, 195),  # O: Partner (Filterbar per 1 Klick!)
-        (15, 16, 210),  # P: Eingereicht am (Datum & Uhrzeit)
-        (16, 17, 290),  # Q: Status & Fertigstellung
+        (5, 6, 360),    # F: Fuer Kunden: Zeigeversion (-v2)
+        (6, 7, 320),    # G: Intern: Vollversion (Redesign)
+        (7, 8, 310),    # H: Intern: 1:1 Original-Uebernahme
+        (8, 9, 310),    # I: Intern: 1:1 Modern-Tweak
+        (9, 10, 360),   # J: Kunden-Freigabe Vollversion (Hash-Link)
+        (10, 11, 340),  # K: Spezial-Demos & Parameter (?demo=...)
+        (11, 12, 380),  # L: Studio Cockpit v4.0
+        (12, 13, 410),  # M: Kunden-Cockpit Light (Nur Texte)
+        (13, 14, 380),  # N: Vorher/Nachher-Report (PDF)
+        (14, 15, 260),  # O: Ursprungs-Webseite (Original)
+        (15, 16, 320),  # P: Branche & Kontext
+        (16, 17, 195),  # Q: Partner (Filterbar per 1 Klick!)
+        (17, 18, 210),  # R: Eingereicht am (Datum & Uhrzeit)
+        (18, 19, 290),  # S: Status & Fertigstellung
     ]
     for start_col, end_col, px in col_widths:
         requests_list.append({
@@ -935,12 +991,11 @@ def apply_sheet_formatting(
     })
 
     batch_url = f"https://sheets.googleapis.com/v4/spreadsheets/{spreadsheet_id}:batchUpdate"
-    r_batch = _request_with_retry("POST", batch_url, json={"requests": requests_list})
-    r_batch.raise_for_status()
+    r_batch = _single_shot_request("POST", batch_url, json={"requests": requests_list})
 
 
 def get_all_rows(spreadsheet_id: str, tab_title: str) -> List[List[str]]:
-    safe_range = urllib.parse.quote(f"'{tab_title}'!A1:Q200")
+    safe_range = urllib.parse.quote(f"'{tab_title}'!A1:S500")
     url = f"https://sheets.googleapis.com/v4/spreadsheets/{spreadsheet_id}/values/{safe_range}"
     r = _request_with_retry("GET", url)
     r.raise_for_status()
@@ -974,17 +1029,9 @@ def _seed_single_spreadsheet(
     props = _get_first_sheet_meta(spreadsheet_id)
     sheet_id = props["sheetId"]
     current_title = props["title"]
-
-    apply_sheet_formatting(
-        spreadsheet_id,
-        sheet_id,
-        current_title,
-        total_rows=100,
-        spreadsheet_doc_title=doc_title,
-    )
     tab_title = DEFAULT_TAB_TITLE
 
-    existing_rows = get_all_rows(spreadsheet_id, tab_title)
+    existing_rows = get_all_rows(spreadsheet_id, current_title)
     active_by_slug: Dict[str, bool] = {}
     for row in existing_rows[1:]:
         if len(row) >= 3:
@@ -1070,6 +1117,8 @@ def _seed_single_spreadsheet(
             item["vollversion_url"],
             orig_url,
             mod_url,
+            item.get("full_share_url", ""),
+            item.get("special_demos", ""),
             item["cockpit_url"],
             cockpit_light_url,
             audit_pdf_url,
@@ -1080,25 +1129,38 @@ def _seed_single_spreadsheet(
             status_str,
         ])
 
-    clear_range = urllib.parse.quote(f"'{tab_title}'!A1:Z100")
-    clear_url = f"https://sheets.googleapis.com/v4/spreadsheets/{spreadsheet_id}/values/{clear_range}:clear"
-    _request_with_retry("POST", clear_url, json={})
+    data_row_count = len(values_matrix)
+    pad_rows = max(data_row_count, 100)
+    pad_cols = 26
+    padded_matrix: List[List[Any]] = []
+    for r_i in range(pad_rows):
+        row_vals = list(values_matrix[r_i]) if r_i < data_row_count else []
+        if len(row_vals) < pad_cols:
+            row_vals.extend([""] * (pad_cols - len(row_vals)))
+        padded_matrix.append(row_vals)
 
-    safe_range = urllib.parse.quote(f"'{tab_title}'!A1:Q{len(values_matrix)}")
+    # Zuerst Tab-Titel sicherstellen, falls bestehendes Sheet abweicht (ohne values:clear)
+    if current_title != tab_title:
+        _single_shot_request(
+            "POST",
+            f"https://sheets.googleapis.com/v4/spreadsheets/{spreadsheet_id}:batchUpdate",
+            json={"requests": [{"updateSheetProperties": {"properties": {"sheetId": sheet_id, "title": tab_title}, "fields": "title"}}]},
+        )
+
+    safe_range = urllib.parse.quote(f"'{tab_title}'!A1:Z{pad_rows}")
     put_url = f"https://sheets.googleapis.com/v4/spreadsheets/{spreadsheet_id}/values/{safe_range}"
-    r_put = _request_with_retry(
+    _single_shot_request(
         "PUT",
         put_url,
         params={"valueInputOption": "USER_ENTERED"},
-        json={"values": values_matrix},
+        json={"values": padded_matrix},
     )
-    r_put.raise_for_status()
 
     apply_sheet_formatting(
         spreadsheet_id,
         sheet_id,
         tab_title,
-        total_rows=len(values_matrix),
+        total_rows=data_row_count,
         spreadsheet_doc_title=doc_title,
     )
 
@@ -1158,6 +1220,8 @@ def _upsert_into_single_sheet(
     owner_filter: Optional[str] = None,
     original_url: str = "",
     modern_url: str = "",
+    full_share_url: str = "",
+    special_demos: str = "",
 ) -> Dict[str, Any]:
     props = _get_first_sheet_meta(spreadsheet_id)
     sheet_id = props["sheetId"]
@@ -1207,14 +1271,16 @@ def _upsert_into_single_sheet(
         final_voll = vollversion_url.strip() if vollversion_url else (existing_row[6] if len(existing_row) > 6 else "")
         final_orig = resolved_orig if resolved_orig else (existing_row[7] if len(existing_row) > 7 else "")
         final_mod = resolved_mod if resolved_mod else (existing_row[8] if len(existing_row) > 8 else "")
-        final_cockpit = cockpit_url.strip() if cockpit_url else (existing_row[9] if len(existing_row) > 9 else "")
-        final_cockpit_light = cockpit_light_url.strip() if cockpit_light_url else (existing_row[10] if len(existing_row) > 10 else default_cockpit_light_url)
-        final_audit = audit_report_url.strip() if audit_report_url else (existing_row[11] if len(existing_row) > 11 else default_audit_url)
-        final_source_url = parsed_url if parsed_url else (existing_row[12] if len(existing_row) > 12 else "")
-        final_branch_ctx = parsed_ctx if parsed_ctx else (existing_row[13] if len(existing_row) > 13 else "")
-        final_partner = partner_norm if partner_norm else (existing_row[14] if len(existing_row) > 14 else "Jenny Ettle (JE-MI)")
-        final_submitted = submitted_at.strip() if submitted_at else (existing_row[15] if len(existing_row) > 15 else datetime.now().strftime("%d.%m.%Y · %H:%M Uhr"))
-        final_status = status_text.strip() if status_text else (existing_row[16] if len(existing_row) > 16 else "")
+        final_full_share = full_share_url.strip() if full_share_url else (existing_row[9] if len(existing_row) > 9 else "")
+        final_special_demos = special_demos.strip() if special_demos else (existing_row[10] if len(existing_row) > 10 else "")
+        final_cockpit = cockpit_url.strip() if cockpit_url else (existing_row[11] if len(existing_row) > 11 else "")
+        final_cockpit_light = cockpit_light_url.strip() if cockpit_light_url else (existing_row[12] if len(existing_row) > 12 else default_cockpit_light_url)
+        final_audit = audit_report_url.strip() if audit_report_url else (existing_row[13] if len(existing_row) > 13 else default_audit_url)
+        final_source_url = parsed_url if parsed_url else (existing_row[14] if len(existing_row) > 14 else "")
+        final_branch_ctx = parsed_ctx if parsed_ctx else (existing_row[15] if len(existing_row) > 15 else "")
+        final_partner = partner_norm if partner_norm else (existing_row[16] if len(existing_row) > 16 else "Jenny Ettle (JE-MI)")
+        final_submitted = submitted_at.strip() if submitted_at else (existing_row[17] if len(existing_row) > 17 else datetime.now().strftime("%d.%m.%Y · %H:%M Uhr"))
+        final_status = status_text.strip() if status_text else (existing_row[18] if len(existing_row) > 18 else "")
 
         row_values = [
             row_active,
@@ -1226,6 +1292,8 @@ def _upsert_into_single_sheet(
             final_voll,
             final_orig,
             final_mod,
+            final_full_share,
+            final_special_demos,
             final_cockpit,
             final_cockpit_light,
             final_audit,
@@ -1235,15 +1303,14 @@ def _upsert_into_single_sheet(
             final_submitted,
             final_status,
         ]
-        safe_range = urllib.parse.quote(f"'{tab_title}'!A{target_row_idx}:Q{target_row_idx}")
+        safe_range = urllib.parse.quote(f"'{tab_title}'!A{target_row_idx}:S{target_row_idx}")
         url = f"https://sheets.googleapis.com/v4/spreadsheets/{spreadsheet_id}/values/{safe_range}"
-        r_put = _request_with_retry(
+        _single_shot_request(
             "PUT",
             url,
             params={"valueInputOption": "USER_ENTERED"},
             json={"values": [row_values]},
         )
-        r_put.raise_for_status()
         return {
             "ok": True,
             "action": "updated",
@@ -1263,6 +1330,8 @@ def _upsert_into_single_sheet(
             vollversion_url.strip(),
             resolved_orig,
             resolved_mod,
+            full_share_url.strip(),
+            special_demos.strip(),
             cockpit_url.strip(),
             cockpit_light_url.strip(),
             audit_report_url.strip(),
@@ -1273,15 +1342,14 @@ def _upsert_into_single_sheet(
             status_text.strip(),
         ]
         new_row_idx = len(rows) + 1
-        safe_range = urllib.parse.quote(f"'{tab_title}'!A{new_row_idx}:Q{new_row_idx}")
+        safe_range = urllib.parse.quote(f"'{tab_title}'!A{new_row_idx}:S{new_row_idx}")
         url = f"https://sheets.googleapis.com/v4/spreadsheets/{spreadsheet_id}/values/{safe_range}"
-        r_put = _request_with_retry(
+        _single_shot_request(
             "PUT",
             url,
             params={"valueInputOption": "USER_ENTERED"},
             json={"values": [row_values]},
         )
-        r_put.raise_for_status()
         apply_sheet_formatting(spreadsheet_id, sheet_id, tab_title, total_rows=new_row_idx)
         return {
             "ok": True,
@@ -1310,6 +1378,8 @@ def upsert_webpilot_sheet_row(
     monthly_sheet_display: str = "",
     pricing_rationale: str = "",
     audit_report_url: str = "",
+    full_share_url: str = "",
+    special_demos: str = "",
 ) -> Dict[str, Any]:
     """
     Synchronisiert eine Zeile automatisch:
@@ -1379,6 +1449,8 @@ def upsert_webpilot_sheet_row(
         monthly_sheet_display=monthly_sheet_display,
         pricing_rationale=pricing_rationale,
         owner_filter=None,
+        full_share_url=full_share_url,
+        special_demos=special_demos,
     )
 
     # 2. Falls Jenny der Partner ist, auch in Jennys Partner-Sheet upserten
@@ -1404,6 +1476,8 @@ def upsert_webpilot_sheet_row(
             monthly_sheet_display=monthly_sheet_display,
             pricing_rationale=pricing_rationale,
             owner_filter="jenny",
+            full_share_url=full_share_url,
+            special_demos=special_demos,
         )
 
     primary_res = jenny_res if jenny_res is not None else david_res
@@ -1426,8 +1500,8 @@ def _verify_single_sheet(spreadsheet_id: str, spreadsheet_url: str) -> Dict[str,
         url,
         params={
             "includeGridData": "true",
-            "ranges": f"'{DEFAULT_TAB_TITLE}'!A1:Q25",
-            "fields": "properties.title,sheets(properties(sheetId,title,gridProperties.frozenRowCount),basicFilter,conditionalFormats,data.rowData.values(userEnteredValue,dataValidation,hyperlink,effectiveFormat.textFormat))",
+            "ranges": f"'{DEFAULT_TAB_TITLE}'!A1:S200",
+            "fields": "properties.title,sheets(properties(sheetId,title,gridProperties.frozenRowCount),basicFilter,conditionalFormats,data.rowData.values(userEnteredValue,effectiveValue,dataValidation,hyperlink,effectiveFormat.textFormat))",
         },
     )
     r.raise_for_status()
@@ -1441,38 +1515,48 @@ def _verify_single_sheet(spreadsheet_id: str, spreadsheet_url: str) -> Dict[str,
     checkbox_count = 0
     clickable_source_links = 0
     clickable_cockpit_light_links = 0
+    error_cells = 0
     rows_summary = []
     for r_idx, r_obj in enumerate(row_data[1:], start=2):
         vals = r_obj.get("values") or []
         if not vals:
             continue
+        for c in vals:
+            if (c.get("effectiveValue") or {}).get("errorValue"):
+                error_cells += 1
         comp_val = (vals[1].get("userEnteredValue") or {}).get("stringValue", "") if len(vals) > 1 else ""
         if not comp_val:
             continue
         if (vals[0].get("dataValidation") or {}).get("condition", {}).get("type") == "BOOLEAN":
             checkbox_count += 1
+        v2_val = (vals[5].get("userEnteredValue") or {}).get("stringValue", "") if len(vals) > 5 else ""
         orig_url = (vals[7].get("userEnteredValue") or {}).get("stringValue", "") if len(vals) > 7 else ""
         mod_url = (vals[8].get("userEnteredValue") or {}).get("stringValue", "") if len(vals) > 8 else ""
-        light_cell = vals[10] if len(vals) > 10 else {}
+        full_share_val = (vals[9].get("userEnteredValue") or {}).get("stringValue", "") if len(vals) > 9 else ""
+        special_demos_val = (vals[10].get("userEnteredValue") or {}).get("stringValue", "") if len(vals) > 10 else ""
+        light_cell = vals[12] if len(vals) > 12 else {}
         light_url = (light_cell.get("userEnteredValue") or {}).get("stringValue", "")
         light_hl = light_cell.get("hyperlink") or ((light_cell.get("effectiveFormat") or {}).get("textFormat") or {}).get("link", {}).get("uri", "")
         if light_url.startswith("http") and light_hl:
             clickable_cockpit_light_links += 1
-        src_cell = vals[12] if len(vals) > 12 else {}
+        src_cell = vals[14] if len(vals) > 14 else {}
         src_url = (src_cell.get("userEnteredValue") or {}).get("stringValue", "")
         src_hyperlink = src_cell.get("hyperlink") or ((src_cell.get("effectiveFormat") or {}).get("textFormat") or {}).get("link", {}).get("uri", "")
         if src_url.startswith("http") and src_hyperlink:
             clickable_source_links += 1
-        partner_val = (vals[14].get("userEnteredValue") or {}).get("stringValue", "") if len(vals) > 14 else ""
-        submitted_val = (vals[15].get("userEnteredValue") or {}).get("stringValue", "") if len(vals) > 15 else ""
-        status_val = (vals[16].get("userEnteredValue") or {}).get("stringValue", "") if len(vals) > 16 else ""
+        partner_val = (vals[16].get("userEnteredValue") or {}).get("stringValue", "") if len(vals) > 16 else ""
+        submitted_val = (vals[17].get("userEnteredValue") or {}).get("stringValue", "") if len(vals) > 17 else ""
+        status_val = (vals[18].get("userEnteredValue") or {}).get("stringValue", "") if len(vals) > 18 else ""
         rows_summary.append({
             "row": r_idx,
             "company": comp_val,
             "einmal_price": (vals[2].get("userEnteredValue") or {}).get("stringValue", "").splitlines()[0] if len(vals) > 2 else "",
             "monthly_offer": (vals[3].get("userEnteredValue") or {}).get("stringValue", "").splitlines()[0] if len(vals) > 3 else "",
+            "v2_url": v2_val,
             "original_1to1_url": orig_url,
             "modern_1to1_url": mod_url,
+            "full_share_url": full_share_val,
+            "special_demos": special_demos_val,
             "cockpit_light_url": light_url,
             "is_clickable_cockpit_light": bool(light_hl),
             "source_url": src_url,
@@ -1484,14 +1568,16 @@ def _verify_single_sheet(spreadsheet_id: str, spreadsheet_url: str) -> Dict[str,
 
     pub_r = requests.get(spreadsheet_url, timeout=15)
     return {
-        "ok": True,
+        "ok": error_cells == 0 and header_vals == HEADERS,
         "title": meta.get("properties", {}).get("title"),
         "tab_title": sh.get("properties", {}).get("title"),
         "headers": header_vals or HEADERS,
+        "header_count": len(header_vals),
         "frozen_rows": sh.get("properties", {}).get("gridProperties", {}).get("frozenRowCount"),
         "has_basic_filter": bool(sh.get("basicFilter")),
         "conditional_format_rules": len(sh.get("conditionalFormats") or []),
         "total_rows": len(rows_summary),
+        "error_cells": error_cells,
         "verified_boolean_checkboxes": checkbox_count,
         "verified_clickable_cockpit_light_links": clickable_cockpit_light_links,
         "verified_clickable_source_links": clickable_source_links,
@@ -1724,6 +1810,14 @@ def restore_sheet_backup(sheet_key: str, backup_file: str) -> Dict[str, Any]:
             f"https://sheets.googleapis.com/v4/spreadsheets/{sid}:batchUpdate",
             json={"requests": [{"updateSpreadsheetProperties": {"properties": {"title": orig_title}, "fields": "title"}}]},
         )
+    props = _get_first_sheet_meta(sid)
+    apply_sheet_formatting(
+        sid,
+        props["sheetId"],
+        props["title"],
+        total_rows=len(rows),
+        spreadsheet_doc_title=orig_title or None,
+    )
     return {"ok": True, "sheet": sheet_key, "spreadsheet_id": sid, "restored_rows": len(rows), "restored_title": orig_title}
 
 

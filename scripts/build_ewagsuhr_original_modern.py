@@ -14,8 +14,11 @@ Regel-Konformität:
 
 from __future__ import annotations
 
+import argparse
 import html
 import json
+import re
+import shutil
 from pathlib import Path
 from PIL import Image
 
@@ -1379,13 +1382,210 @@ def build_common_css(mode: str) -> str:
         box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
       }}
     }}
+    /* Zeigeversion (-v2) Modal & Stil-Entwurf Uebersicht (#UI-01, #UI-13) */
+    button.orig-nav-link,
+    button.nav-link,
+    button.mob-link,
+    button.footer-v2-link,
+    button.footer-v2-legal {{
+      font-family: inherit;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+    }}
+    button.orig-nav-link,
+    button.nav-link {{
+      font-size: inherit;
+      line-height: inherit;
+      white-space: nowrap;
+    }}
+    button.footer-v2-link {{
+      color: #CBD5E1;
+      font-size: 14px;
+      padding: 4px 0;
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+    }}
+    button.footer-v2-link:hover {{ color: #FFFFFF; text-decoration: underline; text-underline-offset: 3px; }}
+    button.footer-v2-legal {{
+      color: #94A3B8;
+      font-size: 13px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0;
+    }}
+    button.footer-v2-legal:hover {{ color: #FFFFFF; text-decoration: underline; text-underline-offset: 3px; }}
+    .wp-v2-roadmap {{
+      background: #F4F7FA;
+      border-top: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border-light);
+      padding: 44px 0;
+    }}
+    .wp-v2-roadmap-card {{
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--ewag-blue);
+      border-radius: var(--radius-md);
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }}
+    .wp-v2-chip-grid {{
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }}
+    .wp-v2-chip {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: #F8FAFC;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color .15s, background .15s;
+    }}
+    .wp-v2-chip:hover {{
+      border-color: var(--ewag-blue);
+      background: #EFF6FC;
+    }}
+    .wp-v2-chip-badge {{
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+      background: rgba(0, 80, 142, 0.10);
+      color: var(--ewag-blue);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }}
+    .wp-v2-chip-badge.ready {{
+      background: #DCFCE7;
+      color: #166534;
+    }}
+    .wp-v2-modal-backdrop {{
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }}
+    .wp-v2-modal-backdrop.open {{
+      display: flex;
+    }}
+    .wp-v2-modal-dialog {{
+      width: 100%;
+      max-width: 580px;
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      min-height: 0;
+      background: #FFFFFF;
+      color: var(--text-main);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.24);
+      padding: 24px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }}
+    .wp-v2-modal-head {{
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+    }}
+    .wp-v2-modal-close {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: #F8FAFC;
+      color: var(--text-main);
+      cursor: pointer;
+    }}
+    .wp-v2-modal-close:hover {{
+      background: #E2E8F0;
+    }}
+    .wp-v2-modal-list {{
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      font-size: 14.5px;
+      color: var(--text-body);
+    }}
+    .wp-v2-modal-list li {{
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }}
+    .wp-v2-modal-list svg {{
+      color: var(--ewag-blue);
+      flex-shrink: 0;
+      margin-top: 3px;
+    }}
+    .wp-v2-modal-actions {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+    }}
+    @media (max-width: 900px) {{
+      .wp-v2-chip-grid {{ grid-template-columns: 1fr; }}
+    }}
     @media (prefers-reduced-motion: no-preference) {{
       @view-transition {{ navigation: auto; }}
     }}
     """
 
 
-def render_header(active_page: str, mode: str, folder: str) -> str:
+def _v2_topic_for_href(href: str) -> str:
+    h = (href or "").split("#", 1)[0].strip().lower()
+    if h == "firma.html":
+        return "firma"
+    if h == "dienstleistungen.html":
+        return "dienstleistungen"
+    if h == "referenzen.html":
+        return "referenzen"
+    if h == "raeumlichkeiten.html":
+        return "raeumlichkeiten"
+    if h == "jobs.html":
+        return "jobs"
+    return ""
+
+
+def render_header(active_page: str, mode: str, folder: str, variant_kind: str = "full") -> str:
     nav_items = [
         ("index.html", "Home"),
         ("firma.html", "Firma"),
@@ -1394,13 +1594,20 @@ def render_header(active_page: str, mode: str, folder: str) -> str:
         ("raeumlichkeiten.html", "Räumlichkeiten"),
         ("kontakt.html", "Kontakt"),
     ]
+    def _nav_el(href: str, label: str, cls_name: str, indent: str) -> str:
+        t = _v2_topic_for_href(href) if variant_kind == "v2" else ""
+        if t:
+            return f'{indent}<button type="button" class="{cls_name}" data-v2-topic="{t}" onclick="wpOpenV2Topic(\'{t}\')">{esc(label)}</button>'
+        return f'{indent}<a href="{href}" class="{cls_name}">{esc(label)}</a>'
+
     mob_links = "\n".join(
-        f'      <a href="{href}" class="mob-link">{esc(label)}</a>'
+        _nav_el(href, label, "mob-link", "      ")
         for href, label in nav_items
     )
+    mob_jobs = _nav_el("jobs.html", "Offene Stellen & Lehrstelle", "mob-link", "    ")
     if mode == "original":
         nav_links = "\n".join(
-            f'        <a href="{href}" class="orig-nav-link{" active" if active_page == href else ""}">{esc(label)}</a>'
+            _nav_el(href, label, f'orig-nav-link{" active" if active_page == href else ""}', "        ")
             for href, label in nav_items
         )
         return f"""  <header class="site-header">
@@ -1429,12 +1636,12 @@ def render_header(active_page: str, mode: str, folder: str) -> str:
   </header>
   <div class="mobile-drawer" id="mobileDrawer">
 {mob_links}
-    <a href="jobs.html" class="mob-link">Offene Stellen &amp; Lehrstelle</a>
+{mob_jobs}
     <a href="kontakt.html#kontakt" class="btn btn-primary mob-cta">Kontakt aufnehmen</a>
   </div>"""
 
     desk_links = "\n".join(
-        f'        <a href="{href}" class="nav-link{" active" if active_page == href else ""}">{esc(label)}</a>'
+        _nav_el(href, label, f'nav-link{" active" if active_page == href else ""}', "        ")
         for href, label in nav_items
     )
     return f"""  <header class="site-header">
@@ -1456,12 +1663,12 @@ def render_header(active_page: str, mode: str, folder: str) -> str:
   </header>
   <div class="mobile-drawer" id="mobileDrawer">
 {mob_links}
-    <a href="jobs.html" class="mob-link">Offene Stellen &amp; Lehrstelle</a>
+{mob_jobs}
     <a href="index.html#kontakt" class="btn btn-primary mob-cta">Anfrage senden</a>
   </div>"""
 
 
-def render_footer(mode: str, folder: str) -> str:
+def render_footer(mode: str, folder: str, variant_kind: str = "full") -> str:
     sticky_bar = ""
     if mode == "modern":
         sticky_bar = f"""
@@ -1475,26 +1682,26 @@ def render_footer(mode: str, folder: str) -> str:
         <div class="footer-col">
           <h4>Leistungen</h4>
           <div class="footer-links">
-            <a href="dienstleistungen.html#haus-und-wohnungen">Haus und Wohnungen</a>
-            <a href="dienstleistungen.html#gewerbe-und-industrie">Gewerbe und Industrie</a>
-            <a href="dienstleistungen.html#service-und-notfaelle">Service und 24h-Pikett</a>
-            <a href="dienstleistungen.html#photovoltaikanlage">Photovoltaik &amp; e-Mobilität</a>
+            {('<button type="button" class="footer-v2-link" data-v2-topic="dienstleistungen" onclick="wpOpenV2Topic(\'dienstleistungen\')">Haus und Wohnungen</button>' if variant_kind == "v2" else '<a href="dienstleistungen.html#haus-und-wohnungen">Haus und Wohnungen</a>')}
+            {('<button type="button" class="footer-v2-link" data-v2-topic="dienstleistungen" onclick="wpOpenV2Topic(\'dienstleistungen\')">Gewerbe und Industrie</button>' if variant_kind == "v2" else '<a href="dienstleistungen.html#gewerbe-und-industrie">Gewerbe und Industrie</a>')}
+            {('<button type="button" class="footer-v2-link" data-v2-topic="dienstleistungen" onclick="wpOpenV2Topic(\'dienstleistungen\')">Service und 24h-Pikett</button>' if variant_kind == "v2" else '<a href="dienstleistungen.html#service-und-notfaelle">Service und 24h-Pikett</a>')}
+            {('<button type="button" class="footer-v2-link" data-v2-topic="dienstleistungen" onclick="wpOpenV2Topic(\'dienstleistungen\')">Photovoltaik &amp; e-Mobilität</button>' if variant_kind == "v2" else '<a href="dienstleistungen.html#photovoltaikanlage">Photovoltaik &amp; e-Mobilität</a>')}
           </div>
         </div>
         <div class="footer-col">
           <h4>Firma &amp; Karriere</h4>
           <div class="footer-links">
-            <a href="firma.html">Über uns &amp; Chronik</a>
-            <a href="firma.html#team">Team</a>
-            <a href="firma.html#ausbildung">Ausbildung EFZ</a>
-            <a href="jobs.html">Offene Stellen</a>
+            {('<button type="button" class="footer-v2-link" data-v2-topic="firma" onclick="wpOpenV2Topic(\'firma\')">Über uns &amp; Chronik</button>' if variant_kind == "v2" else '<a href="firma.html">Über uns &amp; Chronik</a>')}
+            {('<button type="button" class="footer-v2-link" data-v2-topic="firma" onclick="wpOpenV2Topic(\'firma\')">Team</button>' if variant_kind == "v2" else '<a href="firma.html#team">Team</a>')}
+            {('<button type="button" class="footer-v2-link" data-v2-topic="firma" onclick="wpOpenV2Topic(\'firma\')">Ausbildung EFZ</button>' if variant_kind == "v2" else '<a href="firma.html#ausbildung">Ausbildung EFZ</a>')}
+            {('<button type="button" class="footer-v2-link" data-v2-topic="jobs" onclick="wpOpenV2Topic(\'jobs\')">Offene Stellen</button>' if variant_kind == "v2" else '<a href="jobs.html">Offene Stellen</a>')}
           </div>
         </div>
         <div class="footer-col">
           <h4>Service &amp; Ort</h4>
           <div class="footer-links">
-            <a href="referenzen.html">Referenzen</a>
-            <a href="raeumlichkeiten.html">Ausstellung &amp; Verkaufsladen</a>
+            {('<button type="button" class="footer-v2-link" data-v2-topic="referenzen" onclick="wpOpenV2Topic(\'referenzen\')">Referenzen</button>' if variant_kind == "v2" else '<a href="referenzen.html">Referenzen</a>')}
+            {('<button type="button" class="footer-v2-link" data-v2-topic="raeumlichkeiten" onclick="wpOpenV2Topic(\'raeumlichkeiten\')">Ausstellung &amp; Verkaufsladen</button>' if variant_kind == "v2" else '<a href="raeumlichkeiten.html">Ausstellung &amp; Verkaufsladen</a>')}
             <a href="kontakt.html#oeffnungszeiten">Öffnungszeiten</a>
             <a href="kontakt.html#kontakt">Kontaktformular</a>
           </div>
@@ -1509,8 +1716,8 @@ def render_footer(mode: str, folder: str) -> str:
       <div class="footer-bottom">
         <div class="footer-legal">
           <span data-slot="footer_copyright">© 2026 EWAG / E. Widmer AG · Tramstrasse 47 · 5034 Suhr</span>
-          <a href="impressum.html">Impressum</a>
-          <a href="datenschutz.html">Datenschutzerklärung</a>
+          {('<button type="button" class="footer-v2-legal" onclick="wpOpenV2Legal(\'impressum\')">Impressum</button>' if variant_kind == "v2" else '<a href="impressum.html">Impressum</a>')}
+          {('<button type="button" class="footer-v2-legal" onclick="wpOpenV2Legal(\'datenschutz\')">Datenschutzerklärung</button>' if variant_kind == "v2" else '<a href="datenschutz.html">Datenschutzerklärung</a>')}
         </div>
         <div>Seit 1925 in Suhr · Elektro · Telecom · Netzwerk</div>
       </div>
@@ -1663,8 +1870,8 @@ def render_contact_form_section(mode: str, section_id: str = "kontakt") -> str:
     </section>"""
 
 
-def render_common_scripts(client_slug: str) -> str:
-    return f"""  <script>
+def render_common_scripts(client_slug: str, variant_kind: str = "full") -> str:
+    base_scripts = f"""  <script>
     (function() {{
       var burger = document.getElementById('navBurger');
       var drawer = document.getElementById('mobileDrawer');
@@ -1784,6 +1991,7 @@ def render_common_scripts(client_slug: str) -> str:
       }}
 
       var btn = document.getElementById('wpSubmitBtn');
+      if (btn && btn.disabled) return false;
       if (btn) btn.disabled = true;
 
       fetch('/api/lead-submit', {{
@@ -1803,7 +2011,6 @@ def render_common_scripts(client_slug: str) -> str:
       }})
       .then(function(r) {{ return r.json().catch(function() {{ return {{ ok: r.ok }}; }}); }})
       .then(function() {{
-        if (btn) btn.disabled = false;
         if (okBox) {{
           okBox.textContent = 'Vielen Dank. Ihre Anfrage wurde im Vorschau-Modus erfolgreich geprüft.';
           okBox.className = 'form-feedback ok';
@@ -1811,24 +2018,268 @@ def render_common_scripts(client_slug: str) -> str:
         if (form) form.reset();
       }})
       .catch(function() {{
-        if (btn) btn.disabled = false;
         if (errBox) {{
           errBox.textContent = 'Es ist ein Fehler aufgetreten. Bitte prüfen Sie Ihre Eingaben oder rufen Sie 062 855 08 80 an.';
           errBox.className = 'form-feedback err';
         }}
+      }})
+      .finally(function() {{
+        if (btn) btn.disabled = false;
       }});
       return false;
     }}
+
+    (function() {{
+      var formEl = document.getElementById('ewagContactForm');
+      if (formEl) {{
+        formEl.addEventListener('keydown', function(ev) {{
+          if (ev.key !== 'Enter') return;
+          var tag = (ev.target && ev.target.tagName || '').toUpperCase();
+          if (tag === 'TEXTAREA' || tag === 'BUTTON') return;
+          var step1 = document.getElementById('wpStep1');
+          var step2 = document.getElementById('wpStep2');
+          if (step1 && step1.classList.contains('active')) {{
+            ev.preventDefault();
+            wpGoStep(2);
+          }} else if (step2 && step2.classList.contains('active')) {{
+            ev.preventDefault();
+            wpGoStep(3);
+          }}
+        }});
+      }}
+    }})();
   </script>"""
+    v2_modals_and_js = ""
+    if variant_kind == "v2":
+        v2_modals_and_js = f"""
+  <div class="wp-v2-modal-backdrop" id="wpV2PreviewModal" role="dialog" aria-modal="true" aria-labelledby="wpV2ModalTitle" data-allow-scroll="true">
+    <div class="wp-v2-modal-dialog" data-allow-scroll="true">
+      <div class="wp-v2-modal-head">
+        <div>
+          <span class="section-kicker" id="wpV2ModalKicker">Unverbindlicher Stil-Entwurf</span>
+          <h3 id="wpV2ModalTitle" style="font-size:22px;color:var(--ewag-blue);margin-top:4px;">Bereich folgt beim Ausbau</h3>
+        </div>
+        <button type="button" class="wp-v2-modal-close" aria-label="Dialog schliessen" title="Dialog schliessen" onclick="wpCloseV2Modal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p id="wpV2ModalDesc" class="lead-p">Dieser Bereich ist inhaltlich vorbereitet und wird nach Ihrer Stil-Freigabe als eigene Unterseite ausgearbeitet.</p>
+      <ul class="wp-v2-modal-list" id="wpV2ModalList"></ul>
+      <div class="wp-v2-modal-actions">
+        <a href="kontakt.html" class="btn btn-primary">{SVG_ARROW}<span>Ausgearbeitete Kontaktseite ansehen</span></a>
+        <button type="button" class="btn btn-outline-light" onclick="wpCloseV2Modal()">Zurück zum Entwurf</button>
+      </div>
+    </div>
+  </div>
+  <div class="wp-v2-modal-backdrop" id="wpV2LegalModal" role="dialog" aria-modal="true" aria-labelledby="wpV2LegalTitle" data-allow-scroll="true">
+    <div class="wp-v2-modal-dialog" data-allow-scroll="true">
+      <div class="wp-v2-modal-head">
+        <div>
+          <span class="section-kicker" id="wpV2LegalKicker">Rechtliche Angaben</span>
+          <h3 id="wpV2LegalTitle" style="font-size:22px;color:var(--ewag-blue);margin-top:4px;">Impressum</h3>
+        </div>
+        <button type="button" class="wp-v2-modal-close" aria-label="Dialog schliessen" title="Dialog schliessen" onclick="wpCloseV2Legal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="wpV2LegalBody" style="display:flex;flex-direction:column;gap:10px;font-size:14.5px;color:var(--text-body);line-height:1.65;"></div>
+      <div class="wp-v2-modal-actions">
+        <button type="button" class="btn btn-primary" onclick="wpCloseV2Legal()">Schliessen</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function() {{
+      var TOPICS = {{
+        firma: {{
+          kicker: 'Vorbereitete Unterseite · Firma & Team',
+          title: 'Über uns, 45 Mitarbeitende & 100 Jahre Chronik',
+          desc: 'In diesem Entwurf zeigen wir die Startseite und die Kontaktseite im Detail. Beim Ausbau ergänzen wir Ihre vollständige Firmenseite samt Team-Übersicht.',
+          bullets: [
+            '100-Jahre-Chronik seit 1925 und Sonderausstellung im Museum Suhr',
+            'Geschäftsleitung, Projektleitung, Monteure und Lernende übersichtlich gegliedert',
+            'Ausbildungsverantwortung mit über 300 ausgebildeten Lernenden'
+          ]
+        }},
+        dienstleistungen: {{
+          kicker: 'Vorbereitete Unterseite · Fachbereiche',
+          title: 'Alle 11 Dienstleistungen aus Suhr im Detail',
+          desc: 'Von Wohnungsbau und Gewerbe bis zu Photovoltaik, e-Mobilität und 24h-Pikett: beim Ausbau erhält jeder Bereich seinen klaren Leistungsblock.',
+          bullets: [
+            'Starkstrom, Schwachstrom, Gebäudeautomation und Elektroplanung',
+            'Photovoltaik, Ladestationen, Haushaltsgeräte und Beleuchtung',
+            'Direkte Verknüpfung zur passenden Ansprechperson im Kontaktformular'
+          ]
+        }},
+        referenzen: {{
+          kicker: 'Vorbereitete Unterseite · Referenzen',
+          title: '11 realisierte EFH-, MFH- und Gewerbeprojekte',
+          desc: 'Beim Ausbau werden Ihre realisierten Projekte in Suhr, Aarau, Gränichen, Kölliken und Hunzenschwil mit Originalfotos präsentiert.',
+          bullets: [
+            'Filterbare Projektübersicht nach Einfamilienhaus, Mehrfamilienhaus und Gewerbe',
+            'Klare Angaben zu Leistungsumfang und Baujahr',
+            'Ruhiges Bildraster für Smartphone und Desktop'
+          ]
+        }},
+        raeumlichkeiten: {{
+          kicker: 'Vorbereitete Unterseite · Ausstellung & Laden',
+          title: 'Beleuchtung, Gebäudeautomation & Verkaufsladen in Suhr',
+          desc: 'Beim Ausbau stellen wir Ihre Ausstellung an der Tramstrasse 47 inklusive Besuchsterminen und Beratung optimal dar.',
+          bullets: [
+            'Ausstellung für Wohnraumbeleuchtung und Gebäudeautomation',
+            'Persönlicher Verkaufsladen für Haushaltsgeräte und Leuchtmittel',
+            'Klare Anfahrt, Parkplätze und Öffnungszeiten'
+          ]
+        }},
+        jobs: {{
+          kicker: 'Vorbereitete Unterseite · Offene Stellen',
+          title: '4 offene EFZ- und Lehrstellen 2027 bei EWAG Suhr',
+          desc: 'Beim Ausbau werden alle offenen Positionen und Ihre attraktiven Anstellungsbedingungen direkt bewerbbar eingebunden.',
+          bullets: [
+            'Elektroprojektleiter:in, Elektroinstallateur:in EFZ, Servicemonteur:in und Lehrstelle 2027',
+            'Direkte 60-Sekunden-Schnellbewerbung ohne Papierhürden',
+            'Transparente Vorteile wie eigenes Servicefahrzeug und bis zu 7 Wochen Ferien'
+          ]
+        }}
+      }};
+      var LEGAL = {{
+        impressum: {{
+          kicker: 'Rechtliche Angaben',
+          title: 'Impressum · EWAG / E. Widmer AG',
+          lines: [
+            'EWAG / E. Widmer AG · Tramstrasse 47 · CH-5034 Suhr · Schweiz',
+            'Telefon: 062 855 08 80 · Fax: 062 855 08 88 · E-Mail: office@ewagsuhr.ch',
+            'Geschäftsführung: Thomas Scheiber · Website: www.ewagsuhr.ch',
+            'Hinweis: Dies ist ein unverbindlicher Vorschau-Entwurf zur Stil- und Strukturprüfung.'
+          ]
+        }},
+        datenschutz: {{
+          kicker: 'Schweizer Datenschutzgesetz (DSG)',
+          title: 'Datenschutzerklärung · Vorschau-Entwurf',
+          lines: [
+            'Verantwortlich: EWAG / E. Widmer AG, Tramstrasse 47, 5034 Suhr (office@ewagsuhr.ch).',
+            'Diese unverbindliche Vorschau-Ansicht setzt keine Werbe-Cookies und bindet keine unnötigen Dritt-Tracker ein.',
+            'Eingaben im Testformular dieses Entwurfs werden nicht an Produktiv-Kundenpostfächer weitergeleitet.'
+          ]
+        }}
+      }};
+      var lastFocusTopic = null;
+      var lastFocusLegal = null;
+
+      function closeMobileDrawer() {{
+        var drawer = document.getElementById('mobileDrawer');
+        var burger = document.getElementById('navBurger');
+        if (drawer && drawer.classList.contains('open')) {{
+          drawer.classList.remove('open');
+        }}
+        if (burger) {{
+          burger.setAttribute('aria-expanded', 'false');
+        }}
+      }}
+
+      window.wpOpenV2Topic = function(key) {{
+        var modal = document.getElementById('wpV2PreviewModal');
+        if (!modal) return;
+        closeMobileDrawer();
+        if (!modal.classList.contains('open')) {{
+          lastFocusTopic = document.activeElement;
+        }}
+        var info = TOPICS[key] || TOPICS.dienstleistungen;
+        document.getElementById('wpV2ModalKicker').textContent = info.kicker;
+        document.getElementById('wpV2ModalTitle').textContent = info.title;
+        document.getElementById('wpV2ModalDesc').textContent = info.desc;
+        var list = document.getElementById('wpV2ModalList');
+        while (list.firstChild) list.removeChild(list.firstChild);
+        for (var i = 0; i < info.bullets.length; i++) {{
+          var li = document.createElement('li');
+          var dot = document.createElement('span');
+          dot.setAttribute('aria-hidden', 'true');
+          dot.style.cssText = 'display:inline-block;width:7px;height:7px;border-radius:4px;background:var(--ewag-blue);margin-top:8px;flex-shrink:0;';
+          var txt = document.createElement('span');
+          txt.textContent = info.bullets[i];
+          li.appendChild(dot);
+          li.appendChild(txt);
+          list.appendChild(li);
+        }}
+        modal.classList.add('open');
+        var closeBtn = modal.querySelector('.wp-v2-modal-close');
+        if (closeBtn) closeBtn.focus();
+      }};
+
+      window.wpCloseV2Modal = function() {{
+        var modal = document.getElementById('wpV2PreviewModal');
+        if (!modal || !modal.classList.contains('open')) return;
+        modal.classList.remove('open');
+        if (lastFocusTopic && typeof lastFocusTopic.focus === 'function') {{
+          lastFocusTopic.focus();
+        }}
+        lastFocusTopic = null;
+      }};
+
+      window.wpOpenV2Legal = function(kind) {{
+        var modal = document.getElementById('wpV2LegalModal');
+        if (!modal) return;
+        closeMobileDrawer();
+        if (!modal.classList.contains('open')) {{
+          lastFocusLegal = document.activeElement;
+        }}
+        var info = LEGAL[kind] || LEGAL.impressum;
+        document.getElementById('wpV2LegalKicker').textContent = info.kicker;
+        document.getElementById('wpV2LegalTitle').textContent = info.title;
+        var body = document.getElementById('wpV2LegalBody');
+        while (body.firstChild) body.removeChild(body.firstChild);
+        for (var i = 0; i < info.lines.length; i++) {{
+          var pEl = document.createElement('p');
+          pEl.textContent = info.lines[i];
+          body.appendChild(pEl);
+        }}
+        modal.classList.add('open');
+        var closeBtn = modal.querySelector('.wp-v2-modal-close');
+        if (closeBtn) closeBtn.focus();
+      }};
+
+      window.wpCloseV2Legal = function() {{
+        var modal = document.getElementById('wpV2LegalModal');
+        if (!modal || !modal.classList.contains('open')) return;
+        modal.classList.remove('open');
+        if (lastFocusLegal && typeof lastFocusLegal.focus === 'function') {{
+          lastFocusLegal.focus();
+        }}
+        lastFocusLegal = null;
+      }};
+
+      var prevModal = document.getElementById('wpV2PreviewModal');
+      if (prevModal) {{
+        prevModal.addEventListener('click', function(ev) {{
+          if (ev.target === prevModal) window.wpCloseV2Modal();
+        }});
+      }}
+      var legModal = document.getElementById('wpV2LegalModal');
+      if (legModal) {{
+        legModal.addEventListener('click', function(ev) {{
+          if (ev.target === legModal) window.wpCloseV2Legal();
+        }});
+      }}
+      document.addEventListener('keydown', function(ev) {{
+        if (ev.key === 'Escape') {{
+          window.wpCloseV2Modal();
+          window.wpCloseV2Legal();
+        }}
+      }});
+    }})();
+  </script>"""
+    return base_scripts + v2_modals_and_js
 
 
-def wrap_page(title: str, desc: str, active_page: str, body_html: str, mode: str, public_slug: str, folder: str) -> str:
+def wrap_page(title: str, desc: str, active_page: str, body_html: str, mode: str, public_slug: str, folder: str, variant_kind: str = "full") -> str:
     body_cls = ' class="has-sticky-bar"' if mode == "modern" else ""
+    robots_meta = '\n  <meta name="robots" content="noindex, nofollow">' if variant_kind == "v2" else ""
+    form_client_slug = "ewagsuhr" if variant_kind == "v2" else public_slug
     raw = f"""<!DOCTYPE html>
 <html lang="de-CH" data-design-mode="evolution" data-expected-hero-polarity="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">{robots_meta}
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta http-equiv="X-XSS-Protection" content="1; mode=block">
   <meta name="referrer" content="no-referrer">
@@ -1844,19 +2295,42 @@ def wrap_page(title: str, desc: str, active_page: str, body_html: str, mode: str
   </style>
 </head>
 <body{body_cls}>
-{render_header(active_page, mode, folder)}
+{render_header(active_page, mode, folder, variant_kind=variant_kind)}
   <main>
 {body_html}
   </main>
-{render_footer(mode, folder)}
-{render_common_scripts(public_slug)}
+{render_footer(mode, folder, variant_kind=variant_kind)}
+{render_common_scripts(form_client_slug, variant_kind=variant_kind)}
 </body>
 </html>
 """
     return sanitize_ch(raw)
 
 
-def build_index(mode: str, folder: str) -> str:
+def render_v2_roadmap_section() -> str:
+    return """    <section class="wp-v2-roadmap" id="vorschau-bereich">
+      <div class="wrap">
+        <div class="wp-v2-roadmap-card">
+          <div>
+            <span class="section-kicker">Unverbindlicher Stil-Entwurf · Ausbau nach Freigabe</span>
+            <h2 style="font-size:24px;color:var(--ewag-blue);margin-top:4px;">2 ausgearbeitete Beispielseiten und 5 vorbereitete Bereiche</h2>
+            <p class="lead-p" style="margin-top:6px;">Startseite und Kontaktseite sind in diesem Entwurf vollständig ausgearbeitet. Alle weiteren Bereiche werden nach Ihrer Rückmeldung passgenau ergänzt.</p>
+          </div>
+          <div class="wp-v2-chip-grid">
+            <a href="index.html" class="wp-v2-chip"><span>1. Startseite</span><span class="wp-v2-chip-badge ready">Ausgearbeitet</span></a>
+            <a href="kontakt.html" class="wp-v2-chip"><span>2. Kontakt &amp; 24h-Pikett</span><span class="wp-v2-chip-badge ready">Ausgearbeitet</span></a>
+            <button type="button" class="wp-v2-chip" data-v2-topic="firma" onclick="wpOpenV2Topic('firma')"><span>3. Firma &amp; Team</span><span class="wp-v2-chip-badge">Vorschau</span></button>
+            <button type="button" class="wp-v2-chip" data-v2-topic="dienstleistungen" onclick="wpOpenV2Topic('dienstleistungen')"><span>4. 11 Dienstleistungen</span><span class="wp-v2-chip-badge">Vorschau</span></button>
+            <button type="button" class="wp-v2-chip" data-v2-topic="referenzen" onclick="wpOpenV2Topic('referenzen')"><span>5. Referenzen</span><span class="wp-v2-chip-badge">Vorschau</span></button>
+            <button type="button" class="wp-v2-chip" data-v2-topic="raeumlichkeiten" onclick="wpOpenV2Topic('raeumlichkeiten')"><span>6. Ausstellung &amp; Laden</span><span class="wp-v2-chip-badge">Vorschau</span></button>
+            <button type="button" class="wp-v2-chip" data-v2-topic="jobs" onclick="wpOpenV2Topic('jobs')"><span>7. Offene Stellen &amp; Lehre</span><span class="wp-v2-chip-badge">Vorschau</span></button>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+
+def build_index(mode: str, folder: str, variant_kind: str = "full") -> str:
     featured_services = SERVICES[:6]
     srv_cards = "\n".join(
         f"""          <article class="card">
@@ -1867,17 +2341,23 @@ def build_index(mode: str, folder: str) -> str:
             <h3 data-slot="srv_{i+1}_title">{esc(s['title'])}</h3>
             <p class="lead-p" data-slot="srv_{i+1}_text">{esc(s['summary'])}</p>
             <div class="card-cta">
-              <a href="dienstleistungen.html#{s['id']}" style="color:var(--ewag-blue);font-weight:600;display:inline-flex;align-items:center;gap:6px;">Mehr erfahren {SVG_ARROW}</a>
+              {('<button type="button" data-v2-topic="dienstleistungen" onclick="wpOpenV2Topic(\'dienstleistungen\')" style="background:transparent;border:none;padding:8px 0;min-height:44px;font:inherit;cursor:pointer;color:var(--ewag-blue);font-weight:600;display:inline-flex;align-items:center;gap:6px;">Mehr erfahren ' + SVG_ARROW + '</button>') if variant_kind == "v2" else f'<a href="dienstleistungen.html#{s["id"]}" style="color:var(--ewag-blue);font-weight:600;display:inline-flex;align-items:center;gap:6px;">Mehr erfahren {SVG_ARROW}</a>'}
             </div>
           </article>"""
         for i, s in enumerate(featured_services)
     )
 
     if mode == "original":
-        job_links = "\n".join(
-            f'              <a href="jobs.html#{j["id"]}" class="orig-job-link"><span>{esc(j["title"])}</span>{SVG_ARROW}</a>'
-            for j in JOBS
-        )
+        if variant_kind == "v2":
+            job_links = "\n".join(
+                f'              <button type="button" class="orig-job-link" style="width:100%;font-family:inherit;cursor:pointer;text-align:left;" data-v2-topic="jobs" onclick="wpOpenV2Topic(\'jobs\')"><span>{esc(j["title"])}</span>{SVG_ARROW}</button>'
+                for j in JOBS
+            )
+        else:
+            job_links = "\n".join(
+                f'              <a href="jobs.html#{j["id"]}" class="orig-job-link"><span>{esc(j["title"])}</span>{SVG_ARROW}</a>'
+                for j in JOBS
+            )
         return f"""    <section class="orig-stage-wrap">
       <div class="wrap">
         <div class="orig-stage-card">
@@ -1904,7 +2384,7 @@ def build_index(mode: str, folder: str) -> str:
               <p style="margin-top:14px;font-weight:600;color:var(--ewag-blue);" data-slot="welcome_author">Thomas Scheiber, Geschäftsführer der E. Widmer AG</p>
             </div>
             <div>
-              <a href="firma.html" class="btn btn-outline-light">Über uns &amp; 100 Jahre Chronik {SVG_ARROW}</a>
+              {('<button type="button" class="btn btn-outline-light" data-v2-topic="firma" onclick="wpOpenV2Topic(\'firma\')">Über uns &amp; 100 Jahre Chronik ' + SVG_ARROW + '</button>') if variant_kind == "v2" else f'<a href="firma.html" class="btn btn-outline-light">Über uns &amp; 100 Jahre Chronik {SVG_ARROW}</a>'}
             </div>
           </article>
 
@@ -1917,7 +2397,7 @@ def build_index(mode: str, folder: str) -> str:
               </div>
             </div>
             <div>
-              <a href="firma.html#chronik" style="color:var(--ewag-blue);font-weight:600;display:inline-flex;align-items:center;gap:6px;">Sonderausstellung &amp; Chronik {SVG_ARROW}</a>
+              {('<button type="button" data-v2-topic="firma" onclick="wpOpenV2Topic(\'firma\')" style="background:transparent;border:none;padding:8px 0;min-height:44px;font:inherit;cursor:pointer;color:var(--ewag-blue);font-weight:600;display:inline-flex;align-items:center;gap:6px;">Sonderausstellung &amp; Chronik ' + SVG_ARROW + '</button>') if variant_kind == "v2" else f'<a href="firma.html#chronik" style="color:var(--ewag-blue);font-weight:600;display:inline-flex;align-items:center;gap:6px;">Sonderausstellung &amp; Chronik {SVG_ARROW}</a>'}
             </div>
           </article>
 
@@ -1929,7 +2409,7 @@ def build_index(mode: str, folder: str) -> str:
               </div>
             </div>
             <div>
-              <a href="jobs.html" class="btn btn-primary" style="width:100%;">Alle offenen Stellen ansehen</a>
+              {('<button type="button" class="btn btn-primary" style="width:100%;" data-v2-topic="jobs" onclick="wpOpenV2Topic(\'jobs\')">Alle offenen Stellen ansehen</button>') if variant_kind == "v2" else '<a href="jobs.html" class="btn btn-primary" style="width:100%;">Alle offenen Stellen ansehen</a>'}
             </div>
           </article>
         </div>
@@ -1947,11 +2427,12 @@ def build_index(mode: str, folder: str) -> str:
 {srv_cards}
         </div>
         <div style="text-align:center;margin-top:28px;">
-          <a href="dienstleistungen.html" class="btn btn-outline-light">Alle 11 Fachbereiche ansehen {SVG_ARROW}</a>
+          {('<button type="button" class="btn btn-outline-light" data-v2-topic="dienstleistungen" onclick="wpOpenV2Topic(\'dienstleistungen\')">Alle 11 Fachbereiche ansehen ' + SVG_ARROW + '</button>') if variant_kind == "v2" else f'<a href="dienstleistungen.html" class="btn btn-outline-light">Alle 11 Fachbereiche ansehen {SVG_ARROW}</a>'}
         </div>
       </div>
     </section>
 
+{render_v2_roadmap_section() if variant_kind == "v2" else ""}
 {render_contact_form_section(mode)}"""
 
     # Modern-Tweak Homepage
@@ -1962,7 +2443,7 @@ def build_index(mode: str, folder: str) -> str:
             <p class="lead-p">{esc(j['lead'])}</p>
             <div class="card-cta" style="display:flex;gap:10px;flex-wrap:wrap;">
               <a href="#kontakt" class="btn btn-primary" onclick="wpPreselectTopic('{esc(j['topic_value'])}')">60-Sek.-Bewerbung {SVG_ARROW}</a>
-              <a href="jobs.html#{j['id']}" class="btn btn-outline-light">Details</a>
+              {('<button type="button" class="btn btn-outline-light" data-v2-topic="jobs" onclick="wpOpenV2Topic(\'jobs\')">Details</button>') if variant_kind == "v2" else f'<a href="jobs.html#{j["id"]}" class="btn btn-outline-light">Details</a>'}
             </div>
           </article>"""
         for j in JOBS
@@ -2033,7 +2514,7 @@ def build_index(mode: str, folder: str) -> str:
             </div>
             <div>
               {img_tag(folder, "images/home-sonderausstellung.jpg", "100 Jahre E. Widmer AG Sonderausstellung", slot="about_banner", style="border-radius:4px;border:1px solid var(--border-light);margin-bottom:14px;")}
-              <a href="firma.html" class="btn btn-outline-light">Team &amp; 100-Jahre-Chronik {SVG_ARROW}</a>
+              {('<button type="button" class="btn btn-outline-light" data-v2-topic="firma" onclick="wpOpenV2Topic(\'firma\')">Team &amp; 100-Jahre-Chronik ' + SVG_ARROW + '</button>') if variant_kind == "v2" else f'<a href="firma.html" class="btn btn-outline-light">Team &amp; 100-Jahre-Chronik {SVG_ARROW}</a>'}
             </div>
           </div>
         </div>
@@ -2063,7 +2544,7 @@ def build_index(mode: str, folder: str) -> str:
 {srv_cards}
         </div>
         <div style="text-align:center;margin-top:28px;">
-          <a href="dienstleistungen.html" class="btn btn-primary">Alle 11 Fachbereiche im Detail {SVG_ARROW}</a>
+          {('<button type="button" class="btn btn-primary" data-v2-topic="dienstleistungen" onclick="wpOpenV2Topic(\'dienstleistungen\')">Alle 11 Fachbereiche im Detail ' + SVG_ARROW + '</button>') if variant_kind == "v2" else f'<a href="dienstleistungen.html" class="btn btn-primary">Alle 11 Fachbereiche im Detail {SVG_ARROW}</a>'}
         </div>
       </div>
     </section>
@@ -2081,6 +2562,7 @@ def build_index(mode: str, folder: str) -> str:
       </div>
     </section>
 
+{render_v2_roadmap_section() if variant_kind == "v2" else ""}
 {render_contact_form_section(mode)}"""
 
 
@@ -2509,9 +2991,49 @@ def build_datenschutz() -> str:
     </section>"""
 
 
-def generate_variant(folder_name: str, public_slug: str, mode: str, display_label: str) -> None:
+V2_REQUIRED_IMAGES = [
+    "apple-touch-icon.png",
+    "favicon-32x32.png",
+    "film-02.jpg",
+    "film-15.jpg",
+    "film-35.jpg",
+    "home-sonderausstellung.jpg",
+    "kontakt-kontakt-map.jpg",
+    "logo.png",
+    "ref-mfh-zopfmatte-suhr_01.jpg",
+]
+
+
+def load_ewag_v2_hash_slugs() -> dict[str, str]:
+    map_path = BASE_DIR / "functions" / "lib" / "preview_access_map.js"
+    txt = map_path.read_text(encoding="utf-8")
+    out: dict[str, str] = {}
+    for m in re.finditer(r"'(ewagsuhr-(?:original|modern)-v2-[a-f0-9]+)'", txt):
+        slug = m.group(1)
+        if "-original-v2-" in slug:
+            out["original"] = slug
+        elif "-modern-v2-" in slug:
+            out["modern"] = slug
+    if "original" not in out or "modern" not in out:
+        raise RuntimeError("Konnte EWAG -v2 Hash-Slugs nicht aus functions/lib/preview_access_map.js lesen!")
+    return out
+
+
+def generate_variant(folder_name: str, public_slug: str, mode: str, display_label: str, variant_kind: str = "full", src_images_folder: str = "") -> None:
     out_dir = BASE_DIR / folder_name
     out_dir.mkdir(parents=True, exist_ok=True)
+    if variant_kind == "v2" and src_images_folder:
+        img_out = out_dir / "images"
+        img_out.mkdir(parents=True, exist_ok=True)
+        src_img_dir = BASE_DIR / src_images_folder / "images"
+        for img_name in V2_REQUIRED_IMAGES:
+            src_file = src_img_dir / img_name
+            if not src_file.is_file():
+                raise RuntimeError(f"Pflichtbild fehlt: {src_file}")
+            shutil.copy2(src_file, img_out / img_name)
+        src_404 = BASE_DIR / src_images_folder / "404.html"
+        if src_404.is_file():
+            shutil.copy2(src_404, out_dir / "404.html")
 
     company_json = {
         "company_name": "EWAG / E. Widmer AG",
@@ -2583,6 +3105,31 @@ def generate_variant(folder_name: str, public_slug: str, mode: str, display_labe
     (out_dir / "design-vibe.json").write_text(json.dumps(design_vibe_json, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (out_dir / "source_visual_dna.json").write_text(json.dumps(visual_dna_json, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
+    if variant_kind == "v2":
+        config_json["pages"] = ["index.html", "kontakt.html"]
+        config_json["client_slug"] = "ewagsuhr"
+        site_json["PagesCount"] = 2
+        (out_dir / "config.json").write_text(json.dumps(config_json, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (out_dir / "site.json").write_text(json.dumps(site_json, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (out_dir / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+        pages = {
+            "index.html": (
+                "EWAG / E. Widmer AG | Stil-Entwurf (Suhr AG)",
+                "Unverbindlicher Vorschau-Entwurf für EWAG / E. Widmer AG in Suhr: Startseite und Kontaktseite ausgearbeitet.",
+                build_index(mode, folder_name, variant_kind="v2"),
+            ),
+            "kontakt.html": (
+                "Kontakt & Öffnungszeiten | EWAG / E. Widmer AG Suhr (Entwurf)",
+                "Kontakt, 24h-Pikettdienst 062 855 08 80, Öffnungszeiten und Standort Tramstrasse 47, 5034 Suhr.",
+                build_kontakt(mode, folder_name),
+            ),
+        }
+        for fname, (ptitle, pdesc, pbody) in pages.items():
+            html_str = wrap_page(ptitle, pdesc, fname, pbody, mode, public_slug, folder_name, variant_kind="v2")
+            (out_dir / fname).write_text(html_str, encoding="utf-8")
+        print(f"Generated {len(pages)} v2 pages in {out_dir}")
+        return
+
     pages = {
         "index.html": (
             "EWAG / E. Widmer AG | Ihr Haus-Elektriker in Suhr seit 1925",
@@ -2639,5 +3186,26 @@ def generate_variant(folder_name: str, public_slug: str, mode: str, display_labe
 
 
 if __name__ == "__main__":
-    generate_variant("preview-ewagsuhr-original", "ewagsuhr-original", "original", "1:1 Original-Übernahme")
-    generate_variant("preview-ewagsuhr-modern", "ewagsuhr-modern", "modern", "1:1 Modern-Tweak")
+    parser = argparse.ArgumentParser(description="EWAG Suhr Varianten-Generator")
+    parser.add_argument("--v2-only", action="store_true", help="Erzeugt nur die 2-Seiten-Zeigeversionen (-v2) ohne Vollversionen anzufassen")
+    args = parser.parse_args()
+    if not args.v2_only:
+        generate_variant("preview-ewagsuhr-original", "ewagsuhr-original", "original", "1:1 Original-Übernahme")
+        generate_variant("preview-ewagsuhr-modern", "ewagsuhr-modern", "modern", "1:1 Modern-Tweak")
+    v2_slugs = load_ewag_v2_hash_slugs()
+    generate_variant(
+        "preview-ewagsuhr-original-v2",
+        v2_slugs["original"],
+        "original",
+        "1:1 Original (Zeigeversion)",
+        variant_kind="v2",
+        src_images_folder="preview-ewagsuhr-original",
+    )
+    generate_variant(
+        "preview-ewagsuhr-modern-v2",
+        v2_slugs["modern"],
+        "modern",
+        "1:1 Modern-Tweak (Zeigeversion)",
+        variant_kind="v2",
+        src_images_folder="preview-ewagsuhr-modern",
+    )
