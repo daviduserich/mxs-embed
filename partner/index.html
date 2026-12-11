@@ -8,9 +8,10 @@
   <meta http-equiv="X-XSS-Protection" content="1; mode=block">
   <meta name="referrer" content="no-referrer">
   <title>FastSite Partner-Studio · Kunden-Zentrale &amp; Auftrags-Cockpit</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2040%2040%27%20shape-rendering%3D%27geometricPrecision%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27fav-m5-fill%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%270%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%23111318%27%20stop-opacity%3D%270.22%27%2F%3E%3Cstop%20offset%3D%2750%25%27%20stop-color%3D%27%23111318%27%20stop-opacity%3D%270.06%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%23111318%27%20stop-opacity%3D%270%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27fav-m5-stroke%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%270%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%23111318%27%20stop-opacity%3D%270.95%27%2F%3E%3Cstop%20offset%3D%2755%25%27%20stop-color%3D%27%23111318%27%20stop-opacity%3D%270.45%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%23111318%27%20stop-opacity%3D%270.10%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%271%27%20y%3D%271%27%20width%3D%2738%27%20height%3D%2738%27%20rx%3D%278.5%27%20fill%3D%27%23FFFFFF%27%2F%3E%3Crect%20x%3D%271%27%20y%3D%271%27%20width%3D%2738%27%20height%3D%2738%27%20rx%3D%278.5%27%20fill%3D%27url%28%23fav-m5-fill%29%27%20stroke%3D%27url%28%23fav-m5-stroke%29%27%20stroke-width%3D%272.1%27%2F%3E%3Cg%20transform%3D%27translate%286.52%2C%207.04%29%20scale%280.72%29%27%3E%3Cpath%20d%3D%27M%203.8%202%20L%209.2%202%20Q%2011%202%2012.08%203.44%20L%2021.92%2016.56%20Q%2023%2018%2021.92%2019.44%20L%2012.08%2032.56%20Q%2011%2034%209.2%2034%20L%203.8%2034%20Q%202%2034%203.08%2032.56%20L%2012.92%2019.44%20Q%2014%2018%2012.92%2016.56%20L%203.08%203.44%20Q%202%202%203.8%202%20Z%27%20fill%3D%27%23111318%27%2F%3E%3Cpath%20d%3D%27M%2017.8%202%20L%2022.2%202%20Q%2024%202%2025.08%203.44%20L%2034.92%2016.56%20Q%2036%2018%2034.92%2019.44%20L%2025.08%2032.56%20Q%2024%2034%2022.2%2034%20L%2017.8%2034%20Q%2016%2034%2017.08%2032.56%20L%2026.92%2019.44%20Q%2028%2018%2026.92%2016.56%20L%2017.08%203.44%20Q%2016%202%2017.8%202%20Z%27%20fill%3D%27%23C81E1E%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-base: #0B0D0E;
@@ -58,10 +59,10 @@
     }
 
     .container-1100 {
-      max-width: 1100px;
+      max-width: 1380px;
       margin: 0 auto;
       width: 100%;
-      padding: 0 24px;
+      padding: 0 28px;
       box-sizing: border-box;
     }
 
@@ -87,11 +88,11 @@
       letter-spacing: -0.02em;
     }
 
-    /* Top Header */
+    /* Top Header (Slim 1-Line Clean-SaaS) */
     .topbar {
-      border-bottom: 1px solid var(--border);
-      background: rgba(11, 13, 14, 0.94);
-      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(11, 13, 14, 0.90);
+      backdrop-filter: blur(14px);
       position: sticky;
       top: 0;
       z-index: 40;
@@ -101,31 +102,33 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      min-height: 70px;
-      gap: 16px;
+      min-height: 62px;
+      gap: 14px;
       flex-wrap: wrap;
-      padding-top: 12px;
-      padding-bottom: 12px;
+      padding-top: 10px;
+      padding-bottom: 10px;
     }
 
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
     }
 
     .brand-mark {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 8px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(245, 158, 11, 0.38);
+      background: transparent;
+      border: none;
       display: flex;
       align-items: center;
       justify-content: center;
       color: #fff;
-      box-shadow: var(--bevel);
+      box-shadow: none;
       flex-shrink: 0;
+      padding: 0;
     }
 
     .brand-title {
@@ -136,7 +139,81 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+
+    .brand-wordmark {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: #F8FAFC;
+      white-space: nowrap;
+    }
+
+    .brand-wordmark strong {
+      font-weight: 800;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12.5px;
+      color: #cbd5e1;
+      max-width: 340px;
+      min-width: 0;
+    }
+
+    .user-chip-email {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 120px;
+      max-width: 220px;
+    }
+
+    .user-chip-role {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #94a3b8;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 1024px) {
+      .topbar-inner {
+        flex-wrap: nowrap;
+      }
+      .topbar-actions {
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+      .topbar .btn-sm {
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+    }
+
+    @media (min-width: 1024px) and (max-width: 1240px) {
+      .user-chip {
+        max-width: 175px;
+      }
+      .user-chip-email {
+        max-width: 155px;
+      }
+      .user-chip-role {
+        display: none;
+      }
     }
 
     .badge-4 {
@@ -1199,7 +1276,17 @@
 
     @media (max-width: 768px) {
       .container-1100 {
-        padding: 0 16px;
+        padding: 0 14px;
+      }
+      .user-chip {
+        max-width: 100%;
+      }
+      .user-chip-email {
+        min-width: 0;
+        max-width: 100%;
+      }
+      .user-chip-role {
+        display: none;
       }
       .obsidian-card {
         padding: 20px 16px;
@@ -1365,11 +1452,85 @@
         grid-template-columns: 1fr;
       }
     }
-    .wp-sso-card {
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.16);
+    #wpSsoSitesPanel.obsidian-card {
+      padding: 20px 24px;
+    }
+    #wpSsoSitesPanel .section-head {
+      margin-bottom: 14px;
+    }
+    .wp-sso-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .wp-sso-search-wrap {
+      position: relative;
+      flex: 1 1 240px;
+      min-width: 180px;
+      max-width: 420px;
+      display: flex;
+      align-items: center;
+    }
+    .wp-sso-search-wrap svg.search-icon {
+      position: absolute;
+      left: 11px;
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .wp-sso-filter-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      background: rgba(11, 13, 14, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .wp-sso-filter-btn {
+      border: 0;
+      background: transparent;
+      border-radius: 4px;
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      min-height: 30px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .wp-sso-filter-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .wp-sso-filter-btn.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+    .wp-sso-toolbar .view-btn {
+      min-height: 34px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+    }
+    .wp-sso-card {
+      background: #101317;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -1378,7 +1539,7 @@
     }
     .wp-sso-card.is-favorite {
       border-color: rgba(240, 133, 45, 0.45);
-      box-shadow: inset 0 1px 0 0 rgba(255, 168, 88, 0.18);
+      box-shadow: inset 2px 0 0 0 #f0852d;
     }
     .wp-sso-card.is-archived {
       opacity: 0.78;
@@ -1449,39 +1610,44 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
     }
     .wp-sso-variant-btns {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      width: fit-content;
+      max-width: 100%;
     }
     .wp-sso-vbtn {
-      min-height: 36px;
-      padding: 6px 8px;
-      border-radius: 8px;
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      background: rgba(15, 23, 42, 0.9);
-      color: #cbd5e1;
+      min-height: 28px;
+      padding: 5px 10px;
+      border-radius: 4px;
+      border: 0;
+      background: transparent;
+      color: #94a3b8;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
       text-align: center;
+      transition: background-color 0.14s ease, color 0.14s ease;
     }
     .wp-sso-vbtn:hover:not(:disabled) {
-      border-color: rgba(240, 133, 45, 0.55);
-      color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
     }
     .wp-sso-vbtn.is-active {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.35);
-      color: #ffffff;
+      background: rgba(255, 255, 255, 0.11);
+      color: #f8fafc;
     }
     .wp-sso-vbtn.is-active-fav {
-      background: rgba(240, 133, 45, 0.22);
-      border-color: rgba(240, 133, 45, 0.65);
+      background: rgba(240, 133, 45, 0.20);
       color: #ffa858;
     }
     .wp-sso-vbtn:disabled {
@@ -1578,25 +1744,84 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .wp-sso-search {
+    #wpSsoSearch.wp-sso-search {
       width: 100%;
-      max-width: 340px;
-      min-height: 42px;
-      padding: 8px 12px;
-      font-size: 16px;
+      max-width: 100%;
+      min-height: 36px;
+      padding: 7px 12px 7px 36px;
+      font-size: 13.5px;
       border-radius: 8px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(11, 13, 14, 0.85);
       color: #f8fafc;
     }
     .wp-sso-inline-status:empty {
       display: none;
     }
+    .wp-sso-cockpit-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f3f5f7;
+      font-weight: 600;
+      border-radius: 8px;
+      min-height: 32px;
+      padding: 5px 12px;
+      font-size: 12px;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .wp-sso-cockpit-btn:hover:not(:disabled) {
+      background: rgba(240, 133, 45, 0.18);
+      border-color: rgba(240, 133, 45, 0.65);
+      color: #ffa858;
+    }
+    .wp-sso-note-toggle.has-note {
+      color: #ffa858;
+      border-color: rgba(240, 133, 45, 0.38);
+      background: rgba(240, 133, 45, 0.08);
+    }
+    .wp-sso-empty-state {
+      padding: 28px 20px;
+      text-align: center;
+      color: #94a3b8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      font-size: 13.5px;
+    }
     .wp-sso-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      margin-top: 14px;
+      gap: 0;
+      margin-top: 0;
+      padding: 2px 0;
+      background: #101317;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    #wpSsoGrid.wp-sso-list > .wp-sso-card {
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 0;
+      box-shadow: none;
+      transition: background-color 0.14s ease;
+    }
+    #wpSsoGrid.wp-sso-list > .wp-sso-card:last-child {
+      border-bottom: 0;
+    }
+    #wpSsoGrid.wp-sso-list > .wp-sso-card:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    #wpSsoGrid.wp-sso-list > .wp-sso-card.is-favorite {
+      box-shadow: inset 2px 0 0 0 #f0852d;
+      background: rgba(240, 133, 45, 0.035);
+    }
+    #wpSsoGrid.wp-sso-list .wp-sso-variant-badge.is-alternative {
+      display: none;
+    }
+    #wpSsoGrid.wp-sso-list .wp-sso-pill:not(.light) {
+      display: none;
     }
     #wpSsoGrid.wp-sso-grid .wp-sso-card-body {
       display: flex;
@@ -1615,10 +1840,10 @@
     @media (min-width: 1025px) {
       #wpSsoGrid.wp-sso-list .wp-sso-card {
         display: grid;
-        grid-template-columns: minmax(220px, 1fr) auto auto;
+        grid-template-columns: minmax(280px, 1fr) auto auto;
         align-items: center;
-        gap: 6px 12px;
-        padding: 8px 12px;
+        gap: 4px 16px;
+        padding: 10px 16px;
       }
       #wpSsoGrid.wp-sso-list .wp-sso-card > div:first-child {
         grid-column: 1;
@@ -1636,6 +1861,14 @@
       #wpSsoGrid.wp-sso-list .wp-sso-meta {
         font-size: 11.5px;
         gap: 4px 6px;
+        flex-wrap: nowrap;
+        overflow: hidden;
+      }
+      #wpSsoGrid.wp-sso-list .wp-sso-slug {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
       }
       #wpSsoGrid.wp-sso-list .wp-sso-note-preview {
         margin-top: 4px;
@@ -1660,7 +1893,11 @@
         gap: 6px;
         margin-top: 0;
       }
-      #wpSsoGrid.wp-sso-list .wp-sso-vbtn,
+      #wpSsoGrid.wp-sso-list .wp-sso-vbtn {
+        min-height: 28px;
+        padding: 5px 10px;
+        font-size: 12px;
+      }
       #wpSsoGrid.wp-sso-list .wp-sso-actions .btn {
         min-height: 32px;
         padding: 5px 10px;
@@ -1670,9 +1907,9 @@
         grid-column: 1 / -1;
         grid-row: 2;
         width: 100%;
-        margin-top: 4px;
+        margin-top: 6px;
         padding-top: 8px;
-        border-top: 1px solid rgba(148, 163, 184, 0.14);
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
       }
       #wpSsoGrid.wp-sso-list .wp-sso-inline-status {
         grid-column: 1 / -1;
@@ -1685,7 +1922,11 @@
         flex-direction: column;
         align-items: stretch;
         gap: 8px;
-        padding: 11px 12px;
+        padding: 12px 14px;
+      }
+      #wpSsoGrid.wp-sso-list .wp-sso-meta {
+        flex-wrap: wrap;
+        overflow: visible;
       }
       #wpSsoGrid.wp-sso-list .wp-sso-card-body,
       #wpSsoGrid.wp-sso-list .wp-sso-variant-controls {
@@ -1698,11 +1939,53 @@
       }
     }
     @media (max-width: 768px) {
-      .wp-sso-vbtn,
+      #wpSsoSitesPanel.obsidian-card {
+        padding: 16px;
+      }
+      .wp-sso-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .wp-sso-search-wrap {
+        flex: 0 0 auto;
+        min-width: 0;
+        max-width: 100%;
+        width: 100%;
+      }
+      #wpSsoSearch.wp-sso-search {
+        min-height: 44px;
+        font-size: 16px;
+      }
+      .wp-sso-filter-group {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+        width: 100%;
+      }
+      .wp-sso-filter-btn {
+        justify-content: center;
+        padding: 8px 10px;
+        font-size: 12.5px;
+        min-height: 44px;
+      }
+      .wp-sso-filter-group > :last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+      .wp-sso-variant-btns {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+      }
+      .wp-sso-vbtn {
+        min-height: 44px;
+        padding: 6px;
+        font-size: 11.5px;
+      }
       .wp-sso-note-toggle,
       .wp-sso-note-save,
       .wp-sso-note-input,
-      .wp-sso-actions .btn {
+      .wp-sso-actions .btn,
+      .wp-sso-toolbar .view-btn {
         min-height: 44px;
       }
       .wp-sso-note-input {
@@ -2054,44 +2337,50 @@
     <div class="container-1100 topbar-inner">
       <div class="brand-group">
         <div class="brand-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="34" height="34" shape-rendering="geometricPrecision" aria-hidden="true">
             <defs>
-              <linearGradient id="fsPartnerDeltaGrad" x1="20" y1="20" x2="80" y2="80" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#FCD34D"/>
-                <stop offset="100%" stop-color="#F59E0B"/>
+              <linearGradient id="fs-m5-fill-dark" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#F8FAFC" stop-opacity="0.18"/>
+                <stop offset="48%" stop-color="#F8FAFC" stop-opacity="0.05"/>
+                <stop offset="100%" stop-color="#F8FAFC" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="fs-m5-stroke-dark" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#F8FAFC" stop-opacity="0.95"/>
+                <stop offset="55%" stop-color="#F8FAFC" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#F8FAFC" stop-opacity="0.08"/>
               </linearGradient>
             </defs>
-            <path d="M50 16 L18 78 L50 62 L82 78 L50 16 Z" fill="url(#fsPartnerDeltaGrad)"/>
-            <path d="M50 16 L50 62 L82 78 L50 16 Z" fill="#D97706"/>
-            <circle cx="50" cy="46" r="4" fill="#FFFFFF"/>
+            <rect x="1" y="1" width="38" height="38" rx="8.5" fill="url(#fs-m5-fill-dark)" stroke="url(#fs-m5-stroke-dark)" stroke-width="1.5"/>
+            <g transform="translate(6.52, 7.04) scale(0.72)">
+              <path d="M 3.8 2 L 9.2 2 Q 11 2 12.08 3.44 L 21.92 16.56 Q 23 18 21.92 19.44 L 12.08 32.56 Q 11 34 9.2 34 L 3.8 34 Q 2 34 3.08 32.56 L 12.92 19.44 Q 14 18 12.92 16.56 L 3.08 3.44 Q 2 2 3.8 2 Z" fill="#FFFFFF"/>
+              <path d="M 17.8 2 L 22.2 2 Q 24 2 25.08 3.44 L 34.92 16.56 Q 36 18 34.92 19.44 L 25.08 32.56 Q 24 34 22.2 34 L 17.8 34 Q 16 34 17.08 32.56 L 26.92 19.44 Q 28 18 26.92 16.56 L 17.08 3.44 Q 16 2 17.8 2 Z" fill="#E12525"/>
+            </g>
           </svg>
         </div>
-        <div>
-          <div class="brand-title">
-            <span>FastSite Partner-Studio</span>
-            <span class="badge-4">JENNY &amp; DAVID</span>
-          </div>
+        <div class="brand-title">
+          <span class="brand-wordmark"><strong>Fast</strong>Site</span>
+          <span class="badge-4">Partner-Studio</span>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <a id="btnTopGoogleSheet" href="https://docs.google.com/spreadsheets/d/1O3EqOCqGS5HbE5rWxIBoTk8lLA0a2Pz30F7yKiEbRms/edit" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
-          <svg class="lucide" viewBox="0 0 24 24">
+        <a id="btnTopGoogleSheet" href="https://docs.google.com/spreadsheets/d/1O3EqOCqGS5HbE5rWxIBoTk8lLA0a2Pz30F7yKiEbRms/edit" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" title="Google-Tabelle (Link-Zentrale) öffnen">
+          <svg class="lucide" viewBox="0 0 24 24" style="color: var(--accent-text);">
             <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
             <line x1="3" y1="9" x2="21" y2="9"></line>
             <line x1="3" y1="15" x2="21" y2="15"></line>
             <line x1="9" y1="3" x2="9" y2="21"></line>
           </svg>
-          <span>Google-Tabelle öffnen</span>
+          <span>Google-Tabelle</span>
         </a>
         <div id="topbarUserArea" class="topbar-actions hidden">
-          <span id="userMetaDisplay" class="user-meta"></span>
-          <button type="button" id="btnSendCredsTop" class="btn btn-secondary btn-sm">
+          <span id="userMetaDisplay" class="user-chip"></span>
+          <button type="button" id="btnSendCredsTop" class="btn btn-ghost btn-sm" title="Zugangsdaten ans Natel senden">
             <svg class="lucide" viewBox="0 0 24 24">
               <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
               <line x1="12" y1="18" x2="12.01" y2="18"></line>
             </svg>
-            <span>Zugangsdaten ans Natel</span>
+            <span>Zugangsdaten</span>
           </button>
           <button type="button" id="btnLogout" class="btn btn-ghost btn-sm">
             <svg class="lucide" viewBox="0 0 24 24">
@@ -2166,19 +2455,11 @@
             <span class="kicker">ZERO-TRUST SINGLE SIGN-ON</span>
             <h2>Websites &amp; 1-Klick-SSO</h2>
             <p class="section-desc">
-              Alle für dein Konto freigegebenen FastSite-Cockpits. Klicke direkt auf «Cockpit öffnen» (ohne zweites Passwort) oder verwalte Benutzer unter «Team &amp; Zugänge».
+              Alle freigegebenen FastSite-Cockpits ohne zweites Passwort direkt öffnen oder Benutzer unter «Team &amp; Zugänge» verwalten.
             </p>
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <span id="wpSsoCountBadge" class="badge-4">0 Sites</span>
-            <button type="button" id="wpSsoToggleArchivedBtn" class="filter-pill" aria-pressed="false">
-              <svg class="lucide" viewBox="0 0 24 24">
-                <polyline points="21 8 21 21 3 21 3 8"></polyline>
-                <rect x="1" y="3" width="22" height="5"></rect>
-                <line x1="10" y1="12" x2="14" y2="12"></line>
-              </svg>
-              <span>Archivierte anzeigen (0)</span>
-            </button>
             <button type="button" id="wpPartnerTeamBtn" class="btn btn-secondary btn-sm hidden">
               <svg class="lucide" viewBox="0 0 24 24">
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -2188,29 +2469,56 @@
               </svg>
               <span>Team &amp; Zugänge</span>
             </button>
-            <div id="wpSsoViewToggle" class="view-mode-group" role="group" aria-label="Ansicht umschalten">
-              <button type="button" id="wpSsoBtnViewList" class="view-btn active" aria-pressed="true">
-                <svg class="lucide" viewBox="0 0 24 24">
-                  <line x1="8" y1="6" x2="21" y2="6"></line>
-                  <line x1="8" y1="12" x2="21" y2="12"></line>
-                  <line x1="8" y1="18" x2="21" y2="18"></line>
-                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
-                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
-                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
-                </svg>
-                <span>Liste</span>
-              </button>
-              <button type="button" id="wpSsoBtnViewCards" class="view-btn" aria-pressed="false">
-                <svg class="lucide" viewBox="0 0 24 24">
-                  <rect x="3" y="3" width="7" height="7"></rect>
-                  <rect x="14" y="3" width="7" height="7"></rect>
-                  <rect x="14" y="14" width="7" height="7"></rect>
-                  <rect x="3" y="14" width="7" height="7"></rect>
-                </svg>
-                <span>Kacheln</span>
-              </button>
-            </div>
-            <input id="wpSsoSearch" class="wp-sso-search" type="search" placeholder="Website oder Slug suchen...">
+          </div>
+        </div>
+        <div class="wp-sso-toolbar">
+          <div class="wp-sso-search-wrap">
+            <svg class="lucide search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="wpSsoSearch" class="wp-sso-search" type="search" placeholder="Website oder Slug suchen..." aria-label="Websites suchen">
+          </div>
+          <div class="wp-sso-filter-group" role="group" aria-label="Status-Filter">
+            <button type="button" id="wpSsoFilterAll" class="wp-sso-filter-btn active" aria-pressed="true">
+              <span>Alle</span>
+            </button>
+            <button type="button" id="wpSsoFilterFav" class="wp-sso-filter-btn" aria-pressed="false">
+              <svg class="lucide" viewBox="0 0 24 24" style="width:13px;height:13px;color:var(--accent-text);" aria-hidden="true">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              <span>Favoriten (0)</span>
+            </button>
+            <button type="button" id="wpSsoToggleArchivedBtn" class="wp-sso-filter-btn" aria-pressed="false">
+              <svg class="lucide" viewBox="0 0 24 24" style="width:13px;height:13px;" aria-hidden="true">
+                <polyline points="21 8 21 21 3 21 3 8"></polyline>
+                <rect x="1" y="3" width="22" height="5"></rect>
+                <line x1="10" y1="12" x2="14" y2="12"></line>
+              </svg>
+              <span>Archiviert (0)</span>
+            </button>
+          </div>
+          <div id="wpSsoViewToggle" class="view-mode-group" role="group" aria-label="Ansicht umschalten">
+            <button type="button" id="wpSsoBtnViewList" class="view-btn active" aria-pressed="true">
+              <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+              </svg>
+              <span>Liste</span>
+            </button>
+            <button type="button" id="wpSsoBtnViewCards" class="view-btn" aria-pressed="false">
+              <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+              <span>Kacheln</span>
+            </button>
           </div>
         </div>
         <div id="wpSsoGrid" class="wp-sso-list"></div>
@@ -4009,11 +4317,20 @@
           }
         });
 
+        var chipEmail = (user && user.email) || (window.wpAuthMe && window.wpAuthMe.email) || (user && (user.display_name || user.username)) || "";
+        var chipRole = (user && user.highest_role) || (window.wpAuthMe && window.wpAuthMe.highest_role) || (user && user.role) || "";
         userMetaDisplay.textContent = "";
-        const strong = document.createElement("strong");
-        strong.textContent = user.display_name || user.username;
-        userMetaDisplay.appendChild(document.createTextNode("Angemeldet als "));
-        userMetaDisplay.appendChild(strong);
+        userMetaDisplay.title = chipEmail ? ("Angemeldet als " + chipEmail + (chipRole ? " (" + chipRole + ")" : "")) : "";
+        var emailEl = document.createElement("span");
+        emailEl.className = "user-chip-email";
+        emailEl.textContent = chipEmail;
+        userMetaDisplay.appendChild(emailEl);
+        if (chipRole) {
+          var roleEl = document.createElement("span");
+          roleEl.className = "user-chip-role";
+          roleEl.textContent = chipRole;
+          userMetaDisplay.appendChild(roleEl);
+        }
 
         setViewMode(currentViewMode);
         switchStudioTab(activeTab);
@@ -5343,9 +5660,19 @@
         if (savedSsoView === "list" || savedSsoView === "cards") wpSsoViewMode = savedSsoView;
       } catch (_) {}
       var wpSsoOpenNotesBySlug = {};
+      var wpSsoDraftNotesBySlug = {};
       var wpSsoAllSites = [];
       var wpSsoAgenciesById = {};
+      var wpSsoFilterMode = "all";
       var wpSsoShowArchived = false;
+
+      function setWpSsoFilterMode(mode) {
+        if (mode !== "favorites" && mode !== "archived") mode = "all";
+        wpSsoFilterMode = mode;
+        wpSsoShowArchived = (mode === "archived");
+        renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
+      }
+      window.setWpSsoFilterMode = setWpSsoFilterMode;
       var wpVariantPendingBySlug = {};
       var wpVariantRequestSeq = 0;
       var wpAuthMeRefreshSeq = 0;
@@ -5454,6 +5781,9 @@
             }
             return s;
           });
+          if (optionalNote !== undefined) {
+            delete wpSsoDraftNotesBySlug[siteSlug];
+          }
           delete wpVariantPendingBySlug[siteSlug];
           renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
           renderFilteredJobs();
@@ -5488,26 +5818,46 @@
       function renderWpSsoSites(filterText) {
         var grid = document.getElementById("wpSsoGrid");
         var badge = document.getElementById("wpSsoCountBadge");
+        var btnFilterAll = document.getElementById("wpSsoFilterAll");
+        var btnFilterFav = document.getElementById("wpSsoFilterFav");
         var toggleArchBtn = document.getElementById("wpSsoToggleArchivedBtn");
         if (!grid) return;
         var q = String(filterText || "").trim().toLowerCase();
+        wpSsoShowArchived = (wpSsoFilterMode === "archived");
+        var favoritesTotal = wpSsoAllSites.filter(function (s) {
+          return (s.variant_status || "alternative") === "active_favorite";
+        }).length;
         var archivedTotal = wpSsoAllSites.filter(function (s) {
           return (s.variant_status || "alternative") === "archived";
         }).length;
+        if (btnFilterAll) {
+          btnFilterAll.setAttribute("aria-pressed", wpSsoFilterMode === "all" ? "true" : "false");
+          btnFilterAll.classList.toggle("active", wpSsoFilterMode === "all");
+        }
+        if (btnFilterFav) {
+          btnFilterFav.setAttribute("aria-pressed", wpSsoFilterMode === "favorites" ? "true" : "false");
+          btnFilterFav.classList.toggle("active", wpSsoFilterMode === "favorites");
+          var favSpan = btnFilterFav.querySelector("span");
+          if (favSpan) favSpan.textContent = "Favoriten (" + favoritesTotal + ")";
+        }
         if (toggleArchBtn) {
-          toggleArchBtn.setAttribute("aria-pressed", wpSsoShowArchived ? "true" : "false");
-          toggleArchBtn.classList.toggle("active", wpSsoShowArchived);
+          toggleArchBtn.setAttribute("aria-pressed", wpSsoFilterMode === "archived" ? "true" : "false");
+          toggleArchBtn.classList.toggle("active", wpSsoFilterMode === "archived");
           var tSpan = toggleArchBtn.querySelector("span");
           if (tSpan) {
-            tSpan.textContent = wpSsoShowArchived
-              ? ("Archivierte ausblenden (" + archivedTotal + ")")
-              : ("Archivierte anzeigen (" + archivedTotal + ")");
+            tSpan.textContent = "Archiviert (" + archivedTotal + ")";
           }
         }
         var statusRank = { active_favorite: 0, alternative: 1, archived: 2 };
         var filtered = wpSsoAllSites.filter(function (s) {
           var vStat = s.variant_status || "alternative";
-          if (!wpSsoShowArchived && vStat === "archived") return false;
+          if (wpSsoFilterMode === "archived") {
+            if (vStat !== "archived") return false;
+          } else if (wpSsoFilterMode === "favorites") {
+            if (vStat !== "active_favorite") return false;
+          } else {
+            if (vStat === "archived") return false;
+          }
           if (!q) return true;
           return (String(s.display_name || "").toLowerCase().indexOf(q) !== -1) ||
                  (String(s.slug || "").toLowerCase().indexOf(q) !== -1) ||
@@ -5527,12 +5877,38 @@
         if (badge) badge.textContent = filtered.length + " Sites";
         grid.textContent = "";
         if (!filtered.length) {
-          var empty = document.createElement("p");
-          empty.style.color = "#94a3b8";
-          empty.textContent = (!wpSsoShowArchived && archivedTotal > 0)
-            ? ("Alle passenden Varianten sind archiviert. Nutze «Archivierte anzeigen (" + archivedTotal + ")» zum Einblenden.")
-            : "Keine passenden Websites gefunden.";
-          grid.appendChild(empty);
+          var emptyWrap = document.createElement("div");
+          emptyWrap.className = "wp-sso-empty-state";
+          var emptyTxt = document.createElement("p");
+          if (wpSsoFilterMode === "favorites") {
+            emptyTxt.textContent = "Keine Favoriten für die aktuelle Auswahl gefunden.";
+          } else if (wpSsoFilterMode === "archived") {
+            emptyTxt.textContent = "Keine archivierten Websites für die aktuelle Auswahl gefunden.";
+          } else if (archivedTotal > 0 && q) {
+            emptyTxt.textContent = "Alle passenden Varianten sind archiviert. Nutze «Archiviert (" + archivedTotal + ")» zum Einblenden.";
+          } else {
+            emptyTxt.textContent = "Keine passenden Websites gefunden.";
+          }
+          emptyWrap.appendChild(emptyTxt);
+          if (wpSsoFilterMode !== "all" || q) {
+            var resetBtn = document.createElement("button");
+            resetBtn.type = "button";
+            resetBtn.className = "btn btn-secondary btn-sm";
+            resetBtn.textContent = (wpSsoFilterMode === "all" && q && archivedTotal > 0)
+              ? ("Archiviert (" + archivedTotal + ") anzeigen")
+              : "Alle Websites anzeigen";
+            resetBtn.addEventListener("click", function () {
+              if (wpSsoFilterMode === "all" && q && archivedTotal > 0) {
+                setWpSsoFilterMode("archived");
+              } else {
+                var sEl = document.getElementById("wpSsoSearch");
+                if (sEl) sEl.value = "";
+                setWpSsoFilterMode("all");
+              }
+            });
+            emptyWrap.appendChild(resetBtn);
+          }
+          grid.appendChild(emptyWrap);
           return;
         }
         filtered.forEach(function (site) {
@@ -5552,6 +5928,7 @@
           meta.className = "wp-sso-meta";
           var ag = wpSsoAgenciesById[site.agency_id];
           var slugSpan = document.createElement("span");
+          slugSpan.className = "wp-sso-slug";
           slugSpan.textContent = (ag ? ag.name + " · " : "") + site.slug;
           var vBadge = document.createElement("span");
           if (vStatus === "active_favorite") {
@@ -5638,10 +6015,15 @@
             noteInput.maxLength = 160;
             noteInput.placeholder = "Notiz (z. B. Mit Kunde am 09.12. besprochen)";
             noteInput.setAttribute("aria-label", "Varianten-Notiz fuer " + site.slug);
-            noteInput.value = site.variant_note || "";
+            var hasSavedNoteDraft = Object.prototype.hasOwnProperty.call(wpSsoDraftNotesBySlug, site.slug);
+            noteInput.value = hasSavedNoteDraft ? wpSsoDraftNotesBySlug[site.slug] : (site.variant_note || "");
             noteInput.disabled = isPending;
+            noteInput.addEventListener("input", function () {
+              wpSsoDraftNotesBySlug[site.slug] = noteInput.value;
+            });
             noteInput.addEventListener("keydown", function (ev) {
               if (ev.key === "Escape") {
+                delete wpSsoDraftNotesBySlug[site.slug];
                 noteInput.value = site.variant_note || "";
                 noteInput.blur();
               }
@@ -5669,20 +6051,26 @@
           acts.className = "wp-sso-actions";
 
           var openLink = document.createElement("a");
-          openLink.className = "btn btn-primary btn-sm";
+          openLink.className = "btn btn-sm wp-sso-cockpit-btn";
           openLink.href = wpResolveCockpitUrl(site.slug, wpSsoAllSites);
           openLink.target = "_blank";
           openLink.rel = "noopener";
-          openLink.textContent = "Cockpit öffnen";
+          var openLbl = document.createElement("span");
+          openLbl.textContent = "Cockpit";
+          openLink.appendChild(openLbl);
+          openLink.appendChild(createSvgIcon('<line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline>'));
 
           acts.appendChild(openLink);
           if (canEditVariant) {
             var noteToggleBtn = document.createElement("button");
             noteToggleBtn.type = "button";
-            noteToggleBtn.className = "btn btn-ghost btn-sm wp-sso-note-toggle";
+            noteToggleBtn.className = "btn btn-ghost btn-sm wp-sso-note-toggle" + (site.variant_note ? " has-note" : "");
             noteToggleBtn.setAttribute("aria-expanded", isNoteOpen ? "true" : "false");
-            noteToggleBtn.textContent = site.variant_note ? "Notiz*" : "Notiz";
-            noteToggleBtn.title = "Notiz zu dieser Variante anzeigen / bearbeiten";
+            noteToggleBtn.appendChild(createSvgIcon('<path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>'));
+            var noteLbl = document.createElement("span");
+            noteLbl.textContent = "Notiz";
+            noteToggleBtn.appendChild(noteLbl);
+            noteToggleBtn.title = site.variant_note ? ("Notiz bearbeiten: " + site.variant_note) : "Notiz zu dieser Variante hinzufügen";
             noteToggleBtn.addEventListener("click", function () {
               var nextOpen = !card.classList.contains("is-note-open");
               if (nextOpen) {
@@ -6236,11 +6624,20 @@
           renderWpSsoSites(ssoSearchInput.value);
         });
       }
+      var ssoFilterAllBtn = document.getElementById("wpSsoFilterAll");
+      var ssoFilterFavBtn = document.getElementById("wpSsoFilterFav");
       var ssoToggleArchivedBtn = document.getElementById("wpSsoToggleArchivedBtn");
+      if (ssoFilterAllBtn) {
+        ssoFilterAllBtn.addEventListener("click", function () { setWpSsoFilterMode("all"); });
+      }
+      if (ssoFilterFavBtn) {
+        ssoFilterFavBtn.addEventListener("click", function () {
+          setWpSsoFilterMode(wpSsoFilterMode === "favorites" ? "all" : "favorites");
+        });
+      }
       if (ssoToggleArchivedBtn) {
         ssoToggleArchivedBtn.addEventListener("click", function () {
-          wpSsoShowArchived = !wpSsoShowArchived;
-          renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
+          setWpSsoFilterMode(wpSsoFilterMode === "archived" ? "all" : "archived");
         });
       }
       var ssoBtnViewList = document.getElementById("wpSsoBtnViewList");
