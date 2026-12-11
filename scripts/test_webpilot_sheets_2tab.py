@@ -329,5 +329,82 @@ class TestWebpilotSheets2Tab(unittest.TestCase):
                 mod._seed_single_spreadsheet("S_J", "https://x", "Jenny", owner_filter="jenny")
 
 
+    def test_09_hochuli_links_and_full_2tab_restore(self):
+        hochuli_item = next((x for x in mod.SEED_PROJECTS if x["slug"] == "hochuli"), None)
+        self.assertIsNotNone(hochuli_item)
+        rows = mod._build_link_rows_for_project(
+            company=hochuli_item["company"],
+            partner=mod._normalize_partner_label(hochuli_item["partner"], slug="hochuli"),
+            v2_url=hochuli_item["v2_url"],
+            full_share_url=hochuli_item["full_share_url"],
+            special_demos=hochuli_item["special_demos"],
+            original_1to1_url=hochuli_item["original_url"],
+            modern_1to1_url=hochuli_item["modern_url"],
+            vollversion_url=hochuli_item["vollversion_url"],
+            cockpit_light_url=hochuli_item["cockpit_light_url"],
+            cockpit_url=hochuli_item["cockpit_url"],
+            audit_report_url=hochuli_item["audit_report_url"],
+            source_url=hochuli_item["source_url"],
+        )
+        self.assertEqual(len(rows), 10)
+        for r in rows:
+            self.assertNotIn("\n", r[4])
+            self.assertNotIn("\r", r[4])
+        badges = [r[1] for r in rows]
+        self.assertEqual(badges.count("🟢 Kunden-Vorschau (Hash)"), 2)
+        self.assertEqual(badges.count("🟠 Kunden-Freigabe Vollversion (Hash)"), 2)
+        self.assertEqual(badges.count("🔒 Intern (Zero-Trust Login)"), 2)
+        self.assertEqual(badges.count("🔵 Intern (Vollversion)"), 1)
+        self.assertEqual(badges.count("⚙️ Cockpit Light (Kunde)"), 1)
+        self.assertEqual(badges.count("⚙️ Studio Cockpit (Full)"), 1)
+        self.assertEqual(badges.count("🌐 Ursprungs-Website"), 1)
+
+        # Erlaubte Slugs fuer Jenny & David
+        for allowed in ("hochuli", "hochuli-original", "hochuli-modern", "preview-hochuli-original", "preview-hochuli-modern"):
+            mod._assert_sheet_write_allowed(allowed, "Jenny Ettle (JE-MI)", "jenny")
+            mod._assert_sheet_write_allowed(allowed, "Jenny Ettle (JE-MI)", None)
+
+        # Blockierte interne Slugs / Partner-Tenancy
+        for blocked in ("hochuli-zimmermann", "preview-hochuli-zimmermann", "hiltbrand"):
+            with self.assertRaises(RuntimeError):
+                mod._assert_sheet_write_allowed(blocked, "Jenny Ettle (JE-MI)", None)
+        with self.assertRaises(RuntimeError):
+            mod._assert_sheet_write_allowed("autohauser", "David Hügli (Magnet XS)", "jenny")
+
+        # 2-Tab Restore Test (Offerten + Link-Zentrale) & Fail-Closed bei fehlendem Link-Zentrale Backup
+        import tempfile, json, hashlib
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            good_bak = td_p / "bak_good.json"
+            bad_bak = td_p / "bak_bad.json"
+            offers_sample = [list(mod.OFFERS_HEADERS), ["TRUE", "Hochuli Schlossrued AG (Schlossrued AG)", "CHF 2'600.—", "M", "R", "B", "Jenny Ettle (JE-MI)", "D", "S"]]
+            links_sample = [list(mod.LINKS_HEADERS)] + rows
+            good_bak.write_text(json.dumps({"spreadsheetId": "SID_1", "title": "Jenny", "tabs": {mod.OFFERS_TAB_TITLE: offers_sample, mod.LINKS_TAB_TITLE: links_sample}}), encoding="utf-8")
+            bad_bak.write_text(json.dumps({"spreadsheetId": "SID_1", "title": "Jenny", "tabs": {mod.OFFERS_TAB_TITLE: offers_sample}}), encoding="utf-8")
+            sums = []
+            for p in (good_bak, bad_bak):
+                h = hashlib.sha256(p.read_bytes()).hexdigest()
+                sums.append(f"{h}  {p.name}")
+            (td_p / "checksums.sha256").write_text("\n".join(sums) + "\n", encoding="utf-8")
+
+            calls = []
+            def fake_single_shot(method, url, **kwargs):
+                calls.append((method, url, kwargs.get("json")))
+                return _DummyResp(200, {"values": []})
+
+            with mock.patch.object(mod, "_resolve_offers_tab_meta", return_value={"sheetId": 0, "title": mod.OFFERS_TAB_TITLE}), \
+                 mock.patch.object(mod, "_ensure_links_tab_meta", return_value={"sheetId": 111, "title": mod.LINKS_TAB_TITLE}), \
+                 mock.patch.object(mod, "_single_shot_request", side_effect=fake_single_shot), \
+                 mock.patch.object(mod, "apply_sheet_formatting") as m_fmt_o, \
+                 mock.patch.object(mod, "apply_links_sheet_formatting") as m_fmt_l:
+                res_bak = mod.restore_sheet_backup("jenny", str(good_bak))
+                self.assertTrue(res_bak["ok"])
+                self.assertEqual(res_bak["restored_rows"], 2)
+                self.assertEqual(res_bak["restored_links_rows"], 11)
+                self.assertTrue(m_fmt_o.called)
+                self.assertTrue(m_fmt_l.called)
+                with self.assertRaises(RuntimeError):
+                    mod.restore_sheet_backup("jenny", str(bad_bak))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

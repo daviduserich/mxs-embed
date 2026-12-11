@@ -71,10 +71,10 @@ _UPSERT_THREAD_LOCK = threading.Lock()
 EXCLUDED_INTERNAL_SLUGS = {
     "hiltbrand",
     "birchmeier",
-    "hochuli",
+    "hochuli-zimmermann",
     "preview-birchmeier",
     "preview-hiltbrand",
-    "preview-hochuli",
+    "preview-hochuli-zimmermann",
 }
 
 # Fuer Jennys Partner-Sheet zusaetzlich alle Nicht-Jenny-Slugs ausschliessen
@@ -311,6 +311,39 @@ SEED_PROJECTS = [
         "partner": "Jenny Ettle (JE-MI)",
         "submitted_at": "26.11.2026 · 22:00 Uhr",
         "status": "🟢 Bereit zum Zeigen (Fertig: 26.11.2026 · 22:15 Uhr · 0 P1/P2)",
+    },
+    {
+        "slug": "hochuli",
+        "active": True,
+        "company": "Hochuli Schlossrued AG (Schlossrued AG)",
+        "pricing_recommended_chf": "CHF 2'600.—",
+        "complexity_score": "6.4 / 10.0",
+        "pricing_formula_chf": "CHF 2'550.—",
+        "pricing_rationale": "Traditionsreicher Holzbau- & Dachsystem-Fachbetrieb (16 Mitarbeitende, 8 Kernleistungen, 10 Referenzen EFH/MFH/Landwirtschaft, Treppenbau & 24h-Notfall) – komplett als 1:1 Original-Übernahme und 1:1 Modern-Tweak inkl. 3-Schritte Smart-Anfrage & Studio Cockpit v4.1.",
+        "v2_url": (
+            "1:1 Original (Vorschau):\n"
+            "https://vorschau.fastsite.ch/hochuli-original-v2-47008dcaf0970236/\n\n"
+            "1:1 Modern-Tweak (Vorschau):\n"
+            "https://vorschau.fastsite.ch/hochuli-modern-v2-a43df9925b71374c/"
+        ),
+        "vollversion_url": "https://vorschau.fastsite.ch/hochuli/",
+        "original_url": "https://vorschau.fastsite.ch/hochuli-original/",
+        "modern_url": "https://vorschau.fastsite.ch/hochuli-modern/",
+        "full_share_url": (
+            "1:1 Original (Vollversion):\n"
+            "https://vorschau.fastsite.ch/hochuli-original-f-d14e55c6d3f6a80f/\n\n"
+            "1:1 Modern-Tweak (Vollversion):\n"
+            "https://vorschau.fastsite.ch/hochuli-modern-f-c2c0890bcb08e93c/"
+        ),
+        "special_demos": "",
+        "cockpit_url": "https://vorschau.fastsite.ch/hochuli-modern/cockpit.html?token=hochuli2026",
+        "cockpit_light_url": "https://vorschau.fastsite.ch/hochuli-modern/cockpit.html?token=hochuli2026&mode=light",
+        "audit_report_url": "",
+        "source_url": "https://www.hochuli-gruppe.ch/",
+        "branch_context": "Holzbau, Bedachung, Innenausbau, Treppenbau, Spenglerei & 24h-Notfall in 5044 Schlossrued AG",
+        "partner": "Jenny Ettle (JE-MI)",
+        "submitted_at": "11.12.2026 · 22:00 Uhr",
+        "status": "🟢 Bereit zum Zeigen (Fertig: 11.12.2026 · 23:00 Uhr · 0 P1/P2)",
     },
     {
         "slug": "autohauser",
@@ -596,7 +629,7 @@ def _enrich_pricing_dict(base: Dict[str, Any]) -> Dict[str, Any]:
 
 def estimate_project_pricing(slug: str, company_name: str = "", summary: str = "") -> Dict[str, Any]:
     """Berechnet 2-stufige Preisempfehlung + 2-Wege-Offerten-Modell (Einmalig vs. 1. Jahr / ab 2. Jahr Monats-Offerte)."""
-    clean_slug = re.sub(r"-(?:vollversion|vv|v1|v2)$", "", (slug or "").strip().lower().replace("preview-", ""))
+    clean_slug = re.sub(r"-(?:vollversion|vv|v1|v2|original|modern)$", "", (slug or "").strip().lower().replace("preview-", ""))
     for item in SEED_PROJECTS:
         if item["slug"] == clean_slug:
             return _enrich_pricing_dict({
@@ -912,7 +945,7 @@ def _build_link_rows_for_project(
             if ukey in seen_content_urls:
                 continue
             seen_content_urls.add(ukey)
-            if re.search(r"/ewagsuhr-(original|modern)/?$", url):
+            if re.search(r"/(?:ewagsuhr|hochuli)-(original|modern)/?$", url):
                 b = "🔒 Intern (Zero-Trust Login)"
                 h = "Nur intern mit FastSite-Login (ohne Hash gesperrt)"
             else:
@@ -1397,7 +1430,7 @@ def get_all_rows(spreadsheet_id: str, tab_title: str, value_render: str = "FORMA
 
 
 def _normalize_partner_label(raw_partner: str, slug: str = "") -> str:
-    clean_slug = re.sub(r"-(?:vollversion|vv|v1|v2)$", "", (slug or "").strip().lower().replace("preview-", ""))
+    clean_slug = re.sub(r"-(?:vollversion|vv|v1|v2|original|modern)$", "", (slug or "").strip().lower().replace("preview-", ""))
     if clean_slug in ("imp-marketing", "holz-susi", "autohauser"):
         return "David Hügli (Magnet XS)"
     s = (raw_partner or "").strip()
@@ -1510,6 +1543,7 @@ def _seed_single_spreadsheet(
                 extra_urls_by_slug.setdefault(matched_slug, []).append((str(r[2] if len(r) > 2 else ""), u))
 
     DEFAULT_SUBMITTED_MAP = {
+        "hochuli": ("11.12.2026 · 22:00 Uhr", "🟢 Bereit zum Zeigen (Fertig: 11.12.2026 · 23:00 Uhr · 0 P1/P2)"),
         "atelier-piede": ("27.11.2026 · 15:30 Uhr", "🟢 Bereit zum Zeigen (Fertig: 27.11.2026 · 16:00 Uhr · 0 P1/P2)"),
         "ewagsuhr": ("26.11.2026 · 22:00 Uhr", "🟢 Bereit zum Zeigen (Fertig: 26.11.2026 · 22:15 Uhr · 0 P1/P2)"),
         "autohauser": ("18.11.2026 · 19:09 Uhr", "🟢 Bereit zum Zeigen (Fertig: 18.11.2026 · 19:34 Uhr · 0 P1/P2)"),
@@ -2435,11 +2469,54 @@ def restore_sheet_backup(sheet_key: str, backup_file: str) -> Dict[str, Any]:
     end_col = _col_to_a1(max_cols)
     target_rng = f"{_quote_a1_tab(target_tab_name)}!A1:{end_col}{max_rows}"
     _single_shot_request("POST", f"https://sheets.googleapis.com/v4/spreadsheets/{sid}/values:batchUpdate", json={"valueInputOption": "USER_ENTERED", "data": [{"range": target_rng, "values": padded_matrix}]})
+    restored_links_rows = 0
+    links_rows = tabs_map.get(LINKS_TAB_TITLE)
+    if target_tab_name == OFFERS_TAB_TITLE:
+        if not links_rows:
+            raise RuntimeError(f"{LINKS_TAB_TITLE!r} fehlt oder ist leer im Backup {bpath}")
+    if links_rows:
+        links_props = _ensure_links_tab_meta(sid)
+        rng_links_cur = urllib.parse.quote(f"{_quote_a1_tab(LINKS_TAB_TITLE)}!A1:ZZ5000", safe="")
+        cur_links_vals = _single_shot_request(
+            "GET",
+            f"https://sheets.googleapis.com/v4/spreadsheets/{sid}/values/{rng_links_cur}",
+            params={"valueRenderOption": "FORMULA"},
+        ).json().get("values", [])
+        l_max_rows = max(len(links_rows), len(cur_links_vals))
+        l_max_cols = max((len(r) for r in links_rows + cur_links_vals), default=len(LINKS_HEADERS))
+        links_padded: List[List[Any]] = []
+        for r_i in range(l_max_rows):
+            src_r = list(links_rows[r_i]) if r_i < len(links_rows) else []
+            if len(src_r) < l_max_cols:
+                src_r.extend([""] * (l_max_cols - len(src_r)))
+            links_padded.append(src_r)
+        l_end_col = _col_to_a1(l_max_cols)
+        links_rng = f"{_quote_a1_tab(LINKS_TAB_TITLE)}!A1:{l_end_col}{l_max_rows}"
+        _single_shot_request(
+            "POST",
+            f"https://sheets.googleapis.com/v4/spreadsheets/{sid}/values:batchUpdate",
+            json={"valueInputOption": "USER_ENTERED", "data": [{"range": links_rng, "values": links_padded}]},
+        )
+        apply_links_sheet_formatting(
+            sid,
+            links_props["sheetId"],
+            total_rows=len(links_rows),
+            firm_start_row_indices=_compute_firm_start_indices(links_rows),
+        )
+        restored_links_rows = len(links_rows)
     if orig_title:
         _single_shot_request("POST", f"https://sheets.googleapis.com/v4/spreadsheets/{sid}:batchUpdate", json={"requests": [{"updateSpreadsheetProperties": {"properties": {"title": orig_title}, "fields": "title"}}]})
     if len(rows[0]) == len(OFFERS_HEADERS):
         apply_sheet_formatting(sid, props["sheetId"], target_tab_name, total_rows=len(rows), spreadsheet_doc_title=orig_title or None)
-    return {"ok": True, "sheet": sheet_key, "spreadsheet_id": sid, "restored_tab": target_tab_name, "restored_rows": len(rows), "restored_title": orig_title}
+    return {
+        "ok": True,
+        "sheet": sheet_key,
+        "spreadsheet_id": sid,
+        "restored_tab": target_tab_name,
+        "restored_rows": len(rows),
+        "restored_links_rows": restored_links_rows,
+        "restored_title": orig_title,
+    }
 
 
 if __name__ == "__main__":

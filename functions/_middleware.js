@@ -89,6 +89,10 @@ const VORSCHAU_SLUG_TO_FOLDER = {
   'ewagsuhr-original-v2': 'preview-ewagsuhr-original-v2',
   'ewagsuhr-modern-v2': 'preview-ewagsuhr-modern-v2',
 
+  // Hochuli Schlossrued AG (hochuli-gruppe.ch): 1:1 Original-Uebernahme & 1:1 Modern-Tweak (v2 nur ueber Hashes)
+  'hochuli-original': 'preview-hochuli-original',
+  'hochuli-modern': 'preview-hochuli-modern',
+
   // IMP GmbH · Matthias Iseli (Schreinerei- & Holzbau-Marketing): Zeigeversion (-v2, -v1, ohne Suffix) -> preview-imp-marketing-v2 | Vollversion (-vollversion, -vv) -> preview-imp-marketing
   'imp-marketing': 'preview-imp-marketing-v2',
   'imp-marketing-v1': 'preview-imp-marketing-v2',
@@ -1194,7 +1198,7 @@ async function handleRequestCore(context) {
         const tParts = targetPath.split('/').filter(Boolean);
         boundSlug = (tParts[0] || '').toLowerCase();
         const lastSeg = (tParts[tParts.length - 1] || '').toLowerCase();
-        if (BLOCKED_TENANT_META_FILES.has(lastSeg) || BLOCKED_PREVIEW_META_FILES.has(lastSeg)) {
+        if (BLOCKED_TENANT_META_FILES.has(lastSeg) || BLOCKED_PREVIEW_META_FILES.has(lastSeg) || ((PROTECTED_PREVIEW_FOLDERS.has(boundSlug) || boundSlug.startsWith('preview-')) && lastSeg.endsWith('.json'))) {
           return new Response('Not Found', {
             status: 404,
             headers: {
@@ -1422,7 +1426,7 @@ async function handleRequestCore(context) {
         ) {
           return serveTenant404(context, targetFolder, url, `/${activeClientSlug}/`);
         }
-        if (BLOCKED_PREVIEW_META_FILES.has(lastSeg)) {
+        if (BLOCKED_PREVIEW_META_FILES.has(lastSeg) || lastSeg.endsWith('.json')) {
           return new Response(context.request.method === 'HEAD' ? null : 'Not Found', {
             status: 404,
             headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
@@ -1449,7 +1453,7 @@ async function handleRequestCore(context) {
 
         if (PROTECTED_PREVIEW_FOLDERS.has(targetFolder)) {
           isProtectedPreview = true;
-          if (BLOCKED_PREVIEW_META_FILES.has(lastSeg)) {
+          if (BLOCKED_PREVIEW_META_FILES.has(lastSeg) || lastSeg.endsWith('.json')) {
             return new Response(context.request.method === 'HEAD' ? null : 'Not Found', {
               status: 404,
               headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }

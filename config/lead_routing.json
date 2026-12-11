@@ -94,7 +94,8 @@
         "email": "mail@hochuli-gruppe.ch"
       }
     },
-    "partner_id": "david"
+    "partner_id": "david",
+    "live_routing_enabled": false
   },
   "her11": {
     "client_slug": "her11",
@@ -5163,5 +5164,401 @@
       }
     },
     "partner_id": "jenny"
+  },
+  "hochuli-original": {
+    "client_slug": "hochuli-original",
+    "company_name": "Hochuli Schlossrued AG",
+    "brand_subtitle": "Bauen im Vertrauen · Hauptstrasse 106, 5044 Schlossrued",
+    "primary_color": [
+      227,
+      6,
+      19
+    ],
+    "dark_color": [
+      15,
+      23,
+      42
+    ],
+    "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-hochuli/images/logo.png",
+    "logo_white_bg": true,
+    "default_email": "mail@hochuli-gruppe.ch",
+    "default_phone": "+41 62 739 00 20",
+    "emergency_phone": "+41 79 246 49 63",
+    "service_area_label": "Im Einzugsgebiet der Hochuli Gruppe",
+    "service_area_plz_prefixes": [
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "53",
+      "54",
+      "55",
+      "56",
+      "57",
+      "60",
+      "61",
+      "62"
+    ],
+    "default_assignee": {
+      "name": "Thomas Bertschi",
+      "role": "Bereichsleiter Haustechnik",
+      "department": "Heizung & Wärmepumpen",
+      "phone": "062 739 11 46",
+      "email": "mail@hochuli-gruppe.ch"
+    },
+    "routes": {
+      "Heizung & Wärmepumpen": {
+        "name": "Thomas Bertschi",
+        "role": "Bereichsleiter Heizung & Wärmepumpen",
+        "department": "Heizung & Wärmepumpen",
+        "phone": "062 739 11 46",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Sanitär & Badezimmer": {
+        "name": "Rolf Hochuli",
+        "role": "Bereichsleiter Sanitär & Badezimmer",
+        "department": "Sanitär & Badezimmer",
+        "phone": "062 739 11 46",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Spenglerei & Gebäudehülle": {
+        "name": "Patrick Lüscher",
+        "role": "Bereichsleiter Spenglerei & Gebäudehülle",
+        "department": "Spenglerei & Gebäudehülle",
+        "phone": "062 739 00 25",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Lüftung & Klimatechnik": {
+        "name": "Dominik Schär",
+        "role": "Bereichsleiter Lüftung & Klimatechnik",
+        "department": "Lüftung & Klimatechnik",
+        "phone": "062 739 00 20",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Solar & Photovoltaik": {
+        "name": "Marcel Frei",
+        "role": "Bereichsleiter Solar & Photovoltaik",
+        "department": "Solar & Photovoltaik",
+        "phone": "062 739 00 29",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Holzbau & Bedachung": {
+        "name": "Stefan Hofmann",
+        "role": "Bereichsleiter Holzbau & Bedachung",
+        "department": "Holzbau & Bedachung",
+        "phone": "062 739 00 22",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Notfall / Pikett": {
+        "name": "24h-Pikett Heizung & Sanitär (+41 79 246 49 63)",
+        "role": "Sofort-Bereitschaft Heizung & Sanitär",
+        "department": "Notfall / 24h-Pikett",
+        "phone": "+41 79 246 49 63",
+        "email": "mail@hochuli-gruppe.ch"
+      }
+    },
+    "partner_id": "jenny",
+    "live_routing_enabled": false,
+    "preview_safe_mode": true
+  },
+  "hochuli-modern": {
+    "client_slug": "hochuli-modern",
+    "company_name": "Hochuli Schlossrued AG",
+    "brand_subtitle": "Bauen im Vertrauen · Hauptstrasse 106, 5044 Schlossrued",
+    "primary_color": [
+      227,
+      6,
+      19
+    ],
+    "dark_color": [
+      15,
+      23,
+      42
+    ],
+    "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-hochuli/images/logo.png",
+    "logo_white_bg": true,
+    "default_email": "mail@hochuli-gruppe.ch",
+    "default_phone": "+41 62 739 00 20",
+    "emergency_phone": "+41 79 246 49 63",
+    "service_area_label": "Im Einzugsgebiet der Hochuli Gruppe",
+    "service_area_plz_prefixes": [
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "53",
+      "54",
+      "55",
+      "56",
+      "57",
+      "60",
+      "61",
+      "62"
+    ],
+    "default_assignee": {
+      "name": "Thomas Bertschi",
+      "role": "Bereichsleiter Haustechnik",
+      "department": "Heizung & Wärmepumpen",
+      "phone": "062 739 11 46",
+      "email": "mail@hochuli-gruppe.ch"
+    },
+    "routes": {
+      "Heizung & Wärmepumpen": {
+        "name": "Thomas Bertschi",
+        "role": "Bereichsleiter Heizung & Wärmepumpen",
+        "department": "Heizung & Wärmepumpen",
+        "phone": "062 739 11 46",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Sanitär & Badezimmer": {
+        "name": "Rolf Hochuli",
+        "role": "Bereichsleiter Sanitär & Badezimmer",
+        "department": "Sanitär & Badezimmer",
+        "phone": "062 739 11 46",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Spenglerei & Gebäudehülle": {
+        "name": "Patrick Lüscher",
+        "role": "Bereichsleiter Spenglerei & Gebäudehülle",
+        "department": "Spenglerei & Gebäudehülle",
+        "phone": "062 739 00 25",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Lüftung & Klimatechnik": {
+        "name": "Dominik Schär",
+        "role": "Bereichsleiter Lüftung & Klimatechnik",
+        "department": "Lüftung & Klimatechnik",
+        "phone": "062 739 00 20",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Solar & Photovoltaik": {
+        "name": "Marcel Frei",
+        "role": "Bereichsleiter Solar & Photovoltaik",
+        "department": "Solar & Photovoltaik",
+        "phone": "062 739 00 29",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Holzbau & Bedachung": {
+        "name": "Stefan Hofmann",
+        "role": "Bereichsleiter Holzbau & Bedachung",
+        "department": "Holzbau & Bedachung",
+        "phone": "062 739 00 22",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Notfall / Pikett": {
+        "name": "24h-Pikett Heizung & Sanitär (+41 79 246 49 63)",
+        "role": "Sofort-Bereitschaft Heizung & Sanitär",
+        "department": "Notfall / 24h-Pikett",
+        "phone": "+41 79 246 49 63",
+        "email": "mail@hochuli-gruppe.ch"
+      }
+    },
+    "partner_id": "jenny",
+    "live_routing_enabled": false,
+    "preview_safe_mode": true
+  },
+  "hochuli-original-v2": {
+    "client_slug": "hochuli-original-v2",
+    "company_name": "Hochuli Schlossrued AG",
+    "brand_subtitle": "Bauen im Vertrauen · Hauptstrasse 106, 5044 Schlossrued",
+    "primary_color": [
+      227,
+      6,
+      19
+    ],
+    "dark_color": [
+      15,
+      23,
+      42
+    ],
+    "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-hochuli/images/logo.png",
+    "logo_white_bg": true,
+    "default_email": "mail@hochuli-gruppe.ch",
+    "default_phone": "+41 62 739 00 20",
+    "emergency_phone": "+41 79 246 49 63",
+    "service_area_label": "Im Einzugsgebiet der Hochuli Gruppe",
+    "service_area_plz_prefixes": [
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "53",
+      "54",
+      "55",
+      "56",
+      "57",
+      "60",
+      "61",
+      "62"
+    ],
+    "default_assignee": {
+      "name": "Thomas Bertschi",
+      "role": "Bereichsleiter Haustechnik",
+      "department": "Heizung & Wärmepumpen",
+      "phone": "062 739 11 46",
+      "email": "mail@hochuli-gruppe.ch"
+    },
+    "routes": {
+      "Heizung & Wärmepumpen": {
+        "name": "Thomas Bertschi",
+        "role": "Bereichsleiter Heizung & Wärmepumpen",
+        "department": "Heizung & Wärmepumpen",
+        "phone": "062 739 11 46",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Sanitär & Badezimmer": {
+        "name": "Rolf Hochuli",
+        "role": "Bereichsleiter Sanitär & Badezimmer",
+        "department": "Sanitär & Badezimmer",
+        "phone": "062 739 11 46",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Spenglerei & Gebäudehülle": {
+        "name": "Patrick Lüscher",
+        "role": "Bereichsleiter Spenglerei & Gebäudehülle",
+        "department": "Spenglerei & Gebäudehülle",
+        "phone": "062 739 00 25",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Lüftung & Klimatechnik": {
+        "name": "Dominik Schär",
+        "role": "Bereichsleiter Lüftung & Klimatechnik",
+        "department": "Lüftung & Klimatechnik",
+        "phone": "062 739 00 20",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Solar & Photovoltaik": {
+        "name": "Marcel Frei",
+        "role": "Bereichsleiter Solar & Photovoltaik",
+        "department": "Solar & Photovoltaik",
+        "phone": "062 739 00 29",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Holzbau & Bedachung": {
+        "name": "Stefan Hofmann",
+        "role": "Bereichsleiter Holzbau & Bedachung",
+        "department": "Holzbau & Bedachung",
+        "phone": "062 739 00 22",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Notfall / Pikett": {
+        "name": "24h-Pikett Heizung & Sanitär (+41 79 246 49 63)",
+        "role": "Sofort-Bereitschaft Heizung & Sanitär",
+        "department": "Notfall / 24h-Pikett",
+        "phone": "+41 79 246 49 63",
+        "email": "mail@hochuli-gruppe.ch"
+      }
+    },
+    "partner_id": "jenny",
+    "live_routing_enabled": false,
+    "preview_safe_mode": true
+  },
+  "hochuli-modern-v2": {
+    "client_slug": "hochuli-modern-v2",
+    "company_name": "Hochuli Schlossrued AG",
+    "brand_subtitle": "Bauen im Vertrauen · Hauptstrasse 106, 5044 Schlossrued",
+    "primary_color": [
+      227,
+      6,
+      19
+    ],
+    "dark_color": [
+      15,
+      23,
+      42
+    ],
+    "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-hochuli/images/logo.png",
+    "logo_white_bg": true,
+    "default_email": "mail@hochuli-gruppe.ch",
+    "default_phone": "+41 62 739 00 20",
+    "emergency_phone": "+41 79 246 49 63",
+    "service_area_label": "Im Einzugsgebiet der Hochuli Gruppe",
+    "service_area_plz_prefixes": [
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "53",
+      "54",
+      "55",
+      "56",
+      "57",
+      "60",
+      "61",
+      "62"
+    ],
+    "default_assignee": {
+      "name": "Thomas Bertschi",
+      "role": "Bereichsleiter Haustechnik",
+      "department": "Heizung & Wärmepumpen",
+      "phone": "062 739 11 46",
+      "email": "mail@hochuli-gruppe.ch"
+    },
+    "routes": {
+      "Heizung & Wärmepumpen": {
+        "name": "Thomas Bertschi",
+        "role": "Bereichsleiter Heizung & Wärmepumpen",
+        "department": "Heizung & Wärmepumpen",
+        "phone": "062 739 11 46",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Sanitär & Badezimmer": {
+        "name": "Rolf Hochuli",
+        "role": "Bereichsleiter Sanitär & Badezimmer",
+        "department": "Sanitär & Badezimmer",
+        "phone": "062 739 11 46",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Spenglerei & Gebäudehülle": {
+        "name": "Patrick Lüscher",
+        "role": "Bereichsleiter Spenglerei & Gebäudehülle",
+        "department": "Spenglerei & Gebäudehülle",
+        "phone": "062 739 00 25",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Lüftung & Klimatechnik": {
+        "name": "Dominik Schär",
+        "role": "Bereichsleiter Lüftung & Klimatechnik",
+        "department": "Lüftung & Klimatechnik",
+        "phone": "062 739 00 20",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Solar & Photovoltaik": {
+        "name": "Marcel Frei",
+        "role": "Bereichsleiter Solar & Photovoltaik",
+        "department": "Solar & Photovoltaik",
+        "phone": "062 739 00 29",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Holzbau & Bedachung": {
+        "name": "Stefan Hofmann",
+        "role": "Bereichsleiter Holzbau & Bedachung",
+        "department": "Holzbau & Bedachung",
+        "phone": "062 739 00 22",
+        "email": "mail@hochuli-gruppe.ch"
+      },
+      "Notfall / Pikett": {
+        "name": "24h-Pikett Heizung & Sanitär (+41 79 246 49 63)",
+        "role": "Sofort-Bereitschaft Heizung & Sanitär",
+        "department": "Notfall / 24h-Pikett",
+        "phone": "+41 79 246 49 63",
+        "email": "mail@hochuli-gruppe.ch"
+      }
+    },
+    "partner_id": "jenny",
+    "live_routing_enabled": false,
+    "preview_safe_mode": true
   }
 }

@@ -31,6 +31,28 @@ const MOCK_EXISTING_ASSETS = new Set([
   '/mxs-talent/index.html',
   '/webpilot/index.html',
   '/webpilot/404.html',
+  '/preview-hochuli-original-v2/index.html',
+  '/preview-hochuli-original-v2/kontakt.html',
+  '/preview-hochuli-original-v2/404.html',
+  '/preview-hochuli-original-v2/images/logo.png',
+  '/preview-hochuli-original-v2/config.json',
+  '/preview-hochuli-original-v2/site-config.json',
+  '/preview-hochuli-modern-v2/index.html',
+  '/preview-hochuli-modern-v2/kontakt.html',
+  '/preview-hochuli-modern-v2/404.html',
+  '/preview-hochuli-modern-v2/images/logo.png',
+  '/preview-hochuli-original/index.html',
+  '/preview-hochuli-original/holzbaubedachung.html',
+  '/preview-hochuli-original/kontakt.html',
+  '/preview-hochuli-original/404.html',
+  '/preview-hochuli-original/images/logo.png',
+  '/preview-hochuli-modern/index.html',
+  '/preview-hochuli-modern/holzbaubedachung.html',
+  '/preview-hochuli-modern/kontakt.html',
+  '/preview-hochuli-modern/404.html',
+  '/preview-hochuli-modern/images/logo.png',
+  '/preview-hochuli/index.html',
+  '/hochuli-zimmermann/index.html',
 ]);
 
 function makeMockAssets() {
@@ -217,6 +239,69 @@ for (const reg of [
 ]) {
   const r = await runReq(reg);
   ok(r.status === 200, `Regression ${reg} -> 200`);
+}
+
+// 9. Hochuli Schlossrued AG Hybrid-Set (4 Hashes + Zero-Trust + Regression /hochuli/zimmermann & /hochuli/)
+const hOrigV2 = Object.keys(HASH_PREVIEW_ROUTES).find((k) => k.startsWith('hochuli-original-v2-'));
+const hModV2 = Object.keys(HASH_PREVIEW_ROUTES).find((k) => k.startsWith('hochuli-modern-v2-'));
+const hOrigFull = Object.keys(HASH_PREVIEW_ROUTES).find((k) => k.startsWith('hochuli-original-f-'));
+const hModFull = Object.keys(HASH_PREVIEW_ROUTES).find((k) => k.startsWith('hochuli-modern-f-'));
+ok(hOrigV2 && hModV2 && hOrigFull && hModFull, 'All 4 Hochuli hashes present');
+
+for (const slug of [hOrigV2, hModV2, hOrigFull, hModFull]) {
+  const res = await runReq(`https://vorschau.fastsite.ch/${slug}/`);
+  ok(res.status === 200, `Hochuli hash ${slug} -> 200 (got ${res.status})`);
+  ok((res.headers.get('Cache-Control') || '').includes('no-store'), `Hochuli hash ${slug} no-store`);
+  ok(res.headers.get('CDN-Cache-Control') === 'no-store', `Hochuli hash ${slug} CDN-Cache-Control no-store`);
+  ok(res.headers.get('X-Robots-Tag') === 'noindex, nofollow', `Hochuli hash ${slug} noindex`);
+  ok(res.headers.get('Referrer-Policy') === 'no-referrer', `Hochuli hash ${slug} no-referrer`);
+  for (const badSub of ['/cockpit.html', '/cockpit', '/company.json', '/site-config.json']) {
+    const r = await runReq(`https://vorschau.fastsite.ch/${slug}${badSub}`);
+    ok(r.status === 404, `Hochuli hash ${slug}${badSub} -> 404 (got ${r.status})`);
+  }
+}
+
+for (const nakedV2Host of ['vorschau.fastsite.ch', 'webpilot.magnet-xs.ch', 'fastsite.ch']) {
+  for (const nakedV2 of ['/hochuli-original-v2/', '/hochuli-modern-v2/', '/preview-hochuli-original-v2/', '/preview-hochuli-modern-v2/']) {
+    const r = await runReq(`https://${nakedV2Host}${nakedV2}`);
+    if (nakedV2Host === 'webpilot.magnet-xs.ch' && r.status === 301) {
+      ok(r.headers.get('Location') === `https://fastsite.ch${nakedV2}`, `Naked Hochuli v2 ${nakedV2Host}${nakedV2} 301 canonical -> fastsite.ch (which returns 404)`);
+    } else {
+      ok(r.status === 302 || r.status === 404, `Naked Hochuli v2 ${nakedV2Host}${nakedV2} -> 302/404 (got ${r.status})`);
+    }
+  }
+}
+
+for (const prot of [
+  '/hochuli-original/',
+  '/hochuli-original/index.html',
+  '/hochuli-original/holzbaubedachung.html',
+  '/hochuli-original/images/logo.png',
+  '/hochuli-modern/',
+  '/hochuli-modern/kontakt.html',
+  '/hochuli-modern/images/logo.png',
+]) {
+  const unauth = await runReq(`https://vorschau.fastsite.ch${prot}`);
+  ok(unauth.status === 302 && (unauth.headers.get('Location') || '').includes('/login?next='), `Hochuli unauth ${prot} -> 302 /login`);
+  const foreign = await runReq(`https://vorschau.fastsite.ch${prot}`, { cookie: 'session=foreign_agency' });
+  ok(foreign.status === 403, `Hochuli foreign ${prot} -> 403`);
+  const auth = await runReq(`https://vorschau.fastsite.ch${prot}`, { cookie: 'session=valid_jenny' });
+  ok(auth.status === 200, `Hochuli auth Jenny ${prot} -> 200`);
+  const sideUnauth = await runReq(`https://webpilot.magnet-xs.ch${prot}`);
+  ok(sideUnauth.status === 301 && (sideUnauth.headers.get('Location') || '').startsWith('https://fastsite.ch/'), `Hochuli side-door unauth ${prot} -> 301 fastsite.ch`);
+  const sideDirectUnauth = await runReq(`https://webpilot.magnet-xs.ch/preview-${prot.slice(1)}`);
+  ok(sideDirectUnauth.status === 302, `Hochuli direct side-door /preview-${prot.slice(1)} -> 302`);
+  const mkt = await runReq(`https://fastsite.ch${prot}`);
+  ok(mkt.status === 404, `Hochuli fastsite.ch ${prot} -> 404`);
+}
+
+for (const regH of [
+  'https://vorschau.fastsite.ch/hochuli/',
+  'https://vorschau.fastsite.ch/hochuli-zimmermann/',
+  'https://www.unsere-stellen.ch/hochuli/zimmermann/',
+]) {
+  const r = await runReq(regH);
+  ok(r.status === 200, `Hochuli Regression ${regH} -> 200 (got ${r.status})`);
 }
 
 console.log(`ALL_MIDDLEWARE_GATE_TESTS_PASS: ${passed} assertions passed.`);
