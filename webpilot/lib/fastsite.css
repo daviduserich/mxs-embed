@@ -23,6 +23,7 @@
     html {
       scroll-behavior: auto;
       -webkit-text-size-adjust: 100%;
+      overflow-x: clip;
     }
 
     body {
@@ -148,6 +149,7 @@
     }
 
     .fs-header-inner {
+      min-width: 0;
       height: 68px;
       display: flex;
       align-items: center;
@@ -1272,53 +1274,336 @@
       }
     }
 
-    /* Client Brand Worlds (Scoped CSS Variables per Brand) */
+    /* Client Brand Worlds (4 Radically Distinct Identities) */
+    .fs-stage-outer {
+      min-width: 0;
+      transition: background-color 220ms ease, border-color 220ms ease;
+    }
+
+    .fs-industry-tabs > *,
+    .mob-screen-themed {
+      min-width: 0;
+    }
+
+    #fs-stage-outer[data-active-theme="holzbau"] {
+      background-color: #EAE2D3;
+      border-color: #D6C9B4;
+      border-top: 3px solid #1B3B2B;
+    }
+
+    #fs-stage-outer[data-active-theme="praxis"] {
+      background-color: #E6F4F9;
+      border-color: #BAE6FD;
+      border-top: 3px solid #0284C7;
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] {
+      background-color: #0F172A;
+      border-color: #1E293B;
+      border-top: 3px solid #FACC15;
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] .stage-panel {
+      background-color: #0B1220;
+      border-color: #1E293B;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] .stage-company-wrap {
+      color: #F8FAFC;
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] .telemetry-metrics {
+      color: #CBD5E1;
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] .stage-telemetry {
+      border-bottom-color: rgba(255, 255, 255, 0.14);
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] .telemetry-pill {
+      background-color: #1E293B;
+      border-color: #334155;
+      color: #F8FAFC;
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] .industry-tab:not(.is-active) {
+      background-color: #1E293B;
+      border-color: #334155;
+      color: #E2E8F0;
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] .tab-swatch {
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] #ai-source-domain,
+    #fs-stage-outer[data-active-theme="solar"] #stage-ai-panel .stage-telemetry > span:first-child {
+      color: #F8FAFC !important;
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] #stage-ai-panel .stage-telemetry > span:last-child {
+      color: #CBD5E1 !important;
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] .fs-mode-switch {
+      background-color: #1E293B;
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] .mode-pill {
+      color: #CBD5E1;
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] .mode-pill.is-active {
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] #stage-ai-panel .ai-card {
+      background-color: #162238;
+      border-color: #334155;
+      color: #F8FAFC;
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] #stage-ai-panel .ai-card-highlight {
+      border-color: #FACC15;
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] #stage-ai-panel .ai-card-label,
+    #fs-stage-outer[data-active-theme="solar"] #stage-ai-panel .ai-google-url,
+    #fs-stage-outer[data-active-theme="solar"] #stage-ai-panel .ai-desc,
+    #fs-stage-outer[data-active-theme="solar"] #stage-ai-panel .ai-card-foot {
+      color: #CBD5E1;
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] #stage-ai-panel .ai-card-label-dark,
+    #fs-stage-outer[data-active-theme="solar"] #stage-ai-panel .ai-desc strong {
+      color: #FFFFFF;
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] #stage-ai-panel .ai-google-title {
+      color: #93C5FD;
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] #stage-ai-panel .ai-cited-badge {
+      color: #FACC15;
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] #stage-ai-panel .ai-top-badge,
+    #fs-stage-outer[data-active-theme="solar"] #stage-ai-panel .ai-tag,
+    #fs-stage-outer[data-active-theme="solar"] #stage-ai-panel .ai-prompt-box {
+      background-color: #1E293B;
+      color: #F8FAFC;
+    }
+
+    #fs-stage-outer[data-active-theme="solar"] #stage-ai-panel .ai-tags,
+    #fs-stage-outer[data-active-theme="solar"] #stage-ai-panel .ai-card-foot {
+      border-top-color: rgba(255, 255, 255, 0.14);
+    }
+
+    #fs-stage-outer[data-active-theme="verein"] {
+      background-color: #E6ECF8;
+      border-color: #BFDBFE;
+      border-top: 3px solid #1E3A8A;
+    }
+
+    .industry-tab[data-industry="holzbau"].is-active {
+      background-color: #1B3B2B;
+      border-color: #1B3B2B;
+      color: #FFFFFF;
+    }
+
+    .industry-tab[data-industry="praxis"].is-active {
+      background-color: #0369A1;
+      border-color: #0369A1;
+      color: #FFFFFF;
+    }
+
+    .industry-tab[data-industry="solar"].is-active {
+      background-color: #FACC15;
+      border-color: #FACC15;
+      color: #0F172A;
+    }
+
+    .industry-tab[data-industry="verein"].is-active {
+      background-color: #1E3A8A;
+      border-color: #1E3A8A;
+      color: #FFFFFF;
+    }
+
+    .ai-desc strong {
+      color: var(--ink);
+    }
+
+    /* 1. Holzbau: Warm Sandstone + Forest Green Topbar + Serif Typography */
     [data-theme="holzbau"] {
-      --c-bg: #FAF8F5;
-      --c-surface: #FFFFFF;
-      --c-surface-alt: #F2EDE6;
-      --c-ink: #1E293B;
-      --c-muted: #475569;
+      --c-bg: #EFE8DC;
+      --c-surface: #FAF6EE;
+      --c-surface-alt: #E5DBCB;
+      --c-ink: #1C1917;
+      --c-muted: #57534E;
       --c-accent: #B45309;
       --c-accent-ink: #FFFFFF;
-      --c-border: #E6E0D6;
-      --c-visual-grad: linear-gradient(135deg, #1E293B 0%, #334155 58%, #B45309 100%);
+      --c-border: #D6C9B4;
+      --c-visual-grad: linear-gradient(135deg, #1B3B2B 0%, #27503B 58%, #B45309 100%);
     }
 
+    [data-theme="holzbau"] .mob-topbar {
+      background-color: #1B3B2B;
+      border-bottom-color: #142B20;
+    }
+
+    [data-theme="holzbau"] .mob-brand {
+      color: #FFFFFF;
+    }
+
+    [data-theme="holzbau"] .mob-burger span {
+      background-color: #FFFFFF;
+    }
+
+    [data-theme="holzbau"] .desk-mini-nav {
+      background-color: #1B3B2B;
+      border-bottom: 0;
+      border-radius: 4px;
+      padding: 8px 12px;
+    }
+
+    [data-theme="holzbau"] .desk-mini-brand {
+      color: #FFFFFF;
+    }
+
+    [data-theme="holzbau"] .desk-mini-links {
+      color: #E2E8F0;
+    }
+
+    [data-theme="holzbau"] .mob-title,
+    [data-theme="holzbau"] .desk-hero-title {
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: -0.01em;
+    }
+
+    /* 2. Praxis: Clinical Pure White + Ice-Blue Cards + Petrol Accent Bar */
     [data-theme="praxis"] {
-      --c-bg: #F4FAFC;
-      --c-surface: #FFFFFF;
-      --c-surface-alt: #E6F3F7;
-      --c-ink: #0F2530;
-      --c-muted: #4D6A77;
-      --c-accent: #0E7490;
+      --c-bg: #FFFFFF;
+      --c-surface: #F0F9FF;
+      --c-surface-alt: #E0F2FE;
+      --c-ink: #0C2332;
+      --c-muted: #3F6276;
+      --c-accent: #0369A1;
       --c-accent-ink: #FFFFFF;
-      --c-border: #D5E8EE;
-      --c-visual-grad: linear-gradient(135deg, #0E7490 0%, #0891B2 60%, #38BDF8 100%);
+      --c-border: #BAE6FD;
+      --c-visual-grad: linear-gradient(135deg, #0369A1 0%, #0284C7 55%, #0EA5E9 100%);
     }
 
+    [data-theme="praxis"] .mob-topbar {
+      background-color: #FFFFFF;
+      border-top: 3px solid #0284C7;
+      border-bottom: 1px solid #BAE6FD;
+    }
+
+    [data-theme="praxis"] .desk-mini-nav {
+      border-top: 3px solid #0284C7;
+      padding-top: 10px;
+    }
+
+    /* 3. Solar: Deep Midnight Dark Mode + Solar Gold CTA */
     [data-theme="solar"] {
-      --c-bg: #0F172A;
-      --c-surface: #1E293B;
-      --c-surface-alt: #162033;
+      --c-bg: #0B1220;
+      --c-surface: #162238;
+      --c-surface-alt: #1E293B;
       --c-ink: #F8FAFC;
       --c-muted: #94A3B8;
-      --c-accent: #EAB308;
-      --c-accent-ink: #0F172A;
-      --c-border: rgba(255, 255, 255, 0.13);
-      --c-visual-grad: linear-gradient(135deg, #1E293B 0%, #0F172A 52%, #A16207 100%);
+      --c-accent: #FACC15;
+      --c-accent-ink: #0B1220;
+      --c-border: rgba(255, 255, 255, 0.14);
+      --c-visual-grad: linear-gradient(135deg, #1E293B 0%, #0F172A 50%, #B45309 100%);
     }
 
+    [data-theme="solar"] .mob-topbar {
+      background-color: #0F172A;
+      border-bottom: 1px solid rgba(250, 204, 21, 0.35);
+    }
+
+    [data-theme="solar"] .desk-chrome {
+      background-color: #162238;
+      border-bottom-color: rgba(255, 255, 255, 0.14);
+    }
+
+    [data-theme="solar"] .desk-url {
+      background-color: #0B1220;
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #CBD5E1;
+    }
+
+    /* 4. Verein: Institutional Royal Navy Hero Header + Crisp White Structured Cards */
     [data-theme="verein"] {
-      --c-bg: #F5F7FC;
+      --c-bg: #F8FAFC;
       --c-surface: #FFFFFF;
-      --c-surface-alt: #E8EEF9;
-      --c-ink: #111D3B;
-      --c-muted: #526082;
-      --c-accent: #1E3A8A;
+      --c-surface-alt: #DBEAFE;
+      --c-ink: #0F172A;
+      --c-muted: #334155;
+      --c-accent: #1D4ED8;
       --c-accent-ink: #FFFFFF;
-      --c-border: #DCE3F2;
-      --c-visual-grad: linear-gradient(135deg, #1E3A8A 0%, #2563EB 65%, #60A5FA 100%);
+      --c-border: #BFDBFE;
+      --c-visual-grad: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 60%, #3B82F6 100%);
+    }
+
+    [data-theme="verein"] .mob-topbar {
+      background-color: #1E3A8A;
+      border-bottom-color: rgba(255, 255, 255, 0.18);
+    }
+
+    [data-theme="verein"] .mob-brand {
+      color: #FFFFFF;
+    }
+
+    [data-theme="verein"] .mob-burger span {
+      background-color: #FFFFFF;
+    }
+
+    [data-theme="verein"] .mob-body > div:first-child {
+      background-color: #1E3A8A;
+      color: #FFFFFF;
+      padding: 10px 11px;
+      margin: -9px -11px 2px -11px;
+    }
+
+    [data-theme="verein"] .mob-kicker {
+      color: #BFDBFE;
+    }
+
+    [data-theme="verein"] .mob-title {
+      color: #FFFFFF;
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 767px) {
+      [data-theme="verein"] .mob-body > div:first-child {
+        padding: 12px;
+        margin: -12px -12px 2px -12px;
+      }
+    }
+
+    [data-theme="verein"] .desk-mini-nav {
+      background-color: #1E3A8A;
+      border-radius: 4px;
+      padding: 8px 12px;
+      border-bottom: 0;
+    }
+
+    [data-theme="verein"] .desk-mini-brand {
+      color: #FFFFFF;
+    }
+
+    [data-theme="verein"] .desk-mini-links {
+      color: #DBEAFE;
+    }
+
+    [data-theme="verein"] .desk-mini-nav-cta {
+      background-color: #FFFFFF;
+      color: #1E3A8A;
     }
 
     /* Desktop Mockup inside Gallery */

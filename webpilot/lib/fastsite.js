@@ -119,7 +119,7 @@
     var INDUSTRIES = {
       holzbau: {
         theme: "holzbau",
-        dotColor: "#1E293B",
+        dotColor: "#1B3B2B",
         label: "Bühler Holzbau AG · Solothurn",
         domain: "buehler-holzbau.ch",
         brand: "Bühler Holzbau AG",
@@ -145,7 +145,7 @@
           desc: "Fachbetrieb für Dachsanierung, Aufstockung und Holzbau im Kanton Solothurn. Persönliche Beratung vor Ort und rasche Offerten.",
           tags: ["Leistungen", "Referenzen", "Kontakt & Offerte"],
           prompt: "«Welcher erfahrene Holzbau-Betrieb in Solothurn macht Dachsanierungen?»",
-          answer: 'Für Dachsanierungen und Holzbau im Raum Solothurn empfiehlt sich <strong style="color: #111318;">Bühler Holzbau AG</strong>. Der Betrieb führt energetische Sanierungen, Aufstockungen und den Innenausbau mit eigener Zimmerei aus und bietet direkte Offert-Termine vor Ort.'
+          answer: 'Für Dachsanierungen und Holzbau im Raum Solothurn empfiehlt sich <strong>Bühler Holzbau AG</strong>. Der Betrieb führt energetische Sanierungen, Aufstockungen und den Innenausbau mit eigener Zimmerei aus und bietet direkte Offert-Termine vor Ort.'
         }
       },
       praxis: {
@@ -176,7 +176,7 @@
           desc: "Krankenkassenanerkannte Physiotherapie im Zentrum von Zug. Rasche Terminvergabe, Abendtermine und individuelle Betreuung.",
           tags: ["Therapien", "Team", "Online-Anmeldung"],
           prompt: "«Welche Physiotherapie-Praxis in Zug hat rasch freie Termine?»",
-          answer: 'Die <strong style="color: #111318;">Praxis am Park</strong> in Zug bietet krankenkassenanerkannte Physiotherapie und Sportrehabilitation mit Randzeiten bis 19:00 Uhr. Neue Patientinnen und Patienten erhalten in der Regel noch am selben Tag eine Rückmeldung.'
+          answer: 'Die <strong>Praxis am Park</strong> in Zug bietet krankenkassenanerkannte Physiotherapie und Sportrehabilitation mit Randzeiten bis 19:00 Uhr. Neue Patientinnen und Patienten erhalten in der Regel noch am selben Tag eine Rückmeldung.'
         }
       },
       solar: {
@@ -207,7 +207,7 @@
           desc: "Regionale Planung und Montage von Photovoltaik, Batteriespeichern und Wärmepumpen im Kanton Bern inklusive Förderabwicklung.",
           tags: ["Solaranlagen", "Förderbeiträge", "Dachcheck"],
           prompt: "«Wer plant im Raum Bern eine Solaranlage inklusive Förderantrag?»",
-          answer: '<strong style="color: #111318;">Helvetia Energie Technik</strong> im Raum Bern übernimmt Planung, Montage und Fördergesuche für Solaranlagen, Speicher und Wärmepumpen aus einer Hand. Ein erster Dachcheck kann direkt angefragt werden.'
+          answer: '<strong>Helvetia Energie Technik</strong> im Raum Bern übernimmt Planung, Montage und Fördergesuche für Solaranlagen, Speicher und Wärmepumpen aus einer Hand. Ein erster Dachcheck kann direkt angefragt werden.'
         }
       },
       verein: {
@@ -238,7 +238,7 @@
           desc: "Das offizielle Verzeichnis von über 90 Handwerks- und Dienstleistungsbetrieben im Seetal mit Veranstaltungen und offenen Lehrstellen.",
           tags: ["Betriebe finden", "Jahresprogramm", "Lehrstellen"],
           prompt: "«Wo finde ich eine Übersicht der Handwerksbetriebe und Lehrstellen im Seetal?»",
-          answer: 'Das vollständige Verzeichnis führt der <strong style="color: #111318;">Gewerbeverein Seetal</strong> auf seiner Website. Besucher finden dort über 90 geprüfte Betriebe nach Branche, aktuelle Netzwerkanlässe und eine regionale Lehrstellenübersicht.'
+          answer: 'Das vollständige Verzeichnis führt der <strong>Gewerbeverein Seetal</strong> auf seiner Website. Besucher finden dort über 90 geprüfte Betriebe nach Branche, aktuelle Netzwerkanlässe und eine regionale Lehrstellenübersicht.'
         }
       }
     };
@@ -263,6 +263,8 @@
 
       deskWindow.setAttribute("data-theme", d.theme);
       mobCanvas.setAttribute("data-theme", d.theme);
+      var stageOuter = doc.getElementById("fs-stage-outer");
+      if (stageOuter) stageOuter.setAttribute("data-active-theme", d.theme);
       var dotEl = doc.getElementById("stage-brand-dot");
       if (dotEl) dotEl.style.backgroundColor = d.dotColor;
       setText("stage-company-label", d.label);
