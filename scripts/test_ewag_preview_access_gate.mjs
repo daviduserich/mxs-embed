@@ -314,6 +314,10 @@ for (const regH of [
 // 10. Live-Domain Perimeter holz-susi.ch (1:1 Original)
 const susiWww = await runReq('https://www.holz-susi.ch/impressum.html?utm=1');
 ok(susiWww.status === 301 && susiWww.headers.get('Location') === 'https://holz-susi.ch/impressum.html?utm=1', 'www.holz-susi.ch -> 301 apex');
+const susiNoDash = await runReq('https://holzsusi.ch/');
+ok(susiNoDash.status === 301 && susiNoDash.headers.get('Location') === 'https://holz-susi.ch/', 'holzsusi.ch -> 301 holz-susi.ch');
+const susiWwwNoDash = await runReq('https://www.holzsusi.ch/impressum.html');
+ok(susiWwwNoDash.status === 301 && susiWwwNoDash.headers.get('Location') === 'https://holz-susi.ch/impressum.html', 'www.holzsusi.ch -> 301 holz-susi.ch');
 for (const p of ['/', '/impressum.html', '/datenschutz.html', '/robots.txt', '/sitemap.xml', '/fonts/comfortaa.css']) {
   const r = await runReq(`https://holz-susi.ch${p}`);
   ok(r.status === 200, `holz-susi.ch${p} -> 200 (got ${r.status})`);

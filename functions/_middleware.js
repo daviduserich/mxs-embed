@@ -862,8 +862,13 @@ async function handleRequestCore(context) {
     return Response.redirect(`https://fastsite.ch${url.pathname}${url.search}`, 301);
   }
 
-  // -0.4. Kanonische 301-Weiterleitung www.holz-susi.ch -> https://holz-susi.ch
-  if (hostname === 'www.holz-susi.ch') {
+  // -0.4. Kanonische 301-Weiterleitung www.holz-susi.ch / holzsusi.ch / www.holzsusi.ch -> https://holz-susi.ch
+  const HOLZ_SUSI_REDIRECT_HOSTS = new Set([
+    'www.holz-susi.ch',
+    'holzsusi.ch',
+    'www.holzsusi.ch'
+  ]);
+  if (HOLZ_SUSI_REDIRECT_HOSTS.has(hostname)) {
     return Response.redirect(`https://holz-susi.ch${url.pathname}${url.search}`, 301);
   }
 
