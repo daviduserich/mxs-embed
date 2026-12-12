@@ -55,15 +55,7 @@ Allow: /
 Disallow: /cockpit.html
 Disallow: /cockpit
 
-User-agent: Claude-Web
-Allow: /
-Disallow: /cockpit.html
-Disallow: /cockpit
 
-User-agent: anthropic-ai
-Allow: /
-Disallow: /cockpit.html
-Disallow: /cockpit
 
 User-agent: Google-Extended
 Allow: /

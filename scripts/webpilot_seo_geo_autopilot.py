@@ -2952,7 +2952,7 @@ def generate_sitemap_xml(profile: dict, pages_intel: list[dict], iso_now: str) -
 def generate_robots_txt(profile: dict) -> str:
     """
     Generiert /robots.txt mit expliziter Freigabe für Googlebot und alle KI-Such-Bots
-    (inkl. Content-Signal gemäss isitagentready.com & Claude/Perplexity/Anthropic-User-Agents).
+    (inkl. Content-Signal gemäss isitagentready.com & Claude/Perplexity-User-Agents).
     """
     base_url = profile["public_base_url"]
     bots = [
@@ -2967,8 +2967,6 @@ def generate_robots_txt(profile: dict) -> str:
         "ClaudeBot",
         "Claude-SearchBot",
         "Claude-User",
-        "Claude-Web",
-        "anthropic-ai",
         "Google-Extended",
         "Applebot-Extended",
     ]
