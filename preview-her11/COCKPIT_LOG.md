@@ -234,3 +234,4 @@
 - `2026-12-12 21:16:49` · **🗑️ Bild gelöscht:** `professionelles-portraet-mit-her11-anstecker.png` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-her11] delete unused image professionelles-portraet-mit-her11-anstecker.png [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-12 21:16:52` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (165.7 ms).
 - `2026-12-12 21:16:57` · **🖼️ Foto hochgeladen:** `her11-jennyettle.png` (1923.9 KB) | Bereit für 1-Klick-Tausch | 🚀 Commit `feat(assets): [preview-her11] upload image her11-jennyettle.png (1923.9 KB) [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-12 21:23:13` · **🗑️ Bild gelöscht:** `her11-jennyettle.png` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-her11] delete unused image her11-jennyettle.png [by:jenny@je-mi.com|agency_owner]`
