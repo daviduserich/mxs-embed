@@ -241,3 +241,5 @@
 - `2026-12-12 21:24:40` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (164.7 ms).
 - `2026-12-12 21:24:45` · **🖼️ Foto hochgeladen:** `portrait-her11-melanie-lioi.png` (1990.0 KB) | Bereit für 1-Klick-Tausch | 🚀 Commit `feat(assets): [preview-her11] upload image portrait-her11-melanie-lioi.png (1990.0 KB) [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-12 21:25:06` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (165.2 ms).
+- `2026-12-12 21:25:08` · **⚡ Sektion aktualisiert:** `[ber-uns]` in `ueber-uns.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [ber-uns] in ueber-uns.html at 2026-12-12 21:25:06 [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-12 22:28:09` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (168.6 ms).
