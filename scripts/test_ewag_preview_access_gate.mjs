@@ -53,6 +53,13 @@ const MOCK_EXISTING_ASSETS = new Set([
   '/preview-hochuli-modern/images/logo.png',
   '/preview-hochuli/index.html',
   '/hochuli-zimmermann/index.html',
+  '/preview-holz-susi-original/index.html',
+  '/preview-holz-susi-original/impressum.html',
+  '/preview-holz-susi-original/datenschutz.html',
+  '/preview-holz-susi-original/404.html',
+  '/preview-holz-susi-original/robots.txt',
+  '/preview-holz-susi-original/sitemap.xml',
+  '/preview-holz-susi-original/fonts/comfortaa.css',
 ]);
 
 function makeMockAssets() {
@@ -302,6 +309,28 @@ for (const regH of [
 ]) {
   const r = await runReq(regH);
   ok(r.status === 200, `Hochuli Regression ${regH} -> 200 (got ${r.status})`);
+}
+
+// 10. Live-Domain Perimeter holz-susi.ch (1:1 Original)
+const susiWww = await runReq('https://www.holz-susi.ch/impressum.html?utm=1');
+ok(susiWww.status === 301 && susiWww.headers.get('Location') === 'https://holz-susi.ch/impressum.html?utm=1', 'www.holz-susi.ch -> 301 apex');
+for (const p of ['/', '/impressum.html', '/datenschutz.html', '/robots.txt', '/sitemap.xml', '/fonts/comfortaa.css']) {
+  const r = await runReq(`https://holz-susi.ch${p}`);
+  ok(r.status === 200, `holz-susi.ch${p} -> 200 (got ${r.status})`);
+}
+for (const [oldPath, target] of [
+  ['/main', 'https://holz-susi.ch/'],
+  ['/main/', 'https://holz-susi.ch/'],
+  ['/hello-world/', 'https://holz-susi.ch/'],
+  ['/category/uncategorized/', 'https://holz-susi.ch/'],
+  ['/wp-sitemap.xml', 'https://holz-susi.ch/sitemap.xml'],
+]) {
+  const r = await runReq(`https://holz-susi.ch${oldPath}`);
+  ok(r.status === 301 && r.headers.get('Location') === target, `holz-susi.ch${oldPath} -> 301 ${target}`);
+}
+for (const blk of ['/cockpit.html', '/cockpit', '/company.json', '/config.json', '/bilder.json', '/login', '/partner/', '/preview-holz-susi-original/', '/api/contact', '/../etc/passwd']) {
+  const r = await runReq(`https://holz-susi.ch${blk}`);
+  ok(r.status === 404, `holz-susi.ch${blk} -> 404 (got ${r.status})`);
 }
 
 console.log(`ALL_MIDDLEWARE_GATE_TESTS_PASS: ${passed} assertions passed.`);

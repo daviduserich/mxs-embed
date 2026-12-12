@@ -862,6 +862,11 @@ async function handleRequestCore(context) {
     return Response.redirect(`https://fastsite.ch${url.pathname}${url.search}`, 301);
   }
 
+  // -0.4. Kanonische 301-Weiterleitung www.holz-susi.ch -> https://holz-susi.ch
+  if (hostname === 'www.holz-susi.ch') {
+    return Response.redirect(`https://holz-susi.ch${url.pathname}${url.search}`, 301);
+  }
+
   // 0. Kontaktformular-Edge-Relay (/api/contact -> GCF_contact_form)
   if (url.pathname === '/api/contact') {
     if (context.request.method === 'OPTIONS') {
@@ -1075,6 +1080,111 @@ async function handleRequestCore(context) {
           status: response.status,
           headers: newHeaders
         });
+      }
+    }
+    return response;
+  }
+
+  // 1b-susi. Hostname: holz-susi.ch (Fail-Closed Live-Perimeter -> /preview-holz-susi-original/* ohne Cockpit/Previews/API)
+  if (hostname === 'holz-susi.ch') {
+    let decodedPath = url.pathname || '/';
+    try {
+      decodedPath = decodeURIComponent(decodedPath);
+    } catch {
+      return serveTenant404(context, 'preview-holz-susi-original', url, '/');
+    }
+    if (decodedPath.includes('\x00') || decodedPath.includes('\\')) {
+      return serveTenant404(context, 'preview-holz-susi-original', url, '/');
+    }
+    const rawSegments = decodedPath.split('/').filter(Boolean);
+    if (rawSegments.some((seg) => seg === '.' || seg === '..')) {
+      return serveTenant404(context, 'preview-holz-susi-original', url, '/');
+    }
+    const normPath = decodedPath.replace(/\/{2,}/g, '/') || '/';
+    const lowerPath = normPath.toLowerCase();
+
+    if (
+      lowerPath === '/api' ||
+      lowerPath.startsWith('/api/') ||
+      lowerPath.startsWith('/preview-') ||
+      lowerPath.startsWith('/sites/') ||
+      lowerPath === '/webpilot' ||
+      lowerPath.startsWith('/webpilot/') ||
+      lowerPath === '/login' ||
+      lowerPath.startsWith('/login/') ||
+      lowerPath.startsWith('/login.') ||
+      lowerPath === '/partner' ||
+      lowerPath.startsWith('/partner/') ||
+      lowerPath.includes('cockpit') ||
+      lowerPath.endsWith('.json') ||
+      lowerPath === '/bilder_verzeichnis.md'
+    ) {
+      return serveTenant404(context, 'preview-holz-susi-original', url, '/');
+    }
+
+    if (
+      lowerPath === '/main' ||
+      lowerPath === '/main/' ||
+      lowerPath === '/hello-world' ||
+      lowerPath === '/hello-world/' ||
+      lowerPath === '/category/uncategorized' ||
+      lowerPath === '/category/uncategorized/'
+    ) {
+      return Response.redirect('https://holz-susi.ch/', 301);
+    }
+    if (lowerPath === '/wp-sitemap.xml') {
+      return Response.redirect('https://holz-susi.ch/sitemap.xml', 301);
+    }
+
+    const relPath = normPath === '' ? '/' : normPath;
+    const targetPath = relPath === '/' ? '/preview-holz-susi-original/' : `/preview-holz-susi-original${relPath.startsWith('/') ? relPath : `/${relPath}`}`;
+    const rewriteUrl = new URL(targetPath, url.origin);
+    rewriteUrl.search = url.search;
+    const resolvedAssetPath = rewriteUrl.pathname;
+
+    if (
+      rewriteUrl.origin !== url.origin ||
+      !resolvedAssetPath.startsWith('/preview-holz-susi-original/') ||
+      resolvedAssetPath.toLowerCase().includes('cockpit') ||
+      resolvedAssetPath.toLowerCase().endsWith('.json')
+    ) {
+      return serveTenant404(context, 'preview-holz-susi-original', url, '/');
+    }
+
+    const response = await context.env.ASSETS.fetch(new Request(rewriteUrl, context.request));
+    if (response.status === 404) {
+      return serveTenant404(context, 'preview-holz-susi-original', url, '/');
+    }
+
+    if ([301, 302, 307, 308].includes(response.status)) {
+      const loc = response.headers.get('location');
+      if (loc) {
+        let cleanLoc = loc;
+        if (cleanLoc.startsWith('/preview-holz-susi-original')) {
+          cleanLoc = cleanLoc.replace(/^\/preview-holz-susi-original/, '') || '/';
+        } else {
+          try {
+            const locUrl = new URL(cleanLoc, url.origin);
+            if (locUrl.origin === url.origin && locUrl.pathname.startsWith('/preview-holz-susi-original')) {
+              locUrl.pathname = locUrl.pathname.replace(/^\/preview-holz-susi-original/, '') || '/';
+              cleanLoc = locUrl.toString();
+            }
+          } catch {}
+        }
+        if (cleanLoc !== loc) {
+          const newHeaders = new Headers(response.headers);
+          newHeaders.set('location', cleanLoc);
+          return new Response(response.body, { status: response.status, headers: newHeaders });
+        }
+      }
+    }
+
+    if (response.status === 200 && url.pathname !== '/404.html' && !url.pathname.endsWith('/404.html')) {
+      const ct = (response.headers.get('content-type') || '').toLowerCase();
+      if (ct.includes('text/html')) {
+        const newHeaders = new Headers(response.headers);
+        appendDiscoveryLinkHeader(newHeaders, '');
+        return new Response(response.body, { status: response.status, headers: newHeaders });
       }
     }
     return response;

@@ -1119,6 +1119,8 @@ def _resolve_public_base_url(site_dir: Path) -> str:
         return "https://fastsite.ch/"
     if folder == "mxs-talent":
         return "https://mxs-talent-solutions.com/"
+    if folder == "preview-holz-susi-original":
+        return "https://holz-susi.ch/"
     pub_slug = PUBLIC_SLUG_MAP.get(folder)
     if not pub_slug:
         clean = folder[len("preview-"):] if folder.startswith("preview-") else folder

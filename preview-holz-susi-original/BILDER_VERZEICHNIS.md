@@ -5,7 +5,7 @@
 > **Lokaler Ordner (VPS & Git):** `preview-holz-susi-original/`  
 > **Cloudflare-Basis-URL:** [vorschau.magnet-xs.ch/holz-susi-original/](https://vorschau.magnet-xs.ch/holz-susi-original/)  
 > **Bestand:** **63 Assets** (15.83 MB gesamt) · **🟢 60 aktiv im HTML** · **⚪ 3 frei im Bild-Pool** · **Externe Hotlinks: 0**  
-> **Letzte Aktualisierung:** 24.11.2026 11:15 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
+> **Letzte Aktualisierung:** 10.12.2026 22:33 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
 
 ---
 
