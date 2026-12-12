@@ -181,7 +181,7 @@ SITE_SEO_PROFILES = {
         "postal_code": "4800",
         "street_address": "Vordere Hauptgasse 104",
         "phone": "+41 62 511 21 05",
-        "email": "info@magnet-xs.ch",
+        "email": "info@fastsite.ch",
         "uid": "",
         "source_url": "https://fastsite.ch/",
         "hero_image": "images/hero.jpg",
