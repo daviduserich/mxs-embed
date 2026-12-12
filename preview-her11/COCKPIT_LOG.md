@@ -228,3 +228,5 @@
 - `2026-12-11 08:44:46` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (236.7 ms).
 - `2026-12-11 08:44:46` · **Farben, Menü & KI-Design gespeichert:** `Individuelle Konfiguration` + 7 Menüpunkte (underline) auf allen Unterseiten (6 Dateien) aktiviert.
 - `2026-12-12 21:00:47` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (191.0 ms).
+- `2026-12-12 21:00:53` · **🖼️ Foto hochgeladen:** `professionelles-portraet-mit-her11-anstecker-1.png` (1941.5 KB) | Bereit für 1-Klick-Tausch | 🚀 Commit `feat(assets): [preview-her11] upload image professionelles-portraet-mit-her11-anstecker-1.png (1941.5 KB) [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-12 21:00:59` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (167.1 ms).
