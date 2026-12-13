@@ -280,3 +280,5 @@
 - `2026-12-13 22:14:39` · **⚡ Sektion aktualisiert:** `[footer]` in `mach-mit.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [footer] in mach-mit.html at 2026-12-13 22:14:36 [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-13 22:18:10` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (278.6 ms).
 - `2026-12-13 22:18:15` · **🖼️ Foto hochgeladen:** `her11-logo-master-fresch-mint-letzte.png` (236.8 KB) | Bereit für 1-Klick-Tausch | 🚀 Commit `feat(assets): [preview-her11] upload image her11-logo-master-fresch-mint-letzte.png (236.8 KB) [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-13 22:18:24` · **🗑️ Bild gelöscht:** `her11-athletinnen-im-rampenlicht.png` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-her11] delete unused image her11-athletinnen-im-rampenlicht.png [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-13 22:18:39` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (266.7 ms).
