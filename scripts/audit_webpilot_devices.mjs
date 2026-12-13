@@ -322,6 +322,10 @@ const COCKPIT_STATES = [
     id: 'state_draft_panel',
     label: 'draft-panel',
     activeScopeSelector: '#acp-draft-panel',
+    shouldAudit: () => {
+      const w = document.getElementById('acp-draft-widget');
+      return Boolean(w && window.getComputedStyle(w).display !== 'none');
+    },
     open: () => {
       const p = document.getElementById('acp-draft-panel');
       if (p && !p.classList.contains('is-open') && typeof window.acpToggleMenu === 'function') {
@@ -1048,6 +1052,10 @@ async function main() {
     if (relPage.endsWith('cockpit.html')) {
       const clientPrefix = relPage.split('/')[0];
       for (const state of COCKPIT_STATES) {
+        if (typeof state.shouldAudit === 'function') {
+          const canRun = await page.evaluate(state.shouldAudit);
+          if (!canRun) continue;
+        }
         for (const zone of SYSTEM_EYES_ZONES) {
           await page.setViewportSize({ width: zone.width, height: zone.height });
           await page.evaluate(state.open);

@@ -483,9 +483,24 @@ def _insert_before_tag(html_text: str, tag_name: str, snippet: str, fallback_sta
     return html_text + "\n" + snippet
 
 
+_SEO_AUTOPILOT_BLOCK_RE = re.compile(
+    r"<!-- WP-SEO-(?:GEO-)?AUTOPILOT-START -->[\s\S]*?<!-- WP-SEO-(?:GEO-)?AUTOPILOT-END -->",
+    flags=re.IGNORECASE,
+)
+
+
+def _strip_seasonal_styles_inside_seo_autopilot(html_text: str) -> str:
+    """Entfernt versehentlich innerhalb der SEO-Autopilot-Marker platzierte Seasonal-Styles zur Neuplatzierung vor </head>."""
+    def _clean_block(m: re.Match) -> str:
+        blk = _STYLE_BLOCK_RE.sub("", m.group(0))
+        blk = _CORE_STYLE_BLOCK_RE.sub("", blk)
+        return blk
+    return _SEO_AUTOPILOT_BLOCK_RE.sub(_clean_block, html_text)
+
+
 def ensure_seasonal_runtime_assets(html_text: str) -> str:
     """Injiziert/aktualisiert Seasonal CSS & Runtime JS idempotent ohne Custom-Stile zu zerstoeren."""
-    working = html_text
+    working = _strip_seasonal_styles_inside_seo_autopilot(html_text)
     has_custom_stoerer = _has_custom_stoerer_css_outside_seasonal(working)
 
     if has_custom_stoerer:

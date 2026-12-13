@@ -2426,13 +2426,26 @@ def inject_head_seo_geo(
 
     head_open, head_inner, head_close = head_m.group(1), head_m.group(2), head_m.group(3)
 
-    # Entferne früheren Autopilot-Block sowie lose Duplikat-Tags (robots, geo.*, canonical, og:*, twitter:*, ld+json, modern-web)
-    head_inner = re.sub(
+    # Seasonal-Styles aus einem eventuell umschliesenden Autopilot-Block retten (nie loeschen)
+    seo_block_re = re.compile(
         r"\s*<!-- WP-SEO-(?:GEO-)?AUTOPILOT-START -->[\s\S]*?<!-- WP-SEO-(?:GEO-)?AUTOPILOT-END -->\s*",
-        "\n",
-        head_inner,
         flags=re.I,
     )
+    seasonal_style_re = re.compile(
+        r"<style\b[^>]*\bid=([\"\'])(wp-seasonal(?:-core)?-style)\1[^>]*>[\s\S]*?</style>",
+        flags=re.I,
+    )
+    preserved_seasonal_styles = []
+    seen_seasonal_ids = set()
+    for blk_m in seo_block_re.finditer(head_inner):
+        for st_m in seasonal_style_re.finditer(blk_m.group(0)):
+            sid = st_m.group(2).lower()
+            if sid not in seen_seasonal_ids:
+                seen_seasonal_ids.add(sid)
+                preserved_seasonal_styles.append((sid, st_m.group(0).strip()))
+
+    # Entferne früheren Autopilot-Block sowie lose Duplikat-Tags (robots, geo.*, canonical, og:*, twitter:*, ld+json, modern-web)
+    head_inner = seo_block_re.sub("\n", head_inner)
     head_inner = re.sub(
         r'\s*<style\b[^>]*\bid=(["\'])wp-modern-web-css\1[^>]*>[\s\S]*?</style>\s*',
         "\n",
@@ -2811,7 +2824,11 @@ def inject_head_seo_geo(
     ])
 
     injected_block = "\n" + "\n".join(meta_lines) + "\n"
-    new_head = head_open + head_inner.rstrip() + injected_block + head_close
+    preserved_tail = ""
+    for sid, style_html in preserved_seasonal_styles:
+        if not re.search(rf"<style\b[^>]*\bid=([\"\']){re.escape(sid)}\1", head_inner, flags=re.I):
+            preserved_tail += f"  {style_html}\n"
+    new_head = head_open + head_inner.rstrip() + injected_block + preserved_tail + head_close
     return html_text[:head_m.start()] + new_head + html_text[head_m.end():]
 
 

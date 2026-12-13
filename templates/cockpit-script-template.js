@@ -1432,7 +1432,7 @@ function acpRenderImagesGrid() {
         '<div class="acp-card-actions">' +
           primaryBtnHtml +
           '<button type="button" class="btn-card-copy" data-rel="' + escRel + '" onclick="acpCopyImagePath(this.getAttribute(\'data-rel\'))" title="Pfad in die Zwischenablage kopieren">Pfad</button>' +
-          '<button type="button" class="btn-card-delete ' + (img.is_used ? 'is-disabled' : '') + '" data-rel="' + escRel + '" data-name="' + escFile + '" data-used="' + (img.is_used ? '1' : '0') + '" onclick="acpDeleteImage(this.getAttribute(\'data-rel\'), this.getAttribute(\'data-name\'), this.getAttribute(\'data-used\')===\'1\')" title="' + (img.is_used ? 'Im Einsatz, kann nicht gelöscht werden' : 'Foto aus Pool & Cloudflare löschen') + '">×</button>' +
+          '<button type="button" class="btn-card-delete ' + (img.is_used ? 'is-disabled' : '') + '" data-rel="' + escRel + '" data-name="' + escFile + '" data-used="' + (img.is_used ? '1' : '0') + '" onclick="acpDeleteImage(this.getAttribute(\'data-rel\'), this.getAttribute(\'data-name\'), this.getAttribute(\'data-used\')===\'1\')" title="' + (img.is_used ? 'Im Einsatz, kann nicht gelöscht werden' : 'Foto dauerhaft löschen') + '">×</button>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -1640,7 +1640,7 @@ function acpDeleteImage(relPath, filename, isUsed) {
     return;
   }
 
-  var confirmed = confirm("Möchtest du das Foto '" + filename + "' wirklich löschen?\n\nEs wird dauerhaft aus dem Bilder-Pool, dem lokalen Ordner und von Cloudflare Pages entfernt.");
+  var confirmed = confirm("Möchtest du das Foto '" + filename + "' wirklich löschen?\n\nEs wird dauerhaft aus dem Bilder-Pool, dem lokalen Ordner und dem Website-Speicher entfernt.");
   if (!confirmed) return;
 
   var statusBox = document.getElementById("acp-upload-status");
@@ -2344,7 +2344,7 @@ function acpUploadVideoFile(file) {
         throw new Error("Keine gültige Upload-URL vom Server erhalten.");
       }
       acpActiveVideoUid = data.uid;
-      if (progLabel) progLabel.textContent = "Video '" + file.name + "' wird direkt zu Cloudflare Stream übertragen...";
+      if (progLabel) progLabel.textContent = "Video '" + file.name + "' wird in die Video-Bibliothek hochgeladen...";
 
       var formData = new FormData();
       formData.append("file", file);
@@ -2371,12 +2371,12 @@ function acpUploadVideoFile(file) {
           if (progWrap) progWrap.classList.remove("is-active");
           if (inputEl) inputEl.value = "";
           if (titleInp) titleInp.value = "";
-          acpShowToast("Video hochgeladen! Verarbeitung bei Cloudflare Stream läuft...");
+          acpShowToast("Video hochgeladen! Video-Optimierung läuft...");
           acpRefreshVideos(false, finishedUid);
           acpStartVideoEncodingPoller(finishedUid);
         } else {
           acpAbortVideoUpload(true);
-          acpShowMediaError("video", "Direkt-Upload zu Cloudflare Stream fehlgeschlagen (HTTP " + xhr.status + ").");
+          acpShowMediaError("video", "Video-Upload fehlgeschlagen (HTTP " + xhr.status + ").");
         }
       };
 
@@ -2408,7 +2408,7 @@ function acpDeleteVideo(uid, title, isUsed) {
     acpShowMediaError("video", "Löschen verweigert: Das Video '" + title + "' ist aktuell auf deiner Website eingebettet.");
     return;
   }
-  var confirmed = confirm("Möchtest du das Video '" + title + "' wirklich dauerhaft von Cloudflare Stream löschen?");
+  var confirmed = confirm("Möchtest du das Video '" + title + "' wirklich dauerhaft aus der Video-Bibliothek löschen?");
   if (!confirmed) return;
 
   fetch("/api/publish-career/delete-video", {
@@ -2974,7 +2974,7 @@ function acpExecuteDirectSwap() {
   var cleanNew = (acpSelectedSwapImage.filename || '').split('?')[0].trim();
   acpLog("swap", "Tauschziel im Inserat gewählt: " + cleanOld + " → " + cleanNew, "Datei: " + activeFile + " · Slot: " + acpTargetSwapSlot.slot);
 
-  acpShowToast('<strong>Bildtausch gestartet:</strong> Tausche ' + cleanOld + ' → ' + cleanNew + '...<br><small>Cloudflare Pages aktualisiert den Edge-Cache...</small>', 8000);
+  acpShowToast('<strong>Bildtausch gestartet:</strong> Tausche ' + cleanOld + ' → ' + cleanNew + '...<br><small>Website wird aktualisiert...</small>', 8000);
 
   var swapClientSlug = acpResolveActiveClientSlug();
   if (!swapClientSlug) { acpShowToast('Mandanten-Kennung ungültig – Bildtausch blockiert.'); if (btn) { btn.disabled = false; btn.textContent = 'Bild jetzt tauschen'; } return; }
@@ -2988,7 +2988,7 @@ function acpExecuteDirectSwap() {
     context: acpTargetSwapSlot.context || ""
   };
 
-  acpLog("info", "Sende Tausch an VPS (swap-image)...", "Mandant: " + (payload.client || "") + " · " + cleanOld + " → " + cleanNew);
+  acpLog("info", "Speichere Bildtausch...", "Mandant: " + (payload.client || "") + " · " + cleanOld + " → " + cleanNew);
   fetch("/api/publish-career/swap-image", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -3325,6 +3325,10 @@ window.addEventListener("message", function(e) {
 });
 
 function acpToggleMenu() {
+  if ((document.documentElement && document.documentElement.classList.contains("acp-website-studio")) ||
+      (document.body && document.body.classList.contains("acp-website-studio"))) {
+    return;
+  }
   acpMenuOpen = !acpMenuOpen;
   var panel = document.getElementById("acp-draft-panel");
   if (panel) panel.classList.toggle("is-open", acpMenuOpen);
@@ -3436,19 +3440,24 @@ function checkEnvironmentAndRender() {
   var onlineBtn = document.getElementById("acp-online-btn");
   var studioTitle = (typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.studio_title) ? ACP_CLIENT_PROFILE.studio_title : "FASTSITE STUDIO";
   var isWebsiteStudio = (studioTitle.indexOf("FASTSITE") !== -1 || studioTitle.indexOf("WEBPILOT") !== -1 || (typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.is_website_studio));
+  var pillText = isWebsiteStudio ? "Studio" : "Karriere-Studio";
 
-  if (badgeLabel) badgeLabel.textContent = studioTitle;
-  if (brandBadge) brandBadge.title = studioTitle + (isOnline ? " (Online auf Cloudflare Pages)" : " (Lokal)");
+  if (badgeLabel) badgeLabel.textContent = pillText;
+  if (brandBadge) brandBadge.title = "FastSite " + pillText + (isOnline ? " (Online)" : " (Lokal)");
   if (acpIsLightMode()) {
     document.documentElement.classList.add("acp-cockpit-light-mode");
     if (document.body) document.body.classList.add("acp-cockpit-light-mode");
-    if (badgeLabel) badgeLabel.textContent = "KUNDEN-COCKPIT LIGHT · TEXT-REDAKTION";
-    if (brandBadge) brandBadge.title = "Kunden-Cockpit Light · Reine Text-Redaktion";
+    if (badgeLabel) badgeLabel.textContent = "Kunden-Studio";
+    if (brandBadge) brandBadge.title = "FastSite Kunden-Studio";
     var previewTabLbl = document.querySelector("#acp-btn-open-preview-tab .nav-label");
     if (previewTabLbl) previewTabLbl.textContent = "Live-Seite öffnen";
   }
 
   if (isWebsiteStudio) {
+    document.documentElement.classList.add("acp-website-studio");
+    if (document.body) document.body.classList.add("acp-website-studio");
+    var draftWidget = document.getElementById("acp-draft-widget");
+    if (draftWidget) draftWidget.style.display = "none";
     var pickerHeader = document.querySelector(".acp-dropdown-header span:first-child");
     if (pickerHeader) pickerHeader.innerHTML = 'Seite auswählen (<span id="dropdown-count">' + ACP_STELLEN.length + '</span>)';
     var navDir = document.querySelector(".acp-nav-btn-directory .nav-label");
@@ -5292,7 +5301,7 @@ function acpSubmitReplaceSection() {
     applyBtn.innerHTML = "<span>Speichere &amp; Edge CDN synchronisieren...</span>";
   }
 
-  acpRenderAirbagStatusMessage(status, "warn", "Airbag grün:", "Prüfe Hash & sende Sektion [" + targetSecId + "] an Cloudflare Edge CDN...");
+  acpRenderAirbagStatusMessage(status, "warn", "Airbag grün:", "Prüfe Hash & sende Sektion [" + targetSecId + "] auf die Website...");
 
   var ensureHashPromise = acpSectionBaseHashes[hashKey]
     ? Promise.resolve(acpSectionBaseHashes[hashKey])
