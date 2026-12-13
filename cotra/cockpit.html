@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>COTRA Autotransport AG · FastSite Studio · v4.3.1</title>
+<title>COTRA Autotransport AG · FastSite Studio · v4.3.2</title>
 <meta name="description" content="COTRA Autotransport AG · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="COTRA Autotransport AG · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -3454,32 +3454,37 @@ body {
 }
 
 .acp-brand-badge {
-  background: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.10) !important;
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06) !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
   color: #f8fafc !important;
-  padding: 6px 12px !important;
+  padding: 2px 6px 2px 2px !important;
   border-radius: 8px !important;
-  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
-  font-size: 11.5px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.06em !important;
   display: inline-flex !important;
   align-items: center !important;
-  gap: 8px !important;
+  gap: 9px !important;
+  text-decoration: none !important;
+  letter-spacing: normal !important;
 }
 .acp-brand-badge:hover {
-  background: rgba(255, 255, 255, 0.09) !important;
-  border-color: rgba(255, 255, 255, 0.18) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
   color: #ffffff !important;
 }
 .acp-brand-signet {
-  width: 8px !important;
-  height: 8px !important;
-  border-radius: 4px !important;
-  background: linear-gradient(135deg, #f0852d 0%, #d4651a 100%) !important;
-  display: inline-block !important;
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   flex-shrink: 0 !important;
+}
+.acp-brand-signet svg {
+  display: block !important;
+  width: 28px !important;
+  height: 28px !important;
 }
 
 .acp-job-picker-btn {
@@ -5916,15 +5921,17 @@ body.acp-cockpit-light-mode .acp-light-mode-hint-badge {
 }
 html.acp-cockpit-light-mode .acp-brand-badge,
 body.acp-cockpit-light-mode .acp-brand-badge {
-  border-color: rgba(16, 185, 129, 0.45) !important;
-  background: rgba(16, 185, 129, 0.12) !important;
+  border-color: transparent !important;
+  background: transparent !important;
   white-space: nowrap !important;
   flex-shrink: 0 !important;
 }
 html.acp-cockpit-light-mode #acp-brand-label,
 body.acp-cockpit-light-mode #acp-brand-label {
   color: #ecfdf5 !important;
-  letter-spacing: 0.04em !important;
+  border-color: rgba(16, 185, 129, 0.48) !important;
+  background: rgba(16, 185, 129, 0.16) !important;
+  letter-spacing: 0.01em !important;
 }
 
 .acp-device-switcher {
@@ -7353,7 +7360,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.3.1">v4.3.1</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.3.2">v4.3.2</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -9554,8 +9561,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.3.1";
-var ACP_COCKPIT_BUILD = "2026-12-13 15:46";
+var ACP_COCKPIT_VERSION = "v4.3.2";
+var ACP_COCKPIT_BUILD = "2026-12-13 16:01";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
