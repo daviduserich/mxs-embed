@@ -1340,6 +1340,30 @@ def build_site_profile(site_dir: Path) -> dict:
     }
 
 
+_INERT_HTML_SEGMENT_RE = re.compile(
+    r"(<style\b[^>]*>[\s\S]*?</style>|<script\b[^>]*>[\s\S]*?</script>|<!--[\s\S]*?-->)",
+    re.I,
+)
+
+
+def _split_body_for_inert_guard(html_text: str) -> tuple[str, str, str]:
+    """Teilt HTML in (<head>/Prefix, <body>...</body>, Suffix), damit <head>/<style> unberührt bleibt."""
+    bm = re.search(r"<body\b[^>]*>[\s\S]*?</body>", html_text, re.I)
+    if bm:
+        return html_text[:bm.start()], bm.group(0), html_text[bm.end():]
+    hm = re.search(r"</head>", html_text, re.I)
+    if hm:
+        return html_text[:hm.end()], html_text[hm.end():], ""
+    return "", html_text, ""
+
+
+def _extract_visible_body_html(html_text: str) -> str:
+    """Liefert ausschliesslich sichtbares Body-HTML ohne <style>, <script> und HTML-Kommentare."""
+    _, body_html, _ = _split_body_for_inert_guard(html_text)
+    parts = _INERT_HTML_SEGMENT_RE.split(body_html)
+    return "".join(seg for idx, seg in enumerate(parts) if idx % 2 == 0)
+
+
 def extract_page_intelligence(html_text: str, filename: str, profile: dict) -> dict:
     """
     Extrahiert aus einer einzelnen HTML-Seite live:
@@ -1369,10 +1393,12 @@ def extract_page_intelligence(html_text: str, filename: str, profile: dict) -> d
     else:
         raw_desc = _strip_tags(desc_m.group(3))
 
-    h1_list = [_strip_tags(m) for m in re.findall(r"<h1\b[^>]*>([\s\S]*?)</h1>", html_text, re.I)]
+    body_html = _extract_visible_body_html(html_text)
+
+    h1_list = [_strip_tags(m) for m in re.findall(r"<h1\b[^>]*>([\s\S]*?)</h1>", body_html, re.I)]
     h1_list = [h for h in h1_list if h]
 
-    h2_list = [_strip_tags(m) for m in re.findall(r"<h2\b[^>]*>([\s\S]*?)</h2>", html_text, re.I)]
+    h2_list = [_strip_tags(m) for m in re.findall(r"<h2\b[^>]*>([\s\S]*?)</h2>", body_html, re.I)]
     h2_list = [
         h for h in h2_list
         if h and len(h) > 3
@@ -1380,7 +1406,7 @@ def extract_page_intelligence(html_text: str, filename: str, profile: dict) -> d
         and "gefällt ihnen dieser" not in h.lower()
     ]
 
-    h3_list = [_strip_tags(m) for m in re.findall(r"<h3\b[^>]*>([\s\S]*?)</h3>", html_text, re.I)]
+    h3_list = [_strip_tags(m) for m in re.findall(r"<h3\b[^>]*>([\s\S]*?)</h3>", body_html, re.I)]
     h3_list = [
         h for h in h3_list
         if h and len(h) > 3
@@ -1388,7 +1414,7 @@ def extract_page_intelligence(html_text: str, filename: str, profile: dict) -> d
         and "gefällt ihnen dieser" not in h.lower()
     ]
 
-    p_list = [_strip_tags(m) for m in re.findall(r"<p\b[^>]*>([\s\S]*?)</p>", html_text, re.I)]
+    p_list = [_strip_tags(m) for m in re.findall(r"<p\b[^>]*>([\s\S]*?)</p>", body_html, re.I)]
     p_list = [
         p for p in p_list
         if len(p) >= 40
@@ -1405,9 +1431,14 @@ def extract_page_intelligence(html_text: str, filename: str, profile: dict) -> d
             combined = combined[:157].rsplit(" ", 1)[0] + "..."
         raw_desc = combined
 
-    # Sichtbare FAQs aus <details><summary>...</summary>...</details> extrahieren
+    # Sichtbare FAQs ausschliesslich aus echtem Body-<details><summary>...</summary>...</details> extrahieren
     extracted_faqs = []
-    for dm in re.finditer(r"<details\b[^>]*>[\s\S]*?<summary\b[^>]*>([\s\S]*?)</summary>([\s\S]*?)</details>", html_text, re.I):
+    details_pat = (
+        r"<details\b[^>]*>(?:(?!</details>|<details\b)[\s\S])*?"
+        r"<summary\b[^>]*>((?:(?!</summary>|<summary\b)[\s\S])*?)</summary>"
+        r"((?:(?!</details>)[\s\S])*?)</details>"
+    )
+    for dm in re.finditer(details_pat, body_html, re.I):
         q = _strip_tags(dm.group(1)).lstrip("+−-•0123456789. ").strip()
         a = _strip_tags(dm.group(2)).strip()
         if len(q) >= 10 and len(a) >= 20 and "?" in q:
@@ -2041,8 +2072,9 @@ def enrich_forms_autofill_and_webmcp(html_text: str, profile: dict, filename: st
 def sanitize_faq_details_headings(html_text: str) -> tuple[str, int]:
     """
     Stufe 2c (#UI-23):
-    Wandelt allfällige <h1..h6>-Tags innerhalb von <summary>...</summary> verlustfrei in
-    <span class="wp-summary-heading" style="font:inherit;margin:0;display:inline;"> um.
+    Wandelt allfällige <h1..h6>-Tags innerhalb echter Body-<summary>...</summary>-Elemente
+    verlustfrei in <span class="wp-summary-heading" style="font:inherit;margin:0;display:inline;"> um.
+    Ignoriert strikt <head>, <style>, <script> und HTML-/CSS-Kommentare.
     """
     converted = 0
 
@@ -2076,8 +2108,12 @@ def sanitize_faq_details_headings(html_text: str) -> tuple[str, int]:
         new_inner = re.sub(r"<h([1-6])\b([^>]*)>([\s\S]*?)</h\1>", _heading_to_span, s_inner, flags=re.I)
         return s_open + new_inner + s_close
 
-    new_html = re.sub(r"(<summary\b[^>]*>)([\s\S]*?)(</summary>)", _summary_replacer, html_text, flags=re.I)
-    return new_html, converted
+    head_prefix, body_html, tail_suffix = _split_body_for_inert_guard(html_text)
+    summary_pat = r"(<summary\b[^>]*>)((?:(?!</summary>|</details>|<summary\b)[\s\S])*?)(</summary>)"
+    parts = _INERT_HTML_SEGMENT_RE.split(body_html)
+    for idx in range(0, len(parts), 2):
+        parts[idx] = re.sub(summary_pat, _summary_replacer, parts[idx], flags=re.I)
+    return head_prefix + "".join(parts) + tail_suffix, converted
 
 
 def build_json_ld_graph(profile: dict, page_info: dict, iso_now: str) -> dict:
