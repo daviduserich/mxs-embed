@@ -180,7 +180,10 @@
       }
     },
     "partner_id": "jenny",
-    "live_routing_enabled": true
+    "live_routing_enabled": true,
+    "sender_email": "anfrage@her11.ch",
+    "sender_display_name": "HER11",
+    "reply_to": "team@her11.ch"
   },
   "fcschlieren": {
     "company_name": "FC Schlieren",
