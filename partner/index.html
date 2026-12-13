@@ -1488,12 +1488,136 @@
     }
     .wp-sso-filter-group {
       display: inline-flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 2px;
       padding: 3px;
       background: rgba(11, 13, 14, 0.75);
       border: 1px solid var(--border);
       border-radius: 8px;
+    }
+    .acp-status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      flex-shrink: 0;
+    }
+    .acp-status-dot.is-ok {
+      background: #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
+    }
+    .acp-status-dot.is-fail {
+      background: #ef4444;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+    }
+    .acp-status-dot.is-stale {
+      background: #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22);
+    }
+    .acp-status-dot.is-unknown {
+      background: #64748b;
+    }
+    .wp-sso-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .wp-sso-live-pill.is-fail {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.36);
+    }
+    .wp-sso-live-pill.is-stale {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.34);
+    }
+    .wp-sso-live-pill.is-unknown {
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.26);
+    }
+    .wp-sso-live-btn {
+      background: rgba(16, 185, 129, 0.10);
+      border: 1px solid rgba(16, 185, 129, 0.30);
+      color: #6ee7b7;
+      font-weight: 600;
+      border-radius: 8px;
+      min-height: 32px;
+      padding: 5px 11px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .wp-sso-live-btn:hover {
+      background: rgba(16, 185, 129, 0.20);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #a7f3d0;
+    }
+    .wp-own-live-bar {
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      background: rgba(11, 13, 14, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .wp-own-live-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+    .wp-own-live-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .wp-own-live-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .wp-own-live-chip:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+    .wp-own-live-meta {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
     }
     .wp-sso-filter-btn {
       border: 0;
@@ -2262,6 +2386,7 @@
       .wp-sso-note-save,
       .wp-sso-note-input,
       .wp-sso-actions .btn,
+      .wp-own-live-chip,
       .wp-sso-toolbar .view-btn,
       #wpRefreshAllBtn,
       #wpSsoFocusView .btn,
@@ -2823,6 +2948,10 @@
             <button type="button" id="wpSsoFilterAll" class="wp-sso-filter-btn active" aria-pressed="true">
               <span>Alle</span>
             </button>
+            <button type="button" id="wpSsoFilterLive" class="wp-sso-filter-btn" aria-pressed="false">
+              <span class="acp-status-dot is-ok" aria-hidden="true"></span>
+              <span>Live (0)</span>
+            </button>
             <button type="button" id="wpSsoFilterFav" class="wp-sso-filter-btn" aria-pressed="false">
               <svg class="lucide" viewBox="0 0 24 24" style="width:13px;height:13px;color:var(--accent-text);" aria-hidden="true">
                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
@@ -2868,6 +2997,7 @@
             </button>
           </div>
         </div>
+        <div id="wpOwnLiveSitesBar" class="wp-own-live-bar hidden" aria-label="Eigene Live-Websites"></div>
         <div id="wpSsoGrid" class="wp-sso-list"></div>
       </section>
 
@@ -4673,6 +4803,13 @@
       async function logout() {
         currentToken = "";
         currentUser = null;
+        window.wpAuthMe = null;
+        if (typeof wpSsoAllSites !== "undefined") wpSsoAllSites = [];
+        var ownBar = document.getElementById("wpOwnLiveSitesBar");
+        if (ownBar) {
+          ownBar.classList.add("hidden");
+          ownBar.textContent = "";
+        }
         sessionStorage.removeItem(STORAGE_TOKEN_KEY);
         sessionStorage.removeItem(STORAGE_USER_KEY);
         if (pollInterval) clearInterval(pollInterval);
@@ -5975,7 +6112,7 @@
       renderFilteredJobs();
       renderAdminPartners(FALLBACK_PARTNERS);
 
-      window.wpUnlockStudioForAudit = function (asAdmin, auditSites, auditAgencies) {
+      window.wpUnlockStudioForAudit = function (asAdmin, auditSites, auditAgencies, auditOwnLiveSites) {
         window.__WP_AUDIT_MODE__ = true;
         if (asAdmin) {
           window.wpAuthMe = {
@@ -5986,13 +6123,15 @@
             highest_role: "platform_owner",
             owned_agency_ids: [],
             partner_id: "david",
-            email: "audit@magnet-xs.ch"
+            email: "audit@magnet-xs.ch",
+            own_live_sites: Array.isArray(auditOwnLiveSites) ? auditOwnLiveSites.slice() : []
           };
           if (Array.isArray(auditSites)) wpSsoAllSites = auditSites.slice();
           if (Array.isArray(auditAgencies)) {
             wpSsoAgenciesById = {};
             auditAgencies.forEach(function (a) { wpSsoAgenciesById[a.id] = a; });
           }
+          renderOwnLiveSitesBar();
           renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
           enterStudio({ username: "david", partner_id: "david", display_name: "David Hügli", phone: "+41796326505", role: "admin" });
           if (typeof window.wpSeedLeadEmailForAudit === "function") {
@@ -6014,6 +6153,7 @@
             wpSsoAgenciesById = {};
             auditAgencies.forEach(function (a) { wpSsoAgenciesById[a.id] = a; });
           }
+          renderOwnLiveSitesBar();
           renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
           enterStudio({ username: "jenny", partner_id: "jenny", display_name: "Jenny Ettle (JE-MI)", phone: "+41782232180", role: "partner" });
         }
@@ -6067,8 +6207,115 @@
         else delete wpJobErrorByKey[lockKey];
       };
 
+      function wpFormatLiveHealthMeta(health) {
+        var st = health && health.status ? String(health.status) : "unknown";
+        var codeStr = (health && typeof health.http_status === "number") ? ("HTTP " + health.http_status) : "";
+        var latStr = (health && typeof health.latency_ms === "number") ? (health.latency_ms + " ms") : "";
+        var extra = [codeStr, latStr].filter(Boolean).join(" · ");
+        if (st === "live_ok") {
+          return {
+            status: st,
+            dotClass: "is-ok",
+            pillClass: "is-ok",
+            shortLabel: "LIVE",
+            tooltip: "Live-Status OK" + (extra ? " (" + extra + ")" : "")
+          };
+        }
+        if (st === "fail") {
+          return {
+            status: st,
+            dotClass: "is-fail",
+            pillClass: "is-fail",
+            shortLabel: "STÖRUNG",
+            tooltip: "Live-Prüfung fehlgeschlagen" + (extra ? " (" + extra + ")" : "")
+          };
+        }
+        if (st === "stale") {
+          return {
+            status: st,
+            dotClass: "is-stale",
+            pillClass: "is-stale",
+            shortLabel: "VERALTET",
+            tooltip: "Live-Prüfung älter als 2 Stunden" + (extra ? " (" + extra + ")" : "")
+          };
+        }
+        return {
+          status: "unknown",
+          dotClass: "is-unknown",
+          pillClass: "is-unknown",
+          shortLabel: "LIVE",
+          tooltip: "Live-Status noch ungeprüft"
+        };
+      }
+
+      function createLiveExternalIcon() {
+        return createSvgIcon('<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>');
+      }
+
+      function renderOwnLiveSitesBar() {
+        var bar = document.getElementById("wpOwnLiveSitesBar");
+        if (!bar) return;
+        var me = window.wpAuthMe;
+        var ownList = (me && me.is_platform === true && Array.isArray(me.own_live_sites)) ? me.own_live_sites : [];
+        if (!ownList.length) {
+          bar.classList.add("hidden");
+          bar.textContent = "";
+          return;
+        }
+        bar.textContent = "";
+        var head = document.createElement("div");
+        head.className = "wp-own-live-head";
+        var titleSpan = document.createElement("span");
+        titleSpan.textContent = "Eigene Live-Websites (" + ownList.length + ")";
+        var hintSpan = document.createElement("span");
+        hintSpan.className = "wp-own-live-meta";
+        hintSpan.textContent = "Plattform-Überwachung (15-Min-Takt)";
+        head.appendChild(titleSpan);
+        head.appendChild(hintSpan);
+
+        var list = document.createElement("div");
+        list.className = "wp-own-live-list";
+        ownList.forEach(function (entry) {
+          if (!entry || !entry.domain) return;
+          var hm = wpFormatLiveHealthMeta(entry.live_health);
+          var chip = document.createElement("a");
+          chip.className = "wp-own-live-chip";
+          chip.href = wpSafeExternalUrl("https://" + entry.domain + "/");
+          chip.target = "_blank";
+          chip.rel = "noopener noreferrer";
+          chip.title = hm.tooltip;
+
+          var dot = document.createElement("span");
+          dot.className = "acp-status-dot " + hm.dotClass;
+          dot.setAttribute("aria-hidden", "true");
+
+          var domTxt = document.createElement("span");
+          domTxt.textContent = entry.label ? (entry.domain + " · " + entry.label) : entry.domain;
+
+          var stMeta = document.createElement("span");
+          stMeta.className = "wp-own-live-meta";
+          stMeta.textContent = (entry.live_health && typeof entry.live_health.latency_ms === "number")
+            ? (entry.live_health.latency_ms + " ms")
+            : hm.shortLabel;
+
+          chip.appendChild(dot);
+          chip.appendChild(domTxt);
+          chip.appendChild(stMeta);
+          list.appendChild(chip);
+        });
+
+        if (!list.childNodes.length) {
+          bar.classList.add("hidden");
+          bar.textContent = "";
+          return;
+        }
+        bar.appendChild(head);
+        bar.appendChild(list);
+        bar.classList.remove("hidden");
+      }
+
       function setWpSsoFilterMode(mode) {
-        if (mode !== "favorites" && mode !== "offers" && mode !== "archived") mode = "all";
+        if (mode !== "live" && mode !== "favorites" && mode !== "offers" && mode !== "archived") mode = "all";
         wpSsoFilterMode = mode;
         wpSsoShowArchived = (mode === "archived");
         renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
@@ -6128,6 +6375,7 @@
           wpSsoAllSites = Array.isArray(me.sites) ? me.sites : [];
           wpSsoAgenciesById = {};
           (me.agencies || []).forEach(function (a) { wpSsoAgenciesById[a.id] = a; });
+          renderOwnLiveSitesBar();
           renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
           if (wpSsoFocusState && !isWpFocusInputActive() && typeof renderWpSsoFocusView === "function") {
             renderWpSsoFocusView();
@@ -6540,6 +6788,20 @@
             grPill.textContent = "Google-Bewertungen";
             metaRow.appendChild(grPill);
           }
+          if (resolvedSite.live_domain) {
+            var fhm = wpFormatLiveHealthMeta(resolvedSite.live_health);
+            var fLivePill = document.createElement("span");
+            fLivePill.className = "wp-sso-live-pill " + fhm.pillClass;
+            fLivePill.title = fhm.tooltip;
+            var fDot = document.createElement("span");
+            fDot.className = "acp-status-dot " + fhm.dotClass;
+            fDot.setAttribute("aria-hidden", "true");
+            var fTxt = document.createElement("span");
+            fTxt.textContent = fhm.shortLabel + " · " + resolvedSite.live_domain + (fhm.tooltip && resolvedSite.live_health && typeof resolvedSite.live_health.latency_ms === "number" ? (" · " + resolvedSite.live_health.latency_ms + " ms") : "");
+            fLivePill.appendChild(fDot);
+            fLivePill.appendChild(fTxt);
+            metaRow.appendChild(fLivePill);
+          }
         } else if (resolvedJob) {
           var bBadge = document.createElement("span");
           bBadge.className = "wp-sso-badge-building";
@@ -6559,6 +6821,18 @@
         var headCta = document.createElement("div");
         headCta.className = "wp-focus-head-cta";
         if (resolvedSite) {
+          if (resolvedSite.live_domain) {
+            var liveFocusCta = document.createElement("a");
+            liveFocusCta.className = "btn btn-secondary btn-sm wp-sso-live-btn";
+            liveFocusCta.href = wpSafeExternalUrl("https://" + resolvedSite.live_domain + "/");
+            liveFocusCta.target = "_blank";
+            liveFocusCta.rel = "noopener noreferrer";
+            var lfLbl = document.createElement("span");
+            lfLbl.textContent = "Live-Website öffnen";
+            liveFocusCta.appendChild(lfLbl);
+            liveFocusCta.appendChild(createLiveExternalIcon());
+            headCta.appendChild(liveFocusCta);
+          }
           var cockpitCta = document.createElement("a");
           cockpitCta.className = "btn btn-primary btn-sm";
           cockpitCta.href = wpResolveCockpitUrl(resolvedSite.slug, wpSsoAllSites);
@@ -6814,14 +7088,20 @@
         var grid = document.getElementById("wpSsoGrid");
         var badge = document.getElementById("wpSsoCountBadge");
         var btnFilterAll = document.getElementById("wpSsoFilterAll");
+        var btnFilterLive = document.getElementById("wpSsoFilterLive");
         var btnFilterFav = document.getElementById("wpSsoFilterFav");
         var btnFilterOffer = document.getElementById("wpSsoFilterOffer");
         var toggleArchBtn = document.getElementById("wpSsoToggleArchivedBtn");
         if (!grid) return;
+        renderOwnLiveSitesBar();
         var q = String(filterText || "").trim().toLowerCase();
         wpSsoShowArchived = (wpSsoFilterMode === "archived");
 
         var allItems = getUnifiedSsoItems();
+        var liveTotal = allItems.filter(function (it) {
+          var isArch = it.site && (it.site.variant_status || "alternative") === "archived";
+          return Boolean(it.site && it.site.live_domain) && !isArch;
+        }).length;
         var favoritesTotal = allItems.filter(function (it) {
           return it.site && (it.site.variant_status || "alternative") === "active_favorite";
         }).length;
@@ -6842,6 +7122,13 @@
         if (btnFilterAll) {
           btnFilterAll.setAttribute("aria-pressed", wpSsoFilterMode === "all" ? "true" : "false");
           btnFilterAll.classList.toggle("active", wpSsoFilterMode === "all");
+        }
+        if (btnFilterLive) {
+          btnFilterLive.setAttribute("aria-pressed", wpSsoFilterMode === "live" ? "true" : "false");
+          btnFilterLive.classList.toggle("active", wpSsoFilterMode === "live");
+          var liveBtnSpans = btnFilterLive.querySelectorAll("span");
+          var liveSpan = liveBtnSpans.length > 1 ? liveBtnSpans[liveBtnSpans.length - 1] : null;
+          if (liveSpan) liveSpan.textContent = "Live (" + liveTotal + ")";
         }
         if (btnFilterFav) {
           btnFilterFav.setAttribute("aria-pressed", wpSsoFilterMode === "favorites" ? "true" : "false");
@@ -6869,6 +7156,8 @@
           var vStat = it.site ? (it.site.variant_status || "alternative") : "orphan_job";
           if (wpSsoFilterMode === "archived") {
             if (vStat !== "archived") return false;
+          } else if (wpSsoFilterMode === "live") {
+            if (!(it.site && it.site.live_domain) || vStat === "archived") return false;
           } else if (wpSsoFilterMode === "favorites") {
             if (vStat !== "active_favorite") return false;
           } else if (wpSsoFilterMode === "offers") {
@@ -6880,6 +7169,7 @@
           var haystack = [
             it.site && it.site.display_name,
             it.site && it.site.slug,
+            it.site && it.site.live_domain,
             it.site && it.site.variant_note,
             it.baseSlug,
             it.job && it.job.company_name,
@@ -6907,7 +7197,9 @@
           var emptyWrap = document.createElement("div");
           emptyWrap.className = "wp-sso-empty-state";
           var emptyTxt = document.createElement("p");
-          if (wpSsoFilterMode === "favorites") {
+          if (wpSsoFilterMode === "live") {
+            emptyTxt.textContent = "Keine Live-Websites für die aktuelle Auswahl gefunden.";
+          } else if (wpSsoFilterMode === "favorites") {
             emptyTxt.textContent = "Keine Favoriten für die aktuelle Auswahl gefunden.";
           } else if (wpSsoFilterMode === "offers") {
             emptyTxt.textContent = "Keine Projekte mit Offerte für die aktuelle Auswahl gefunden.";
@@ -7088,6 +7380,20 @@
             offerTag.textContent = "Offerte";
             meta.appendChild(offerTag);
           }
+          if (site.live_domain) {
+            var hm = wpFormatLiveHealthMeta(site.live_health);
+            var livePill = document.createElement("span");
+            livePill.className = "wp-sso-live-pill " + hm.pillClass;
+            livePill.title = hm.tooltip;
+            var lDot = document.createElement("span");
+            lDot.className = "acp-status-dot " + hm.dotClass;
+            lDot.setAttribute("aria-hidden", "true");
+            var lTxt = document.createElement("span");
+            lTxt.textContent = hm.shortLabel + " · " + site.live_domain;
+            livePill.appendChild(lDot);
+            livePill.appendChild(lTxt);
+            meta.appendChild(livePill);
+          }
           topTrigger.appendChild(h3);
           topTrigger.appendChild(meta);
 
@@ -7181,6 +7487,19 @@
 
           var acts = document.createElement("div");
           acts.className = "wp-sso-actions";
+
+          if (site.live_domain) {
+            var liveBtn = document.createElement("a");
+            liveBtn.className = "btn btn-sm wp-sso-live-btn";
+            liveBtn.href = wpSafeExternalUrl("https://" + site.live_domain + "/");
+            liveBtn.target = "_blank";
+            liveBtn.rel = "noopener noreferrer";
+            var liveBtnLbl = document.createElement("span");
+            liveBtnLbl.textContent = "Live öffnen";
+            liveBtn.appendChild(liveBtnLbl);
+            liveBtn.appendChild(createLiveExternalIcon());
+            acts.appendChild(liveBtn);
+          }
 
           var openLink = document.createElement("a");
           openLink.className = "btn btn-sm wp-sso-cockpit-btn";
@@ -7756,12 +8075,18 @@
         });
       }
       var ssoFilterAllBtn = document.getElementById("wpSsoFilterAll");
+      var ssoFilterLiveBtn = document.getElementById("wpSsoFilterLive");
       var ssoFilterFavBtn = document.getElementById("wpSsoFilterFav");
       var ssoFilterOfferBtn = document.getElementById("wpSsoFilterOffer");
       var ssoToggleArchivedBtn = document.getElementById("wpSsoToggleArchivedBtn");
       var wpRefreshAllBtn = document.getElementById("wpRefreshAllBtn");
       if (ssoFilterAllBtn) {
         ssoFilterAllBtn.addEventListener("click", function () { setWpSsoFilterMode("all"); });
+      }
+      if (ssoFilterLiveBtn) {
+        ssoFilterLiveBtn.addEventListener("click", function () {
+          setWpSsoFilterMode(wpSsoFilterMode === "live" ? "all" : "live");
+        });
       }
       if (ssoFilterFavBtn) {
         ssoFilterFavBtn.addEventListener("click", function () {

@@ -619,7 +619,33 @@ async function main() {
         variant_group: 'joma',
         variant_status: 'archived',
         variant_note: 'Alte 1:1 Original-Fassung'
+      },
+      {
+        slug: 'preview-holz-susi-original',
+        display_name: 'Holz-Susi GmbH (1:1 Original)',
+        agency_id: '5dd1c1de-4386-4a8c-9a21-c2e58c388999',
+        cockpit_mode: 'full',
+        effective_mode: 'full',
+        effective_role: 'platform_owner',
+        variant_group: 'holz-susi',
+        variant_status: 'active_favorite',
+        variant_note: 'Live unter holz-susi.ch',
+        live_domain: 'holz-susi.ch',
+        live_health: {
+          domain: 'holz-susi.ch',
+          status: 'live_ok',
+          http_status: 200,
+          latency_ms: 82,
+          checked_at: '2026-12-13T10:00:00Z'
+        }
       }
+    ];
+    const mockOwnLiveSites = [
+      { domain: 'fastsite.ch', label: 'FastSite Hauptseite', live_health: { domain: 'fastsite.ch', status: 'live_ok', http_status: 200, latency_ms: 64, checked_at: '2026-12-13T10:00:00Z' } },
+      { domain: 'mxs-talent-solutions.com', label: 'MXS Talent Solutions', live_health: { domain: 'mxs-talent-solutions.com', status: 'live_ok', http_status: 200, latency_ms: 71, checked_at: '2026-12-13T10:00:00Z' } },
+      { domain: 'www.unsere-stellen.ch', label: 'Unsere Stellen', live_health: { domain: 'www.unsere-stellen.ch', status: 'live_ok', http_status: 200, latency_ms: 95, checked_at: '2026-12-13T10:00:00Z' } },
+      { domain: 'kmu-kalender.ch', label: 'KMU-Kalender', live_health: { domain: 'kmu-kalender.ch', status: 'live_ok', http_status: 200, latency_ms: 88, checked_at: '2026-12-13T10:00:00Z' } },
+      { domain: 'acp-authentic-content-pilot.com', label: 'ACP Plattform', live_health: { domain: 'acp-authentic-content-pilot.com', status: 'live_ok', http_status: 200, latency_ms: 77, checked_at: '2026-12-13T10:00:00Z' } }
     ];
     const mockAuthMeRoute = async (route) => {
       await route.fulfill({
@@ -636,7 +662,8 @@ async function main() {
           partner_id: 'david',
           email: 'audit@magnet-xs.ch',
           sites: mockAuditSites,
-          agencies: mockAuditAgencies
+          agencies: mockAuditAgencies,
+          own_live_sites: mockOwnLiveSites
         })
       });
     };
@@ -883,14 +910,14 @@ async function main() {
 
     // 2c. Partner Studio Interactive States (Tab 1 List, Tab 1 Cards, Tab 2 Intake, Tab 3 Admin 2FA, Tab 3 Admin Email Custom)
     if (relPage === 'partner/index.html') {
-      const unlocked = await page.evaluate(({ sites, agencies }) => {
+      const unlocked = await page.evaluate(({ sites, agencies, ownLiveSites }) => {
         if (typeof window.wpUnlockStudioForAudit === 'function') {
-          window.wpUnlockStudioForAudit(true, sites, agencies);
+          window.wpUnlockStudioForAudit(true, sites, agencies, ownLiveSites);
           const sv = document.getElementById('studioView');
           return (sv && !sv.classList.contains('hidden')) ? '#studioView' : null;
         }
         return null;
-      }, { sites: mockAuditSites, agencies: mockAuditAgencies });
+      }, { sites: mockAuditSites, agencies: mockAuditAgencies, ownLiveSites: mockOwnLiveSites });
       if (!unlocked) {
         throw new Error('FATAL: partner/index.html failed to unlock #studioView for audit (possible /login redirect).');
       }
@@ -937,9 +964,39 @@ async function main() {
           suffix: '#sso-variants-archived',
           scrollTargetSelector: '#wpSsoSitesPanel',
           setup: () => {
+            if (typeof window.__wpLeadEmailDiscardDraft === 'function') window.__wpLeadEmailDiscardDraft();
             if (typeof window.wpSwitchStudioTab === 'function') window.wpSwitchStudioTab('projects');
             const archBtn = document.getElementById('wpSsoToggleArchivedBtn');
             if (archBtn && archBtn.getAttribute('aria-pressed') !== 'true') archBtn.click();
+          }
+        },
+        {
+          suffix: '#live-filter',
+          setup: () => {
+            if (typeof window.__wpLeadEmailDiscardDraft === 'function') window.__wpLeadEmailDiscardDraft();
+            if (typeof window.wpCloseFocusForAudit === 'function') window.wpCloseFocusForAudit(true);
+            if (typeof window.wpSwitchStudioTab === 'function') window.wpSwitchStudioTab('projects');
+            const liveFilterBtn = document.getElementById('wpSsoFilterLive');
+            if (liveFilterBtn && liveFilterBtn.getAttribute('aria-pressed') !== 'true') liveFilterBtn.click();
+          }
+        },
+        {
+          suffix: '#own-live-sites',
+          setup: () => {
+            if (typeof window.__wpLeadEmailDiscardDraft === 'function') window.__wpLeadEmailDiscardDraft();
+            if (typeof window.wpCloseFocusForAudit === 'function') window.wpCloseFocusForAudit(true);
+            if (typeof window.wpSwitchStudioTab === 'function') window.wpSwitchStudioTab('projects');
+            if (typeof window.setWpSsoFilterMode === 'function') window.setWpSsoFilterMode('all');
+          }
+        },
+        {
+          suffix: '#focus-live',
+          setup: () => {
+            if (typeof window.__wpLeadEmailDiscardDraft === 'function') window.__wpLeadEmailDiscardDraft();
+            if (typeof window.wpSwitchStudioTab === 'function') window.wpSwitchStudioTab('projects');
+            if (typeof window.setWpSsoFilterMode === 'function') window.setWpSsoFilterMode('live');
+            const trig = document.querySelector('#wpSsoGrid .wp-sso-row-trigger');
+            if (trig) trig.click();
           }
         }
       ];
@@ -958,6 +1015,10 @@ async function main() {
           totalViewsAudited++;
         }
       }
+      await page.evaluate(() => {
+        if (typeof window.wpCloseFocusForAudit === 'function') window.wpCloseFocusForAudit(true);
+        if (typeof window.setWpSsoFilterMode === 'function') window.setWpSsoFilterMode('all');
+      });
       await page.unroute('**/api/auth/me', mockAuthMeRoute);
       await page.unroute('**/api/partner/**', mockPartnerApiRoute);
     }
