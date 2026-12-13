@@ -1272,31 +1272,32 @@
     }
     .wp-partner-footer-btn {
       appearance: none;
-      background-color: #1e293b;
-      color: #F8FAFC !important;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 8px;
-      padding: 7px 13px;
+      background: transparent;
+      color: rgba(203, 213, 225, 0.72) !important;
+      border: none;
+      border-radius: 4px;
+      padding: 6px 2px;
       min-height: 36px;
-      min-width: 44px;
       font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 700;
-      line-height: 1.3;
+      font-size: 0.76rem;
+      font-weight: 500;
+      line-height: 1.4;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       text-align: left;
-      transition: background-color 0.18s ease, border-color 0.18s ease;
+      text-decoration: none;
+      transition: color 0.18s ease;
       box-sizing: border-box;
-      overflow: hidden;
       max-width: 100%;
     }
     .wp-partner-footer-btn:hover {
-      background-color: #0f172a;
-      border-color: #FBBF24;
+      background: transparent;
+      border: none;
       color: #FFFFFF !important;
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
     .wp-partner-footer-btn svg {
       color: #FBBF24;
@@ -2668,7 +2669,7 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
               </div>
 
               <div class="form-field" style="margin-bottom: 18px;">
-                <label class="form-label">Fotos oder Impressionen beifügen (optional, max. 3 Bilder für PDF-Dossier)</label>
+                <label class="form-label">Fotos oder Unterlagen beifügen (optional, max. 3 Bilder)</label>
                 <div class="wp-upload-zone">
                   <input type="file" id="wpPhotoInput" accept="image/*" multiple="" style="display:none;" onchange="wpHandlePhotoFiles(this.files)">
                   <button type="button" class="wp-upload-btn" onclick="wpTriggerPhotoUpload()">
@@ -2708,29 +2709,22 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
               <div class="form-grid-2" style="margin-bottom: 8px;">
                 <div class="form-field">
                   <label for="contactLoc" class="form-label">PLZ &amp; Ort / Region *</label>
-                  <input type="text" id="contactLoc" name="plz" class="form-input" placeholder="z. B. 6003 Luzern oder 8001 Zürich" oninput="wpCheckHer11Plz(this.value)" required="" autocomplete="postal-code">
+                  <input type="text" id="contactLoc" name="plz" class="form-input" placeholder="z. B. 6003 Luzern oder 8001 Zürich" required="" autocomplete="postal-code">
                 </div>
                 <div class="form-field">
                   <label for="contactStreet" class="form-label">Strasse &amp; Nr. (optional)</label>
-                  <input type="text" id="contactStreet" name="street" class="form-input" placeholder="Für Standort-QR-Code im Dossier" autocomplete="street-address">
-                </div>
-              </div>
-
-              <div style="margin-bottom: 12px;">
-                <div class="wp-plz-badge" id="wpPlzBadge">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                  <span id="wpPlzBadgeText">Schweizweites HER11 Netzwerk aktiv</span>
+                  <input type="text" id="contactStreet" name="street" class="form-input" placeholder="Strasse und Hausnummer" autocomplete="street-address">
                 </div>
               </div>
 
               <div class="form-grid-2" style="margin-bottom: 12px;">
                 <div class="form-field">
-                  <label for="contactEmail" class="form-label" data-slot="lbl_email">E-Mail-Adresse (für PDF-Dossier) *</label>
+                  <label for="contactEmail" class="form-label" data-slot="lbl_email">E-Mail-Adresse *</label>
                   <input type="email" id="contactEmail" name="email" class="form-input" placeholder="name@beispiel.ch" required="" autocomplete="email">
                 </div>
                 <div class="form-field">
-                  <label for="contactPhone" class="form-label" data-slot="lbl_phone">Mobiltelefon (für Rückruf &amp; WhatsApp) *</label>
-                  <input type="tel" id="contactPhone" name="phone" class="form-input" placeholder="+41 79 000 00 00" required="" autocomplete="tel">
+                  <label for="contactPhone" class="form-label" data-slot="lbl_phone">Telefonnummer (optional)</label>
+                  <input type="tel" id="contactPhone" name="phone" class="form-input" placeholder="+41 79 000 00 00" autocomplete="tel">
                 </div>
               </div>
 
@@ -2741,16 +2735,6 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
                 </label>
               </div>
 
-              <div class="wp-demo-banner" style="margin-bottom: 14px;">
-                <div style="font-weight:800;display:flex;align-items:center;gap:6px;margin-bottom:3px;color:var(--pink);">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                  <span>Live-Demo aktiv (Selbsttest-Modus):</span>
-                </div>
-                <div>
-                  Gib deine eigene E-Mail und Handynummer ein, du erhältst nach dem Absenden sofort das echte <strong>1-Seiten-PDF-Dossier im HER11-Design</strong> inklusive QR-Codes sowie den WhatsApp-Ping direkt auf dein Handy!
-                </div>
-              </div>
-
               <div id="wpFormError" style="display:none;padding:10px 12px;border-radius:8px;background:#FEF2F2;border:1px solid #EF4444;color:#991B1B;font-size:0.82rem;font-weight:700;margin-bottom:12px;"></div>
 
               <div class="form-grid-2">
@@ -2759,7 +2743,7 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
                   <span>Zurück zu Schritt 2</span>
                 </button>
                 <button type="submit" class="btn-cta btn-cta-pink" id="wpSubmitBtn" style="width: 100%;" data-slot="form_submit_btn">
-                  <span id="wpSubmitBtnText">1-Seiten-Dossier &amp; Anfrage senden</span>
+                  <span id="wpSubmitBtnText">Anfrage absenden</span>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                 </button>
               </div>
@@ -2770,51 +2754,27 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
           <div class="wp-success-box" id="wpSuccessBox">
             <div style="display:flex;align-items:center;gap:8px;color:var(--navy);font-weight:800;font-size:1.02rem;margin-bottom:8px;">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF0066" stroke-width="2.4"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-              <span>Deine HER11 Smart-Anfrage ist eingegangen!</span>
+              <span>Vielen Dank für deine Anfrage!</span>
             </div>
             <p style="font-size:0.85rem;color:var(--text-dark);line-height:1.5;margin-bottom:14px;">
-              Dein strukturiertes 1-Seiten-Anfrage-Dossier wurde in Echtzeit generiert und an das HER11-Team übermittelt.
+              Deine Nachricht wurde erfolgreich an das HER11-Team übermittelt. Wir melden uns zeitnah und persönlich bei dir zurück.
             </p>
             <div style="background:var(--white);border:1px solid var(--border-light);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:0.84rem;line-height:1.65;">
               <div><strong>Referenz-Nummer:</strong> <span id="wpResRef" style="color:var(--pink);font-weight:800;">#WP-2026-0000</span></div>
-              <div><strong>Zuständig bei HER11:</strong> <span id="wpResAssigned" style="font-weight:700;">Jenny Ettle &amp; Ramona Bachmann</span></div>
-              <div><strong>Verbindliche Rückmeldung:</strong> <span id="wpResCallback" style="color:#047857;font-weight:700;">Zeitnahe Rückmeldung</span></div>
-              <div><strong>Dual-Delivery Status:</strong> <span id="wpResChannels">1-Seiten-PDF erstellt · E-Mail &amp; WhatsApp ausgelöst</span></div>
+              <div><strong>Zuständig bei HER11:</strong> <span id="wpResAssigned" style="font-weight:700;">Melanie Lioi &amp; Jenny Ettle</span></div>
+              <div><strong>Rückmeldung:</strong> <span id="wpResCallback" style="color:#047857;font-weight:700;">Zeitnah &amp; persönlich</span></div>
             </div>
 
-            <a href="#" target="_blank" rel="noopener" id="wpResPdfBtn" class="btn-cta btn-cta-pink" style="width:100%;margin-bottom:14px;text-decoration:none;">
+            <a href="#" target="_blank" rel="noopener" id="wpResPdfBtn" class="btn-cta btn-cta-pink" style="display:none;width:100%;margin-bottom:14px;text-decoration:none;">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
-              <span>1-Seiten-PDF-Dossier (HER11 Anfrage-Blatt) öffnen</span>
+              <span>Zusammenfassung als PDF öffnen</span>
             </a>
-
-            <div style="font-size:0.76rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;">
-              Übermittelte WhatsApp-Sofortmeldung an HER11:
-            </div>
-            <div class="wp-wa-preview" id="wpResWaPreview"></div>
 
             <button type="button" class="wp-btn-mini" style="margin-top:14px;" onclick="wpResetWizard()">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
               <span>Weitere Anfrage erfassen</span>
             </button>
           </div>
-
-          <!-- === WEBPILOT-PARTNER-BAR-START === -->
-          <div class="wp-partner-attr-bar" id="wpPartnerAttrBar" data-studio-ignore="true">
-            <div class="wp-partner-attr-left">
-              <span class="wp-partner-attr-icon" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              </span>
-              <div class="wp-partner-attr-text">
-                <div class="wp-partner-attr-title">Powered by FastSite · Beratung & Umsetzung: Jenny Ettle (JE-MI)</div>
-                <p class="wp-partner-attr-sub">Gefällt Ihnen dieser moderne Webauftritt oder der 3-Schritte Smart-Anfrage-Assistent?</p>
-              </div>
-            </div>
-            <button type="button" class="wp-partner-cta-btn" data-studio-ignore="true" onclick="wpOpenPartnerModal('form_bar')">
-              <span>Auch so eine Webseite oder Smart-Anfrage für Ihren Verein / Betrieb? · Kontakt &amp; Entwurf</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-            </button>
-          </div>
-          <!-- === WEBPILOT-PARTNER-BAR-END === -->
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 20px;">
@@ -2858,10 +2818,12 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
           <span class="section-kicker" data-slot="imp_kicker">RECHTLICHES</span>
           <h3 class="card-title" data-slot="imp_title">IMPRESSUM</h3>
           <p class="card-text" data-slot="imp_text">
-            <strong>HER11</strong><br>Melanie Lioi<div>Jenny Ettle</div><div><br></div><div>
-            E-Mail: team@her11.ch<br>
+            <strong>HER11</strong><br>
+            Melanie Lioi<br>
+            Jenny Ettle<br><br>
+            E-Mail: <a href="mailto:team@her11.ch" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">team@her11.ch</a><br>
             Webseite: www.her11.ch
-          </div></p>
+          </p>
         </div>
 
         <div class="her-card">
@@ -2886,7 +2848,7 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
     var wpHer11StepTitles = {
       1: 'Schritt 1/3: Rolle & Thema',
       2: 'Schritt 2/3: Details & Unterlagen',
-      3: 'Schritt 3/3: Kontakt & Dossier-Versand'
+      3: 'Schritt 3/3: Kontakt & Absenden'
     };
 
     var wpHer11RoleConfig = {
@@ -3022,7 +2984,7 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
     function wpRenderPhotos() {
       var wrap = document.getElementById('wpPhotoThumbs');
       var cnt = document.getElementById('wpPhotoCounter');
-      if (cnt) cnt.textContent = wpHer11State.photos.length + ' / 3 Bilder ausgewählt · Automatisch für 1-Seiten-PDF optimiert';
+      if (cnt) cnt.textContent = wpHer11State.photos.length + ' / 3 Bilder ausgewählt';
       if (!wrap) return;
       wrap.innerHTML = '';
       for (var i = 0; i < wpHer11State.photos.length; i++) {
@@ -3062,19 +3024,6 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
       wpRenderPhotos();
     }
 
-    function wpCheckHer11Plz(val) {
-      var badge = document.getElementById('wpPlzBadge');
-      var txt = document.getElementById('wpPlzBadgeText');
-      if (!badge || !txt) return;
-      var m = String(val || '').match(/\b(\d{4})\b/);
-      if (!m) {
-        badge.className = 'wp-plz-badge';
-        return;
-      }
-      badge.className = 'wp-plz-badge in-area';
-      txt.textContent = 'PLZ ' + m[1] + ': Im schweizweiten HER11 Partner- & Ausbildungs-Netzwerk';
-    }
-
     function wpStripEmojisForDom(str) {
       return String(str || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/\s+\n/g, '\n').trim();
     }
@@ -3092,8 +3041,6 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
       if (sBox) sBox.classList.remove('visible');
       var err = document.getElementById('wpFormError');
       if (err) err.style.display = 'none';
-      var badge = document.getElementById('wpPlzBadge');
-      if (badge) badge.className = 'wp-plz-badge';
       wpSelectHer11Topic('Ausbildung als Spielerin');
       wpSelectHer11Urgency('Planbar / Nach Absprache');
       wpUpdateHeader();
@@ -3131,7 +3078,7 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
       var btn = document.getElementById('wpSubmitBtn');
       var btnTxt = document.getElementById('wpSubmitBtnText');
       if (btn) btn.disabled = true;
-      if (btnTxt) btnTxt.textContent = '1-Seiten-PDF-Dossier wird erstellt...';
+      if (btnTxt) btnTxt.textContent = 'Anfrage wird gesendet...';
 
       var payload = {
         client_slug: 'her11',
@@ -3160,7 +3107,7 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
       .then(function(r) { return r.json(); })
       .then(function(res) {
         if (btn) btn.disabled = false;
-        if (btnTxt) btnTxt.textContent = '1-Seiten-Dossier & Anfrage senden';
+        if (btnTxt) btnTxt.textContent = 'Anfrage absenden';
         if (!res || !res.ok) {
           if (errBox) {
             errBox.textContent = (res && res.error) ? res.error : 'Übermittlung fehlgeschlagen. Bitte versuche es erneut.';
@@ -3170,21 +3117,22 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
         }
         document.getElementById('her11ContactForm').style.display = 'none';
         document.getElementById('wpResRef').textContent = res.ref_code || '#WP-2026';
-        document.getElementById('wpResAssigned').textContent = res.assigned_to || 'Jenny Ettle & Ramona Bachmann';
+        document.getElementById('wpResAssigned').textContent = res.assigned_to || 'Melanie Lioi & Jenny Ettle';
         document.getElementById('wpResCallback').textContent = res.callback_window || 'Persönliche Rückmeldung';
-        var chTxt = '1-Seiten-PDF-Dossier erstellt';
-        if (res.email_sent) chTxt += ' · E-Mail mit PDF-Anhang zugestellt';
-        if (res.whatsapp_sent) chTxt += ' · WhatsApp-Sofortmeldung zugestellt';
-        document.getElementById('wpResChannels').textContent = chTxt;
         var pdfBtn = document.getElementById('wpResPdfBtn');
-        if (pdfBtn && res.pdf_url) pdfBtn.href = res.pdf_url;
-        var waBox = document.getElementById('wpResWaPreview');
-        if (waBox) waBox.textContent = wpStripEmojisForDom(res.whatsapp_preview_text || '');
+        if (pdfBtn) {
+          if (res.pdf_url) {
+            pdfBtn.href = res.pdf_url;
+            pdfBtn.style.display = 'inline-flex';
+          } else {
+            pdfBtn.style.display = 'none';
+          }
+        }
         document.getElementById('wpSuccessBox').classList.add('visible');
       })
       .catch(function() {
         if (btn) btn.disabled = false;
-        if (btnTxt) btnTxt.textContent = '1-Seiten-Dossier & Anfrage senden';
+        if (btnTxt) btnTxt.textContent = 'Anfrage absenden';
         if (errBox) {
           errBox.textContent = 'Netzwerkfehler bei der Übermittlung. Bitte schreibe uns direkt an team@her11.ch.';
           errBox.style.display = 'block';
@@ -3276,16 +3224,11 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
 
     <div class="footer-bottom">
       <div data-slot="copyright">© 2026 HER11 · Ihr Weg. Ihr Spiel. Ihre Zukunft. Alle Rechte vorbehalten.</div>
-      <div style="display: inline-flex; align-items: center; gap: 8px;">
-        <span style="display: inline-block; width: 6px; height: 6px; border-radius: 4px; background: #FF0066;"></span>
-        <span data-slot="hosting_status">Live-Betrieb & Hosting: Schweizer Edge · FastSite Studio v3.4.1</span>
-      </div>
       <!-- === WEBPILOT-PARTNER-FOOTER-START === -->
-        <button type="button" class="wp-partner-footer-btn" data-studio-ignore="true" onclick="wpOpenPartnerModal('footer')">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          <span>Powered by FastSite · Partner: Jenny Ettle (JE-MI) · Kontakt &amp; Infos</span>
-        </button>
-        <!-- === WEBPILOT-PARTNER-FOOTER-END === -->
+      <button type="button" class="wp-partner-footer-btn" data-studio-ignore="true" onclick="wpOpenPartnerModal('footer')">
+        <span>Powered by FastSite · Möchten Sie auch so eine Webseite?</span>
+      </button>
+      <!-- === WEBPILOT-PARTNER-FOOTER-END === -->
       </div>
   </footer>
 
