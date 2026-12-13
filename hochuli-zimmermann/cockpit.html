@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hochuli Schlossrued AG · FastSite Studio · v4.2.1</title>
+<title>Hochuli Schlossrued AG · FastSite Studio · v4.2.2</title>
 <meta name="description" content="Hochuli Schlossrued AG · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="Hochuli Schlossrued AG · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -6532,29 +6532,115 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
+  gap: 16px;
+  padding: 14px 16px;
   flex-wrap: wrap;
   background: rgba(255, 255, 255, 0.02);
 }
 .acp-stoerer-accordion-lead {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   min-width: 0;
-  flex: 1 1 260px;
+  flex: 1 1 320px;
+}
+.acp-stoerer-mini-stage {
+  width: 148px;
+  min-width: 148px;
+  height: 84px;
+  border-radius: 8px;
+  background: #0d1322;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  overflow: hidden;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+.acp-stoerer-mini-stage:hover {
+  border-color: rgba(245, 158, 11, 0.55);
+  transform: translateY(-1px);
+}
+.acp-stoerer-mini-badge {
+  width: 132px;
+  height: 132px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 2px solid #F59E0B;
+  background-color: #78350F;
+  background-image: linear-gradient(135deg, #92400E 0%, #451A03 100%);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px;
+  box-sizing: border-box;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 0 0 3px rgba(255, 255, 255, 0.22);
+  transform: scale(0.55);
+  transform-origin: center;
+  transition: opacity 0.16s ease;
+}
+.acp-stoerer-mini-badge[data-preview-style="ribbon"] {
+  width: 210px;
+  height: auto;
+  min-height: 62px;
+  border-radius: 8px;
+  padding: 10px 14px;
+  transform: scale(0.58);
+}
+.acp-stoerer-mini-badge[data-preview-style="bar"] {
+  width: 224px;
+  height: 44px;
+  border-radius: 4px;
+  padding: 6px 12px;
+  transform: scale(0.56);
+}
+.acp-stoerer-mini-badge[data-preview-theme="nature"] {
+  background-color: #14532D;
+  background-image: linear-gradient(135deg, #166534 0%, #052E16 100%);
+  border-color: #4ADE80;
+}
+.acp-stoerer-mini-badge[data-preview-theme="gold"] {
+  background-color: #713F12;
+  background-image: linear-gradient(135deg, #854D0E 0%, #422006 100%);
+  border-color: #FACC15;
+}
+.acp-stoerer-mini-badge[data-preview-theme="obsidian"] {
+  background-color: #1E293B;
+  background-image: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+  border-color: #F59E0B;
+}
+.acp-stoerer-module-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.34);
+  color: #fde68a;
+  margin-bottom: 4px;
 }
 .acp-stoerer-accordion-title {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 800;
   color: #f8fafc;
+  margin-bottom: 2px;
 }
 .acp-stoerer-accordion-summary {
   font-size: 12px;
   color: #94a3b8;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.4;
 }
 .acp-stoerer-accordion-controls {
   display: flex;
@@ -7221,7 +7307,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-signet"></span>
           <span class="acp-brand-text" id="acp-brand-label">KARRIERE-STUDIO</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.2.1">v4.2.1</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.2.2">v4.2.2</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -7560,14 +7646,52 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
     </div>
 
     <div class="acp-modal-body">
+      <div class="acp-studio-banner" style="margin-bottom: 12px;" data-acp-light-allowed="1">
+        <div class="acp-sec-full-only" style="display: flex; align-items: center; gap: 12px;">
+          <span style="width: 32px; height: 32px; border-radius: 8px; background: rgba(240, 133, 45, 0.12); border: 1px solid rgba(240, 133, 45, 0.25); color: #ffa858; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <span style="font-size: 13px; color: #e2e8f0; line-height: 1.45;">
+            <strong style="color: #ffffff;">Sichtbarkeit, Highlighter &amp; KI-Assistent:</strong> Schalte Abschnitte direkt ein/aus oder ziehe Zeilen am Griff für eine neue Reihenfolge.
+          </span>
+        </div>
+        <div class="acp-sections-toolbar-right" data-acp-light-allowed="1">
+          <div class="acp-sections-view-switch" role="tablist" aria-label="Darstellung der Sektionen" data-acp-light-allowed="1">
+            <button type="button" id="acp-btn-view-list" class="acp-view-switch-btn is-active" data-acp-light-allowed="1" onclick="acpSetSectionsViewMode('list')" role="tab" aria-selected="true" title="Zeilenweise Liste">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              <span data-acp-light-allowed="1">Liste</span>
+            </button>
+            <button type="button" id="acp-btn-view-grid" class="acp-view-switch-btn" data-acp-light-allowed="1" onclick="acpSetSectionsViewMode('grid')" role="tab" aria-selected="false" title="Kachel-Übersicht">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              <span data-acp-light-allowed="1">Kacheln</span>
+            </button>
+          </div>
+          <div style="font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 600; color: #cbd5e1; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.09); padding: 4px 10px; border-radius: 4px;" id="acp-sections-count-badge">
+            Abschnitte werden geladen...
+          </div>
+        </div>
+      </div>
+
       <!-- EINGEBAUTES FASTSITE MODUL: AKTIONS-HIGHLIGHTER (AUFKLAPPBAR) -->
       <div id="acp-stoerer-accordion" class="acp-stoerer-accordion" data-acp-light-allowed="1">
         <div id="acp-stoerer-accordion-bar" class="acp-stoerer-accordion-bar" data-acp-light-allowed="1">
           <div class="acp-stoerer-accordion-lead" data-acp-light-allowed="1">
-            <span class="acp-status-dot is-sleeping" id="acp-stoerer-active-dot"></span>
-            <div style="min-width:0;">
-              <div class="acp-stoerer-accordion-title">Aktions-Highlighter</div>
-              <div id="acp-stoerer-summary-text" class="acp-stoerer-accordion-summary">Ausgeschaltet (nicht öffentlich) · Eingebautes Modul für Hinweise, Aktionen oder Ferien</div>
+            <button type="button" id="acp-stoerer-mini-stage" class="acp-stoerer-mini-stage" data-wp-stoerer-preview="true" data-acp-light-allowed="1" onclick="acpToggleStoererAccordion()" title="Aktions-Highlighter bearbeiten">
+              <span id="acp-stoerer-mini-badge" class="acp-stoerer-mini-badge" data-preview-style="seal" data-preview-theme="brand" data-acp-light-allowed="1">
+                <span id="acp-stoerer-mini-inner" data-acp-light-allowed="1" style="transform:rotate(-8deg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;">
+                  <span id="acp-stoerer-mini-l1" data-acp-light-allowed="1" style="font-size:8.5px; font-weight:800; letter-spacing:0.05em; text-transform:uppercase; color:#FDE68A; line-height:1.1;">AKTUELLER HINWEIS</span>
+                  <span id="acp-stoerer-mini-l2" data-acp-light-allowed="1" style="font-size:14px; font-weight:800; color:#FFFFFF; line-height:1.15;">Ihr Aktions-Titel</span>
+                  <span id="acp-stoerer-mini-l3" data-acp-light-allowed="1" style="font-size:10px; font-weight:700; color:#FEF3C7; line-height:1.1;">Mehr erfahren ↓</span>
+                </span>
+              </span>
+            </button>
+            <div style="min-width:0;" data-acp-light-allowed="1">
+              <div class="acp-stoerer-module-pill" data-acp-light-allowed="1">
+                <span class="acp-status-dot is-sleeping" id="acp-stoerer-active-dot" data-acp-light-allowed="1"></span>
+                <span data-acp-light-allowed="1">FASTSITE MODUL</span>
+              </div>
+              <div class="acp-stoerer-accordion-title" data-acp-light-allowed="1">Aktions-Highlighter</div>
+              <div id="acp-stoerer-summary-text" class="acp-stoerer-accordion-summary" data-acp-light-allowed="1">Ausgeschaltet (nicht öffentlich) · Eingebautes Modul für Hinweise, Aktionen oder Ferien</div>
             </div>
           </div>
           <div class="acp-stoerer-accordion-controls" data-acp-light-allowed="1">
@@ -7655,32 +7779,6 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
               </div>
               <div style="font-size:11px; color:#94a3b8; margin-top:10px; text-align:center;">Klicke auf einer Sektion direkt auf «Highlighter hierhin» oder wähle sie links aus.</div>
             </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="acp-studio-banner" style="margin-bottom: 8px;" data-acp-light-allowed="1">
-        <div class="acp-sec-full-only" style="display: flex; align-items: center; gap: 12px;">
-          <span style="width: 32px; height: 32px; border-radius: 8px; background: rgba(240, 133, 45, 0.12); border: 1px solid rgba(240, 133, 45, 0.25); color: #ffa858; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-          </span>
-          <span style="font-size: 13px; color: #e2e8f0; line-height: 1.45;">
-            <strong style="color: #ffffff;">Sichtbarkeit, Highlighter &amp; KI-Assistent:</strong> Schalte Abschnitte direkt ein/aus oder ziehe Zeilen am Griff für eine neue Reihenfolge.
-          </span>
-        </div>
-        <div class="acp-sections-toolbar-right" data-acp-light-allowed="1">
-          <div class="acp-sections-view-switch" role="tablist" aria-label="Darstellung der Sektionen" data-acp-light-allowed="1">
-            <button type="button" id="acp-btn-view-list" class="acp-view-switch-btn is-active" data-acp-light-allowed="1" onclick="acpSetSectionsViewMode('list')" role="tab" aria-selected="true" title="Zeilenweise Liste">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-              <span data-acp-light-allowed="1">Liste</span>
-            </button>
-            <button type="button" id="acp-btn-view-grid" class="acp-view-switch-btn" data-acp-light-allowed="1" onclick="acpSetSectionsViewMode('grid')" role="tab" aria-selected="false" title="Kachel-Übersicht">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-              <span data-acp-light-allowed="1">Kacheln</span>
-            </button>
-          </div>
-          <div style="font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 600; color: #cbd5e1; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.09); padding: 4px 10px; border-radius: 4px;" id="acp-sections-count-badge">
-            Abschnitte werden geladen...
           </div>
         </div>
       </div>
@@ -9394,8 +9492,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.2.1";
-var ACP_COCKPIT_BUILD = "2026-12-13 14:54";
+var ACP_COCKPIT_VERSION = "v4.2.2";
+var ACP_COCKPIT_BUILD = "2026-12-13 15:11";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -20406,6 +20504,22 @@ function acpUpdateStoererLivePreview(isUserAction) {
   }
   if (inner) {
     inner.style.transform = acpStoererState.style === "seal" ? "rotate(-8deg)" : "none";
+  }
+  var mp1 = document.getElementById("acp-stoerer-mini-l1");
+  var mp2 = document.getElementById("acp-stoerer-mini-l2");
+  var mp3 = document.getElementById("acp-stoerer-mini-l3");
+  var mbadge = document.getElementById("acp-stoerer-mini-badge");
+  var minner = document.getElementById("acp-stoerer-mini-inner");
+  if (mp1) mp1.textContent = acpStoererState.line1;
+  if (mp2) mp2.textContent = acpStoererState.line2;
+  if (mp3) mp3.textContent = acpStoererState.line3;
+  if (mbadge) {
+    mbadge.setAttribute("data-preview-style", acpStoererState.style);
+    mbadge.setAttribute("data-preview-theme", acpStoererState.theme);
+    mbadge.style.opacity = acpStoererState.active ? "1" : "0.62";
+  }
+  if (minner) {
+    minner.style.transform = acpStoererState.style === "seal" ? "rotate(-8deg)" : "none";
   }
   var kickerEl = document.getElementById("acp-stoerer-preview-kicker");
   if (kickerEl) {

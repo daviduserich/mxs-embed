@@ -11260,6 +11260,22 @@ function acpUpdateStoererLivePreview(isUserAction) {
   if (inner) {
     inner.style.transform = acpStoererState.style === "seal" ? "rotate(-8deg)" : "none";
   }
+  var mp1 = document.getElementById("acp-stoerer-mini-l1");
+  var mp2 = document.getElementById("acp-stoerer-mini-l2");
+  var mp3 = document.getElementById("acp-stoerer-mini-l3");
+  var mbadge = document.getElementById("acp-stoerer-mini-badge");
+  var minner = document.getElementById("acp-stoerer-mini-inner");
+  if (mp1) mp1.textContent = acpStoererState.line1;
+  if (mp2) mp2.textContent = acpStoererState.line2;
+  if (mp3) mp3.textContent = acpStoererState.line3;
+  if (mbadge) {
+    mbadge.setAttribute("data-preview-style", acpStoererState.style);
+    mbadge.setAttribute("data-preview-theme", acpStoererState.theme);
+    mbadge.style.opacity = acpStoererState.active ? "1" : "0.62";
+  }
+  if (minner) {
+    minner.style.transform = acpStoererState.style === "seal" ? "rotate(-8deg)" : "none";
+  }
   var kickerEl = document.getElementById("acp-stoerer-preview-kicker");
   if (kickerEl) {
     if (acpStoererState.style === "ribbon") {
