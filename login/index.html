@@ -22,7 +22,7 @@
       --err-bg: rgba(239, 68, 68, 0.14);
       --err-border: rgba(239, 68, 68, 0.45);
       --err-text: #FCA5A5;
-      --radius: 12px;
+      --radius: 8px;
     }
 
     * { box-sizing: border-box; }
@@ -60,6 +60,8 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
+      min-height: 36px;
+      padding: 4px 0;
       font-weight: 700;
       font-size: 16px;
       letter-spacing: -0.01em;
@@ -70,7 +72,7 @@
     .brand-dot {
       width: 10px;
       height: 10px;
-      border-radius: 50%;
+      border-radius: 4px;
       background: var(--copper);
       box-shadow: 0 0 12px rgba(200, 30, 30, 0.65);
       flex-shrink: 0;
@@ -85,7 +87,7 @@
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
       padding: 5px 10px;
-      border-radius: 999px;
+      border-radius: 4px;
     }
 
     .card {
@@ -217,6 +219,95 @@
       border-color: #3B4963;
     }
 
+    .ttl-block {
+      margin: 14px 0 18px;
+    }
+
+    .ttl-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #CBD5E1;
+      margin-bottom: 7px;
+    }
+
+    .ttl-group {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .ttl-btn {
+      min-height: 38px;
+      padding: 7px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .ttl-btn:hover {
+      color: var(--text);
+      border-color: #3B4963;
+    }
+
+    .ttl-btn.active {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.32);
+      color: #FFFFFF;
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .passkey-wrap {
+      margin-top: 14px;
+    }
+
+    .passkey-wrap[hidden] {
+      display: none;
+    }
+
+    .passkey-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .passkey-divider::before,
+    .passkey-divider::after {
+      content: "";
+      flex: 1 1 auto;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .btn-passkey {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    .btn-passkey:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .btn-passkey:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
     .links-row {
       display: flex;
       justify-content: space-between;
@@ -229,7 +320,10 @@
     .text-link {
       background: none;
       border: none;
-      padding: 4px 0;
+      min-height: 36px;
+      padding: 8px 2px;
+      display: inline-flex;
+      align-items: center;
       color: var(--muted);
       font-size: 13.5px;
       font-family: inherit;
@@ -299,7 +393,7 @@
     .recovery-code {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 4px;
       padding: 8px 10px;
       text-align: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -358,10 +452,25 @@
             <label for="loginPassword">Passwort</label>
             <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Dein Passwort" required>
           </div>
+          <div class="ttl-block">
+            <span class="ttl-label">Angemeldet bleiben</span>
+            <div class="ttl-group" role="group" aria-label="Sitzungsdauer wählen" data-ttl-picker="login">
+              <button type="button" class="ttl-btn active" data-ttl-days="0" aria-pressed="true">12 Std.</button>
+              <button type="button" class="ttl-btn" data-ttl-days="14" aria-pressed="false">14 Tage</button>
+              <button type="button" class="ttl-btn" data-ttl-days="30" aria-pressed="false">30 Tage</button>
+            </div>
+          </div>
           <button id="btnLogin" type="submit" class="btn btn-primary">
             <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
             Weiter zur Bestätigung
           </button>
+          <div id="passkeyLoginWrap" class="passkey-wrap" hidden>
+            <div class="passkey-divider"><span>oder</span></div>
+            <button id="btnPasskeyLogin" type="button" class="btn btn-passkey">
+              <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z"></path><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle></svg>
+              Mit Passkey anmelden
+            </button>
+          </div>
           <div class="links-row">
             <button type="button" id="btnToRecover" class="text-link">Passwort vergessen?</button>
           </div>
@@ -384,6 +493,14 @@
           <div class="field">
             <label for="enrollCodeInput">6-stelliger Bestätigungscode</label>
             <input id="enrollCodeInput" class="otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required>
+          </div>
+          <div class="ttl-block">
+            <span class="ttl-label">Angemeldet bleiben</span>
+            <div class="ttl-group" role="group" aria-label="Sitzungsdauer wählen" data-ttl-picker="totp-enroll">
+              <button type="button" class="ttl-btn active" data-ttl-days="0" aria-pressed="true">12 Std.</button>
+              <button type="button" class="ttl-btn" data-ttl-days="14" aria-pressed="false">14 Tage</button>
+              <button type="button" class="ttl-btn" data-ttl-days="30" aria-pressed="false">30 Tage</button>
+            </div>
           </div>
           <button id="btnEnrollVerify" type="submit" class="btn btn-primary">Authenticator aktivieren</button>
           <button type="button" id="btnEnrollBack" class="btn btn-ghost">Zurück zur Anmeldung</button>
@@ -412,6 +529,14 @@
             <label for="totpCodeInput">Authenticator-Code</label>
             <input id="totpCodeInput" class="otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required>
           </div>
+          <div class="ttl-block">
+            <span class="ttl-label">Angemeldet bleiben</span>
+            <div class="ttl-group" role="group" aria-label="Sitzungsdauer wählen" data-ttl-picker="totp-verify">
+              <button type="button" class="ttl-btn active" data-ttl-days="0" aria-pressed="true">12 Std.</button>
+              <button type="button" class="ttl-btn" data-ttl-days="14" aria-pressed="false">14 Tage</button>
+              <button type="button" class="ttl-btn" data-ttl-days="30" aria-pressed="false">30 Tage</button>
+            </div>
+          </div>
           <button id="btnTotpVerify" type="submit" class="btn btn-primary">Anmeldung abschliessen</button>
           <div class="links-row">
             <button type="button" id="btnToRecoveryInput" class="text-link">Mit Notfall-Code anmelden</button>
@@ -429,6 +554,14 @@
             <label for="recoveryCodeInput">Recovery-Code</label>
             <input id="recoveryCodeInput" type="text" autocomplete="off" placeholder="XXXX-XXXX" required>
           </div>
+          <div class="ttl-block">
+            <span class="ttl-label">Angemeldet bleiben</span>
+            <div class="ttl-group" role="group" aria-label="Sitzungsdauer wählen" data-ttl-picker="recovery">
+              <button type="button" class="ttl-btn active" data-ttl-days="0" aria-pressed="true">12 Std.</button>
+              <button type="button" class="ttl-btn" data-ttl-days="14" aria-pressed="false">14 Tage</button>
+              <button type="button" class="ttl-btn" data-ttl-days="30" aria-pressed="false">30 Tage</button>
+            </div>
+          </div>
           <button id="btnRecoveryVerify" type="submit" class="btn btn-primary">Mit Notfall-Code anmelden</button>
           <button type="button" id="btnBackToTotp" class="btn btn-ghost">Zurück zur App-Eingabe</button>
         </form>
@@ -442,6 +575,14 @@
           <div class="field">
             <label for="emailOtpInput">E-Mail-Sicherheitscode (6–8 Ziffern)</label>
             <input id="emailOtpInput" class="otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Code eingeben" required>
+          </div>
+          <div class="ttl-block">
+            <span class="ttl-label">Angemeldet bleiben</span>
+            <div class="ttl-group" role="group" aria-label="Sitzungsdauer wählen" data-ttl-picker="email-otp">
+              <button type="button" class="ttl-btn active" data-ttl-days="0" aria-pressed="true">12 Std.</button>
+              <button type="button" class="ttl-btn" data-ttl-days="14" aria-pressed="false">14 Tage</button>
+              <button type="button" class="ttl-btn" data-ttl-days="30" aria-pressed="false">30 Tage</button>
+            </div>
           </div>
           <label class="check-row">
             <input id="chkTrustDevice" type="checkbox" checked>
@@ -503,8 +644,63 @@
         hashAccessToken: "",
         hashTokenHash: "",
         hashTokenType: "recovery",
-        activeAbort: null
+        sessionDays: 0,
+        activeAbort: null,
+        webauthnAbort: null
       };
+
+      var ALLOWED_PASSKEY_HOSTS = {
+        "fastsite.ch": true,
+        "vorschau.fastsite.ch": true,
+        "magnet-xs.ch": true,
+        "vorschau.magnet-xs.ch": true,
+        "embed.magnet-xs.ch": true
+      };
+
+      function isPasskeyAllowedOnHost() {
+        var host = String(window.location.hostname || "").toLowerCase();
+        return !!(window.PublicKeyCredential && navigator.credentials && typeof navigator.credentials.get === "function" && ALLOWED_PASSKEY_HOSTS[host]);
+      }
+
+      function b64urlToBuf(b64url) {
+        var norm = String(b64url || "").replace(/-/g, "+").replace(/_/g, "/");
+        var pad = norm.length % 4 ? "=".repeat(4 - (norm.length % 4)) : "";
+        var bin = atob(norm + pad);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        return bytes.buffer;
+      }
+
+      function bufToB64url(buf) {
+        var bytes = new Uint8Array(buf);
+        var bin = "";
+        for (var i = 0; i < bytes.length; i++) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      }
+
+      function syncSessionDaysUI(days) {
+        var parsed = parseInt(days, 10);
+        if (parsed !== 0 && parsed !== 14 && parsed !== 30) parsed = 0;
+        state.sessionDays = parsed;
+        var btns = document.querySelectorAll(".ttl-btn[data-ttl-days]");
+        for (var i = 0; i < btns.length; i++) {
+          var v = parseInt(btns[i].getAttribute("data-ttl-days"), 10);
+          var active = (v === parsed);
+          btns[i].classList.toggle("active", active);
+          btns[i].setAttribute("aria-pressed", active ? "true" : "false");
+        }
+      }
+
+      var ttlButtons = document.querySelectorAll(".ttl-btn[data-ttl-days]");
+      for (var tIdx = 0; tIdx < ttlButtons.length; tIdx++) {
+        ttlButtons[tIdx].addEventListener("click", function () {
+          syncSessionDaysUI(this.getAttribute("data-ttl-days"));
+        });
+      }
 
       var banner = document.getElementById("statusBanner");
 
@@ -522,6 +718,10 @@
         if (state.activeAbort) {
           try { state.activeAbort.abort(); } catch (_) {}
           state.activeAbort = null;
+        }
+        if (state.webauthnAbort) {
+          try { state.webauthnAbort.abort(); } catch (_) {}
+          state.webauthnAbort = null;
         }
       }
 
@@ -674,9 +874,11 @@
           return;
         }
         var btn = document.getElementById("btnLogin");
+        var btnPk = document.getElementById("btnPasskeyLogin");
         btn.disabled = true;
+        if (btnPk) btnPk.disabled = true;
         try {
-          var res = await apiPost("/api/auth/login", { email: email, password: pw });
+          var res = await apiPost("/api/auth/login", { email: email, password: pw, session_days: state.sessionDays });
           if (res.status !== 200 || !res.data.ok) {
             showBanner(res.data.error || "Anmeldung fehlgeschlagen.", false);
             return;
@@ -712,8 +914,85 @@
           }
         } finally {
           btn.disabled = false;
+          if (btnPk) btnPk.disabled = false;
         }
       });
+
+      var btnPasskeyLoginEl = document.getElementById("btnPasskeyLogin");
+      if (btnPasskeyLoginEl) {
+        btnPasskeyLoginEl.addEventListener("click", async function () {
+          hideBanner();
+          if (!isPasskeyAllowedOnHost()) {
+            showBanner("Passkeys werden in diesem Browser oder auf dieser Domain nicht unterstützt.", false);
+            return;
+          }
+          var btnLoginEl = document.getElementById("btnLogin");
+          btnPasskeyLoginEl.disabled = true;
+          if (btnLoginEl) btnLoginEl.disabled = true;
+          try {
+            var optRes = await apiPost("/api/auth/passkey/login/options", {});
+            if (optRes.status !== 200 || !optRes.data.ok || !optRes.data.options) {
+              showBanner((optRes.data && optRes.data.error) || "Passkey-Anmeldung konnte nicht gestartet werden.", false);
+              return;
+            }
+            var rawOpts = optRes.data.options;
+            var pkOpts = {
+              challenge: b64urlToBuf(rawOpts.challenge),
+              timeout: rawOpts.timeout || 120000,
+              rpId: rawOpts.rpId || optRes.data.rp_id,
+              userVerification: rawOpts.userVerification || "required"
+            };
+            if (Array.isArray(rawOpts.allowCredentials) && rawOpts.allowCredentials.length) {
+              pkOpts.allowCredentials = rawOpts.allowCredentials.map(function (c) {
+                var item = { type: c.type || "public-key", id: b64urlToBuf(c.id) };
+                if (Array.isArray(c.transports)) item.transports = c.transports;
+                return item;
+              });
+            }
+            state.webauthnAbort = new AbortController();
+            var assertion = await navigator.credentials.get({
+              publicKey: pkOpts,
+              signal: state.webauthnAbort.signal
+            });
+            state.webauthnAbort = null;
+            if (!assertion || !assertion.response) {
+              showBanner("Kein Passkey ausgewählt. Bitte erneut versuchen.", false);
+              return;
+            }
+            var credPayload = {
+              id: assertion.id,
+              rawId: bufToB64url(assertion.rawId),
+              type: assertion.type || "public-key",
+              response: {
+                authenticatorData: bufToB64url(assertion.response.authenticatorData),
+                clientDataJSON: bufToB64url(assertion.response.clientDataJSON),
+                signature: bufToB64url(assertion.response.signature),
+                userHandle: assertion.response.userHandle ? bufToB64url(assertion.response.userHandle) : null
+              }
+            };
+            var verRes = await apiPost("/api/auth/passkey/login/verify", {
+              challenge_id: optRes.data.challenge_id,
+              credential: credPayload,
+              session_days: state.sessionDays
+            });
+            if (verRes.status !== 200 || !verRes.data.ok) {
+              showBanner((verRes.data && verRes.data.error) || "Passkey-Anmeldung fehlgeschlagen.", false);
+              return;
+            }
+            completeAndRedirect(verRes.data);
+          } catch (err) {
+            if (err && (err.name === "NotAllowedError" || err.name === "AbortError")) {
+              showBanner("Passkey-Anmeldung abgebrochen. Du kannst es direkt erneut versuchen oder dich mit E-Mail und Passwort anmelden.", false);
+            } else {
+              showBanner("Passkey-Anmeldung fehlgeschlagen. Bitte erneut versuchen.", false);
+            }
+          } finally {
+            state.webauthnAbort = null;
+            btnPasskeyLoginEl.disabled = false;
+            if (btnLoginEl) btnLoginEl.disabled = false;
+          }
+        });
+      }
 
       document.getElementById("formTotpEnroll").addEventListener("submit", async function (e) {
         e.preventDefault();
@@ -726,7 +1005,7 @@
         var btn = document.getElementById("btnEnrollVerify");
         btn.disabled = true;
         try {
-          var res = await apiPost("/api/auth/totp/verify", { factor_id: state.factorId, code: code });
+          var res = await apiPost("/api/auth/totp/verify", { factor_id: state.factorId, code: code, session_days: state.sessionDays });
           if (res.status !== 200 || !res.data.ok) {
             showBanner(res.data.error || "Code ungültig.", false);
             return;
@@ -736,6 +1015,10 @@
             renderRecoveryCodes(res.data.recovery_codes);
           } else {
             completeAndRedirect(res.data);
+          }
+        } catch (err) {
+          if (err && err.name !== "AbortError") {
+            showBanner("Netzwerkfehler bei der Bestätigung. Bitte erneut versuchen.", false);
           }
         } finally {
           btn.disabled = false;
@@ -753,12 +1036,16 @@
         var btn = document.getElementById("btnTotpVerify");
         btn.disabled = true;
         try {
-          var res = await apiPost("/api/auth/totp/verify", { factor_id: state.factorId, code: code });
+          var res = await apiPost("/api/auth/totp/verify", { factor_id: state.factorId, code: code, session_days: state.sessionDays });
           if (res.status !== 200 || !res.data.ok) {
             showBanner(res.data.error || "Code ungültig.", false);
             return;
           }
           completeAndRedirect(res.data);
+        } catch (err) {
+          if (err && err.name !== "AbortError") {
+            showBanner("Netzwerkfehler bei der Bestätigung. Bitte erneut versuchen.", false);
+          }
         } finally {
           btn.disabled = false;
         }
@@ -775,12 +1062,16 @@
         var btn = document.getElementById("btnRecoveryVerify");
         btn.disabled = true;
         try {
-          var res = await apiPost("/api/auth/recovery/verify", { code: code });
+          var res = await apiPost("/api/auth/recovery/verify", { code: code, session_days: state.sessionDays });
           if (res.status !== 200 || !res.data.ok) {
             showBanner(res.data.error || "Notfall-Code ungültig.", false);
             return;
           }
           completeAndRedirect(res.data);
+        } catch (err) {
+          if (err && err.name !== "AbortError") {
+            showBanner("Netzwerkfehler bei der Notfall-Anmeldung. Bitte erneut versuchen.", false);
+          }
         } finally {
           btn.disabled = false;
         }
@@ -791,19 +1082,23 @@
         hideBanner();
         var code = document.getElementById("emailOtpInput").value.replace(/\D/g, "");
         var trust = document.getElementById("chkTrustDevice").checked;
-        if (code.length !== 6) {
-          showBanner("Bitte den 6-stelligen Code eingeben.", false);
+        if (code.length < 6 || code.length > 8) {
+          showBanner("Bitte den 6- bis 8-stelligen Code eingeben.", false);
           return;
         }
         var btn = document.getElementById("btnEmailOtpVerify");
         btn.disabled = true;
         try {
-          var res = await apiPost("/api/auth/email-otp/verify", { code: code, trust_device: trust });
+          var res = await apiPost("/api/auth/email-otp/verify", { code: code, trust_device: trust, session_days: state.sessionDays });
           if (res.status !== 200 || !res.data.ok) {
             showBanner(res.data.error || "Code ungültig oder abgelaufen.", false);
             return;
           }
           completeAndRedirect(res.data);
+        } catch (err) {
+          if (err && err.name !== "AbortError") {
+            showBanner("Netzwerkfehler bei der Code-Prüfung. Bitte erneut versuchen.", false);
+          }
         } finally {
           btn.disabled = false;
         }
@@ -822,6 +1117,10 @@
         try {
           var res = await apiPost("/api/auth/recover", { email: email });
           showBanner(res.data.message || "Reset-Link gesendet.", res.status === 200);
+        } catch (err) {
+          if (err && err.name !== "AbortError") {
+            showBanner("Netzwerkfehler beim Senden des Reset-Links.", false);
+          }
         } finally {
           btn.disabled = false;
         }
@@ -858,6 +1157,10 @@
           state.hashTokenType = "recovery";
           showView("login");
           showBanner(res.data.message || "Passwort gesetzt. Bitte jetzt anmelden.", true);
+        } catch (err) {
+          if (err && err.name !== "AbortError") {
+            showBanner("Netzwerkfehler beim Speichern des Passworts.", false);
+          }
         } finally {
           btn.disabled = false;
         }
@@ -917,6 +1220,10 @@
 
       // Boot: Einladungs-/Reset-Token (#token_hash oder #access_token, #UI-10 sofort bereinigen) oder aktive Session prüfen
       (async function boot() {
+        var pkWrap = document.getElementById("passkeyLoginWrap");
+        if (pkWrap && isPasskeyAllowedOnHost()) {
+          pkWrap.hidden = false;
+        }
         var rawHash = (window.location.hash || "").replace(/^#/, "");
         var hp = rawHash ? new URLSearchParams(rawHash) : null;
         var sp = new URLSearchParams(window.location.search || "");
@@ -935,6 +1242,10 @@
             window.history.replaceState({}, document.title, window.location.pathname + (cleanSearch ? "?" + cleanSearch : ""));
           }
           showView("set-password");
+          return;
+        }
+        if (sp.get("reauth") === "1") {
+          showBanner("Bitte melde dich zur Sicherheit kurz neu an, um einen neuen Passkey einzurichten.", true);
           return;
         }
         try {
