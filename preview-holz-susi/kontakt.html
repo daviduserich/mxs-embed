@@ -2503,6 +2503,35 @@
 }
   </script>
   <!-- WP-SEO-AUTOPILOT-END -->
+  <style id="wp-seasonal-core-style">
+    section[data-wp-hidden="true"]:not(.wp-cockpit-peek),
+    section[data-wp-date-hidden="true"]:not(.wp-cockpit-peek),
+    section.wp-seasonal-hidden-section:not(.wp-cockpit-peek),
+    .wp-seasonal-hidden-link,
+    [data-wp-stoerer][data-wp-stoerer-active="false"],
+    [data-wp-stoerer].wp-seasonal-hidden-stoerer {
+      display: none !important;
+    }
+    .wp-stoerer-host {
+      position: relative !important;
+    }
+    section.wp-cockpit-peek {
+      display: block !important;
+      outline: 2px dashed #D97706 !important;
+      outline-offset: -4px;
+      position: relative;
+    }
+    .wp-cockpit-peek-banner {
+      background: #FEF3C7;
+      color: #92400E;
+      border-bottom: 1px solid #F59E0B;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+  </style>
 </head>
 <body>
   <a class="wp-skip-link" href="#main-content">Direkt zum Inhalt</a>

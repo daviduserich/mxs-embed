@@ -226,14 +226,31 @@ const COCKPIT_STATES = [
     activeScopeSelector: '#acp-sections-modal',
     open: () => {
       const m = document.getElementById('acp-sections-modal');
-      if (m && !m.classList.contains('is-open') && typeof window.acpToggleSectionsModal === 'function') {
-        window.acpToggleSectionsModal();
+      if (m && !m.classList.contains('is-open') && typeof window.acpOpenSectionsModal === 'function') {
+        window.acpOpenSectionsModal();
       }
     },
     close: () => {
       const m = document.getElementById('acp-sections-modal');
-      if (m && m.classList.contains('is-open') && typeof window.acpToggleSectionsModal === 'function') {
-        window.acpToggleSectionsModal();
+      if (m && m.classList.contains('is-open') && typeof window.acpCloseSectionsModal === 'function') {
+        window.acpCloseSectionsModal({ skipConfirm: true });
+      }
+    }
+  },
+  {
+    id: 'state_sections_modal_stoerer_open',
+    label: 'sections-modal-highlighter-open',
+    activeScopeSelector: '#acp-sections-modal',
+    open: () => {
+      const m = document.getElementById('acp-sections-modal');
+      if (m && typeof window.acpOpenStoererModal === 'function') {
+        window.acpOpenStoererModal();
+      }
+    },
+    close: () => {
+      const m = document.getElementById('acp-sections-modal');
+      if (m && m.classList.contains('is-open') && typeof window.acpCloseSectionsModal === 'function') {
+        window.acpCloseSectionsModal({ skipConfirm: true });
       }
     }
   },

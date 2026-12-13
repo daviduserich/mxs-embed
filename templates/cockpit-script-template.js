@@ -570,11 +570,6 @@ function acpUpdateBodyModalClass() {
 // ESC Taste schliesst Tausch-Modus und alle Modals
 document.addEventListener("keydown", function(e) {
   if (e.key === "Escape") {
-    var stm = document.getElementById("acp-stoerer-modal");
-    if (stm && stm.classList.contains("is-open")) {
-      acpCloseStoererModal();
-      return;
-    }
     var im = document.getElementById("acp-images-modal");
     if (im && im.classList.contains("is-open")) {
       acpCloseImagesModal();
@@ -600,7 +595,7 @@ document.addEventListener("keydown", function(e) {
       return;
     }
     var sm = document.getElementById("acp-sections-modal");
-    if (sm && sm.classList.contains("is-open")) { acpToggleSectionsModal(); return; }
+    if (sm && sm.classList.contains("is-open")) { acpCloseSectionsModal(); return; }
     var rm = document.getElementById("acp-replace-section-modal");
     if (rm && rm.style.display !== "none") acpCloseReplaceSectionModal();
     var npm = document.getElementById("acp-new-page-modal");
@@ -3858,7 +3853,31 @@ function acpClearDragClasses() {
   }
 }
 
+function acpBindUnifiedSectionsLightGuard() {
+  var modal = document.getElementById("acp-sections-modal");
+  if (!modal || modal.getAttribute("data-acp-light-guard") === "1") return;
+  modal.setAttribute("data-acp-light-guard", "1");
+
+  modal.addEventListener("click", function(e) {
+    if (!acpIsLightMode()) return;
+    if (e.target === modal) return;
+    var allowed = e.target && e.target.closest ? e.target.closest('[data-acp-light-allowed="1"]') : null;
+    if (!allowed) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
+  modal.addEventListener("dragstart", function(e) {
+    if (acpIsLightMode()) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+}
+
 function acpBindSectionsGridDelegation(grid) {
+  acpBindUnifiedSectionsLightGuard();
   if (!grid || grid.getAttribute("data-acp-delegated") === "1") return;
   grid.setAttribute("data-acp-delegated", "1");
 
@@ -3871,24 +3890,70 @@ function acpBindSectionsGridDelegation(grid) {
     if (!act) return;
     if (act === "jump") {
       e.stopPropagation();
-      acpScrollToSectionInViewport(secId);
+      var secMeta = (acpStoererState.sections || []).find(function(s) { return s.id === secId; });
+      var dateState = (secMeta && typeof acpGetSectionDateStatus === "function") ? acpGetSectionDateStatus(secMeta) : "active";
+      if (secMeta && (secMeta.hidden || dateState !== "active")) {
+        acpPeekSectionInCockpit(secId);
+      } else {
+        acpScrollToSectionInViewport(secId);
+      }
+    } else if (act === "toggle-visibility") {
+      e.stopPropagation();
+      acpToggleSecHiddenInModal(secId);
+      acpScanAndRenderSections();
+    } else if (act === "toggle-dates") {
+      e.stopPropagation();
+      var drawer = card ? card.querySelector(".acp-sec-dates-drawer") : null;
+      if (drawer) drawer.classList.toggle("is-open");
+    } else if (act === "set-host") {
+      e.stopPropagation();
+      acpSetStoererHostSection(secId);
+    } else if (act === "open-highlighter") {
+      e.stopPropagation();
+      acpToggleStoererAccordion(true);
+      var modalEl = document.getElementById("acp-sections-modal");
+      if (modalEl) modalEl.scrollTop = 0;
     } else if (act === "ai") {
+      if (acpIsLightMode()) return;
       acpCopySectionPrompt(secId);
     } else if (act === "replace") {
+      if (acpIsLightMode()) return;
       acpOpenReplaceSectionModal(secId);
-    } else if (act === "stoerer") {
-      acpOpenStoererModal();
     } else if (act === "move-up") {
+      if (acpIsLightMode()) return;
+      if (!acpConfirmDiscardPendingStoerer("Sektionen neu anzuordnen")) return;
       acpMoveSectionLocally(secId, "up");
     } else if (act === "move-down") {
+      if (acpIsLightMode()) return;
+      if (!acpConfirmDiscardPendingStoerer("Sektionen neu anzuordnen")) return;
       acpMoveSectionLocally(secId, "down");
     } else if (act === "remove") {
+      if (acpIsLightMode()) return;
+      if (!acpConfirmDiscardPendingStoerer("eine Sektion zu entfernen")) return;
       acpOpenRemoveSectionModal(secId);
+    }
+  });
+
+  grid.addEventListener("change", function(e) {
+    var inp = e.target && e.target.closest ? e.target.closest("input[data-stoerer-date]") : null;
+    if (!inp) return;
+    var card = inp.closest(".acp-section-card");
+    var secId = card ? card.getAttribute("data-section-id") : (inp.getAttribute("data-section-id") || "");
+    var fieldName = inp.getAttribute("data-stoerer-date");
+    if (secId && fieldName) {
+      acpOnSecDateChange(secId, fieldName, inp.value);
     }
   });
 
   grid.addEventListener("dragstart", function(e) {
     if (acpIsLightMode() || acpSectionReordering || acpSectionRemoving) { e.preventDefault(); return; }
+    if (typeof acpHasUnsavedStoererChanges === "function" && acpHasUnsavedStoererChanges()) {
+      e.preventDefault();
+      if (typeof acpShowToast === "function") {
+        acpShowToast("<strong>Bitte zuerst speichern oder verwerfen:</strong> Offene Sichtbarkeits- oder Highlighter-Änderungen blockieren das Umsortieren.", 5000);
+      }
+      return;
+    }
     var card = e.target && e.target.closest ? e.target.closest(".acp-section-card") : null;
     if (!card || card.getAttribute("data-movable") !== "1") { e.preventDefault(); return; }
     acpDraggingSectionId = card.getAttribute("data-section-id") || "";
@@ -3950,37 +4015,156 @@ if (typeof document !== "undefined" && !window._acpGlobalSectionDragendBound) {
   });
 }
 
-function acpToggleSectionsModal() {
-  if (acpIsLightMode()) return;
-  if (acpSectionsModalOpen) {
-    if (!acpConfirmDiscardPendingOrder("das Sektions-Fenster schliessen")) return;
-  }
-  acpSectionsModalOpen = !acpSectionsModalOpen;
+function acpOpenSectionsModal(opts) {
   var modal = document.getElementById("acp-sections-modal");
-  if (modal) modal.classList.toggle("is-open", acpSectionsModalOpen);
-  acpUpdateBodyModalClass();
-  if (acpSectionsModalOpen) {
+  if (!modal) return;
+  acpBindUnifiedSectionsLightGuard();
+  var expandHighlighter = Boolean(opts && opts.expandStoerer);
+
+  if (acpStoererPausedForPeek) {
+    acpStoererPausedForPeek = false;
+    acpSectionsModalOpen = true;
+    modal.classList.add("is-open");
+    modal.style.display = "block";
+    if (typeof acpUpdateBodyModalClass === "function") acpUpdateBodyModalClass();
     acpSetSectionsViewMode(acpSectionsViewMode || "list");
+    if (expandHighlighter) acpToggleStoererAccordion(true);
+    acpRenderStoererModal(true);
     acpScanAndRenderSections();
-    var vp = document.getElementById("acp-widget-viewport");
-    var activeFile = vp ? acpGetActualIframeFile(vp) : "index.html";
-    if (activeFile && !acpMovableGroupsByFile[activeFile]) {
-      acpFetchSectionHashes(activeFile, false).then(function() {
-        if (acpSectionsModalOpen && !acpPendingSectionOrder) {
-          var gEl = document.getElementById("acp-sections-grid");
-          if (gEl) {
-            var cards = gEl.querySelectorAll('.acp-section-card[data-movable="1"]');
-            for (var c = 0; c < cards.length; c++) {
-              var cid = cards[c].getAttribute("data-section-id");
-              if (acpMovableGroupById[cid] !== undefined) {
-                cards[c].setAttribute("data-group-idx", String(acpMovableGroupById[cid]));
-              }
+    return;
+  }
+
+  if (acpStoererHydrateTimer) {
+    clearTimeout(acpStoererHydrateTimer);
+    acpStoererHydrateTimer = null;
+  }
+  var myOpenGen = ++acpStoererReqGen;
+  acpStoererUserEditedSinceOpen = false;
+  acpStoererDraftLoadError = false;
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
+  acpStoererPanelExpanded = expandHighlighter;
+
+  acpScanSeasonalAndStoererState();
+  acpTakeStoererSnapshot();
+
+  acpSectionsModalOpen = true;
+  modal.classList.add("is-open");
+  modal.style.display = "block";
+  modal.scrollTop = 0;
+  if (typeof acpUpdateBodyModalClass === "function") acpUpdateBodyModalClass();
+  acpSetSectionsViewMode(acpSectionsViewMode || "list");
+  acpToggleStoererAccordion(expandHighlighter);
+  acpRenderStoererModal(true);
+  acpScanAndRenderSections();
+
+  var iframe = document.getElementById("acp-widget-viewport");
+  var clientSlug = acpResolveActiveClientSlug();
+  var targetFile = iframe ? acpGetActualIframeFile(iframe) : "index.html";
+
+  if (!acpIsLightMode() && targetFile && !acpMovableGroupsByFile[targetFile]) {
+    acpFetchSectionHashes(targetFile, false).then(function() {
+      if (acpSectionsModalOpen && !acpPendingSectionOrder) {
+        var gEl = document.getElementById("acp-sections-grid");
+        if (gEl) {
+          var cards = gEl.querySelectorAll('.acp-section-card[data-movable="1"]');
+          for (var c = 0; c < cards.length; c++) {
+            var cid = cards[c].getAttribute("data-section-id");
+            if (acpMovableGroupById[cid] !== undefined) {
+              cards[c].setAttribute("data-group-idx", String(acpMovableGroupById[cid]));
             }
-            acpSyncDomOrderMetadata();
           }
+          acpSyncDomOrderMetadata();
         }
-      }).catch(function() {});
+      }
+    }).catch(function() {});
+  }
+
+  if (acpStoererState.sections.length > 0) {
+    acpHydrateStoererDraftFromServer(myOpenGen, clientSlug, targetFile);
+    return;
+  }
+
+  var attempts = 0;
+  var hydrateOnceReady = function() {
+    if (myOpenGen !== acpStoererReqGen || !modal.classList.contains("is-open")) return;
+    acpScanSeasonalAndStoererState();
+    if (acpStoererState.sections.length > 0 || attempts >= 10) {
+      acpTakeStoererSnapshot();
+      acpRenderStoererModal(true);
+      acpScanAndRenderSections();
+      var fNow = iframe ? acpGetActualIframeFile(iframe) : targetFile;
+      acpHydrateStoererDraftFromServer(myOpenGen, clientSlug, fNow || targetFile);
+      return;
     }
+    attempts++;
+    acpStoererHydrateTimer = setTimeout(hydrateOnceReady, 250);
+  };
+
+  if (iframe) {
+    var onIframeReady = function() {
+      iframe.removeEventListener("load", onIframeReady);
+      if (acpStoererHydrateTimer) {
+        clearTimeout(acpStoererHydrateTimer);
+        acpStoererHydrateTimer = null;
+      }
+      hydrateOnceReady();
+    };
+    iframe.addEventListener("load", onIframeReady);
+  }
+  acpStoererHydrateTimer = setTimeout(hydrateOnceReady, 250);
+}
+
+function acpCloseSectionsModal(arg) {
+  var modal = document.getElementById("acp-sections-modal");
+  if (!modal) return;
+  if (acpIsStoererMutating() || acpSectionReordering) {
+    acpShowToast("<strong>Bitte kurz warten:</strong> Eine Speicherung im Sektions-Fenster läuft noch.", 3500);
+    return;
+  }
+  var opts = (arg && typeof arg === "object") ? arg : { skipRollback: Boolean(arg) };
+  if (!opts.skipConfirm) {
+    if (!acpConfirmDiscardPendingOrder("das Sektions-Fenster zu schliessen")) return;
+    if (acpHasUnsavedStoererChanges()) {
+      if (!window.confirm("Du hast ungesicherte Sichtbarkeits- oder Highlighter-Änderungen. Ohne Speichern schliessen?")) {
+        return;
+      }
+    }
+  }
+
+  acpStoererReqGen++;
+  if (acpStoererHydrateTimer) {
+    clearTimeout(acpStoererHydrateTimer);
+    acpStoererHydrateTimer = null;
+  }
+  if (acpStoererDraftAbortCtrl) {
+    try { acpStoererDraftAbortCtrl.abort(); } catch (_) {}
+    acpStoererDraftAbortCtrl = null;
+  }
+  acpStoererDraftLoading = false;
+
+  if (opts.skipRollback) {
+    acpStoererPausedForPeek = acpHasUnsavedStoererChanges();
+  } else {
+    acpStoererPausedForPeek = false;
+    if (acpHasUnsavedStoererChanges()) {
+      acpRestoreStoererSnapshot();
+    }
+    acpStoererUserEditedSinceOpen = false;
+  }
+
+  acpSectionsModalOpen = false;
+  modal.classList.remove("is-open");
+  modal.style.display = "none";
+  if (typeof acpUpdateBodyModalClass === "function") acpUpdateBodyModalClass();
+}
+
+function acpToggleSectionsModal(opts) {
+  var modal = document.getElementById("acp-sections-modal");
+  if (modal && modal.classList.contains("is-open")) {
+    acpCloseSectionsModal();
+  } else {
+    acpOpenSectionsModal(opts);
   }
 }
 
@@ -4118,11 +4302,8 @@ function acpGenerateMiniPreviewSrcdoc(secHtml, sec) {
 
 function acpScrollToSectionInViewport(secId) {
   if (acpSectionsModalOpen && !acpConfirmDiscardPendingOrder("direkt zu diesem Abschnitt springen")) return;
-  var modal = document.getElementById("acp-sections-modal");
-  if (modal) {
-    acpSectionsModalOpen = false;
-    modal.classList.remove("is-open");
-    acpUpdateBodyModalClass();
+  if (acpSectionsModalOpen) {
+    acpCloseSectionsModal({ skipConfirm: true, skipRollback: true });
   }
   var iframe = document.getElementById("acp-widget-viewport");
   if (!iframe) return;
@@ -4295,13 +4476,20 @@ function acpScanAndRenderSections(options) {
   grid.innerHTML = "";
   var renderedMovables = renderList.filter(function(s) { return !!s.isMovable; });
 
+  var firstContentSec = renderList.find(function(s) { return s.tag === "section"; });
+  var resolvedHostId = (acpStoererState && acpStoererState.host_section)
+    ? acpStoererState.host_section
+    : (firstContentSec ? firstContentSec.id : "");
+
   renderList.forEach(function(sec, idx) {
     var card = document.createElement("div");
     var secIdLower = (sec.id || "").toLowerCase();
+    var isStructural = (sec.tag === "header" || sec.tag === "footer" || secIdLower === "top-strip" || secIdLower === "pikett-bar" || secIdLower === "top-bar" || secIdLower === "header" || secIdLower === "footer");
     var isListMode = (acpSectionsViewMode === "list");
     card.className = "acp-section-card" + (isListMode ? " is-list-row" : "");
     card.setAttribute("data-section-id", sec.id);
     card.setAttribute("data-movable", sec.isMovable ? "1" : "0");
+    card.setAttribute("data-is-structural", isStructural ? "1" : "0");
     var grpIdx = (sec.isMovable && acpMovableGroupById[sec.id] !== undefined) ? acpMovableGroupById[sec.id] : 0;
     card.setAttribute("data-group-idx", String(grpIdx));
     if (showReorderBtns && sec.isMovable) {
@@ -4355,20 +4543,78 @@ function acpScanAndRenderSections(options) {
         '</span>';
     }
 
+    var secState = (acpStoererState && Array.isArray(acpStoererState.sections))
+      ? acpStoererState.sections.find(function(s) { return s.id === sec.id; })
+      : null;
+    var seasonalStripHtml = "";
+    if (!isStructural && sec.tag === "section") {
+      var stHidden = secState ? Boolean(secState.hidden) : false;
+      var stFrom = secState ? String(secState.visible_from || "") : "";
+      var stUntil = secState ? String(secState.visible_until || "") : "";
+      var dateStatus = (typeof acpGetSectionDateStatus === "function" && secState) ? acpGetSectionDateStatus(secState) : "active";
+      var effectiveHidden = stHidden || dateStatus !== "active";
+      var pillClass = effectiveHidden ? "acp-sec-vis-pill is-sleeping" : "acp-sec-vis-pill";
+      var pillText = stHidden
+        ? "Ausgeblendet"
+        : (dateStatus === "expired"
+          ? "Ausgeblendet (Zeitraum abgelaufen)"
+          : (dateStatus === "before" ? ("Geplant ab " + acpEscapeHtml(stFrom)) : "Sichtbar"));
+      var toggleClass = effectiveHidden ? "acp-sec-vis-btn is-show-action" : "acp-sec-vis-btn";
+      var toggleLabel = effectiveHidden ? "Einblenden" : "Ausblenden";
+      var hasDates = Boolean(stFrom || stUntil);
+      var isHighlighterHere = Boolean(
+        acpStoererState && acpStoererState.active && acpStoererState.style !== "bar" && resolvedHostId === sec.id
+      );
+      var hostBtnHtml = isHighlighterHere
+        ? '<button type="button" class="acp-sec-host-badge" data-acp-action="open-highlighter" data-section-id="' + acpEscapeHtml(sec.id) + '" data-acp-light-allowed="1" title="Aktions-Highlighter liegt auf dieser Sektion – klicken zum Bearbeiten">' +
+            '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>' +
+            '<span data-acp-light-allowed="1">Highlighter liegt hier</span>' +
+          '</button>'
+        : (acpStoererState && acpStoererState.style !== "bar"
+            ? '<button type="button" class="acp-sec-host-btn" data-acp-action="set-host" data-section-id="' + acpEscapeHtml(sec.id) + '" data-acp-light-allowed="1" title="Aktions-Highlighter auf diese Sektion legen">' +
+                '<span data-acp-light-allowed="1">Highlighter hierhin</span>' +
+              '</button>'
+            : '');
+
+      seasonalStripHtml =
+        '<div class="acp-sec-seasonal-strip" data-acp-light-allowed="1">' +
+          '<span class="' + pillClass + '" data-acp-light-allowed="1">' +
+            '<span class="acp-status-dot ' + (effectiveHidden ? 'is-sleeping' : 'is-live') + '"></span>' +
+            '<span data-acp-light-allowed="1">' + pillText + '</span>' +
+          '</span>' +
+          '<button type="button" class="' + toggleClass + '" data-acp-action="toggle-visibility" data-section-id="' + acpEscapeHtml(sec.id) + '" data-acp-light-allowed="1">' +
+            '<span data-acp-light-allowed="1">' + toggleLabel + '</span>' +
+          '</button>' +
+          '<button type="button" class="acp-sec-date-toggle" data-acp-action="toggle-dates" data-section-id="' + acpEscapeHtml(sec.id) + '" data-acp-light-allowed="1" title="Automatische Sichtbarkeit nach Datum">' +
+            '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>' +
+            '<span data-acp-light-allowed="1">' + (hasDates ? 'Zeitraum aktiv' : 'Zeitraum') + '</span>' +
+          '</button>' +
+          hostBtnHtml +
+          '<div class="acp-sec-dates-drawer' + (hasDates ? ' is-open' : '') + '" data-acp-light-allowed="1">' +
+            '<label data-acp-light-allowed="1"><span data-acp-light-allowed="1">Sichtbar ab:</span>' +
+              '<input type="date" data-stoerer-date="visible_from" data-section-id="' + acpEscapeHtml(sec.id) + '" value="' + acpEscapeHtml(stFrom) + '" data-acp-light-allowed="1">' +
+            '</label>' +
+            '<label data-acp-light-allowed="1"><span data-acp-light-allowed="1">Sichtbar bis:</span>' +
+              '<input type="date" data-stoerer-date="visible_until" data-section-id="' + acpEscapeHtml(sec.id) + '" value="' + acpEscapeHtml(stUntil) + '" data-acp-light-allowed="1">' +
+            '</label>' +
+          '</div>' +
+        '</div>';
+    }
+
     card.innerHTML =
-      '<div class="acp-sec-row-left">' +
+      '<div class="acp-sec-row-left" data-acp-light-allowed="1">' +
         handleHtml +
-        '<div class="acp-sec-mini-stage' + (isCompactBar ? ' is-compact-stage' : '') + '" data-acp-action="jump" data-section-id="' + acpEscapeHtml(sec.id) + '" title="Klicken, um im Simulator direkt zu diesem Abschnitt zu springen">' +
+        '<div class="acp-sec-mini-stage' + (isCompactBar ? ' is-compact-stage' : '') + '" data-acp-action="jump" data-section-id="' + acpEscapeHtml(sec.id) + '" data-acp-light-allowed="1" title="Klicken, um im Simulator direkt zu diesem Abschnitt zu springen">' +
           '<iframe class="acp-sec-mini-iframe" srcdoc="' + srcdocHtml.replace(/"/g, '&quot;') + '"></iframe>' +
-          '<div class="acp-sec-mini-overlay" data-acp-action="jump" data-section-id="' + acpEscapeHtml(sec.id) + '">' +
-            '<button type="button" class="acp-sec-mini-jump-btn" data-acp-action="jump" data-section-id="' + acpEscapeHtml(sec.id) + '">' +
+          '<div class="acp-sec-mini-overlay" data-acp-action="jump" data-section-id="' + acpEscapeHtml(sec.id) + '" data-acp-light-allowed="1">' +
+            '<button type="button" class="acp-sec-mini-jump-btn" data-acp-action="jump" data-section-id="' + acpEscapeHtml(sec.id) + '" data-acp-light-allowed="1">' +
               ACP_ICONS.eye +
-              '<span>Im Simulator ansehen</span>' +
+              '<span data-acp-light-allowed="1">Im Simulator ansehen</span>' +
             '</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
-      '<div class="acp-sec-info-col">' +
+      '<div class="acp-sec-info-col" data-acp-light-allowed="1">' +
         '<div class="acp-sec-head">' +
           '<span class="acp-sec-id-badge">Abschnitt ' + numStr + '</span>' +
           '<span class="acp-sec-archetype-pill' + (archetype.isPrimary ? ' is-primary' : '') + '">' +
@@ -4379,21 +4625,21 @@ function acpScanAndRenderSections(options) {
         '<div class="acp-sec-kicker" style="display:block !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;max-width:100% !important;height:18px !important;line-height:18px !important;">' + acpEscapeHtml(sec.kicker || archetype.name || 'ABSCHNITT') + '</div>' +
         '<h4 class="acp-sec-title">' + acpEscapeHtml(sec.title) + '</h4>' +
         '<div class="acp-sec-meta-row">' + metaTagsHtml + '</div>' +
+        seasonalStripHtml +
       '</div>' +
-      '<div class="acp-sec-actions">' +
-        '<button type="button" class="acp-btn-secondary acp-btn-card-ai" data-acp-action="ai" data-section-id="' + acpEscapeHtml(sec.id) + '" title="Kopiert den abgestimmten KI-Prompt für ChatGPT oder Claude">' +
-          ACP_ICONS.sparkles +
-          '<span>Mit KI anpassen</span>' +
-        '</button>' +
-        '<button type="button" class="acp-btn-secondary" data-acp-action="replace" data-section-id="' + acpEscapeHtml(sec.id) + '" title="Neuen Text oder HTML-Code einfügen und speichern">' +
-          ACP_ICONS.edit +
-          '<span>Text / Code</span>' +
-        '</button>' +
-        '<button type="button" class="acp-btn-icon" data-acp-action="jump" data-section-id="' + acpEscapeHtml(sec.id) + '" title="Im Simulator direkt zu diesem Abschnitt springen">' +
+      '<div class="acp-sec-actions" data-acp-light-allowed="1">' +
+        (!acpIsLightMode() ? (
+          '<button type="button" class="acp-btn-secondary acp-btn-card-ai" data-acp-action="ai" data-section-id="' + acpEscapeHtml(sec.id) + '" title="Kopiert den abgestimmten KI-Prompt für ChatGPT oder Claude">' +
+            ACP_ICONS.sparkles +
+            '<span>Mit KI anpassen</span>' +
+          '</button>' +
+          '<button type="button" class="acp-btn-secondary acp-btn-card-replace" data-acp-action="replace" data-section-id="' + acpEscapeHtml(sec.id) + '" title="Neuen Text oder HTML-Code einfügen und speichern">' +
+            ACP_ICONS.edit +
+            '<span>Text / Code</span>' +
+          '</button>'
+        ) : '') +
+        '<button type="button" class="acp-btn-icon" data-acp-action="jump" data-section-id="' + acpEscapeHtml(sec.id) + '" data-acp-light-allowed="1" title="Im Simulator direkt zu diesem Abschnitt springen">' +
           ACP_ICONS.eye +
-        '</button>' +
-        '<button type="button" class="acp-btn-icon" data-acp-action="stoerer" title="Sichtbarkeit / Schlummer-Modus &amp; Aktions-Störer verwalten">' +
-          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>' +
         '</button>' +
         (!acpIsLightMode() && sec.isMovable
           ? '<button type="button" class="acp-btn-remove-sec" data-acp-action="remove" data-section-id="' + acpEscapeHtml(sec.id) + '"' +
@@ -4494,6 +4740,7 @@ targetSec.outerHTML +
 }
 
 function acpCopySectionPrompt(secId) {
+  if (acpIsLightMode()) return;
   var promptText = acpBuildSectionCoachPrompt(secId);
   if (!promptText) return;
 
@@ -4554,6 +4801,7 @@ function acpShowCoachPromptSuccessModal(secId) {
 }
 
 function acpCopyFullPagePrompt() {
+  if (acpIsLightMode()) return;
   var iframe = document.getElementById("acp-widget-viewport");
   var doc = iframe ? (iframe.contentDocument || iframe.contentWindow.document) : null;
   var fullHtml = doc ? doc.documentElement.outerHTML : "";
@@ -4770,6 +5018,7 @@ function acpClearReplaceCodeInput() {
 
 function acpOpenReplaceSectionModal(secId) {
   if (acpIsLightMode()) return;
+  if (typeof acpConfirmDiscardPendingStoerer === "function" && !acpConfirmDiscardPendingStoerer("einen Abschnitt zu ersetzen")) return;
   acpActiveEditSectionId = secId;
   acpReplaceUserEdited = false;
   acpActiveReplacePageGen = acpCurrentPageLoadGen;
@@ -7720,7 +7969,7 @@ function acpDiscardInlineEdits() {
 window.addEventListener("beforeunload", function(e) {
   var stoererUnsaved = false;
   try {
-    var stm = document.getElementById("acp-stoerer-modal");
+    var stm = document.getElementById("acp-sections-modal");
     stoererUnsaved = Boolean(
       stm &&
       stm.classList.contains("is-open") &&
@@ -8042,6 +8291,8 @@ function acpBuildReferenceSectionExcerpt(afterSecId) {
 }
 
 function acpOpenNewSectionModal() {
+  if (acpIsLightMode()) return;
+  if (typeof acpConfirmDiscardPendingStoerer === "function" && !acpConfirmDiscardPendingStoerer("eine neue Sektion zu erstellen")) return;
   if (acpIsLightMode()) return;
   if (!acpConfirmDiscardPendingOrder("eine neue Sektion zu erstellen")) return;
   var modal = document.getElementById("acp-new-section-modal");
@@ -10123,6 +10374,7 @@ var acpStoererState = {
   hasStoererDom: true,
   style: "seal",
   theme: "brand",
+  host_section: "",
   line1: "AKTUELLER HINWEIS",
   line2: "Ihr Aktions-Titel",
   line3: "Mehr erfahren ↓",
@@ -10139,6 +10391,8 @@ var acpStoererDraftDeleting = false;
 var acpStoererDraftLoading = false;
 var acpStoererDraftLoadError = false;
 var acpStoererUserEditedSinceOpen = false;
+var acpStoererPausedForPeek = false;
+var acpStoererPanelExpanded = false;
 var acpStoererJustPublishedAtCh = "";
 var acpStoererApiMessage = "";
 var acpStoererApiIsError = false;
@@ -10148,6 +10402,7 @@ var acpStoererActiveDraftGen = 0;
 var acpStoererActiveDiscardGen = 0;
 var acpStoererActiveLoadGen = 0;
 var acpStoererDraftAbortCtrl = null;
+var acpStoererMutateAbortCtrl = null;
 var acpStoererHydrateTimer = null;
 
 function acpGetIframeDoc() {
@@ -10164,6 +10419,40 @@ function acpIsStoererMutating() {
   return Boolean(acpStoererSaving || acpStoererDraftSaving || acpStoererDraftDeleting);
 }
 
+function acpLocalTodayIsoJs() {
+  var now = new Date();
+  var y = now.getFullYear();
+  var m = String(now.getMonth() + 1).padStart(2, "0");
+  var d = String(now.getDate()).padStart(2, "0");
+  return y + "-" + m + "-" + d;
+}
+
+function acpGetSectionDateStatus(sec) {
+  if (!sec) return "active";
+  var today = acpLocalTodayIsoJs();
+  var vf = String(sec.visible_from || "").trim();
+  var vu = String(sec.visible_until || "").trim();
+  if (vf && today < vf) return "before";
+  if (vu && today > vu) return "expired";
+  return "active";
+}
+
+function acpIsTargetSectionHidden(targetVal) {
+  var t = String(targetVal || "").trim();
+  if (!t || t.charAt(0) !== "#") return false;
+  var secId = t.slice(1);
+  var sec = (acpStoererState.sections || []).find(function(s) { return s.id === secId; });
+  if (!sec) return false;
+  return Boolean(sec.hidden || acpGetSectionDateStatus(sec) !== "active");
+}
+
+function acpFirstVisibleSectionId() {
+  var secs = acpStoererState.sections || [];
+  var vis = secs.find(function(s) { return !s.hidden && acpGetSectionDateStatus(s) === "active"; });
+  if (vis) return vis.id;
+  return secs.length > 0 ? secs[0].id : "";
+}
+
 function acpSerializeStoererComparable(st) {
   if (!st) return "";
   var secs = Array.isArray(st.sections)
@@ -10178,19 +10467,20 @@ function acpSerializeStoererComparable(st) {
         return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
       })
     : [];
-  var hasDom = Boolean(st.hasStoererDom);
+  var stStyle = String(st.style || "seal");
   return JSON.stringify({
     sections: secs,
-    hasStoererDom: hasDom,
-    stoerer: hasDom ? {
+    hasStoererDom: true,
+    stoerer: {
       active: Boolean(st.active),
-      style: String(st.style || "seal"),
+      style: stStyle,
       theme: String(st.theme || "brand"),
+      host_section: stStyle === "bar" ? "" : String(st.host_section || ""),
       line1: String(st.line1 || "").replace(/\u00df/g, "ss").trim(),
       line2: String(st.line2 || "").replace(/\u00df/g, "ss").trim(),
       line3: String(st.line3 || "").replace(/\u00df/g, "ss").trim(),
       target: String(st.target || "").trim()
-    } : null
+    }
   });
 }
 
@@ -10206,6 +10496,25 @@ function acpIsStoererDraftSavedClean() {
 
 function acpHasUnsavedStoererChanges() {
   return Boolean(acpIsStoererDiffFromLive() && !acpIsStoererDraftSavedClean());
+}
+
+function acpConfirmDiscardPendingStoerer(actionLabel) {
+  if (typeof acpHasUnsavedStoererChanges !== "function" || !acpHasUnsavedStoererChanges()) return true;
+  if (acpIsStoererMutating()) {
+    acpShowToast("<strong>Bitte kurz warten:</strong> Sichtbarkeit / Aktions-Highlighter wird gerade gespeichert.", 3500);
+    return false;
+  }
+  var ok = window.confirm(
+    "Ungesicherte Sichtbarkeits- oder Highlighter-Änderungen verwerfen und " +
+    (actionLabel || "fortfahren") + "?"
+  );
+  if (ok) {
+    acpRestoreStoererSnapshot();
+    acpStoererUserEditedSinceOpen = false;
+    acpStoererPausedForPeek = false;
+    acpScanAndRenderSections();
+  }
+  return ok;
 }
 
 function acpScanSeasonalAndStoererState() {
@@ -10239,26 +10548,20 @@ function acpScanSeasonalAndStoererState() {
     });
   }
 
-  secs.sort(function(a, b) {
-    if (a.seasonal && !b.seasonal) return -1;
-    if (!a.seasonal && b.seasonal) return 1;
-    return 0;
-  });
   acpStoererState.sections = secs;
+  acpStoererState.hasStoererDom = true;
+  var firstVisibleSec = secs.find(function(s) { return !s.hidden && acpGetSectionDateStatus(s) === "active"; }) || (secs.length > 0 ? secs[0] : null);
+  var defaultHostId = firstVisibleSec ? firstVisibleSec.id : "";
 
   var stEl = doc.querySelector("[data-wp-stoerer]");
-  var curFile = "";
-  try {
-    var ifrEl = document.getElementById("acp-widget-viewport");
-    curFile = (ifrEl && typeof acpGetActualIframeFile === "function") ? (acpGetActualIframeFile(ifrEl) || "index.html") : "index.html";
-  } catch (_) { curFile = "index.html"; }
-  var isHomeFile = (!curFile || curFile.toLowerCase() === "index.html");
-  acpStoererState.hasStoererDom = Boolean(stEl || isHomeFile);
   if (stEl) {
     acpStoererState.active = stEl.getAttribute("data-wp-stoerer-active") !== "false";
     acpStoererState.style = stEl.getAttribute("data-wp-stoerer") || "seal";
     acpStoererState.theme = stEl.getAttribute("data-wp-stoerer-theme") || "brand";
     acpStoererState.target = stEl.getAttribute("data-wp-stoerer-target") || stEl.getAttribute("href") || "";
+    var parentSec = stEl.closest ? stEl.closest("section") : null;
+    var domHost = stEl.getAttribute("data-wp-stoerer-host") || (parentSec ? (parentSec.getAttribute("id") || parentSec.getAttribute("data-section") || "") : "");
+    acpStoererState.host_section = acpStoererState.style === "bar" ? "" : (domHost || defaultHostId);
     var l1 = stEl.querySelector('[data-wp-stoerer-line="1"], .wp-stoerer-line1');
     var l2 = stEl.querySelector('[data-wp-stoerer-line="2"], .wp-stoerer-line2');
     var l3 = stEl.querySelector('[data-wp-stoerer-line="3"], .wp-stoerer-line3');
@@ -10269,10 +10572,11 @@ function acpScanSeasonalAndStoererState() {
     acpStoererState.active = false;
     acpStoererState.style = "seal";
     acpStoererState.theme = "brand";
+    acpStoererState.host_section = defaultHostId;
     acpStoererState.line1 = "AKTUELLER HINWEIS";
     acpStoererState.line2 = "Ihr Aktions-Titel";
     acpStoererState.line3 = "Mehr erfahren ↓";
-    acpStoererState.target = (secs.length > 0 ? ("#" + secs[0].id) : "");
+    acpStoererState.target = (defaultHostId ? ("#" + defaultHostId) : "");
   }
 }
 
@@ -10306,16 +10610,31 @@ function acpMergeStoererDraftIntoState(baseState, draftObj) {
       }
     });
   }
-  if (merged.hasStoererDom && draftObj.stoerer && typeof draftObj.stoerer === "object") {
+  if (draftObj.stoerer && typeof draftObj.stoerer === "object") {
     merged.active = Boolean(draftObj.stoerer.active);
     merged.style = String(draftObj.stoerer.style || "seal");
     merged.theme = String(draftObj.stoerer.theme || "brand");
+    merged.host_section = merged.style === "bar" ? "" : String(draftObj.stoerer.host_section != null ? draftObj.stoerer.host_section : merged.host_section);
     merged.line1 = String(draftObj.stoerer.line1 != null ? draftObj.stoerer.line1 : merged.line1);
     merged.line2 = String(draftObj.stoerer.line2 != null ? draftObj.stoerer.line2 : merged.line2);
     merged.line3 = String(draftObj.stoerer.line3 != null ? draftObj.stoerer.line3 : merged.line3);
     merged.target = String(draftObj.stoerer.target != null ? draftObj.stoerer.target : merged.target);
   }
   return merged;
+}
+
+function acpToggleStoererAccordion(forceExpand) {
+  var acc = document.getElementById("acp-stoerer-accordion");
+  var btn = document.getElementById("acp-stoerer-expand-btn");
+  var lbl = document.getElementById("acp-stoerer-expand-lbl");
+  if (typeof forceExpand === "boolean") {
+    acpStoererPanelExpanded = forceExpand;
+  } else {
+    acpStoererPanelExpanded = !acpStoererPanelExpanded;
+  }
+  if (acc) acc.classList.toggle("is-expanded", acpStoererPanelExpanded);
+  if (btn) btn.setAttribute("aria-expanded", acpStoererPanelExpanded ? "true" : "false");
+  if (lbl) lbl.textContent = acpStoererPanelExpanded ? "Zuklappen" : "Bearbeiten";
 }
 
 function acpUpdateStoererHeaderStatus() {
@@ -10329,9 +10648,10 @@ function acpUpdateStoererHeaderStatus() {
   var draftLbl = document.getElementById("acp-btn-draft-stoerer-lbl");
   var discardBtn = document.getElementById("acp-btn-discard-stoerer");
   var discardSub = document.getElementById("acp-btn-discard-stoerer-sub");
-  var closeBtn = document.getElementById("acp-btn-close-stoerer");
+  var closeBtn = document.getElementById("acp-btn-close-sections");
 
   var hasUnsavedInline = (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean);
+  var hasPendingOrder = (typeof acpPendingSectionOrder !== "undefined" && acpPendingSectionOrder !== null);
   var isMutating = acpIsStoererMutating();
   var diffFromLive = acpIsStoererDiffFromLive();
   var draftSavedClean = acpIsStoererDraftSavedClean();
@@ -10349,19 +10669,18 @@ function acpUpdateStoererHeaderStatus() {
   function setBtnIdle(btn, idle) {
     if (!btn) return;
     btn.classList.toggle("is-idle", Boolean(idle));
-    btn.disabled = Boolean(idle || isMutating || hasUnsavedInline);
+    btn.disabled = Boolean(idle || isMutating || hasUnsavedInline || hasPendingOrder);
   }
 
   if (closeBtn) {
     closeBtn.disabled = Boolean(isMutating);
-    closeBtn.classList.toggle("is-busy", Boolean(isMutating));
   }
 
-  if (hasUnsavedInline) {
-    setBadgeState("is-draft", "DIREKT-EDITOR OFFEN");
+  if (hasPendingOrder) {
+    setBadgeState("is-draft", "REIHENFOLGE OFFEN");
     if (statusEl) {
       statusEl.style.color = "#fde68a";
-      statusEl.textContent = "Achtung: Oben im Direkt-Editor sind noch ungesicherte Änderungen offen. Bitte zuerst dort «Online stellen», «Als Entwurf speichern» oder «Verwerfen».";
+      statusEl.textContent = "Bitte zuerst unten die neue Sektions-Reihenfolge online stellen oder zurücksetzen.";
     }
     [saveBtn, draftBtn, discardBtn].forEach(function(b) {
       if (!b) return;
@@ -10369,8 +10688,21 @@ function acpUpdateStoererHeaderStatus() {
       b.classList.add("is-idle");
       b.disabled = true;
     });
-    if (saveLbl) saveLbl.textContent = "Online stellen";
-    if (draftLbl) draftLbl.textContent = "Als Entwurf speichern";
+    return;
+  }
+
+  if (hasUnsavedInline) {
+    setBadgeState("is-draft", "DIREKT-EDITOR OFFEN");
+    if (statusEl) {
+      statusEl.style.color = "#fde68a";
+      statusEl.textContent = "Achtung: Oben im Direkt-Editor sind noch ungesicherte Änderungen offen. Bitte zuerst dort speichern oder verwerfen.";
+    }
+    [saveBtn, draftBtn, discardBtn].forEach(function(b) {
+      if (!b) return;
+      b.classList.remove("is-busy");
+      b.classList.add("is-idle");
+      b.disabled = true;
+    });
     return;
   }
 
@@ -10469,122 +10801,38 @@ function acpRenderStoererModal(skipScan) {
     acpScanSeasonalAndStoererState();
   }
 
-  var teilBEl = document.getElementById("acp-stoerer-teil-b");
-  var subNoteEl = document.getElementById("acp-stoerer-subpage-note");
-  if (teilBEl) teilBEl.style.display = acpStoererState.hasStoererDom ? "" : "none";
-  if (subNoteEl) subNoteEl.style.display = acpStoererState.hasStoererDom ? "none" : "block";
-
-  var listEl = document.getElementById("acp-stoerer-sections-list");
+  var hostSel = document.getElementById("acp-stoerer-host-select");
   var targetSel = document.getElementById("acp-stoerer-target-select");
-  if (listEl) {
-    listEl.innerHTML = "";
-    var otherDetails = document.createElement("details");
-    otherDetails.style.gridColumn = "1 / -1";
-    otherDetails.style.marginTop = "4px";
-    var otherSummary = document.createElement("summary");
-    otherSummary.style.cursor = "pointer";
-    otherSummary.style.fontSize = "12px";
-    otherSummary.style.fontWeight = "700";
-    otherSummary.style.color = "#94a3b8";
-    otherSummary.style.padding = "6px 2px";
-    otherSummary.textContent = "Weitere Standard-Sektionen der Seite ein-/ausblenden";
-    otherDetails.appendChild(otherSummary);
-    var otherGrid = document.createElement("div");
-    otherGrid.style.display = "none";
-    otherDetails.addEventListener("toggle", function() { otherGrid.style.display = otherDetails.open ? "grid" : "none"; });
-    otherGrid.style.gridTemplateColumns = "1fr 1fr";
-    otherGrid.style.gap = "8px";
-    otherGrid.style.marginTop = "8px";
-    otherDetails.appendChild(otherGrid);
-    var hasSeasonal = acpStoererState.sections.some(function(s) { return s.seasonal; });
+  var secs = acpStoererState.sections || [];
+  var fallbackHost = secs.length > 0 ? secs[0].id : "";
+  if (acpStoererState.style !== "bar" && !acpStoererState.host_section && fallbackHost) {
+    acpStoererState.host_section = fallbackHost;
+  }
 
-    acpStoererState.sections.forEach(function(sec) {
-      var row = document.createElement("div");
-      row.className = "acp-stoerer-sec-row" + (sec.seasonal ? " is-seasonal" : "");
-      var statusClass = sec.hidden ? "is-sleeping" : "is-live";
-      var statusPillText = sec.hidden ? "Status: Ausgeblendet" : "Status: Öffentlich sichtbar";
-      var actionBtnLabel = sec.hidden ? "Wieder einblenden" : "Ausblenden";
-      var seasonalBadge = sec.seasonal ? '<span class="acp-stoerer-sec-tag">SAISON-SEKTION</span>' : "";
-      var escId = acpEscapeHtml(sec.id || "");
-      var escTitle = acpEscapeHtml(sec.title || "");
-      var escFrom = acpEscapeHtml(sec.visible_from || "");
-      var escUntil = acpEscapeHtml(sec.visible_until || "");
-
-      var datesHtml = "";
-      if (sec.seasonal || sec.visible_from || sec.visible_until) {
-        datesHtml =
-          '<div class="acp-stoerer-dates-row">' +
-            '<label class="acp-stoerer-date-field">' +
-              '<span>Automatisch sichtbar ab:</span>' +
-              '<input type="date" value="' + escFrom + '" data-stoerer-date="visible_from">' +
-            '</label>' +
-            '<label class="acp-stoerer-date-field">' +
-              '<span>Automatisch sichtbar bis:</span>' +
-              '<input type="date" value="' + escUntil + '" data-stoerer-date="visible_until">' +
-            '</label>' +
-          '</div>';
+  if (hostSel) {
+    hostSel.innerHTML = "";
+    var matchedHost = false;
+    secs.forEach(function(sec) {
+      var opt = document.createElement("option");
+      opt.value = sec.id;
+      opt.textContent = "#" + sec.id + " · " + sec.title;
+      if (acpStoererState.host_section === sec.id) {
+        opt.selected = true;
+        matchedHost = true;
       }
-
-      row.innerHTML =
-        '<div class="acp-stoerer-sec-top">' +
-          '<div class="acp-stoerer-sec-info">' +
-            '<span class="acp-status-dot ' + statusClass + '"></span>' +
-            '<span class="acp-stoerer-sec-title">' + escTitle + ' <span style="color:#64748b;font-weight:500;font-size:11.5px;">(#' + escId + ')</span></span>' +
-            seasonalBadge +
-          '</div>' +
-          '<div class="acp-stoerer-sec-controls">' +
-            '<button type="button" class="acp-stoerer-peek-btn" title="Abschnitt im Cockpit einblenden, hinspringen und Text bearbeiten">' +
-              '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>' +
-              '<span>Im Cockpit ansehen &amp; bearbeiten</span>' +
-            '</button>' +
-            '<span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:4px 8px;border-radius:4px;' + (sec.hidden ? 'background:rgba(148,163,184,0.12);color:#94a3b8;border:1px solid rgba(148,163,184,0.28);' : 'background:rgba(16,185,129,0.14);color:#6ee7b7;border:1px solid rgba(16,185,129,0.35);') + '">' +
-              '<span class="acp-status-dot ' + statusClass + '"></span>' +
-              '<span>' + statusPillText + '</span>' +
-            '</span>' +
-            '<button type="button" class="acp-stoerer-toggle-btn ' + (sec.hidden ? 'is-live' : 'is-sleeping') + '" style="cursor:pointer;">' +
-              '<span>' + actionBtnLabel + '</span>' +
-            '</button>' +
-          '</div>' +
-        '</div>' +
-        datesHtml;
-
-      var peekBtn = row.querySelector(".acp-stoerer-peek-btn");
-      if (peekBtn) {
-        peekBtn.addEventListener("click", (function(sid) {
-          return function() { acpPeekSectionInCockpit(sid); };
-        })(sec.id));
-      }
-      var toggleBtn = row.querySelector(".acp-stoerer-toggle-btn");
-      if (toggleBtn) {
-        toggleBtn.addEventListener("click", (function(sid) {
-          return function() { acpToggleSecHiddenInModal(sid); };
-        })(sec.id));
-      }
-      var dateInputs = row.querySelectorAll("input[data-stoerer-date]");
-      for (var d = 0; d < dateInputs.length; d++) {
-        (function(inp, sid) {
-          var fieldName = inp.getAttribute("data-stoerer-date");
-          inp.addEventListener("change", function() {
-            acpOnSecDateChange(sid, fieldName, inp.value);
-          });
-        })(dateInputs[d], sec.id);
-      }
-
-      if (!hasSeasonal || sec.seasonal) {
-        listEl.appendChild(row);
-      } else {
-        otherGrid.appendChild(row);
-      }
+      hostSel.appendChild(opt);
     });
-    if (hasSeasonal && otherGrid.children.length > 0) {
-      listEl.appendChild(otherDetails);
+    if (!matchedHost && secs.length > 0 && acpStoererState.style !== "bar") {
+      acpStoererState.host_section = secs[0].id;
+      hostSel.value = secs[0].id;
     }
+    hostSel.disabled = (acpStoererState.style === "bar");
   }
 
   if (targetSel) {
     targetSel.innerHTML = "";
     var matchedTarget = false;
-    acpStoererState.sections.forEach(function(sec) {
+    secs.forEach(function(sec) {
       var opt = document.createElement("option");
       opt.value = "#" + sec.id;
       opt.textContent = "#" + sec.id + " · " + sec.title;
@@ -10617,17 +10865,59 @@ function acpRenderStoererModal(skipScan) {
 }
 
 function acpSyncStoererControlsUI() {
+  var accEl = document.getElementById("acp-stoerer-accordion");
   var actBtn = document.getElementById("acp-stoerer-active-btn");
   var actDot = document.getElementById("acp-stoerer-active-dot");
   var actLbl = document.getElementById("acp-stoerer-active-lbl");
   var stPill = document.getElementById("acp-stoerer-status-pill");
   var stLbl = document.getElementById("acp-stoerer-status-lbl");
+  var summaryEl = document.getElementById("acp-stoerer-summary-text");
+  var hostBarNote = document.getElementById("acp-stoerer-host-bar-note");
+  var hostWarn = document.getElementById("acp-stoerer-host-warning");
+  var hostSel = document.getElementById("acp-stoerer-host-select");
+
+  if (accEl) accEl.classList.toggle("is-active-highlighter", Boolean(acpStoererState.active));
+  if (hostSel) hostSel.disabled = (acpStoererState.style === "bar");
+  if (hostBarNote) hostBarNote.style.display = (acpStoererState.style === "bar") ? "block" : "none";
+
+  var styleLabel = acpStoererState.style === "ribbon"
+    ? "Plakette"
+    : (acpStoererState.style === "bar" ? "Top-Leiste" : "Siegel -8°");
+
+  if (summaryEl) {
+    if (!acpStoererState.active) {
+      summaryEl.textContent = "Ausgeschaltet (nicht öffentlich) · Eingebautes Modul für Hinweise, Aktionen oder Ferien";
+    } else if (acpStoererState.style === "bar") {
+      summaryEl.textContent = "Aktiv als Top-Leiste ganz oben" + (acpStoererState.target ? (" · Klick -> " + acpStoererState.target) : "");
+    } else {
+      var hId = acpStoererState.host_section || (acpStoererState.sections[0] ? acpStoererState.sections[0].id : "");
+      summaryEl.textContent = "Aktiv auf: #" + hId + " (" + styleLabel + ")" + (acpStoererState.target ? (" · Klick -> " + acpStoererState.target) : "");
+    }
+  }
+
+  if (hostWarn) {
+    var warnMsg = "";
+    if (acpStoererState.active && acpStoererState.style !== "bar" && acpStoererState.host_section) {
+      var hs = (acpStoererState.sections || []).find(function(s) { return s.id === acpStoererState.host_section; });
+      if (hs && (hs.hidden || acpGetSectionDateStatus(hs) !== "active")) {
+        warnMsg = "Hinweis: Die gewählte Ziel-Sektion ist aktuell ausgeblendet – bitte eine sichtbare Sektion oder «Top-Leiste» wählen.";
+      }
+    }
+    if (!warnMsg && acpStoererState.active && acpIsTargetSectionHidden(acpStoererState.target)) {
+      warnMsg = "Hinweis: Das gewählte Sprungziel (" + acpStoererState.target + ") ist aktuell ausgeblendet – bitte ein sichtbares Sprungziel wählen.";
+    }
+    hostWarn.style.display = warnMsg ? "block" : "none";
+    if (warnMsg) {
+      hostWarn.textContent = warnMsg;
+    }
+  }
+
   if (actBtn && actDot && actLbl) {
     if (acpStoererState.active) {
       actBtn.className = "acp-stoerer-toggle-btn is-sleeping";
       actDot.className = "acp-status-dot is-live";
       actLbl.textContent = "Ausschalten";
-      if (stLbl) stLbl.textContent = "Status: Aktiv (öffentlich sichtbar)";
+      if (stLbl) stLbl.textContent = "Aktiv (öffentlich sichtbar)";
       if (stPill) {
         stPill.style.background = "rgba(16,185,129,0.16)";
         stPill.style.borderColor = "rgba(16,185,129,0.4)";
@@ -10637,7 +10927,7 @@ function acpSyncStoererControlsUI() {
       actBtn.className = "acp-stoerer-toggle-btn is-live";
       actDot.className = "acp-status-dot is-sleeping";
       actLbl.textContent = "Einschalten";
-      if (stLbl) stLbl.textContent = "Status: Ausgeschaltet (nicht öffentlich)";
+      if (stLbl) stLbl.textContent = "Ausgeschaltet";
       if (stPill) {
         stPill.style.background = "rgba(148,163,184,0.12)";
         stPill.style.borderColor = "rgba(148,163,184,0.3)";
@@ -10648,17 +10938,41 @@ function acpSyncStoererControlsUI() {
   var styleBtns = document.querySelectorAll("#acp-stoerer-style-group .acp-stoerer-style-btn");
   for (var i = 0; i < styleBtns.length; i++) {
     var b = styleBtns[i];
-    if (b.getAttribute("data-style") === acpStoererState.style) {
-      b.classList.add("is-active");
-    } else {
-      b.classList.remove("is-active");
-    }
+    b.classList.toggle("is-active", b.getAttribute("data-style") === acpStoererState.style);
   }
+}
+
+function acpEnsurePreviewSeasonalStyleInDoc(doc) {
+  if (!doc || !doc.head) return;
+  if (doc.getElementById("wp-seasonal-style") || doc.getElementById("wp-seasonal-core-style")) return;
+  var st = doc.createElement("style");
+  st.id = "wp-seasonal-core-style";
+  st.textContent = [
+    'section[data-wp-hidden="true"]:not(.wp-cockpit-peek),section[data-wp-date-hidden="true"]:not(.wp-cockpit-peek),.wp-stoerer[data-wp-stoerer-active="false"]{display:none!important;}',
+    '.wp-stoerer-host{position:relative!important;}',
+    '.wp-stoerer{font-family:Plus Jakarta Sans,system-ui,sans-serif;text-decoration:none!important;color:#fff!important;cursor:pointer;box-sizing:border-box;}',
+    '.wp-stoerer[data-wp-stoerer-theme="brand"]{background:linear-gradient(135deg,#92400E 0%,#451A03 100%);border-color:#F59E0B;}',
+    '.wp-stoerer[data-wp-stoerer-theme="nature"]{background:linear-gradient(135deg,#166534 0%,#052E16 100%);border-color:#4ADE80;}',
+    '.wp-stoerer[data-wp-stoerer-theme="gold"]{background:linear-gradient(135deg,#854D0E 0%,#422006 100%);border-color:#FACC15;}',
+    '.wp-stoerer[data-wp-stoerer-theme="obsidian"]{background:linear-gradient(135deg,#1E293B 0%,#0F172A 100%);border-color:#F59E0B;}',
+    '@media(min-width:1024px){.wp-stoerer[data-wp-stoerer="seal"]{position:absolute;top:14px;right:14px;width:144px;height:144px;border-radius:999px;border:2px solid #F59E0B;box-shadow:0 14px 30px rgba(20,14,8,.38);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;z-index:25;}.wp-stoerer[data-wp-stoerer="seal"] .wp-stoerer-mobile-icon{display:none;}.wp-stoerer[data-wp-stoerer="seal"] .wp-stoerer-seal-content{transform:rotate(-8deg);display:flex;flex-direction:column;align-items:center;gap:2px;}}',
+    '@media(max-width:1023px){.wp-stoerer[data-wp-stoerer="seal"]{position:relative;width:100%;border-radius:8px;border:1.5px solid #F59E0B;padding:10px 12px;margin:8px 0;display:flex;align-items:center;gap:10px;}.wp-stoerer[data-wp-stoerer="seal"] .wp-stoerer-seal-ring{display:none;}}',
+    '.wp-stoerer[data-wp-stoerer="ribbon"],.wp-stoerer[data-wp-stoerer="bar"]{position:relative;width:100%;border-radius:8px;border:1.5px solid #F59E0B;padding:10px 14px;margin:8px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:15;}',
+    '.wp-stoerer-line1{font-size:10px;font-weight:800;text-transform:uppercase;color:#FDE68A;}.wp-stoerer-line2{font-size:14px;font-weight:800;color:#fff;}.wp-stoerer-line3{font-size:11px;font-weight:700;color:#FEF3C7;}'
+  ].join("");
+  doc.head.appendChild(st);
 }
 
 function acpApplyStoererStateToIframe() {
   var doc = acpGetIframeDoc();
   if (!doc) return;
+
+  acpEnsurePreviewSeasonalStyleInDoc(doc);
+
+  var allSecs = doc.querySelectorAll("section[id], section[data-section]");
+  for (var si = 0; si < allSecs.length; si++) {
+    allSecs[si].classList.remove("wp-stoerer-host");
+  }
 
   acpStoererState.sections.forEach(function(sec) {
     var el = doc.getElementById(sec.id) || doc.querySelector('[data-section="' + sec.id + '"]');
@@ -10668,21 +10982,64 @@ function acpApplyStoererStateToIframe() {
     else el.removeAttribute("data-wp-visible-from");
     if (sec.visible_until) el.setAttribute("data-wp-visible-until", sec.visible_until);
     else el.removeAttribute("data-wp-visible-until");
+    var ds = acpGetSectionDateStatus(sec);
+    if (!sec.hidden && ds !== "active" && !el.classList.contains("wp-cockpit-peek")) {
+      el.setAttribute("data-wp-date-hidden", "true");
+    } else {
+      el.removeAttribute("data-wp-date-hidden");
+    }
   });
 
   var stEl = doc.querySelector("[data-wp-stoerer]");
+  if (!stEl && acpStoererState.active) {
+    stEl = doc.createElement("a");
+    stEl.id = "wpHeroStoerer";
+    stEl.className = "wp-stoerer";
+    stEl.innerHTML =
+      '<svg class="wp-stoerer-seal-ring" viewBox="0 0 120 120" fill="none" aria-hidden="true">' +
+        '<circle cx="60" cy="60" r="56" stroke="#FDE68A" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+        '<circle cx="60" cy="60" r="50" stroke="#FEF3C7" stroke-width="0.9" stroke-opacity="0.6"/>' +
+      '</svg>' +
+      '<span class="wp-stoerer-mobile-icon" aria-hidden="true"></span>' +
+      '<span class="wp-stoerer-seal-content">' +
+        '<span class="wp-stoerer-line1" data-wp-stoerer-line="1"></span>' +
+        '<span class="wp-stoerer-line2" data-wp-stoerer-line="2"></span>' +
+        '<span class="wp-stoerer-line3" data-wp-stoerer-line="3"></span>' +
+      '</span>';
+  }
+
   if (stEl) {
-    stEl.setAttribute("data-wp-stoerer", acpStoererState.style);
-    stEl.setAttribute("data-wp-stoerer-theme", acpStoererState.theme);
+    var stStyle = acpStoererState.style || "seal";
+    var targetHostId = stStyle === "bar" ? "" : (acpStoererState.host_section || (acpStoererState.sections[0] ? acpStoererState.sections[0].id : ""));
+    stEl.setAttribute("data-wp-stoerer", stStyle);
+    stEl.setAttribute("data-wp-stoerer-theme", acpStoererState.theme || "brand");
     stEl.setAttribute("data-wp-stoerer-active", acpStoererState.active ? "true" : "false");
-    stEl.setAttribute("data-wp-stoerer-target", acpStoererState.target);
-    stEl.setAttribute("href", acpStoererState.target);
+    stEl.setAttribute("data-wp-stoerer-host", targetHostId);
+    stEl.setAttribute("data-wp-stoerer-target", acpStoererState.target || "");
+    stEl.setAttribute("href", acpStoererState.target || "#");
     var l1 = stEl.querySelector('[data-wp-stoerer-line="1"], .wp-stoerer-line1');
     var l2 = stEl.querySelector('[data-wp-stoerer-line="2"], .wp-stoerer-line2');
     var l3 = stEl.querySelector('[data-wp-stoerer-line="3"], .wp-stoerer-line3');
     if (l1) l1.textContent = acpStoererState.line1;
     if (l2) l2.textContent = acpStoererState.line2;
     if (l3) l3.textContent = acpStoererState.line3;
+
+    if (stStyle === "bar") {
+      var mainEl = doc.querySelector("main") || doc.body;
+      if (mainEl && stEl.parentNode !== mainEl) {
+        mainEl.insertBefore(stEl, mainEl.firstChild);
+      }
+    } else if (targetHostId) {
+      var hostSec = doc.getElementById(targetHostId) || doc.querySelector('[data-section="' + targetHostId + '"]');
+      if (hostSec) {
+        hostSec.classList.add("wp-stoerer-host");
+        var hmc = (targetHostId.toLowerCase() === "hero" && stStyle === "seal") ? hostSec.querySelector(".hero-media-card") : null;
+        var container = hmc || hostSec;
+        if (stEl.parentNode !== container) {
+          container.insertBefore(stEl, container.firstChild);
+        }
+      }
+    }
   }
 
   var iframe = document.getElementById("acp-widget-viewport");
@@ -10691,16 +11048,76 @@ function acpApplyStoererStateToIframe() {
   }
 }
 
+function acpEnsureVisibleStoererTarget(preferredId) {
+  if (!acpStoererState.target || acpIsTargetSectionHidden(acpStoererState.target)) {
+    var pref = String(preferredId || "").trim();
+    var prefSec = pref ? (acpStoererState.sections || []).find(function(s) { return s.id === pref; }) : null;
+    var chosenId = (prefSec && !prefSec.hidden && acpGetSectionDateStatus(prefSec) === "active")
+      ? prefSec.id
+      : acpFirstVisibleSectionId();
+    if (chosenId) {
+      acpStoererState.target = "#" + chosenId;
+      var targetSel = document.getElementById("acp-stoerer-target-select");
+      if (targetSel) targetSel.value = acpStoererState.target;
+    }
+  }
+}
+
+function acpSetStoererHostSection(secId) {
+  acpStoererUserEditedSinceOpen = true;
+  acpStoererJustPublishedAtCh = "";
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
+  acpStoererState.host_section = String(secId || "").trim();
+  if (!acpStoererState.active) {
+    acpStoererState.active = true;
+  }
+  if (acpStoererState.style === "bar") {
+    acpStoererState.style = "seal";
+  }
+  acpEnsureVisibleStoererTarget(acpStoererState.host_section);
+  var hostSel = document.getElementById("acp-stoerer-host-select");
+  if (hostSel && hostSel.value !== acpStoererState.host_section) {
+    hostSel.value = acpStoererState.host_section;
+  }
+  acpSyncStoererControlsUI();
+  acpApplyStoererStateToIframe();
+  acpUpdateStoererHeaderStatus();
+  if (typeof acpScanAndRenderSections === "function") {
+    acpScanAndRenderSections();
+  }
+}
+
 function acpToggleSecHiddenInModal(secId) {
   acpStoererUserEditedSinceOpen = true;
   acpStoererJustPublishedAtCh = "";
   acpStoererApiMessage = "";
   acpStoererApiIsError = false;
+  var clearedDates = false;
   for (var i = 0; i < acpStoererState.sections.length; i++) {
     if (acpStoererState.sections[i].id === secId) {
-      acpStoererState.sections[i].hidden = !acpStoererState.sections[i].hidden;
+      var s = acpStoererState.sections[i];
+      var dStatus = acpGetSectionDateStatus(s);
+      if (s.hidden) {
+        s.hidden = false;
+        if (dStatus !== "active") {
+          s.visible_from = "";
+          s.visible_until = "";
+          clearedDates = true;
+        }
+      } else if (dStatus !== "active") {
+        s.hidden = false;
+        s.visible_from = "";
+        s.visible_until = "";
+        clearedDates = true;
+      } else {
+        s.hidden = true;
+      }
       break;
     }
+  }
+  if (clearedDates && typeof acpShowToast === "function") {
+    acpShowToast("<strong>Zeitraum entfernt:</strong> Sektion ist nach Klick auf «Online stellen» wieder dauerhaft sichtbar.", 4500);
   }
   acpApplyStoererStateToIframe();
   acpRenderStoererModal(true);
@@ -10726,16 +11143,22 @@ function acpOnSecDateChange(secId, field, val) {
     }
   }
   acpApplyStoererStateToIframe();
+  acpSyncStoererControlsUI();
   acpUpdateStoererHeaderStatus();
+  if (typeof acpScanAndRenderSections === "function") {
+    acpScanAndRenderSections();
+  }
 }
 
 function acpPeekSectionInCockpit(secId) {
   var doc = acpGetIframeDoc();
   if (!doc) return;
-  acpCloseStoererModal({ skipConfirm: true });
+  acpStoererPausedForPeek = true;
+  acpCloseSectionsModal({ skipConfirm: true, skipRollback: true });
   var el = doc.getElementById(secId) || doc.querySelector('[data-section="' + secId + '"]');
   if (el) {
     el.classList.add("wp-cockpit-peek");
+    el.removeAttribute("data-wp-date-hidden");
     var iframe = document.getElementById("acp-widget-viewport");
     if (iframe && iframe.contentWindow && typeof iframe.contentWindow.wpSyncSeasonalVisibility === "function") {
       iframe.contentWindow.wpSyncSeasonalVisibility();
@@ -10755,8 +11178,17 @@ function acpToggleStoererActiveState() {
   acpStoererApiMessage = "";
   acpStoererApiIsError = false;
   acpStoererState.active = !acpStoererState.active;
+  if (acpStoererState.active && !acpStoererState.host_section && acpStoererState.sections.length > 0 && acpStoererState.style !== "bar") {
+    acpStoererState.host_section = acpFirstVisibleSectionId();
+  }
+  if (acpStoererState.active) {
+    acpEnsureVisibleStoererTarget(acpStoererState.host_section);
+  }
   acpSyncStoererControlsUI();
   acpUpdateStoererLivePreview(true);
+  if (typeof acpScanAndRenderSections === "function") {
+    acpScanAndRenderSections();
+  }
 }
 
 function acpSelectStoererStyle(style) {
@@ -10765,8 +11197,14 @@ function acpSelectStoererStyle(style) {
   acpStoererApiMessage = "";
   acpStoererApiIsError = false;
   acpStoererState.style = style || "seal";
+  if (acpStoererState.style !== "bar" && !acpStoererState.host_section && acpStoererState.sections.length > 0) {
+    acpStoererState.host_section = acpStoererState.sections[0].id;
+  }
   acpSyncStoererControlsUI();
   acpUpdateStoererLivePreview(true);
+  if (typeof acpScanAndRenderSections === "function") {
+    acpScanAndRenderSections();
+  }
 }
 
 function acpSelectStoererTheme(theme) {
@@ -10789,10 +11227,12 @@ function acpUpdateStoererLivePreview(isUserAction) {
   var in2 = document.getElementById("acp-stoerer-line2");
   var in3 = document.getElementById("acp-stoerer-line3");
   var targetSel = document.getElementById("acp-stoerer-target-select");
+  var hostSel = document.getElementById("acp-stoerer-host-select");
   if (in1) acpStoererState.line1 = in1.value.replace(/\u00df/g, "ss");
   if (in2) acpStoererState.line2 = in2.value.replace(/\u00df/g, "ss");
   if (in3) acpStoererState.line3 = in3.value.replace(/\u00df/g, "ss");
   if (targetSel && targetSel.value) acpStoererState.target = targetSel.value;
+  if (hostSel && hostSel.value && acpStoererState.style !== "bar") acpStoererState.host_section = hostSel.value;
 
   var p1 = document.getElementById("acp-stoerer-prev-l1");
   var p2 = document.getElementById("acp-stoerer-prev-l2");
@@ -10820,6 +11260,7 @@ function acpUpdateStoererLivePreview(isUserAction) {
       kickerEl.textContent = "LIVE-VORSCHAU (SIEGEL -8°)";
     }
   }
+  acpSyncStoererControlsUI();
   acpApplyStoererStateToIframe();
   acpUpdateStoererHeaderStatus();
 }
@@ -10834,6 +11275,13 @@ function acpResetStoererOnPageSwitch() {
     try { acpStoererDraftAbortCtrl.abort(); } catch (_) {}
     acpStoererDraftAbortCtrl = null;
   }
+  if (acpStoererMutateAbortCtrl) {
+    try { acpStoererMutateAbortCtrl.abort(); } catch (_) {}
+    acpStoererMutateAbortCtrl = null;
+  }
+  acpStoererSaving = false;
+  acpStoererDraftSaving = false;
+  acpStoererDraftDeleting = false;
   acpStoererDraftLoading = false;
   acpStoererDraftLoadError = false;
   acpStoererSavedDraft = null;
@@ -10841,10 +11289,13 @@ function acpResetStoererOnPageSwitch() {
   acpStoererModalSnapshot = null;
   acpStoererJustPublishedAtCh = "";
   acpStoererUserEditedSinceOpen = false;
+  acpStoererPausedForPeek = false;
+  acpStoererPanelExpanded = false;
   acpStoererApiMessage = "";
   acpStoererApiIsError = false;
-  var modal = document.getElementById("acp-stoerer-modal");
+  var modal = document.getElementById("acp-sections-modal");
   if (modal && modal.classList.contains("is-open")) {
+    acpSectionsModalOpen = false;
     modal.classList.remove("is-open");
     modal.style.display = "none";
     if (typeof acpUpdateBodyModalClass === "function") acpUpdateBodyModalClass();
@@ -10852,7 +11303,7 @@ function acpResetStoererOnPageSwitch() {
 }
 
 function acpHydrateStoererDraftFromServer(myOpenGen, clientSlug, targetFile) {
-  var modal = document.getElementById("acp-stoerer-modal");
+  var modal = document.getElementById("acp-sections-modal");
   if (!modal || !clientSlug || !targetFile) return;
   if (myOpenGen !== acpStoererReqGen || !modal.classList.contains("is-open")) return;
 
@@ -10898,6 +11349,7 @@ function acpHydrateStoererDraftFromServer(myOpenGen, clientSlug, targetFile) {
         acpStoererState = JSON.parse(JSON.stringify(mergedState));
         acpApplyStoererStateToIframe();
         acpRenderStoererModal(true);
+        if (typeof acpScanAndRenderSections === "function") acpScanAndRenderSections();
       } else {
         acpStoererApiIsError = false;
         acpStoererApiMessage = "Hinweis: Server-Entwurf (" + (data.draft.saved_at_ch || "kürzlich") + ") vorhanden – deine aktuellen Eingaben wurden beibehalten.";
@@ -10914,118 +11366,33 @@ function acpHydrateStoererDraftFromServer(myOpenGen, clientSlug, targetFile) {
     acpStoererApiMessage = "Entwurfs-Status konnte nicht vom Server geladen werden – bitte kurz neu laden.";
   })
   .finally(function() {
+    acpStoererDraftLoading = false;
     if (acpStoererActiveLoadGen === myOpenGen) {
-      acpStoererDraftLoading = false;
       acpUpdateStoererHeaderStatus();
     }
   });
 }
 
 function acpOpenStoererModal() {
-  var modal = document.getElementById("acp-stoerer-modal");
-  if (!modal) return;
-  if (acpStoererHydrateTimer) {
-    clearTimeout(acpStoererHydrateTimer);
-    acpStoererHydrateTimer = null;
-  }
-  var myOpenGen = ++acpStoererReqGen;
-  acpStoererUserEditedSinceOpen = false;
-  acpStoererDraftLoadError = false;
-  acpStoererApiMessage = "";
-  acpStoererApiIsError = false;
-
-  acpScanSeasonalAndStoererState();
-  acpTakeStoererSnapshot();
-  acpRenderStoererModal(true);
-
-  modal.classList.add("is-open");
-  modal.style.display = "block";
-  modal.scrollTop = 0;
-  if (typeof acpUpdateBodyModalClass === "function") acpUpdateBodyModalClass();
-
-  var iframe = document.getElementById("acp-widget-viewport");
-  var clientSlug = acpResolveActiveClientSlug();
-  var targetFile = iframe ? acpGetActualIframeFile(iframe) : "index.html";
-
-  if (acpStoererState.sections.length > 0) {
-    acpHydrateStoererDraftFromServer(myOpenGen, clientSlug, targetFile);
-    return;
-  }
-
-  var attempts = 0;
-  var hydrateOnceReady = function() {
-    if (myOpenGen !== acpStoererReqGen || !modal.classList.contains("is-open")) return;
-    acpScanSeasonalAndStoererState();
-    if (acpStoererState.sections.length > 0 || attempts >= 10) {
-      acpTakeStoererSnapshot();
-      acpRenderStoererModal(true);
-      var fNow = iframe ? acpGetActualIframeFile(iframe) : targetFile;
-      acpHydrateStoererDraftFromServer(myOpenGen, clientSlug, fNow || targetFile);
-      return;
-    }
-    attempts++;
-    acpStoererHydrateTimer = setTimeout(hydrateOnceReady, 250);
-  };
-
-  if (iframe) {
-    var onIframeReady = function() {
-      iframe.removeEventListener("load", onIframeReady);
-      if (acpStoererHydrateTimer) {
-        clearTimeout(acpStoererHydrateTimer);
-        acpStoererHydrateTimer = null;
-      }
-      hydrateOnceReady();
-    };
-    iframe.addEventListener("load", onIframeReady);
-  }
-  acpStoererHydrateTimer = setTimeout(hydrateOnceReady, 250);
+  acpOpenSectionsModal({ expandStoerer: true });
 }
 
 function acpCloseStoererModal(arg) {
-  var modal = document.getElementById("acp-stoerer-modal");
-  if (!modal) return;
-  if (acpIsStoererMutating()) {
-    acpShowToast("<strong>Bitte kurz warten:</strong> Eine Aktion im Störer-Fenster läuft noch.", 3500);
-    return;
-  }
-  var opts = (arg && typeof arg === "object") ? arg : { skipRollback: Boolean(arg) };
-  if (!opts.skipConfirm && acpHasUnsavedStoererChanges()) {
-    if (!window.confirm("Du hast ungesicherte Änderungen im Störer-Fenster. Ohne Speichern schliessen?")) {
-      return;
-    }
-  }
-  acpStoererReqGen++;
-  if (acpStoererHydrateTimer) {
-    clearTimeout(acpStoererHydrateTimer);
-    acpStoererHydrateTimer = null;
-  }
-  if (acpStoererDraftAbortCtrl) {
-    try { acpStoererDraftAbortCtrl.abort(); } catch (_) {}
-    acpStoererDraftAbortCtrl = null;
-  }
-  acpStoererDraftLoading = false;
-  if (!opts.skipRollback) {
-    acpRestoreStoererSnapshot();
-  }
-  acpStoererUserEditedSinceOpen = false;
-  acpStoererApiMessage = "";
-  acpStoererApiIsError = false;
-  modal.classList.remove("is-open");
-  modal.style.display = "none";
-  if (typeof acpUpdateBodyModalClass === "function") acpUpdateBodyModalClass();
+  acpCloseSectionsModal(arg);
 }
 
 function acpToggleStoererModal() {
-  var modal = document.getElementById("acp-stoerer-modal");
+  var modal = document.getElementById("acp-sections-modal");
   if (!modal) return;
   if (modal.classList.contains("is-open")) {
-    acpCloseStoererModal();
+    acpCloseSectionsModal();
   } else {
-    acpOpenStoererModal();
+    acpOpenSectionsModal({ expandStoerer: true });
   }
 }
 
 function acpBuildStoererPayload(clientSlug, targetFile) {
+  var stStyle = acpStoererState.style || "seal";
   return {
     site: clientSlug,
     client: clientSlug,
@@ -11038,20 +11405,25 @@ function acpBuildStoererPayload(clientSlug, targetFile) {
         visible_until: s.visible_until || ""
       };
     }),
-    stoerer: acpStoererState.hasStoererDom ? {
+    stoerer: {
       active: Boolean(acpStoererState.active),
-      style: acpStoererState.style || "seal",
+      style: stStyle,
       theme: acpStoererState.theme || "brand",
+      host_section: stStyle === "bar" ? "" : (acpStoererState.host_section || ""),
       line1: acpStoererState.line1 || "",
       line2: acpStoererState.line2 || "",
       line3: acpStoererState.line3 || "",
       target: acpStoererState.target || ""
-    } : null
+    }
   };
 }
 
 function acpSaveStoererDraft() {
   if (acpIsStoererMutating()) return;
+  if (typeof acpPendingSectionOrder !== "undefined" && acpPendingSectionOrder !== null) {
+    acpShowToast("<strong>Bitte zuerst Reihenfolge speichern oder verwerfen:</strong> Danach kannst du Sichtbarkeit &amp; Highlighter sichern.", 5500);
+    return;
+  }
   if (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean) {
     acpShowToast("<strong>Bitte zuerst oben im Direkt-Editor entscheiden:</strong> Offene Text-/Bild-Änderungen erst online stellen, als Entwurf speichern oder verwerfen.", 6500);
     return;
@@ -11067,6 +11439,11 @@ function acpSaveStoererDraft() {
   }
 
   acpUpdateStoererLivePreview(false);
+  if (acpStoererMutateAbortCtrl) {
+    try { acpStoererMutateAbortCtrl.abort(); } catch (_) {}
+  }
+  var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  acpStoererMutateAbortCtrl = ctrl;
   acpStoererDraftSaving = true;
   acpStoererApiMessage = "";
   acpStoererApiIsError = false;
@@ -11081,7 +11458,8 @@ function acpSaveStoererDraft() {
     method: "POST",
     credentials: "same-origin",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
+    signal: ctrl ? ctrl.signal : undefined
   })
   .then(function(res) {
     return res.json().catch(function() { return {}; }).then(function(data) {
@@ -11103,33 +11481,35 @@ function acpSaveStoererDraft() {
     acpStoererJustPublishedAtCh = "";
     acpStoererApiIsError = false;
     acpStoererApiMessage = "Als Entwurf gespeichert (" + acpStoererSavedDraft.saved_at_ch + ") – noch nicht öffentlich.";
-    acpShowToast("<strong>Störer-Entwurf gespeichert (" + acpEscapeHtml(acpStoererSavedDraft.saved_at_ch) + "):</strong> Noch nicht öffentlich – du kannst später weiterarbeiten.", 6000);
+    acpShowToast("<strong>Entwurf gespeichert (" + acpEscapeHtml(acpStoererSavedDraft.saved_at_ch) + "):</strong> Noch nicht öffentlich – du kannst später weiterarbeiten.", 6000);
   })
   .catch(function(err) {
+    if (err && err.name === "AbortError") return;
     if (myGen === acpStoererReqGen) {
       acpStoererApiIsError = true;
       acpStoererApiMessage = "Entwurf-Fehler: " + (err && err.message ? err.message : "Offline");
     }
   })
   .finally(function() {
-    if (acpStoererActiveDraftGen === myGen) {
-      acpStoererDraftSaving = false;
-      acpUpdateStoererHeaderStatus();
-    }
+    acpStoererDraftSaving = false;
+    acpUpdateStoererHeaderStatus();
   });
 }
 
 function acpDiscardStoererEdits() {
   if (acpIsStoererMutating()) return;
+  if (typeof acpPendingSectionOrder !== "undefined" && acpPendingSectionOrder !== null) return;
   if (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean) return;
 
   var hasServerDraft = Boolean(acpStoererSavedDraft && acpStoererSavedDraft.state);
   if (!hasServerDraft) {
     acpStoererUserEditedSinceOpen = false;
+    acpStoererPausedForPeek = false;
     acpStoererJustPublishedAtCh = "";
     acpStoererApiIsError = false;
     acpStoererApiMessage = "";
     acpRestoreStoererSnapshot();
+    if (typeof acpScanAndRenderSections === "function") acpScanAndRenderSections();
     acpShowToast("<strong>Änderungen verworfen:</strong> Öffentlicher Stand wiederhergestellt.", 4500);
     return;
   }
@@ -11139,6 +11519,11 @@ function acpDiscardStoererEdits() {
   var clientSlug = (acpStoererSavedDraft && acpStoererSavedDraft.client) || acpResolveActiveClientSlug();
   if (!clientSlug) return;
 
+  if (acpStoererMutateAbortCtrl) {
+    try { acpStoererMutateAbortCtrl.abort(); } catch (_) {}
+  }
+  var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  acpStoererMutateAbortCtrl = ctrl;
   acpStoererDraftDeleting = true;
   acpStoererApiMessage = "";
   acpStoererApiIsError = false;
@@ -11150,7 +11535,8 @@ function acpDiscardStoererEdits() {
     method: "DELETE",
     credentials: "same-origin",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ client: clientSlug, file: targetFile })
+    body: JSON.stringify({ client: clientSlug, file: targetFile }),
+    signal: ctrl ? ctrl.signal : undefined
   })
   .then(function(res) {
     return res.json().catch(function() { return {}; }).then(function(data) {
@@ -11164,28 +11550,33 @@ function acpDiscardStoererEdits() {
     acpStoererSavedDraft = null;
     acpStoererDraftLoadError = false;
     acpStoererUserEditedSinceOpen = false;
+    acpStoererPausedForPeek = false;
     acpStoererJustPublishedAtCh = "";
     acpStoererApiIsError = false;
     acpStoererApiMessage = "";
     acpRestoreStoererSnapshot();
+    if (typeof acpScanAndRenderSections === "function") acpScanAndRenderSections();
     acpShowToast("<strong>Entwurf verworfen:</strong> Öffentlicher Stand wiederhergestellt.", 5000);
   })
   .catch(function(err) {
+    if (err && err.name === "AbortError") return;
     if (myGen === acpStoererReqGen) {
       acpStoererApiIsError = true;
       acpStoererApiMessage = "Verwerfen fehlgeschlagen (" + (err && err.message ? err.message : "Offline") + "). Entwurf bleibt erhalten.";
     }
   })
   .finally(function() {
-    if (acpStoererActiveDiscardGen === myGen) {
-      acpStoererDraftDeleting = false;
-      acpUpdateStoererHeaderStatus();
-    }
+    acpStoererDraftDeleting = false;
+    acpUpdateStoererHeaderStatus();
   });
 }
 
 function acpSaveSeasonalStoerer() {
   if (acpIsStoererMutating()) return;
+  if (typeof acpPendingSectionOrder !== "undefined" && acpPendingSectionOrder !== null) {
+    acpShowToast("<strong>Bitte zuerst Reihenfolge speichern oder verwerfen:</strong> Danach kannst du Sichtbarkeit &amp; Highlighter online stellen.", 5500);
+    return;
+  }
   if (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean) {
     acpShowToast("<strong>Bitte zuerst oben im Direkt-Editor entscheiden:</strong> Offene Text-/Bild-Änderungen erst online stellen, als Entwurf speichern oder verwerfen.", 6500);
     return;
@@ -11202,6 +11593,11 @@ function acpSaveSeasonalStoerer() {
   }
 
   acpUpdateStoererLivePreview(false);
+  if (acpStoererMutateAbortCtrl) {
+    try { acpStoererMutateAbortCtrl.abort(); } catch (_) {}
+  }
+  var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  acpStoererMutateAbortCtrl = ctrl;
   acpStoererSaving = true;
   acpStoererApiMessage = "";
   acpStoererApiIsError = false;
@@ -11210,12 +11606,14 @@ function acpSaveSeasonalStoerer() {
   acpUpdateStoererHeaderStatus();
 
   var payload = acpBuildStoererPayload(clientSlug, targetFile);
+  payload.request_id = "st-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
 
   fetch("/api/publish-career/update-seasonal-stoerer", {
     method: "POST",
     credentials: "same-origin",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
+    signal: ctrl ? ctrl.signal : undefined
   })
   .then(function(res) {
     return res.json().catch(function() { return {}; }).then(function(data) {
@@ -11226,35 +11624,47 @@ function acpSaveSeasonalStoerer() {
     if (!resp.ok || resp.data.error) {
       throw new Error((resp.data && resp.data.error) || ("Speichern fehlgeschlagen (HTTP " + resp.status + ")"));
     }
+    if (resp.data && typeof resp.data.resolved_host === "string") {
+      acpStoererState.host_section = resp.data.resolved_host;
+    }
+    acpApplyStoererStateToIframe();
     acpTakeStoererSnapshot();
     acpStoererSavedDraft = null;
     acpStoererDraftLoadError = false;
     acpStoererUserEditedSinceOpen = false;
+    acpStoererPausedForPeek = false;
     acpStoererJustPublishedAtCh = (resp.data && resp.data.last_published_ch) ? resp.data.last_published_ch : acpFormatNowCh();
     acpLastPublishedCh = acpStoererJustPublishedAtCh;
     acpStoererApiIsError = false;
     acpStoererApiMessage = resp.data.message || "Online gestellt! In ca. 30 Sek. auf der Website sichtbar.";
+    acpRenderStoererModal(true);
+    if (typeof acpScanAndRenderSections === "function") acpScanAndRenderSections();
     if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
   })
   .catch(function(err) {
+    if (err && err.name === "AbortError") return;
     if (myGen === acpStoererReqGen) {
       acpStoererApiIsError = true;
-      acpStoererApiMessage = "Fehler beim Speichern (" + (err && err.message ? err.message : "Offline") + "). Bitte erneut versuchen.";
+      acpStoererApiMessage = "Fehler beim Speichern (" + (err && err.message ? err.message : "Offline") + "). Bitte nochmals versuchen.";
     }
   })
   .finally(function() {
-    if (acpStoererActiveSaveGen === myGen) {
-      acpStoererSaving = false;
-      acpUpdateStoererHeaderStatus();
-    }
+    acpStoererSaving = false;
+    acpUpdateStoererHeaderStatus();
   });
 }
 
+window.acpOpenSectionsModal = acpOpenSectionsModal;
+window.acpCloseSectionsModal = acpCloseSectionsModal;
+window.acpToggleSectionsModal = acpToggleSectionsModal;
 window.acpOpenStoererModal = acpOpenStoererModal;
 window.acpCloseStoererModal = acpCloseStoererModal;
 window.acpToggleStoererModal = acpToggleStoererModal;
+window.acpToggleStoererAccordion = acpToggleStoererAccordion;
+window.acpSetStoererHostSection = acpSetStoererHostSection;
 window.acpSaveStoererDraft = acpSaveStoererDraft;
 window.acpDiscardStoererEdits = acpDiscardStoererEdits;
+window.acpSaveSeasonalStoerer = acpSaveSeasonalStoerer;
 window.acpResetStoererOnPageSwitch = acpResetStoererOnPageSwitch;
 
 window.addEventListener("message", function(ev) {
@@ -12846,6 +13256,8 @@ function acpCollectRemoveWarnings(secObj, doc) {
 }
 
 function acpOpenRemoveSectionModal(secId) {
+  if (acpIsLightMode()) return;
+  if (typeof acpConfirmDiscardPendingStoerer === "function" && !acpConfirmDiscardPendingStoerer("eine Sektion zu entfernen")) return;
   if (acpIsLightMode() || acpSectionRemoving || acpSectionReordering) return;
   if (!secId || !/^[a-zA-Z0-9_-]+$/.test(String(secId))) return;
   var secObj = acpScannedSections.find(function(s) { return s.id === secId; });
