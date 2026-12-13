@@ -1,0 +1,87 @@
+{
+  "updated_at": "2026-12-13 10:55:20",
+  "client": "preview-holz-susi-original",
+  "sections": [
+    {
+      "id": "bluescht-banner",
+      "hidden": true,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "hero",
+      "hidden": false,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "werte",
+      "hidden": false,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "kunden",
+      "hidden": false,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "dienstleistungen",
+      "hidden": false,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "referenzen",
+      "hidden": false,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "ueber-mich",
+      "hidden": false,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "susi-at-work",
+      "hidden": false,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "netzwerk",
+      "hidden": false,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "sponsoring",
+      "hidden": false,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "bluescht-beiz",
+      "hidden": false,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "kontakt",
+      "hidden": false,
+      "visible_from": "",
+      "visible_until": ""
+    }
+  ],
+  "stoerer": {
+    "active": false,
+    "style": "seal",
+    "theme": "brand",
+    "line1": "AKTUELLER HINWEIS",
+    "line2": "Ihr Aktions-Titel",
+    "line3": "Mehr erfahren ↓",
+    "target": "#bluescht-banner"
+  }
+}
