@@ -52,7 +52,7 @@ export const LIVE_DOMAINS = [
     "expected_text": "FastSite",
     "guard_404_paths": [
       "/cockpit-app.html",
-      "/company.json"
+      "/cockpit.html"
     ]
   },
   {
@@ -70,7 +70,7 @@ export const LIVE_DOMAINS = [
     ],
     "expected_text": "Talent",
     "guard_404_paths": [
-      "/cockpit.html"
+      "/preview-holz-susi/"
     ]
   },
   {
