@@ -1,4 +1,38 @@
 import { TENANT_REDIRECTS } from './lib/tenant_redirects.js';
+import { LIVE_DOMAINS } from './lib/live_domains_map.js';
+
+const CLIENT_HOST_REDIRECT_MAP = new Map();
+const CLIENT_LIVE_DOMAIN_MAP = new Map();
+for (const entry of LIVE_DOMAINS) {
+  if (!entry || entry.kind !== 'client' || entry.edge_hosted !== true || !entry.domain || !entry.folder) {
+    continue;
+  }
+  const canonicalHost = String(entry.domain).trim().toLowerCase();
+  const folder = String(entry.folder).trim().replace(/^\/+|\/+$/g, '');
+  const allowedApiSet = new Set(
+    Array.isArray(entry.allowed_api_paths)
+      ? entry.allowed_api_paths.map((p) => String(p || '').trim().toLowerCase()).filter(Boolean)
+      : []
+  );
+  const legacyRedirects = {};
+  if (entry.legacy_redirects && typeof entry.legacy_redirects === 'object') {
+    for (const [srcPath, dstPath] of Object.entries(entry.legacy_redirects)) {
+      legacyRedirects[String(srcPath).toLowerCase()] = String(dstPath);
+    }
+  }
+  CLIENT_LIVE_DOMAIN_MAP.set(canonicalHost, {
+    domain: canonicalHost,
+    folder,
+    allowedApiSet,
+    legacyRedirects
+  });
+  for (const redirHost of Array.isArray(entry.redirects) ? entry.redirects : []) {
+    const cleanRedir = String(redirHost || '').trim().toLowerCase();
+    if (cleanRedir && cleanRedir !== canonicalHost) {
+      CLIENT_HOST_REDIRECT_MAP.set(cleanRedir, canonicalHost);
+    }
+  }
+}
 import {
   HASH_PREVIEW_ROUTES,
   PROTECTED_PREVIEW_FOLDERS,
@@ -862,14 +896,27 @@ async function handleRequestCore(context) {
     return Response.redirect(`https://fastsite.ch${url.pathname}${url.search}`, 301);
   }
 
-  // -0.4. Kanonische 301-Weiterleitung www.holz-susi.ch / holzsusi.ch / www.holzsusi.ch -> https://holz-susi.ch
-  const HOLZ_SUSI_REDIRECT_HOSTS = new Set([
-    'www.holz-susi.ch',
-    'holzsusi.ch',
-    'www.holzsusi.ch'
-  ]);
-  if (HOLZ_SUSI_REDIRECT_HOSTS.has(hostname)) {
-    return Response.redirect(`https://holz-susi.ch${url.pathname}${url.search}`, 301);
+  // -0.4. Generische kanonische 301-Weiterleitung fuer Client-Live-Domain-Aliases
+  const clientRedirectTarget = CLIENT_HOST_REDIRECT_MAP.get(hostname);
+  if (clientRedirectTarget) {
+    return Response.redirect(`https://${clientRedirectTarget}${url.pathname}${url.search}`, 301);
+  }
+
+  // -0.3. Fail-Closed API-Schutz VOR Block 0/0b fuer Client-Live-Domains (exakter Pfadabgleich, 0 /api/contact-Fallthrough)
+  const clientLiveEntryPre = CLIENT_LIVE_DOMAIN_MAP.get(hostname);
+  if (clientLiveEntryPre) {
+    let decodedApiPath = url.pathname || '/';
+    try {
+      decodedApiPath = decodeURIComponent(decodedApiPath);
+    } catch {
+      return serveTenant404(context, clientLiveEntryPre.folder, url, '/');
+    }
+    const lowerApiPath = (decodedApiPath.replace(/\/{2,}/g, '/') || '/').toLowerCase();
+    if (lowerApiPath === '/api' || lowerApiPath.startsWith('/api/')) {
+      if (lowerApiPath === '/api/contact' || !clientLiveEntryPre.allowedApiSet.has(lowerApiPath)) {
+        return serveTenant404(context, clientLiveEntryPre.folder, url, '/');
+      }
+    }
   }
 
   // 0. Kontaktformular-Edge-Relay (/api/contact -> GCF_contact_form)
@@ -1090,20 +1137,24 @@ async function handleRequestCore(context) {
     return response;
   }
 
-  // 1b-susi. Hostname: holz-susi.ch (Fail-Closed Live-Perimeter -> /preview-holz-susi-original/* ohne Cockpit/Previews/API)
-  if (hostname === 'holz-susi.ch') {
+  // 1b-client. Generischer Fail-Closed Client-Live-Domain-Perimeter aus live_domains_map.js
+  const clientLiveEntry = CLIENT_LIVE_DOMAIN_MAP.get(hostname);
+  if (clientLiveEntry) {
+    const folder = clientLiveEntry.folder;
+    const folderPrefix = `/${folder}/`;
+    const bareFolderPrefix = `/${folder}`;
     let decodedPath = url.pathname || '/';
     try {
       decodedPath = decodeURIComponent(decodedPath);
     } catch {
-      return serveTenant404(context, 'preview-holz-susi-original', url, '/');
+      return serveTenant404(context, folder, url, '/');
     }
     if (decodedPath.includes('\x00') || decodedPath.includes('\\')) {
-      return serveTenant404(context, 'preview-holz-susi-original', url, '/');
+      return serveTenant404(context, folder, url, '/');
     }
     const rawSegments = decodedPath.split('/').filter(Boolean);
     if (rawSegments.some((seg) => seg === '.' || seg === '..')) {
-      return serveTenant404(context, 'preview-holz-susi-original', url, '/');
+      return serveTenant404(context, folder, url, '/');
     }
     const normPath = decodedPath.replace(/\/{2,}/g, '/') || '/';
     const lowerPath = normPath.toLowerCase();
@@ -1112,6 +1163,7 @@ async function handleRequestCore(context) {
       lowerPath === '/api' ||
       lowerPath.startsWith('/api/') ||
       lowerPath.startsWith('/preview-') ||
+      lowerPath === '/sites' ||
       lowerPath.startsWith('/sites/') ||
       lowerPath === '/webpilot' ||
       lowerPath.startsWith('/webpilot/') ||
@@ -1124,54 +1176,46 @@ async function handleRequestCore(context) {
       lowerPath.endsWith('.json') ||
       lowerPath === '/bilder_verzeichnis.md'
     ) {
-      return serveTenant404(context, 'preview-holz-susi-original', url, '/');
+      return serveTenant404(context, folder, url, '/');
     }
 
-    if (
-      lowerPath === '/main' ||
-      lowerPath === '/main/' ||
-      lowerPath === '/hello-world' ||
-      lowerPath === '/hello-world/' ||
-      lowerPath === '/category/uncategorized' ||
-      lowerPath === '/category/uncategorized/'
-    ) {
-      return Response.redirect('https://holz-susi.ch/', 301);
-    }
-    if (lowerPath === '/wp-sitemap.xml') {
-      return Response.redirect('https://holz-susi.ch/sitemap.xml', 301);
+    const legacyTarget = clientLiveEntry.legacyRedirects[lowerPath];
+    if (legacyTarget) {
+      return Response.redirect(`https://${clientLiveEntry.domain}${legacyTarget}`, 301);
     }
 
     const relPath = normPath === '' ? '/' : normPath;
-    const targetPath = relPath === '/' ? '/preview-holz-susi-original/' : `/preview-holz-susi-original${relPath.startsWith('/') ? relPath : `/${relPath}`}`;
+    const targetPath = relPath === '/' ? folderPrefix : `${bareFolderPrefix}${relPath.startsWith('/') ? relPath : `/${relPath}`}`;
     const rewriteUrl = new URL(targetPath, url.origin);
     rewriteUrl.search = url.search;
     const resolvedAssetPath = rewriteUrl.pathname;
 
     if (
       rewriteUrl.origin !== url.origin ||
-      !resolvedAssetPath.startsWith('/preview-holz-susi-original/') ||
+      !resolvedAssetPath.startsWith(folderPrefix) ||
       resolvedAssetPath.toLowerCase().includes('cockpit') ||
       resolvedAssetPath.toLowerCase().endsWith('.json')
     ) {
-      return serveTenant404(context, 'preview-holz-susi-original', url, '/');
+      return serveTenant404(context, folder, url, '/');
     }
 
     const response = await context.env.ASSETS.fetch(new Request(rewriteUrl, context.request));
     if (response.status === 404) {
-      return serveTenant404(context, 'preview-holz-susi-original', url, '/');
+      return serveTenant404(context, folder, url, '/');
     }
 
     if ([301, 302, 307, 308].includes(response.status)) {
       const loc = response.headers.get('location');
       if (loc) {
         let cleanLoc = loc;
-        if (cleanLoc.startsWith('/preview-holz-susi-original')) {
-          cleanLoc = cleanLoc.replace(/^\/preview-holz-susi-original/, '') || '/';
+        const folderStripRe = new RegExp(`^/${folder}`);
+        if (cleanLoc.startsWith(bareFolderPrefix)) {
+          cleanLoc = cleanLoc.replace(folderStripRe, '') || '/';
         } else {
           try {
             const locUrl = new URL(cleanLoc, url.origin);
-            if (locUrl.origin === url.origin && locUrl.pathname.startsWith('/preview-holz-susi-original')) {
-              locUrl.pathname = locUrl.pathname.replace(/^\/preview-holz-susi-original/, '') || '/';
+            if (locUrl.origin === url.origin && locUrl.pathname.startsWith(bareFolderPrefix)) {
+              locUrl.pathname = locUrl.pathname.replace(folderStripRe, '') || '/';
               cleanLoc = locUrl.toString();
             }
           } catch {}

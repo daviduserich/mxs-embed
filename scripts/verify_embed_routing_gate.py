@@ -37,6 +37,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 MIDDLEWARE_PATH = REPO_ROOT / "functions" / "_middleware.js"
 TENANT_REDIRECTS_PATH = REPO_ROOT / "functions" / "lib" / "tenant_redirects.js"
 META_CAPI_CONFIG_PATH = REPO_ROOT / "functions" / "lib" / "meta-capi-config.js"
+LIVE_DOMAINS_MAP_PATH = REPO_ROOT / "functions" / "lib" / "live_domains_map.js"
 LIVE_CUSTOM_DOMAIN_FOLDERS = ("webpilot", "mxs-talent", "unsere-stellen")
 
 SYSTEM_AND_RESERVED_FOLDERS = {
@@ -141,6 +142,7 @@ def run_routing_audit(
     live_domain_override: dict[tuple[str, str], str] | None = None,
     redirects_js_override: str | None = None,
     meta_capi_config_override: str | None = None,
+    live_domains_js_override: str | None = None,
     quiet: bool = False,
 ) -> list[str]:
     errors: list[str] = []
@@ -500,6 +502,60 @@ def run_routing_audit(
             if hashlib.sha256(hh_bytes).hexdigest() != hashlib.sha256(efz_bytes).hexdigest():
                 errors.append("[UNSERE-STELLEN-GATE] SHA-256 Drift zwischen hochuli-zimmermann/index.html und hochuli_Zimmermann_EFZ.html!")
 
+    # 14. Live-Domains-Map Sync & Schema Gate (LIVE-DOMAINS-SYNC-GATE)
+    if live_domains_js_override is not None:
+        ld_text = live_domains_js_override
+        ld_exists = bool(ld_text.strip())
+    else:
+        ld_exists = LIVE_DOMAINS_MAP_PATH.is_file()
+        ld_text = LIVE_DOMAINS_MAP_PATH.read_text(encoding="utf-8", errors="ignore") if ld_exists else ""
+
+    if not ld_exists:
+        errors.append("[LIVE-DOMAINS-SYNC-GATE] 'functions/lib/live_domains_map.js' fehlt!")
+    else:
+        ld_m = re.search(r"export\s+const\s+LIVE_DOMAINS\s*=\s*(\[[\s\S]*\])\s*;?\s*$", ld_text)
+        if not ld_m:
+            errors.append("[LIVE-DOMAINS-SYNC-GATE] Konnte 'LIVE_DOMAINS' in functions/lib/live_domains_map.js nicht parsen!")
+        else:
+            try:
+                ld_entries = json.loads(ld_m.group(1))
+                if not isinstance(ld_entries, list) or len(ld_entries) == 0:
+                    errors.append("[LIVE-DOMAINS-SYNC-GATE] 'LIVE_DOMAINS' muss ein nicht-leeres JSON-Array sein!")
+                else:
+                    seen_hosts = set()
+                    for idx, item in enumerate(ld_entries):
+                        if not isinstance(item, dict):
+                            errors.append(f"[LIVE-DOMAINS-SYNC-GATE] Eintrag #{idx} ist kein JSON-Objekt!")
+                            continue
+                        dom = str(item.get("domain") or "").strip().lower()
+                        kind = item.get("kind")
+                        edge_hosted = item.get("edge_hosted")
+                        folder = item.get("folder")
+                        allowed_apis = item.get("allowed_api_paths")
+                        redirs = item.get("redirects")
+                        guards = item.get("guard_404_paths")
+                        if not dom or kind not in ("client", "product", "own_site"):
+                            errors.append(f"[LIVE-DOMAINS-SYNC-GATE] Eintrag #{idx} hat ungueltige domain/kind ({dom}, {kind})!")
+                        if dom in seen_hosts:
+                            errors.append(f"[LIVE-DOMAINS-SYNC-GATE] Doppelter Hostname '{dom}' in LIVE_DOMAINS!")
+                        seen_hosts.add(dom)
+                        if not isinstance(allowed_apis, list) or not isinstance(redirs, list) or not isinstance(guards, list):
+                            errors.append(f"[LIVE-DOMAINS-SYNC-GATE] Eintrag '{dom}' braucht Listen fuer allowed_api_paths/redirects/guard_404_paths!")
+                        else:
+                            for rhost in redirs:
+                                rclean = str(rhost or "").strip().lower()
+                                if rclean in seen_hosts:
+                                    errors.append(f"[LIVE-DOMAINS-SYNC-GATE] Doppelter Redirect-Host '{rclean}' in LIVE_DOMAINS!")
+                                seen_hosts.add(rclean)
+                        if edge_hosted is True:
+                            if not folder or not (REPO_ROOT / str(folder)).is_dir():
+                                errors.append(f"[LIVE-DOMAINS-SYNC-GATE] edge_hosted=true Zielordner '{folder}' fuer '{dom}' fehlt!")
+            except Exception as exc:
+                errors.append(f"[LIVE-DOMAINS-SYNC-GATE] Ungueltiges JSON in functions/lib/live_domains_map.js: {exc}")
+
+    if "live_domains_map.js" not in mw_text or "CLIENT_LIVE_DOMAIN_MAP" not in mw_text:
+        errors.append("[LIVE-DOMAINS-SYNC-GATE] functions/_middleware.js importiert oder nutzt LIVE_DOMAINS / CLIENT_LIVE_DOMAIN_MAP nicht!")
+
     if not quiet:
         if errors:
             print("=" * 72, file=sys.stderr)
@@ -634,6 +690,16 @@ def run_selftest() -> bool:
         and any("UNSERE-STELLEN-GATE" in e and "/impressum/" in e for e in errs_13c)
     )
 
+    # Test 14: Live-Domains-Sync-Gate (leeres Array, Trailing Comma & entfernter Import)
+    errs_14a = run_routing_audit(live_domains_js_override='export const LIVE_DOMAINS = [];\n', quiet=True)
+    errs_14b = run_routing_audit(live_domains_js_override='export const LIVE_DOMAINS = [{"domain": "x.ch",}];\n', quiet=True)
+    errs_14c = run_routing_audit(middleware_override=mw_text.replace("CLIENT_LIVE_DOMAIN_MAP", "BROKEN_MAP"), quiet=True)
+    cond_14 = (
+        any("LIVE-DOMAINS-SYNC-GATE" in e for e in errs_14a)
+        and any("LIVE-DOMAINS-SYNC-GATE" in e and "Ungueltiges JSON" in e for e in errs_14b)
+        and any("LIVE-DOMAINS-SYNC-GATE" in e for e in errs_14c)
+    )
+
     if (
         cond_1
         and cond_2
@@ -648,9 +714,10 @@ def run_selftest() -> bool:
         and cond_11
         and cond_12
         and cond_13
+        and cond_14
     ):
         print(
-            "🧪 [verify_embed_routing_gate --self-test] PASS: Alle 13 Negativ-Proben "
+            "🧪 [verify_embed_routing_gate --self-test] PASS: Alle 14 Negativ-Proben "
             "(inkl. Host-Block vor /api/contact, CAPI vor 405-Guard, BLOCKED_INTERNAL_ROOTS & CAPI-Prefix-Isolation) "
             "wurden hart blockiert."
         )
@@ -658,7 +725,7 @@ def run_selftest() -> bool:
     print(
         f"🚨 [verify_embed_routing_gate --self-test] FAIL: cond_1={cond_1}, cond_2={cond_2}, cond_3={cond_3}, "
         f"cond_4={cond_4}, cond_5={cond_5}, cond_6={cond_6}, cond_7={cond_7}, cond_8={cond_8}, cond_9={cond_9}, "
-        f"cond_10={cond_10}, cond_11={cond_11}, cond_12={cond_12}, cond_13={cond_13}",
+        f"cond_10={cond_10}, cond_11={cond_11}, cond_12={cond_12}, cond_13={cond_13}, cond_14={cond_14}",
         file=sys.stderr,
     )
     return False

@@ -1,3 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { LIVE_DOMAINS } from '../functions/lib/live_domains_map.js';
 import assert from 'node:assert/strict';
 import { onRequest } from '../functions/_middleware.js';
 import { HASH_PREVIEW_ROUTES } from '../functions/lib/preview_access_map.js';
@@ -336,5 +340,22 @@ for (const blk of ['/cockpit.html', '/cockpit', '/company.json', '/config.json',
   const r = await runReq(`https://holz-susi.ch${blk}`);
   ok(r.status === 404, `holz-susi.ch${blk} -> 404 (got ${r.status})`);
 }
+
+
+// 11. Client-Live-Domain Exakt-API-Block (POST/OPTIONS/Prefix) & live_domains_map.js Konsistenz
+for (const apiPath of ['/api/contact', '/api/contact/', '/api/contactx', '/api/contact/malicious']) {
+  for (const method of ['GET', 'POST', 'OPTIONS']) {
+    const r = await runReq(`https://holz-susi.ch${apiPath}`, { method });
+    ok(r.status === 404, `${method} https://holz-susi.ch${apiPath} -> 404 (got ${r.status})`);
+  }
+}
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const rawLiveMap = fs.readFileSync(path.join(repoRoot, 'functions', 'lib', 'live_domains_map.js'), 'utf8');
+ok(Array.isArray(LIVE_DOMAINS) && LIVE_DOMAINS.length === 6, 'LIVE_DOMAINS ESM import has 6 entries');
+const matchLiveMap = rawLiveMap.match(/export\s+const\s+LIVE_DOMAINS\s*=\s*(\[[\s\S]*\])\s*;?\s*$/);
+ok(Boolean(matchLiveMap), 'live_domains_map.js export const LIVE_DOMAINS = [...] parseable');
+const parsedLiveMap = JSON.parse(matchLiveMap[1]);
+ok(Array.isArray(parsedLiveMap) && parsedLiveMap.length >= 6, 'live_domains_map.js contains >= 6 domains');
+ok(parsedLiveMap.some((e) => e.domain === 'holz-susi.ch' && e.kind === 'client' && e.site_slug === 'preview-holz-susi-original'), 'holz-susi.ch present in live_domains_map.js');
 
 console.log(`ALL_MIDDLEWARE_GATE_TESTS_PASS: ${passed} assertions passed.`);
