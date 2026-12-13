@@ -8,3 +8,4 @@
 ### Laufende Ereignisse (Chronologisch)
 
 - `2026-12-13 10:55:20` · **Saison-Sektionen & Aktions-Störer aktualisiert:** (12 Sektionen, Störer `seal` aktiv=`False`).
+- `2026-12-13 14:40:10` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (94.9 ms).

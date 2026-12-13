@@ -5,7 +5,7 @@
 > **Lokaler Ordner (VPS & Git):** `preview-holz-susi-original/`  
 > **Cloudflare-Basis-URL:** [vorschau.fastsite.ch/holz-susi-original/](https://vorschau.fastsite.ch/holz-susi-original/)  
 > **Bestand:** **63 Assets** (15.83 MB gesamt) · **🟢 60 aktiv im HTML** · **⚪ 3 frei im Bild-Pool** · **Externe Hotlinks: 0**  
-> **Letzte Aktualisierung:** 12.12.2026 22:29 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
+> **Letzte Aktualisierung:** 13.12.2026 14:40 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
 
 ---
 
