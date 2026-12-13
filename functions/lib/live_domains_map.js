@@ -29,6 +29,31 @@ export const LIVE_DOMAINS = [
     ]
   },
   {
+    "domain": "her11.ch",
+    "label": "HER11 (Ausbildung & Karrierebegleitung)",
+    "kind": "client",
+    "site_slug": "preview-her11",
+    "folder": "preview-her11",
+    "edge_hosted": true,
+    "pages_project": "mxs-embed",
+    "redirects": [
+      "www.her11.ch"
+    ],
+    "legacy_redirects": {
+      "/begleitung": "/lehrbetriebe.html",
+      "/begleitung/": "/lehrbetriebe.html",
+      "/begleitung.html": "/lehrbetriebe.html"
+    },
+    "allowed_api_paths": [
+      "/api/lead-submit"
+    ],
+    "expected_text": "HER11",
+    "guard_404_paths": [
+      "/cockpit.html",
+      "/company.json"
+    ]
+  },
+  {
     "domain": "fastsite.ch",
     "label": "FastSite Produkt-Website",
     "kind": "product",

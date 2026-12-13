@@ -9,3 +9,6 @@
 
 /webpilot/fonts/*.woff2
   Cache-Control: public, max-age=31536000, immutable
+
+/preview-her11/fonts/*.woff2
+  Cache-Control: public, max-age=31536000, immutable

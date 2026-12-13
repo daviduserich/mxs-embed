@@ -64,6 +64,11 @@ const MOCK_EXISTING_ASSETS = new Set([
   '/preview-holz-susi-original/robots.txt',
   '/preview-holz-susi-original/sitemap.xml',
   '/preview-holz-susi-original/fonts/comfortaa.css',
+  '/preview-her11/index.html',
+  '/preview-her11/kontakt.html',
+  '/preview-her11/lehrbetriebe.html',
+  '/preview-her11/404.html',
+  '/preview-her11/fonts/her11-fonts.css',
 ]);
 
 function makeMockAssets() {
@@ -351,11 +356,33 @@ for (const apiPath of ['/api/contact', '/api/contact/', '/api/contactx', '/api/c
 }
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rawLiveMap = fs.readFileSync(path.join(repoRoot, 'functions', 'lib', 'live_domains_map.js'), 'utf8');
-ok(Array.isArray(LIVE_DOMAINS) && LIVE_DOMAINS.length === 6, 'LIVE_DOMAINS ESM import has 6 entries');
+ok(Array.isArray(LIVE_DOMAINS) && LIVE_DOMAINS.length >= 7, 'LIVE_DOMAINS ESM import has >= 7 entries');
 const matchLiveMap = rawLiveMap.match(/export\s+const\s+LIVE_DOMAINS\s*=\s*(\[[\s\S]*\])\s*;?\s*$/);
 ok(Boolean(matchLiveMap), 'live_domains_map.js export const LIVE_DOMAINS = [...] parseable');
 const parsedLiveMap = JSON.parse(matchLiveMap[1]);
 ok(Array.isArray(parsedLiveMap) && parsedLiveMap.length >= 6, 'live_domains_map.js contains >= 6 domains');
 ok(parsedLiveMap.some((e) => e.domain === 'holz-susi.ch' && e.kind === 'client' && e.site_slug === 'preview-holz-susi-original'), 'holz-susi.ch present in live_domains_map.js');
+ok(parsedLiveMap.some((e) => e.domain === 'her11.ch' && e.kind === 'client' && e.site_slug === 'preview-her11'), 'her11.ch present in live_domains_map.js');
+
+// 12. Live-Domain Perimeter her11.ch (Client-Live-Domain + /api/lead-submit Freigabe)
+const herWww = await runReq('https://www.her11.ch/lehrbetriebe.html?utm=1');
+ok(herWww.status === 301 && herWww.headers.get('Location') === 'https://her11.ch/lehrbetriebe.html?utm=1', 'www.her11.ch -> 301 apex');
+for (const p of ['/', '/kontakt.html', '/lehrbetriebe.html', '/fonts/her11-fonts.css']) {
+  const r = await runReq(`https://her11.ch${p}`);
+  ok(r.status === 200, `her11.ch${p} -> 200 (got ${r.status})`);
+}
+for (const [oldP, tgt] of [
+  ['/begleitung', 'https://her11.ch/lehrbetriebe.html'],
+  ['/begleitung.html', 'https://her11.ch/lehrbetriebe.html'],
+]) {
+  const r = await runReq(`https://her11.ch${oldP}`);
+  ok(r.status === 301 && r.headers.get('Location') === tgt, `her11.ch${oldP} -> 301 ${tgt}`);
+}
+for (const blk of ['/cockpit.html', '/company.json', '/api/contact', '/api/auth/me', '/login']) {
+  const r = await runReq(`https://her11.ch${blk}`);
+  ok(r.status === 404, `her11.ch${blk} -> 404 (got ${r.status})`);
+}
+const herLead = await runReq('https://her11.ch/api/lead-submit', { method: 'POST', body: '{}' });
+ok(herLead.status === 200 && (await herLead.text()) === 'NEXT', 'POST https://her11.ch/api/lead-submit -> context.next()');
 
 console.log(`ALL_MIDDLEWARE_GATE_TESTS_PASS: ${passed} assertions passed.`);

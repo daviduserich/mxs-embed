@@ -708,9 +708,9 @@ SITE_SEO_PROFILES = {
         "postal_code": "8000",
         "street_address": "Schweizweite Anlaufstelle",
         "phone": "+41 44 500 11 11",
-        "email": "info@her11.ch",
+        "email": "team@her11.ch",
         "uid": "",
-        "source_url": "https://www.her11.ch/",
+        "source_url": "https://her11.ch/",
         "hero_image": "images/hero-stadion-11.jpg",
         "summary_2s": (
             "HER11 ist die Schweizer Initiative für Ausbildung, Berufseinstieg und ganzheitliche "
@@ -1121,6 +1121,8 @@ def _resolve_public_base_url(site_dir: Path) -> str:
         return "https://mxs-talent-solutions.com/"
     if folder == "preview-holz-susi-original":
         return "https://holz-susi.ch/"
+    if folder == "preview-her11":
+        return "https://her11.ch/"
     pub_slug = PUBLIC_SLUG_MAP.get(folder)
     if not pub_slug:
         clean = folder[len("preview-"):] if folder.startswith("preview-") else folder

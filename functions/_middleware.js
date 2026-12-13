@@ -916,6 +916,7 @@ async function handleRequestCore(context) {
       if (lowerApiPath === '/api/contact' || !clientLiveEntryPre.allowedApiSet.has(lowerApiPath)) {
         return serveTenant404(context, clientLiveEntryPre.folder, url, '/');
       }
+      return context.next();
     }
   }
 
