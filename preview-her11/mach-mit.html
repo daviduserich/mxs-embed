@@ -430,16 +430,31 @@
     }
     .hero-visual-caption {
       margin-top: 10px;
-      padding: 8px 10px;
-      background: rgba(7, 17, 40, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 12px 14px;
+      background: rgba(7, 17, 40, 0.78);
+      border: 1px solid rgba(160, 235, 203, 0.16);
       border-radius: var(--radius-badge);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.78rem;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+    .hero-visual-caption > span:first-child {
+      font-size: 0.70rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary, #A0EBCB) !important;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .hero-visual-caption > span:last-child {
+      font-size: 0.85rem;
+      font-weight: 500;
       color: #E2E8F0;
+      line-height: 1.4;
     }
 
     /* SECTIONS (LIGHT & DARK ALTERNATING, #UI-02 1100PX FLUCHTLINIE) */
@@ -2506,7 +2521,7 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
       <div class="hero-visual-card">
         <img src="images/partnerschaft-auf-dem-fussballplatz.png" alt="Vier HER11 Spielerinnen Arm in Arm vor dem Stadion" class="hero-visual-img" data-slot="mm_hero_img" width="465" height="534" fetchpriority="high" decoding="async">
         <div class="hero-visual-caption">
-          <span style="font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif; font-variant-numeric: tabular-nums; font-weight: 700; color: #FF0066;" data-slot="mm_cap_tag">3 WEGE ZUM MITMACHEN</span>
+          <span data-slot="mm_cap_tag">3 WEGE ZUM MITMACHEN</span>
           <span data-slot="mm_cap_text">Ausbildungspartner · Sponsor · Netzwerkpartner</span>
         </div>
       </div>

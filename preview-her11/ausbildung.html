@@ -430,16 +430,31 @@
     }
     .hero-visual-caption {
       margin-top: 10px;
-      padding: 8px 10px;
-      background: rgba(7, 17, 40, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 12px 14px;
+      background: rgba(7, 17, 40, 0.78);
+      border: 1px solid rgba(160, 235, 203, 0.16);
       border-radius: var(--radius-badge);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.78rem;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+    .hero-visual-caption > span:first-child {
+      font-size: 0.70rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary, #A0EBCB) !important;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .hero-visual-caption > span:last-child {
+      font-size: 0.85rem;
+      font-weight: 500;
       color: #E2E8F0;
+      line-height: 1.4;
     }
 
     /* SECTIONS (LIGHT & DARK ALTERNATING, #UI-02 1100PX FLUCHTLINIE) */
@@ -2513,7 +2528,7 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
       <img src="images/laechelndes-gespraech-im-klinikflur.png" alt="Spielerin mit HER11 Rucksack und Fussball mit Blick in die Zukunft" class="hero-visual-img wp-lb-zoomable" data-slot="ausb_hero_img" width="1536" height="1024" fetchpriority="high" decoding="async">
 
       <div class="hero-visual-caption">
-        <span style="font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif; font-variant-numeric: tabular-nums; font-weight: 700; color: #FF0066;" data-slot="ausb_cap_tag">BERUFSBILDUNG &amp; SPORT</span>
+        <span data-slot="ausb_cap_tag">BERUFSBILDUNG &amp; SPORT</span>
         <span data-slot="ausb_cap_text">Qualifizierte Lehre &amp; Leistungssport vereint.</span>
       </div>
     </div>
