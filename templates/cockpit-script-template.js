@@ -4240,7 +4240,17 @@ function acpGetSectionArchetype(sec) {
 function acpAnalyzeSectionContent(el) {
   var imgs = el.querySelectorAll("img").length;
   var cards = el.querySelectorAll(".service-card, .benefit-card, .job-card, .value-card, .team-card, .blog-card, .teaser-card, article").length;
-  var text = (el.textContent || "").replace(/\s+/g, " ").trim();
+  var cleanNode = el;
+  try {
+    if (el.querySelector(".wp-cockpit-peek-banner")) {
+      cleanNode = el.cloneNode(true);
+      var peekBanners = cleanNode.querySelectorAll(".wp-cockpit-peek-banner");
+      for (var pb = 0; pb < peekBanners.length; pb++) {
+        if (peekBanners[pb].parentNode) peekBanners[pb].parentNode.removeChild(peekBanners[pb]);
+      }
+    }
+  } catch (_) {}
+  var text = (cleanNode.textContent || "").replace(/\s+/g, " ").trim();
   var words = text ? text.split(" ").length : 0;
   return { images: imgs, cards: cards, words: words };
 }
@@ -4296,7 +4306,7 @@ function acpGenerateMiniPreviewSrcdoc(secHtml, sec) {
   }
 
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><base href="' + baseHref + '">' + styles +
-    '<style>html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:' + bodyBg + '!important;color:' + bodyColor + '!important;min-height:100%!important;}*{animation:none!important;transition:none!important;}</style>' +
+    '<style>html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:' + bodyBg + '!important;color:' + bodyColor + '!important;min-height:100%!important;}*{animation:none!important;transition:none!important;}section[data-wp-hidden="true"]:not(#_wp_never),section[data-wp-date-hidden="true"]:not(#_wp_never),section.wp-seasonal-hidden-section:not(#_wp_never){display:block!important;opacity:0.78!important;}.wp-cockpit-peek-banner{display:none!important;}section.wp-cockpit-peek{outline:none!important;}</style>' +
     '</head><body>' + secHtml + '</body></html>';
 }
 

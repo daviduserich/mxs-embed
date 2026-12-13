@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>COTRA Autotransport AG · FastSite Studio · v4.2.0</title>
+<title>COTRA Autotransport AG · FastSite Studio · v4.2.1</title>
 <meta name="description" content="COTRA Autotransport AG · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="COTRA Autotransport AG · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -7221,7 +7221,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-signet"></span>
           <span class="acp-brand-text" id="acp-brand-label">KARRIERE-STUDIO</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.2.0">v4.2.0</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.2.1">v4.2.1</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -9394,8 +9394,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.2.0";
-var ACP_COCKPIT_BUILD = "2026-12-13 13:33";
+var ACP_COCKPIT_VERSION = "v4.2.1";
+var ACP_COCKPIT_BUILD = "2026-12-13 14:54";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -13384,7 +13384,17 @@ function acpGetSectionArchetype(sec) {
 function acpAnalyzeSectionContent(el) {
   var imgs = el.querySelectorAll("img").length;
   var cards = el.querySelectorAll(".service-card, .benefit-card, .job-card, .value-card, .team-card, .blog-card, .teaser-card, article").length;
-  var text = (el.textContent || "").replace(/\s+/g, " ").trim();
+  var cleanNode = el;
+  try {
+    if (el.querySelector(".wp-cockpit-peek-banner")) {
+      cleanNode = el.cloneNode(true);
+      var peekBanners = cleanNode.querySelectorAll(".wp-cockpit-peek-banner");
+      for (var pb = 0; pb < peekBanners.length; pb++) {
+        if (peekBanners[pb].parentNode) peekBanners[pb].parentNode.removeChild(peekBanners[pb]);
+      }
+    }
+  } catch (_) {}
+  var text = (cleanNode.textContent || "").replace(/\s+/g, " ").trim();
   var words = text ? text.split(" ").length : 0;
   return { images: imgs, cards: cards, words: words };
 }
@@ -13440,7 +13450,7 @@ function acpGenerateMiniPreviewSrcdoc(secHtml, sec) {
   }
 
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><base href="' + baseHref + '">' + styles +
-    '<style>html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:' + bodyBg + '!important;color:' + bodyColor + '!important;min-height:100%!important;}*{animation:none!important;transition:none!important;}</style>' +
+    '<style>html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:' + bodyBg + '!important;color:' + bodyColor + '!important;min-height:100%!important;}*{animation:none!important;transition:none!important;}section[data-wp-hidden="true"]:not(#_wp_never),section[data-wp-date-hidden="true"]:not(#_wp_never),section.wp-seasonal-hidden-section:not(#_wp_never){display:block!important;opacity:0.78!important;}.wp-cockpit-peek-banner{display:none!important;}section.wp-cockpit-peek{outline:none!important;}</style>' +
     '</head><body>' + secHtml + '</body></html>';
 }
 
