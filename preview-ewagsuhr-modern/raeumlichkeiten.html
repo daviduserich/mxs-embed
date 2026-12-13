@@ -2161,9 +2161,12 @@
       var target = st.getAttribute('data-wp-stoerer-target') || st.getAttribute('href') || '';
       var stActive = st.getAttribute('data-wp-stoerer-active');
       var stStyle = (st.getAttribute('data-wp-stoerer') || 'seal').toLowerCase();
+      var stVisFrom = st.getAttribute('data-wp-visible-from') || '';
+      var stVisUntil = st.getAttribute('data-wp-visible-until') || '';
+      var stDateHidden = Boolean((stVisFrom && todayIso < stVisFrom) || (stVisUntil && todayIso > stVisUntil));
       var targetHashIdx = target.indexOf('#');
       var targetHash = targetHashIdx !== -1 ? target.slice(targetHashIdx) : target;
-      if (stActive === 'false' || (targetHash && hiddenIds[targetHash])) {
+      if (stActive === 'false' || stDateHidden || (targetHash && hiddenIds[targetHash])) {
         st.classList.add('wp-seasonal-hidden-stoerer');
       } else {
         st.classList.remove('wp-seasonal-hidden-stoerer');

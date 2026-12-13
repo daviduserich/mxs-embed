@@ -10389,8 +10389,11 @@ var acpStoererState = {
   line2: "Ihr Aktions-Titel",
   line3: "Mehr erfahren ↓",
   target: "",
+  visible_from: "",
+  visible_until: "",
   sections: []
 };
+var acpStoererDatesDrawerOpen = false;
 
 var acpStoererModalSnapshot = null;
 var acpStoererLiveSnapshot = null;
@@ -10447,6 +10450,15 @@ function acpGetSectionDateStatus(sec) {
   return "active";
 }
 
+function acpGetStoererDateStatus() {
+  var today = acpLocalTodayIsoJs();
+  var vf = String(acpStoererState.visible_from || "").trim();
+  var vu = String(acpStoererState.visible_until || "").trim();
+  if (vf && today < vf) return "before";
+  if (vu && today > vu) return "expired";
+  return "active";
+}
+
 function acpIsTargetSectionHidden(targetVal) {
   var t = String(targetVal || "").trim();
   if (!t || t.charAt(0) !== "#") return false;
@@ -10489,7 +10501,9 @@ function acpSerializeStoererComparable(st) {
       line1: String(st.line1 || "").replace(/\u00df/g, "ss").trim(),
       line2: String(st.line2 || "").replace(/\u00df/g, "ss").trim(),
       line3: String(st.line3 || "").replace(/\u00df/g, "ss").trim(),
-      target: String(st.target || "").trim()
+      target: String(st.target || "").trim(),
+      visible_from: String(st.visible_from || "").trim(),
+      visible_until: String(st.visible_until || "").trim()
     }
   });
 }
@@ -10569,6 +10583,8 @@ function acpScanSeasonalAndStoererState() {
     acpStoererState.style = stEl.getAttribute("data-wp-stoerer") || "seal";
     acpStoererState.theme = stEl.getAttribute("data-wp-stoerer-theme") || "brand";
     acpStoererState.target = stEl.getAttribute("data-wp-stoerer-target") || stEl.getAttribute("href") || "";
+    acpStoererState.visible_from = stEl.getAttribute("data-wp-visible-from") || "";
+    acpStoererState.visible_until = stEl.getAttribute("data-wp-visible-until") || "";
     var parentSec = stEl.closest ? stEl.closest("section") : null;
     var domHost = stEl.getAttribute("data-wp-stoerer-host") || (parentSec ? (parentSec.getAttribute("id") || parentSec.getAttribute("data-section") || "") : "");
     acpStoererState.host_section = acpStoererState.style === "bar" ? "" : (domHost || defaultHostId);
@@ -10587,6 +10603,8 @@ function acpScanSeasonalAndStoererState() {
     acpStoererState.line2 = "Ihr Aktions-Titel";
     acpStoererState.line3 = "Mehr erfahren ↓";
     acpStoererState.target = (defaultHostId ? ("#" + defaultHostId) : "");
+    acpStoererState.visible_from = "";
+    acpStoererState.visible_until = "";
   }
 }
 
@@ -10629,6 +10647,8 @@ function acpMergeStoererDraftIntoState(baseState, draftObj) {
     merged.line2 = String(draftObj.stoerer.line2 != null ? draftObj.stoerer.line2 : merged.line2);
     merged.line3 = String(draftObj.stoerer.line3 != null ? draftObj.stoerer.line3 : merged.line3);
     merged.target = String(draftObj.stoerer.target != null ? draftObj.stoerer.target : merged.target);
+    merged.visible_from = String(draftObj.stoerer.visible_from != null ? draftObj.stoerer.visible_from : (merged.visible_from || ""));
+    merged.visible_until = String(draftObj.stoerer.visible_until != null ? draftObj.stoerer.visible_until : (merged.visible_until || ""));
   }
   return merged;
 }
@@ -10869,6 +10889,10 @@ function acpRenderStoererModal(skipScan) {
   if (in2) in2.value = acpStoererState.line2;
   if (in3) in3.value = acpStoererState.line3;
   if (thSel) thSel.value = acpStoererState.theme;
+  var vfIn = document.getElementById("acp-stoerer-visible-from");
+  var vuIn = document.getElementById("acp-stoerer-visible-until");
+  if (vfIn) vfIn.value = acpStoererState.visible_from || "";
+  if (vuIn) vuIn.value = acpStoererState.visible_until || "";
 
   acpSyncStoererControlsUI();
   acpUpdateStoererLivePreview(false);
@@ -10886,6 +10910,10 @@ function acpSyncStoererControlsUI() {
   var hostWarn = document.getElementById("acp-stoerer-host-warning");
   var hostSel = document.getElementById("acp-stoerer-host-select");
 
+  var stDateStatus = acpGetStoererDateStatus();
+  var stEffectiveVisible = Boolean(acpStoererState.active && stDateStatus === "active");
+  var stHasDates = Boolean(acpStoererState.visible_from || acpStoererState.visible_until);
+
   if (accEl) accEl.classList.toggle("is-active-highlighter", Boolean(acpStoererState.active));
   if (hostSel) hostSel.disabled = (acpStoererState.style === "bar");
   if (hostBarNote) hostBarNote.style.display = (acpStoererState.style === "bar") ? "block" : "none";
@@ -10896,12 +10924,16 @@ function acpSyncStoererControlsUI() {
 
   if (summaryEl) {
     if (!acpStoererState.active) {
-      summaryEl.textContent = "Ausgeschaltet (nicht öffentlich) · Eingebautes Modul für Hinweise, Aktionen oder Ferien";
+      summaryEl.textContent = "Ausgeblendet (nicht öffentlich) · Eingebautes Modul für Hinweise, Aktionen oder Ferien";
+    } else if (stDateStatus === "expired") {
+      summaryEl.textContent = "Ausgeblendet (Zeitraum abgelaufen) · Eingebautes Modul für Hinweise, Aktionen oder Ferien";
+    } else if (stDateStatus === "before") {
+      summaryEl.textContent = "Geplant ab " + acpStoererState.visible_from + " (" + styleLabel + ")" + (acpStoererState.target ? (" · Klick -> " + acpStoererState.target) : "");
     } else if (acpStoererState.style === "bar") {
-      summaryEl.textContent = "Aktiv als Top-Leiste ganz oben" + (acpStoererState.target ? (" · Klick -> " + acpStoererState.target) : "");
+      summaryEl.textContent = "Sichtbar als Top-Leiste ganz oben" + (acpStoererState.target ? (" · Klick -> " + acpStoererState.target) : "");
     } else {
       var hId = acpStoererState.host_section || (acpStoererState.sections[0] ? acpStoererState.sections[0].id : "");
-      summaryEl.textContent = "Aktiv auf: #" + hId + " (" + styleLabel + ")" + (acpStoererState.target ? (" · Klick -> " + acpStoererState.target) : "");
+      summaryEl.textContent = "Sichtbar auf: #" + hId + " (" + styleLabel + ")" + (acpStoererState.target ? (" · Klick -> " + acpStoererState.target) : "");
     }
   }
 
@@ -10922,28 +10954,32 @@ function acpSyncStoererControlsUI() {
     }
   }
 
-  if (actBtn && actDot && actLbl) {
-    if (acpStoererState.active) {
-      actBtn.className = "acp-stoerer-toggle-btn is-sleeping";
+  if (actBtn && actDot && actLbl && stPill && stLbl) {
+    if (stEffectiveVisible) {
+      stPill.className = "acp-sec-vis-pill";
       actDot.className = "acp-status-dot is-live";
-      actLbl.textContent = "Ausschalten";
-      if (stLbl) stLbl.textContent = "Aktiv (öffentlich sichtbar)";
-      if (stPill) {
-        stPill.style.background = "rgba(16,185,129,0.16)";
-        stPill.style.borderColor = "rgba(16,185,129,0.4)";
-        stPill.style.color = "#6ee7b7";
-      }
+      stLbl.textContent = "Sichtbar";
+      actBtn.className = "acp-sec-vis-btn";
+      actLbl.textContent = "Ausblenden";
     } else {
-      actBtn.className = "acp-stoerer-toggle-btn is-live";
+      stPill.className = "acp-sec-vis-pill is-sleeping";
       actDot.className = "acp-status-dot is-sleeping";
-      actLbl.textContent = "Einschalten";
-      if (stLbl) stLbl.textContent = "Ausgeschaltet";
-      if (stPill) {
-        stPill.style.background = "rgba(148,163,184,0.12)";
-        stPill.style.borderColor = "rgba(148,163,184,0.3)";
-        stPill.style.color = "#cbd5e1";
+      if (!acpStoererState.active) {
+        stLbl.textContent = "Ausgeblendet";
+      } else if (stDateStatus === "expired") {
+        stLbl.textContent = "Ausgeblendet (Zeitraum abgelaufen)";
+      } else {
+        stLbl.textContent = "Geplant ab " + acpStoererState.visible_from;
       }
+      actBtn.className = "acp-sec-vis-btn is-show-action";
+      actLbl.textContent = "Einblenden";
     }
+  }
+  var dateToggleLbl = document.getElementById("acp-stoerer-date-toggle-lbl");
+  var datesDrawer = document.getElementById("acp-stoerer-dates-drawer");
+  if (dateToggleLbl) dateToggleLbl.textContent = stHasDates ? "Zeitraum aktiv" : "Zeitraum";
+  if (datesDrawer) {
+    datesDrawer.classList.toggle("is-open", Boolean(stHasDates || acpStoererDatesDrawerOpen));
   }
   var styleBtns = document.querySelectorAll("#acp-stoerer-style-group .acp-stoerer-style-btn");
   for (var i = 0; i < styleBtns.length; i++) {
@@ -10958,7 +10994,7 @@ function acpEnsurePreviewSeasonalStyleInDoc(doc) {
   var st = doc.createElement("style");
   st.id = "wp-seasonal-core-style";
   st.textContent = [
-    'section[data-wp-hidden="true"]:not(.wp-cockpit-peek),section[data-wp-date-hidden="true"]:not(.wp-cockpit-peek),.wp-stoerer[data-wp-stoerer-active="false"]{display:none!important;}',
+    'section[data-wp-hidden="true"]:not(.wp-cockpit-peek),section[data-wp-date-hidden="true"]:not(.wp-cockpit-peek),.wp-stoerer[data-wp-stoerer-active="false"],.wp-stoerer.wp-seasonal-hidden-stoerer{display:none!important;}',
     '.wp-stoerer-host{position:relative!important;}',
     '.wp-stoerer{font-family:Plus Jakarta Sans,system-ui,sans-serif;text-decoration:none!important;color:#fff!important;cursor:pointer;box-sizing:border-box;}',
     '.wp-stoerer[data-wp-stoerer-theme="brand"]{background:linear-gradient(135deg,#92400E 0%,#451A03 100%);border-color:#F59E0B;}',
@@ -11026,6 +11062,10 @@ function acpApplyStoererStateToIframe() {
     stEl.setAttribute("data-wp-stoerer-active", acpStoererState.active ? "true" : "false");
     stEl.setAttribute("data-wp-stoerer-host", targetHostId);
     stEl.setAttribute("data-wp-stoerer-target", acpStoererState.target || "");
+    if (acpStoererState.visible_from) stEl.setAttribute("data-wp-visible-from", acpStoererState.visible_from);
+    else stEl.removeAttribute("data-wp-visible-from");
+    if (acpStoererState.visible_until) stEl.setAttribute("data-wp-visible-until", acpStoererState.visible_until);
+    else stEl.removeAttribute("data-wp-visible-until");
     stEl.setAttribute("href", acpStoererState.target || "#");
     var l1 = stEl.querySelector('[data-wp-stoerer-line="1"], .wp-stoerer-line1');
     var l2 = stEl.querySelector('[data-wp-stoerer-line="2"], .wp-stoerer-line2');
@@ -11187,12 +11227,56 @@ function acpToggleStoererActiveState() {
   acpStoererJustPublishedAtCh = "";
   acpStoererApiMessage = "";
   acpStoererApiIsError = false;
-  acpStoererState.active = !acpStoererState.active;
+  var dStatus = acpGetStoererDateStatus();
+  var clearedDates = false;
+  if (!acpStoererState.active || dStatus !== "active") {
+    acpStoererState.active = true;
+    if (dStatus !== "active") {
+      acpStoererState.visible_from = "";
+      acpStoererState.visible_until = "";
+      acpStoererDatesDrawerOpen = false;
+      var vfIn = document.getElementById("acp-stoerer-visible-from");
+      var vuIn = document.getElementById("acp-stoerer-visible-until");
+      if (vfIn) vfIn.value = "";
+      if (vuIn) vuIn.value = "";
+      clearedDates = true;
+    }
+  } else {
+    acpStoererState.active = false;
+  }
   if (acpStoererState.active && !acpStoererState.host_section && acpStoererState.sections.length > 0 && acpStoererState.style !== "bar") {
     acpStoererState.host_section = acpFirstVisibleSectionId();
   }
   if (acpStoererState.active) {
     acpEnsureVisibleStoererTarget(acpStoererState.host_section);
+  }
+  if (clearedDates && typeof acpShowToast === "function") {
+    acpShowToast("<strong>Zeitraum entfernt:</strong> Aktions-Highlighter ist nach Klick auf «Online stellen» wieder sichtbar.", 4500);
+  }
+  acpSyncStoererControlsUI();
+  acpUpdateStoererLivePreview(true);
+  if (typeof acpScanAndRenderSections === "function") {
+    acpScanAndRenderSections();
+  }
+}
+
+function acpToggleStoererDatesDrawer() {
+  acpStoererDatesDrawerOpen = !acpStoererDatesDrawerOpen;
+  var datesDrawer = document.getElementById("acp-stoerer-dates-drawer");
+  if (datesDrawer) {
+    var stHasDates = Boolean(acpStoererState.visible_from || acpStoererState.visible_until);
+    datesDrawer.classList.toggle("is-open", Boolean(stHasDates || acpStoererDatesDrawerOpen));
+  }
+}
+
+function acpOnStoererDateChange(field, val) {
+  acpStoererUserEditedSinceOpen = true;
+  acpStoererJustPublishedAtCh = "";
+  acpStoererApiMessage = "";
+  acpStoererApiIsError = false;
+  acpStoererDatesDrawerOpen = true;
+  if (field === "visible_from" || field === "visible_until") {
+    acpStoererState[field] = val || "";
   }
   acpSyncStoererControlsUI();
   acpUpdateStoererLivePreview(true);
@@ -11252,10 +11336,11 @@ function acpUpdateStoererLivePreview(isUserAction) {
   if (p1) p1.textContent = acpStoererState.line1;
   if (p2) p2.textContent = acpStoererState.line2;
   if (p3) p3.textContent = acpStoererState.line3;
+  var isVisPreview = Boolean(acpStoererState.active && acpGetStoererDateStatus() === "active");
   if (badge) {
     badge.setAttribute("data-preview-style", acpStoererState.style);
     badge.setAttribute("data-preview-theme", acpStoererState.theme);
-    badge.style.opacity = acpStoererState.active ? "1" : "0.45";
+    badge.style.opacity = isVisPreview ? "1" : "0.45";
   }
   if (inner) {
     inner.style.transform = acpStoererState.style === "seal" ? "rotate(-8deg)" : "none";
@@ -11271,7 +11356,7 @@ function acpUpdateStoererLivePreview(isUserAction) {
   if (mbadge) {
     mbadge.setAttribute("data-preview-style", acpStoererState.style);
     mbadge.setAttribute("data-preview-theme", acpStoererState.theme);
-    mbadge.style.opacity = acpStoererState.active ? "1" : "0.62";
+    mbadge.style.opacity = isVisPreview ? "1" : "0.62";
   }
   if (minner) {
     minner.style.transform = acpStoererState.style === "seal" ? "rotate(-8deg)" : "none";
@@ -11317,6 +11402,7 @@ function acpResetStoererOnPageSwitch() {
   acpStoererUserEditedSinceOpen = false;
   acpStoererPausedForPeek = false;
   acpStoererPanelExpanded = false;
+  acpStoererDatesDrawerOpen = false;
   acpStoererApiMessage = "";
   acpStoererApiIsError = false;
   var modal = document.getElementById("acp-sections-modal");
@@ -11439,7 +11525,9 @@ function acpBuildStoererPayload(clientSlug, targetFile) {
       line1: acpStoererState.line1 || "",
       line2: acpStoererState.line2 || "",
       line3: acpStoererState.line3 || "",
-      target: acpStoererState.target || ""
+      target: acpStoererState.target || "",
+      visible_from: acpStoererState.visible_from || "",
+      visible_until: acpStoererState.visible_until || ""
     }
   };
 }
@@ -11687,6 +11775,8 @@ window.acpOpenStoererModal = acpOpenStoererModal;
 window.acpCloseStoererModal = acpCloseStoererModal;
 window.acpToggleStoererModal = acpToggleStoererModal;
 window.acpToggleStoererAccordion = acpToggleStoererAccordion;
+window.acpToggleStoererDatesDrawer = acpToggleStoererDatesDrawer;
+window.acpOnStoererDateChange = acpOnStoererDateChange;
 window.acpSetStoererHostSection = acpSetStoererHostSection;
 window.acpSaveStoererDraft = acpSaveStoererDraft;
 window.acpDiscardStoererEdits = acpDiscardStoererEdits;

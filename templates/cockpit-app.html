@@ -7685,20 +7685,36 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
                 </span>
               </span>
             </button>
-            <div style="min-width:0;" data-acp-light-allowed="1">
+            <div style="min-width:0; flex: 1 1 260px;" data-acp-light-allowed="1">
               <div class="acp-stoerer-module-pill" data-acp-light-allowed="1">
-                <span class="acp-status-dot is-sleeping" id="acp-stoerer-active-dot" data-acp-light-allowed="1"></span>
                 <span data-acp-light-allowed="1">FASTSITE MODUL</span>
               </div>
               <div class="acp-stoerer-accordion-title" data-acp-light-allowed="1">Aktions-Highlighter</div>
-              <div id="acp-stoerer-summary-text" class="acp-stoerer-accordion-summary" data-acp-light-allowed="1">Ausgeschaltet (nicht öffentlich) · Eingebautes Modul für Hinweise, Aktionen oder Ferien</div>
+              <div id="acp-stoerer-summary-text" class="acp-stoerer-accordion-summary" data-acp-light-allowed="1">Ausgeblendet (nicht öffentlich) · Eingebautes Modul für Hinweise, Aktionen oder Ferien</div>
+              <div class="acp-sec-seasonal-strip" data-acp-light-allowed="1">
+                <span id="acp-stoerer-status-pill" class="acp-sec-vis-pill is-sleeping" data-acp-light-allowed="1">
+                  <span class="acp-status-dot is-sleeping" id="acp-stoerer-active-dot" data-acp-light-allowed="1"></span>
+                  <span id="acp-stoerer-status-lbl" data-acp-light-allowed="1">Ausgeblendet</span>
+                </span>
+                <button type="button" id="acp-stoerer-active-btn" class="acp-sec-vis-btn is-show-action" data-acp-light-allowed="1" onclick="acpToggleStoererActiveState()">
+                  <span id="acp-stoerer-active-lbl" data-acp-light-allowed="1">Einblenden</span>
+                </button>
+                <button type="button" id="acp-stoerer-date-toggle" class="acp-sec-date-toggle" data-acp-light-allowed="1" onclick="acpToggleStoererDatesDrawer()" title="Automatische Sichtbarkeit nach Datum">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <span id="acp-stoerer-date-toggle-lbl" data-acp-light-allowed="1">Zeitraum</span>
+                </button>
+                <div id="acp-stoerer-dates-drawer" class="acp-sec-dates-drawer" data-acp-light-allowed="1">
+                  <label data-acp-light-allowed="1"><span data-acp-light-allowed="1">Sichtbar ab:</span>
+                    <input type="date" id="acp-stoerer-visible-from" data-acp-light-allowed="1" onchange="acpOnStoererDateChange('visible_from', this.value)">
+                  </label>
+                  <label data-acp-light-allowed="1"><span data-acp-light-allowed="1">Sichtbar bis:</span>
+                    <input type="date" id="acp-stoerer-visible-until" data-acp-light-allowed="1" onchange="acpOnStoererDateChange('visible_until', this.value)">
+                  </label>
+                </div>
+              </div>
             </div>
           </div>
           <div class="acp-stoerer-accordion-controls" data-acp-light-allowed="1">
-            <span id="acp-stoerer-status-pill" style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:4px;background:rgba(148,163,184,0.12);border:1px solid rgba(148,163,184,0.3);color:#cbd5e1;"><span id="acp-stoerer-status-lbl">Ausgeschaltet</span></span>
-            <button type="button" id="acp-stoerer-active-btn" class="acp-stoerer-toggle-btn is-live" data-acp-light-allowed="1" onclick="acpToggleStoererActiveState()">
-              <span id="acp-stoerer-active-lbl" data-acp-light-allowed="1">Einschalten</span>
-            </button>
             <button type="button" id="acp-stoerer-expand-btn" class="acp-stoerer-peek-btn" data-acp-light-allowed="1" onclick="acpToggleStoererAccordion()" aria-expanded="false">
               <span id="acp-stoerer-expand-lbl" data-acp-light-allowed="1">Bearbeiten</span>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>

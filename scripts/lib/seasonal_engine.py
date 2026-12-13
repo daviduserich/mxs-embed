@@ -26,6 +26,7 @@ WP_SEASONAL_STYLE_ID = "wp-seasonal-style"
 WP_SEASONAL_RUNTIME_ID = "wp-seasonal-runtime"
 
 STOERER_ID_RE = re.compile(r"^[a-zA-Z0-9_-]{1,80}$")
+STOERER_DATE_RE = re.compile(r"^(?:\d{4}-\d{2}-\d{2})?$")
 
 WP_SEASONAL_CORE_RULES = """    section[data-wp-hidden="true"]:not(.wp-cockpit-peek),
     section[data-wp-date-hidden="true"]:not(.wp-cockpit-peek),
@@ -355,9 +356,12 @@ WP_SEASONAL_RUNTIME_HTML = f"""<script id="{WP_SEASONAL_RUNTIME_ID}">
       var target = st.getAttribute('data-wp-stoerer-target') || st.getAttribute('href') || '';
       var stActive = st.getAttribute('data-wp-stoerer-active');
       var stStyle = (st.getAttribute('data-wp-stoerer') || 'seal').toLowerCase();
+      var stVisFrom = st.getAttribute('data-wp-visible-from') || '';
+      var stVisUntil = st.getAttribute('data-wp-visible-until') || '';
+      var stDateHidden = Boolean((stVisFrom && todayIso < stVisFrom) || (stVisUntil && todayIso > stVisUntil));
       var targetHashIdx = target.indexOf('#');
       var targetHash = targetHashIdx !== -1 ? target.slice(targetHashIdx) : target;
-      if (stActive === 'false' || (targetHash && hiddenIds[targetHash])) {{
+      if (stActive === 'false' || stDateHidden || (targetHash && hiddenIds[targetHash])) {{
         st.classList.add('wp-seasonal-hidden-stoerer');
       }} else {{
         st.classList.remove('wp-seasonal-hidden-stoerer');
@@ -509,7 +513,7 @@ def ensure_seasonal_runtime_assets(html_text: str) -> str:
     m_rt = _RUNTIME_BLOCK_RE.search(working)
     if m_rt:
         rt_block = m_rt.group(0)
-        if "section[data-section]" not in rt_block or "data-wp-date-hidden" not in rt_block or "wp-stoerer-host" not in rt_block:
+        if "section[data-section]" not in rt_block or "data-wp-date-hidden" not in rt_block or "wp-stoerer-host" not in rt_block or "stVisFrom" not in rt_block:
             working = working[:m_rt.start()] + WP_SEASONAL_RUNTIME_HTML + working[m_rt.end():]
     elif "wpSyncSeasonalVisibility" not in working:
         working = _insert_before_tag(working, "body", WP_SEASONAL_RUNTIME_HTML, fallback_start=False)
@@ -620,12 +624,21 @@ def build_stoerer_anchor_html(stoerer: dict) -> str:
     esc_line2 = html_lib.escape(line2_raw, quote=True)
     esc_line3 = html_lib.escape(line3_raw, quote=True)
     esc_target = html_lib.escape(target_raw or "#", quote=True)
+    vis_from = str(stoerer.get("visible_from") or "").strip()
+    vis_until = str(stoerer.get("visible_until") or "").strip()
+    if not STOERER_DATE_RE.match(vis_from):
+        vis_from = ""
+    if not STOERER_DATE_RE.match(vis_until):
+        vis_until = ""
+    vis_from_attr = f' data-wp-visible-from="{html_lib.escape(vis_from, quote=True)}"' if vis_from else ""
+    vis_until_attr = f' data-wp-visible-until="{html_lib.escape(vis_until, quote=True)}"' if vis_until else ""
 
     return (
         f'<a href="{esc_target}" class="wp-stoerer" id="wpHeroStoerer" '
         f'data-wp-stoerer="{esc_style}" data-wp-stoerer-active="{esc_active}" '
         f'data-wp-stoerer-theme="{esc_theme}" data-wp-stoerer-host="{esc_host}" '
-        f'data-wp-stoerer-target="{html_lib.escape(target_raw, quote=True)}" '
+        f'data-wp-stoerer-target="{html_lib.escape(target_raw, quote=True)}"'
+        f'{vis_from_attr}{vis_until_attr} '
         f'aria-label="{esc_line1}: {esc_line2}">\n'
         f'          <svg class="wp-stoerer-seal-ring" viewBox="0 0 120 120" fill="none" aria-hidden="true">\n'
         f'            <circle cx="60" cy="60" r="56" stroke="#FDE68A" stroke-width="1.5" stroke-dasharray="4 3"/>\n'
