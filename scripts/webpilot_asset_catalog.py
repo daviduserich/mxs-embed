@@ -581,6 +581,8 @@ def scan_site_assets(site_dir: Path) -> dict:
         for p in sorted(images_dir.rglob("*")):
             if not p.is_file() or p.name.startswith("."):
                 continue
+            if "og" in p.relative_to(images_dir).parts[:-1]:
+                continue
             if p.suffix.lower() not in ALLOWED_ASSET_EXTS:
                 continue
             rel = p.relative_to(site_dir).as_posix()

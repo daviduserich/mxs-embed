@@ -22,6 +22,7 @@ Funktionen pro Showcase-Ordner (preview-*):
 Helvetischer Standard (#LANG-01 / #LANG-02): 100 % ss (kein Eszett).
 """
 
+import io
 import os
 import re
 import sys
@@ -35,10 +36,11 @@ from pathlib import Path
 os.environ.setdefault("DISABLE_TELEMETRY", "1")
 
 try:
-    from PIL import Image as _PILImage
+    from PIL import Image as _PILImage, ImageOps as _PILImageOps
     PIL_AVAILABLE = True
 except Exception:
     _PILImage = None
+    _PILImageOps = None
     PIL_AVAILABLE = False
 
 _IMG_DIM_CACHE: dict[str, tuple[int, int] | None] = {}
@@ -2466,6 +2468,177 @@ def _resolve_live_hero_image(
     return ""
 
 
+OG_TARGET_W = 1200
+OG_TARGET_H = 630
+OG_MAX_BYTES = 260_000
+OG_PORTRAIT_TOP_BIAS = 0.05
+
+
+def _guess_image_mime(rel_path: str) -> str:
+    ext = Path(str(rel_path or "").split("?")[0].split("#")[0]).suffix.lower()
+    return {
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".png": "image/png",
+        ".webp": "image/webp",
+        ".avif": "image/avif",
+        ".gif": "image/gif",
+        ".svg": "image/svg+xml",
+    }.get(ext, "")
+
+
+def _ensure_whatsapp_safe_og_image(
+    site_dir: Path | None,
+    hero_rel: str,
+    top_bias: float = OG_PORTRAIT_TOP_BIAS,
+) -> dict:
+    """
+    Liefert ein WhatsApp- und Social-Preview-taugliches OG-Bild (JPEG <= 260 KB,
+    1200x630 Querformat mit oberlastigem Portraet-Crop). Bereits optimale JPEGs
+    werden unveraendert durchgereicht; schwere PNGs/WebPs/Hochformatbilder werden
+    idempotent nach images/og/<stem>.jpg optimiert.
+    """
+    clean_rel = str(hero_rel or "").split("?")[0].split("#")[0].strip()
+    fallback_mime = _guess_image_mime(clean_rel)
+    if not clean_rel:
+        return {"rel": "", "width": 0, "height": 0, "mime": "", "bytes": 0}
+
+    raster_exts = (".png", ".jpg", ".jpeg", ".webp", ".avif")
+    resolved_rel = _resolve_local_site_asset(site_dir, clean_rel, allowed_exts=raster_exts)
+    if not resolved_rel or not site_dir or not site_dir.is_dir():
+        return {"rel": clean_rel, "width": 0, "height": 0, "mime": fallback_mime, "bytes": 0}
+
+    site_root = site_dir.resolve()
+    src_path = (site_root / resolved_rel).resolve()
+    if not src_path.is_file():
+        return {"rel": clean_rel, "width": 0, "height": 0, "mime": fallback_mime, "bytes": 0}
+
+    src_bytes = src_path.stat().st_size
+    if not PIL_AVAILABLE or _PILImage is None:
+        return {"rel": resolved_rel, "width": 0, "height": 0, "mime": _guess_image_mime(resolved_rel), "bytes": src_bytes}
+
+    try:
+        with _PILImage.open(src_path) as im_raw:
+            src_fmt = (im_raw.format or "").upper()
+            im_t = _PILImageOps.exif_transpose(im_raw) if _PILImageOps is not None else im_raw
+            src_w, src_h = im_t.size
+            if src_w > 0 and src_h > 0:
+                ratio = src_w / src_h
+                if (
+                    src_fmt == "JPEG"
+                    and src_bytes <= OG_MAX_BYTES
+                    and src_w >= 600
+                    and src_h >= 315
+                    and 1.2 <= ratio <= 2.2
+                ):
+                    return {
+                        "rel": resolved_rel,
+                        "width": src_w,
+                        "height": src_h,
+                        "mime": "image/jpeg",
+                        "bytes": src_bytes,
+                    }
+    except Exception:
+        return {"rel": resolved_rel, "width": 0, "height": 0, "mime": _guess_image_mime(resolved_rel), "bytes": src_bytes}
+
+    og_dir = site_root / "images" / "og"
+    og_rel = f"images/og/{src_path.stem}.jpg"
+    og_path = og_dir / f"{src_path.stem}.jpg"
+
+    if og_path.is_file():
+        try:
+            og_st = og_path.stat()
+            if og_st.st_mtime >= src_path.stat().st_mtime and 0 < og_st.st_size <= OG_MAX_BYTES:
+                with _PILImage.open(og_path) as im_cached:
+                    cw, ch = im_cached.size
+                if cw > 0 and ch > 0:
+                    return {
+                        "rel": og_rel,
+                        "width": cw,
+                        "height": ch,
+                        "mime": "image/jpeg",
+                        "bytes": og_st.st_size,
+                    }
+        except Exception:
+            pass
+
+    try:
+        with _PILImage.open(src_path) as im_raw:
+            im = _PILImageOps.exif_transpose(im_raw) if _PILImageOps is not None else im_raw
+            if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
+                rgba = im.convert("RGBA")
+                bg = _PILImage.new("RGB", rgba.size, (15, 23, 42))
+                bg.paste(rgba, mask=rgba.split()[3])
+                im_rgb = bg
+            elif im.mode != "RGB":
+                im_rgb = im.convert("RGB")
+            else:
+                im_rgb = im.copy()
+
+        src_w, src_h = im_rgb.size
+        if src_w <= 0 or src_h <= 0:
+            return {"rel": resolved_rel, "width": 0, "height": 0, "mime": _guess_image_mime(resolved_rel), "bytes": src_bytes}
+
+        target_ratio = OG_TARGET_W / OG_TARGET_H
+        src_ratio = src_w / src_h
+        if src_ratio < target_ratio:
+            crop_w = src_w
+            crop_h = max(1, min(src_h, int(round(src_w / target_ratio))))
+            left = 0
+            top = max(0, min(src_h - crop_h, int(round((src_h - crop_h) * top_bias))))
+        else:
+            crop_h = src_h
+            crop_w = max(1, min(src_w, int(round(src_h * target_ratio))))
+            top = 0
+            left = max(0, (src_w - crop_w) // 2)
+
+        cropped = im_rgb.crop((left, top, left + crop_w, top + crop_h))
+        if crop_w < 800:
+            if crop_w >= 600:
+                out_w, out_h = crop_w, crop_h
+            else:
+                scale = min(OG_TARGET_W / max(1, crop_w), 1.5)
+                out_w = max(1, int(round(crop_w * scale)))
+                out_h = max(1, int(round(crop_h * scale)))
+        else:
+            out_w, out_h = OG_TARGET_W, OG_TARGET_H
+
+        resample = getattr(getattr(_PILImage, "Resampling", _PILImage), "LANCZOS", _PILImage.BICUBIC)
+        resized = cropped if (out_w, out_h) == (crop_w, crop_h) else cropped.resize((out_w, out_h), resample)
+
+        data = b""
+        for q in (82, 76, 70, 64, 58, 52, 46):
+            buf = io.BytesIO()
+            resized.save(buf, format="JPEG", quality=q, optimize=True, progressive=True)
+            data = buf.getvalue()
+            if len(data) <= OG_MAX_BYTES:
+                break
+
+        if len(data) > OG_MAX_BYTES:
+            out_w, out_h = 960, 504
+            resized_small = resized.resize((out_w, out_h), resample)
+            for q in (68, 58, 48):
+                buf = io.BytesIO()
+                resized_small.save(buf, format="JPEG", quality=q, optimize=True, progressive=True)
+                data = buf.getvalue()
+                if len(data) <= OG_MAX_BYTES:
+                    break
+
+        og_dir.mkdir(parents=True, exist_ok=True)
+        tmp_path = og_dir / f".{src_path.stem}.{os.getpid()}.tmp.jpg"
+        tmp_path.write_bytes(data)
+        os.replace(tmp_path, og_path)
+        return {
+            "rel": og_rel,
+            "width": out_w,
+            "height": out_h,
+            "mime": "image/jpeg",
+            "bytes": len(data),
+        }
+    except Exception:
+        return {"rel": resolved_rel, "width": 0, "height": 0, "mime": _guess_image_mime(resolved_rel), "bytes": src_bytes}
+
+
 def _find_apple_touch_icon(site_dir: Path | None, head_inner: str) -> str:
     """Sucht ein physisch existierendes lokales Icon/Logo für <link rel='apple-touch-icon'>."""
     if not site_dir or not site_dir.is_dir():
@@ -2608,7 +2781,13 @@ def inject_head_seo_geo(
                 seen_seasonal_ids.add(sid)
                 preserved_seasonal_styles.append((sid, st_m.group(0).strip()))
 
-    # Entferne früheren Autopilot-Block sowie lose Duplikat-Tags (robots, geo.*, canonical, og:*, twitter:*, ld+json, modern-web)
+    seo_meta_block_re = re.compile(
+        r"[ \t]*\n?[ \t]*<!-- WP-SEO-META-START -->[\s\S]*?<!-- WP-SEO-META-END -->[ \t]*",
+        flags=re.I,
+    )
+
+    # Entferne früheren Autopilot-/Meta-Block sowie lose Duplikat-Tags (robots, geo.*, canonical, og:*, twitter:*, ld+json, modern-web)
+    head_inner = seo_meta_block_re.sub("", head_inner)
     head_inner = seo_block_re.sub("\n", head_inner)
     head_inner = re.sub(
         r'\s*<style\b[^>]*\bid=(["\'])wp-modern-web-css\1[^>]*>[\s\S]*?</style>\s*',
@@ -2674,9 +2853,15 @@ def inject_head_seo_geo(
         index_hero_rel=index_hero_rel,
         fallback_hero=profile.get("hero_image", ""),
     )
-    og_img_url = f"{base_url}{live_hero_rel}" if live_hero_rel else (
-        f"{base_url}{profile['hero_image']}" if profile.get("hero_image") else f"{base_url}images/logo.png"
-    )
+    raw_hero_rel = live_hero_rel or (profile.get("hero_image") or "").strip()
+    og_info = _ensure_whatsapp_safe_og_image(site_dir, raw_hero_rel) if raw_hero_rel else {
+        "rel": "", "width": 0, "height": 0, "mime": "", "bytes": 0
+    }
+    og_rel_final = (og_info.get("rel") or raw_hero_rel or "images/logo.png").strip()
+    og_img_url = f"{base_url}{og_rel_final}"
+    og_img_mime = og_info.get("mime") or _guess_image_mime(og_rel_final)
+    og_img_w = int(og_info.get("width") or 0)
+    og_img_h = int(og_info.get("height") or 0)
 
     safe_title = html_lib.escape(page_info["title"], quote=True)
     safe_desc = html_lib.escape(page_info["description"], quote=True)
@@ -2688,7 +2873,7 @@ def inject_head_seo_geo(
         quote=True,
     )
 
-    ld_graph = build_json_ld_graph(profile, page_info, iso_now, live_hero_rel=live_hero_rel)
+    ld_graph = build_json_ld_graph(profile, page_info, iso_now, live_hero_rel=og_info.get("rel") or live_hero_rel)
     ld_json_str = _ss(json.dumps(ld_graph, ensure_ascii=False, indent=2))
 
     modern_css = (
@@ -2758,16 +2943,16 @@ def inject_head_seo_geo(
         "  </script>"
     )
 
-    meta_lines = ["  <!-- WP-SEO-AUTOPILOT-START -->"]
+    early_meta_lines = ["  <!-- WP-SEO-META-START -->"]
     if not has_meta_desc:
-        meta_lines.append(f'  <meta name="description" content="{safe_desc}">')
+        early_meta_lines.append(f'  <meta name="description" content="{safe_desc}">')
     if active_favicon_href and not is_internal_tool_page:
         icon_mime = _icon_mime_type(active_favicon_href)
         type_attr = f' type="{icon_mime}"' if icon_mime else ""
-        meta_lines.append(f'  <link rel="icon"{type_attr} href="{html_lib.escape(active_favicon_href, quote=True)}">')
+        early_meta_lines.append(f'  <link rel="icon"{type_attr} href="{html_lib.escape(active_favicon_href, quote=True)}">')
     if apple_icon_href and not is_internal_tool_page:
-        meta_lines.append(f'  <link rel="apple-touch-icon" href="{html_lib.escape(apple_icon_href, quote=True)}">')
-    meta_lines.extend([
+        early_meta_lines.append(f'  <link rel="apple-touch-icon" href="{html_lib.escape(apple_icon_href, quote=True)}">')
+    early_meta_lines.extend([
         '  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">',
         f'  <meta name="geo.region" content="{region_code}">',
         f'  <meta name="geo.placename" content="{safe_city}">',
@@ -2779,13 +2964,27 @@ def inject_head_seo_geo(
         f'  <meta property="og:description" content="{safe_desc}">',
         f'  <meta property="og:url" content="{page_url}">',
         f'  <meta property="og:image" content="{og_img_url}">',
+        f'  <meta property="og:image:secure_url" content="{og_img_url}">',
+    ])
+    if og_img_mime:
+        early_meta_lines.append(f'  <meta property="og:image:type" content="{og_img_mime}">')
+    if og_img_w > 0 and og_img_h > 0:
+        early_meta_lines.append(f'  <meta property="og:image:width" content="{og_img_w}">')
+        early_meta_lines.append(f'  <meta property="og:image:height" content="{og_img_h}">')
+    early_meta_lines.extend([
         f'  <meta property="og:image:alt" content="{safe_img_alt}">',
         '  <meta name="twitter:card" content="summary_large_image">',
         f'  <meta name="twitter:title" content="{safe_title}">',
         f'  <meta name="twitter:description" content="{safe_desc}">',
         f'  <meta name="twitter:image" content="{og_img_url}">',
-        modern_css,
+        "  <!-- WP-SEO-META-END -->",
     ])
+    early_meta_block = "\n" + "\n".join(early_meta_lines)
+
+    meta_lines = [
+        "  <!-- WP-SEO-AUTOPILOT-START -->",
+        modern_css,
+    ]
     if page_count >= 2 and not is_internal_tool_page:
         meta_lines.append(f'  <script type="speculationrules" id="wp-speculation-rules">\n{spec_rules_json}\n  </script>')
     if has_step3_wizard and not is_internal_tool_page:
@@ -3006,12 +3205,29 @@ def inject_head_seo_geo(
         "  <!-- WP-SEO-AUTOPILOT-END -->",
     ])
 
+    def _find_uncommented_anchor(h_txt: str, pattern: str):
+        for m_cand in re.finditer(pattern, h_txt, flags=re.I):
+            prefix = h_txt[:m_cand.start()]
+            if prefix.rfind("<!--") <= prefix.rfind("-->"):
+                return m_cand
+        return None
+
+    anchor_m = (
+        _find_uncommented_anchor(head_inner, r'<meta\b[^>]*name=(["\'])description\1[^>]*>')
+        or _find_uncommented_anchor(head_inner, r'</title>')
+        or _find_uncommented_anchor(head_inner, r'<meta\b[^>]*name=(["\'])viewport\1[^>]*>')
+    )
+    if anchor_m is not None:
+        head_inner_early = head_inner[:anchor_m.end()] + early_meta_block + head_inner[anchor_m.end():]
+    else:
+        head_inner_early = early_meta_block + "\n" + head_inner.lstrip("\n")
+
     injected_block = "\n" + "\n".join(meta_lines) + "\n"
     preserved_tail = ""
     for sid, style_html in preserved_seasonal_styles:
-        if not re.search(rf"<style\b[^>]*\bid=([\"\']){re.escape(sid)}\1", head_inner, flags=re.I):
+        if not re.search(rf"<style\b[^>]*\bid=([\"\']){re.escape(sid)}\1", head_inner_early, flags=re.I):
             preserved_tail += f"  {style_html}\n"
-    new_head = head_open + head_inner.rstrip() + injected_block + preserved_tail + head_close
+    new_head = head_open + head_inner_early.rstrip() + injected_block + preserved_tail + head_close
     return html_text[:head_m.start()] + new_head + html_text[head_m.end():]
 
 
@@ -3887,6 +4103,8 @@ def verify_showcase_dir(site_dir: Path) -> dict:
 
     ld_ok_all = len(html_files) > 0
     meta_og_ok_all = len(html_files) > 0
+    og_whatsapp_ok_all = len(html_files) > 0
+    og_whatsapp_checked = False
     total_imgs = 0
     valid_alt_imgs = 0
     eszett_hits = 0
@@ -3929,9 +4147,28 @@ def verify_showcase_dir(site_dir: Path) -> dict:
         has_desc = bool(re.search(r'<meta\s+[^>]*name=(["\'])description\1[^>]*content=(["\'])(?:(?!\2).){10,}\2', txt, re.I))
         has_og_title = bool(re.search(r'<meta\s+[^>]*property=(["\'])og:title\1[^>]*content=(["\'])(?:(?!\2).){3,}\2', txt, re.I))
         has_og_desc = bool(re.search(r'<meta\s+[^>]*property=(["\'])og:description\1[^>]*content=(["\'])(?:(?!\2).){10,}\2', txt, re.I))
-        has_og_img = bool(re.search(r'<meta\s+[^>]*property=(["\'])og:image\1[^>]*content=(["\'])https://(?:(?!\2).)+\2', txt, re.I))
+        og_img_m = re.search(r'<meta\s+[^>]*property=(["\'])og:image\1[^>]*content=(["\'])(https://(?:(?!\2).)+)\2', txt, re.I)
+        has_og_img = bool(og_img_m)
         if not (has_desc and has_og_title and has_og_desc and has_og_img):
             meta_og_ok_all = False
+        if "WP-SEO-META-START" in txt:
+            og_whatsapp_checked = True
+            if not og_img_m:
+                og_whatsapp_ok_all = False
+            else:
+                og_offset = len(txt[:og_img_m.start()].encode("utf-8", errors="ignore"))
+                if og_offset > 16_384:
+                    og_whatsapp_ok_all = False
+                og_url_val = og_img_m.group(3).strip()
+                rel_m = re.search(r'(images/[^"\'\s?#]+)', og_url_val)
+                if rel_m:
+                    local_og = _resolve_local_site_asset(site_dir, rel_m.group(1))
+                    if not local_og:
+                        og_whatsapp_ok_all = False
+                    else:
+                        og_sz = (site_dir / local_og).stat().st_size
+                        if og_sz <= 0 or og_sz > 300_000:
+                            og_whatsapp_ok_all = False
 
         for im in re.finditer(r"<img\b[^>]*>", txt, re.I):
             total_imgs += 1
@@ -3975,6 +4212,7 @@ def verify_showcase_dir(site_dir: Path) -> dict:
         "pages": len(html_files),
         "ld_json_ok": ld_ok_all,
         "meta_og_ok": meta_og_ok_all,
+        "og_whatsapp_ok": og_whatsapp_ok_all,
         "total_imgs": total_imgs,
         "valid_alt_imgs": valid_alt_imgs,
         "alt_pct": alt_pct,
@@ -3982,7 +4220,14 @@ def verify_showcase_dir(site_dir: Path) -> dict:
         "err404_ok": err404_ok,
         "robots_signal_ok": robots_signal_ok,
         "eszett_hits": eszett_hits,
-        "passed": ld_ok_all and meta_og_ok_all and (valid_alt_imgs == total_imgs) and files_ok and (eszett_hits == 0),
+        "passed": (
+            ld_ok_all
+            and meta_og_ok_all
+            and (not og_whatsapp_checked or og_whatsapp_ok_all)
+            and (valid_alt_imgs == total_imgs)
+            and files_ok
+            and (eszett_hits == 0)
+        ),
     }
 
 
@@ -4053,7 +4298,7 @@ def main():
             status_icon = "PASS" if r["passed"] else "FAIL"
             print(
                 f"  [{status_icon}] {r['site']:26s} | ld+json={str(r['ld_json_ok']):5s} | "
-                f"meta/og={str(r['meta_og_ok']):5s} | imgs={r['valid_alt_imgs']:3d}/{r['total_imgs']:3d} ({r['alt_pct']:5.1f}%) | "
+                f"meta/og={str(r['meta_og_ok']):5s} | wa-og={str(r.get('og_whatsapp_ok', True)):5s} | imgs={r['valid_alt_imgs']:3d}/{r['total_imgs']:3d} ({r['alt_pct']:5.1f}%) | "
                 f"404={str(r['err404_ok']):5s} | llms/sitemap/robots={str(r['files_ok']):5s} | ss_violation={r['eszett_hits']}"
             )
 
