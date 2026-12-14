@@ -2001,6 +2001,24 @@
     .wp-sso-inline-status.is-error {
       color: #fca5a5;
     }
+    .wp-sso-inline-status.is-ok {
+      color: #86efac;
+    }
+    .wp-drive-helper {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+    .wp-drive-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .wp-drive-input {
+      flex: 1 1 260px;
+      min-width: 0;
+    }
     .wp-job-fav-row {
       display: flex;
       align-items: center;
@@ -2620,8 +2638,13 @@
         min-height: 44px;
       }
       .wp-sso-note-input,
-      #wpSsoFocusView input[type="text"] {
+      #wpSsoFocusView input[type="text"],
+      #wpSsoFocusView input[type="url"] {
         font-size: 16px;
+        min-width: 0;
+      }
+      .wp-drive-row .btn {
+        min-height: 44px;
       }
       .wp-focus-header-bar {
         flex-wrap: wrap;
@@ -6420,6 +6443,144 @@
       var wpAuthMeRefreshSeq = 0;
       var wpReviewTogglePendingBySlug = {};
       var wpReviewToggleMsgBySlug = {};
+      var wpSsoDraftDriveByGroup = {};
+      var wpDrivePendingByGroup = {};
+      var wpDriveSeqByGroup = {};
+      var wpDriveMsgByGroup = {};
+      var wpDriveRequestSeq = 0;
+
+      function createLucideFolderSvg() {
+        return createSvgIcon('<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>');
+      }
+
+      function wpSafeDriveUrl(rawUrl) {
+        var s = String(rawUrl || "").trim();
+        if (!s || s.length > 500 || /[\x00-\x1f\x7f]/.test(s)) return "";
+        try {
+          var u = new URL(s);
+          if (u.protocol !== "https:" || u.username || u.password || u.port) return "";
+          if (u.pathname.indexOf("..") !== -1) return "";
+          var host = String(u.hostname || "").toLowerCase();
+          if (host === "drive.google.com") {
+            if (/^\/drive\/(?:u\/\d+\/)?folders\/[A-Za-z0-9_-]{10,120}(?:\/.*)?$/.test(u.pathname)) {
+              return u.toString();
+            }
+            return "";
+          }
+          if (host === "docs.google.com") {
+            if (/^\/(?:document|spreadsheets)\/d\/[A-Za-z0-9_-]{10,120}(?:\/.*)?$/.test(u.pathname)) {
+              return u.toString();
+            }
+            return "";
+          }
+          return "";
+        } catch (_) {
+          return "";
+        }
+      }
+      window.wpSafeDriveUrl = wpSafeDriveUrl;
+
+      function wpDriveGroupKey(site) {
+        if (!site) return "";
+        return String(site.agency_id || "") + "::" + String(site.variant_group || site.slug || "");
+      }
+
+      async function wpSaveSiteDriveFolder(site, rawUrl, inlineStatusEl, controlWrapEl) {
+        if (!site || !site.slug) return;
+        var groupKey = wpDriveGroupKey(site);
+        var trimmed = String(rawUrl || "").trim();
+        if (trimmed && !wpSafeDriveUrl(trimmed)) {
+          var invalidMsg = "Bitte gib einen gültigen Google-Drive-Ordner- oder Dokument-Link ein (https://drive.google.com/drive/folders/...).";
+          wpDriveMsgByGroup[groupKey] = { text: invalidMsg, ok: false };
+          if (inlineStatusEl) {
+            inlineStatusEl.className = "wp-sso-inline-status is-error";
+            inlineStatusEl.textContent = invalidMsg;
+          }
+          return;
+        }
+        if (wpDrivePendingByGroup[groupKey]) return;
+        wpDrivePendingByGroup[groupKey] = true;
+        if (controlWrapEl) {
+          Array.from(controlWrapEl.querySelectorAll("button, input, a")).forEach(function (el) {
+            if (el.tagName === "A") {
+              el.setAttribute("aria-disabled", "true");
+            } else {
+              el.disabled = true;
+            }
+          });
+        }
+        if (inlineStatusEl) {
+          inlineStatusEl.className = "wp-sso-inline-status";
+          inlineStatusEl.textContent = "Speichere...";
+        }
+        var mySeq = ++wpDriveRequestSeq;
+        wpDriveSeqByGroup[groupKey] = mySeq;
+        try {
+          var res = await fetch("/api/auth/site/drive-folder", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              site_slug: site.slug,
+              drive_folder_url: trimmed,
+              request_id: "df_" + Date.now() + "_" + mySeq
+            })
+          });
+          var data = {};
+          try { data = await res.json(); } catch (_) {}
+          if (mySeq < (wpDriveSeqByGroup[groupKey] || 0)) return;
+          if (!res.ok || !data || !data.ok || !data.site) {
+            var errMsg = (data && data.error) || ("Fehler (" + res.status + ")");
+            wpDriveMsgByGroup[groupKey] = { text: errMsg, ok: false };
+            if (inlineStatusEl) {
+              inlineStatusEl.className = "wp-sso-inline-status is-error";
+              inlineStatusEl.textContent = errMsg;
+            }
+            return;
+          }
+          var updated = data.site;
+          var updatedSlugs = Array.isArray(updated.updated_slugs) && updated.updated_slugs.length
+            ? updated.updated_slugs
+            : [site.slug];
+          var savedUrl = typeof updated.drive_folder_url === "string" ? updated.drive_folder_url : "";
+          wpSsoAllSites = wpSsoAllSites.map(function (s) {
+            if (updatedSlugs.indexOf(s.slug) !== -1) {
+              return Object.assign({}, s, {
+                drive_folder_url: savedUrl,
+                drive_folder_updated_at: updated.drive_folder_updated_at || s.drive_folder_updated_at,
+                drive_folder_updated_by: updated.drive_folder_updated_by || s.drive_folder_updated_by
+              });
+            }
+            return s;
+          });
+          delete wpSsoDraftDriveByGroup[groupKey];
+          wpDriveMsgByGroup[groupKey] = {
+            text: data.message || (savedUrl ? "Kunden-Ordner gespeichert." : "Kunden-Ordner entfernt."),
+            ok: true
+          };
+          if (wpSsoFocusState && typeof renderWpSsoFocusView === "function") {
+            renderWpSsoFocusView();
+          }
+        } catch (err) {
+          var netMsg = "Netzwerkfehler beim Speichern des Kunden-Ordners.";
+          wpDriveMsgByGroup[groupKey] = { text: netMsg, ok: false };
+          if (inlineStatusEl) {
+            inlineStatusEl.className = "wp-sso-inline-status is-error";
+            inlineStatusEl.textContent = netMsg;
+          }
+        } finally {
+          delete wpDrivePendingByGroup[groupKey];
+          if (controlWrapEl && document.body.contains(controlWrapEl)) {
+            Array.from(controlWrapEl.querySelectorAll("button, input, a")).forEach(function (el) {
+              if (el.tagName === "A") {
+                el.removeAttribute("aria-disabled");
+              } else {
+                el.disabled = false;
+              }
+            });
+          }
+        }
+      }
       function createLucideReviewPinSvg() {
         var ns = "http://www.w3.org/2000/svg";
         var svg = document.createElementNS(ns, "svg");
@@ -7205,6 +7366,21 @@
         var headCta = document.createElement("div");
         headCta.className = "wp-focus-head-cta";
         if (resolvedSite) {
+          var safeHeaderDriveUrl = resolvedSite.can_edit_drive_folder === true
+            ? wpSafeDriveUrl(resolvedSite.drive_folder_url)
+            : "";
+          if (safeHeaderDriveUrl) {
+            var driveHeadBtn = document.createElement("a");
+            driveHeadBtn.className = "btn btn-secondary btn-sm wp-sso-drive-btn";
+            driveHeadBtn.href = safeHeaderDriveUrl;
+            driveHeadBtn.target = "_blank";
+            driveHeadBtn.rel = "noopener noreferrer";
+            driveHeadBtn.appendChild(createLucideFolderSvg());
+            var dhLbl = document.createElement("span");
+            dhLbl.textContent = "Kunden-Ordner";
+            driveHeadBtn.appendChild(dhLbl);
+            headCta.appendChild(driveHeadBtn);
+          }
           if (resolvedSite.live_domain) {
             var liveFocusCta = document.createElement("a");
             liveFocusCta.className = "btn btn-secondary btn-sm wp-sso-live-btn";
@@ -7451,6 +7627,99 @@
           rpActions.appendChild(rpStatus);
           reviewPanel.appendChild(rpActions);
           grid.appendChild(reviewPanel);
+
+          if (resolvedSite.can_edit_drive_folder === true) {
+            var driveGroupKey = wpDriveGroupKey(resolvedSite);
+            var safePanelDriveUrl = wpSafeDriveUrl(resolvedSite.drive_folder_url);
+            var isDrivePend = Boolean(wpDrivePendingByGroup[driveGroupKey]);
+            var drivePanel = document.createElement("div");
+            drivePanel.className = "wp-focus-panel full wp-drive-focus-box";
+            drivePanel.setAttribute("data-wp-drive-panel", resolvedSite.slug);
+
+            var dpTitle = document.createElement("div");
+            dpTitle.className = "wp-focus-panel-title";
+            var dpTitleLeft = document.createElement("span");
+            dpTitleLeft.style.cssText = "display:inline-flex;align-items:center;gap:6px;";
+            dpTitleLeft.appendChild(createLucideFolderSvg());
+            dpTitleLeft.appendChild(document.createTextNode("Kunden-Ordner (Google Drive)"));
+            dpTitle.appendChild(dpTitleLeft);
+            drivePanel.appendChild(dpTitle);
+
+            var dpHelper = document.createElement("div");
+            dpHelper.className = "wp-drive-helper";
+            dpHelper.textContent = "Zentraler Google-Drive-Ordner für Kunden-Dossier, PDFs und Dateien – gilt für alle Varianten dieser Firma.";
+            drivePanel.appendChild(dpHelper);
+
+            var dpStatus = document.createElement("div");
+            dpStatus.className = "wp-sso-inline-status";
+            dpStatus.setAttribute("data-wp-drive-status", resolvedSite.slug);
+            var lastDriveMsg = wpDriveMsgByGroup[driveGroupKey];
+            if (lastDriveMsg && lastDriveMsg.text) {
+              dpStatus.textContent = lastDriveMsg.text;
+              dpStatus.className = "wp-sso-inline-status " + (lastDriveMsg.ok ? "is-ok" : "is-error");
+            }
+
+            var dpRow = document.createElement("div");
+            dpRow.className = "wp-drive-row";
+            var dpInput = document.createElement("input");
+            dpInput.type = "url";
+            dpInput.className = "wp-sso-note-input wp-drive-input";
+            dpInput.maxLength = 500;
+            dpInput.placeholder = "https://drive.google.com/drive/folders/...";
+            dpInput.setAttribute("aria-label", "Google-Drive-Ordner für " + resolvedSite.slug);
+            var hasDriveDraft = Object.prototype.hasOwnProperty.call(wpSsoDraftDriveByGroup, driveGroupKey);
+            dpInput.value = hasDriveDraft ? wpSsoDraftDriveByGroup[driveGroupKey] : (resolvedSite.drive_folder_url || "");
+            dpInput.disabled = isDrivePend;
+            dpInput.addEventListener("input", function () {
+              wpSsoDraftDriveByGroup[driveGroupKey] = dpInput.value;
+            });
+            dpInput.addEventListener("keydown", function (ev) {
+              if (ev.key === "Escape") {
+                ev.stopPropagation();
+                delete wpSsoDraftDriveByGroup[driveGroupKey];
+                dpInput.value = resolvedSite.drive_folder_url || "";
+                dpInput.blur();
+              }
+            });
+            dpRow.appendChild(dpInput);
+
+            var dpSaveBtn = document.createElement("button");
+            dpSaveBtn.type = "button";
+            dpSaveBtn.className = "btn btn-primary btn-sm";
+            dpSaveBtn.textContent = "Speichern";
+            dpSaveBtn.disabled = isDrivePend;
+            dpSaveBtn.addEventListener("click", function () {
+              wpSaveSiteDriveFolder(resolvedSite, dpInput.value, dpStatus, dpRow);
+            });
+            dpRow.appendChild(dpSaveBtn);
+
+            if (safePanelDriveUrl) {
+              var dpRemoveBtn = document.createElement("button");
+              dpRemoveBtn.type = "button";
+              dpRemoveBtn.className = "btn btn-ghost btn-sm";
+              dpRemoveBtn.textContent = "Entfernen";
+              dpRemoveBtn.disabled = isDrivePend;
+              dpRemoveBtn.addEventListener("click", function () {
+                wpSaveSiteDriveFolder(resolvedSite, "", dpStatus, dpRow);
+              });
+              dpRow.appendChild(dpRemoveBtn);
+
+              var dpOpenLink = document.createElement("a");
+              dpOpenLink.className = "btn btn-secondary btn-sm";
+              dpOpenLink.href = safePanelDriveUrl;
+              dpOpenLink.target = "_blank";
+              dpOpenLink.rel = "noopener noreferrer";
+              dpOpenLink.appendChild(createLucideFolderSvg());
+              var dpOpenLbl = document.createElement("span");
+              dpOpenLbl.textContent = "Ordner öffnen";
+              dpOpenLink.appendChild(dpOpenLbl);
+              dpRow.appendChild(dpOpenLink);
+            }
+
+            drivePanel.appendChild(dpRow);
+            drivePanel.appendChild(dpStatus);
+            grid.appendChild(drivePanel);
+          }
         }
 
         // Geschwister-Varianten-Panel (falls > 1 Variante in Gruppe)

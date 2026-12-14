@@ -736,7 +736,9 @@ async function main() {
         review_pins_open_internal_count: 1,
         review_pins_counts_unavailable: false,
         can_use_review_pins: true,
-        can_toggle_review_pins: true
+        can_toggle_review_pins: true,
+        can_edit_drive_folder: true,
+        drive_folder_url: ''
       },
       {
         slug: 'preview-holz-susi-original',
@@ -753,6 +755,8 @@ async function main() {
         variant_group: 'holz-susi',
         variant_status: 'active_favorite',
         variant_note: 'Live unter holz-susi.ch',
+        can_edit_drive_folder: true,
+        drive_folder_url: 'https://drive.google.com/drive/folders/1AuditMockHolzSusi01',
         live_domain: 'holz-susi.ch',
         live_health: {
           domain: 'holz-susi.ch',
