@@ -701,7 +701,7 @@ SITE_SEO_PROFILES = {
     },
     "her11": {
         "schema_type": "ProfessionalService",
-        "company_name": "HER11 · Ihr Weg. Ihr Spiel. Ihre Zukunft.",
+        "company_name": "HER11 · Dein Talent. Dein Weg. Deine Zukunft.",
         "legal_name": "HER11 · Initiative für Ausbildung & Karrierebegleitung im Frauenfussball",
         "city": "Zürich",
         "canton": "ZH",
@@ -711,7 +711,7 @@ SITE_SEO_PROFILES = {
         "email": "team@her11.ch",
         "uid": "",
         "source_url": "https://her11.ch/",
-        "hero_image": "images/hero-stadion-11.jpg",
+        "hero_image": "images/her11-teamgeist-im-rampenlicht.png",
         "summary_2s": (
             "HER11 ist die Schweizer Initiative für Ausbildung, Berufseinstieg und ganzheitliche "
             "Karrierebegleitung von talentierten jungen Fussballerinnen an der Schnittstelle von "
@@ -2116,14 +2116,15 @@ def sanitize_faq_details_headings(html_text: str) -> tuple[str, int]:
     return head_prefix + "".join(parts) + tail_suffix, converted
 
 
-def build_json_ld_graph(profile: dict, page_info: dict, iso_now: str) -> dict:
+def build_json_ld_graph(profile: dict, page_info: dict, iso_now: str, live_hero_rel: str = "") -> dict:
     """
     Erzeugt den strukturierten Schema.org @graph (LocalBusiness/Branchen-Typ + WebSite/WebPage + FAQPage).
     """
     base_url = profile["public_base_url"]
     fname = page_info["filename"]
     page_url = base_url if fname == "index.html" else f"{base_url}{fname}"
-    og_img_url = f"{base_url}{profile['hero_image']}" if profile.get("hero_image") else f"{base_url}images/logo.png"
+    resolved_hero = (live_hero_rel or "").strip() or (profile.get("hero_image") or "").strip()
+    og_img_url = f"{base_url}{resolved_hero}" if resolved_hero else f"{base_url}images/logo.png"
 
     schema_type = profile["schema_type"]
     type_list = [schema_type, "LocalBusiness"] if schema_type != "LocalBusiness" else ["LocalBusiness"]
@@ -2318,52 +2319,176 @@ def _resolve_css_color(raw_val: str, css_vars: dict[str, str], depth: int = 0) -
     return None
 
 
+_ASSET_DISALLOWED_TOKENS = ("partner", "sponsor", "ref", "zertifikat", "badge", "verband")
+
+
+def _resolve_local_site_asset(
+    site_dir: Path | None,
+    rel_path: str,
+    allowed_exts: tuple[str, ...] | None = None,
+) -> str:
+    """Validiert einen lokalen Asset-Pfad sicher innerhalb von site_dir (is_relative_to, kein Traversal)."""
+    if not site_dir or not site_dir.is_dir():
+        return ""
+    raw = str(rel_path or "").strip()
+    if not raw or raw.startswith(("http://", "https://", "data:", "//", "${", "/", "\\")):
+        return ""
+    clean = raw.split("?")[0].split("#")[0].strip()
+    if not clean:
+        return ""
+    parts = Path(clean.replace("\\", "/")).parts
+    if any(part == ".." for part in parts):
+        return ""
+    try:
+        site_root = site_dir.resolve()
+        cand = (site_root / clean).resolve()
+        if not cand.is_relative_to(site_root) or not cand.is_file():
+            return ""
+        if allowed_exts and cand.suffix.lower() not in allowed_exts:
+            return ""
+        return cand.relative_to(site_root).as_posix()
+    except Exception:
+        return ""
+
+
+def _icon_mime_type(rel_path: str) -> str:
+    ext = Path(str(rel_path or "").split("?")[0]).suffix.lower()
+    return {
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".webp": "image/webp",
+        ".svg": "image/svg+xml",
+        ".ico": "image/x-icon",
+    }.get(ext, "")
+
+
+def _extract_attr(tag_html: str, attr_name: str) -> str:
+    m = re.search(rf'\b{re.escape(attr_name)}\s*=\s*(["\'])(.*?)\1', tag_html, flags=re.I | re.S)
+    return m.group(2).strip() if m else ""
+
+
+def _tag_has_disallowed_token(tag_html: str, src: str = "") -> bool:
+    hay = " ".join([
+        src,
+        _extract_attr(tag_html, "data-slot"),
+        _extract_attr(tag_html, "class"),
+        _extract_attr(tag_html, "id"),
+        _extract_attr(tag_html, "alt"),
+    ]).lower()
+    return any(tok in hay for tok in _ASSET_DISALLOWED_TOKENS)
+
+
+def _extract_active_logo_href(html_text: str, site_dir: Path | None) -> str:
+    """Liest das aktive Seitenlogo ausschliesslich aus sichtbarem Body-HTML (nie aus <style>/<script>/Kommentaren)."""
+    if not site_dir or not site_dir.is_dir():
+        return ""
+    visible = _extract_visible_body_html(html_text)
+    if not visible:
+        return ""
+    allowed = (".png", ".jpg", ".jpeg", ".webp", ".avif", ".svg", ".ico")
+    logo_slots = {"brand_logo", "nav_logo", "header_logo", "footer_logo"}
+
+    header_regions = re.findall(r"<(?:header|nav)\b[^>]*>[\s\S]*?</(?:header|nav)>", visible, flags=re.I)
+    header_imgs = []
+    for reg in header_regions:
+        header_imgs.extend(re.findall(r"<img\b[^>]*>", reg, flags=re.I))
+
+    all_imgs = re.findall(r"<img\b[^>]*>", visible, flags=re.I)
+    slot_cands = []
+    class_cands = []
+    for tag in all_imgs:
+        slot = _extract_attr(tag, "data-slot").lower()
+        cls = _extract_attr(tag, "class").lower()
+        if slot in logo_slots:
+            slot_cands.append(tag)
+        elif any(c in cls for c in ("brand-emblem-img", "nav-logo", "header-logo", "site-logo")):
+            class_cands.append(tag)
+
+    for tag in slot_cands + class_cands + header_imgs:
+        src_val = _extract_attr(tag, "src")
+        if not src_val or _tag_has_disallowed_token(tag, src_val):
+            continue
+        resolved = _resolve_local_site_asset(site_dir, src_val, allowed_exts=allowed)
+        if resolved:
+            return resolved
+    return ""
+
+
+def _resolve_live_hero_image(
+    html_text: str,
+    site_dir: Path | None,
+    index_hero_rel: str = "",
+    fallback_hero: str = "",
+) -> str:
+    """Ermittelt das aktive Hero-Rasterbild direkt aus dem sichtbaren Body-HTML (Fallback: Index-Hero -> Profil)."""
+    raster_exts = (".png", ".jpg", ".jpeg", ".webp", ".avif")
+    visible = _extract_visible_body_html(html_text)
+    if visible:
+        visible_no_hdr = re.sub(r"<(?:header|nav)\b[^>]*>[\s\S]*?</(?:header|nav)>", " ", visible, flags=re.I)
+        primary_cands = []
+        fetch_cands = []
+        for tag in re.findall(r"<img\b[^>]*>", visible_no_hdr, flags=re.I):
+            src_val = _extract_attr(tag, "src")
+            if not src_val or _tag_has_disallowed_token(tag, src_val):
+                continue
+            low_src = src_val.lower()
+            if any(k in low_src for k in ("logo", "favicon", "icon")):
+                continue
+            slot = _extract_attr(tag, "data-slot").lower()
+            cls = _extract_attr(tag, "class").lower()
+            elem_id = _extract_attr(tag, "id").lower()
+            fetchprio = _extract_attr(tag, "fetchpriority").lower()
+            if elem_id == "slot-hero-img" or "hero-visual-img" in cls or "hero" in slot:
+                primary_cands.append(src_val)
+            elif fetchprio == "high":
+                fetch_cands.append(src_val)
+        for cand_src in primary_cands + fetch_cands:
+            if site_dir and site_dir.is_dir():
+                resolved = _resolve_local_site_asset(site_dir, cand_src, allowed_exts=raster_exts)
+                if resolved:
+                    return resolved
+            else:
+                clean = cand_src.split("?")[0].split("#")[0].strip()
+                if Path(clean).suffix.lower() in raster_exts:
+                    return clean
+
+    for fb in (index_hero_rel, fallback_hero):
+        fb_str = str(fb or "").strip()
+        if not fb_str:
+            continue
+        if site_dir and site_dir.is_dir():
+            resolved = _resolve_local_site_asset(site_dir, fb_str, allowed_exts=raster_exts)
+            if resolved:
+                return resolved
+        else:
+            return fb_str
+    return ""
+
+
 def _find_apple_touch_icon(site_dir: Path | None, head_inner: str) -> str:
     """Sucht ein physisch existierendes lokales Icon/Logo für <link rel='apple-touch-icon'>."""
     if not site_dir or not site_dir.is_dir():
         return ""
     site_root = site_dir.resolve()
 
-    def _is_valid_local(rel_path: str) -> bool:
-        if not rel_path or rel_path.startswith(("http://", "https://", "data:", "//", "${")):
-            return False
-        clean = rel_path.split("?")[0].split("#")[0].strip().lstrip("/")
-        if not clean:
-            return False
-        try:
-            cand = (site_root / clean).resolve()
-            return str(cand).startswith(str(site_root)) and cand.is_file()
-        except Exception:
-            return False
-
     # 1. Standard-Pfad images/apple-touch-icon.png
-    if _is_valid_local("images/apple-touch-icon.png"):
-        return "images/apple-touch-icon.png"
+    std_apple = _resolve_local_site_asset(site_root, "images/apple-touch-icon.png")
+    if std_apple:
+        return std_apple
 
-    # 2. Bestehender <link rel="icon" href="..."> (bevorzugt Raster-PNG/JPG/WEBP)
-    icon_hrefs = re.findall(
-        r'<link\s+[^>]*rel=(["\'])(?:shortcut\s+)?icon\1[^>]*href=(["\'])([^"\']+)\2',
-        head_inner,
-        flags=re.I,
-    )
-    if not icon_hrefs:
-        icon_hrefs = [
-            ("", "", m)
-            for m in re.findall(
-                r'<link\s+[^>]*href=(["\'])([^"\']+)\1[^>]*rel=(["\'])(?:shortcut\s+)?icon\3',
-                head_inner,
-                flags=re.I,
-            )
-        ]
+    # 2. Bestehender <link rel="icon" href="..."> (attribut-reihenfolge-unabhaengig)
     local_icons = []
-    for item in icon_hrefs:
-        href = item[2] if len(item) >= 3 else item[1]
-        if isinstance(href, tuple):
-            href = href[1]
-        if _is_valid_local(href):
-            local_icons.append(href)
+    for link_tag in re.findall(r"<link\b[^>]*>", head_inner, flags=re.I):
+        rel_val = _extract_attr(link_tag, "rel").lower()
+        if rel_val not in ("icon", "shortcut icon"):
+            continue
+        href = _extract_attr(link_tag, "href")
+        resolved = _resolve_local_site_asset(site_root, href)
+        if resolved:
+            local_icons.append(resolved)
     for href in local_icons:
-        if Path(href.split("?")[0]).suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
+        if Path(href).suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
             return href
 
     # 3. Lokale *favicon* oder *logo*.png unter images/ und assets/
@@ -2373,15 +2498,15 @@ def _find_apple_touch_icon(site_dir: Path | None, head_inner: str) -> str:
             continue
         for pat in ("*favicon*.png", "*favicon*.webp", "*favicon*.jpg", "*favicon*.ico", "*logo*.png"):
             matches = sorted(p for p in subdir.glob(pat) if p.is_file())
-            # Bevorzuge nicht-invertierte Logos (_neg zuletzt)
-            matches.sort(key=lambda p: (1 if "_neg" in p.name.lower() else 0, p.name.lower()))
+            matches.sort(key=lambda x: (1 if "_neg" in x.name.lower() else 0, x.name.lower()))
             if matches:
-                return f"{sub}/{matches[0].name}"
+                resolved = _resolve_local_site_asset(site_root, f"{sub}/{matches[0].name}")
+                if resolved:
+                    return resolved
 
     if local_icons:
         return local_icons[0]
     return ""
-
 
 def inject_skip_to_content(html_text: str, filename: str) -> str:
     """
@@ -2426,6 +2551,7 @@ def inject_head_seo_geo(
     page_count: int = 1,
     has_step3_wizard: bool = False,
     site_dir: Path | None = None,
+    index_hero_rel: str = "",
 ) -> str:
     """
     Injiziert bzw. aktualisiert idempotent im <head>:
@@ -2521,21 +2647,36 @@ def inject_head_seo_geo(
         flags=re.I,
     )
 
-    # Prüfe, ob <meta name="description"> oder <link rel="apple-touch-icon"> bereits im <head> existiert
+    # Prüfe, ob <meta name="description">, <link rel="icon"> oder <link rel="apple-touch-icon"> bereits im <head> existiert
+    head_uncommented = re.sub(r"<!--([\s\S]*?)-->", " ", head_inner)
     has_meta_desc = bool(
-        re.search(r'<meta\s+[^>]*name=(["\'])description\1', head_inner, re.I)
+        re.search(r'<meta\s+[^>]*name=(["\'])description\1', head_uncommented, re.I)
     )
-    has_apple_touch_icon = bool(
-        re.search(r'<link\s+[^>]*rel=(["\'])apple-touch-icon\1', head_inner, re.I)
+    has_favicon_icon = any(
+        _extract_attr(lt, "rel").lower() in ("icon", "shortcut icon")
+        for lt in re.findall(r"<link\b[^>]*>", head_uncommented, flags=re.I)
     )
-    apple_icon_href = "" if has_apple_touch_icon else _find_apple_touch_icon(site_dir, head_inner)
+    has_apple_touch_icon = any(
+        "apple-touch-icon" in _extract_attr(lt, "rel").lower().split()
+        for lt in re.findall(r"<link\b[^>]*>", head_uncommented, flags=re.I)
+    )
+    apple_icon_href = "" if has_apple_touch_icon else _find_apple_touch_icon(site_dir, head_uncommented)
+    active_favicon_href = "" if has_favicon_icon else _extract_active_logo_href(html_text, site_dir)
 
     base_url = profile["public_base_url"]
     fname = page_info["filename"]
     fname_low = fname.lower()
     is_internal_tool_page = fname_low.startswith(("cockpit", "team-update", "onboarding"))
     page_url = base_url if fname == "index.html" else f"{base_url}{fname}"
-    og_img_url = f"{base_url}{profile['hero_image']}" if profile.get("hero_image") else f"{base_url}images/logo.png"
+    live_hero_rel = _resolve_live_hero_image(
+        html_text,
+        site_dir,
+        index_hero_rel=index_hero_rel,
+        fallback_hero=profile.get("hero_image", ""),
+    )
+    og_img_url = f"{base_url}{live_hero_rel}" if live_hero_rel else (
+        f"{base_url}{profile['hero_image']}" if profile.get("hero_image") else f"{base_url}images/logo.png"
+    )
 
     safe_title = html_lib.escape(page_info["title"], quote=True)
     safe_desc = html_lib.escape(page_info["description"], quote=True)
@@ -2547,7 +2688,7 @@ def inject_head_seo_geo(
         quote=True,
     )
 
-    ld_graph = build_json_ld_graph(profile, page_info, iso_now)
+    ld_graph = build_json_ld_graph(profile, page_info, iso_now, live_hero_rel=live_hero_rel)
     ld_json_str = _ss(json.dumps(ld_graph, ensure_ascii=False, indent=2))
 
     modern_css = (
@@ -2620,6 +2761,10 @@ def inject_head_seo_geo(
     meta_lines = ["  <!-- WP-SEO-AUTOPILOT-START -->"]
     if not has_meta_desc:
         meta_lines.append(f'  <meta name="description" content="{safe_desc}">')
+    if active_favicon_href and not is_internal_tool_page:
+        icon_mime = _icon_mime_type(active_favicon_href)
+        type_attr = f' type="{icon_mime}"' if icon_mime else ""
+        meta_lines.append(f'  <link rel="icon"{type_attr} href="{html_lib.escape(active_favicon_href, quote=True)}">')
     if apple_icon_href and not is_internal_tool_page:
         meta_lines.append(f'  <link rel="apple-touch-icon" href="{html_lib.escape(apple_icon_href, quote=True)}">')
     meta_lines.extend([
@@ -3213,8 +3358,30 @@ def generate_404_html(profile: dict, site_dir: Path) -> str:
     safe_title = html_lib.escape(_ss(f"Seite nicht gefunden (404) · {comp_short}"))
     safe_comp_label = html_lib.escape(comp_short)
     safe_footer_line = html_lib.escape(_ss(footer_line))
-    apple_href = _find_apple_touch_icon(site_dir, idx_html)
+    apple_href = _resolve_local_site_asset(site_dir, _find_apple_touch_icon(site_dir, idx_html))
+    icon_href = _extract_active_logo_href(idx_html, site_dir) or apple_href
+    icon_tag = ""
+    if icon_href:
+        i_mime = _icon_mime_type(icon_href)
+        i_type = f' type="{i_mime}"' if i_mime else ""
+        icon_tag = f'  <link rel="icon"{i_type} href="{html_lib.escape(icon_href, quote=True)}">\n'
     apple_tag = f'  <link rel="apple-touch-icon" href="{html_lib.escape(apple_href, quote=True)}">\n' if apple_href else ""
+
+    local_font_tags = []
+    fonts_dir = site_dir / "fonts"
+    if fonts_dir.is_dir():
+        for css_p in sorted(fonts_dir.glob("*.css"), key=lambda x: x.name.lower()):
+            rel_font_css = _resolve_local_site_asset(site_dir, f"fonts/{css_p.name}", allowed_exts=(".css",))
+            if rel_font_css:
+                local_font_tags.append(f'  <link rel="stylesheet" href="{html_lib.escape(rel_font_css, quote=True)}">')
+    if local_font_tags:
+        fonts_head_block = "\n".join(local_font_tags)
+    else:
+        fonts_head_block = (
+            '  <link rel="preconnect" href="https://fonts.googleapis.com">\n'
+            '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+            '  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">'
+        )
 
     html_out = f"""<!DOCTYPE html>
 <html lang="de-CH">
@@ -3225,10 +3392,8 @@ def generate_404_html(profile: dict, site_dir: Path) -> str:
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta http-equiv="X-XSS-Protection" content="1; mode=block">
   <meta name="referrer" content="no-referrer">
-{apple_tag}  <title>{safe_title}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+{icon_tag}{apple_tag}  <title>{safe_title}</title>
+{fonts_head_block}
   <style>
     *, *::before, *::after {{ box-sizing: border-box; margin: 0; padding: 0; }}
     :root {{
@@ -3553,6 +3718,14 @@ def run_seo_geo_autopilot_for_site(site_dir: Path, context_action: str = "cli") 
         if not p.name.lower().startswith(("cockpit", "team-update", "onboarding", "404"))
     )
 
+    idx_html_path = site_dir / "index.html"
+    idx_raw_for_hero = idx_html_path.read_text(encoding="utf-8", errors="ignore") if idx_html_path.is_file() else ""
+    index_hero_rel = _resolve_live_hero_image(
+        idx_raw_for_hero,
+        site_dir,
+        fallback_hero=profile.get("hero_image", ""),
+    )
+
     pages_intel = []
     combined_src_to_alt = {}
     total_imgs_updated = 0
@@ -3611,6 +3784,7 @@ def run_seo_geo_autopilot_for_site(site_dir: Path, context_action: str = "cli") 
                 page_count=public_page_count,
                 has_step3_wizard=has_step3_wizard,
                 site_dir=site_dir,
+                index_hero_rel=index_hero_rel,
             )
         )
 
@@ -3624,6 +3798,7 @@ def run_seo_geo_autopilot_for_site(site_dir: Path, context_action: str = "cli") 
                     page_count=public_page_count,
                     has_step3_wizard=has_step3_wizard,
                     site_dir=site_dir,
+                    index_hero_rel=index_hero_rel,
                 )
             )
             hf.write_text(final_html, encoding="utf-8")
