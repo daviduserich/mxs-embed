@@ -2027,6 +2027,35 @@
       color: #6ee7b7;
       border: 1px solid rgba(16, 185, 129, 0.35);
     }
+    .wp-sso-badge-review-pins {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .wp-sso-badge-review-pins.is-unavail {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+    .wp-review-focus-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .wp-review-focus-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
     .wp-gr-modal-head {
       display: flex;
       align-items: center;
@@ -2559,8 +2588,11 @@
       }
       .wp-sso-filter-btn {
         justify-content: center;
-        padding: 8px 10px;
-        font-size: 12.5px;
+        padding: 6px 8px;
+        font-size: 12px;
+        line-height: 1.25;
+        white-space: normal;
+        text-align: center;
         min-height: 44px;
       }
       .wp-sso-filter-group > :last-child:nth-child(odd) {
@@ -3164,6 +3196,12 @@
                 <polyline points="14 2 14 8 20 8"></polyline>
               </svg>
               <span>Mit Offerte (0)</span>
+            </button>
+            <button type="button" id="wpSsoFilterReview" class="wp-sso-filter-btn" aria-pressed="false">
+              <svg class="lucide" viewBox="0 0 24 24" style="width:13px;height:13px;color:#fcd34d;" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>Offene Korrekturen (0)</span>
             </button>
             <button type="button" id="wpSsoToggleArchivedBtn" class="wp-sso-filter-btn" aria-pressed="false">
               <svg class="lucide" viewBox="0 0 24 24" style="width:13px;height:13px;" aria-hidden="true">
@@ -6380,6 +6418,144 @@
       var wpVariantSeqBySlug = {};
       var wpVariantRequestSeq = 0;
       var wpAuthMeRefreshSeq = 0;
+      var wpReviewTogglePendingBySlug = {};
+      var wpReviewToggleMsgBySlug = {};
+      function createLucideReviewPinSvg() {
+        var ns = "http://www.w3.org/2000/svg";
+        var svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("class", "lucide");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("aria-hidden", "true");
+        svg.style.width = "12px";
+        svg.style.height = "12px";
+        svg.style.flexShrink = "0";
+        var path = document.createElementNS(ns, "path");
+        path.setAttribute("d", "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z");
+        svg.appendChild(path);
+        return svg;
+      }
+      function wpBuildReviewPinsBadge(site) {
+        if (!site) return null;
+        if (site.review_pins_counts_unavailable === true) {
+          var ub = document.createElement("span");
+          ub.className = "wp-sso-badge-review-pins is-unavail";
+          ub.title = "Korrektur-Zähler derzeit nicht abrufbar";
+          ub.appendChild(createLucideReviewPinSvg());
+          var ut = document.createElement("span");
+          ut.textContent = "Korrekturen: ?";
+          ub.appendChild(ut);
+          return ub;
+        }
+        var openCnt = Number(site.review_pins_open_count) || 0;
+        if (openCnt <= 0) return null;
+        var b = document.createElement("span");
+        b.className = "wp-sso-badge-review-pins";
+        b.title = openCnt + (openCnt === 1 ? " offener Korrektur-Pin" : " offene Korrektur-Pins");
+        b.appendChild(createLucideReviewPinSvg());
+        var t = document.createElement("span");
+        t.textContent = openCnt + (openCnt === 1 ? " Korrektur" : " Korrekturen");
+        b.appendChild(t);
+        return b;
+      }
+      async function wpToggleSiteReviewPins(slug, nextVal, statusEl, checkboxEl) {
+        if (!slug) return;
+        if (wpReviewTogglePendingBySlug[slug]) {
+          if (checkboxEl) checkboxEl.checked = !nextVal;
+          return;
+        }
+        var prevSite = wpSsoAllSites.find(function (st) { return st.slug === slug; });
+        var prevVal = prevSite ? Boolean(prevSite.review_pins_enabled) : !nextVal;
+        wpReviewTogglePendingBySlug[slug] = true;
+        if (checkboxEl) checkboxEl.disabled = true;
+        var modalChk = document.getElementById("wpReviewPinsEnabledInput");
+        if (modalChk && wpTeamModalState.scope === "site" && wpTeamModalState.siteSlug === slug) {
+          modalChk.disabled = true;
+        }
+        if (statusEl) {
+          if (statusEl.classList && statusEl.classList.contains("wp-sso-inline-status")) {
+            statusEl.textContent = "Speichere...";
+            statusEl.className = "wp-sso-inline-status";
+          } else {
+            showBanner(statusEl, "Speichere Korrektur-Freigabe...", true);
+          }
+        }
+        try {
+          var res = await apiCall("/api/auth/team/site-review-pins", {
+            method: "POST",
+            body: JSON.stringify({ site_slug: slug, review_pins_enabled: Boolean(nextVal) })
+          });
+          if (res.status === 200 && res.data && res.data.ok) {
+            var savedVal = Boolean(res.data.review_pins_enabled);
+            var okMsg = res.data.message || (savedVal ? "Kunden-Korrektur-Modus aktiviert." : "Kunden-Korrektur-Modus deaktiviert.");
+            wpSsoAllSites.forEach(function (st) {
+              if (st.slug === slug) {
+                st.review_pins_enabled = savedVal;
+              }
+            });
+            wpReviewToggleMsgBySlug[slug] = { text: okMsg, ok: true };
+            if (checkboxEl) checkboxEl.checked = savedVal;
+            var focusChk = document.getElementById("wpFocusReviewPinsInput");
+            if (focusChk && focusChk.getAttribute("data-wp-review-toggle") === slug) {
+              focusChk.checked = savedVal;
+            }
+            var modalChkOk = document.getElementById("wpReviewPinsEnabledInput");
+            if (modalChkOk && wpTeamModalState.scope === "site" && wpTeamModalState.siteSlug === slug) {
+              modalChkOk.checked = savedVal;
+            }
+            if (typeof window.wpSyncUnifiedViews === "function") {
+              window.wpSyncUnifiedViews(true);
+            } else {
+              renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
+            }
+            if (statusEl && (!statusEl.classList || !statusEl.classList.contains("wp-sso-inline-status"))) {
+              showBanner(statusEl, okMsg, true);
+            }
+          } else {
+            var errMsg = (res.data && res.data.error) || "Speichern fehlgeschlagen.";
+            wpReviewToggleMsgBySlug[slug] = { text: errMsg, ok: false };
+            if (checkboxEl) checkboxEl.checked = prevVal;
+            var modalChkErr = document.getElementById("wpReviewPinsEnabledInput");
+            if (modalChkErr && wpTeamModalState.scope === "site" && wpTeamModalState.siteSlug === slug) {
+              modalChkErr.checked = prevVal;
+            }
+            if (statusEl) {
+              if (statusEl.classList && statusEl.classList.contains("wp-sso-inline-status")) {
+                statusEl.textContent = errMsg;
+                statusEl.className = "wp-sso-inline-status is-err";
+              } else {
+                showBanner(statusEl, errMsg, false);
+              }
+            }
+          }
+        } catch (err) {
+          var netMsg = "Netzwerkfehler beim Speichern.";
+          wpReviewToggleMsgBySlug[slug] = { text: netMsg, ok: false };
+          if (checkboxEl) checkboxEl.checked = prevVal;
+          var modalChkNet = document.getElementById("wpReviewPinsEnabledInput");
+          if (modalChkNet && wpTeamModalState.scope === "site" && wpTeamModalState.siteSlug === slug) {
+            modalChkNet.checked = prevVal;
+          }
+          if (statusEl) {
+            if (statusEl.classList && statusEl.classList.contains("wp-sso-inline-status")) {
+              statusEl.textContent = netMsg;
+              statusEl.className = "wp-sso-inline-status is-err";
+            } else {
+              showBanner(statusEl, netMsg, false);
+            }
+          }
+        } finally {
+          delete wpReviewTogglePendingBySlug[slug];
+          if (checkboxEl && document.body.contains(checkboxEl)) checkboxEl.disabled = false;
+          var focusChkAfter = document.getElementById("wpFocusReviewPinsInput");
+          if (focusChkAfter && focusChkAfter.getAttribute("data-wp-review-toggle") === slug) {
+            focusChkAfter.disabled = false;
+          }
+          var modalChkAfter = document.getElementById("wpReviewPinsEnabledInput");
+          if (modalChkAfter && wpTeamModalState.scope === "site" && wpTeamModalState.siteSlug === slug) {
+            modalChkAfter.disabled = false;
+          }
+        }
+      }
 
       function wpSafeExternalUrl(rawUrl) {
         var s = String(rawUrl || "").trim();
@@ -6515,7 +6691,7 @@
       }
 
       function setWpSsoFilterMode(mode) {
-        if (mode !== "live" && mode !== "favorites" && mode !== "offers" && mode !== "archived") mode = "all";
+        if (mode !== "live" && mode !== "favorites" && mode !== "offers" && mode !== "reviews" && mode !== "archived") mode = "all";
         wpSsoFilterMode = mode;
         wpSsoShowArchived = (mode === "archived");
         renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
@@ -6988,6 +7164,14 @@
             grPill.textContent = "Google-Bewertungen";
             metaRow.appendChild(grPill);
           }
+          var fReviewBadge = wpBuildReviewPinsBadge(resolvedSite);
+          if (fReviewBadge) metaRow.appendChild(fReviewBadge);
+          if (resolvedSite.review_pins_enabled === true) {
+            var rpActivePill = document.createElement("span");
+            rpActivePill.className = "wp-sso-badge-reviews";
+            rpActivePill.textContent = "Kunden-Korrektur aktiv";
+            metaRow.appendChild(rpActivePill);
+          }
           if (resolvedSite.live_domain) {
             var fhm = wpFormatLiveHealthMeta(resolvedSite.live_health);
             var fLivePill = document.createElement("span");
@@ -7172,6 +7356,83 @@
           grid.appendChild(offerBuilt.linksPanel);
         }
 
+        if (resolvedSite) {
+          var reviewPanel = document.createElement("div");
+          reviewPanel.className = "wp-focus-panel full wp-review-focus-box";
+          var rpTitle = document.createElement("div");
+          rpTitle.className = "wp-focus-panel-title";
+          var rpTitleLeft = document.createElement("span");
+          rpTitleLeft.style.cssText = "display:inline-flex;align-items:center;gap:6px;";
+          rpTitleLeft.appendChild(createLucideReviewPinSvg());
+          rpTitleLeft.appendChild(document.createTextNode("Korrektur-Modus & Kunden-Feedback"));
+          var rpCountTag = document.createElement("span");
+          rpCountTag.style.cssText = "font-size:12px;color:#94a3b8;font-variant-numeric:tabular-nums;";
+          if (resolvedSite.review_pins_counts_unavailable === true) {
+            rpCountTag.textContent = "Stand nicht abrufbar (?)";
+          } else {
+            var openTotal = Number(resolvedSite.review_pins_open_count) || 0;
+            rpCountTag.textContent = openTotal + (openTotal === 1 ? " offener Pin" : " offene Pins");
+          }
+          rpTitle.appendChild(rpTitleLeft);
+          rpTitle.appendChild(rpCountTag);
+          reviewPanel.appendChild(rpTitle);
+
+          var rpStatus = document.createElement("div");
+          rpStatus.className = "wp-sso-inline-status";
+          rpStatus.setAttribute("data-wp-review-status", resolvedSite.slug);
+          var lastMsg = wpReviewToggleMsgBySlug[resolvedSite.slug];
+          if (lastMsg) {
+            rpStatus.textContent = lastMsg.text;
+            rpStatus.className = "wp-sso-inline-status " + (lastMsg.ok ? "is-ok" : "is-err");
+          }
+
+          if (resolvedSite.can_toggle_review_pins === true) {
+            var rpLabel = document.createElement("label");
+            rpLabel.className = "wp-gr-modal-toggle";
+            var rpChk = document.createElement("input");
+            rpChk.type = "checkbox";
+            rpChk.id = "wpFocusReviewPinsInput";
+            rpChk.setAttribute("data-wp-review-toggle", resolvedSite.slug);
+            rpChk.checked = Boolean(resolvedSite.review_pins_enabled);
+            rpChk.disabled = Boolean(wpReviewTogglePendingBySlug[resolvedSite.slug]);
+            rpChk.addEventListener("change", function () {
+              wpToggleSiteReviewPins(resolvedSite.slug, Boolean(rpChk.checked), rpStatus, rpChk);
+            });
+            rpLabel.appendChild(rpChk);
+            rpLabel.appendChild(document.createTextNode("Korrektur-Modus für Kunden freischalten (Ein/Aus)"));
+            reviewPanel.appendChild(rpLabel);
+          } else {
+            var rpRo = document.createElement("div");
+            rpRo.className = "wp-sso-meta";
+            rpRo.textContent = "Kunden-Korrektur-Modus: " + (resolvedSite.review_pins_enabled === true ? "Freigeschaltet" : "Aus (nur Team-Ansicht)") + " (Nur Lesen)";
+            reviewPanel.appendChild(rpRo);
+          }
+
+          if (typeof resolvedSite.review_pins_open_internal_count === "number" && typeof resolvedSite.review_pins_open_client_count === "number") {
+            var rpSplit = document.createElement("div");
+            rpSplit.style.cssText = "font-size:12px;color:#94a3b8;font-variant-numeric:tabular-nums;";
+            rpSplit.textContent = "Team-intern offen: " + resolvedSite.review_pins_open_internal_count + " · Kunden-Pins offen: " + resolvedSite.review_pins_open_client_count;
+            reviewPanel.appendChild(rpSplit);
+          }
+
+          var rpActions = document.createElement("div");
+          rpActions.className = "wp-review-focus-actions";
+          if (resolvedSite.can_use_review_pins !== false) {
+            var rpCockpitUrl = wpResolveCockpitUrl(resolvedSite.slug, wpSsoAllSites);
+            var rpOpenLink = document.createElement("a");
+            rpOpenLink.className = "btn btn-secondary btn-sm";
+            rpOpenLink.style.borderRadius = "8px";
+            rpOpenLink.href = rpCockpitUrl + (rpCockpitUrl.indexOf("?") >= 0 ? "&review=1" : "?review=1");
+            rpOpenLink.target = "_blank";
+            rpOpenLink.rel = "noopener";
+            rpOpenLink.textContent = "Im Studio mit Korrektur-Modus öffnen";
+            rpActions.appendChild(rpOpenLink);
+          }
+          rpActions.appendChild(rpStatus);
+          reviewPanel.appendChild(rpActions);
+          grid.appendChild(reviewPanel);
+        }
+
         // Geschwister-Varianten-Panel (falls > 1 Variante in Gruppe)
         var siblings = getSitesForJobGroup(baseSlug);
         if (siblings.length > 1) {
@@ -7197,6 +7458,20 @@
             nm.style.fontSize = "13.5px";
             nm.textContent = (sib.display_name || sib.slug) + " (" + sib.slug + ")";
             left.appendChild(nm);
+            var sibRpBadge = wpBuildReviewPinsBadge(sib);
+            if (sibRpBadge || sib.review_pins_enabled === true) {
+              var sibMeta = document.createElement("div");
+              sibMeta.className = "wp-sso-meta";
+              sibMeta.style.marginTop = "4px";
+              if (sibRpBadge) sibMeta.appendChild(sibRpBadge);
+              if (sib.review_pins_enabled === true) {
+                var sibActive = document.createElement("span");
+                sibActive.className = "wp-sso-badge-reviews";
+                sibActive.textContent = "Kunden-Korrektur aktiv";
+                sibMeta.appendChild(sibActive);
+              }
+              left.appendChild(sibMeta);
+            }
 
             var right = document.createElement("div");
             right.className = "wp-sso-actions";
@@ -7291,6 +7566,7 @@
         var btnFilterLive = document.getElementById("wpSsoFilterLive");
         var btnFilterFav = document.getElementById("wpSsoFilterFav");
         var btnFilterOffer = document.getElementById("wpSsoFilterOffer");
+        var btnFilterReview = document.getElementById("wpSsoFilterReview");
         var toggleArchBtn = document.getElementById("wpSsoToggleArchivedBtn");
         if (!grid) return;
         renderOwnLiveSitesBar();
@@ -7309,6 +7585,17 @@
           var isArch = it.site && (it.site.variant_status || "alternative") === "archived";
           return Boolean(it.job) && !isArch;
         }).length;
+        var reviewOpenPinsTotal = 0;
+        var reviewCountsUnavailAny = false;
+        allItems.forEach(function (it) {
+          var isArch = it.site && (it.site.variant_status || "alternative") === "archived";
+          if (!it.site || isArch) return;
+          if (it.site.review_pins_counts_unavailable === true) {
+            reviewCountsUnavailAny = true;
+          } else {
+            reviewOpenPinsTotal += (Number(it.site.review_pins_open_count) || 0);
+          }
+        });
         var archivedTotal = allItems.filter(function (it) {
           return it.site && (it.site.variant_status || "alternative") === "archived";
         }).length;
@@ -7342,6 +7629,12 @@
           var offSpan = btnFilterOffer.querySelector("span");
           if (offSpan) offSpan.textContent = "Mit Offerte (" + offersTotal + ")";
         }
+        if (btnFilterReview) {
+          btnFilterReview.setAttribute("aria-pressed", wpSsoFilterMode === "reviews" ? "true" : "false");
+          btnFilterReview.classList.toggle("active", wpSsoFilterMode === "reviews");
+          var revSpan = btnFilterReview.querySelector("span");
+          if (revSpan) revSpan.textContent = "Offene Korrekturen (" + (reviewCountsUnavailAny ? "?" : reviewOpenPinsTotal) + ")";
+        }
         if (toggleArchBtn) {
           toggleArchBtn.setAttribute("aria-pressed", wpSsoFilterMode === "archived" ? "true" : "false");
           toggleArchBtn.classList.toggle("active", wpSsoFilterMode === "archived");
@@ -7362,6 +7655,9 @@
             if (vStat !== "active_favorite") return false;
           } else if (wpSsoFilterMode === "offers") {
             if (!it.job || vStat === "archived") return false;
+          } else if (wpSsoFilterMode === "reviews") {
+            if (vStat === "archived") return false;
+            if (!it.site || (Number(it.site.review_pins_open_count) || 0) <= 0) return false;
           } else {
             if (vStat === "archived") return false;
           }
@@ -7403,6 +7699,8 @@
             emptyTxt.textContent = "Keine Favoriten für die aktuelle Auswahl gefunden.";
           } else if (wpSsoFilterMode === "offers") {
             emptyTxt.textContent = "Keine Projekte mit Offerte für die aktuelle Auswahl gefunden.";
+          } else if (wpSsoFilterMode === "reviews") {
+            emptyTxt.textContent = "Keine offenen Korrektur-Pins für die aktuelle Auswahl gefunden.";
           } else if (wpSsoFilterMode === "archived") {
             emptyTxt.textContent = "Keine archivierten Websites für die aktuelle Auswahl gefunden.";
           } else if (archivedTotal > 0 && q) {
@@ -7574,6 +7872,8 @@
             grBadge.textContent = "Google-Bewertungen";
             meta.appendChild(grBadge);
           }
+          var cReviewBadge = wpBuildReviewPinsBadge(site);
+          if (cReviewBadge) meta.appendChild(cReviewBadge);
           if (job) {
             var offerTag = document.createElement("span");
             offerTag.className = "wp-sso-badge-offer";
@@ -7826,6 +8126,11 @@
         reviewsWrap.style.cssText = "display:none;padding:12px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);flex-direction:column;gap:10px;";
         modal.appendChild(reviewsWrap);
 
+        var reviewPinsWrap = document.createElement("div");
+        reviewPinsWrap.id = "wpTeamReviewPinsWrap";
+        reviewPinsWrap.style.cssText = "display:none;padding:12px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);flex-direction:column;gap:10px;";
+        modal.appendChild(reviewPinsWrap);
+
         var statusBox = document.createElement("div");
         statusBox.id = "wpTeamStatus";
         statusBox.className = "status-banner";
@@ -8005,6 +8310,7 @@
         var roleSel = document.getElementById("wpTeamInviteRole");
         var modeWrap = document.getElementById("wpTeamModeWrap");
         var reviewsWrap = document.getElementById("wpTeamReviewsWrap");
+        var reviewPinsWrap = document.getElementById("wpTeamReviewPinsWrap");
         var statusBox = document.getElementById("wpTeamStatus");
         if (!listWrap || !roleSel || !modeWrap) return;
 
@@ -8019,6 +8325,10 @@
         if (reviewsWrap) {
           reviewsWrap.style.display = "none";
           reviewsWrap.textContent = "";
+        }
+        if (reviewPinsWrap) {
+          reviewPinsWrap.style.display = "none";
+          reviewPinsWrap.textContent = "";
         }
         var q = "scope=" + encodeURIComponent(wpTeamModalState.scope);
         if (wpTeamModalState.scope === "site") q += "&site=" + encodeURIComponent(wpTeamModalState.siteSlug);
@@ -8196,6 +8506,36 @@
           reviewsWrap.appendChild(rControls);
         }
 
+        var canToggleModalReview = Boolean(d.can_toggle_review_pins !== undefined ? d.can_toggle_review_pins : d.can_change_site_mode);
+        if (reviewPinsWrap && wpTeamModalState.scope === "site" && canToggleModalReview) {
+          reviewPinsWrap.textContent = "";
+          reviewPinsWrap.style.display = "flex";
+          var rpMHead = document.createElement("div");
+          rpMHead.className = "wp-gr-modal-head";
+          var rpMTitle = document.createElement("span");
+          rpMTitle.className = "wp-gr-modal-title";
+          rpMTitle.appendChild(createLucideReviewPinSvg());
+          rpMTitle.appendChild(document.createTextNode("Korrektur-Modus (Kunden-Freigabe)"));
+          rpMHead.appendChild(rpMTitle);
+
+          var rpMToggleLabel = document.createElement("label");
+          rpMToggleLabel.className = "wp-gr-modal-toggle";
+          var rpMChk = document.createElement("input");
+          rpMChk.type = "checkbox";
+          rpMChk.id = "wpReviewPinsEnabledInput";
+          rpMChk.setAttribute("data-wp-review-toggle", d.site_slug || wpTeamModalState.siteSlug || "");
+          rpMChk.checked = Boolean(d.site_review_pins_enabled);
+          rpMChk.disabled = Boolean(wpReviewTogglePendingBySlug[d.site_slug]);
+          rpMChk.addEventListener("change", function () {
+            wpToggleSiteReviewPins(d.site_slug, Boolean(rpMChk.checked), statusBox, rpMChk);
+          });
+          rpMToggleLabel.appendChild(rpMChk);
+          rpMToggleLabel.appendChild(document.createTextNode("Korrektur-Modus für Kunden freischalten (Ein/Aus)"));
+
+          reviewPinsWrap.appendChild(rpMHead);
+          reviewPinsWrap.appendChild(rpMToggleLabel);
+        }
+
         listWrap.textContent = "";
         if (!d.members || !d.members.length) {
           var emp = document.createElement("p");
@@ -8278,6 +8618,7 @@
       var ssoFilterLiveBtn = document.getElementById("wpSsoFilterLive");
       var ssoFilterFavBtn = document.getElementById("wpSsoFilterFav");
       var ssoFilterOfferBtn = document.getElementById("wpSsoFilterOffer");
+      var ssoFilterReviewBtn = document.getElementById("wpSsoFilterReview");
       var ssoToggleArchivedBtn = document.getElementById("wpSsoToggleArchivedBtn");
       var wpRefreshAllBtn = document.getElementById("wpRefreshAllBtn");
       if (ssoFilterAllBtn) {
@@ -8296,6 +8637,11 @@
       if (ssoFilterOfferBtn) {
         ssoFilterOfferBtn.addEventListener("click", function () {
           setWpSsoFilterMode(wpSsoFilterMode === "offers" ? "all" : "offers");
+        });
+      }
+      if (ssoFilterReviewBtn) {
+        ssoFilterReviewBtn.addEventListener("click", function () {
+          setWpSsoFilterMode(wpSsoFilterMode === "reviews" ? "all" : "reviews");
         });
       }
       if (ssoToggleArchivedBtn) {

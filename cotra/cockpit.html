@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>COTRA Autotransport AG · FastSite Studio · v4.3.4</title>
+<title>COTRA Autotransport AG · FastSite Studio · v4.4.7</title>
 <meta name="description" content="COTRA Autotransport AG · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="COTRA Autotransport AG · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -4659,6 +4659,456 @@ body.acp-website-studio #acp-btn-open-modules {
   }
 }
 
+
+/* ======================================================= */
+/* VISUELLES KORREKTUR- & FEEDBACK-SYSTEM (STUFE 1)        */
+/* ======================================================= */
+#acp-btn-toggle-review-pins[hidden],
+#acp-review-btn-badge[hidden],
+#acp-review-drawer[hidden],
+#acp-review-composer[hidden],
+#acp-review-load-more-wrap[hidden],
+#acp-review-composer-vis-wrap[hidden],
+#acp-review-vis-filter[hidden],
+#acp-review-composer-error[hidden] {
+  display: none !important;
+}
+#acp-btn-toggle-review-pins {
+  border-radius: 8px !important;
+  gap: 6px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #e2e8f0 !important;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+}
+#acp-btn-toggle-review-pins:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+#acp-btn-toggle-review-pins.is-active {
+  background: rgba(240, 133, 45, 0.18) !important;
+  border-color: rgba(240, 133, 45, 0.6) !important;
+  color: #ffa858 !important;
+}
+.acp-review-btn-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  padding: 0 5px !important;
+  border-radius: 4px !important;
+  background: #f0852d !important;
+  color: #0b0e14 !important;
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+#acp-btn-toggle-review-pins.is-active .acp-review-btn-badge {
+  background: #ffa858 !important;
+  color: #0b0e14 !important;
+}
+.acp-review-drawer {
+  position: fixed !important;
+  top: var(--acp-topbar-h, 58px) !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 360px !important;
+  max-width: 100vw !important;
+  z-index: 1950 !important;
+  background: #0b0e14 !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  color: #f8fafc !important;
+  font-family: 'Inter', sans-serif !important;
+  border-radius: 0 !important;
+}
+.acp-review-drawer-head {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 14px 16px 12px 16px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  flex-shrink: 0 !important;
+}
+.acp-review-kicker {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  color: #ffa858 !important;
+  text-transform: uppercase !important;
+  margin-bottom: 2px !important;
+}
+.acp-review-title {
+  margin: 0 !important;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #f8fafc !important;
+  line-height: 1.25 !important;
+}
+.acp-review-hint-strip {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 8px 16px !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  font-size: 12px !important;
+  color: #94a3b8 !important;
+  flex-shrink: 0 !important;
+  flex-wrap: wrap !important;
+}
+.acp-review-touch-rect-btn {
+  appearance: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 5px 9px !important;
+  min-height: 30px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #e2e8f0 !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+.acp-review-touch-rect-btn.is-active {
+  background: rgba(240, 133, 45, 0.2) !important;
+  border-color: rgba(240, 133, 45, 0.65) !important;
+  color: #ffa858 !important;
+}
+.acp-review-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  padding: 10px 16px 8px 16px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  flex-shrink: 0 !important;
+}
+.acp-review-tab-btn {
+  appearance: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 34px !important;
+  padding: 6px 10px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  color: #94a3b8 !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  font-variant-numeric: tabular-nums !important;
+}
+.acp-review-tab-btn.is-active {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+.acp-review-vis-filter {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  padding: 8px 16px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  flex-shrink: 0 !important;
+}
+.acp-review-vis-btn {
+  appearance: none !important;
+  min-height: 30px !important;
+  padding: 4px 8px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: transparent !important;
+  color: #94a3b8 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+.acp-review-vis-btn.is-active {
+  background: rgba(240, 133, 45, 0.16) !important;
+  border-color: rgba(240, 133, 45, 0.5) !important;
+  color: #ffa858 !important;
+}
+.acp-review-drawer-list {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  padding: 12px 16px 24px 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent !important;
+}
+.acp-review-empty {
+  padding: 24px 16px !important;
+  border-radius: 8px !important;
+  border: 1px dashed rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+  color: #94a3b8 !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  text-align: center !important;
+}
+.acp-review-card {
+  background: #121722 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  border-radius: 8px !important;
+  padding: 12px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  transition: border-color 0.15s ease, background 0.15s ease !important;
+}
+.acp-review-card.is-highlighted {
+  border-color: #f0852d !important;
+  background: #181f2d !important;
+}
+.acp-review-card-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+.acp-review-card-num-row {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-wrap: wrap !important;
+}
+.acp-review-num-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 26px !important;
+  height: 22px !important;
+  padding: 0 6px !important;
+  border-radius: 4px !important;
+  background: #f0852d !important;
+  color: #0b0e14 !important;
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+.acp-review-card.is-resolved .acp-review-num-badge {
+  background: rgba(16, 185, 129, 0.2) !important;
+  color: #6ee7b7 !important;
+  border: 1px solid rgba(16, 185, 129, 0.4) !important;
+}
+.acp-review-tag {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 2px 6px !important;
+  border-radius: 4px !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #cbd5e1 !important;
+}
+.acp-review-tag.is-internal {
+  background: rgba(240, 133, 45, 0.14) !important;
+  border-color: rgba(240, 133, 45, 0.35) !important;
+  color: #ffa858 !important;
+}
+.acp-review-tag.is-client {
+  background: rgba(56, 189, 248, 0.14) !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
+  color: #7dd3fc !important;
+}
+.acp-review-tag.is-approx {
+  background: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+  color: #fcd34d !important;
+}
+.acp-review-jump-btn {
+  appearance: none !important;
+  text-align: left !important;
+  width: 100% !important;
+  min-height: 36px !important;
+  display: flex !important;
+  align-items: center !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 4px !important;
+  padding: 7px 6px !important;
+  color: #f1f5f9 !important;
+  cursor: pointer !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+}
+.acp-review-jump-btn:hover {
+  color: #ffffff !important;
+}
+.acp-review-card-meta {
+  font-size: 11px !important;
+  color: #94a3b8 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+.acp-review-card-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-wrap: wrap !important;
+  padding-top: 4px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+.acp-review-card-btn {
+  appearance: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  min-height: 30px !important;
+  padding: 4px 10px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #e2e8f0 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+.acp-review-card-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+.acp-review-card-btn.is-resolve {
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  background: rgba(16, 185, 129, 0.12) !important;
+  color: #6ee7b7 !important;
+}
+.acp-review-card-btn.is-danger {
+  border-color: rgba(239, 68, 68, 0.4) !important;
+  background: rgba(239, 68, 68, 0.12) !important;
+  color: #fca5a5 !important;
+}
+.acp-review-composer {
+  position: fixed !important;
+  right: 376px !important;
+  bottom: 20px !important;
+  width: 360px !important;
+  max-width: calc(100vw - 32px) !important;
+  z-index: 2600 !important;
+  background: #0f141e !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  border-radius: 8px !important;
+  padding: 14px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  color: #f8fafc !important;
+  font-family: 'Inter', sans-serif !important;
+}
+.acp-review-composer-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+.acp-review-composer-target {
+  font-size: 12px !important;
+  color: #94a3b8 !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 4px !important;
+  padding: 6px 8px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+.acp-review-composer-vis {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+.acp-review-textarea {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  min-height: 88px !important;
+  padding: 10px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: #080b10 !important;
+  color: #f8fafc !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 16px !important;
+  line-height: 1.45 !important;
+  resize: vertical !important;
+  caret-color: #f0852d !important;
+}
+.acp-review-textarea:focus {
+  outline: 2px solid rgba(240, 133, 45, 0.55) !important;
+  outline-offset: 1px !important;
+}
+.acp-review-composer-err {
+  font-size: 12px !important;
+  color: #fca5a5 !important;
+  background: rgba(239, 68, 68, 0.12) !important;
+  border: 1px solid rgba(239, 68, 68, 0.35) !important;
+  border-radius: 4px !important;
+  padding: 6px 8px !important;
+}
+.acp-review-composer-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+}
+.acp-review-load-more-wrap {
+  padding-top: 8px !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+body.acp-review-drawer-open .acp-studio-canvas {
+  padding-right: 376px !important;
+}
+@media (max-width: 1120px) {
+  body.acp-review-drawer-open .acp-studio-canvas {
+    padding-right: 24px !important;
+  }
+}
+@media (max-width: 768px) {
+  .acp-review-drawer {
+    width: 100vw !important;
+    border-left: none !important;
+  }
+  .acp-review-composer {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: 12px !important;
+    width: auto !important;
+    max-width: none !important;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #acp-btn-toggle-review-pins,
+  .acp-review-tab-btn,
+  .acp-review-card-btn {
+    min-height: 36px !important;
+  }
+}
+
 /* PAKET A: ZEITREISE & 1-KLICK-WIEDERHERSTELLUNG (#UI-01, #UI-13) */
 #acp-btn-open-history.is-role-hidden {
   display: none !important;
@@ -7604,7 +8054,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.3.4">v4.3.4</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.7">v4.4.7</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -7632,6 +8082,12 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
         <span class="nav-icon" data-acp-light-allowed="1" style="display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-acp-light-allowed="1"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
         <span class="nav-label" data-acp-light-allowed="1">Module</span>
         <span class="acp-modules-pill" id="acp-modules-btn-pill" data-acp-light-allowed="1" hidden></span>
+      </button>
+
+      <button type="button" class="acp-nav-btn acp-nav-btn-review" id="acp-btn-toggle-review-pins" data-acp-light-allowed="1" hidden aria-pressed="false" onclick="acpToggleReviewMode()" title="Visuellen Korrektur-Modus ein- oder ausschalten">
+        <span class="nav-icon" data-acp-light-allowed="1" style="display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-acp-light-allowed="1"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+        <span class="nav-label" data-acp-light-allowed="1">Korrektur</span>
+        <span class="acp-review-btn-badge" id="acp-review-btn-badge" data-acp-light-allowed="1" hidden>0</span>
       </button>
 
       <div class="acp-live-badge-wrap" id="acp-live-badge-wrap"></div>
@@ -8886,7 +9342,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
       <div style="padding: 14px 18px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px;">
         <div style="font-weight: 700; color: #f8fafc; margin-bottom: 4px; font-size: 13px;">Direktlinks zu deinem Studio</div>
         <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 12px;">
-          <span><strong>Online-Cockpit:</strong> <a href="https://embed.magnet-xs.ch/cotra/cockpit" target="_blank" style="color: #ffa858; font-family: 'JetBrains Mono', monospace; text-decoration: underline;">embed.magnet-xs.ch/cotra/cockpit ↗</a></span>
+          <span><strong>Online-Cockpit:</strong> <a href="https://embed.magnet-xs.ch/cotra/cockpit" target="_blank" style="display: inline-block; padding: 7px 0; color: #ffa858; font-family: 'JetBrains Mono', monospace; text-decoration: underline;">embed.magnet-xs.ch/cotra/cockpit ↗</a></span>
           <button type="button" class="acp-btn-secondary" style="padding: 5px 10px; font-size: 11.5px;" onclick="acpCopyOnlineUrl(this)">Link kopieren</button>
         </div>
       </div>
@@ -9553,6 +10009,73 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
   </div>
 </div>
 
+
+<!-- ======================================================= -->
+<!-- KORREKTUR-MODUS: SEITENLEISTE & NOTE-COMPOSER           -->
+<!-- ======================================================= -->
+<aside id="acp-review-drawer" class="acp-review-drawer" data-acp-light-allowed="1" aria-label="Korrektur-Feedback" hidden>
+  <div class="acp-review-drawer-head" data-acp-light-allowed="1">
+    <div data-acp-light-allowed="1">
+      <div class="acp-review-kicker" data-acp-light-allowed="1">KORREKTUR-MODUS</div>
+      <h3 class="acp-review-title" data-acp-light-allowed="1">Feedback &amp; Pins</h3>
+    </div>
+    <button type="button" id="acp-btn-close-review-drawer" class="acp-btn-close" data-acp-light-allowed="1" onclick="acpSetReviewMode(false)" title="Korrektur-Modus beenden">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-acp-light-allowed="1"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      <span data-acp-light-allowed="1">Beenden</span>
+    </button>
+  </div>
+
+  <div class="acp-review-hint-strip" data-acp-light-allowed="1">
+    <span data-acp-light-allowed="1">Klick = Pin · Ziehen = Bereich</span>
+    <button type="button" id="acp-btn-review-touch-rect" class="acp-review-touch-rect-btn" data-acp-light-allowed="1" aria-pressed="false" onclick="acpToggleReviewTouchRectMode()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-acp-light-allowed="1"><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="4 3"/></svg>
+      <span data-acp-light-allowed="1">Bereich markieren</span>
+    </button>
+  </div>
+
+  <div class="acp-review-tabs" role="tablist" aria-label="Pin-Status" data-acp-light-allowed="1">
+    <button type="button" role="tab" id="acp-review-tab-open" class="acp-review-tab-btn is-active" data-acp-light-allowed="1" aria-selected="true" onclick="acpSetReviewStatusTab('open')">
+      <span data-acp-light-allowed="1">Offen (<span id="acp-review-count-open" data-acp-light-allowed="1">0</span>)</span>
+    </button>
+    <button type="button" role="tab" id="acp-review-tab-resolved" class="acp-review-tab-btn" data-acp-light-allowed="1" aria-selected="false" onclick="acpSetReviewStatusTab('resolved')">
+      <span data-acp-light-allowed="1">Erledigt (<span id="acp-review-count-resolved" data-acp-light-allowed="1">0</span>)</span>
+    </button>
+  </div>
+
+  <div id="acp-review-vis-filter" class="acp-review-vis-filter" data-acp-light-allowed="1" hidden>
+    <button type="button" id="acp-review-vis-all" class="acp-review-vis-btn is-active" data-acp-light-allowed="1" onclick="acpSetReviewVisFilter('all')">Alle</button>
+    <button type="button" id="acp-review-vis-client" class="acp-review-vis-btn" data-acp-light-allowed="1" onclick="acpSetReviewVisFilter('client')">Kunde</button>
+    <button type="button" id="acp-review-vis-internal" class="acp-review-vis-btn" data-acp-light-allowed="1" onclick="acpSetReviewVisFilter('internal')">Intern</button>
+  </div>
+
+  <div id="acp-review-drawer-list" class="acp-review-drawer-list" data-allow-scroll="1" data-acp-light-allowed="1">
+    <div class="acp-review-empty" data-acp-light-allowed="1">Noch keine Korrektur-Pins. Klicke direkt auf eine Stelle in der Vorschau.</div>
+  </div>
+  <div id="acp-review-load-more-wrap" class="acp-review-load-more-wrap" data-acp-light-allowed="1" hidden>
+    <button type="button" id="acp-btn-review-load-more" class="acp-review-card-btn" data-acp-light-allowed="1" onclick="acpLoadMoreReviewPins()">Weitere Korrekturen laden</button>
+  </div>
+</aside>
+
+<div id="acp-review-composer" class="acp-review-composer" role="dialog" aria-labelledby="acp-review-composer-title" data-acp-light-allowed="1" hidden>
+  <div class="acp-review-composer-head" data-acp-light-allowed="1">
+    <div id="acp-review-composer-title" class="acp-review-kicker" style="margin:0;" data-acp-light-allowed="1">NEUER KORREKTUR-PIN</div>
+    <button type="button" class="acp-review-card-btn" data-acp-light-allowed="1" onclick="acpCancelReviewComposer()" aria-label="Abbrechen">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-acp-light-allowed="1"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div id="acp-review-composer-target" class="acp-review-composer-target" data-acp-light-allowed="1">Punkt-Pin</div>
+  <div id="acp-review-composer-vis-wrap" class="acp-review-composer-vis" data-acp-light-allowed="1" hidden>
+    <button type="button" id="acp-review-comp-vis-internal" class="acp-review-vis-btn is-active" data-acp-light-allowed="1" onclick="acpSetComposerVisibility('internal')">Intern (nur Team)</button>
+    <button type="button" id="acp-review-comp-vis-client" class="acp-review-vis-btn" data-acp-light-allowed="1" onclick="acpSetComposerVisibility('client')">Für Kunden sichtbar</button>
+  </div>
+  <textarea id="acp-review-comment-input" class="acp-review-textarea" maxlength="4000" rows="3" placeholder="Korrekturwunsch eintippen oder diktieren ..." data-acp-light-allowed="1"></textarea>
+  <div id="acp-review-composer-error" class="acp-review-composer-err" data-acp-light-allowed="1" hidden></div>
+  <div class="acp-review-composer-actions" data-acp-light-allowed="1">
+    <button type="button" id="acp-btn-review-cancel" class="acp-btn-secondary" data-acp-light-allowed="1" onclick="acpCancelReviewComposer()">Abbrechen</button>
+    <button type="button" id="acp-btn-review-save" class="acp-btn-primary" data-acp-light-allowed="1" onclick="acpSubmitReviewPin()">Pin speichern</button>
+  </div>
+</div>
+
 <div id="acp-toast"></div>
 
 <!-- ======================================================= -->
@@ -9702,6 +10225,12 @@ function acpSetSimulatorDevice(mode) {
   if (btnDesk) btnDesk.classList.toggle("is-active", !isMob);
   if (btnMob) btnMob.classList.toggle("is-active", isMob);
   if (tagEl) tagEl.textContent = isMob ? "Mobile · 375px Smartphone" : "Desktop · 100% Fluid";
+  if (typeof acpReviewState !== "undefined") {
+    acpReviewState.viewport = isMob ? "mobile" : "desktop";
+    if (typeof acpSyncReviewOverlaySizeAndPins === "function") {
+      setTimeout(acpSyncReviewOverlaySizeAndPins, 80);
+    }
+  }
 }
 
 
@@ -9835,8 +10364,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.3.4";
-var ACP_COCKPIT_BUILD = "2026-12-14 09:48";
+var ACP_COCKPIT_VERSION = "v4.4.7";
+var ACP_COCKPIT_BUILD = "2026-12-14 16:05";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -10155,6 +10684,12 @@ function acpUpdateBodyModalClass() {
 // ESC Taste schliesst Tausch-Modus und alle Modals
 document.addEventListener("keydown", function(e) {
   if (e.key === "Escape") {
+    if (typeof acpReviewState !== "undefined" && acpReviewState.composerOpen) {
+      e.preventDefault();
+      if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+      if (typeof acpCancelReviewComposer === "function") acpCancelReviewComposer();
+      return;
+    }
     var im = document.getElementById("acp-images-modal");
     if (im && im.classList.contains("is-open")) {
       acpCloseImagesModal();
@@ -10212,6 +10747,10 @@ document.addEventListener("keydown", function(e) {
         return;
       }
       acpCloseHistoryModal();
+      return;
+    }
+    if (typeof acpReviewState !== "undefined" && acpReviewState.active && typeof acpSetReviewMode === "function") {
+      acpSetReviewMode(false);
     }
   }
 });
@@ -10649,15 +11188,24 @@ function acpSwitchJob(jobId, forceReload) {
           try {
             var doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
             if (doc) acpApplyInlineEditToIframe(doc);
-        acpCheckServerDraftForCurrentPage();
+            acpCheckServerDraftForCurrentPage();
             setTimeout(function() {
               try {
                 var doc2 = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
                 if (doc2) acpApplyInlineEditToIframe(doc2);
+                if (typeof acpSyncReviewModeOnIframe === "function" && typeof acpReviewState !== "undefined" && acpReviewState.active) {
+                  acpSyncReviewModeOnIframe(doc2);
+                }
               } catch (_) {}
             }, 350);
           } catch (_) {}
         }
+        try {
+          var docRev = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+          if (docRev && typeof acpSyncReviewModeOnIframe === "function") {
+            acpSyncReviewModeOnIframe(docRev);
+          }
+        } catch (_) {}
       };
     } else {
       // Job ist bereits aktiv geladen: iFrame NICHT neu laden, damit Bildtausch-Vorschau nicht zurückspringt!
@@ -10675,6 +11223,12 @@ function acpSwitchJob(jobId, forceReload) {
           if (docSame) acpApplyInlineEditToIframe(docSame);
         } catch (_) {}
       }
+      try {
+        var docSameRev = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+        if (docSameRev && typeof acpSyncReviewModeOnIframe === "function") {
+          acpSyncReviewModeOnIframe(docSameRev);
+        }
+      } catch (_) {}
     }
   }
 
@@ -12653,6 +13207,7 @@ function acpCancelSwap(silent) {
 }
 
 function acpHandleSlotClick(data) {
+  if (typeof acpReviewState !== "undefined" && acpReviewState.active) return;
   if (acpIsLightMode()) return;
   if (!acpSelectedSwapImage) {
     acpShowToast('<strong>Klick-Inspektor:</strong> Öffne zuerst oben <strong>[ Bilder ]</strong> und wähle ein Tausch-Foto aus!', 4000);
@@ -13228,6 +13783,9 @@ window.addEventListener("message", function(e) {
     var frame = document.getElementById("acp-widget-viewport");
     if (frame && e.data.height > 300) {
       frame.style.height = (e.data.height + 10) + "px";
+      if (typeof acpSyncReviewOverlaySizeAndPins === "function") {
+        setTimeout(acpSyncReviewOverlaySizeAndPins, 40);
+      }
     }
   }
   if (e.data && (e.data.type === "acp-slot-click" || e.data.type === "acp-client-slot-click")) {
@@ -14335,6 +14893,7 @@ function acpScanAndRenderSections(options) {
       var clone = el.cloneNode(true);
       var editBadges = clone.querySelectorAll(".acp-sec-edit-trigger");
       editBadges.forEach(function(b) { b.remove(); });
+      if (typeof acpStripReviewUiFromClone === "function") acpStripReviewUiFromClone(clone);
 
       var analysis = acpAnalyzeSectionContent(clone);
       var secTag = el.tagName.toLowerCase();
@@ -14741,7 +15300,12 @@ function acpCopyFullPagePrompt() {
   if (acpIsLightMode()) return;
   var iframe = document.getElementById("acp-widget-viewport");
   var doc = iframe ? (iframe.contentDocument || iframe.contentWindow.document) : null;
-  var fullHtml = doc ? doc.documentElement.outerHTML : "";
+  var fullHtml = "";
+  if (doc && doc.documentElement) {
+    var htmlClone = doc.documentElement.cloneNode(true);
+    if (typeof acpStripReviewUiFromClone === "function") acpStripReviewUiFromClone(htmlClone);
+    fullHtml = htmlClone.outerHTML;
+  }
   if (!fullHtml) {
     alert("Konnte den Quellcode der Seite nicht einlesen.");
     return;
@@ -14796,6 +15360,7 @@ function acpCleanSectionElementForExport(secEl, secId) {
   for (var bIdx = 0; bIdx < editBadges.length; bIdx++) {
     if (editBadges[bIdx] && editBadges[bIdx].parentNode) editBadges[bIdx].parentNode.removeChild(editBadges[bIdx]);
   }
+  if (typeof acpStripReviewUiFromClone === "function") acpStripReviewUiFromClone(clone);
 
   // Browser-Extension-Müll (Monica, Grammarly, LanguageTool, LastPass) deterministisch strippen
   var extNodes = clone.querySelectorAll('[id^="monica-"], [class*="monica-"], grammarly-desktop-integration, grammarly-extension, [data-grammarly-shadow-root], lt-mirror, lt-highlighter, [id^="lastpass-"], [data-lastpass-icon-root]');
@@ -16102,6 +16667,10 @@ function acpPickMediaAsset(kind, relPath, filename) {
 }
 
 function acpToggleInlineEdit(forceState) {
+  if (typeof acpReviewState !== "undefined" && acpReviewState.active && forceState !== false) {
+    acpShowToast("Bitte zuerst den Korrektur-Modus beenden, um Texte direkt zu bearbeiten.");
+    return;
+  }
   if (acpIsLightMode()) {
     if (forceState === false) return;
     acpInlineEditActive = true;
@@ -16310,6 +16879,7 @@ function acpEnableInlineEdit(docOverride) {
 
 function acpApplyInlineEditToIframe(doc) {
   if (!doc || !doc.body) return;
+  if (typeof acpReviewState !== "undefined" && acpReviewState.active) return;
 
   // 1. Inject Styles
   var existingStyle = doc.getElementById("acp-inline-edit-styles");
@@ -22163,28 +22733,9 @@ function acpBootstrapAuthSession() {
       window.WP_AUTH_STATE = "ok";
       if (typeof acpRenderModulesModal === "function") acpRenderModulesModal();
 
-      // Serverseitiger Modus-Lock (full vs light) pro Site (2-stufiges Matching)
+      // Serverseitiger Modus-Lock (full vs light) pro Site (vereinheitlichtes Matching)
       var curSlug = ((typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.slug) ? ACP_CLIENT_PROFILE.slug : (window.location.pathname.split("/")[1] || "")).toLowerCase();
-      var matchedSite = null;
-      if (Array.isArray(me.sites)) {
-        for (var i = 0; i < me.sites.length; i++) {
-          var s1 = me.sites[i];
-          if (String(s1.slug || "").toLowerCase() === curSlug) {
-            matchedSite = s1;
-            break;
-          }
-        }
-        if (!matchedSite) {
-          var normCur = curSlug.replace(/^preview-/, "").replace(/-(?:vollversion|vv)$/, "");
-          for (var j = 0; j < me.sites.length; j++) {
-            var s2 = me.sites[j];
-            if (String(s2.slug || "").toLowerCase().replace(/^preview-/, "") === normCur) {
-              matchedSite = s2;
-              break;
-            }
-          }
-        }
-      }
+      var matchedSite = (typeof acpResolveMatchedAuthSite === "function") ? acpResolveMatchedAuthSite(me) : null;
       if (typeof window.wpRenderArchivedVariantBanner === "function") {
         window.wpRenderArchivedVariantBanner(matchedSite, me.sites || [], me);
       }
@@ -22227,7 +22778,7 @@ function acpBootstrapAuthSession() {
 
         var userTag = document.createElement("span");
         userTag.id = "wp-auth-user-pill";
-        userTag.style.cssText = "font-size:12px;color:#cbd5e1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:6px;padding:4px 8px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+        userTag.style.cssText = "font-size:12px;color:#cbd5e1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:4px;padding:4px 8px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
         userTag.title = me.email + " (" + me.highest_role + ")";
         userTag.textContent = me.email;
         cluster.appendChild(userTag);
@@ -22299,6 +22850,7 @@ function acpBootstrapAuthSession() {
         cluster.appendChild(logoutBtn);
         barRight.appendChild(cluster);
       }
+      if (typeof acpInitReviewPinsFromAuth === "function") acpInitReviewPinsFromAuth(me, matchedSite);
       if (typeof acpSyncInlineDockPosition === "function") acpSyncInlineDockPosition();
     })
     .catch(function() {
@@ -24243,6 +24795,1443 @@ function acpSubmitNewPage() {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hookDraftCheck);
   else hookDraftCheck();
 })();
+
+
+// =======================================================
+// VISUELLES KORREKTUR- & FEEDBACK-SYSTEM (STUFE 1)
+// =======================================================
+var acpReviewState = {
+  active: false,
+  drawerOpen: false,
+  canShow: false,
+  isInternal: false,
+  siteEnabled: false,
+  siteSlug: "",
+  viewport: "desktop",
+  pins: [],
+  approxPinIds: {},
+  statusTab: "open",
+  visFilter: "all",
+  truncated: false,
+  nextAfterPin: null,
+  fetchSeq: 0,
+  abortCtrl: null,
+  pendingPinIds: {},
+  confirmDeletePinId: null,
+  savingDraft: false,
+  composerOpen: false,
+  composerVisibility: "internal",
+  draft: null,
+  dragSession: null,
+  touchRectArmed: false,
+  highlightedPinId: null,
+  pendingJumpPinId: null,
+  prevInlineEdit: false,
+  prevInspector: false,
+  origLightHintHtml: null,
+  autoBootedFromQuery: false
+};
+
+function acpStripReviewUiFromClone(root) {
+  if (!root || !root.querySelectorAll) return;
+  try {
+    var uiNodes = root.querySelectorAll('#acp-review-pin-layer, #acp-review-pin-style, [data-acp-review-ui="1"]');
+    for (var i = 0; i < uiNodes.length; i++) {
+      if (uiNodes[i] && uiNodes[i].parentNode) uiNodes[i].parentNode.removeChild(uiNodes[i]);
+    }
+    var ceNodes = root.querySelectorAll('[data-acp-review-prev-ce]');
+    for (var j = 0; j < ceNodes.length; j++) {
+      ceNodes[j].removeAttribute("data-acp-review-prev-ce");
+    }
+    if (root.classList) root.classList.remove("acp-review-mode-active");
+    if (root.body && root.body.classList) root.body.classList.remove("acp-review-mode-active");
+  } catch (_) {}
+}
+
+function acpUpdateReviewTopbarOffset() {
+  try {
+    var bar = document.querySelector(".acp-cockpit-bar");
+    var inlineDock = document.getElementById("acp-inline-edit-dock");
+    var swapDock = document.getElementById("acp-swap-dock");
+    var barRect = bar ? bar.getBoundingClientRect() : null;
+    var topPx = barRect ? Math.round(Math.max(barRect.bottom || 0, bar.offsetHeight || 58)) : 58;
+    [inlineDock, swapDock].forEach(function(el) {
+      if (el && window.getComputedStyle(el).display !== "none") {
+        var er = el.getBoundingClientRect();
+        var eh = Math.max(er ? er.height : 0, el.offsetHeight || 0);
+        if (eh > 0 && er && er.bottom < (window.innerHeight * 0.5)) {
+          topPx = Math.max(topPx, Math.round(er.bottom), Math.round((bar ? bar.offsetHeight : 58) + eh));
+        }
+      }
+    });
+    topPx = Math.max(48, topPx);
+    if (document.documentElement) {
+      document.documentElement.style.setProperty("--acp-topbar-h", topPx + "px");
+    }
+  } catch (_) {}
+}
+
+function acpGenerateReviewIdemKey() {
+  try {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return "rev_" + window.crypto.randomUUID().replace(/-/g, "");
+    }
+  } catch (_) {}
+  return "rev_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 12);
+}
+
+function acpGetReviewIframeDoc() {
+  var frame = document.getElementById("acp-widget-viewport");
+  if (!frame) return null;
+  try {
+    return frame.contentDocument || (frame.contentWindow && frame.contentWindow.document) || null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function acpGetCurrentReviewPageName() {
+  var frame = document.getElementById("acp-widget-viewport");
+  if (frame && typeof acpGetActualIframeFile === "function") {
+    var f = String(acpGetActualIframeFile(frame) || "").trim();
+    if (f) return f;
+  }
+  var job = (typeof getActiveJob === "function") ? getActiveJob() : null;
+  return (job && job.datei) ? String(job.datei) : "index.html";
+}
+
+function acpNormalizeReviewPageCmp(val) {
+  return String(val || "index.html").split("?")[0].split("#")[0].replace(/^\/+/, "").toLowerCase() || "index.html";
+}
+
+function acpUpdateReviewCountsUi() {
+  var openCount = 0;
+  var resolvedCount = 0;
+  for (var i = 0; i < acpReviewState.pins.length; i++) {
+    var p = acpReviewState.pins[i];
+    if (!p) continue;
+    if (p.status === "resolved") resolvedCount++;
+    else openCount++;
+  }
+  var openEl = document.getElementById("acp-review-count-open");
+  var resEl = document.getElementById("acp-review-count-resolved");
+  if (openEl) openEl.textContent = String(openCount);
+  if (resEl) resEl.textContent = String(resolvedCount);
+
+  var badgeEl = document.getElementById("acp-review-btn-badge");
+  if (badgeEl) {
+    if (openCount > 0) {
+      badgeEl.hidden = false;
+      badgeEl.textContent = String(openCount);
+    } else {
+      badgeEl.hidden = true;
+      badgeEl.textContent = "0";
+    }
+  }
+}
+
+function acpInitReviewPinsFromAuth(me, matchedSite) {
+  var btn = document.getElementById("acp-btn-toggle-review-pins");
+  var badge = document.getElementById("acp-review-btn-badge");
+  if (!me || window.WP_AUTH_STATE !== "ok" || !matchedSite || !matchedSite.slug) {
+    acpReviewState.canShow = false;
+    acpReviewState.siteSlug = "";
+    if (btn) btn.hidden = true;
+    if (badge) badge.hidden = true;
+    return;
+  }
+
+  var effRole = String(matchedSite.effective_role || me.highest_role || "");
+  var isInternal = (
+    effRole === "platform_owner" ||
+    effRole === "platform_staff" ||
+    effRole === "agency_owner" ||
+    effRole === "agency_staff"
+  );
+  var siteEnabled = (matchedSite.review_pins_enabled === true);
+  // Striktes WYSIWYG-Light-Mode-Gate: in ?mode=light entscheidet ausschliesslich review_pins_enabled
+  var canShow = acpIsLightMode() ? siteEnabled : (isInternal || siteEnabled);
+
+  acpReviewState.isInternal = isInternal;
+  acpReviewState.siteEnabled = siteEnabled;
+  acpReviewState.siteSlug = String(matchedSite.slug || "").trim();
+  acpReviewState.canShow = Boolean(canShow);
+
+  var stage = document.getElementById("acp-studio-stage");
+  acpReviewState.viewport = (stage && stage.classList.contains("is-mobile-device")) ? "mobile" : "desktop";
+
+  var visFilterWrap = document.getElementById("acp-review-vis-filter");
+  if (visFilterWrap) visFilterWrap.hidden = !isInternal;
+
+  if (!canShow) {
+    if (btn) btn.hidden = true;
+    if (badge) badge.hidden = true;
+    if (acpReviewState.active) acpSetReviewMode(false);
+    return;
+  }
+
+  if (btn) btn.hidden = false;
+  var initOpen = (typeof matchedSite.review_pins_open_count === "number" && matchedSite.review_pins_open_count > 0)
+    ? matchedSite.review_pins_open_count
+    : 0;
+  if (badge) {
+    if (initOpen > 0) {
+      badge.hidden = false;
+      badge.textContent = String(initOpen);
+    } else {
+      badge.hidden = true;
+      badge.textContent = "0";
+    }
+  }
+
+  try {
+    var usp = new URLSearchParams(window.location.search || "");
+    if (!acpReviewState.autoBootedFromQuery && usp.get("review") === "1") {
+      acpReviewState.autoBootedFromQuery = true;
+      acpSetReviewMode(true);
+    }
+  } catch (_) {}
+}
+
+function acpToggleReviewMode() {
+  if (!acpReviewState.canShow) return;
+  acpSetReviewMode(!acpReviewState.active);
+}
+
+function acpToggleReviewTouchRectMode() {
+  acpReviewState.touchRectArmed = !acpReviewState.touchRectArmed;
+  var tBtn = document.getElementById("acp-btn-review-touch-rect");
+  if (tBtn) {
+    tBtn.classList.toggle("is-active", acpReviewState.touchRectArmed);
+    tBtn.setAttribute("aria-pressed", acpReviewState.touchRectArmed ? "true" : "false");
+  }
+  var doc = acpGetReviewIframeDoc();
+  if (doc && doc.body) {
+    doc.body.classList.toggle("acp-review-touch-rect-armed", acpReviewState.touchRectArmed);
+  }
+}
+
+function acpSetReviewStatusTab(status) {
+  acpReviewState.statusTab = (status === "resolved") ? "resolved" : "open";
+  var tOpen = document.getElementById("acp-review-tab-open");
+  var tRes = document.getElementById("acp-review-tab-resolved");
+  if (tOpen) {
+    tOpen.classList.toggle("is-active", acpReviewState.statusTab === "open");
+    tOpen.setAttribute("aria-selected", acpReviewState.statusTab === "open" ? "true" : "false");
+  }
+  if (tRes) {
+    tRes.classList.toggle("is-active", acpReviewState.statusTab === "resolved");
+    tRes.setAttribute("aria-selected", acpReviewState.statusTab === "resolved" ? "true" : "false");
+  }
+  acpRenderReviewDrawer();
+  acpSyncReviewOverlaySizeAndPins();
+}
+
+function acpSetReviewVisFilter(vis) {
+  acpReviewState.visFilter = (vis === "client" || vis === "internal") ? vis : "all";
+  var ids = { all: "acp-review-vis-all", client: "acp-review-vis-client", internal: "acp-review-vis-internal" };
+  Object.keys(ids).forEach(function(k) {
+    var b = document.getElementById(ids[k]);
+    if (b) b.classList.toggle("is-active", acpReviewState.visFilter === k);
+  });
+  acpRenderReviewDrawer();
+  acpSyncReviewOverlaySizeAndPins();
+}
+
+function acpSuspendIframeEditorsForReview(doc) {
+  if (!doc || !doc.body) return;
+  try {
+    var editStyle = doc.getElementById("acp-inline-edit-styles");
+    if (editStyle) editStyle.disabled = true;
+    var ceEls = doc.querySelectorAll('[contenteditable="true"], [data-acp-editable="true"]');
+    for (var i = 0; i < ceEls.length; i++) {
+      var el = ceEls[i];
+      if (el.getAttribute("contenteditable") === "true") {
+        el.setAttribute("data-acp-review-prev-ce", "1");
+        el.setAttribute("contenteditable", "false");
+      }
+    }
+  } catch (_) {}
+}
+
+function acpRestoreIframeEditorsAfterReview(doc) {
+  if (!doc || !doc.body) return;
+  try {
+    var editStyle = doc.getElementById("acp-inline-edit-styles");
+    if (editStyle) editStyle.disabled = false;
+    var prevEls = doc.querySelectorAll('[data-acp-review-prev-ce="1"]');
+    for (var i = 0; i < prevEls.length; i++) {
+      prevEls[i].setAttribute("contenteditable", "true");
+      prevEls[i].removeAttribute("data-acp-review-prev-ce");
+    }
+  } catch (_) {}
+}
+
+function acpSetReviewMode(active) {
+  var nextActive = Boolean(active && acpReviewState.canShow);
+  if (nextActive === acpReviewState.active) return;
+
+  acpReviewState.active = nextActive;
+  acpReviewState.drawerOpen = nextActive;
+  acpReviewState.touchRectArmed = false;
+  var tBtn = document.getElementById("acp-btn-review-touch-rect");
+  if (tBtn) {
+    tBtn.classList.remove("is-active");
+    tBtn.setAttribute("aria-pressed", "false");
+  }
+
+  var btn = document.getElementById("acp-btn-toggle-review-pins");
+  if (btn) {
+    btn.classList.toggle("is-active", nextActive);
+    btn.setAttribute("aria-pressed", nextActive ? "true" : "false");
+  }
+
+  var drawer = document.getElementById("acp-review-drawer");
+  if (drawer) {
+    acpUpdateReviewTopbarOffset();
+    drawer.hidden = !nextActive;
+    if (nextActive) setTimeout(acpUpdateReviewTopbarOffset, 320);
+  }
+  if (document.body) {
+    document.body.classList.toggle("acp-review-drawer-open", nextActive);
+  }
+
+  var hintBadge = document.getElementById("acp-light-mode-hint-badge");
+  var hintSpan = hintBadge ? hintBadge.querySelector("span") : null;
+  if (hintSpan) {
+    if (nextActive) {
+      if (acpReviewState.origLightHintHtml === null) {
+        acpReviewState.origLightHintHtml = hintSpan.textContent || "";
+      }
+      hintSpan.textContent = "Korrektur-Modus aktiv: Klick setzt Pin, Ziehen markiert Bereich";
+    } else if (acpReviewState.origLightHintHtml !== null) {
+      hintSpan.textContent = acpReviewState.origLightHintHtml;
+    }
+  }
+
+  var doc = acpGetReviewIframeDoc();
+  if (nextActive) {
+    acpReviewState.prevInlineEdit = Boolean(typeof acpInlineEditActive !== "undefined" && acpInlineEditActive);
+    acpReviewState.prevInspector = Boolean(typeof acpInspectorActive !== "undefined" && acpInspectorActive);
+    if (typeof acpDeselectImage === "function") acpDeselectImage();
+    if (typeof acpDeselectInlineLink === "function") acpDeselectInlineLink();
+    if (typeof acpSelectedSwapImage !== "undefined" && acpSelectedSwapImage && typeof acpCancelSwap === "function") {
+      acpCancelSwap(true);
+    }
+    if (acpReviewState.prevInspector && typeof acpToggleInspector === "function") {
+      acpToggleInspector();
+    }
+    if (!acpIsLightMode() && acpReviewState.prevInlineEdit && typeof acpToggleInlineEdit === "function") {
+      acpToggleInlineEdit(false);
+    }
+    if (doc) {
+      acpSyncReviewModeOnIframe(doc);
+    }
+    acpFetchReviewPins();
+  } else {
+    if (acpReviewState.abortCtrl) {
+      try { acpReviewState.abortCtrl.abort(); } catch (_) {}
+      acpReviewState.abortCtrl = null;
+    }
+    acpCancelReviewComposer();
+    acpClearReviewDragBox();
+    if (doc) {
+      if (doc.body) {
+        doc.body.classList.remove("acp-review-mode-active");
+        doc.body.classList.remove("acp-review-touch-rect-armed");
+      }
+      var layer = doc.getElementById("acp-review-pin-layer");
+      if (layer) layer.style.display = "none";
+      acpRestoreIframeEditorsAfterReview(doc);
+    }
+    if (!acpIsLightMode() && acpReviewState.prevInlineEdit && typeof acpToggleInlineEdit === "function") {
+      acpToggleInlineEdit(true);
+    }
+    if (acpReviewState.prevInspector && typeof acpToggleInspector === "function") {
+      acpToggleInspector();
+    }
+  }
+}
+
+function acpSyncReviewModeOnIframe(doc) {
+  if (!doc || !doc.body) return;
+  if (!acpReviewState.active) {
+    if (doc.body) doc.body.classList.remove("acp-review-mode-active");
+    var layerOff = doc.getElementById("acp-review-pin-layer");
+    if (layerOff) layerOff.style.display = "none";
+    return;
+  }
+  acpSuspendIframeEditorsForReview(doc);
+  acpEnsureReviewOverlayInDoc(doc);
+  doc.body.classList.add("acp-review-mode-active");
+  var layer = doc.getElementById("acp-review-pin-layer");
+  if (layer) layer.style.display = "block";
+  acpSyncReviewOverlaySizeAndPins();
+
+  if (acpReviewState.pendingJumpPinId) {
+    var targetId = acpReviewState.pendingJumpPinId;
+    var match = null;
+    for (var i = 0; i < acpReviewState.pins.length; i++) {
+      if (acpReviewState.pins[i].id === targetId) {
+        match = acpReviewState.pins[i];
+        break;
+      }
+    }
+    if (match && acpNormalizeReviewPageCmp(match.page) === acpNormalizeReviewPageCmp(acpGetCurrentReviewPageName())) {
+      acpReviewState.pendingJumpPinId = null;
+      setTimeout(function() { acpScrollAndPulsePin(match); }, 120);
+    }
+  }
+}
+
+function acpEnsureReviewOverlayInDoc(doc) {
+  if (!doc || !doc.body) return;
+  if (!doc.getElementById("acp-review-pin-style")) {
+    var st = doc.createElement("style");
+    st.id = "acp-review-pin-style";
+    st.setAttribute("data-studio-ignore", "true");
+    st.setAttribute("data-acp-review-ui", "1");
+    st.textContent =
+      "body.acp-review-mode-active { cursor: crosshair !important; }" +
+      "body.acp-review-mode-active.acp-review-touch-rect-armed { touch-action: none !important; }" +
+      "#acp-review-pin-layer { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 2147483000; overflow: visible; box-sizing: border-box; }" +
+      ".acp-rv-pin { position: absolute; transform: translate(-50%, -100%); min-width: 28px; height: 28px; padding: 0 7px; border-radius: 8px; background: #f0852d; color: #0b0e14; border: 2px solid #ffffff; box-shadow: 0 4px 14px rgba(0,0,0,0.45); font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 800; line-height: 24px; text-align: center; cursor: pointer; pointer-events: auto; user-select: none; }" +
+      ".acp-rv-pin.is-resolved { background: #10b981; color: #06281e; opacity: 0.78; }" +
+      ".acp-rv-pin.is-internal { background: #0f172a; color: #ffa858; border-color: #f0852d; }" +
+      ".acp-rv-pin.is-draft { background: #ffffff; color: #f0852d; border-color: #f0852d; animation: acpRvPulse 1s infinite; }" +
+      ".acp-rv-pin.is-pulsing, .acp-rv-rect.is-pulsing { box-shadow: 0 0 0 6px rgba(240, 133, 45, 0.55), 0 8px 20px rgba(0,0,0,0.5) !important; }" +
+      ".acp-rv-rect { position: absolute; border: 2px solid #f0852d; background: rgba(240, 133, 45, 0.14); border-radius: 4px; pointer-events: none; box-sizing: border-box; }" +
+      ".acp-rv-rect.is-resolved { border-color: #10b981; background: rgba(16, 185, 129, 0.12); opacity: 0.78; }" +
+      ".acp-rv-rect.is-internal { border-style: dashed; }" +
+      ".acp-rv-rect-badge { position: absolute; top: -12px; left: -2px; min-width: 24px; height: 22px; padding: 0 6px; border-radius: 4px; background: #f0852d; color: #0b0e14; border: 1.5px solid #ffffff; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 800; line-height: 19px; cursor: pointer; pointer-events: auto; }" +
+      ".acp-rv-rect.is-resolved .acp-rv-rect-badge { background: #10b981; color: #06281e; }" +
+      ".acp-rv-drag-box { position: absolute; border: 2px dashed #f0852d; background: rgba(240, 133, 45, 0.18); border-radius: 4px; pointer-events: none; box-sizing: border-box; }" +
+      "@keyframes acpRvPulse { 0%, 100% { transform: translate(-50%, -100%) scale(1); } 50% { transform: translate(-50%, -100%) scale(1.12); } }";
+    (doc.head || doc.body).appendChild(st);
+  }
+
+  if (!doc.getElementById("acp-review-pin-layer")) {
+    var layer = doc.createElement("div");
+    layer.id = "acp-review-pin-layer";
+    layer.setAttribute("data-studio-ignore", "true");
+    layer.setAttribute("data-acp-review-ui", "1");
+    doc.body.appendChild(layer);
+  }
+
+  if (!doc._acpReviewListenersAttached) {
+    doc._acpReviewListenersAttached = true;
+
+    try {
+      var win = doc.defaultView;
+      if (win && typeof win.ResizeObserver === "function" && doc.documentElement) {
+        var ro = new win.ResizeObserver(function() {
+          if (acpReviewState.active) acpSyncReviewOverlaySizeAndPins();
+        });
+        ro.observe(doc.documentElement);
+      }
+    } catch (_) {}
+
+    doc.addEventListener("click", function(e) {
+      if (!acpReviewState.active) return;
+      var uiHit = e.target && e.target.closest ? e.target.closest('[data-acp-review-ui="1"]') : null;
+      if (uiHit) {
+        var pinBtn = e.target.closest("[data-acp-pin-id]");
+        if (pinBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          var pid = pinBtn.getAttribute("data-acp-pin-id");
+          acpFocusPinCardInDrawer(pid);
+        }
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+
+    doc.addEventListener("pointerdown", function(e) {
+      if (!acpReviewState.active) return;
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+      if (e.target && e.target.closest && e.target.closest('[data-acp-review-ui="1"]')) return;
+
+      var docEl = doc.documentElement;
+      var scrollW = Math.max(docEl ? docEl.scrollWidth : 0, doc.body ? doc.body.scrollWidth : 0, 1);
+      var scrollH = Math.max(docEl ? docEl.scrollHeight : 0, doc.body ? doc.body.scrollHeight : 0, 1);
+      var win = doc.defaultView;
+      var scrollX = win ? (win.scrollX || 0) : 0;
+      var scrollY = win ? (win.scrollY || 0) : 0;
+      var docX = e.clientX + scrollX;
+      var docY = e.clientY + scrollY;
+      var allowDragRect = (e.pointerType !== "touch") || acpReviewState.touchRectArmed;
+
+      acpReviewState.dragSession = {
+        pointerId: e.pointerId,
+        pointerType: e.pointerType || "mouse",
+        startClientX: e.clientX,
+        startClientY: e.clientY,
+        startDocX: docX,
+        startDocY: docY,
+        curDocX: docX,
+        curDocY: docY,
+        scrollW: scrollW,
+        scrollH: scrollH,
+        targetEl: e.target,
+        allowDragRect: allowDragRect,
+        isDraggingRect: false
+      };
+
+      if (allowDragRect && e.pointerType === "mouse") {
+        e.preventDefault();
+      }
+    }, true);
+
+    doc.addEventListener("pointermove", function(e) {
+      var ds = acpReviewState.dragSession;
+      if (!acpReviewState.active || !ds || (ds.pointerId !== undefined && e.pointerId !== ds.pointerId)) return;
+      var dx = e.clientX - ds.startClientX;
+      var dy = e.clientY - ds.startClientY;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (!ds.allowDragRect) {
+        if (dist > 10) {
+          acpReviewState.dragSession = null;
+        }
+        return;
+      }
+      if (dist >= 6) {
+        ds.isDraggingRect = true;
+        var win = doc.defaultView;
+        ds.curDocX = e.clientX + (win ? (win.scrollX || 0) : 0);
+        ds.curDocY = e.clientY + (win ? (win.scrollY || 0) : 0);
+        acpRenderReviewDragBox(doc, ds);
+      }
+    }, true);
+
+    doc.addEventListener("pointercancel", function() {
+      acpReviewState.dragSession = null;
+      acpClearReviewDragBox();
+    }, true);
+
+    doc.addEventListener("pointerup", function(e) {
+      var ds = acpReviewState.dragSession;
+      if (!acpReviewState.active || !ds || (ds.pointerId !== undefined && e.pointerId !== ds.pointerId)) return;
+      acpReviewState.dragSession = null;
+      acpClearReviewDragBox();
+
+      var win = doc.defaultView;
+      var scrollX = win ? (win.scrollX || 0) : 0;
+      var scrollY = win ? (win.scrollY || 0) : 0;
+      var endDocX = e.clientX + scrollX;
+      var endDocY = e.clientY + scrollY;
+      var dx = e.clientX - ds.startClientX;
+      var dy = e.clientY - ds.startClientY;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+
+      var docEl = doc.documentElement;
+      var docW = Math.max(docEl ? docEl.scrollWidth : 0, doc.body ? doc.body.scrollWidth : 0, 1);
+      var docH = Math.max(docEl ? docEl.scrollHeight : 0, doc.body ? doc.body.scrollHeight : 0, 1);
+
+      if (ds.isDraggingRect && ds.allowDragRect) {
+        var left = Math.max(0, Math.min(ds.startDocX, endDocX));
+        var top = Math.max(0, Math.min(ds.startDocY, endDocY));
+        var w = Math.abs(endDocX - ds.startDocX);
+        var h = Math.abs(endDocY - ds.startDocY);
+        if (w >= 10 && h >= 10) {
+          if (acpReviewState.touchRectArmed) acpToggleReviewTouchRectMode();
+          acpOpenComposerForRect(doc, left, top, w, h, docW, docH, ds.targetEl);
+          return;
+        }
+      }
+
+      if (dist < (ds.pointerType === "touch" ? 10 : 6)) {
+        acpOpenComposerForPoint(doc, ds.targetEl, e.clientX, e.clientY, endDocX, endDocY, docW, docH);
+      }
+    }, true);
+
+    doc.addEventListener("keydown", function(e) {
+      if (e.key === "Escape") {
+        if (acpReviewState.composerOpen) {
+          e.preventDefault();
+          acpCancelReviewComposer();
+        } else if (acpReviewState.active) {
+          e.preventDefault();
+          acpSetReviewMode(false);
+        }
+      }
+    }, true);
+  }
+}
+
+function acpRenderReviewDragBox(doc, ds) {
+  var layer = doc.getElementById("acp-review-pin-layer");
+  if (!layer) return;
+  var box = layer.querySelector(".acp-rv-drag-box");
+  if (!box) {
+    box = doc.createElement("div");
+    box.className = "acp-rv-drag-box";
+    box.setAttribute("data-acp-review-ui", "1");
+    layer.appendChild(box);
+  }
+  var left = Math.max(0, Math.min(ds.startDocX, ds.curDocX));
+  var top = Math.max(0, Math.min(ds.startDocY, ds.curDocY));
+  var w = Math.max(2, Math.abs(ds.curDocX - ds.startDocX));
+  var h = Math.max(2, Math.abs(ds.curDocY - ds.startDocY));
+  box.style.left = left + "px";
+  box.style.top = top + "px";
+  box.style.width = w + "px";
+  box.style.height = h + "px";
+}
+
+function acpClearReviewDragBox() {
+  var doc = acpGetReviewIframeDoc();
+  if (!doc) return;
+  var layer = doc.getElementById("acp-review-pin-layer");
+  if (!layer) return;
+  var boxes = layer.querySelectorAll(".acp-rv-drag-box");
+  for (var i = 0; i < boxes.length; i++) {
+    if (boxes[i] && boxes[i].parentNode) boxes[i].parentNode.removeChild(boxes[i]);
+  }
+}
+
+function acpEscapeCssIdent(val) {
+  var s = String(val || "");
+  if (window.CSS && typeof window.CSS.escape === "function") return window.CSS.escape(s);
+  return s.replace(/([^a-zA-Z0-9_-])/g, "\\$1");
+}
+
+function acpBuildRobustCssSelector(el, doc) {
+  if (!el || !doc || el === doc.body || el === doc.documentElement) return "body";
+  try {
+    if (el.id && !/^acp-|^wp-/i.test(el.id)) {
+      var byId = "#" + acpEscapeCssIdent(el.id);
+      if (doc.querySelectorAll(byId).length === 1) return byId;
+    }
+    var slotAttr = el.getAttribute("data-slot");
+    if (slotAttr) {
+      var bySlot = '[data-slot="' + slotAttr.replace(/"/g, '\\"') + '"]';
+      if (doc.querySelectorAll(bySlot).length === 1) return bySlot;
+    }
+    var parts = [];
+    var cur = el;
+    while (cur && cur.nodeType === 1 && cur !== doc.body && cur !== doc.documentElement && parts.length < 6) {
+      var tag = cur.tagName.toLowerCase();
+      var secAttr = cur.getAttribute("data-section-id") || cur.getAttribute("data-section");
+      if (secAttr) {
+        var attrName = cur.hasAttribute("data-section-id") ? "data-section-id" : "data-section";
+        var secSel = tag + "[" + attrName + '="' + secAttr.replace(/"/g, '\\"') + '"]';
+        parts.unshift(secSel);
+        var fullTest = parts.join(" > ");
+        if (doc.querySelectorAll(fullTest).length === 1) return fullTest.slice(0, 600);
+        break;
+      }
+      var idx = 1;
+      var sib = cur.previousElementSibling;
+      while (sib) {
+        if (sib.tagName === cur.tagName) idx++;
+        sib = sib.previousElementSibling;
+      }
+      parts.unshift(tag + ":nth-of-type(" + idx + ")");
+      cur = cur.parentElement;
+    }
+    var built = parts.join(" > ");
+    if (built && doc.querySelector(built) === el) return built.slice(0, 600);
+  } catch (_) {}
+  return (el.tagName ? el.tagName.toLowerCase() : "body");
+}
+
+function acpFindContainingSection(el, doc) {
+  var cur = el;
+  while (cur && cur.nodeType === 1 && cur !== doc.documentElement) {
+    if (cur.hasAttribute("data-section-id") || cur.hasAttribute("data-section")) {
+      return cur;
+    }
+    var tag = cur.tagName.toLowerCase();
+    if (tag === "section" || tag === "header" || tag === "footer" || tag === "main") {
+      return cur;
+    }
+    cur = cur.parentElement;
+  }
+  return doc.body;
+}
+
+function acpClampPct(val) {
+  if (!isFinite(val)) return 0;
+  return Math.max(0, Math.min(100, Math.round(val * 1000) / 1000));
+}
+
+function acpOpenComposerForPoint(doc, targetEl, clientX, clientY, docX, docY, docW, docH) {
+  var anchorEl = (targetEl && targetEl.nodeType === 1 && targetEl !== doc.documentElement) ? targetEl : doc.body;
+  var rect = anchorEl.getBoundingClientRect();
+  var win = doc.defaultView;
+  var sx = win ? (win.scrollX || 0) : 0;
+  var sy = win ? (win.scrollY || 0) : 0;
+  var elDocLeft = rect.left + sx;
+  var elDocTop = rect.top + sy;
+  var relX = rect.width > 1 ? acpClampPct(((docX - elDocLeft) / rect.width) * 100) : 50;
+  var relY = rect.height > 1 ? acpClampPct(((docY - elDocTop) / rect.height) * 100) : 50;
+  var secEl = acpFindContainingSection(anchorEl, doc);
+  var secId = (secEl && (secEl.getAttribute("data-section-id") || secEl.getAttribute("data-section") || secEl.id)) || "";
+  var slotEl = anchorEl.closest ? anchorEl.closest("[data-slot]") : null;
+  var dataSlot = slotEl ? (slotEl.getAttribute("data-slot") || "") : "";
+  var excerpt = (anchorEl.textContent || "").replace(/\s+/g, " ").trim().slice(0, 140);
+
+  acpReviewState.draft = {
+    pin_type: "point",
+    page: acpGetCurrentReviewPageName(),
+    viewport: acpReviewState.viewport || "desktop",
+    css_selector: acpBuildRobustCssSelector(anchorEl, doc),
+    section_id: secId.slice(0, 160),
+    data_slot: dataSlot.slice(0, 160),
+    target_excerpt: excerpt,
+    rel_x: relX,
+    rel_y: relY,
+    rel_w: null,
+    rel_h: null,
+    page_x_pct: acpClampPct((docX / docW) * 100),
+    page_y_pct: acpClampPct((docY / docH) * 100),
+    previewDocX: docX,
+    previewDocY: docY,
+    idempotency_key: acpGenerateReviewIdemKey()
+  };
+  acpOpenReviewComposerUi();
+}
+
+function acpOpenComposerForRect(doc, left, top, w, h, docW, docH, targetEl) {
+  var secEl = acpFindContainingSection(targetEl || doc.body, doc);
+  var sRect = secEl.getBoundingClientRect();
+  var win = doc.defaultView;
+  var sx = win ? (win.scrollX || 0) : 0;
+  var sy = win ? (win.scrollY || 0) : 0;
+  var secLeft = sRect.left + sx;
+  var secTop = sRect.top + sy;
+  var secW = Math.max(sRect.width || 0, docW);
+  var secH = Math.max(sRect.height || 0, 1);
+
+  var relX = acpClampPct(((left - secLeft) / secW) * 100);
+  var relY = acpClampPct(((top - secTop) / secH) * 100);
+  var relW = Math.max(0.5, acpClampPct((w / secW) * 100));
+  var relH = Math.max(0.5, acpClampPct((h / secH) * 100));
+  var secId = (secEl && (secEl.getAttribute("data-section-id") || secEl.getAttribute("data-section") || secEl.id)) || "";
+
+  acpReviewState.draft = {
+    pin_type: "rect",
+    page: acpGetCurrentReviewPageName(),
+    viewport: acpReviewState.viewport || "desktop",
+    css_selector: acpBuildRobustCssSelector(secEl, doc),
+    section_id: secId.slice(0, 160),
+    data_slot: "",
+    target_excerpt: secId ? ("Bereich in Sektion " + secId) : "Markierter Bereich",
+    rel_x: relX,
+    rel_y: relY,
+    rel_w: relW,
+    rel_h: relH,
+    page_x_pct: acpClampPct((left / docW) * 100),
+    page_y_pct: acpClampPct((top / docH) * 100),
+    previewLeft: left,
+    previewTop: top,
+    previewW: w,
+    previewH: h,
+    idempotency_key: acpGenerateReviewIdemKey()
+  };
+  acpOpenReviewComposerUi();
+}
+
+function acpOpenReviewComposerUi() {
+  var comp = document.getElementById("acp-review-composer");
+  if (!comp || !acpReviewState.draft) return;
+  acpReviewState.composerOpen = true;
+  acpReviewState.composerVisibility = acpReviewState.isInternal ? "internal" : "client";
+
+  var tgt = document.getElementById("acp-review-composer-target");
+  if (tgt) {
+    var d = acpReviewState.draft;
+    var kindLbl = (d.pin_type === "rect") ? "Bereich" : "Punkt-Pin";
+    var secTxt = d.section_id ? (" · Sektion: " + d.section_id) : "";
+    var excTxt = d.target_excerpt ? (" · " + d.target_excerpt.slice(0, 60)) : "";
+    tgt.textContent = kindLbl + " (" + d.viewport + ")" + secTxt + excTxt;
+  }
+
+  var visWrap = document.getElementById("acp-review-composer-vis-wrap");
+  if (visWrap) {
+    visWrap.hidden = !acpReviewState.isInternal;
+    acpSetComposerVisibility("internal");
+  }
+
+  var errEl = document.getElementById("acp-review-composer-error");
+  if (errEl) { errEl.hidden = true; errEl.textContent = ""; }
+
+  var ta = document.getElementById("acp-review-comment-input");
+  if (ta) {
+    ta.value = "";
+    if (!ta.getAttribute("data-acp-keybound")) {
+      ta.setAttribute("data-acp-keybound", "1");
+      ta.addEventListener("keydown", function(ev) {
+        if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") {
+          ev.preventDefault();
+          acpSubmitReviewPin();
+        }
+      });
+    }
+  }
+
+  comp.hidden = false;
+  acpSyncReviewOverlaySizeAndPins();
+  setTimeout(function() { if (ta) ta.focus(); }, 30);
+}
+
+function acpSetComposerVisibility(vis) {
+  acpReviewState.composerVisibility = (vis === "client") ? "client" : "internal";
+  var bInt = document.getElementById("acp-review-comp-vis-internal");
+  var bCli = document.getElementById("acp-review-comp-vis-client");
+  if (bInt) bInt.classList.toggle("is-active", acpReviewState.composerVisibility === "internal");
+  if (bCli) bCli.classList.toggle("is-active", acpReviewState.composerVisibility === "client");
+}
+
+function acpCancelReviewComposer() {
+  acpReviewState.composerOpen = false;
+  acpReviewState.draft = null;
+  var comp = document.getElementById("acp-review-composer");
+  if (comp) comp.hidden = true;
+  var errEl = document.getElementById("acp-review-composer-error");
+  if (errEl) { errEl.hidden = true; errEl.textContent = ""; }
+  var ta = document.getElementById("acp-review-comment-input");
+  if (ta) {
+    ta.value = "";
+    try { ta.blur(); } catch (_) {}
+  }
+  acpSyncReviewOverlaySizeAndPins();
+}
+
+function acpSetComposerError(msg) {
+  var errEl = document.getElementById("acp-review-composer-error");
+  if (!errEl) return;
+  if (msg) {
+    errEl.textContent = String(msg);
+    errEl.hidden = false;
+  } else {
+    errEl.textContent = "";
+    errEl.hidden = true;
+  }
+}
+
+function acpSubmitReviewPin() {
+  if (acpReviewState.savingDraft || !acpReviewState.draft || !acpReviewState.siteSlug) return;
+  var ta = document.getElementById("acp-review-comment-input");
+  var comment = ta ? String(ta.value || "").trim() : "";
+  if (!comment) {
+    acpSetComposerError("Bitte gib zuerst deinen Korrekturwunsch ein oder diktiere ihn.");
+    if (ta) ta.focus();
+    return;
+  }
+
+  var saveBtn = document.getElementById("acp-btn-review-save");
+  acpReviewState.savingDraft = true;
+  if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Speichert ..."; }
+  acpSetComposerError("");
+
+  var d = acpReviewState.draft;
+  var payload = {
+    site_slug: acpReviewState.siteSlug,
+    page: d.page,
+    viewport: d.viewport,
+    pin_type: d.pin_type,
+    css_selector: d.css_selector,
+    section_id: d.section_id || null,
+    data_slot: d.data_slot || null,
+    target_excerpt: d.target_excerpt || "",
+    rel_x: d.rel_x,
+    rel_y: d.rel_y,
+    rel_w: d.rel_w,
+    rel_h: d.rel_h,
+    page_x_pct: d.page_x_pct,
+    page_y_pct: d.page_y_pct,
+    comment: comment,
+    visibility: acpReviewState.isInternal ? acpReviewState.composerVisibility : "client",
+    idempotency_key: d.idempotency_key
+  };
+
+  fetch("/api/auth/review-pins", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  })
+    .then(function(res) {
+      return res.json().catch(function() { return {}; }).then(function(body) {
+        return { status: res.status, body: body };
+      });
+    })
+    .then(function(out) {
+      if (out.status === 403 && out.body && out.body.code === "review_pins_disabled") {
+        acpHandleReviewDisabledMidSession();
+        return;
+      }
+      if (out.status === 429) {
+        acpSetComposerError((out.body && out.body.error) || "Zu viele Pins in kurzer Zeit. Dein Text bleibt erhalten – bitte kurz warten.");
+        return;
+      }
+      if (out.status < 200 || out.status >= 300 || !out.body || !out.body.ok || !out.body.pin) {
+        acpSetComposerError((out.body && out.body.error) || "Speichern fehlgeschlagen. Bitte erneut versuchen.");
+        return;
+      }
+      var createdPin = out.body.pin;
+      var exists = acpReviewState.pins.some(function(x) { return x && x.id === createdPin.id; });
+      if (!exists) {
+        acpReviewState.pins.push(createdPin);
+        acpReviewState.pins.sort(function(a, b) { return (a.pin_number || 0) - (b.pin_number || 0); });
+      }
+      acpCancelReviewComposer();
+      acpUpdateReviewCountsUi();
+      acpRenderReviewDrawer();
+      acpSyncReviewOverlaySizeAndPins();
+      acpShowToast("Korrektur-Pin <strong>#" + createdPin.pin_number + "</strong> gespeichert.");
+    })
+    .catch(function() {
+      acpSetComposerError("Netzwerkfehler beim Speichern. Dein Text bleibt erhalten.");
+    })
+    .finally(function() {
+      acpReviewState.savingDraft = false;
+      if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Pin speichern"; }
+    });
+}
+
+function acpHandleReviewDisabledMidSession() {
+  acpReviewState.siteEnabled = false;
+  if (!acpReviewState.isInternal || acpIsLightMode()) {
+    acpReviewState.canShow = false;
+    var btn = document.getElementById("acp-btn-toggle-review-pins");
+    if (btn) btn.hidden = true;
+    acpSetReviewMode(false);
+    acpShowToast("Der Korrektur-Modus wurde für diese Website geschlossen.");
+  }
+}
+
+function acpFetchReviewPins(appendAfterPin) {
+  if (!acpReviewState.siteSlug) return;
+  if (acpReviewState.abortCtrl) {
+    try { acpReviewState.abortCtrl.abort(); } catch (_) {}
+  }
+  var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  acpReviewState.abortCtrl = ctrl;
+  var seq = ++acpReviewState.fetchSeq;
+
+  var url = "/api/auth/review-pins?site=" + encodeURIComponent(acpReviewState.siteSlug) + "&status=all";
+  if (appendAfterPin) {
+    url += "&after_pin=" + encodeURIComponent(String(appendAfterPin));
+  }
+
+  fetch(url, {
+    method: "GET",
+    credentials: "include",
+    signal: ctrl ? ctrl.signal : undefined
+  })
+    .then(function(res) {
+      return res.json().catch(function() { return {}; }).then(function(body) {
+        return { status: res.status, body: body };
+      });
+    })
+    .then(function(out) {
+      if (seq !== acpReviewState.fetchSeq) return;
+      if (out.status === 403 && out.body && out.body.code === "review_pins_disabled") {
+        acpHandleReviewDisabledMidSession();
+        return;
+      }
+      if (out.status < 200 || out.status >= 300 || !out.body || !out.body.ok) {
+        acpShowToast((out.body && out.body.error) || "Korrektur-Pins konnten nicht geladen werden.");
+        return;
+      }
+      var incoming = Array.isArray(out.body.pins) ? out.body.pins : [];
+      if (appendAfterPin) {
+        var seen = {};
+        for (var i = 0; i < acpReviewState.pins.length; i++) seen[acpReviewState.pins[i].id] = true;
+        for (var j = 0; j < incoming.length; j++) {
+          if (!seen[incoming[j].id]) acpReviewState.pins.push(incoming[j]);
+        }
+      } else {
+        acpReviewState.pins = incoming;
+      }
+      acpReviewState.truncated = Boolean(out.body.truncated);
+      acpReviewState.nextAfterPin = out.body.next_after_pin || null;
+
+      var loadWrap = document.getElementById("acp-review-load-more-wrap");
+      if (loadWrap) loadWrap.hidden = !acpReviewState.truncated;
+
+      acpUpdateReviewCountsUi();
+      acpRenderReviewDrawer();
+      acpSyncReviewOverlaySizeAndPins();
+    })
+    .catch(function(err) {
+      if (err && err.name === "AbortError") return;
+    });
+}
+
+function acpLoadMoreReviewPins() {
+  if (acpReviewState.truncated && acpReviewState.nextAfterPin) {
+    acpFetchReviewPins(acpReviewState.nextAfterPin);
+  }
+}
+
+function acpUpdateReviewPinStatus(pin, nextStatus) {
+  if (!pin || acpReviewState.pendingPinIds[pin.id]) return;
+  acpReviewState.pendingPinIds[pin.id] = true;
+  acpRenderReviewDrawer();
+
+  fetch("/api/auth/review-pins/" + encodeURIComponent(pin.id) + "/update", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status: nextStatus })
+  })
+    .then(function(res) {
+      return res.json().catch(function() { return {}; }).then(function(body) {
+        return { status: res.status, body: body };
+      });
+    })
+    .then(function(out) {
+      if (out.status === 403 && out.body && out.body.code === "review_pins_disabled") {
+        acpHandleReviewDisabledMidSession();
+        return;
+      }
+      if (out.status < 200 || out.status >= 300 || !out.body || !out.body.ok || !out.body.pin) {
+        acpShowToast((out.body && out.body.error) || "Status konnte nicht geändert werden.");
+        return;
+      }
+      var updated = out.body.pin;
+      for (var i = 0; i < acpReviewState.pins.length; i++) {
+        if (acpReviewState.pins[i].id === updated.id) {
+          acpReviewState.pins[i] = updated;
+          break;
+        }
+      }
+      acpUpdateReviewCountsUi();
+      acpRenderReviewDrawer();
+      acpSyncReviewOverlaySizeAndPins();
+    })
+    .catch(function() {
+      acpShowToast("Netzwerkfehler beim Aktualisieren.");
+    })
+    .finally(function() {
+      delete acpReviewState.pendingPinIds[pin.id];
+      acpRenderReviewDrawer();
+    });
+}
+
+function acpDeleteReviewPin(pin) {
+  if (!pin || acpReviewState.pendingPinIds[pin.id]) return;
+  if (acpReviewState.confirmDeletePinId !== pin.id) {
+    acpReviewState.confirmDeletePinId = pin.id;
+    acpRenderReviewDrawer();
+    return;
+  }
+  acpReviewState.confirmDeletePinId = null;
+  acpReviewState.pendingPinIds[pin.id] = true;
+  acpRenderReviewDrawer();
+
+  fetch("/api/auth/review-pins/" + encodeURIComponent(pin.id), {
+    method: "DELETE",
+    credentials: "include"
+  })
+    .then(function(res) {
+      return res.json().catch(function() { return {}; }).then(function(body) {
+        return { status: res.status, body: body };
+      });
+    })
+    .then(function(out) {
+      if (out.status === 403 && out.body && out.body.code === "review_pins_disabled") {
+        acpHandleReviewDisabledMidSession();
+        return;
+      }
+      if (out.status < 200 || out.status >= 300 || !out.body || !out.body.ok) {
+        acpShowToast((out.body && out.body.error) || "Pin konnte nicht gelöscht werden.");
+        return;
+      }
+      acpReviewState.pins = acpReviewState.pins.filter(function(x) { return x && x.id !== pin.id; });
+      delete acpReviewState.approxPinIds[pin.id];
+      acpUpdateReviewCountsUi();
+      acpRenderReviewDrawer();
+      acpSyncReviewOverlaySizeAndPins();
+      acpShowToast("Pin <strong>#" + pin.pin_number + "</strong> gelöscht.");
+    })
+    .catch(function() {
+      acpShowToast("Netzwerkfehler beim Löschen.");
+    })
+    .finally(function() {
+      delete acpReviewState.pendingPinIds[pin.id];
+      acpRenderReviewDrawer();
+    });
+}
+
+function acpGetFilteredDrawerPins() {
+  return acpReviewState.pins.filter(function(p) {
+    if (!p) return false;
+    var stMatch = (acpReviewState.statusTab === "resolved") ? (p.status === "resolved") : (p.status !== "resolved");
+    if (!stMatch) return false;
+    if (acpReviewState.isInternal && acpReviewState.visFilter !== "all") {
+      if (p.visibility !== acpReviewState.visFilter) return false;
+    }
+    return true;
+  });
+}
+
+function acpRenderReviewDrawer() {
+  var listEl = document.getElementById("acp-review-drawer-list");
+  if (!listEl) return;
+  while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+
+  var items = acpGetFilteredDrawerPins();
+  if (!items.length) {
+    var emp = document.createElement("div");
+    emp.className = "acp-review-empty";
+    emp.setAttribute("data-acp-light-allowed", "1");
+    emp.textContent = (acpReviewState.statusTab === "resolved")
+      ? "Noch keine erledigten Korrektur-Pins in dieser Ansicht."
+      : "Keine offenen Korrektur-Pins. Klicke direkt auf die Vorschau, um einen Pin zu setzen.";
+    listEl.appendChild(emp);
+    return;
+  }
+
+  for (var i = 0; i < items.length; i++) {
+    (function(pin) {
+      var isRes = (pin.status === "resolved");
+      var isPend = Boolean(acpReviewState.pendingPinIds[pin.id]);
+      var isConfDel = (acpReviewState.confirmDeletePinId === pin.id);
+
+      var card = document.createElement("div");
+      card.className = "acp-review-card" + (isRes ? " is-resolved" : "") + (acpReviewState.highlightedPinId === pin.id ? " is-highlighted" : "");
+      card.setAttribute("data-acp-review-card-id", pin.id);
+      card.setAttribute("data-acp-light-allowed", "1");
+
+      var head = document.createElement("div");
+      head.className = "acp-review-card-head";
+      head.setAttribute("data-acp-light-allowed", "1");
+
+      var numRow = document.createElement("div");
+      numRow.className = "acp-review-card-num-row";
+      numRow.setAttribute("data-acp-light-allowed", "1");
+
+      var numBadge = document.createElement("span");
+      numBadge.className = "acp-review-num-badge";
+      numBadge.setAttribute("data-acp-light-allowed", "1");
+      numBadge.textContent = "#" + String(pin.pin_number);
+      numRow.appendChild(numBadge);
+
+      var pageTag = document.createElement("span");
+      pageTag.className = "acp-review-tag";
+      pageTag.setAttribute("data-acp-light-allowed", "1");
+      pageTag.textContent = String(pin.page || "index.html");
+      numRow.appendChild(pageTag);
+
+      var vpTag = document.createElement("span");
+      vpTag.className = "acp-review-tag";
+      vpTag.setAttribute("data-acp-light-allowed", "1");
+      vpTag.textContent = (pin.viewport === "mobile") ? "Mobile" : "Desktop";
+      numRow.appendChild(vpTag);
+
+      if (acpReviewState.isInternal) {
+        var visTag = document.createElement("span");
+        visTag.className = "acp-review-tag " + (pin.visibility === "internal" ? "is-internal" : "is-client");
+        visTag.setAttribute("data-acp-light-allowed", "1");
+        visTag.textContent = (pin.visibility === "internal") ? "Intern" : "Kunde";
+        numRow.appendChild(visTag);
+      }
+
+      if (acpReviewState.approxPinIds[pin.id]) {
+        var approxTag = document.createElement("span");
+        approxTag.className = "acp-review-tag is-approx";
+        approxTag.setAttribute("data-acp-light-allowed", "1");
+        approxTag.textContent = "Position geschaetzt";
+        numRow.appendChild(approxTag);
+      }
+
+      head.appendChild(numRow);
+      card.appendChild(head);
+
+      var jumpBtn = document.createElement("button");
+      jumpBtn.type = "button";
+      jumpBtn.className = "acp-review-jump-btn";
+      jumpBtn.setAttribute("data-acp-light-allowed", "1");
+      jumpBtn.title = "Im Simulator zu diesem Pin springen";
+      jumpBtn.textContent = String(pin.comment || "");
+      jumpBtn.addEventListener("click", function() { acpJumpToReviewPin(pin); });
+      card.appendChild(jumpBtn);
+
+      var meta = document.createElement("div");
+      meta.className = "acp-review-card-meta";
+      meta.setAttribute("data-acp-light-allowed", "1");
+      var authSpan = document.createElement("span");
+      authSpan.textContent = String(pin.author_email || "");
+      var typeSpan = document.createElement("span");
+      typeSpan.textContent = (pin.pin_type === "rect") ? "Bereich" : "Punkt-Pin";
+      meta.appendChild(authSpan);
+      meta.appendChild(typeSpan);
+      card.appendChild(meta);
+
+      var actions = document.createElement("div");
+      actions.className = "acp-review-card-actions";
+      actions.setAttribute("data-acp-light-allowed", "1");
+
+      var jmpBtn2 = document.createElement("button");
+      jmpBtn2.type = "button";
+      jmpBtn2.className = "acp-review-card-btn";
+      jmpBtn2.setAttribute("data-acp-light-allowed", "1");
+      jmpBtn2.textContent = "Zeigen";
+      jmpBtn2.addEventListener("click", function() { acpJumpToReviewPin(pin); });
+      actions.appendChild(jmpBtn2);
+
+      var resBtn = document.createElement("button");
+      resBtn.type = "button";
+      resBtn.className = "acp-review-card-btn" + (isRes ? "" : " is-resolve");
+      resBtn.setAttribute("data-acp-light-allowed", "1");
+      resBtn.disabled = isPend;
+      resBtn.textContent = isRes ? "Wieder öffnen" : "Erledigen";
+      resBtn.addEventListener("click", function() {
+        acpUpdateReviewPinStatus(pin, isRes ? "open" : "resolved");
+      });
+      actions.appendChild(resBtn);
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "acp-review-card-btn" + (isConfDel ? " is-danger" : "");
+      delBtn.setAttribute("data-acp-light-allowed", "1");
+      delBtn.disabled = isPend;
+      delBtn.textContent = isConfDel ? "Wirklich löschen?" : "Löschen";
+      delBtn.addEventListener("click", function() { acpDeleteReviewPin(pin); });
+      actions.appendChild(delBtn);
+
+      card.appendChild(actions);
+      listEl.appendChild(card);
+    })(items[i]);
+  }
+}
+
+function acpFocusPinCardInDrawer(pinId) {
+  if (!pinId) return;
+  acpReviewState.highlightedPinId = pinId;
+  acpRenderReviewDrawer();
+  var listEl = document.getElementById("acp-review-drawer-list");
+  if (listEl) {
+    var card = listEl.querySelector('[data-acp-review-card-id="' + String(pinId).replace(/"/g, "") + '"]');
+    if (card && typeof card.scrollIntoView === "function") {
+      card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+}
+
+function acpJumpToReviewPin(pin) {
+  if (!pin) return;
+  var targetVp = (pin.viewport === "mobile") ? "mobile" : "desktop";
+  if (acpReviewState.viewport !== targetVp && typeof acpSetSimulatorDevice === "function") {
+    acpSetSimulatorDevice(targetVp);
+  }
+
+  var curPage = acpNormalizeReviewPageCmp(acpGetCurrentReviewPageName());
+  var targetPage = acpNormalizeReviewPageCmp(pin.page);
+  if (curPage !== targetPage && typeof ACP_STELLEN !== "undefined" && Array.isArray(ACP_STELLEN)) {
+    var targetJob = null;
+    for (var i = 0; i < ACP_STELLEN.length; i++) {
+      var jf = acpNormalizeReviewPageCmp(ACP_STELLEN[i].datei);
+      if (jf === targetPage) {
+        targetJob = ACP_STELLEN[i];
+        break;
+      }
+    }
+    if (targetJob && typeof acpSwitchJob === "function") {
+      acpReviewState.pendingJumpPinId = pin.id;
+      acpSwitchJob(targetJob.id);
+      return;
+    }
+  }
+  setTimeout(function() { acpScrollAndPulsePin(pin); }, 90);
+}
+
+function acpScrollAndPulsePin(pin) {
+  var doc = acpGetReviewIframeDoc();
+  if (!doc) return;
+  acpSyncReviewOverlaySizeAndPins();
+  var layer = doc.getElementById("acp-review-pin-layer");
+  if (!layer) return;
+  var marker = layer.querySelector('[data-acp-pin-id="' + String(pin.id).replace(/"/g, "") + '"]');
+  if (marker && typeof marker.scrollIntoView === "function") {
+    marker.scrollIntoView({ behavior: "smooth", block: "center" });
+    marker.classList.add("is-pulsing");
+    setTimeout(function() { marker.classList.remove("is-pulsing"); }, 1800);
+  }
+  acpFocusPinCardInDrawer(pin.id);
+}
+
+function acpResolvePinDocPosition(pin, doc, docW, docH) {
+  var win = doc.defaultView;
+  var sx = win ? (win.scrollX || 0) : 0;
+  var sy = win ? (win.scrollY || 0) : 0;
+  var approx = false;
+  var anchor = null;
+
+  try {
+    if (pin.css_selector) {
+      var el = doc.querySelector(pin.css_selector);
+      if (el) {
+        var r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) anchor = { el: el, rect: r };
+      }
+    }
+    if (!anchor && pin.data_slot) {
+      var elSlot = doc.querySelector('[data-slot="' + String(pin.data_slot).replace(/"/g, '\\"') + '"]');
+      if (elSlot) {
+        var rs = elSlot.getBoundingClientRect();
+        if (rs.width > 0 && rs.height > 0) { anchor = { el: elSlot, rect: rs }; approx = true; }
+      }
+    }
+    if (!anchor && pin.section_id) {
+      var elSec = doc.querySelector('[data-section-id="' + String(pin.section_id).replace(/"/g, '\\"') + '"], [data-section="' + String(pin.section_id).replace(/"/g, '\\"') + '"]') || doc.getElementById(pin.section_id);
+      if (elSec) {
+        var rsec = elSec.getBoundingClientRect();
+        if (rsec.width > 0 && rsec.height > 0) { anchor = { el: elSec, rect: rsec }; approx = true; }
+      }
+    }
+  } catch (_) {}
+
+  if (pin.pin_type === "rect") {
+    if (anchor) {
+      var baseW = Math.max(anchor.rect.width, 1);
+      var baseH = Math.max(anchor.rect.height, 1);
+      return {
+        approx: approx,
+        left: (anchor.rect.left + sx) + (Number(pin.rel_x) / 100) * baseW,
+        top: (anchor.rect.top + sy) + (Number(pin.rel_y) / 100) * baseH,
+        width: Math.max(12, (Number(pin.rel_w || 10) / 100) * baseW),
+        height: Math.max(12, (Number(pin.rel_h || 10) / 100) * baseH)
+      };
+    }
+    return {
+      approx: true,
+      left: (Number(pin.page_x_pct) / 100) * docW,
+      top: (Number(pin.page_y_pct) / 100) * docH,
+      width: Math.max(24, (Number(pin.rel_w || 20) / 100) * docW),
+      height: Math.max(24, (Number(pin.rel_h || 12) / 100) * docH)
+    };
+  }
+
+  if (anchor) {
+    return {
+      approx: approx,
+      left: (anchor.rect.left + sx) + (Number(pin.rel_x) / 100) * anchor.rect.width,
+      top: (anchor.rect.top + sy) + (Number(pin.rel_y) / 100) * anchor.rect.height
+    };
+  }
+  return {
+    approx: true,
+    left: (Number(pin.page_x_pct) / 100) * docW,
+    top: (Number(pin.page_y_pct) / 100) * docH
+  };
+}
+
+function acpSyncReviewOverlaySizeAndPins() {
+  if (!acpReviewState.active) return;
+  var doc = acpGetReviewIframeDoc();
+  if (!doc || !doc.body) return;
+  var layer = doc.getElementById("acp-review-pin-layer");
+  if (!layer) return;
+
+  var docEl = doc.documentElement;
+  var docW = Math.max(docEl ? docEl.scrollWidth : 0, doc.body.scrollWidth || 0, 1);
+  var docH = Math.max(docEl ? docEl.scrollHeight : 0, doc.body.scrollHeight || 0, 1);
+  layer.style.width = docW + "px";
+  layer.style.height = docH + "px";
+
+  while (layer.firstChild) layer.removeChild(layer.firstChild);
+
+  var curPage = acpNormalizeReviewPageCmp(acpGetCurrentReviewPageName());
+  var curVp = acpReviewState.viewport || "desktop";
+  var items = acpGetFilteredDrawerPins();
+  var approxChanged = false;
+
+  for (var i = 0; i < items.length; i++) {
+    var pin = items[i];
+    if (acpNormalizeReviewPageCmp(pin.page) !== curPage) continue;
+    if (pin.viewport !== curVp) continue;
+
+    var pos = acpResolvePinDocPosition(pin, doc, docW, docH);
+    var prevApprox = Boolean(acpReviewState.approxPinIds[pin.id]);
+    if (pos.approx !== prevApprox) {
+      if (pos.approx) acpReviewState.approxPinIds[pin.id] = true;
+      else delete acpReviewState.approxPinIds[pin.id];
+      approxChanged = true;
+    }
+
+    if (pin.pin_type === "rect") {
+      var box = doc.createElement("div");
+      box.className = "acp-rv-rect" + (pin.status === "resolved" ? " is-resolved" : "") + (pin.visibility === "internal" ? " is-internal" : "");
+      box.setAttribute("data-acp-review-ui", "1");
+      box.setAttribute("data-acp-pin-id", pin.id);
+      box.style.left = pos.left + "px";
+      box.style.top = pos.top + "px";
+      box.style.width = pos.width + "px";
+      box.style.height = pos.height + "px";
+
+      var rBadge = doc.createElement("button");
+      rBadge.type = "button";
+      rBadge.className = "acp-rv-rect-badge";
+      rBadge.setAttribute("data-acp-review-ui", "1");
+      rBadge.setAttribute("data-acp-pin-id", pin.id);
+      rBadge.textContent = "#" + String(pin.pin_number);
+      box.appendChild(rBadge);
+      layer.appendChild(box);
+    } else {
+      var marker = doc.createElement("button");
+      marker.type = "button";
+      marker.className = "acp-rv-pin" + (pin.status === "resolved" ? " is-resolved" : "") + (pin.visibility === "internal" ? " is-internal" : "");
+      marker.setAttribute("data-acp-review-ui", "1");
+      marker.setAttribute("data-acp-pin-id", pin.id);
+      marker.style.left = pos.left + "px";
+      marker.style.top = pos.top + "px";
+      marker.textContent = "#" + String(pin.pin_number);
+      layer.appendChild(marker);
+    }
+  }
+
+  if (acpReviewState.composerOpen && acpReviewState.draft && acpNormalizeReviewPageCmp(acpReviewState.draft.page) === curPage) {
+    var d = acpReviewState.draft;
+    if (d.pin_type === "rect") {
+      var dBox = doc.createElement("div");
+      dBox.className = "acp-rv-drag-box";
+      dBox.setAttribute("data-acp-review-ui", "1");
+      dBox.style.left = (d.previewLeft || 0) + "px";
+      dBox.style.top = (d.previewTop || 0) + "px";
+      dBox.style.width = (d.previewW || 40) + "px";
+      dBox.style.height = (d.previewH || 40) + "px";
+      layer.appendChild(dBox);
+    } else {
+      var dPin = doc.createElement("div");
+      dPin.className = "acp-rv-pin is-draft";
+      dPin.setAttribute("data-acp-review-ui", "1");
+      dPin.style.left = (d.previewDocX || 0) + "px";
+      dPin.style.top = (d.previewDocY || 0) + "px";
+      dPin.textContent = "+";
+      layer.appendChild(dPin);
+    }
+  }
+
+  if (approxChanged) {
+    acpRenderReviewDrawer();
+  }
+}
+
+window.addEventListener("resize", function() {
+  if (acpReviewState.active) {
+    acpUpdateReviewTopbarOffset();
+    acpSyncReviewOverlaySizeAndPins();
+  }
+}, { passive: true });
+
+window.acpSetReviewMode = acpSetReviewMode;
+window.acpToggleReviewMode = acpToggleReviewMode;
+window.acpSetReviewStatusTab = acpSetReviewStatusTab;
+window.acpSetReviewVisFilter = acpSetReviewVisFilter;
+window.acpToggleReviewTouchRectMode = acpToggleReviewTouchRectMode;
+window.acpSetComposerVisibility = acpSetComposerVisibility;
+window.acpCancelReviewComposer = acpCancelReviewComposer;
+window.acpSubmitReviewPin = acpSubmitReviewPin;
+window.acpLoadMoreReviewPins = acpLoadMoreReviewPins;
+window.acpSyncReviewModeOnIframe = acpSyncReviewModeOnIframe;
+window.acpSyncReviewOverlaySizeAndPins = acpSyncReviewOverlaySizeAndPins;
 
 </script>
 

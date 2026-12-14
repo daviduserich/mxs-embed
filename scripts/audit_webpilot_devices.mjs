@@ -428,6 +428,25 @@ const COCKPIT_STATES = [
         window.acpCloseDesignVibeModal();
       }
     }
+  },
+  {
+    id: 'state_review_drawer',
+    label: 'review-drawer',
+    activeScopeSelector: '#acp-review-drawer',
+    shouldAudit: () => {
+      const b = document.getElementById('acp-btn-toggle-review-pins');
+      return Boolean(b && window.getComputedStyle(b).display !== 'none');
+    },
+    open: () => {
+      if (typeof window.acpSetReviewMode === 'function') {
+        window.acpSetReviewMode(true);
+      }
+    },
+    close: () => {
+      if (typeof window.acpSetReviewMode === 'function') {
+        window.acpSetReviewMode(false);
+      }
+    }
   }
 ];
 
@@ -627,6 +646,7 @@ async function main() {
 
   for (const relPage of pagesToAudit) {
     const isPartnerPage = (relPage === 'partner/index.html');
+    const isCockpitPage = relPage.endsWith('cockpit.html');
     const mockAuditAgencies = [
       { id: '5dd1c1de-4386-4a8c-9a21-c2e58c388999', slug: 'je-mi', name: 'Je&Mi Agentur' }
     ];
@@ -640,7 +660,14 @@ async function main() {
         effective_role: 'platform_owner',
         variant_group: 'joma',
         variant_status: 'active_favorite',
-        variant_note: 'Mit JOMA am 09.12. besprochen'
+        variant_note: 'Mit JOMA am 09.12. besprochen',
+        review_pins_enabled: true,
+        review_pins_open_count: 2,
+        review_pins_open_client_count: 1,
+        review_pins_open_internal_count: 1,
+        review_pins_counts_unavailable: false,
+        can_use_review_pins: true,
+        can_toggle_review_pins: true
       },
       {
         slug: 'preview-joma',
@@ -680,7 +707,36 @@ async function main() {
         effective_role: 'platform_owner',
         google_reviews_enabled: false,
         google_place_id: null,
-        google_reviews_fetched_at: null
+        google_reviews_fetched_at: null,
+        review_pins_enabled: true,
+        review_pins_open_count: 2,
+        review_pins_open_client_count: 1,
+        review_pins_open_internal_count: 1,
+        review_pins_counts_unavailable: false,
+        can_use_review_pins: true,
+        can_toggle_review_pins: true
+      },
+      {
+        slug: 'preview-her11',
+        display_name: 'Hermann Architektur',
+        agency_id: '5dd1c1de-4386-4a8c-9a21-c2e58c388999',
+        agency_name: 'Magnet-XS',
+        agency_slug: 'magnet-xs',
+        cockpit_mode: 'full',
+        effective_mode: 'full',
+        effective_role: 'platform_owner',
+        google_reviews_enabled: false,
+        google_place_id: null,
+        google_reviews_fetched_at: null,
+        variant_group: 'her11',
+        variant_status: 'active_favorite',
+        review_pins_enabled: false,
+        review_pins_open_count: 2,
+        review_pins_open_client_count: 1,
+        review_pins_open_internal_count: 1,
+        review_pins_counts_unavailable: false,
+        can_use_review_pins: true,
+        can_toggle_review_pins: true
       },
       {
         slug: 'preview-holz-susi-original',
@@ -811,6 +867,120 @@ async function main() {
         body: JSON.stringify({ ok: true, partners: [], jobs: [] })
       });
     };
+    const mockReviewPinsStore = [
+      {
+        id: '11111111-1111-4111-8111-111111111101',
+        pin_number: 1,
+        site_slug: 'preview-her11',
+        page: 'index.html',
+        viewport: 'desktop',
+        pin_type: 'point',
+        css_selector: 'h1',
+        section_id: 'sec-hero',
+        data_slot: null,
+        x_pct: 42.5,
+        y_pct: 36.0,
+        w_pct: null,
+        h_pct: null,
+        comment: 'Headline etwas grösser setzen.',
+        visibility: 'internal',
+        author_role: 'platform_owner',
+        author_email: 'audit@magnet-xs.ch',
+        status: 'open',
+        created_at: '2026-12-14T10:00:00Z'
+      },
+      {
+        id: '11111111-1111-4111-8111-111111111102',
+        pin_number: 2,
+        site_slug: 'preview-her11',
+        page: 'index.html',
+        viewport: 'desktop',
+        pin_type: 'rect',
+        css_selector: 'section',
+        section_id: 'sec-hero',
+        data_slot: null,
+        x_pct: 18.0,
+        y_pct: 22.0,
+        w_pct: 34.0,
+        h_pct: 16.0,
+        comment: 'Bildabstand oben prüfen.',
+        visibility: 'client',
+        author_role: 'client_owner',
+        author_email: 'kunde@her11.ch',
+        status: 'open',
+        created_at: '2026-12-14T10:05:00Z'
+      }
+    ];
+    const mockReviewPinsRoute = async (route) => {
+      const req = route.request();
+      const method = req.method();
+      const urlObj = new URL(req.url());
+      if (method === 'GET') {
+        const siteSlug = urlObj.searchParams.get('site') || 'preview-her11';
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            ok: true,
+            site_slug: siteSlug,
+            review_pins_enabled: true,
+            is_internal_reviewer: true,
+            truncated: false,
+            next_after_pin: null,
+            pins: mockReviewPinsStore
+          })
+        });
+        return;
+      }
+      if (method === 'POST' && !urlObj.pathname.endsWith('/update')) {
+        let payload = {};
+        try { payload = req.postDataJSON() || {}; } catch (_) {}
+        const created = {
+          id: '11111111-1111-4111-8111-111111111' + String(100 + mockReviewPinsStore.length + 1),
+          pin_number: mockReviewPinsStore.length + 1,
+          site_slug: payload.site_slug || 'preview-her11',
+          page: payload.page || 'index.html',
+          viewport: payload.viewport || 'desktop',
+          pin_type: payload.pin_type || 'point',
+          css_selector: payload.css_selector || 'body',
+          section_id: payload.section_id || null,
+          data_slot: payload.data_slot || null,
+          x_pct: typeof payload.x_pct === 'number' ? payload.x_pct : 50,
+          y_pct: typeof payload.y_pct === 'number' ? payload.y_pct : 50,
+          w_pct: payload.w_pct ?? null,
+          h_pct: payload.h_pct ?? null,
+          comment: payload.comment || '',
+          visibility: payload.visibility || 'internal',
+          author_role: 'platform_owner',
+          author_email: 'audit@magnet-xs.ch',
+          status: 'open',
+          created_at: new Date().toISOString()
+        };
+        mockReviewPinsStore.push(created);
+        await route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ ok: true, pin: created }) });
+        return;
+      }
+      if (method === 'POST' && urlObj.pathname.endsWith('/update')) {
+        let payload = {};
+        try { payload = req.postDataJSON() || {}; } catch (_) {}
+        const parts = urlObj.pathname.split('/');
+        const pid = parts[parts.length - 2];
+        const found = mockReviewPinsStore.find((x) => x.id === pid) || mockReviewPinsStore[0];
+        if (found && payload.status) found.status = payload.status;
+        if (found && typeof payload.comment === 'string') found.comment = payload.comment;
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, pin: found }) });
+        return;
+      }
+      if (method === 'DELETE') {
+        const parts = urlObj.pathname.split('/');
+        const pid = parts[parts.length - 1];
+        const idx = mockReviewPinsStore.findIndex((x) => x.id === pid);
+        if (idx >= 0) mockReviewPinsStore.splice(idx, 1);
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) });
+        return;
+      }
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) });
+    };
     const mockGoogleReviewsRoute = async (route) => {
       await route.fulfill({
         status: 200,
@@ -872,7 +1042,12 @@ async function main() {
     if (isPartnerPage) {
       await page.route('**/api/auth/me', mockAuthMeRoute);
       await page.route('**/api/partner/**', mockPartnerApiRoute);
+      await page.route('**/api/auth/review-pins**', mockReviewPinsRoute);
     } else {
+      if (isCockpitPage) {
+        await page.route('**/api/auth/me', mockAuthMeRoute);
+        await page.route('**/api/auth/review-pins**', mockReviewPinsRoute);
+      }
       await page.route('**/api/google-reviews*', mockGoogleReviewsRoute);
     }
     await page.goto(`${baseUrl}/${relPage}`, { waitUntil: 'networkidle' });
@@ -1088,6 +1263,7 @@ async function main() {
       });
       await page.unroute('**/api/auth/me', mockAuthMeRoute);
       await page.unroute('**/api/partner/**', mockPartnerApiRoute);
+      await page.unroute('**/api/auth/review-pins**', mockReviewPinsRoute);
     }
 
     if (!isPartnerPage) {
@@ -1112,7 +1288,7 @@ async function main() {
               await Promise.all(imgs.map(im => im.complete ? Promise.resolve() : new Promise(r => { im.onload = r; im.onerror = r; setTimeout(r, 800); })));
             });
           }
-          await page.waitForTimeout(state.id === 'state_sections_modal' ? 280 : 120);
+          await page.waitForTimeout((state.id === 'state_sections_modal' || state.id === 'state_review_drawer') ? 280 : 120);
 
           if (screenshotDir && (zone.width === 1440 || zone.width === 375)) {
             fs.mkdirSync(screenshotDir, { recursive: true });
@@ -1132,6 +1308,8 @@ async function main() {
           await page.waitForTimeout(60);
         }
       }
+      await page.unroute('**/api/auth/me', mockAuthMeRoute);
+      await page.unroute('**/api/auth/review-pins**', mockReviewPinsRoute);
     }
 
     // 4. 300px Embed-Schlauch Check (?embed=true) fuer Live-Karriere-Widgets
