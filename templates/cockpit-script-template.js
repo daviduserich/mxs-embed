@@ -614,6 +614,8 @@ document.addEventListener("keydown", function(e) {
     if (dm && dm.classList.contains("is-open")) acpToggleDirectoryModal();
     var hm = document.getElementById("acp-help-modal");
     if (hm && hm.classList.contains("is-open")) acpToggleHelpModal();
+    var mm = document.getElementById("acp-modules-modal");
+    if (mm && mm.classList.contains("is-open")) acpCloseModulesModal();
     var lm = document.getElementById("acp-log-modal");
     if (lm && lm.classList.contains("is-open")) acpToggleLogModal();
     var dvm = document.getElementById("designVibeModal");
@@ -1182,6 +1184,336 @@ function acpToggleHelpModal() {
   if (!modal) return;
   modal.classList.toggle("is-open");
   acpUpdateBodyModalClass();
+}
+
+// -------------------------------------------------------
+// [1b] FASTSITE MODULE & ERWEITERUNGEN (READ-ONLY)
+// -------------------------------------------------------
+var acpAuthBootGen = 0;
+if (typeof window !== "undefined" && !window.WP_AUTH_STATE) {
+  window.WP_AUTH_STATE = "loading";
+}
+
+var ACP_STUDIO_MODULES = [
+  {
+    key: "google_reviews",
+    siteField: "google_reviews_enabled",
+    fetchedField: "google_reviews_fetched_at",
+    title: "Google-Bewertungen (Live-Sync)",
+    category: "Vertrauen & Sichtbarkeit",
+    description: "Zeigt Ihre verifizierten Google-Kundenbewertungen direkt auf Ihrer Website im passenden Design und weckt sofort Vertrauen bei neuen Besuchern.",
+    benefits: [
+      "Automatischer 48-Stunden-Abgleich über unsere eigene Domain, ohne dass Sie etwas pflegen müssen.",
+      "100 % Schweizer Datenschutz (nDSG): Besucher-Browser senden keine direkten Anfragen an Google-Server.",
+      "Saubere Einbindung in die bestehenden Sektionen Ihrer Website inklusive direktem Link zu Ihrem Google-Profil."
+    ]
+  }
+];
+
+function acpIsWebsiteStudioFlag() {
+  if (typeof document !== "undefined") {
+    if (document.documentElement && document.documentElement.classList.contains("acp-website-studio")) return true;
+    if (document.body && document.body.classList.contains("acp-website-studio")) return true;
+  }
+  if (typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE) {
+    if (ACP_CLIENT_PROFILE.is_website_studio) return true;
+    var st = String(ACP_CLIENT_PROFILE.studio_title || "");
+    if (st.indexOf("FASTSITE") !== -1 || st.indexOf("WEBPILOT") !== -1) return true;
+  }
+  return false;
+}
+
+function acpNormalizeSiteMatchKey(slugVal) {
+  return String(slugVal || "")
+    .trim()
+    .toLowerCase()
+    .replace(/^preview-/, "")
+    .replace(/-(?:vollversion|vv|v1|v2)$/, "");
+}
+
+function acpResolveMatchedAuthSite(me) {
+  if (!me || !Array.isArray(me.sites) || !me.sites.length) return null;
+  var curRaw = "";
+  if (typeof acpResolveActiveClientSlug === "function") {
+    curRaw = acpResolveActiveClientSlug() || "";
+  }
+  if (!curRaw && typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE && ACP_CLIENT_PROFILE.slug) {
+    curRaw = String(ACP_CLIENT_PROFILE.slug);
+  }
+  if (!curRaw && typeof window !== "undefined" && window.location && window.location.pathname) {
+    curRaw = window.location.pathname.split("/")[1] || "";
+  }
+  var curLower = String(curRaw || "").trim().toLowerCase();
+  if (!curLower) return null;
+
+  for (var i = 0; i < me.sites.length; i++) {
+    var s1 = me.sites[i];
+    if (s1 && String(s1.slug || "").trim().toLowerCase() === curLower) {
+      return s1;
+    }
+  }
+  var normCur = acpNormalizeSiteMatchKey(curLower);
+  if (!normCur) return null;
+  for (var j = 0; j < me.sites.length; j++) {
+    var s2 = me.sites[j];
+    if (s2 && acpNormalizeSiteMatchKey(s2.slug) === normCur) {
+      return s2;
+    }
+  }
+  return null;
+}
+
+function acpFormatModuleChDate(isoStr) {
+  if (!isoStr) return "";
+  var norm = String(isoStr)
+    .trim()
+    .replace(/^(\d{4}-\d{2}-\d{2})\s+/, "$1T")
+    .replace(/([+-]\d{2})$/, "$1:00");
+  var d = new Date(norm);
+  if (isNaN(d.getTime())) return "";
+  try {
+    if (typeof Intl !== "undefined" && typeof Intl.DateTimeFormat === "function") {
+      var fmt = new Intl.DateTimeFormat("de-CH", {
+        timeZone: "Europe/Zurich",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+      var parts = fmt.formatToParts(d);
+      var map = {};
+      for (var i = 0; i < parts.length; i++) {
+        map[parts[i].type] = parts[i].value;
+      }
+      if (map.day && map.month && map.year && map.hour && map.minute) {
+        return map.day + "." + map.month + "." + map.year + ", " + map.hour + ":" + map.minute + " Uhr";
+      }
+    }
+  } catch (e) {}
+  var pad = function(n) { return n < 10 ? "0" + n : String(n); };
+  return pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "." + d.getFullYear() + ", " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + " Uhr";
+}
+
+function acpResolvePartnerStudioUrl() {
+  if (typeof window !== "undefined" && window.location) {
+    var host = String(window.location.hostname || "").toLowerCase();
+    var proto = String(window.location.protocol || "").toLowerCase();
+    if ((proto === "https:" || proto === "http:") &&
+        (host === "vorschau.fastsite.ch" || host === "fastsite.ch" || host.slice(-14) === ".pages.dev")) {
+      return window.location.origin + "/partner/";
+    }
+  }
+  return "https://vorschau.fastsite.ch/partner/";
+}
+
+function acpMakeLightEl(tag, className, textVal) {
+  var el = document.createElement(tag);
+  el.setAttribute("data-acp-light-allowed", "1");
+  if (className) el.className = className;
+  if (typeof textVal === "string") el.textContent = textVal;
+  return el;
+}
+
+function acpMakeModuleStarSvg() {
+  var ns = "http://www.w3.org/2000/svg";
+  var svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("width", "18");
+  svg.setAttribute("height", "18");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("data-acp-light-allowed", "1");
+  var poly = document.createElementNS(ns, "polygon");
+  poly.setAttribute("points", "12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2");
+  poly.setAttribute("data-acp-light-allowed", "1");
+  svg.appendChild(poly);
+  return svg;
+}
+
+function acpRenderModulesModal() {
+  var btn = document.getElementById("acp-btn-open-modules");
+  var pill = document.getElementById("acp-modules-btn-pill");
+  var list = document.getElementById("acp-modules-list");
+  var isWebsite = acpIsWebsiteStudioFlag();
+
+  if (!isWebsite) {
+    if (btn) btn.style.setProperty("display", "none", "important");
+    acpCloseModulesModal();
+    return;
+  }
+  if (btn) btn.style.removeProperty("display");
+
+  var authState = (typeof window !== "undefined" && window.WP_AUTH_STATE) ? window.WP_AUTH_STATE : "loading";
+  var me = (typeof window !== "undefined" && window.WP_AUTH_ME) ? window.WP_AUTH_ME : null;
+  var matchedSite = (authState === "ok" && me) ? acpResolveMatchedAuthSite(me) : null;
+
+  var isEnabled = !!(matchedSite && matchedSite.google_reviews_enabled === true);
+  if (btn) {
+    btn.classList.toggle("is-module-active", authState === "ok" && matchedSite !== null && isEnabled);
+  }
+  if (pill) {
+    if (authState === "ok" && matchedSite) {
+      pill.hidden = false;
+      pill.textContent = isEnabled ? "Aktiv" : "Buchbar";
+      pill.className = "acp-modules-pill " + (isEnabled ? "is-active" : "is-bookable");
+    } else {
+      pill.hidden = true;
+      pill.textContent = "";
+      pill.className = "acp-modules-pill";
+    }
+  }
+
+  if (!list) return;
+  while (list.firstChild) list.removeChild(list.firstChild);
+
+  if (authState === "loading") {
+    var loadCard = acpMakeLightEl("div", "acp-module-card");
+    var loadHead = acpMakeLightEl("div", "acp-module-card-head");
+    var loadTitleRow = acpMakeLightEl("div", "acp-module-title-row");
+    var loadIcon = acpMakeLightEl("div", "acp-module-icon");
+    loadIcon.appendChild(acpMakeModuleStarSvg());
+    var loadTitles = acpMakeLightEl("div");
+    loadTitles.appendChild(acpMakeLightEl("div", "acp-module-category", "FASTSITE MODULE"));
+    loadTitles.appendChild(acpMakeLightEl("h4", "acp-module-title", "Modulstatus wird geladen ..."));
+    loadTitleRow.appendChild(loadIcon);
+    loadTitleRow.appendChild(loadTitles);
+    loadHead.appendChild(loadTitleRow);
+    loadHead.appendChild(acpMakeLightEl("span", "acp-module-badge is-muted", "Wird geprüft"));
+    loadCard.appendChild(loadHead);
+    loadCard.appendChild(acpMakeLightEl("p", "acp-module-desc", "Einen Moment bitte, der aktuelle Aktivierungsstatus Ihrer Website-Module wird geladen."));
+    list.appendChild(loadCard);
+    return;
+  }
+
+  if (authState !== "ok" || !matchedSite) {
+    var errCard = acpMakeLightEl("div", "acp-module-card");
+    var errHead = acpMakeLightEl("div", "acp-module-card-head");
+    var errTitleRow = acpMakeLightEl("div", "acp-module-title-row");
+    var errIcon = acpMakeLightEl("div", "acp-module-icon");
+    errIcon.appendChild(acpMakeModuleStarSvg());
+    var errTitles = acpMakeLightEl("div");
+    errTitles.appendChild(acpMakeLightEl("div", "acp-module-category", "STATUS NICHT VERFÜGBAR"));
+    errTitles.appendChild(acpMakeLightEl("h4", "acp-module-title", "Modulstatus derzeit nicht verfügbar"));
+    errTitleRow.appendChild(errIcon);
+    errTitleRow.appendChild(errTitles);
+    errHead.appendChild(errTitleRow);
+    errHead.appendChild(acpMakeLightEl("span", "acp-module-badge is-muted", "Nicht verbunden"));
+    errCard.appendChild(errHead);
+    errCard.appendChild(acpMakeLightEl("div", "acp-module-info-box", "Modulstatus derzeit nicht verfügbar. Bitte melden Sie sich neu an oder wenden Sie sich an Ihren FastSite-Partner."));
+    list.appendChild(errCard);
+    return;
+  }
+
+  var partnerName = (matchedSite.agency_name && String(matchedSite.agency_name).trim()) ? String(matchedSite.agency_name).trim() : "Ihren FastSite-Partner";
+  var effRole = String((matchedSite && matchedSite.effective_role) || (me && me.highest_role) || "");
+  var isPartnerManager = (effRole === "platform_owner" || effRole === "agency_owner");
+  var partnerUrl = acpResolvePartnerStudioUrl();
+
+  for (var mIdx = 0; mIdx < ACP_STUDIO_MODULES.length; mIdx++) {
+    var mod = ACP_STUDIO_MODULES[mIdx];
+    var modActive = matchedSite[mod.siteField] === true;
+    var card = acpMakeLightEl("div", "acp-module-card" + (modActive ? " is-active" : ""));
+
+    var head = acpMakeLightEl("div", "acp-module-card-head");
+    var titleRow = acpMakeLightEl("div", "acp-module-title-row");
+    var iconBox = acpMakeLightEl("div", "acp-module-icon");
+    iconBox.appendChild(acpMakeModuleStarSvg());
+    var titleWrap = acpMakeLightEl("div");
+    titleWrap.appendChild(acpMakeLightEl("div", "acp-module-category", mod.category));
+    titleWrap.appendChild(acpMakeLightEl("h4", "acp-module-title", mod.title));
+    titleRow.appendChild(iconBox);
+    titleRow.appendChild(titleWrap);
+    head.appendChild(titleRow);
+    head.appendChild(acpMakeLightEl("span", "acp-module-badge " + (modActive ? "is-active" : "is-bookable"), modActive ? "Aktiv" : "Buchbar"));
+    card.appendChild(head);
+
+    card.appendChild(acpMakeLightEl("p", "acp-module-desc", mod.description));
+
+    var ul = acpMakeLightEl("ul", "acp-module-benefits");
+    for (var b = 0; b < mod.benefits.length; b++) {
+      ul.appendChild(acpMakeLightEl("li", "", mod.benefits[b]));
+    }
+    card.appendChild(ul);
+
+    if (modActive) {
+      var meta = acpMakeLightEl("div", "acp-module-meta");
+      var m1 = acpMakeLightEl("div", "acp-module-meta-item");
+      m1.appendChild(acpMakeLightEl("strong", "", "Status: "));
+      m1.appendChild(document.createTextNode("Aktiv"));
+      meta.appendChild(m1);
+
+      var formattedDate = acpFormatModuleChDate(matchedSite[mod.fetchedField]);
+      var m2 = acpMakeLightEl("div", "acp-module-meta-item");
+      m2.appendChild(acpMakeLightEl("strong", "", "Letzte Aktualisierung: "));
+      m2.appendChild(document.createTextNode(formattedDate || "Wird automatisch beim nächsten Abruf synchronisiert"));
+      meta.appendChild(m2);
+
+      var m3 = acpMakeLightEl("div", "acp-module-meta-item");
+      m3.appendChild(acpMakeLightEl("strong", "", "Betreut durch: "));
+      m3.appendChild(document.createTextNode(partnerName));
+      meta.appendChild(m3);
+      card.appendChild(meta);
+
+      if (isPartnerManager) {
+        var mgrRow = acpMakeLightEl("div", "acp-module-upsell");
+        mgrRow.appendChild(acpMakeLightEl("p", "acp-module-upsell-note", "Dieses Modul ist für Ihre Website freigeschaltet. Place ID und Aktivierung verwalten Sie zentral im Partner-Studio."));
+        var mgrLink = acpMakeLightEl("a", "acp-module-cta", "Im Partner-Studio verwalten");
+        mgrLink.href = partnerUrl;
+        mgrLink.target = "_blank";
+        mgrLink.rel = "noopener noreferrer";
+        mgrRow.appendChild(mgrLink);
+        card.appendChild(mgrRow);
+      } else {
+        card.appendChild(acpMakeLightEl("div", "acp-module-info-box", "Dieses Modul ist aktiv und hält Ihre Google-Bewertungen automatisch aktuell. Für Anpassungen wenden Sie sich direkt an " + partnerName + "."));
+      }
+    } else {
+      var upsell = acpMakeLightEl("div", "acp-module-upsell");
+      upsell.appendChild(acpMakeLightEl("p", "acp-module-upsell-note", "Möchten Sie dieses Modul für Ihre Website freischalten? Wenden Sie sich direkt an " + partnerName + " – die Einrichtung dauert nur wenige Minuten."));
+      if (isPartnerManager) {
+        var actLink = acpMakeLightEl("a", "acp-module-cta", "Im Partner-Studio aktivieren");
+        actLink.href = partnerUrl;
+        actLink.target = "_blank";
+        actLink.rel = "noopener noreferrer";
+        upsell.appendChild(actLink);
+      }
+      card.appendChild(upsell);
+    }
+
+    list.appendChild(card);
+  }
+}
+
+function acpOpenModulesModal() {
+  if (!acpIsWebsiteStudioFlag()) return;
+  acpRenderModulesModal();
+  var modal = document.getElementById("acp-modules-modal");
+  if (!modal) return;
+  modal.classList.add("is-open");
+  acpUpdateBodyModalClass();
+}
+
+function acpCloseModulesModal() {
+  var modal = document.getElementById("acp-modules-modal");
+  if (!modal) return;
+  modal.classList.remove("is-open");
+  acpUpdateBodyModalClass();
+}
+
+function acpToggleModulesModal() {
+  if (!acpIsWebsiteStudioFlag()) return;
+  var modal = document.getElementById("acp-modules-modal");
+  if (!modal) return;
+  if (modal.classList.contains("is-open")) {
+    acpCloseModulesModal();
+  } else {
+    acpOpenModulesModal();
+  }
 }
 
 // -------------------------------------------------------
@@ -3484,6 +3816,7 @@ function checkEnvironmentAndRender() {
       onlineBtn.title = "Online-Cockpit auf embed.magnet-xs.ch öffnen";
     }
   }
+  if (typeof acpRenderModulesModal === "function") acpRenderModulesModal();
 }
 
 function setupActiveJobAndRender() {
@@ -12219,9 +12552,14 @@ window.wpRenderArchivedVariantBanner = wpRenderArchivedVariantBanner;
 window.wpDismissArchivedBanner = wpDismissArchivedBanner;
 
 function acpBootstrapAuthSession() {
+  var bootGen = ++acpAuthBootGen;
+  window.WP_AUTH_STATE = "loading";
+  if (typeof acpRenderModulesModal === "function") acpRenderModulesModal();
   fetch("/api/auth/me", { method: "GET", credentials: "include" })
     .then(function(res) {
+      if (bootGen !== acpAuthBootGen) return null;
       if (res.status !== 200) {
+        window.WP_AUTH_STATE = "error";
         if (window.location.protocol === "https:") {
           acpShowReauthBanner("Bitte im Studio anmelden, um Änderungen zu speichern.");
         }
@@ -12230,8 +12568,15 @@ function acpBootstrapAuthSession() {
       return res.json();
     })
     .then(function(me) {
-      if (!me || !me.authenticated) return;
+      if (bootGen !== acpAuthBootGen) return;
+      if (!me || !me.authenticated) {
+        window.WP_AUTH_STATE = "error";
+        if (typeof acpRenderModulesModal === "function") acpRenderModulesModal();
+        return;
+      }
       window.WP_AUTH_ME = me;
+      window.WP_AUTH_STATE = "ok";
+      if (typeof acpRenderModulesModal === "function") acpRenderModulesModal();
 
       // Serverseitiger Modus-Lock (full vs light) pro Site (2-stufiges Matching)
       var curSlug = ((typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.slug) ? ACP_CLIENT_PROFILE.slug : (window.location.pathname.split("/")[1] || "")).toLowerCase();
@@ -12371,7 +12716,11 @@ function acpBootstrapAuthSession() {
       }
       if (typeof acpSyncInlineDockPosition === "function") acpSyncInlineDockPosition();
     })
-    .catch(function() {})
+    .catch(function() {
+      if (bootGen !== acpAuthBootGen) return;
+      window.WP_AUTH_STATE = "error";
+      if (typeof acpRenderModulesModal === "function") acpRenderModulesModal();
+    })
     .finally(function() {
       document.documentElement.classList.remove("acp-auth-resolving");
       if (typeof acpSyncInlineDockPosition === "function") acpSyncInlineDockPosition();

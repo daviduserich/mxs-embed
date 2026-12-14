@@ -390,6 +390,29 @@ const COCKPIT_STATES = [
     }
   },
   {
+    id: 'state_modules_modal',
+    label: 'modules-modal',
+    activeScopeSelector: '#acp-modules-modal',
+    shouldAudit: () => {
+      const btn = document.getElementById('acp-btn-open-modules');
+      return Boolean(btn && window.getComputedStyle(btn).display !== 'none');
+    },
+    open: () => {
+      const btn = document.getElementById('acp-btn-open-modules');
+      const m = document.getElementById('acp-modules-modal');
+      if (m && !m.classList.contains('is-open')) {
+        if (btn && window.getComputedStyle(btn).display !== 'none') btn.click();
+        else if (typeof window.acpOpenModulesModal === 'function') window.acpOpenModulesModal();
+      }
+    },
+    close: () => {
+      const m = document.getElementById('acp-modules-modal');
+      if (m && m.classList.contains('is-open') && typeof window.acpCloseModulesModal === 'function') {
+        window.acpCloseModulesModal();
+      }
+    }
+  },
+  {
     id: 'state_design_vibe_modal',
     label: 'design-vibe-modal',
     activeScopeSelector: '#designVibeModal',
@@ -634,20 +657,43 @@ async function main() {
         slug: 'preview-joma-original',
         display_name: 'JOMA Solar GmbH (1:1 Original)',
         agency_id: '5dd1c1de-4386-4a8c-9a21-c2e58c388999',
+        agency_name: 'Magnet-XS',
+        agency_slug: 'magnet-xs',
         cockpit_mode: 'full',
         effective_mode: 'full',
         effective_role: 'platform_owner',
+        google_reviews_enabled: true,
+        google_place_id: 'ChIJnyPuNjAVkEcR5j5cxVLNnJc',
+        google_reviews_fetched_at: '2026-12-13T22:15:00+00:00',
         variant_group: 'joma',
         variant_status: 'archived',
         variant_note: 'Alte 1:1 Original-Fassung'
       },
       {
-        slug: 'preview-holz-susi-original',
-        display_name: 'Holz-Susi GmbH (1:1 Original)',
-        agency_id: '5dd1c1de-4386-4a8c-9a21-c2e58c388999',
+        slug: 'preview-holz-susi',
+        display_name: 'Holz-Susi GmbH',
+        agency_id: '11111111-1111-1111-1111-111111111111',
+        agency_name: 'Je&Mi Agentur',
+        agency_slug: 'je-mi',
         cockpit_mode: 'full',
         effective_mode: 'full',
         effective_role: 'platform_owner',
+        google_reviews_enabled: false,
+        google_place_id: null,
+        google_reviews_fetched_at: null
+      },
+      {
+        slug: 'preview-holz-susi-original',
+        display_name: 'Holz-Susi GmbH (1:1 Original)',
+        agency_id: '5dd1c1de-4386-4a8c-9a21-c2e58c388999',
+        agency_name: 'Magnet-XS',
+        agency_slug: 'magnet-xs',
+        cockpit_mode: 'full',
+        effective_mode: 'full',
+        effective_role: 'platform_owner',
+        google_reviews_enabled: false,
+        google_place_id: null,
+        google_reviews_fetched_at: null,
         variant_group: 'holz-susi',
         variant_status: 'active_favorite',
         variant_note: 'Live unter holz-susi.ch',

@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Herzensarbeit · Anne-Katrin Koch (Zeigeversion) · FastSite Studio · v4.3.3</title>
+<title>Herzensarbeit · Anne-Katrin Koch (Zeigeversion) · FastSite Studio · v4.3.4</title>
 <meta name="description" content="Herzensarbeit · Anne-Katrin Koch (Zeigeversion) · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="Herzensarbeit · Anne-Katrin Koch (Zeigeversion) · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -4415,6 +4415,250 @@ body {
 }
 
 
+/* FASTSITE MODULE & ERWEITERUNGEN (#UI-01, #UI-14, #UI-23) */
+#acp-btn-open-modules {
+  display: none !important;
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+html.acp-website-studio #acp-btn-open-modules,
+body.acp-website-studio #acp-btn-open-modules {
+  display: inline-flex !important;
+}
+.acp-nav-btn-modules.is-module-active {
+  border-color: rgba(16, 185, 129, 0.32) !important;
+  background: rgba(16, 185, 129, 0.08) !important;
+}
+.acp-nav-btn-modules.is-module-active:hover {
+  border-color: rgba(16, 185, 129, 0.5) !important;
+  background: rgba(16, 185, 129, 0.14) !important;
+}
+.acp-modules-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 2px 6px !important;
+  border-radius: 4px !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0.2px !important;
+}
+.acp-modules-pill[hidden] {
+  display: none !important;
+}
+.acp-modules-pill.is-active {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border: 1px solid rgba(16, 185, 129, 0.35) !important;
+  color: #34d399 !important;
+}
+.acp-modules-pill.is-bookable {
+  background: rgba(240, 133, 45, 0.14) !important;
+  border: 1px solid rgba(240, 133, 45, 0.35) !important;
+  color: #ffa858 !important;
+}
+.acp-modules-pill.is-muted {
+  background: rgba(148, 163, 184, 0.12) !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  color: #cbd5e1 !important;
+}
+#acp-modules-modal .acp-modal-body {
+  width: 100% !important;
+  max-width: 920px !important;
+  margin: 0 auto !important;
+  padding: 32px 32px 100px 32px !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 18px !important;
+}
+.acp-modules-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  overflow: visible !important;
+}
+.acp-module-card {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 8px !important;
+  padding: 20px 22px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+}
+.acp-module-card.is-active {
+  border-color: rgba(16, 185, 129, 0.28) !important;
+  background: rgba(16, 185, 129, 0.04) !important;
+}
+.acp-module-card-head {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  flex-wrap: wrap !important;
+}
+.acp-module-title-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+}
+.acp-module-icon {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 8px !important;
+  background: rgba(240, 133, 45, 0.12) !important;
+  border: 1px solid rgba(240, 133, 45, 0.28) !important;
+  color: #ffa858 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+.acp-module-card.is-active .acp-module-icon {
+  background: rgba(16, 185, 129, 0.12) !important;
+  border-color: rgba(16, 185, 129, 0.3) !important;
+  color: #34d399 !important;
+}
+.acp-module-title {
+  margin: 0 !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  line-height: 1.3 !important;
+}
+.acp-module-category {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #94a3b8 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.4px !important;
+}
+.acp-module-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 4px 10px !important;
+  border-radius: 4px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+}
+.acp-module-badge.is-active {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border: 1px solid rgba(16, 185, 129, 0.35) !important;
+  color: #34d399 !important;
+}
+.acp-module-badge.is-bookable {
+  background: rgba(240, 133, 45, 0.14) !important;
+  border: 1px solid rgba(240, 133, 45, 0.35) !important;
+  color: #ffa858 !important;
+}
+.acp-module-badge.is-muted {
+  background: rgba(148, 163, 184, 0.1) !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  color: #cbd5e1 !important;
+}
+.acp-module-desc {
+  margin: 0 !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  color: #cbd5e1 !important;
+}
+.acp-module-benefits {
+  margin: 0 !important;
+  padding-left: 18px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: #94a3b8 !important;
+}
+.acp-module-meta {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px 16px !important;
+  padding: 10px 12px !important;
+  background: rgba(0, 0, 0, 0.28) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  color: #cbd5e1 !important;
+}
+.acp-module-meta-item strong {
+  color: #f8fafc !important;
+  font-weight: 700 !important;
+}
+.acp-module-upsell {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  flex-wrap: wrap !important;
+  padding: 12px 14px !important;
+  background: rgba(240, 133, 45, 0.08) !important;
+  border: 1px solid rgba(240, 133, 45, 0.25) !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: #f8fafc !important;
+}
+.acp-module-upsell-note {
+  margin: 0 !important;
+  flex: 1 1 260px !important;
+  color: #e2e8f0 !important;
+}
+.acp-module-cta {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  padding: 8px 14px !important;
+  border-radius: 8px !important;
+  background: #f0852d !important;
+  border: 1px solid #f0852d !important;
+  color: #0b0f17 !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  transition: opacity 0.15s ease !important;
+}
+.acp-module-cta:hover {
+  opacity: 0.92 !important;
+}
+.acp-module-info-box {
+  padding: 12px 14px !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 8px !important;
+  font-size: 12.5px !important;
+  line-height: 1.55 !important;
+  color: #94a3b8 !important;
+}
+@media (max-width: 768px) {
+  #acp-modules-modal .acp-modal-body {
+    padding: 16px 14px 80px 14px !important;
+  }
+  .acp-module-card {
+    padding: 16px !important;
+  }
+  .acp-module-cta,
+  #acp-modules-modal .acp-btn-close,
+  #acp-btn-open-modules {
+    min-height: 44px !important;
+  }
+  .acp-module-cta {
+    width: 100% !important;
+  }
+}
+
 /* PAKET A: ZEITREISE & 1-KLICK-WIEDERHERSTELLUNG (#UI-01, #UI-13) */
 #acp-btn-open-history.is-role-hidden {
   display: none !important;
@@ -5351,8 +5595,8 @@ body.acp-dock-open #acp-draft-widget {
     margin-bottom: 0 !important;
   }
   #acp-replace-code-input {
-    height: 76px !important;
-    min-height: 70px !important;
+    height: 50px !important;
+    min-height: 48px !important;
     padding: 8px 10px !important;
   }
   #acp-new-sec-code-input {
@@ -7360,7 +7604,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.3.3">v4.3.3</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.3.4">v4.3.4</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -7383,6 +7627,12 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           </div>
         </div>
       </div>
+
+      <button type="button" class="acp-nav-btn acp-nav-btn-modules" id="acp-btn-open-modules" data-acp-light-allowed="1" onclick="acpToggleModulesModal()" title="Aktive und buchbare Studio-Module anzeigen">
+        <span class="nav-icon" data-acp-light-allowed="1" style="display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-acp-light-allowed="1"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
+        <span class="nav-label" data-acp-light-allowed="1">Module</span>
+        <span class="acp-modules-pill" id="acp-modules-btn-pill" data-acp-light-allowed="1" hidden></span>
+      </button>
 
       <div class="acp-live-badge-wrap" id="acp-live-badge-wrap"></div>
       <div class="acp-light-mode-hint-badge" id="acp-light-mode-hint-badge">
@@ -8646,6 +8896,30 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
 </div>
 
 <!-- ======================================================= -->
+<!-- MODAL: MODULE & ERWEITERUNGEN                           -->
+<!-- ======================================================= -->
+<div id="acp-modules-modal" class="acp-modal-backdrop" data-acp-light-allowed="1" role="dialog" aria-modal="true" aria-labelledby="acp-modules-modal-heading" onclick="if(event.target===this)acpToggleModulesModal()">
+  <div class="acp-modal" data-acp-light-allowed="1">
+    <div class="acp-modal-head" data-acp-light-allowed="1">
+      <div data-acp-light-allowed="1">
+        <div class="acp-modal-kicker" data-acp-light-allowed="1">FASTSITE STUDIO · MODULE &amp; ERWEITERUNGEN</div>
+        <h3 class="acp-modal-heading" id="acp-modules-modal-heading" data-acp-light-allowed="1">Module &amp; Erweiterungen</h3>
+        <p class="acp-modal-subdesc" id="acp-modules-modal-subdesc" data-acp-light-allowed="1">Übersicht über aktive und buchbare Funktionen für diese Website.</p>
+      </div>
+      <div class="acp-modal-actions" data-acp-light-allowed="1">
+        <button type="button" class="acp-btn-close" data-acp-light-allowed="1" onclick="acpToggleModulesModal()" title="Schliessen (ESC)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" data-acp-light-allowed="1"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span data-acp-light-allowed="1">Schliessen</span>
+        </button>
+      </div>
+    </div>
+    <div class="acp-modal-body" id="acp-modules-modal-body" data-acp-light-allowed="1">
+      <div class="acp-modules-list" id="acp-modules-list" data-acp-light-allowed="1"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================= -->
 <!-- MODAL: LIVE-AKTIVITÄTS-PROTOKOLL & VERLAUF              -->
 <!-- ======================================================= -->
 <div id="acp-log-modal" class="acp-modal-backdrop" onclick="if(event.target===this)acpToggleLogModal()">
@@ -9561,8 +9835,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.3.3";
-var ACP_COCKPIT_BUILD = "2026-12-14 09:19";
+var ACP_COCKPIT_VERSION = "v4.3.4";
+var ACP_COCKPIT_BUILD = "2026-12-14 09:48";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -9920,6 +10194,8 @@ document.addEventListener("keydown", function(e) {
     if (dm && dm.classList.contains("is-open")) acpToggleDirectoryModal();
     var hm = document.getElementById("acp-help-modal");
     if (hm && hm.classList.contains("is-open")) acpToggleHelpModal();
+    var mm = document.getElementById("acp-modules-modal");
+    if (mm && mm.classList.contains("is-open")) acpCloseModulesModal();
     var lm = document.getElementById("acp-log-modal");
     if (lm && lm.classList.contains("is-open")) acpToggleLogModal();
     var dvm = document.getElementById("designVibeModal");
@@ -10488,6 +10764,336 @@ function acpToggleHelpModal() {
   if (!modal) return;
   modal.classList.toggle("is-open");
   acpUpdateBodyModalClass();
+}
+
+// -------------------------------------------------------
+// [1b] FASTSITE MODULE & ERWEITERUNGEN (READ-ONLY)
+// -------------------------------------------------------
+var acpAuthBootGen = 0;
+if (typeof window !== "undefined" && !window.WP_AUTH_STATE) {
+  window.WP_AUTH_STATE = "loading";
+}
+
+var ACP_STUDIO_MODULES = [
+  {
+    key: "google_reviews",
+    siteField: "google_reviews_enabled",
+    fetchedField: "google_reviews_fetched_at",
+    title: "Google-Bewertungen (Live-Sync)",
+    category: "Vertrauen & Sichtbarkeit",
+    description: "Zeigt Ihre verifizierten Google-Kundenbewertungen direkt auf Ihrer Website im passenden Design und weckt sofort Vertrauen bei neuen Besuchern.",
+    benefits: [
+      "Automatischer 48-Stunden-Abgleich über unsere eigene Domain, ohne dass Sie etwas pflegen müssen.",
+      "100 % Schweizer Datenschutz (nDSG): Besucher-Browser senden keine direkten Anfragen an Google-Server.",
+      "Saubere Einbindung in die bestehenden Sektionen Ihrer Website inklusive direktem Link zu Ihrem Google-Profil."
+    ]
+  }
+];
+
+function acpIsWebsiteStudioFlag() {
+  if (typeof document !== "undefined") {
+    if (document.documentElement && document.documentElement.classList.contains("acp-website-studio")) return true;
+    if (document.body && document.body.classList.contains("acp-website-studio")) return true;
+  }
+  if (typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE) {
+    if (ACP_CLIENT_PROFILE.is_website_studio) return true;
+    var st = String(ACP_CLIENT_PROFILE.studio_title || "");
+    if (st.indexOf("FASTSITE") !== -1 || st.indexOf("WEBPILOT") !== -1) return true;
+  }
+  return false;
+}
+
+function acpNormalizeSiteMatchKey(slugVal) {
+  return String(slugVal || "")
+    .trim()
+    .toLowerCase()
+    .replace(/^preview-/, "")
+    .replace(/-(?:vollversion|vv|v1|v2)$/, "");
+}
+
+function acpResolveMatchedAuthSite(me) {
+  if (!me || !Array.isArray(me.sites) || !me.sites.length) return null;
+  var curRaw = "";
+  if (typeof acpResolveActiveClientSlug === "function") {
+    curRaw = acpResolveActiveClientSlug() || "";
+  }
+  if (!curRaw && typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE && ACP_CLIENT_PROFILE.slug) {
+    curRaw = String(ACP_CLIENT_PROFILE.slug);
+  }
+  if (!curRaw && typeof window !== "undefined" && window.location && window.location.pathname) {
+    curRaw = window.location.pathname.split("/")[1] || "";
+  }
+  var curLower = String(curRaw || "").trim().toLowerCase();
+  if (!curLower) return null;
+
+  for (var i = 0; i < me.sites.length; i++) {
+    var s1 = me.sites[i];
+    if (s1 && String(s1.slug || "").trim().toLowerCase() === curLower) {
+      return s1;
+    }
+  }
+  var normCur = acpNormalizeSiteMatchKey(curLower);
+  if (!normCur) return null;
+  for (var j = 0; j < me.sites.length; j++) {
+    var s2 = me.sites[j];
+    if (s2 && acpNormalizeSiteMatchKey(s2.slug) === normCur) {
+      return s2;
+    }
+  }
+  return null;
+}
+
+function acpFormatModuleChDate(isoStr) {
+  if (!isoStr) return "";
+  var norm = String(isoStr)
+    .trim()
+    .replace(/^(\d{4}-\d{2}-\d{2})\s+/, "$1T")
+    .replace(/([+-]\d{2})$/, "$1:00");
+  var d = new Date(norm);
+  if (isNaN(d.getTime())) return "";
+  try {
+    if (typeof Intl !== "undefined" && typeof Intl.DateTimeFormat === "function") {
+      var fmt = new Intl.DateTimeFormat("de-CH", {
+        timeZone: "Europe/Zurich",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+      var parts = fmt.formatToParts(d);
+      var map = {};
+      for (var i = 0; i < parts.length; i++) {
+        map[parts[i].type] = parts[i].value;
+      }
+      if (map.day && map.month && map.year && map.hour && map.minute) {
+        return map.day + "." + map.month + "." + map.year + ", " + map.hour + ":" + map.minute + " Uhr";
+      }
+    }
+  } catch (e) {}
+  var pad = function(n) { return n < 10 ? "0" + n : String(n); };
+  return pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "." + d.getFullYear() + ", " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + " Uhr";
+}
+
+function acpResolvePartnerStudioUrl() {
+  if (typeof window !== "undefined" && window.location) {
+    var host = String(window.location.hostname || "").toLowerCase();
+    var proto = String(window.location.protocol || "").toLowerCase();
+    if ((proto === "https:" || proto === "http:") &&
+        (host === "vorschau.fastsite.ch" || host === "fastsite.ch" || host.slice(-14) === ".pages.dev")) {
+      return window.location.origin + "/partner/";
+    }
+  }
+  return "https://vorschau.fastsite.ch/partner/";
+}
+
+function acpMakeLightEl(tag, className, textVal) {
+  var el = document.createElement(tag);
+  el.setAttribute("data-acp-light-allowed", "1");
+  if (className) el.className = className;
+  if (typeof textVal === "string") el.textContent = textVal;
+  return el;
+}
+
+function acpMakeModuleStarSvg() {
+  var ns = "http://www.w3.org/2000/svg";
+  var svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("width", "18");
+  svg.setAttribute("height", "18");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("data-acp-light-allowed", "1");
+  var poly = document.createElementNS(ns, "polygon");
+  poly.setAttribute("points", "12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2");
+  poly.setAttribute("data-acp-light-allowed", "1");
+  svg.appendChild(poly);
+  return svg;
+}
+
+function acpRenderModulesModal() {
+  var btn = document.getElementById("acp-btn-open-modules");
+  var pill = document.getElementById("acp-modules-btn-pill");
+  var list = document.getElementById("acp-modules-list");
+  var isWebsite = acpIsWebsiteStudioFlag();
+
+  if (!isWebsite) {
+    if (btn) btn.style.setProperty("display", "none", "important");
+    acpCloseModulesModal();
+    return;
+  }
+  if (btn) btn.style.removeProperty("display");
+
+  var authState = (typeof window !== "undefined" && window.WP_AUTH_STATE) ? window.WP_AUTH_STATE : "loading";
+  var me = (typeof window !== "undefined" && window.WP_AUTH_ME) ? window.WP_AUTH_ME : null;
+  var matchedSite = (authState === "ok" && me) ? acpResolveMatchedAuthSite(me) : null;
+
+  var isEnabled = !!(matchedSite && matchedSite.google_reviews_enabled === true);
+  if (btn) {
+    btn.classList.toggle("is-module-active", authState === "ok" && matchedSite !== null && isEnabled);
+  }
+  if (pill) {
+    if (authState === "ok" && matchedSite) {
+      pill.hidden = false;
+      pill.textContent = isEnabled ? "Aktiv" : "Buchbar";
+      pill.className = "acp-modules-pill " + (isEnabled ? "is-active" : "is-bookable");
+    } else {
+      pill.hidden = true;
+      pill.textContent = "";
+      pill.className = "acp-modules-pill";
+    }
+  }
+
+  if (!list) return;
+  while (list.firstChild) list.removeChild(list.firstChild);
+
+  if (authState === "loading") {
+    var loadCard = acpMakeLightEl("div", "acp-module-card");
+    var loadHead = acpMakeLightEl("div", "acp-module-card-head");
+    var loadTitleRow = acpMakeLightEl("div", "acp-module-title-row");
+    var loadIcon = acpMakeLightEl("div", "acp-module-icon");
+    loadIcon.appendChild(acpMakeModuleStarSvg());
+    var loadTitles = acpMakeLightEl("div");
+    loadTitles.appendChild(acpMakeLightEl("div", "acp-module-category", "FASTSITE MODULE"));
+    loadTitles.appendChild(acpMakeLightEl("h4", "acp-module-title", "Modulstatus wird geladen ..."));
+    loadTitleRow.appendChild(loadIcon);
+    loadTitleRow.appendChild(loadTitles);
+    loadHead.appendChild(loadTitleRow);
+    loadHead.appendChild(acpMakeLightEl("span", "acp-module-badge is-muted", "Wird geprüft"));
+    loadCard.appendChild(loadHead);
+    loadCard.appendChild(acpMakeLightEl("p", "acp-module-desc", "Einen Moment bitte, der aktuelle Aktivierungsstatus Ihrer Website-Module wird geladen."));
+    list.appendChild(loadCard);
+    return;
+  }
+
+  if (authState !== "ok" || !matchedSite) {
+    var errCard = acpMakeLightEl("div", "acp-module-card");
+    var errHead = acpMakeLightEl("div", "acp-module-card-head");
+    var errTitleRow = acpMakeLightEl("div", "acp-module-title-row");
+    var errIcon = acpMakeLightEl("div", "acp-module-icon");
+    errIcon.appendChild(acpMakeModuleStarSvg());
+    var errTitles = acpMakeLightEl("div");
+    errTitles.appendChild(acpMakeLightEl("div", "acp-module-category", "STATUS NICHT VERFÜGBAR"));
+    errTitles.appendChild(acpMakeLightEl("h4", "acp-module-title", "Modulstatus derzeit nicht verfügbar"));
+    errTitleRow.appendChild(errIcon);
+    errTitleRow.appendChild(errTitles);
+    errHead.appendChild(errTitleRow);
+    errHead.appendChild(acpMakeLightEl("span", "acp-module-badge is-muted", "Nicht verbunden"));
+    errCard.appendChild(errHead);
+    errCard.appendChild(acpMakeLightEl("div", "acp-module-info-box", "Modulstatus derzeit nicht verfügbar. Bitte melden Sie sich neu an oder wenden Sie sich an Ihren FastSite-Partner."));
+    list.appendChild(errCard);
+    return;
+  }
+
+  var partnerName = (matchedSite.agency_name && String(matchedSite.agency_name).trim()) ? String(matchedSite.agency_name).trim() : "Ihren FastSite-Partner";
+  var effRole = String((matchedSite && matchedSite.effective_role) || (me && me.highest_role) || "");
+  var isPartnerManager = (effRole === "platform_owner" || effRole === "agency_owner");
+  var partnerUrl = acpResolvePartnerStudioUrl();
+
+  for (var mIdx = 0; mIdx < ACP_STUDIO_MODULES.length; mIdx++) {
+    var mod = ACP_STUDIO_MODULES[mIdx];
+    var modActive = matchedSite[mod.siteField] === true;
+    var card = acpMakeLightEl("div", "acp-module-card" + (modActive ? " is-active" : ""));
+
+    var head = acpMakeLightEl("div", "acp-module-card-head");
+    var titleRow = acpMakeLightEl("div", "acp-module-title-row");
+    var iconBox = acpMakeLightEl("div", "acp-module-icon");
+    iconBox.appendChild(acpMakeModuleStarSvg());
+    var titleWrap = acpMakeLightEl("div");
+    titleWrap.appendChild(acpMakeLightEl("div", "acp-module-category", mod.category));
+    titleWrap.appendChild(acpMakeLightEl("h4", "acp-module-title", mod.title));
+    titleRow.appendChild(iconBox);
+    titleRow.appendChild(titleWrap);
+    head.appendChild(titleRow);
+    head.appendChild(acpMakeLightEl("span", "acp-module-badge " + (modActive ? "is-active" : "is-bookable"), modActive ? "Aktiv" : "Buchbar"));
+    card.appendChild(head);
+
+    card.appendChild(acpMakeLightEl("p", "acp-module-desc", mod.description));
+
+    var ul = acpMakeLightEl("ul", "acp-module-benefits");
+    for (var b = 0; b < mod.benefits.length; b++) {
+      ul.appendChild(acpMakeLightEl("li", "", mod.benefits[b]));
+    }
+    card.appendChild(ul);
+
+    if (modActive) {
+      var meta = acpMakeLightEl("div", "acp-module-meta");
+      var m1 = acpMakeLightEl("div", "acp-module-meta-item");
+      m1.appendChild(acpMakeLightEl("strong", "", "Status: "));
+      m1.appendChild(document.createTextNode("Aktiv"));
+      meta.appendChild(m1);
+
+      var formattedDate = acpFormatModuleChDate(matchedSite[mod.fetchedField]);
+      var m2 = acpMakeLightEl("div", "acp-module-meta-item");
+      m2.appendChild(acpMakeLightEl("strong", "", "Letzte Aktualisierung: "));
+      m2.appendChild(document.createTextNode(formattedDate || "Wird automatisch beim nächsten Abruf synchronisiert"));
+      meta.appendChild(m2);
+
+      var m3 = acpMakeLightEl("div", "acp-module-meta-item");
+      m3.appendChild(acpMakeLightEl("strong", "", "Betreut durch: "));
+      m3.appendChild(document.createTextNode(partnerName));
+      meta.appendChild(m3);
+      card.appendChild(meta);
+
+      if (isPartnerManager) {
+        var mgrRow = acpMakeLightEl("div", "acp-module-upsell");
+        mgrRow.appendChild(acpMakeLightEl("p", "acp-module-upsell-note", "Dieses Modul ist für Ihre Website freigeschaltet. Place ID und Aktivierung verwalten Sie zentral im Partner-Studio."));
+        var mgrLink = acpMakeLightEl("a", "acp-module-cta", "Im Partner-Studio verwalten");
+        mgrLink.href = partnerUrl;
+        mgrLink.target = "_blank";
+        mgrLink.rel = "noopener noreferrer";
+        mgrRow.appendChild(mgrLink);
+        card.appendChild(mgrRow);
+      } else {
+        card.appendChild(acpMakeLightEl("div", "acp-module-info-box", "Dieses Modul ist aktiv und hält Ihre Google-Bewertungen automatisch aktuell. Für Anpassungen wenden Sie sich direkt an " + partnerName + "."));
+      }
+    } else {
+      var upsell = acpMakeLightEl("div", "acp-module-upsell");
+      upsell.appendChild(acpMakeLightEl("p", "acp-module-upsell-note", "Möchten Sie dieses Modul für Ihre Website freischalten? Wenden Sie sich direkt an " + partnerName + " – die Einrichtung dauert nur wenige Minuten."));
+      if (isPartnerManager) {
+        var actLink = acpMakeLightEl("a", "acp-module-cta", "Im Partner-Studio aktivieren");
+        actLink.href = partnerUrl;
+        actLink.target = "_blank";
+        actLink.rel = "noopener noreferrer";
+        upsell.appendChild(actLink);
+      }
+      card.appendChild(upsell);
+    }
+
+    list.appendChild(card);
+  }
+}
+
+function acpOpenModulesModal() {
+  if (!acpIsWebsiteStudioFlag()) return;
+  acpRenderModulesModal();
+  var modal = document.getElementById("acp-modules-modal");
+  if (!modal) return;
+  modal.classList.add("is-open");
+  acpUpdateBodyModalClass();
+}
+
+function acpCloseModulesModal() {
+  var modal = document.getElementById("acp-modules-modal");
+  if (!modal) return;
+  modal.classList.remove("is-open");
+  acpUpdateBodyModalClass();
+}
+
+function acpToggleModulesModal() {
+  if (!acpIsWebsiteStudioFlag()) return;
+  var modal = document.getElementById("acp-modules-modal");
+  if (!modal) return;
+  if (modal.classList.contains("is-open")) {
+    acpCloseModulesModal();
+  } else {
+    acpOpenModulesModal();
+  }
 }
 
 // -------------------------------------------------------
@@ -12790,6 +13396,7 @@ function checkEnvironmentAndRender() {
       onlineBtn.title = "Online-Cockpit auf embed.magnet-xs.ch öffnen";
     }
   }
+  if (typeof acpRenderModulesModal === "function") acpRenderModulesModal();
 }
 
 function setupActiveJobAndRender() {
@@ -21525,9 +22132,14 @@ window.wpRenderArchivedVariantBanner = wpRenderArchivedVariantBanner;
 window.wpDismissArchivedBanner = wpDismissArchivedBanner;
 
 function acpBootstrapAuthSession() {
+  var bootGen = ++acpAuthBootGen;
+  window.WP_AUTH_STATE = "loading";
+  if (typeof acpRenderModulesModal === "function") acpRenderModulesModal();
   fetch("/api/auth/me", { method: "GET", credentials: "include" })
     .then(function(res) {
+      if (bootGen !== acpAuthBootGen) return null;
       if (res.status !== 200) {
+        window.WP_AUTH_STATE = "error";
         if (window.location.protocol === "https:") {
           acpShowReauthBanner("Bitte im Studio anmelden, um Änderungen zu speichern.");
         }
@@ -21536,8 +22148,15 @@ function acpBootstrapAuthSession() {
       return res.json();
     })
     .then(function(me) {
-      if (!me || !me.authenticated) return;
+      if (bootGen !== acpAuthBootGen) return;
+      if (!me || !me.authenticated) {
+        window.WP_AUTH_STATE = "error";
+        if (typeof acpRenderModulesModal === "function") acpRenderModulesModal();
+        return;
+      }
       window.WP_AUTH_ME = me;
+      window.WP_AUTH_STATE = "ok";
+      if (typeof acpRenderModulesModal === "function") acpRenderModulesModal();
 
       // Serverseitiger Modus-Lock (full vs light) pro Site (2-stufiges Matching)
       var curSlug = ((typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.slug) ? ACP_CLIENT_PROFILE.slug : (window.location.pathname.split("/")[1] || "")).toLowerCase();
@@ -21677,7 +22296,11 @@ function acpBootstrapAuthSession() {
       }
       if (typeof acpSyncInlineDockPosition === "function") acpSyncInlineDockPosition();
     })
-    .catch(function() {})
+    .catch(function() {
+      if (bootGen !== acpAuthBootGen) return;
+      window.WP_AUTH_STATE = "error";
+      if (typeof acpRenderModulesModal === "function") acpRenderModulesModal();
+    })
     .finally(function() {
       document.documentElement.classList.remove("acp-auth-resolving");
       if (typeof acpSyncInlineDockPosition === "function") acpSyncInlineDockPosition();
