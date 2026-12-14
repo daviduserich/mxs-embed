@@ -22,6 +22,7 @@ Funktionen pro Showcase-Ordner (preview-*):
 Helvetischer Standard (#LANG-01 / #LANG-02): 100 % ss (kein Eszett).
 """
 
+import hashlib
 import io
 import os
 import re
@@ -2501,31 +2502,41 @@ def _ensure_whatsapp_safe_og_image(
     clean_rel = str(hero_rel or "").split("?")[0].split("#")[0].strip()
     fallback_mime = _guess_image_mime(clean_rel)
     if not clean_rel:
-        return {"rel": "", "width": 0, "height": 0, "mime": "", "bytes": 0}
+        return {"rel": "", "width": 0, "height": 0, "mime": "", "bytes": 0, "sha8": ""}
 
     raster_exts = (".png", ".jpg", ".jpeg", ".webp", ".avif")
     resolved_rel = _resolve_local_site_asset(site_dir, clean_rel, allowed_exts=raster_exts)
     if not resolved_rel or not site_dir or not site_dir.is_dir():
-        return {"rel": clean_rel, "width": 0, "height": 0, "mime": fallback_mime, "bytes": 0}
+        return {"rel": clean_rel, "width": 0, "height": 0, "mime": fallback_mime, "bytes": 0, "sha8": ""}
 
     site_root = site_dir.resolve()
     src_path = (site_root / resolved_rel).resolve()
     if not src_path.is_file():
-        return {"rel": clean_rel, "width": 0, "height": 0, "mime": fallback_mime, "bytes": 0}
+        return {"rel": clean_rel, "width": 0, "height": 0, "mime": fallback_mime, "bytes": 0, "sha8": ""}
 
-    src_bytes = src_path.stat().st_size
+    src_raw_bytes = src_path.read_bytes()
+    src_bytes = len(src_raw_bytes)
     if not PIL_AVAILABLE or _PILImage is None:
-        return {"rel": resolved_rel, "width": 0, "height": 0, "mime": _guess_image_mime(resolved_rel), "bytes": src_bytes}
+        return {
+            "rel": resolved_rel,
+            "width": 0,
+            "height": 0,
+            "mime": _guess_image_mime(resolved_rel),
+            "bytes": src_bytes,
+            "sha8": hashlib.sha256(src_raw_bytes).hexdigest()[:8] if src_bytes > 0 else "",
+        }
 
     try:
         with _PILImage.open(src_path) as im_raw:
             src_fmt = (im_raw.format or "").upper()
+            src_prog = bool(im_raw.info.get("progressive"))
             im_t = _PILImageOps.exif_transpose(im_raw) if _PILImageOps is not None else im_raw
             src_w, src_h = im_t.size
             if src_w > 0 and src_h > 0:
                 ratio = src_w / src_h
                 if (
                     src_fmt == "JPEG"
+                    and not src_prog
                     and src_bytes <= OG_MAX_BYTES
                     and src_w >= 600
                     and src_h >= 315
@@ -2537,9 +2548,17 @@ def _ensure_whatsapp_safe_og_image(
                         "height": src_h,
                         "mime": "image/jpeg",
                         "bytes": src_bytes,
+                        "sha8": hashlib.sha256(src_raw_bytes).hexdigest()[:8],
                     }
     except Exception:
-        return {"rel": resolved_rel, "width": 0, "height": 0, "mime": _guess_image_mime(resolved_rel), "bytes": src_bytes}
+        return {
+            "rel": resolved_rel,
+            "width": 0,
+            "height": 0,
+            "mime": _guess_image_mime(resolved_rel),
+            "bytes": src_bytes,
+            "sha8": hashlib.sha256(src_raw_bytes).hexdigest()[:8] if src_bytes > 0 else "",
+        }
 
     og_dir = site_root / "images" / "og"
     og_rel = f"images/og/{src_path.stem}.jpg"
@@ -2551,13 +2570,16 @@ def _ensure_whatsapp_safe_og_image(
             if og_st.st_mtime >= src_path.stat().st_mtime and 0 < og_st.st_size <= OG_MAX_BYTES:
                 with _PILImage.open(og_path) as im_cached:
                     cw, ch = im_cached.size
-                if cw > 0 and ch > 0:
+                    cached_prog = bool(im_cached.info.get("progressive"))
+                if cw > 0 and ch > 0 and not cached_prog:
+                    og_bytes = og_path.read_bytes()
                     return {
                         "rel": og_rel,
                         "width": cw,
                         "height": ch,
                         "mime": "image/jpeg",
-                        "bytes": og_st.st_size,
+                        "bytes": len(og_bytes),
+                        "sha8": hashlib.sha256(og_bytes).hexdigest()[:8],
                     }
         except Exception:
             pass
@@ -2609,7 +2631,7 @@ def _ensure_whatsapp_safe_og_image(
         data = b""
         for q in (82, 76, 70, 64, 58, 52, 46):
             buf = io.BytesIO()
-            resized.save(buf, format="JPEG", quality=q, optimize=True, progressive=True)
+            resized.save(buf, format="JPEG", quality=q, optimize=True, progressive=False, subsampling=2)
             data = buf.getvalue()
             if len(data) <= OG_MAX_BYTES:
                 break
@@ -2619,7 +2641,7 @@ def _ensure_whatsapp_safe_og_image(
             resized_small = resized.resize((out_w, out_h), resample)
             for q in (68, 58, 48):
                 buf = io.BytesIO()
-                resized_small.save(buf, format="JPEG", quality=q, optimize=True, progressive=True)
+                resized_small.save(buf, format="JPEG", quality=q, optimize=True, progressive=False, subsampling=2)
                 data = buf.getvalue()
                 if len(data) <= OG_MAX_BYTES:
                     break
@@ -2634,6 +2656,7 @@ def _ensure_whatsapp_safe_og_image(
             "height": out_h,
             "mime": "image/jpeg",
             "bytes": len(data),
+            "sha8": hashlib.sha256(data).hexdigest()[:8],
         }
     except Exception:
         return {"rel": resolved_rel, "width": 0, "height": 0, "mime": _guess_image_mime(resolved_rel), "bytes": src_bytes}
@@ -2855,10 +2878,11 @@ def inject_head_seo_geo(
     )
     raw_hero_rel = live_hero_rel or (profile.get("hero_image") or "").strip()
     og_info = _ensure_whatsapp_safe_og_image(site_dir, raw_hero_rel) if raw_hero_rel else {
-        "rel": "", "width": 0, "height": 0, "mime": "", "bytes": 0
+        "rel": "", "width": 0, "height": 0, "mime": "", "bytes": 0, "sha8": ""
     }
     og_rel_final = (og_info.get("rel") or raw_hero_rel or "images/logo.png").strip()
-    og_img_url = f"{base_url}{og_rel_final}"
+    og_sha8 = str(og_info.get("sha8") or "").strip()
+    og_img_url = f"{base_url}{og_rel_final}?v={og_sha8}" if og_sha8 else f"{base_url}{og_rel_final}"
     og_img_mime = og_info.get("mime") or _guess_image_mime(og_rel_final)
     og_img_w = int(og_info.get("width") or 0)
     og_img_h = int(og_info.get("height") or 0)
@@ -2964,7 +2988,6 @@ def inject_head_seo_geo(
         f'  <meta property="og:description" content="{safe_desc}">',
         f'  <meta property="og:url" content="{page_url}">',
         f'  <meta property="og:image" content="{og_img_url}">',
-        f'  <meta property="og:image:secure_url" content="{og_img_url}">',
     ])
     if og_img_mime:
         early_meta_lines.append(f'  <meta property="og:image:type" content="{og_img_mime}">')
