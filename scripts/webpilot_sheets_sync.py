@@ -305,7 +305,7 @@ SEED_PROJECTS = [
         "special_demos": "",
         "cockpit_url": "https://vorschau.fastsite.ch/ewagsuhr-modern/cockpit.html?token=ewagsuhr2026",
         "cockpit_light_url": "https://vorschau.fastsite.ch/ewagsuhr-modern/cockpit.html?token=ewagsuhr2026&mode=light",
-        "audit_report_url": "",
+        "audit_report_url": "https://vorschau.fastsite.ch/reports/ewagsuhr-domain-mail-wechsel-leitfaden.pdf",
         "source_url": "https://www.ewagsuhr.ch/",
         "branch_context": "Elektro-, Telecom- & Netzwerkinstallationen, Gebäudeautomation, PV, e-Mobilität, Haushaltsgeräte, Ausstellung & 24h-Pikett in 5034 Suhr AG",
         "partner": "Jenny Ettle (JE-MI)",
