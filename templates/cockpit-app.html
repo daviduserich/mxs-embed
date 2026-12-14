@@ -5081,6 +5081,36 @@ body.acp-website-studio #acp-btn-open-modules {
   display: flex !important;
   justify-content: center !important;
 }
+.acp-review-drawer-foot {
+  padding: 6px 16px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+}
+.acp-review-guide-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 36px !important;
+  padding: 6px 10px !important;
+  border-radius: 4px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #cbd5e1 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+}
+.acp-review-guide-link:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
 body.acp-review-drawer-open .acp-studio-canvas {
   padding-right: 376px !important;
 }
@@ -10023,6 +10053,14 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-acp-light-allowed="1"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       <span data-acp-light-allowed="1">Beenden</span>
     </button>
+  </div>
+
+  <div class="acp-review-drawer-foot" data-acp-light-allowed="1">
+    <a id="acp-review-guide-link" class="acp-review-guide-link" href="https://vorschau.fastsite.ch/reports/fastsite-korrektur-modus-kunden-anleitung.pdf" target="_blank" rel="noopener" data-acp-light-allowed="1">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-acp-light-allowed="1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span id="acp-review-guide-label" data-acp-light-allowed="1">Kurzanleitung (PDF)</span>
+    </a>
+    <span style="font-size:11px;color:#94a3b8;" data-acp-light-allowed="1">Anleitung &amp; Tipps</span>
   </div>
 
   <div class="acp-review-hint-strip" data-acp-light-allowed="1">

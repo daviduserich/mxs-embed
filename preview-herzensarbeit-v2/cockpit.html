@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Herzensarbeit · Anne-Katrin Koch (Zeigeversion) · FastSite Studio · v4.4.7</title>
+<title>Herzensarbeit · Anne-Katrin Koch (Zeigeversion) · FastSite Studio · v4.4.9</title>
 <meta name="description" content="Herzensarbeit · Anne-Katrin Koch (Zeigeversion) · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="Herzensarbeit · Anne-Katrin Koch (Zeigeversion) · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -5081,6 +5081,36 @@ body.acp-website-studio #acp-btn-open-modules {
   display: flex !important;
   justify-content: center !important;
 }
+.acp-review-drawer-foot {
+  padding: 6px 16px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+}
+.acp-review-guide-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 36px !important;
+  padding: 6px 10px !important;
+  border-radius: 4px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #cbd5e1 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+}
+.acp-review-guide-link:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
 body.acp-review-drawer-open .acp-studio-canvas {
   padding-right: 376px !important;
 }
@@ -8054,7 +8084,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.7">v4.4.7</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.9">v4.4.9</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -10025,6 +10055,14 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
     </button>
   </div>
 
+  <div class="acp-review-drawer-foot" data-acp-light-allowed="1">
+    <a id="acp-review-guide-link" class="acp-review-guide-link" href="https://vorschau.fastsite.ch/reports/fastsite-korrektur-modus-kunden-anleitung.pdf" target="_blank" rel="noopener" data-acp-light-allowed="1">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-acp-light-allowed="1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span id="acp-review-guide-label" data-acp-light-allowed="1">Kurzanleitung (PDF)</span>
+    </a>
+    <span style="font-size:11px;color:#94a3b8;" data-acp-light-allowed="1">Anleitung &amp; Tipps</span>
+  </div>
+
   <div class="acp-review-hint-strip" data-acp-light-allowed="1">
     <span data-acp-light-allowed="1">Klick = Pin · Ziehen = Bereich</span>
     <button type="button" id="acp-btn-review-touch-rect" class="acp-review-touch-rect-btn" data-acp-light-allowed="1" aria-pressed="false" onclick="acpToggleReviewTouchRectMode()">
@@ -10364,8 +10402,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.4.7";
-var ACP_COCKPIT_BUILD = "2026-12-14 16:05";
+var ACP_COCKPIT_VERSION = "v4.4.9";
+var ACP_COCKPIT_BUILD = "2026-12-14 17:00";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -24957,6 +24995,18 @@ function acpInitReviewPinsFromAuth(me, matchedSite) {
 
   var visFilterWrap = document.getElementById("acp-review-vis-filter");
   if (visFilterWrap) visFilterWrap.hidden = !isInternal;
+
+  var guideLink = document.getElementById("acp-review-guide-link");
+  var guideLbl = document.getElementById("acp-review-guide-label");
+  if (guideLink) {
+    var showPartnerGuide = Boolean(isInternal && !acpIsLightMode());
+    guideLink.href = showPartnerGuide
+      ? "https://vorschau.fastsite.ch/reports/fastsite-korrektur-modus-partner-leitfaden.pdf"
+      : "https://vorschau.fastsite.ch/reports/fastsite-korrektur-modus-kunden-anleitung.pdf";
+    if (guideLbl) {
+      guideLbl.textContent = showPartnerGuide ? "Partner-Leitfaden (PDF)" : "Kurzanleitung (PDF)";
+    }
+  }
 
   if (!canShow) {
     if (btn) btn.hidden = true;

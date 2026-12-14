@@ -14855,6 +14855,18 @@ function acpInitReviewPinsFromAuth(me, matchedSite) {
   var visFilterWrap = document.getElementById("acp-review-vis-filter");
   if (visFilterWrap) visFilterWrap.hidden = !isInternal;
 
+  var guideLink = document.getElementById("acp-review-guide-link");
+  var guideLbl = document.getElementById("acp-review-guide-label");
+  if (guideLink) {
+    var showPartnerGuide = Boolean(isInternal && !acpIsLightMode());
+    guideLink.href = showPartnerGuide
+      ? "https://vorschau.fastsite.ch/reports/fastsite-korrektur-modus-partner-leitfaden.pdf"
+      : "https://vorschau.fastsite.ch/reports/fastsite-korrektur-modus-kunden-anleitung.pdf";
+    if (guideLbl) {
+      guideLbl.textContent = showPartnerGuide ? "Partner-Leitfaden (PDF)" : "Kurzanleitung (PDF)";
+    }
+  }
+
   if (!canShow) {
     if (btn) btn.hidden = true;
     if (badge) badge.hidden = true;

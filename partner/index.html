@@ -7428,6 +7428,26 @@
             rpOpenLink.textContent = "Im Studio mit Korrektur-Modus öffnen";
             rpActions.appendChild(rpOpenLink);
           }
+          var rpPartnerGuideLink = document.createElement("a");
+          rpPartnerGuideLink.className = "btn btn-ghost btn-sm";
+          rpPartnerGuideLink.style.borderRadius = "8px";
+          rpPartnerGuideLink.style.minHeight = "36px";
+          rpPartnerGuideLink.href = "https://vorschau.fastsite.ch/reports/fastsite-korrektur-modus-partner-leitfaden.pdf";
+          rpPartnerGuideLink.target = "_blank";
+          rpPartnerGuideLink.rel = "noopener";
+          rpPartnerGuideLink.textContent = "Partner-Leitfaden (PDF)";
+          rpActions.appendChild(rpPartnerGuideLink);
+
+          var rpClientGuideLink = document.createElement("a");
+          rpClientGuideLink.className = "btn btn-ghost btn-sm";
+          rpClientGuideLink.style.borderRadius = "8px";
+          rpClientGuideLink.style.minHeight = "36px";
+          rpClientGuideLink.href = "https://vorschau.fastsite.ch/reports/fastsite-korrektur-modus-kunden-anleitung.pdf";
+          rpClientGuideLink.target = "_blank";
+          rpClientGuideLink.rel = "noopener";
+          rpClientGuideLink.textContent = "Kunden-Anleitung (PDF)";
+          rpActions.appendChild(rpClientGuideLink);
+
           rpActions.appendChild(rpStatus);
           reviewPanel.appendChild(rpActions);
           grid.appendChild(reviewPanel);
