@@ -99,19 +99,8 @@ PARTNER_CONFIG_PATHS = [
     Path("/home/brainuser/workspaces/mxs-embed/config/partner_config.json"),
 ]
 
-OFFERS_HEADERS = [
-    "Aktiv",
-    "Firma / Verein",
-    "Option 1: Einmal-Preis & Score",
-    "Option 2: ODER Monats-Offerte (ohne Einmalzahlung)",
-    "Preis-Begründung & Aha-Punkte",
-    "Branche & Kontext",
-    "Partner",
-    "Eingereicht am (Datum & Uhrzeit)",
-    "Status & Fertigstellung",
-]
 V3_COLUMN_HEADER = "Neu: Werk-Modell v3.2 (Preis & Score)"
-DAVID_OFFERS_HEADERS = [
+OFFERS_HEADERS = [
     "Aktiv",
     "Firma / Verein",
     "Option 1: Einmal-Preis & Score",
@@ -123,11 +112,12 @@ DAVID_OFFERS_HEADERS = [
     "Eingereicht am (Datum & Uhrzeit)",
     "Status & Fertigstellung",
 ]
+DAVID_OFFERS_HEADERS = OFFERS_HEADERS
 HEADERS = OFFERS_HEADERS
 
 
-def _get_offers_headers(is_master: bool) -> List[str]:
-    return list(DAVID_OFFERS_HEADERS if is_master else OFFERS_HEADERS)
+def _get_offers_headers(is_master: bool = False) -> List[str]:
+    return list(OFFERS_HEADERS)
 
 LINKS_HEADERS = [
     "Firma / Verein",
@@ -1419,10 +1409,10 @@ def apply_sheet_formatting(
     target_index: Optional[int] = None,
     is_master: bool = False,
 ) -> None:
-    """Formatiert den Offerten-Tab (Master: 10 Spalten A..J inkl. Spalte D v3.1, Jenny: 9 Spalten A..I)."""
+    """Formatiert den 10-Spalten-Offerten-Tab (A..J inkl. Spalte D v3.2) fuer Jenny & David."""
     requests_list: List[Dict[str, Any]] = []
     headers = _get_offers_headers(is_master)
-    num_cols = len(headers)  # 10 Spalten (A..J) bei Master, 9 (A..I) bei Jenny
+    num_cols = len(headers)  # Einheitlich 10 Spalten (A..J) fuer beide Sheets
 
     if spreadsheet_doc_title:
         requests_list.append({
@@ -1487,32 +1477,31 @@ def apply_sheet_formatting(
         }
     })
 
-    # Visuelle Hervorhebung Spalte D (Werk-Modell v3.1) im Master-Sheet
-    if is_master:
-        requests_list.append({
-            "repeatCell": {
-                "range": {"sheetId": sheet_id, "startRowIndex": 0, "endRowIndex": 1, "startColumnIndex": 3, "endColumnIndex": 4},
-                "cell": {
-                    "userEnteredFormat": {
-                        "backgroundColor": {"red": 0.059, "green": 0.463, "blue": 0.431},
-                        "textFormat": {"bold": True, "underline": False, "fontSize": 10, "foregroundColor": {"red": 1.0, "green": 1.0, "blue": 1.0}},
-                    }
-                },
-                "fields": "userEnteredFormat(backgroundColor,textFormat)",
-            }
-        })
-        requests_list.append({
-            "repeatCell": {
-                "range": {"sheetId": sheet_id, "startRowIndex": 1, "endRowIndex": max(total_rows, 100), "startColumnIndex": 3, "endColumnIndex": 4},
-                "cell": {
-                    "userEnteredFormat": {
-                        "backgroundColor": {"red": 0.941, "green": 0.992, "blue": 0.957},
-                        "textFormat": {"bold": True, "underline": False, "fontSize": 10, "foregroundColor": {"red": 0.059, "green": 0.090, "blue": 0.165}},
-                    }
-                },
-                "fields": "userEnteredFormat(backgroundColor,textFormat)",
-            }
-        })
+    # Visuelle Hervorhebung Spalte D (Werk-Modell v3.2) in beiden Sheets
+    requests_list.append({
+        "repeatCell": {
+            "range": {"sheetId": sheet_id, "startRowIndex": 0, "endRowIndex": 1, "startColumnIndex": 3, "endColumnIndex": 4},
+            "cell": {
+                "userEnteredFormat": {
+                    "backgroundColor": {"red": 0.059, "green": 0.463, "blue": 0.431},
+                    "textFormat": {"bold": True, "underline": False, "fontSize": 10, "foregroundColor": {"red": 1.0, "green": 1.0, "blue": 1.0}},
+                }
+            },
+            "fields": "userEnteredFormat(backgroundColor,textFormat)",
+        }
+    })
+    requests_list.append({
+        "repeatCell": {
+            "range": {"sheetId": sheet_id, "startRowIndex": 1, "endRowIndex": max(total_rows, 100), "startColumnIndex": 3, "endColumnIndex": 4},
+            "cell": {
+                "userEnteredFormat": {
+                    "backgroundColor": {"red": 0.941, "green": 0.992, "blue": 0.957},
+                    "textFormat": {"bold": True, "underline": False, "fontSize": 10, "foregroundColor": {"red": 0.059, "green": 0.090, "blue": 0.165}},
+                }
+            },
+            "fields": "userEnteredFormat(backgroundColor,textFormat)",
+        }
+    })
 
     # Voller Reset rechts (ab num_cols bis Z200)
     reset_end_row = max(total_rows, 200)
@@ -1561,7 +1550,7 @@ def apply_sheet_formatting(
     })
 
     # Firma, Preise & Partner fett
-    bold_ranges = ((1, 5), (7, 8)) if is_master else ((1, 4), (6, 7))
+    bold_ranges = ((1, 5), (7, 8))
     for col_start, col_end in bold_ranges:
         requests_list.append({
             "repeatCell": {
@@ -1577,7 +1566,7 @@ def apply_sheet_formatting(
         }
     })
 
-    col_widths = [75, 280, 260, 325, 295, 380, 310, 195, 210, 290] if is_master else [75, 280, 260, 295, 380, 310, 195, 210, 290]
+    col_widths = [75, 280, 260, 325, 295, 380, 310, 195, 210, 290]
     for ci, px in enumerate(col_widths):
         requests_list.append({
             "updateDimensionProperties": {
@@ -1996,34 +1985,21 @@ def _seed_single_spreadsheet(
         orig_url = item.get("original_url") or auto_orig_url
         mod_url = item.get("modern_url") or auto_mod_url
 
-        if is_master:
-            ctx_blob = f"{item.get('company', '')} {item.get('branch_context', '')} {item.get('pricing_rationale', '')}"
-            v3_calc = calculate_site_complexity_score(slug, item["company"], ctx_blob)
-            v3_cell = format_v3_comparison_sheet_cell(v3_calc, einmal_cell)
-            offers_matrix.append([
-                is_active,
-                item["company"],
-                einmal_cell,
-                v3_cell,
-                monthly_cell,
-                rationale_cell,
-                item["branch_context"],
-                partner_label,
-                submitted_str,
-                status_str,
-            ])
-        else:
-            offers_matrix.append([
-                is_active,
-                item["company"],
-                einmal_cell,
-                monthly_cell,
-                rationale_cell,
-                item["branch_context"],
-                partner_label,
-                submitted_str,
-                status_str,
-            ])
+        ctx_blob = f"{item.get('company', '')} {item.get('branch_context', '')} {item.get('pricing_rationale', '')}"
+        v3_calc = calculate_site_complexity_score(slug, item["company"], ctx_blob)
+        v3_cell = format_v3_comparison_sheet_cell(v3_calc, einmal_cell)
+        offers_matrix.append([
+            is_active,
+            item["company"],
+            einmal_cell,
+            v3_cell,
+            monthly_cell,
+            rationale_cell,
+            item["branch_context"],
+            partner_label,
+            submitted_str,
+            status_str,
+        ])
 
         links_matrix.extend(
             _build_link_rows_for_project(
@@ -2275,65 +2251,39 @@ def _upsert_into_single_sheet(
             )
             final_submitted = submitted_at.strip() if submitted_at else (existing_row[7 + c_off_up] if len(existing_row) > (7 + c_off_up) else datetime.now().strftime("%d.%m.%Y · %H:%M Uhr"))
             final_status = status_text.strip() if status_text else (existing_row[8 + c_off_up] if len(existing_row) > (8 + c_off_up) else "")
-            if is_master:
-                v3_calc = calculate_site_complexity_score(clean_slug, canonical_company, final_branch_ctx)
-                v3_cell = format_v3_comparison_sheet_cell(v3_calc, final_price)
-                row_values: List[Any] = [
-                    row_active,
-                    canonical_company,
-                    final_price,
-                    v3_cell,
-                    final_monthly,
-                    final_rationale,
-                    final_branch_ctx,
-                    final_partner,
-                    final_submitted,
-                    final_status,
-                ]
-            else:
-                row_values = [
-                    row_active,
-                    canonical_company,
-                    final_price,
-                    final_monthly,
-                    final_rationale,
-                    final_branch_ctx,
-                    final_partner,
-                    final_submitted,
-                    final_status,
-                ]
+            v3_calc = calculate_site_complexity_score(clean_slug, canonical_company, final_branch_ctx)
+            v3_cell = format_v3_comparison_sheet_cell(v3_calc, final_price)
+            row_values: List[Any] = [
+                row_active,
+                canonical_company,
+                final_price,
+                v3_cell,
+                final_monthly,
+                final_rationale,
+                final_branch_ctx,
+                final_partner,
+                final_submitted,
+                final_status,
+            ]
             write_row_idx = target_row_idx
             action = "updated"
         else:
             row_active = True if active is None else bool(active)
             sub_val = submitted_at.strip() or datetime.now().strftime("%d.%m.%Y · %H:%M Uhr")
-            if is_master:
-                v3_calc = calculate_site_complexity_score(clean_slug, canonical_company, parsed_ctx)
-                v3_cell = format_v3_comparison_sheet_cell(v3_calc, pricing_display)
-                row_values = [
-                    row_active,
-                    canonical_company,
-                    pricing_display.strip(),
-                    v3_cell,
-                    monthly_sheet_display.strip(),
-                    pricing_rationale.strip(),
-                    parsed_ctx,
-                    partner_norm,
-                    sub_val,
-                    status_text.strip(),
-                ]
-            else:
-                row_values = [
-                    row_active,
-                    canonical_company,
-                    pricing_display.strip(),
-                    monthly_sheet_display.strip(),
-                    pricing_rationale.strip(),
-                    parsed_ctx,
-                    partner_norm,
-                    sub_val,
-                    status_text.strip(),
-                ]
+            v3_calc = calculate_site_complexity_score(clean_slug, canonical_company, parsed_ctx)
+            v3_cell = format_v3_comparison_sheet_cell(v3_calc, pricing_display)
+            row_values = [
+                row_active,
+                canonical_company,
+                pricing_display.strip(),
+                v3_cell,
+                monthly_sheet_display.strip(),
+                pricing_rationale.strip(),
+                parsed_ctx,
+                partner_norm,
+                sub_val,
+                status_text.strip(),
+            ]
             write_row_idx = len(rows) + 1
             action = "inserted"
 
@@ -2375,7 +2325,7 @@ def _upsert_into_single_sheet(
 
             new_company_links = _build_link_rows_for_project(
                 company=canonical_company,
-                partner=str(row_values[7 if is_master else 6]),
+                partner=str(row_values[7]),
                 v2_url=v2_url,
                 full_share_url=full_share_url,
                 special_demos=special_demos,
@@ -2611,8 +2561,8 @@ def _verify_single_sheet(
     checkbox_count = 0
     offers_summary = []
 
-    partner_idx = 7 if is_master else 6
-    status_idx = 9 if is_master else 8
+    partner_idx = 7
+    status_idx = 9
 
     for r_idx, r_obj in enumerate(offers_row_data[1:], start=2):
         vals = r_obj.get("values") or []
@@ -2956,14 +2906,14 @@ def restore_sheet_backup(sheet_key: str, backup_file: str) -> Dict[str, Any]:
         restored_links_rows = len(links_rows)
     if orig_title:
         _single_shot_request("POST", f"https://sheets.googleapis.com/v4/spreadsheets/{sid}:batchUpdate", json={"requests": [{"updateSpreadsheetProperties": {"properties": {"title": orig_title}, "fields": "title"}}]})
-    if len(rows[0]) in (len(OFFERS_HEADERS), len(DAVID_OFFERS_HEADERS)):
+    if len(rows[0]) == len(OFFERS_HEADERS):
         apply_sheet_formatting(
             sid,
             props["sheetId"],
             target_tab_name,
             total_rows=len(rows),
             spreadsheet_doc_title=orig_title or None,
-            is_master=(len(rows[0]) == len(DAVID_OFFERS_HEADERS)),
+            is_master=(len(rows[0]) == len(OFFERS_HEADERS)),
         )
     return {
         "ok": True,
@@ -2979,7 +2929,8 @@ def restore_sheet_backup(sheet_key: str, backup_file: str) -> Dict[str, Any]:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="FastSite Google Sheets Sync (2-Tab)")
     parser.add_argument("--init", action="store_true", help="Initialisiert & befuellt beide Google Sheets (Jenny + David Master)")
-    parser.add_argument("--sync-david-only", action="store_true", help="Synchronisiert ausschliesslich Davids Master-Sheet (10 Spalten inkl. Spalte D v3.1); Jennys Sheet bleibt unberuehrt")
+    parser.add_argument("--sync-david-only", action="store_true", help="Synchronisiert ausschliesslich Davids Master-Sheet (10 Spalten inkl. Spalte D v3.2); Jennys Sheet bleibt unberuehrt")
+    parser.add_argument("--sync-jenny-only", action="store_true", help="Synchronisiert ausschliesslich Jennys Partner-Sheet (10 Spalten inkl. Spalte D v3.2); Davids Master-Sheet bleibt unberuehrt")
     parser.add_argument("--verify", action="store_true", help="Prueft beide Tabs (Offerten + Link-Zentrale), Tab-Reihenfolge & Public Access")
     parser.add_argument("--score-report", action="store_true", help="Read-Only Vorher/Nachher-Scoring-Vergleich ueber alle SEED_PROJECTS")
     parser.add_argument("--upsert", action="store_true", help="Fuegt eine Zeile ein oder aktualisiert sie")
@@ -3022,6 +2973,15 @@ if __name__ == "__main__":
             owner_filter=None,
         )
         print(json.dumps({"ok": True, "david_master_sheet": david_res, "jenny_partner_sheet": "untouched"}, indent=2, ensure_ascii=False))
+    elif args.sync_jenny_only:
+        cfg = get_sheet_config()
+        jenny_res = _seed_single_spreadsheet(
+            spreadsheet_id=cfg["spreadsheet_id"],
+            spreadsheet_url=cfg["spreadsheet_url"],
+            doc_title=JENNY_SPREADSHEET_TITLE,
+            owner_filter="jenny",
+        )
+        print(json.dumps({"ok": True, "jenny_partner_sheet": jenny_res, "david_master_sheet": "untouched"}, indent=2, ensure_ascii=False))
     elif args.score_report:
         print(json.dumps(build_score_comparison_report(), indent=2, ensure_ascii=False))
     elif args.verify:

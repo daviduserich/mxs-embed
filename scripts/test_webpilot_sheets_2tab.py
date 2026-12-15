@@ -179,7 +179,7 @@ class TestWebpilotSheets2Tab(unittest.TestCase):
 
             offers_rows = [
                 {"values": [_cell(h) for h in offers_hdr]},
-                {"values": [{"userEnteredValue": {"boolValue": True}, "dataValidation": {"condition": {"type": "BOOLEAN"}}}, _cell("EWAG"), _cell("CHF"), _cell("M"), _cell("R"), _cell("B"), _cell("Jenny"), _cell("D"), _cell("S")]},
+                {"values": [{"userEnteredValue": {"boolValue": True}, "dataValidation": {"condition": {"type": "BOOLEAN"}}}, _cell("EWAG"), _cell("CHF"), _cell("CHF v3.2"), _cell("M"), _cell("R"), _cell("B"), _cell("Jenny"), _cell("D"), _cell("S")]},
             ]
             links_rows = [
                 {"values": [_cell(h) for h in mod.LINKS_HEADERS]},
@@ -231,7 +231,7 @@ class TestWebpilotSheets2Tab(unittest.TestCase):
     def test_07_upsert_3_caller_patterns_and_active_toggle_guard(self):
         offers_state = [
             list(mod.OFFERS_HEADERS),
-            [True, "EWAG / E. Widmer AG (Suhr AG)", "CHF 2'400.—", "ODER...", "Begr", "Metall", "Jenny Ettle (JE-MI)", "26.11.2026 · 22:00 Uhr", "🟢 Bereit"],
+            [True, "EWAG / E. Widmer AG (Suhr AG)", "CHF 2'400.—", "CHF 3'250.—", "ODER...", "Begr", "Metall", "Jenny Ettle (JE-MI)", "26.11.2026 · 22:00 Uhr", "🟢 Bereit"],
         ]
         links_state = [
             list(mod.LINKS_HEADERS),
@@ -377,7 +377,7 @@ class TestWebpilotSheets2Tab(unittest.TestCase):
             td_p = Path(td)
             good_bak = td_p / "bak_good.json"
             bad_bak = td_p / "bak_bad.json"
-            offers_sample = [list(mod.OFFERS_HEADERS), ["TRUE", "Hochuli Schlossrued AG (Schlossrued AG)", "CHF 2'600.—", "M", "R", "B", "Jenny Ettle (JE-MI)", "D", "S"]]
+            offers_sample = [list(mod.OFFERS_HEADERS), ["TRUE", "Hochuli Schlossrued AG (Schlossrued AG)", "CHF 2'600.—", "CHF 4'100.—", "M", "R", "B", "Jenny Ettle (JE-MI)", "D", "S"]]
             links_sample = [list(mod.LINKS_HEADERS)] + rows
             good_bak.write_text(json.dumps({"spreadsheetId": "SID_1", "title": "Jenny", "tabs": {mod.OFFERS_TAB_TITLE: offers_sample, mod.LINKS_TAB_TITLE: links_sample}}), encoding="utf-8")
             bad_bak.write_text(json.dumps({"spreadsheetId": "SID_1", "title": "Jenny", "tabs": {mod.OFFERS_TAB_TITLE: offers_sample}}), encoding="utf-8")
@@ -408,12 +408,22 @@ class TestWebpilotSheets2Tab(unittest.TestCase):
 
 
     def test_10_v3_1_werk_modell_and_david_master_10col(self):
-        # 1. Header-Struktur: Jenny 9 Spalten, David Master 10 Spalten mit Spalte D = V3_COLUMN_HEADER
-        self.assertEqual(len(mod.OFFERS_HEADERS), 9)
+        # 1. Header-Struktur: Einheitlich 10 Spalten fuer Jenny & David mit Spalte D = V3_COLUMN_HEADER
+        self.assertEqual(len(mod.OFFERS_HEADERS), 10)
         self.assertEqual(len(mod.DAVID_OFFERS_HEADERS), 10)
-        self.assertEqual(mod.DAVID_OFFERS_HEADERS[3], mod.V3_COLUMN_HEADER)
+        self.assertEqual(mod.OFFERS_HEADERS[3], mod.V3_COLUMN_HEADER)
         self.assertEqual(mod._get_offers_headers(False), mod.OFFERS_HEADERS)
-        self.assertEqual(mod._get_offers_headers(True), mod.DAVID_OFFERS_HEADERS)
+        self.assertEqual(mod._get_offers_headers(True), mod.OFFERS_HEADERS)
+        # Tenancy: David-Slugs bleiben fuer Jennys Sheet strikt blockiert
+        for david_slug, partner_lbl in (
+            ("balance-drive", "David Hügli (Magnet XS)"),
+            ("autohauser", "David Hügli (Magnet XS)"),
+            ("holz-susi", "Jenny Ettle (JE-MI)"),
+            ("imp-marketing", "Jenny Ettle (JE-MI)"),
+            ("get-more-sales", "Jenny Ettle (JE-MI)"),
+        ):
+            with self.assertRaises(RuntimeError):
+                mod._assert_sheet_write_allowed(david_slug, partner_lbl, "jenny")
 
         # 2. v3.2 Werk-Modell: Rechtstexte (impressum/datenschutz) & seasonal-stoerer.json & stellen.json treiben keinen Aufpreis!
         with tempfile.TemporaryDirectory() as td:
@@ -476,10 +486,14 @@ class TestWebpilotSheets2Tab(unittest.TestCase):
                 {"userEnteredValue": {"boolValue": True}, "dataValidation": {"condition": {"type": "BOOLEAN"}}},
                 _cell("EWAG / E. Widmer AG (Suhr AG)"),
                 _cell("CHF 2'400.—"),
+                _cell("CHF 3'250.— (+ CHF 850.—)"),
+                _cell("M"),
+                _cell("R"),
+                _cell("B"),
+                _cell("Jenny Ettle (JE-MI)"),
+                _cell("D"),
+                _cell("S"),
             ]
-            if is_master:
-                row_vals.append(_cell("CHF 3'150.— (+ CHF 750.—)"))
-            row_vals.extend([_cell("M"), _cell("R"), _cell("B"), _cell("Jenny Ettle (JE-MI)"), _cell("D"), _cell("S")])
             offers_rows = [{"values": [_cell(h) for h in hdrs]}, {"values": row_vals}]
             links_rows = [
                 {"values": [_cell(h) for h in mod.LINKS_HEADERS]},
@@ -508,7 +522,9 @@ class TestWebpilotSheets2Tab(unittest.TestCase):
         with mock.patch.object(mod, "_request_with_retry", side_effect=fake_verify_master(False)),              mock.patch.object(mod.requests, "get", return_value=_DummyResp(200, {})):
             res_j = mod._verify_single_sheet("S_J", "https://example.com", is_master=False)
             self.assertTrue(res_j["ok"])
-            self.assertEqual(len(res_j["offers_headers"]), 9)
+            self.assertEqual(len(res_j["offers_headers"]), 10)
+            self.assertEqual(res_j["offers_summary"][0]["partner"], "Jenny Ettle (JE-MI)")
+            self.assertEqual(res_j["offers_summary"][0]["status"], "S")
 
 
     def test_11_match_seed_slug_ignores_seit_in_webseite(self):
