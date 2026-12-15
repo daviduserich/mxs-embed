@@ -3273,18 +3273,22 @@
           </form>
 
           <div class="alt-contact">
-            <p class="alt-contact-title">Du hast kein WhatsApp – oder möchtest lieber angerufen werden?</p>
-            <p class="dual-finish-note" style="margin:0 0 12px;">Gib uns kurz deine Angaben – Stefan meldet sich telefonisch bei dir.</p>
+            <p class="alt-contact-title">Du hast kein WhatsApp – oder möchtest lieber angerufen oder angeschrieben werden?</p>
+            <p class="dual-finish-note" style="margin:0 0 12px;">Gib deinen Namen und deine Nummer oder E-Mail-Adresse an – Stefan meldet sich telefonisch oder per E-Mail bei dir.</p>
             <div class="callback-box" id="callback-box">
               <form id="callback-form" novalidate onsubmit="return submitCallback(event)">
                 <div class="form-grid">
-                  <div class="form-field">
-                    <label for="cb-name">Dein Name</label>
+                  <div class="form-field" style="grid-column: 1 / -1;">
+                    <label for="cb-name">Dein Name *</label>
                     <input type="text" id="cb-name" autocomplete="name" placeholder="z. B. Lukas Meier" maxlength="80">
                   </div>
                   <div class="form-field">
                     <label for="cb-phone">Deine Telefonnummer</label>
                     <input type="tel" id="cb-phone" autocomplete="tel" inputmode="tel" placeholder="z. B. 079 123 45 67" maxlength="30">
+                  </div>
+                  <div class="form-field">
+                    <label for="cb-email">Deine E-Mail-Adresse</label>
+                    <input type="email" id="cb-email" autocomplete="email" inputmode="email" placeholder="z. B. lukas.meier@bluewin.ch" maxlength="120">
                   </div>
                 </div>
                 <div class="hp-field" aria-hidden="true">
@@ -4190,28 +4194,46 @@
       setCallbackError("");
       const nameEl = document.getElementById("cb-name");
       const phoneEl = document.getElementById("cb-phone");
+      const emailEl = document.getElementById("cb-email");
       const name = (nameEl.value || "").trim();
       const phone = (phoneEl.value || "").trim();
+      const email = (emailEl ? emailEl.value : "").trim();
+      const phoneDigits = phone.replace(/[^0-9]/g, "");
+      const hasPhone = phoneDigits.length >= 9;
+      const hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
       if (name.length < 2) {
         setCallbackError("Bitte gib deinen Namen an.");
         nameEl.focus();
         return false;
       }
-      if (phone.replace(/[^0-9]/g, "").length < 9) {
-        setCallbackError("Bitte gib eine gültige Telefonnummer an, damit wir dich erreichen.");
+      if (phone.length > 0 && !hasPhone) {
+        setCallbackError("Bitte gib eine gültige Telefonnummer an.");
+        phoneEl.focus();
+        return false;
+      }
+      if (email.length > 0 && !hasEmail) {
+        setCallbackError("Bitte gib eine gültige E-Mail-Adresse an.");
+        if (emailEl) emailEl.focus();
+        return false;
+      }
+      if (!hasPhone && !hasEmail) {
+        setCallbackError("Bitte gib deine Telefonnummer oder deine E-Mail-Adresse an, damit wir dich erreichen.");
         phoneEl.focus();
         return false;
       }
       callbackBusy = true;
       const btn = document.getElementById("cb-submit");
-      if (btn) { btn.disabled = true; btn.textContent = "Wird gesendet …"; }
+      const btnSpan = btn ? btn.querySelector("span") : null;
+      if (btn) btn.disabled = true;
+      if (btnSpan) btnSpan.textContent = "Wird gesendet …";
 
       const f1 = quizState.F01 || 1, f2 = quizState.F02 || 1, f3 = quizState.F03 || 1;
       const disg = calcDisgProfile(f1, f2, f3);
       const zeitEl = document.getElementById("bzeit");
       const payload = {
         name: name,
-        phone: phone,
+        phone: hasPhone ? phone : "",
+        email: hasEmail ? email : "",
         zeit: zeitEl ? zeitEl.value : "",
         answers: [QUIZ_META.F01[f1].title, QUIZ_META.F02[f2].title, QUIZ_META.F03[f3].title],
         disg: disg.primary.name + (disg.secondaryKey !== disg.primaryKey ? " / " + disg.secondary.name : ""),
@@ -4229,14 +4251,15 @@
         const ok = document.getElementById("cb-success");
         if (form) form.setAttribute("hidden", "");
         if (ok) {
-          ok.textContent = "Vorschau-Test erfolgreich (" + first + "): Rückruf-Formular validiert – in dieser Vorschau wird keine E-Mail an Stefan Hofmann gesendet.";
+          ok.textContent = "Vorschau-Test erfolgreich (" + first + "): Kontaktanfrage validiert – in dieser Vorschau wird keine E-Mail an Stefan Hofmann gesendet.";
           ok.removeAttribute("hidden");
         }
         logTrackerStep(5, "/hochuli-zimmermann/rueckruf", "Vorschau-Test ohne E-Mail");
         const cbParts = name.split(/\s+/).filter(Boolean);
-        emitMetaEvent("Lead", { stageKey: "lead_cb", channel: buildUtmChannel("rueckruf"), fn: cbParts[0] || "", ln: cbParts.slice(1).join(" "), ph: phone });
+        emitMetaEvent("Lead", { stageKey: "lead_cb", channel: buildUtmChannel("rueckruf"), fn: cbParts[0] || "", ln: cbParts.slice(1).join(" "), ph: hasPhone ? phone : "" });
         callbackBusy = false;
-        if (btn) { btn.disabled = false; btn.textContent = "Nachricht senden – wir melden uns bei dir"; }
+        if (btn) btn.disabled = false;
+        if (btnSpan) btnSpan.textContent = "Nachricht senden – wir melden uns bei dir";
         notifyParentHeight(true);
         return false;
       }
@@ -4259,18 +4282,28 @@
           const ok = document.getElementById("cb-success");
           if (form) form.setAttribute("hidden", "");
           if (ok) {
-            ok.textContent = "Danke, " + first + ". Wir rufen dich so bald wie möglich zurück.";
+            if (hasPhone && hasEmail) {
+              ok.textContent = "Danke, " + first + ". Stefan meldet sich so bald wie möglich telefonisch oder per E-Mail bei dir.";
+            } else if (hasPhone) {
+              ok.textContent = "Danke, " + first + ". Stefan ruft dich so bald wie möglich zurück.";
+            } else {
+              ok.textContent = "Danke, " + first + ". Stefan meldet sich so bald wie möglich per E-Mail bei dir.";
+            }
             ok.removeAttribute("hidden");
           }
-          logTrackerStep(5, "/hochuli-zimmermann/rueckruf", "Rueckruf angefordert");
+          logTrackerStep(5, "/hochuli-zimmermann/rueckruf", "Kontaktanfrage gesendet");
           const cbParts = name.split(/\s+/).filter(Boolean);
           const cbFn = cbParts[0] || "";
           const cbLn = cbParts.length > 1 ? cbParts.slice(1).join(" ") : "";
-          emitMetaEvent("Lead", { stageKey: "lead_cb", channel: buildUtmChannel("rueckruf"), fn: cbFn, ln: cbLn, ph: phone });
+          emitMetaEvent("Lead", { stageKey: "lead_cb", channel: buildUtmChannel("rueckruf"), fn: cbFn, ln: cbLn, ph: hasPhone ? phone : "" });
         } else if (res.status === 400 && data && data.field === "name") {
           setCallbackError("Bitte gib deinen Namen an.");
         } else if (res.status === 400 && data && data.field === "phone") {
-          setCallbackError("Bitte gib eine gültige Telefonnummer an, damit wir dich erreichen.");
+          setCallbackError("Bitte gib eine gültige Telefonnummer an.");
+        } else if (res.status === 400 && data && data.field === "email") {
+          setCallbackError("Bitte gib eine gültige E-Mail-Adresse an.");
+        } else if (res.status === 400 && data && data.field === "contact") {
+          setCallbackError("Bitte gib deine Telefonnummer oder deine E-Mail-Adresse an, damit wir dich erreichen.");
         } else {
           setCallbackError(fallbackMsg);
         }
@@ -4279,7 +4312,8 @@
       } finally {
         clearTimeout(timer);
         callbackBusy = false;
-        if (btn) { btn.disabled = false; btn.textContent = "Nachricht senden – wir melden uns bei dir"; }
+        if (btn) btn.disabled = false;
+        if (btnSpan) btnSpan.textContent = "Nachricht senden – wir melden uns bei dir";
         notifyParentHeight(true);
       }
       return false;
