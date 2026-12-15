@@ -178,7 +178,7 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 4px;
       flex-wrap: nowrap;
       white-space: nowrap;
     }
@@ -190,9 +190,9 @@
       border-radius: var(--radius-sm);
       color: var(--muted);
       font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
-      padding: 7px 11px;
+      padding: 6px 9px;
       cursor: pointer;
       white-space: nowrap;
       transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
@@ -231,7 +231,7 @@
 
     .funnel-top-meter {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 3px;
       height: 4px;
       background: #e2e8f0;
@@ -1539,17 +1539,17 @@
       color: var(--rot);
     }
 
-    #stage-3 .quiz-funnel-shell {
+    #stage-4 .quiz-funnel-shell {
       border-top: none;
       padding: 32px 0 64px;
     }
 
-    #stage-4 .stage-contact-shell {
+    #stage-5 .stage-contact-shell {
       background: var(--bg);
       padding: 32px 0 68px;
     }
 
-    #stage-4 #blitz {
+    #stage-5 #blitz {
       margin-top: 0;
       padding-top: 0;
       border-top: none;
@@ -2392,8 +2392,8 @@
         width: 100%;
       }
 
-      #stage-3 .quiz-funnel-shell,
-      #stage-4 .stage-contact-shell {
+      #stage-4 .quiz-funnel-shell,
+      #stage-5 .stage-contact-shell {
         padding: 24px 0 52px;
       }
 
@@ -2447,7 +2447,7 @@
 </head>
 <body>
   <div class="preview-v2-banner" id="preview-v2-banner">
-    Vorschau v2 (Option A1 · 4-Etappen-Klick-Funnel) · Live-Seite &amp; Meta-Kampagne bleiben unberührt · Live-Tracking &amp; Mail-Versand deaktiviert
+    Vorschau v2 · 5-Etappen-Klick-Funnel · Live-Seite &amp; Meta-Kampagne bleiben unberührt · Live-Tracking &amp; Mail-Versand deaktiviert
   </div>
   <!-- STANDALONE HEADER -->
   <header id="site-header">
@@ -2458,11 +2458,12 @@
       </a>
       <nav class="nav-links" aria-label="Funnel-Etappen">
         <button type="button" class="nav-stage-pill is-active" data-nav-stage="1" onclick="goToFunnelStage(1, 'nav_header')">1. Start</button>
-        <button type="button" class="nav-stage-pill" data-nav-stage="2" onclick="goToFunnelStage(2, 'nav_header')">2. Einblick</button>
-        <button type="button" class="nav-stage-pill" data-nav-stage="3" onclick="goToFunnelStage(3, 'nav_header')">3. Kurz-Check</button>
-        <button type="button" class="nav-stage-pill" data-nav-stage="4" onclick="goToFunnelStage(4, 'nav_header')">4. Kontakt</button>
+        <button type="button" class="nav-stage-pill" data-nav-stage="2" onclick="goToFunnelStage(2, 'nav_header')">2. Team</button>
+        <button type="button" class="nav-stage-pill" data-nav-stage="3" onclick="goToFunnelStage(3, 'nav_header')">3. Alltag</button>
+        <button type="button" class="nav-stage-pill" data-nav-stage="4" onclick="goToFunnelStage(4, 'nav_header')">4. Kurz-Check</button>
+        <button type="button" class="nav-stage-pill" data-nav-stage="5" onclick="goToFunnelStage(5, 'nav_header')">5. Kontakt</button>
       </nav>
-      <span class="mobile-stage-badge" id="mobile-stage-badge">Etappe 1 / 4</span>
+      <span class="mobile-stage-badge" id="mobile-stage-badge">Etappe 1 / 5</span>
       <button type="button" class="header-cta" id="header-cta-btn" onclick="handleHeaderCta()">
         <span id="header-cta-label">Kurz-Check</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
@@ -2473,11 +2474,12 @@
       <div class="funnel-meter-seg" data-meter-stage="2"></div>
       <div class="funnel-meter-seg" data-meter-stage="3"></div>
       <div class="funnel-meter-seg" data-meter-stage="4"></div>
+      <div class="funnel-meter-seg" data-meter-stage="5"></div>
     </div>
   </header>
 
   <main>
-    <!-- ETAPPE 1: EINSTIEG -->
+    <!-- ETAPPE 1: START -->
     <div class="funnel-stage is-active-stage" id="stage-1" data-funnel-stage="1">
 <section class="hero" id="top" data-section="hero">
       <div class="container">
@@ -2490,10 +2492,10 @@
               <p class="hero-sub">Als 100 %-Stelle, auch 80 % möglich.<br><span style="display:inline-block; margin-top:6px;">Mit Perspektive Richtung Vorarbeiter oder Baustellenleiter.</span></p>
               <div class="hero-actions">
                 <button type="button" class="btn btn-primary" onclick="goToFunnelStage(2, 'hero_cta')">
-                  <span>Alltag, Team &amp; Video ansehen</span>
+                  <span>Team &amp; Video ansehen</span>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                 </button>
-                <button type="button" class="btn btn-secondary" onclick="goToFunnelStage(3, 'hero_direct_quiz')">Direkt zum Kurz-Check</button>
+                <button type="button" class="btn btn-secondary" onclick="goToFunnelStage(4, 'hero_direct_quiz')">Direkt zum Kurz-Check</button>
               </div>
             </div>
 
@@ -2544,7 +2546,7 @@
                   <span><strong>Wohnorte unseres Teams:</strong> Unsere Leute wohnen im Raum <strong>Aarau, Olten, Sursee und Reinach</strong>.</span>
                 </div>
               </div>
-              <p class="hero-card-caption"><strong>Kein grosses Bewerbungsprozedere:</strong> Schau dir zuerst kurz unseren Alltag und das Team an – ganz ohne Lebenslauf.</p>
+              <p class="hero-card-caption"><strong>Kein grosses Bewerbungsprozedere:</strong> Schau dir zuerst in Ruhe das Team und unseren Alltag an.</p>
             </div>
           </div>
         </div>
@@ -2554,18 +2556,18 @@
         <div class="container">
           <div class="stage-continue-card">
             <h3>Neugierig, wer hinter Hochuli steckt?</h3>
-            <p>Schau dir in 38 Sekunden Patrick Müllers Einblick direkt vom Werkhof und unsere 6 Gründe an.</p>
+            <p>Schau dir kurz das Video an, in dem Patrick Müller aus unserem Alltag bei Hochuli erzählt – und lern das Team kennen.</p>
             <button type="button" class="btn btn-primary btn-funnel-go" onclick="goToFunnelStage(2, 'stage1_bottom_cta')">
-              <span>Alltag, Team &amp; Video ansehen</span>
+              <span>Team &amp; Video ansehen</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </button>
-            <div class="stage-continue-sub">Etappe 1 von 4 · Kein Lebenslauf nötig · Dauer rund 1 Minute</div>
+            <div class="stage-continue-sub">Etappe 1 von 5 · Weiter zu Team &amp; Video</div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ETAPPE 2: EINBLICK (VIDEO, TEAM, ALLTAG, DEAL, FAQ) -->
+    <!-- ETAPPE 2: TEAM & VIDEO -->
     <div class="funnel-stage" id="stage-2" data-funnel-stage="2">
       <div class="stage-top-bar">
         <div class="container stage-top-bar-inner">
@@ -2573,7 +2575,7 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
             <span>Zurück zum Start</span>
           </button>
-          <span class="stage-step-pill">Etappe 2 von 4 · Einblick</span>
+          <span class="stage-step-pill">Etappe 2 von 5 · Team &amp; Video</span>
         </div>
       </div>
 
@@ -2635,7 +2637,7 @@
           <div class="video-section-head">
             <div>
               <h3>Eine Stimme aus der Zimmerei</h3>
-              <p>Patrick Müller (Zimmermann EFZ) gibt dir in 38 Sekunden einen echten Einblick in unseren Alltag in Schlossrued.</p>
+              <p>Patrick Müller (Zimmermann EFZ) gibt dir einen echten Einblick in unseren Alltag in Schlossrued.</p>
             </div>
           </div>
 
@@ -2654,7 +2656,7 @@
 
             <div class="video-story-panel">
               <div>
-                <span class="video-badge">38 Sek. Einblick · Werkhof Schlossrued</span>
+                <span class="video-badge">Einblick · Werkhof Schlossrued</span>
                 <h4>Patrick Müller</h4>
                 <p class="video-story-role">Zimmermann EFZ · Hochuli Schlossrued AG</p>
 
@@ -2675,17 +2677,45 @@
                   </li>
                 </ul>
               </div>
-
-              <div>
-                <button type="button" class="btn btn-primary" onclick="goToFunnelStage(3, 'video_panel_cta')"><span>Passen wir zusammen? Kurz prüfen</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
-              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-<section class="alt-bg" id="alltag" data-section="alltag">
+      <div class="stage-continue-wrap is-alt">
+        <div class="container">
+          <div class="stage-continue-card">
+            <h3>Wie sieht der Alltag bei uns konkret aus?</h3>
+            <p>Sechs Gründe aus dem Arbeitsalltag, unser klarer Deal und die wichtigsten Fragen auf einen Blick.</p>
+            <button type="button" class="btn btn-primary btn-funnel-go" onclick="goToFunnelStage(3, 'stage2_bottom_cta')">
+              <span>Alltag &amp; Konditionen ansehen</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+            <div>
+              <button type="button" class="stage-back-text-btn" onclick="goToFunnelStage(1, 'back_from_stage2_bottom')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                <span>Zurück zum Start</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETAPPE 3: ALLTAG, DEAL & FAQ -->
+    <div class="funnel-stage" id="stage-3" data-funnel-stage="3">
+      <div class="stage-top-bar">
+        <div class="container stage-top-bar-inner">
+          <button type="button" class="quiz-back-btn" onclick="goToFunnelStage(2, 'back_from_stage3')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            <span>Zurück zu Team &amp; Video</span>
+          </button>
+          <span class="stage-step-pill">Etappe 3 von 5 · Alltag &amp; Deal</span>
+        </div>
+      </div>
+
+<section id="alltag" data-section="alltag">
       <div class="container">
         <span class="section-kicker">Dein Alltag im Holzbau-Team</span>
         <h2 class="section-title">6 Gründe, warum gute Zimmerleute gerne bei Hochuli arbeiten</h2>
@@ -2772,22 +2802,10 @@
             <span class="swipe-dot"></span>
             <span class="swipe-dot"></span>
           </span>
-        </div>
-
-        <div class="stage-mid-cta">
-          <div class="stage-mid-cta-copy">
-            <strong>Klingt nach dem richtigen Umfeld?</strong>
-            <span>Mach kurz den 3-Fragen-Check – dauert 60 Sekunden, ganz ohne Lebenslauf.</span>
-          </div>
-          <button type="button" class="btn btn-primary" onclick="goToFunnelStage(3, 'stage2_mid_cta')">
-            <span>Passen wir zusammen? Kurz prüfen</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </button>
-        </div>
-      </div>
+        </div></div>
     </section>
 
-<section id="deal" data-section="deal">
+<section class="alt-bg" id="deal" data-section="deal">
       <div class="container">
         <span class="section-kicker">Klartext</span>
         <h2 class="section-title">Der klare Deal: Was dich erwartet – und was nicht</h2>
@@ -2847,7 +2865,7 @@
       </div>
     </section>
 
-<section class="alt-bg" id="faq" data-section="faq">
+<section id="faq" data-section="faq">
       <div class="container">
         <span class="section-kicker">Vorab geklärt</span>
         <h2 class="section-title">Pensum, Weiterbildung, Ablauf</h2>
@@ -2892,15 +2910,15 @@
         <div class="container">
           <div class="stage-continue-card">
             <h3>Passen wir zusammen? Schau kurz, ob wir bieten, was du suchst.</h3>
-            <p>Drei kurze Bilder-Fragen, ganz ohne Lebenslauf – und danach siehst du sofort, wie du uns erreichst.</p>
-            <button type="button" class="btn btn-primary btn-funnel-go" onclick="goToFunnelStage(3, 'stage2_bottom_cta')">
-              <span>Passen wir zusammen? Kurz prüfen</span>
+            <p>Drei kurze Bilder-Fragen – und danach siehst du sofort, wie du uns erreichst.</p>
+            <button type="button" class="btn btn-primary btn-funnel-go" onclick="goToFunnelStage(4, 'stage3_bottom_cta')">
+              <span>Jetzt kurz prüfen</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </button>
             <div>
-              <button type="button" class="stage-back-text-btn" onclick="goToFunnelStage(1, 'back_from_stage2_bottom')">
+              <button type="button" class="stage-back-text-btn" onclick="goToFunnelStage(2, 'back_from_stage3_bottom')">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-                <span>Zurück zum Start</span>
+                <span>Zurück zu Team &amp; Video</span>
               </button>
             </div>
           </div>
@@ -2908,30 +2926,30 @@
       </div>
     </div>
 
-    <!-- ETAPPE 3: INTERAKTIVES 3-FRAGEN-QUIZ MIT FOTOKACHELN -->
-    <div class="funnel-stage" id="stage-3" data-funnel-stage="3">
+    <!-- ETAPPE 4: INTERAKTIVES 3-FRAGEN-QUIZ MIT FOTOKACHELN -->
+    <div class="funnel-stage" id="stage-4" data-funnel-stage="4">
       <div class="stage-top-bar">
         <div class="container stage-top-bar-inner">
-          <button type="button" class="quiz-back-btn" onclick="goToFunnelStage(2, 'back_from_stage3')">
+          <button type="button" class="quiz-back-btn" onclick="goToFunnelStage(3, 'back_from_stage4')">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-            <span>Zurück zum Einblick</span>
+            <span>Zurück zu Alltag &amp; Deal</span>
           </button>
-          <span class="stage-step-pill">Etappe 3 von 4 · Kurz-Check</span>
+          <span class="stage-step-pill">Etappe 4 von 5 · Kurz-Check</span>
         </div>
       </div>
 
-      <div class="quiz-funnel-shell" id="quiz-funnel-shell">
+<div class="quiz-funnel-shell" id="quiz-funnel-shell">
         <div class="container">
           <div class="quiz-intro-header" id="quiz-intro-header">
-            <span class="section-kicker">60 Sekunden · Ohne Lebenslauf</span>
+            <span class="section-kicker">3 kurze Fragen · Unverbindlich</span>
             <h2 class="section-title">Passen wir zusammen? Schau kurz, ob wir bieten, was du suchst.</h2>
-            <p class="section-lead" style="margin-bottom:28px;">Kein grosses Bewerbungsprozedere – tippe einfach an, was dir im Alltag wichtig ist.</p>
+            <p class="section-lead" style="margin-bottom:28px;">Kein grosses Bewerbungsprozedere – tippe einfach auf das Bild, das zu dir passt.</p>
           </div>
 
           <div class="quiz-progress-shell" id="quiz-progress-bar">
             <div class="quiz-progress-top">
               <span class="quiz-step-badge" id="quiz-step-badge">Frage 1 von 3 · 33 %</span>
-              <span id="quiz-step-text">Kurz-Check · Dauert nur eine Minute</span>
+              <span id="quiz-step-text">Kurz-Check · unverbindlich</span>
             </div>
             <div class="quiz-bar-track">
               <div class="quiz-bar-fill" id="quiz-bar-fill" style="width:33%;"></div>
@@ -3012,7 +3030,7 @@
           </div>
         </div>
 
-        <p class="quiz-skip-link">Lieber direkt Kontakt aufnehmen? <button type="button" onclick="goToFunnelStage(4, 'skip_to_contact')">Ohne Check weiter zu WhatsApp &amp; Rückruf</button></p>
+        <p class="quiz-skip-link">Lieber direkt Kontakt aufnehmen? <button type="button" onclick="goToFunnelStage(5, 'skip_to_contact')">Ohne Check weiter zu WhatsApp &amp; Rückruf</button></p>
       </div>
     </section>
 
@@ -3045,7 +3063,7 @@
           </button>
           <button type="button" class="quiz-opt-btn quiz-photo-tile" data-q="F02" data-val="2" onclick="selectQuizOption('F02', 2)">
             <span class="quiz-tile-media">
-              <img src="images/social-ausbildungstag.jpg" alt="Weiterbildung und Ausbildungstag im Holzbau" width="800" height="1000" loading="eager" decoding="sync" style="object-position:center 25%;">
+              <img src="images/ref-spengler-prefa.jpg" alt="Sauberes Handwerk bei Holzbau, Spenglerei und Dach" width="900" height="675" loading="eager" decoding="sync" style="object-position:center center;">
               <span class="quiz-tile-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
             </span>
             <span class="quiz-tile-body">
@@ -3077,8 +3095,8 @@
               <span class="quiz-tile-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
             </span>
             <span class="quiz-tile-body">
-              <strong>80 % Teilzeit &amp; kurze Wege</strong>
-              <span>Auch mit 80 % voll dabei sein, auf Baustellen rund um Schlossrued und ohne Stau.</span>
+              <strong>Kurze Wege – 80 oder 100 %</strong>
+              <span>Ob dir kurze Anfahrt rund um Schlossrued ohne Stau wichtig ist, ein 80-%-Pensum – oder beides zusammen.</span>
               <span class="quiz-tile-cta">
                 <span class="quiz-tile-cta-idle">Auswählen <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
                 <span class="quiz-tile-cta-done"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Ausgewählt</span>
@@ -3140,7 +3158,7 @@
           </button>
           <button type="button" class="quiz-opt-btn quiz-photo-tile" data-q="F03" data-val="3" onclick="selectQuizOption('F03', 3)">
             <span class="quiz-tile-media">
-              <img src="images/team-werte.jpg" alt="Kollegen der Hochuli Schlossrued AG im Einsatz" width="1000" height="551" loading="eager" decoding="sync" style="object-position:center 25%;">
+              <img src="images/quiz-patrick-daemmlager.jpg" alt="Patrick Müller im Lager der Hochuli Schlossrued AG" width="720" height="540" loading="eager" decoding="sync" style="object-position:center 20%;">
               <span class="quiz-tile-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
             </span>
             <span class="quiz-tile-body">
@@ -3180,24 +3198,24 @@
       </div>
     </div>
 
-    <!-- ETAPPE 4: ENTKRAMPFTE KONTAKTBOX & DANKE -->
-    <div class="funnel-stage" id="stage-4" data-funnel-stage="4">
+    <!-- ETAPPE 5: ENTKRAMPFTE KONTAKTBOX & DANKE -->
+    <div class="funnel-stage" id="stage-5" data-funnel-stage="5">
       <div class="stage-top-bar">
         <div class="container stage-top-bar-inner">
-          <button type="button" class="quiz-back-btn" onclick="goToFunnelStage(3, 'back_from_stage4')">
+          <button type="button" class="quiz-back-btn" onclick="goToFunnelStage(4, 'back_from_stage5')">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
             <span>Zurück zum Kurz-Check</span>
           </button>
-          <span class="stage-step-pill">Etappe 4 von 4 · Kontakt</span>
+          <span class="stage-step-pill">Etappe 5 von 5 · Kontakt</span>
         </div>
       </div>
 
       <div class="stage-contact-shell">
 <section class="quiz-section" id="blitz" data-section="blitz">
       <div class="container">
-        <span class="section-kicker">Etappe 4 von 4 · Kontakt</span>
+        <span class="section-kicker">Etappe 5 von 5 · Kontakt</span>
         <h3 class="quiz-q-title">So meldest du dich unverbindlich bei Stefan Hofmann</h3>
-        <p class="section-lead">Wähle einfach den Weg, der für dich am besten passt – ganz ohne Lebenslauf.</p>
+        <p class="section-lead">Wähle einfach den Weg, der für dich am besten passt.</p>
 
         <div class="blitz-card">
           <p class="match-label">Deine Antworten:</p>
@@ -3251,7 +3269,7 @@
           </form>
 
           <div class="alt-contact">
-            <p class="alt-contact-title">Oder lieber kurz per Formular (ohne Lebenslauf):</p>
+            <p class="alt-contact-title">Oder lieber kurz per Formular:</p>
             <div class="callback-box" id="callback-box">
               <form id="callback-form" novalidate onsubmit="return submitCallback(event)">
                 <div class="form-grid">
@@ -3524,12 +3542,12 @@
           benefitText: "Wenn dir draussen eine Maschine für 300 Franken die Arbeit sauberer oder leichter macht, sagst du es heute – und wir schaffen sie unbürokratisch an."
         },
         4: {
-          title: "80 % Teilzeit & kurze Wege",
+          title: "Kurze Wege – 80 oder 100 %",
           disc: "gelb",
-          mot: "Flexibilität & Region",
-          keyArg: "80 % Teilzeit-Option und enge regionale Baustellen rund um Schlossrued",
-          benefitTitle: "80 % möglich, kurze Wege",
-          benefitText: "Bei uns geht auch ein 80-%-Pensum, und deine Baustellen liegen rund um Schlossrued, im Rueder- und Suhrental, ohne endlose Fahrten."
+          mot: "Region & Flexibilität",
+          keyArg: "kurze Anfahrtswege rund um Schlossrued und ein passendes Pensum (100 % oder 80 %)",
+          benefitTitle: "Kurze Wege – bei 100 % oder 80 %",
+          benefitText: "Deine Baustellen liegen eng um Schlossrued, im Rueder- und Suhrental ohne Autobahn-Stau. Du entscheidest, ob für dich 100 % oder 80 % Teilzeit stimmt."
         }
       },
       F03: {
@@ -3847,15 +3865,15 @@
     let stepAdvanceTimer = null;
 
     function handleHeaderCta() {
-      if (currentFunnelStage < 3) {
-        goToFunnelStage(3, "header_cta");
+      if (currentFunnelStage < 4) {
+        goToFunnelStage(4, "header_cta");
       } else {
-        goToFunnelStage(4, "header_cta_contact");
+        goToFunnelStage(5, "header_cta_contact");
       }
     }
 
     function goToFunnelStage(stageNum, reason, skipHistory) {
-      const target = Math.max(1, Math.min(4, Number(stageNum) || 1));
+      const target = Math.max(1, Math.min(5, Number(stageNum) || 1));
       const prevStage = currentFunnelStage;
       currentFunnelStage = target;
 
@@ -3884,16 +3902,16 @@
       });
 
       const mobBadge = document.getElementById("mobile-stage-badge");
-      if (mobBadge) mobBadge.textContent = "Etappe " + target + " / 4";
+      if (mobBadge) mobBadge.textContent = "Etappe " + target + " / 5";
 
       const hdrLabel = document.getElementById("header-cta-label");
       if (hdrLabel) {
-        hdrLabel.textContent = target < 3 ? "Kurz-Check" : (target === 3 ? "Zum Kontakt" : "Kontakt");
+        hdrLabel.textContent = target < 4 ? "Kurz-Check" : (target === 4 ? "Zum Kontakt" : "Kontakt");
       }
 
       if (target === 2) {
         triggerQualifiedViewContent(reason && reason !== "popstate" ? "stage2_einblick" : "stage2_einblick_history");
-        document.querySelectorAll("#stage-3 .quiz-tile-media img").forEach(function (img) {
+        document.querySelectorAll("#stage-4 .quiz-tile-media img").forEach(function (img) {
           if (img.src) {
             const p = new Image();
             p.src = img.src;
@@ -3901,12 +3919,12 @@
         });
       }
 
-      if (target === 3 && currentStepId !== "quiz-1" && currentStepId !== "quiz-2" && currentStepId !== "quiz-3") {
+      if (target === 4 && currentStepId !== "quiz-1" && currentStepId !== "quiz-2" && currentStepId !== "quiz-3") {
         const resumeStep = quizState.F03 ? "quiz-3" : (quizState.F02 ? "quiz-2" : "quiz-1");
         goToQuizStep(resumeStep, false);
       }
 
-      if (target === 4) {
+      if (target === 5) {
         if (currentStepId !== "danke") {
           currentStepId = "blitz";
           const blk = document.getElementById("blitz");
@@ -3947,7 +3965,7 @@
       if (fill) fill.style.width = pct + "%";
       if (text) {
         if (step === 1) {
-          text.textContent = "Kurz-Check · Dauert nur eine Minute";
+          text.textContent = "Kurz-Check · unverbindlich";
         } else if (step === 2) {
           text.textContent = "Fast geschafft · noch 2 kurze Fragen";
         } else {
@@ -3969,8 +3987,8 @@
         const dnk = document.getElementById("danke");
         if (blk) blk.classList.remove("capsule-locked");
         if (dnk) dnk.classList.add("capsule-locked");
-        if (currentFunnelStage !== 4) {
-          goToFunnelStage(4, "quiz_completed");
+        if (currentFunnelStage !== 5) {
+          goToFunnelStage(5, "quiz_completed");
         } else {
           updateMatchSummaryPills();
           notifyParentHeight(true);
@@ -3984,8 +4002,8 @@
         const dnk = document.getElementById("danke");
         if (blk) blk.classList.add("capsule-locked");
         if (dnk) dnk.classList.remove("capsule-locked");
-        if (currentFunnelStage !== 4) {
-          goToFunnelStage(4, "application_sent");
+        if (currentFunnelStage !== 5) {
+          goToFunnelStage(5, "application_sent");
         } else {
           try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); }
           notifyParentHeight(true);
@@ -3994,8 +4012,8 @@
       }
 
       currentStepId = stepId;
-      if (currentFunnelStage !== 3) {
-        goToFunnelStage(3, "quiz_step_" + stepId);
+      if (currentFunnelStage !== 4) {
+        goToFunnelStage(4, "quiz_step_" + stepId);
       }
 
       ["quiz-1", "quiz-2", "quiz-3"].forEach(function (id) {
@@ -4648,10 +4666,10 @@
     window.addEventListener("popstate", function (ev) {
       const stStage = ev && ev.state && ev.state.funnelStage ? Number(ev.state.funnelStage) : 0;
       let hashStage = 0;
-      const hm = (window.location.hash || "").match(/#etappe-([1-4])/);
+      const hm = (window.location.hash || "").match(/#etappe-([1-5])/);
       if (hm) hashStage = Number(hm[1]);
       const target = stStage || hashStage || 1;
-      if (target >= 1 && target <= 4 && target !== currentFunnelStage) {
+      if (target >= 1 && target <= 5 && target !== currentFunnelStage) {
         goToFunnelStage(target, "popstate", true);
       }
     });
@@ -4661,9 +4679,9 @@
       try {
         const sp = new URLSearchParams(window.location.search || "");
         const qs = Number(sp.get("stage"));
-        if (qs >= 1 && qs <= 4) initial = qs;
+        if (qs >= 1 && qs <= 5) initial = qs;
       } catch (e) {}
-      const hm = (window.location.hash || "").match(/#etappe-([1-4])/);
+      const hm = (window.location.hash || "").match(/#etappe-([1-5])/);
       if (hm) initial = Number(hm[1]);
       if (initial !== 1) {
         goToFunnelStage(initial, "initial_deeplink", true);
