@@ -768,11 +768,17 @@ async function main() {
       }
     ];
     const mockOwnLiveSites = [
-      { domain: 'fastsite.ch', label: 'FastSite Hauptseite', live_health: { domain: 'fastsite.ch', status: 'live_ok', http_status: 200, latency_ms: 64, checked_at: '2026-12-13T10:00:00Z' } },
-      { domain: 'mxs-talent-solutions.com', label: 'MXS Talent Solutions', live_health: { domain: 'mxs-talent-solutions.com', status: 'live_ok', http_status: 200, latency_ms: 71, checked_at: '2026-12-13T10:00:00Z' } },
-      { domain: 'www.unsere-stellen.ch', label: 'Unsere Stellen', live_health: { domain: 'www.unsere-stellen.ch', status: 'live_ok', http_status: 200, latency_ms: 95, checked_at: '2026-12-13T10:00:00Z' } },
-      { domain: 'kmu-kalender.ch', label: 'KMU-Kalender', live_health: { domain: 'kmu-kalender.ch', status: 'live_ok', http_status: 200, latency_ms: 88, checked_at: '2026-12-13T10:00:00Z' } },
-      { domain: 'acp-authentic-content-pilot.com', label: 'ACP Plattform', live_health: { domain: 'acp-authentic-content-pilot.com', status: 'live_ok', http_status: 200, latency_ms: 77, checked_at: '2026-12-13T10:00:00Z' } }
+      { domain: 'fastsite.ch', label: 'FastSite Produkt-Website', kind: 'product', live_health: { domain: 'fastsite.ch', status: 'live_ok', http_status: 200, latency_ms: 64, checked_at: '2026-12-15T10:00:00Z' } },
+      { domain: 'mxs-talent-solutions.com', label: 'mXs Talent Solutions', kind: 'own_site', live_health: { domain: 'mxs-talent-solutions.com', status: 'live_ok', http_status: 200, latency_ms: 71, checked_at: '2026-12-15T10:00:00Z' } },
+      { domain: 'www.unsere-stellen.ch', label: 'Unsere-Stellen Karriere-Portal', kind: 'own_site', live_health: { domain: 'www.unsere-stellen.ch', status: 'live_ok', http_status: 200, latency_ms: 95, checked_at: '2026-12-15T10:00:00Z' } },
+      { domain: 'kmu-kalender.ch', label: 'KMU-Kalender', kind: 'product', live_health: { domain: 'kmu-kalender.ch', status: 'live_ok', http_status: 200, latency_ms: 88, checked_at: '2026-12-15T10:00:00Z' } },
+      { domain: 'acp-authentic-content-pilot.com', label: 'Authentic Content Pilot (ACP)', kind: 'product', live_health: { domain: 'acp-authentic-content-pilot.com', status: 'live_ok', http_status: 200, latency_ms: 77, checked_at: '2026-12-15T10:00:00Z' } }
+    ];
+    const mockLiveWidgets = [
+      { id: 'career:hiltbrand', kind: 'career', mandant: 'Hiltbrand Gebäudehüllen AG', label: 'Karriere-Widget Dachdecker EFZ', site_slug: 'hiltbrand', status: 'live_ok', latency_ms: 117, checked_at: '2026-12-15T10:00:00Z', embedded_live: true, url: 'https://dachdecker-berneroberland.ch/jobs/' },
+      { id: 'social:je-mi', kind: 'social', mandant: 'JE-MI', label: 'ACP Social-Media-Widget (IG/LI)', site_slug: null, status: 'live_ok', latency_ms: 210, checked_at: '2026-12-15T10:00:00Z', embedded_live: false, url: '' },
+      { id: 'podcast:melcos-gmbh', kind: 'podcast', mandant: 'Melcos GmbH (Fabian Spitzli)', label: 'CHEFSACH Podcast-Widget', site_slug: null, status: 'live_ok', latency_ms: 185, checked_at: '2026-12-15T10:00:00Z', embedded_live: true, url: 'https://www.melcos.ch/' },
+      { id: 'google_reviews:preview-joma-original', kind: 'google_reviews', mandant: 'JOMA Solar GmbH', label: 'Google-Bewertungen (48h-Cache)', site_slug: 'preview-joma-original', status: 'live_ok', latency_ms: 162, checked_at: '2026-12-15T10:00:00Z', embedded_live: true, url: 'https://vorschau.fastsite.ch/joma-original/referenzen.html' }
     ];
     const mockAuthMeRoute = async (route) => {
       await route.fulfill({
@@ -790,7 +796,8 @@ async function main() {
           email: 'audit@magnet-xs.ch',
           sites: mockAuditSites,
           agencies: mockAuditAgencies,
-          own_live_sites: mockOwnLiveSites
+          own_live_sites: mockOwnLiveSites,
+          live_widgets: mockLiveWidgets
         })
       });
     };
@@ -1156,14 +1163,14 @@ async function main() {
 
     // 2c. Partner Studio Interactive States (Tab 1 List, Tab 1 Cards, Tab 2 Intake, Tab 3 Admin 2FA, Tab 3 Admin Email Custom)
     if (relPage === 'partner/index.html') {
-      const unlocked = await page.evaluate(({ sites, agencies, ownLiveSites }) => {
+      const unlocked = await page.evaluate(({ sites, agencies, ownLiveSites, liveWidgets }) => {
         if (typeof window.wpUnlockStudioForAudit === 'function') {
-          window.wpUnlockStudioForAudit(true, sites, agencies, ownLiveSites);
+          window.wpUnlockStudioForAudit(true, sites, agencies, ownLiveSites, liveWidgets);
           const sv = document.getElementById('studioView');
           return (sv && !sv.classList.contains('hidden')) ? '#studioView' : null;
         }
         return null;
-      }, { sites: mockAuditSites, agencies: mockAuditAgencies, ownLiveSites: mockOwnLiveSites });
+      }, { sites: mockAuditSites, agencies: mockAuditAgencies, ownLiveSites: mockOwnLiveSites, liveWidgets: mockLiveWidgets });
       if (!unlocked) {
         throw new Error('FATAL: partner/index.html failed to unlock #studioView for audit (possible /login redirect).');
       }
@@ -1232,6 +1239,14 @@ async function main() {
             if (typeof window.__wpLeadEmailDiscardDraft === 'function') window.__wpLeadEmailDiscardDraft();
             if (typeof window.wpCloseFocusForAudit === 'function') window.wpCloseFocusForAudit(true);
             if (typeof window.wpSwitchStudioTab === 'function') window.wpSwitchStudioTab('own-sites');
+          }
+        },
+        {
+          suffix: '#live-widgets',
+          setup: () => {
+            if (typeof window.__wpLeadEmailDiscardDraft === 'function') window.__wpLeadEmailDiscardDraft();
+            if (typeof window.wpCloseFocusForAudit === 'function') window.wpCloseFocusForAudit(true);
+            if (typeof window.wpSwitchStudioTab === 'function') window.wpSwitchStudioTab('widgets');
           }
         },
         {

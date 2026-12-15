@@ -553,10 +553,10 @@
       min-width: 0;
       white-space: nowrap;
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       min-height: 46px;
-      padding: 10px 14px;
+      padding: 10px 10px;
       border-radius: 8px;
       border: 1px solid transparent;
       background: transparent;
@@ -565,15 +565,20 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
-    @media (max-width: 980px) {
+    @media (max-width: 1100px) {
       .studio-tabs-bar {
         flex-wrap: wrap;
       }
       .studio-tab-btn {
         flex: 1 1 220px;
+      }
+    }
+    @media (max-width: 768px) {
+      .studio-tab-btn {
+        flex: 1 0 100%;
       }
     }
 
@@ -1895,11 +1900,6 @@
       color: #a7f3d0;
     }
     .wp-own-live-bar {
-      margin-bottom: 14px;
-      padding: 12px 14px;
-      background: rgba(11, 13, 14, 0.72);
-      border: 1px solid var(--border);
-      border-radius: 8px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -1916,15 +1916,159 @@
       text-transform: uppercase;
       color: var(--text-secondary);
     }
-    .wp-own-live-list {
+    #panelOwnSites.obsidian-card,
+    #panelWidgets.obsidian-card {
+      padding: 20px 24px;
+    }
+    #panelOwnSites .section-head,
+    #panelWidgets .section-head {
+      margin-bottom: 14px;
+    }
+    .wp-sso-badge-greviews {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(245, 158, 11, 0.12);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      white-space: nowrap;
+    }
+    .wp-sso-badge-greviews svg.lucide {
+      width: 11px;
+      height: 11px;
+      color: #fbbf24;
+    }
+    .wp-own-live-list.is-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .wp-own-live-list.is-cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
+    @media (min-width: 769px) {
+      .wp-own-live-list.is-cards > .wp-own-live-chip:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+    }
     @media (max-width: 768px) {
-      .wp-own-live-list {
+      .wp-own-live-list.is-cards {
         grid-template-columns: 1fr;
       }
+    }
+    .wp-widgets-list.is-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .wp-widgets-list.is-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (min-width: 769px) {
+      .wp-widgets-list.is-cards > .wp-widget-row:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+    }
+    @media (max-width: 768px) {
+      .wp-widgets-list.is-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+    .wp-widget-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      flex-wrap: wrap;
+    }
+    .wp-widgets-list.is-cards .wp-widget-row {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+    }
+    .wp-widget-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 280px;
+    }
+    .wp-widgets-list.is-cards .wp-widget-main {
+      flex: 0 0 auto;
+    }
+    .wp-widget-text {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .wp-widget-mandant {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.3;
+    }
+    .wp-widget-label {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+    .wp-widget-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .wp-widget-kind-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      white-space: nowrap;
+    }
+    .wp-widget-embed-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .wp-widget-embed-pill.is-live {
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.32);
+    }
+    .wp-widget-embed-pill.is-ready {
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+    .wp-widget-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 0 0 auto;
     }
     .wp-own-live-chip {
       display: flex;
@@ -2275,7 +2419,7 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    #wpSsoSearch.wp-sso-search {
+    .wp-sso-search-wrap input.wp-sso-search {
       width: 100%;
       max-width: 100%;
       min-height: 36px;
@@ -2754,8 +2898,24 @@
       }
     }
     @media (max-width: 768px) {
-      #wpSsoSitesPanel.obsidian-card {
+      #wpSsoSitesPanel.obsidian-card,
+      #panelOwnSites.obsidian-card,
+      #panelWidgets.obsidian-card {
         padding: 16px;
+      }
+      #wpOwnSitesSearch,
+      #wpWidgetsSearch {
+        min-height: 44px;
+        font-size: 16px;
+      }
+      .wp-widget-actions {
+        width: 100%;
+      }
+      .wp-widget-actions .btn,
+      .wp-widget-actions .wp-sso-live-btn {
+        min-height: 44px;
+        flex: 1 1 auto;
+        justify-content: center;
       }
       .wp-sso-toolbar {
         flex-direction: column;
@@ -2767,7 +2927,7 @@
         max-width: 100%;
         width: 100%;
       }
-      #wpSsoSearch.wp-sso-search {
+      .wp-sso-search-wrap input.wp-sso-search {
         min-height: 44px;
         font-size: 16px;
       }
@@ -3319,6 +3479,17 @@
           <span id="tabBadgeCount" class="badge-4">0 Sites</span>
         </button>
 
+        <button type="button" id="tabBtnWidgets" class="studio-tab-btn hidden" data-tab="widgets">
+          <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span>Live-Widgets</span>
+          <span id="tabBadgeWidgetsCount" class="badge-4">0</span>
+        </button>
+
         <button type="button" id="tabBtnOwnSites" class="studio-tab-btn hidden" data-tab="own-sites">
           <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="10"></circle>
@@ -3334,14 +3505,14 @@
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
-          <span>Neuen Auftrag erstellen</span>
+          <span>Neuer Auftrag</span>
         </button>
 
         <button type="button" id="tabBtnAdmin" class="studio-tab-btn hidden" data-tab="admin">
           <svg class="lucide" viewBox="0 0 24 24">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
           </svg>
-          <span>FastSite Admin (E-Mail &amp; Partner)</span>
+          <span>FastSite Admin</span>
         </button>
       </nav>
 
@@ -3375,13 +3546,13 @@
             </svg>
             <input id="wpSsoSearch" class="wp-sso-search" type="search" placeholder="Website, Slug oder Ort suchen..." aria-label="Websites suchen">
           </div>
-          <div class="wp-sso-filter-group" role="group" aria-label="Status-Filter">
+          <div id="wpSsoFilterGroup" class="wp-sso-filter-group" role="group" aria-label="Status-Filter">
             <button type="button" id="wpSsoFilterAll" class="wp-sso-filter-btn active" aria-pressed="true">
               <span>Alle</span>
             </button>
             <button type="button" id="wpSsoFilterLive" class="wp-sso-filter-btn" aria-pressed="false">
               <span class="acp-status-dot is-ok" aria-hidden="true"></span>
-              <span>Live (0)</span>
+              <span>Live-Websites (0)</span>
             </button>
             <button type="button" id="wpSsoFilterFav" class="wp-sso-filter-btn" aria-pressed="false">
               <svg class="lucide" viewBox="0 0 24 24" style="width:13px;height:13px;color:var(--accent-text);" aria-hidden="true">
@@ -3433,17 +3604,106 @@
       <!-- SCHICHT 2: VOLLFLAECHEN-FOKUS-ANSICHT (EINZELNER DATENSATZ IN RUHE) -->
       <section id="wpSsoFocusView" class="hidden" aria-live="polite" data-section="partner-focus-view"></section>
 
-      <!-- TAB: EIGENE LIVE-WEBSITES (NUR PLATTFORM-INHABER) -->
+      <!-- TAB: LIVE-WIDGETS & BAUSTEINE (WATCHDOG-GESPEIST, MANDANTENGETRENNT) -->
+      <section id="panelWidgets" class="obsidian-card hidden" data-section="partner-live-widgets">
+        <div class="section-head">
+          <div>
+            <span class="kicker">BAUSTEINE · STELLEN, SOCIAL, PODCAST &amp; BEWERTUNGEN</span>
+            <h2>Live-Widgets &amp; Bausteine</h2>
+            <p class="section-desc">
+              Live-Überwachung aller eingebetteten Kunden-Bausteine im 15-Minuten-Takt.
+            </p>
+          </div>
+          <span id="widgetsCountBadge" class="badge-4">0 Widgets</span>
+        </div>
+        <div class="wp-sso-toolbar">
+          <div class="wp-sso-search-wrap">
+            <svg class="lucide search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="wpWidgetsSearch" class="wp-sso-search" type="search" placeholder="Mandant, Baustein oder Slug suchen..." aria-label="Live-Widgets suchen">
+          </div>
+          <div id="wpWidgetsFilterGroup" class="wp-sso-filter-group" role="group" aria-label="Widget-Kategorie"></div>
+          <div id="wpWidgetsViewToggle" class="view-mode-group" role="group" aria-label="Ansicht umschalten">
+            <button type="button" id="wpWidgetsBtnViewList" class="view-btn active" aria-pressed="true">
+              <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+              </svg>
+              <span>Liste</span>
+            </button>
+            <button type="button" id="wpWidgetsBtnViewCards" class="view-btn" aria-pressed="false">
+              <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+              <span>Kacheln</span>
+            </button>
+          </div>
+        </div>
+        <div id="wpWidgetsList" class="wp-widgets-list is-list" aria-label="Überwachte Live-Widgets"></div>
+      </section>
+
+      <!-- TAB: EIGENE WEBSITES (NUR PLATTFORM-INHABER) -->
       <section id="panelOwnSites" class="obsidian-card hidden" data-section="partner-own-sites">
         <div class="section-head">
           <div>
             <span class="kicker">PLATTFORM · EIGENE LIVE-WEBSITES</span>
-            <h2>Eigene Live-Websites</h2>
+            <h2>Eigene Websites</h2>
             <p class="section-desc">
               Plattform-Überwachung aller eigenen Produkt- und Unternehmens-Domains im 15-Minuten-Takt.
             </p>
           </div>
           <span id="ownSitesCountBadge" class="badge-4">0 Domains</span>
+        </div>
+        <div class="wp-sso-toolbar">
+          <div class="wp-sso-search-wrap">
+            <svg class="lucide search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="wpOwnSitesSearch" class="wp-sso-search" type="search" placeholder="Domain oder Name suchen..." aria-label="Eigene Websites suchen">
+          </div>
+          <div id="wpOwnSitesFilterGroup" class="wp-sso-filter-group" role="group" aria-label="Website-Typ">
+            <button type="button" id="wpOwnSitesFilterAll" class="wp-sso-filter-btn active" aria-pressed="true">
+              <span>Alle</span>
+            </button>
+            <button type="button" id="wpOwnSitesFilterProduct" class="wp-sso-filter-btn" aria-pressed="false">
+              <span>Produkt-Websites (0)</span>
+            </button>
+            <button type="button" id="wpOwnSitesFilterProject" class="wp-sso-filter-btn" aria-pressed="false">
+              <span>Eigene Projekte (0)</span>
+            </button>
+          </div>
+          <div id="wpOwnSitesViewToggle" class="view-mode-group" role="group" aria-label="Ansicht umschalten">
+            <button type="button" id="wpOwnSitesBtnViewList" class="view-btn active" aria-pressed="true">
+              <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+              </svg>
+              <span>Liste</span>
+            </button>
+            <button type="button" id="wpOwnSitesBtnViewCards" class="view-btn" aria-pressed="false">
+              <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+              <span>Kacheln</span>
+            </button>
+          </div>
         </div>
         <div id="wpOwnLiveSitesBar" class="wp-own-live-bar" aria-label="Eigene Live-Websites"></div>
       </section>
@@ -4042,13 +4302,16 @@
 
       const studioTabsBar = document.getElementById("studioTabsBar");
       const tabBtnProjects = document.getElementById("tabBtnProjects");
+      const tabBtnWidgets = document.getElementById("tabBtnWidgets");
       const tabBtnOwnSites = document.getElementById("tabBtnOwnSites");
       const tabBtnIntake = document.getElementById("tabBtnIntake");
       const tabBtnAdmin = document.getElementById("tabBtnAdmin");
       const tabBadgeCount = document.getElementById("tabBadgeCount");
+      const tabBadgeWidgetsCount = document.getElementById("tabBadgeWidgetsCount");
       const tabBadgeOwnSitesCount = document.getElementById("tabBadgeOwnSitesCount");
 
       const panelProjects = document.getElementById("panelProjects");
+      const panelWidgets = document.getElementById("panelWidgets");
       const panelOwnSites = document.getElementById("panelOwnSites");
       const panelIntake = document.getElementById("panelIntake");
       const panelAdmin = document.getElementById("panelAdmin");
@@ -4190,14 +4453,19 @@
           activeTab = "projects";
         }
         var meOwn = window.wpAuthMe || {};
-        var hasOwnSitesAccess = Boolean(isAdminUser && meOwn.is_platform === true && Array.isArray(meOwn.own_live_sites) && meOwn.own_live_sites.length);
+        var hasOwnSitesAccess = Boolean(meOwn.is_platform === true && Array.isArray(meOwn.own_live_sites) && meOwn.own_live_sites.length);
+        var hasWidgetsAccess = Boolean(typeof wpLiveWidgets !== "undefined" && Array.isArray(wpLiveWidgets) && wpLiveWidgets.length > 0);
         if (tabName === "own-sites" && !hasOwnSitesAccess) {
+          activeTab = "projects";
+        }
+        if (tabName === "widgets" && !hasWidgetsAccess) {
           activeTab = "projects";
         }
         if (typeof window.wpCloseFocusForAudit === "function") {
           window.wpCloseFocusForAudit(true);
         }
         tabBtnProjects.classList.toggle("active", activeTab === "projects");
+        if (tabBtnWidgets) tabBtnWidgets.classList.toggle("active", activeTab === "widgets");
         if (tabBtnOwnSites) tabBtnOwnSites.classList.toggle("active", activeTab === "own-sites");
         tabBtnIntake.classList.toggle("active", activeTab === "intake");
         tabBtnAdmin.classList.toggle("active", activeTab === "admin");
@@ -4208,6 +4476,7 @@
         if (focusViewEl) focusViewEl.classList.add("hidden");
         studioTabsBar.classList.remove("hidden");
         panelProjects.classList.add("hidden");
+        if (panelWidgets) panelWidgets.classList.toggle("hidden", activeTab !== "widgets");
         if (panelOwnSites) panelOwnSites.classList.toggle("hidden", activeTab !== "own-sites");
         panelIntake.classList.toggle("hidden", activeTab !== "intake");
         panelAdmin.classList.toggle("hidden", activeTab !== "admin");
@@ -4222,6 +4491,7 @@
       window.wpSwitchStudioTab = switchStudioTab;
 
       tabBtnProjects.addEventListener("click", function () { switchStudioTab("projects"); });
+      if (tabBtnWidgets) tabBtnWidgets.addEventListener("click", function () { switchStudioTab("widgets"); });
       if (tabBtnOwnSites) tabBtnOwnSites.addEventListener("click", function () { switchStudioTab("own-sites"); });
       tabBtnIntake.addEventListener("click", function () { switchStudioTab("intake"); });
       tabBtnAdmin.addEventListener("click", function () { switchStudioTab("admin"); });
@@ -4630,10 +4900,22 @@
         currentUser = null;
         window.wpAuthMe = null;
         if (typeof wpSsoAllSites !== "undefined") wpSsoAllSites = [];
+        if (typeof wpLiveWidgets !== "undefined") wpLiveWidgets = [];
+        if (typeof wpFocusReturnTab !== "undefined") wpFocusReturnTab = "projects";
+        if (typeof wpOwnSitesFilterMode !== "undefined") wpOwnSitesFilterMode = "all";
+        if (typeof wpWidgetsFilterMode !== "undefined") wpWidgetsFilterMode = "all";
+        var ownSearchEl = document.getElementById("wpOwnSitesSearch");
+        if (ownSearchEl) ownSearchEl.value = "";
+        var widgetsSearchEl = document.getElementById("wpWidgetsSearch");
+        if (widgetsSearchEl) widgetsSearchEl.value = "";
         var ownBar = document.getElementById("wpOwnLiveSitesBar");
-        if (ownBar) {
-          ownBar.textContent = "";
-        }
+        if (ownBar) ownBar.textContent = "";
+        var widgetsListEl = document.getElementById("wpWidgetsList");
+        if (widgetsListEl) widgetsListEl.textContent = "";
+        var widgetsFilterEl = document.getElementById("wpWidgetsFilterGroup");
+        if (widgetsFilterEl) widgetsFilterEl.textContent = "";
+        if (tabBtnWidgets) tabBtnWidgets.classList.add("hidden");
+        if (panelWidgets) panelWidgets.classList.add("hidden");
         if (tabBtnOwnSites) tabBtnOwnSites.classList.add("hidden");
         if (panelOwnSites) panelOwnSites.classList.add("hidden");
         sessionStorage.removeItem(STORAGE_TOKEN_KEY);
@@ -5766,7 +6048,7 @@
       renderFilteredJobs();
       renderAdminPartners(FALLBACK_PARTNERS);
 
-      window.wpUnlockStudioForAudit = function (asAdmin, auditSites, auditAgencies, auditOwnLiveSites) {
+      window.wpUnlockStudioForAudit = function (asAdmin, auditSites, auditAgencies, auditOwnLiveSites, auditLiveWidgets) {
         window.__WP_AUDIT_MODE__ = true;
         if (asAdmin) {
           window.wpAuthMe = {
@@ -5779,14 +6061,17 @@
             owned_agency_ids: [],
             partner_id: "david",
             email: "audit@magnet-xs.ch",
-            own_live_sites: Array.isArray(auditOwnLiveSites) ? auditOwnLiveSites.slice() : []
+            own_live_sites: Array.isArray(auditOwnLiveSites) ? auditOwnLiveSites.slice() : [],
+            live_widgets: Array.isArray(auditLiveWidgets) ? auditLiveWidgets.slice() : []
           };
+          wpLiveWidgets = window.wpAuthMe.live_widgets;
           if (Array.isArray(auditSites)) wpSsoAllSites = auditSites.slice();
           if (Array.isArray(auditAgencies)) {
             wpSsoAgenciesById = {};
             auditAgencies.forEach(function (a) { wpSsoAgenciesById[a.id] = a; });
           }
           renderOwnLiveSitesBar();
+          renderLiveWidgetsPanel();
           renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
           enterStudio({ username: "david", partner_id: "david", display_name: "David Hügli", phone: "+41796326505", role: "admin" });
           if (typeof window.wpSeedLeadEmailForAudit === "function") {
@@ -5802,14 +6087,17 @@
             highest_role: "agency_owner",
             owned_agency_ids: ["5dd1c1de-4386-4a8c-9a21-c2e58c388999"],
             partner_id: "jenny",
-            email: "partner@magnet-xs.ch"
+            email: "partner@magnet-xs.ch",
+            live_widgets: Array.isArray(auditLiveWidgets) ? auditLiveWidgets.slice() : []
           };
+          wpLiveWidgets = window.wpAuthMe.live_widgets;
           if (Array.isArray(auditSites)) wpSsoAllSites = auditSites.slice();
           if (Array.isArray(auditAgencies)) {
             wpSsoAgenciesById = {};
             auditAgencies.forEach(function (a) { wpSsoAgenciesById[a.id] = a; });
           }
           renderOwnLiveSitesBar();
+          renderLiveWidgetsPanel();
           renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
           enterStudio({ username: "jenny", partner_id: "jenny", display_name: "Jenny Ettle (JE-MI)", phone: "+41782232180", role: "partner" });
         }
@@ -5826,6 +6114,20 @@
       var wpSsoDraftNotesBySlug = {};
       var wpSsoAllSites = [];
       var wpSsoAgenciesById = {};
+      var wpLiveWidgets = [];
+      var wpOwnSitesFilterMode = "all";
+      var wpOwnSitesViewMode = "list";
+      try {
+        var savedOwnView = window.localStorage.getItem("fastsite_own_sites_view_mode");
+        if (savedOwnView === "list" || savedOwnView === "cards") wpOwnSitesViewMode = savedOwnView;
+      } catch (_) {}
+      var wpWidgetsFilterMode = "all";
+      var wpWidgetsViewMode = "list";
+      try {
+        var savedWidgetsView = window.localStorage.getItem("fastsite_widgets_view_mode");
+        if (savedWidgetsView === "list" || savedWidgetsView === "cards") wpWidgetsViewMode = savedWidgetsView;
+      } catch (_) {}
+      var wpFocusReturnTab = "projects";
       var wpSsoFilterMode = "all";
       var wpSsoShowArchived = false;
       var wpSsoFocusState = null;
@@ -6184,8 +6486,26 @@
         return createSvgIcon('<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>');
       }
 
+      function wpIsLiveWebsite(site) {
+        return Boolean(site && site.live_domain);
+      }
+
+      function wpIsCareerWidget(site) {
+        return Boolean(site && site.live_kind === "widget");
+      }
+
       function wpIsSiteLive(site) {
-        return Boolean(site && (site.live_domain || site.live_kind === "widget"));
+        return wpIsLiveWebsite(site) || wpIsCareerWidget(site);
+      }
+
+      function wpBuildGoogleReviewsBadge() {
+        var b = document.createElement("span");
+        b.className = "wp-sso-badge-greviews";
+        b.appendChild(createSvgIcon('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>'));
+        var lbl = document.createElement("span");
+        lbl.textContent = "Google-Bewertungen";
+        b.appendChild(lbl);
+        return b;
       }
 
       function wpGetSiteLiveUrl(site) {
@@ -6195,33 +6515,121 @@
         return "about:blank";
       }
 
+      function wpOwnSiteIsProduct(entry) {
+        if (!entry) return false;
+        if (entry.kind === "product") return true;
+        var dom = String(entry.domain || "").toLowerCase();
+        return dom === "fastsite.ch" || dom === "kmu-kalender.ch" || dom === "acp-authentic-content-pilot.com";
+      }
+
+      function setWpOwnSitesFilterMode(mode) {
+        if (mode !== "product" && mode !== "project") mode = "all";
+        wpOwnSitesFilterMode = mode;
+        renderOwnLiveSitesBar();
+      }
+      window.setWpOwnSitesFilterMode = setWpOwnSitesFilterMode;
+
+      function setWpOwnSitesViewMode(mode) {
+        wpOwnSitesViewMode = mode === "cards" ? "cards" : "list";
+        try {
+          window.localStorage.setItem("fastsite_own_sites_view_mode", wpOwnSitesViewMode);
+        } catch (_) {}
+        renderOwnLiveSitesBar();
+      }
+
       function renderOwnLiveSitesBar() {
         var bar = document.getElementById("wpOwnLiveSitesBar");
         var badgeEl = document.getElementById("ownSitesCountBadge");
+        var fAllBtn = document.getElementById("wpOwnSitesFilterAll");
+        var fProdBtn = document.getElementById("wpOwnSitesFilterProduct");
+        var fProjBtn = document.getElementById("wpOwnSitesFilterProject");
+        var btnList = document.getElementById("wpOwnSitesBtnViewList");
+        var btnCards = document.getElementById("wpOwnSitesBtnViewCards");
+        var searchEl = document.getElementById("wpOwnSitesSearch");
+        var q = String((searchEl && searchEl.value) || "").trim().toLowerCase();
         var me = window.wpAuthMe;
         var ownList = (me && me.is_platform === true && Array.isArray(me.own_live_sites)) ? me.own_live_sites : [];
         if (tabBadgeOwnSitesCount) {
           tabBadgeOwnSitesCount.textContent = String(ownList.length);
         }
-        if (badgeEl) {
-          badgeEl.textContent = ownList.length + (ownList.length === 1 ? " Domain" : " Domains");
-        }
         if (tabBtnOwnSites) {
           tabBtnOwnSites.classList.toggle("hidden", !ownList.length);
         }
         if (!ownList.length) {
+          if (badgeEl) badgeEl.textContent = "0 Domains";
           if (bar) bar.textContent = "";
           if (activeTab === "own-sites") switchStudioTab("projects");
           return;
         }
+        var prodCount = ownList.filter(wpOwnSiteIsProduct).length;
+        var projCount = ownList.length - prodCount;
+        if (fAllBtn) {
+          fAllBtn.classList.toggle("active", wpOwnSitesFilterMode === "all");
+          fAllBtn.setAttribute("aria-pressed", wpOwnSitesFilterMode === "all" ? "true" : "false");
+        }
+        if (fProdBtn) {
+          fProdBtn.classList.toggle("active", wpOwnSitesFilterMode === "product");
+          fProdBtn.setAttribute("aria-pressed", wpOwnSitesFilterMode === "product" ? "true" : "false");
+          var pSp = fProdBtn.querySelector("span");
+          if (pSp) pSp.textContent = "Produkt-Websites (" + prodCount + ")";
+        }
+        if (fProjBtn) {
+          fProjBtn.classList.toggle("active", wpOwnSitesFilterMode === "project");
+          fProjBtn.setAttribute("aria-pressed", wpOwnSitesFilterMode === "project" ? "true" : "false");
+          var jSp = fProjBtn.querySelector("span");
+          if (jSp) jSp.textContent = "Eigene Projekte (" + projCount + ")";
+        }
+        if (btnList) {
+          btnList.classList.toggle("active", wpOwnSitesViewMode === "list");
+          btnList.setAttribute("aria-pressed", wpOwnSitesViewMode === "list" ? "true" : "false");
+        }
+        if (btnCards) {
+          btnCards.classList.toggle("active", wpOwnSitesViewMode === "cards");
+          btnCards.setAttribute("aria-pressed", wpOwnSitesViewMode === "cards" ? "true" : "false");
+        }
+
+        var filtered = ownList.filter(function (entry) {
+          if (!entry || !entry.domain) return false;
+          var isProd = wpOwnSiteIsProduct(entry);
+          if (wpOwnSitesFilterMode === "product" && !isProd) return false;
+          if (wpOwnSitesFilterMode === "project" && isProd) return false;
+          if (!q) return true;
+          var hay = [entry.domain, entry.label, isProd ? "produkt" : "projekt"].filter(Boolean).join(" ").toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        if (badgeEl) {
+          badgeEl.textContent = filtered.length + (filtered.length === 1 ? " Domain" : " Domains");
+        }
         if (!bar) return;
         bar.textContent = "";
 
+        if (!filtered.length) {
+          var emptyWrap = document.createElement("div");
+          emptyWrap.className = "wp-sso-empty-state";
+          var emptyTxt = document.createElement("p");
+          emptyTxt.textContent = "Keine eigenen Websites für die aktuelle Auswahl gefunden.";
+          emptyWrap.appendChild(emptyTxt);
+          if (wpOwnSitesFilterMode !== "all" || q) {
+            var resetBtn = document.createElement("button");
+            resetBtn.type = "button";
+            resetBtn.className = "btn btn-secondary btn-sm";
+            resetBtn.textContent = "Filter zurücksetzen";
+            resetBtn.addEventListener("click", function () {
+              if (searchEl) searchEl.value = "";
+              setWpOwnSitesFilterMode("all");
+            });
+            emptyWrap.appendChild(resetBtn);
+          }
+          bar.appendChild(emptyWrap);
+          return;
+        }
+
         var list = document.createElement("div");
-        list.className = "wp-own-live-list";
-        ownList.forEach(function (entry) {
-          if (!entry || !entry.domain) return;
+        list.className = "wp-own-live-list " + (wpOwnSitesViewMode === "cards" ? "is-cards" : "is-list");
+        filtered.forEach(function (entry) {
           var hm = wpFormatLiveHealthMeta(entry.live_health);
+          var isProd = wpOwnSiteIsProduct(entry);
           var chip = document.createElement("a");
           chip.className = "wp-own-live-chip";
           chip.href = wpSafeExternalUrl("https://" + entry.domain + "/");
@@ -6245,7 +6653,7 @@
           if (entry.label) {
             var lblTxt = document.createElement("span");
             lblTxt.className = "wp-own-live-label";
-            lblTxt.textContent = entry.label;
+            lblTxt.textContent = entry.label + " · " + (isProd ? "Produkt-Website" : "Eigenes Projekt");
             txtWrap.appendChild(lblTxt);
           }
 
@@ -6270,8 +6678,230 @@
         bar.appendChild(list);
       }
 
+      var WP_WIDGET_KIND_META = {
+        career: { filterLabel: "Stellen-Widgets", badgeLabel: "Stellen-Widget" },
+        social: { filterLabel: "Social-Media (ACP)", badgeLabel: "Social-Media (ACP)" },
+        podcast: { filterLabel: "Podcast", badgeLabel: "Podcast" },
+        google_reviews: { filterLabel: "Google-Bewertungen", badgeLabel: "Google-Bewertungen" }
+      };
+
+      function setWpWidgetsFilterMode(mode) {
+        if (!WP_WIDGET_KIND_META[mode]) mode = "all";
+        wpWidgetsFilterMode = mode;
+        renderLiveWidgetsPanel();
+      }
+      window.setWpWidgetsFilterMode = setWpWidgetsFilterMode;
+
+      function setWpWidgetsViewMode(mode) {
+        wpWidgetsViewMode = mode === "cards" ? "cards" : "list";
+        try {
+          window.localStorage.setItem("fastsite_widgets_view_mode", wpWidgetsViewMode);
+        } catch (_) {}
+        renderLiveWidgetsPanel();
+      }
+
+      function renderLiveWidgetsPanel() {
+        var listEl = document.getElementById("wpWidgetsList");
+        var badgeEl = document.getElementById("widgetsCountBadge");
+        var filterGroupEl = document.getElementById("wpWidgetsFilterGroup");
+        var btnList = document.getElementById("wpWidgetsBtnViewList");
+        var btnCards = document.getElementById("wpWidgetsBtnViewCards");
+        var searchEl = document.getElementById("wpWidgetsSearch");
+        var q = String((searchEl && searchEl.value) || "").trim().toLowerCase();
+        var widgets = Array.isArray(wpLiveWidgets) ? wpLiveWidgets : [];
+
+        if (tabBadgeWidgetsCount) {
+          tabBadgeWidgetsCount.textContent = String(widgets.length);
+        }
+        if (tabBtnWidgets) {
+          tabBtnWidgets.classList.toggle("hidden", !widgets.length);
+        }
+        if (!widgets.length) {
+          if (badgeEl) badgeEl.textContent = "0 Widgets";
+          if (filterGroupEl) filterGroupEl.textContent = "";
+          if (listEl) listEl.textContent = "";
+          if (activeTab === "widgets") switchStudioTab("projects");
+          return;
+        }
+
+        var counts = { career: 0, social: 0, podcast: 0, google_reviews: 0 };
+        widgets.forEach(function (w) {
+          if (w && counts[w.kind] !== undefined) counts[w.kind]++;
+        });
+        if (wpWidgetsFilterMode !== "all" && !counts[wpWidgetsFilterMode]) {
+          wpWidgetsFilterMode = "all";
+        }
+
+        if (filterGroupEl) {
+          filterGroupEl.textContent = "";
+          var filterOrder = ["all", "career", "social", "podcast", "google_reviews"];
+          filterOrder.forEach(function (key) {
+            if (key !== "all" && !counts[key]) return;
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "wp-sso-filter-btn" + (wpWidgetsFilterMode === key ? " active" : "");
+            btn.setAttribute("aria-pressed", wpWidgetsFilterMode === key ? "true" : "false");
+            btn.setAttribute("data-widget-filter", key);
+            var sp = document.createElement("span");
+            sp.textContent = key === "all"
+              ? ("Alle (" + widgets.length + ")")
+              : (WP_WIDGET_KIND_META[key].filterLabel + " (" + counts[key] + ")");
+            btn.appendChild(sp);
+            btn.addEventListener("click", function () {
+              setWpWidgetsFilterMode(key === "all" ? "all" : (wpWidgetsFilterMode === key ? "all" : key));
+            });
+            filterGroupEl.appendChild(btn);
+          });
+        }
+
+        if (btnList) {
+          btnList.classList.toggle("active", wpWidgetsViewMode === "list");
+          btnList.setAttribute("aria-pressed", wpWidgetsViewMode === "list" ? "true" : "false");
+        }
+        if (btnCards) {
+          btnCards.classList.toggle("active", wpWidgetsViewMode === "cards");
+          btnCards.setAttribute("aria-pressed", wpWidgetsViewMode === "cards" ? "true" : "false");
+        }
+
+        var filtered = widgets.filter(function (w) {
+          if (!w || !w.id) return false;
+          if (wpWidgetsFilterMode !== "all" && w.kind !== wpWidgetsFilterMode) return false;
+          if (!q) return true;
+          var metaInfo = WP_WIDGET_KIND_META[w.kind] || {};
+          var hay = [w.mandant, w.label, w.site_slug, w.url, metaInfo.badgeLabel].filter(Boolean).join(" ").toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        if (badgeEl) {
+          badgeEl.textContent = filtered.length + (filtered.length === 1 ? " Widget" : " Widgets");
+        }
+        if (!listEl) return;
+        listEl.className = "wp-widgets-list " + (wpWidgetsViewMode === "cards" ? "is-cards" : "is-list");
+        listEl.textContent = "";
+
+        if (!filtered.length) {
+          var emptyWrap = document.createElement("div");
+          emptyWrap.className = "wp-sso-empty-state";
+          var emptyTxt = document.createElement("p");
+          emptyTxt.textContent = "Keine Live-Widgets für die aktuelle Auswahl gefunden.";
+          emptyWrap.appendChild(emptyTxt);
+          if (wpWidgetsFilterMode !== "all" || q) {
+            var resetBtn = document.createElement("button");
+            resetBtn.type = "button";
+            resetBtn.className = "btn btn-secondary btn-sm";
+            resetBtn.textContent = "Filter zurücksetzen";
+            resetBtn.addEventListener("click", function () {
+              if (searchEl) searchEl.value = "";
+              setWpWidgetsFilterMode("all");
+            });
+            emptyWrap.appendChild(resetBtn);
+          }
+          listEl.appendChild(emptyWrap);
+          return;
+        }
+
+        filtered.forEach(function (w) {
+          var hm = wpFormatLiveHealthMeta({ status: w.status, latency_ms: w.latency_ms, checked_at: w.checked_at });
+          var row = document.createElement("div");
+          row.className = "wp-widget-row";
+          row.setAttribute("data-widget-id", w.id);
+
+          var main = document.createElement("div");
+          main.className = "wp-widget-main";
+
+          var dot = document.createElement("span");
+          dot.className = "acp-status-dot " + hm.dotClass;
+          dot.style.marginTop = "6px";
+          dot.title = hm.tooltip;
+          dot.setAttribute("aria-hidden", "true");
+
+          var txtWrap = document.createElement("div");
+          txtWrap.className = "wp-widget-text";
+
+          var mEl = document.createElement("div");
+          mEl.className = "wp-widget-mandant";
+          mEl.textContent = w.mandant || w.label || w.id;
+          txtWrap.appendChild(mEl);
+
+          if (w.label) {
+            var lEl = document.createElement("div");
+            lEl.className = "wp-widget-label";
+            lEl.textContent = w.label + (typeof w.latency_ms === "number" ? (" · " + w.latency_ms + " ms") : "");
+            txtWrap.appendChild(lEl);
+          }
+
+          var meta = document.createElement("div");
+          meta.className = "wp-widget-meta";
+
+          var stPill = document.createElement("span");
+          stPill.className = "wp-sso-live-pill " + hm.pillClass;
+          stPill.title = hm.tooltip;
+          stPill.textContent = hm.shortLabel;
+          meta.appendChild(stPill);
+
+          var kindPill = document.createElement("span");
+          kindPill.className = "wp-widget-kind-pill";
+          kindPill.textContent = (WP_WIDGET_KIND_META[w.kind] && WP_WIDGET_KIND_META[w.kind].badgeLabel) || w.kind;
+          meta.appendChild(kindPill);
+
+          var embedPill = document.createElement("span");
+          embedPill.className = "wp-widget-embed-pill " + (w.embedded_live ? "is-live" : "is-ready");
+          embedPill.textContent = w.embedded_live ? "Live eingebettet" : "Feed bereit";
+          meta.appendChild(embedPill);
+
+          txtWrap.appendChild(meta);
+          main.appendChild(dot);
+          main.appendChild(txtWrap);
+          row.appendChild(main);
+
+          var actions = document.createElement("div");
+          actions.className = "wp-widget-actions";
+          var safeHref = wpSafeExternalUrl(w.url || "");
+          if (safeHref && safeHref !== "about:blank") {
+            var openA = document.createElement("a");
+            openA.className = "wp-sso-live-btn";
+            openA.href = safeHref;
+            openA.target = "_blank";
+            openA.rel = "noopener noreferrer";
+            var openTxt = document.createElement("span");
+            openTxt.textContent = "Öffnen";
+            openA.appendChild(openTxt);
+            openA.appendChild(createLiveExternalIcon());
+            actions.appendChild(openA);
+          }
+          if (w.site_slug) {
+            var matchedSite = null;
+            for (var si = 0; si < wpSsoAllSites.length; si++) {
+              if (wpSsoAllSites[si] && wpSsoAllSites[si].slug === w.site_slug) {
+                matchedSite = wpSsoAllSites[si];
+                break;
+              }
+            }
+            if (matchedSite) {
+              var goBtn = document.createElement("button");
+              goBtn.type = "button";
+              goBtn.className = "btn btn-secondary btn-sm";
+              goBtn.textContent = "Zur Website";
+              goBtn.addEventListener("click", function () {
+                openWpSsoFocus({
+                  preferredKind: "site",
+                  baseSlug: wpDeriveVariantGroup(matchedSite).toLowerCase(),
+                  siteSlug: matchedSite.slug,
+                  returnTab: "widgets"
+                });
+              });
+              actions.appendChild(goBtn);
+            }
+          }
+          if (actions.childNodes.length) {
+            row.appendChild(actions);
+          }
+          listEl.appendChild(row);
+        });
+      }
+
       function setWpSsoFilterMode(mode) {
-        if (mode !== "live" && mode !== "favorites" && mode !== "offers" && mode !== "reviews" && mode !== "archived") mode = "all";
+        if (mode !== "live" && mode !== "widgets" && mode !== "favorites" && mode !== "offers" && mode !== "reviews" && mode !== "archived") mode = "all";
         wpSsoFilterMode = mode;
         wpSsoShowArchived = (mode === "archived");
         renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
@@ -6329,9 +6959,11 @@
           if (seq !== wpAuthMeRefreshSeq || !me || !me.authenticated) return;
           window.wpAuthMe = me;
           wpSsoAllSites = Array.isArray(me.sites) ? me.sites : [];
+          wpLiveWidgets = Array.isArray(me.live_widgets) ? me.live_widgets : [];
           wpSsoAgenciesById = {};
           (me.agencies || []).forEach(function (a) { wpSsoAgenciesById[a.id] = a; });
           renderOwnLiveSitesBar();
+          renderLiveWidgetsPanel();
           renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
           if (wpSsoFocusState && !isWpFocusInputActive() && typeof renderWpSsoFocusView === "function") {
             renderWpSsoFocusView();
@@ -6645,6 +7277,8 @@
         }
 
         if (sitesPanel) sitesPanel.classList.add("hidden");
+        if (panelWidgets) panelWidgets.classList.add("hidden");
+        if (panelOwnSites) panelOwnSites.classList.add("hidden");
         studioTabsBar.classList.add("hidden");
         focusEl.classList.remove("hidden");
         focusEl.textContent = "";
@@ -6661,7 +7295,7 @@
         backSpan.className = "wp-focus-back-grp";
         backSpan.appendChild(createSvgIcon('<line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline>'));
         var backLbl = document.createElement("span");
-        backLbl.textContent = "Alle Websites & Projekte";
+        backLbl.textContent = wpFocusReturnTab === "widgets" ? "Zurück zu Live-Widgets" : "Alle Websites & Projekte";
         backSpan.appendChild(backLbl);
 
         var centerTitle = document.createElement("span");
@@ -6710,10 +7344,7 @@
           mPill.textContent = effMode === "full" ? "Voll-Cockpit" : "Light-Cockpit";
           metaRow.appendChild(mPill);
           if (resolvedSite.google_reviews_enabled === true) {
-            var grPill = document.createElement("span");
-            grPill.className = "wp-sso-badge-reviews";
-            grPill.textContent = "Google-Bewertungen";
-            metaRow.appendChild(grPill);
+            metaRow.appendChild(wpBuildGoogleReviewsBadge());
           }
           var fReviewBadge = wpBuildReviewPinsBadge(resolvedSite);
           if (fReviewBadge) metaRow.appendChild(fReviewBadge);
@@ -7209,6 +7840,7 @@
       function openWpSsoFocus(ref) {
         if (!ref) return;
         wpSsoSavedScrollY = window.scrollY || window.pageYOffset || 0;
+        wpFocusReturnTab = (ref.returnTab === "widgets" || activeTab === "widgets") ? "widgets" : "projects";
         wpSsoFocusState = {
           preferredKind: ref.preferredKind === "job" ? "job" : "site",
           baseSlug: String(ref.baseSlug || "").toLowerCase(),
@@ -7226,6 +7858,7 @@
 
       function closeWpSsoFocus(silentFlag) {
         var hadFocus = Boolean(wpSsoFocusState);
+        var targetRetTab = wpFocusReturnTab === "widgets" ? "widgets" : "projects";
         wpSsoFocusState = null;
         var focusEl = document.getElementById("wpSsoFocusView");
         var sitesPanel = document.getElementById("wpSsoSitesPanel");
@@ -7237,9 +7870,20 @@
         if (sitesPanel && activeTab === "projects") {
           sitesPanel.classList.remove("hidden");
         }
+        if (panelWidgets && activeTab === "widgets") {
+          panelWidgets.classList.remove("hidden");
+        }
+        if (panelOwnSites && activeTab === "own-sites") {
+          panelOwnSites.classList.remove("hidden");
+        }
         if (silentFlag) return;
         if (hadFocus) {
-          renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
+          if (targetRetTab === "widgets" && Array.isArray(wpLiveWidgets) && wpLiveWidgets.length > 0) {
+            switchStudioTab("widgets");
+          } else {
+            switchStudioTab("projects");
+            renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
+          }
           var restoreY = wpSsoSavedScrollY || 0;
           window.requestAnimationFrame(function () {
             window.scrollTo(0, restoreY);
@@ -7271,8 +7915,44 @@
         var allItems = getUnifiedSsoItems();
         var liveTotal = allItems.filter(function (it) {
           var isArch = it.site && (it.site.variant_status || "alternative") === "archived";
-          return wpIsSiteLive(it.site) && !isArch;
+          return wpIsLiveWebsite(it.site) && !isArch;
         }).length;
+        var careerWidgetsTotal = allItems.filter(function (it) {
+          var isArch = it.site && (it.site.variant_status || "alternative") === "archived";
+          return wpIsCareerWidget(it.site) && !isArch;
+        }).length;
+        var filterGroupEl = document.getElementById("wpSsoFilterGroup");
+        var btnFilterWidgets = document.getElementById("wpSsoFilterWidgets");
+        if (careerWidgetsTotal > 0) {
+          if (!btnFilterWidgets && filterGroupEl) {
+            btnFilterWidgets = document.createElement("button");
+            btnFilterWidgets.type = "button";
+            btnFilterWidgets.id = "wpSsoFilterWidgets";
+            btnFilterWidgets.className = "wp-sso-filter-btn";
+            var wDot = document.createElement("span");
+            wDot.className = "acp-status-dot is-ok";
+            wDot.setAttribute("aria-hidden", "true");
+            var wLbl = document.createElement("span");
+            btnFilterWidgets.appendChild(wDot);
+            btnFilterWidgets.appendChild(wLbl);
+            btnFilterWidgets.addEventListener("click", function () {
+              setWpSsoFilterMode(wpSsoFilterMode === "widgets" ? "all" : "widgets");
+            });
+            if (btnFilterLive && btnFilterLive.nextSibling) {
+              filterGroupEl.insertBefore(btnFilterWidgets, btnFilterLive.nextSibling);
+            } else {
+              filterGroupEl.appendChild(btnFilterWidgets);
+            }
+          }
+        } else {
+          if (btnFilterWidgets && btnFilterWidgets.parentNode) {
+            btnFilterWidgets.parentNode.removeChild(btnFilterWidgets);
+            btnFilterWidgets = null;
+          }
+          if (wpSsoFilterMode === "widgets") {
+            wpSsoFilterMode = "all";
+          }
+        }
         var favoritesTotal = allItems.filter(function (it) {
           return it.site && (it.site.variant_status || "alternative") === "active_favorite";
         }).length;
@@ -7306,7 +7986,14 @@
           btnFilterLive.classList.toggle("active", wpSsoFilterMode === "live");
           var liveBtnSpans = btnFilterLive.querySelectorAll("span");
           var liveSpan = liveBtnSpans.length > 1 ? liveBtnSpans[liveBtnSpans.length - 1] : null;
-          if (liveSpan) liveSpan.textContent = "Live (" + liveTotal + ")";
+          if (liveSpan) liveSpan.textContent = "Live-Websites (" + liveTotal + ")";
+        }
+        if (btnFilterWidgets) {
+          btnFilterWidgets.setAttribute("aria-pressed", wpSsoFilterMode === "widgets" ? "true" : "false");
+          btnFilterWidgets.classList.toggle("active", wpSsoFilterMode === "widgets");
+          var widSpans = btnFilterWidgets.querySelectorAll("span");
+          var widSpan = widSpans.length > 1 ? widSpans[widSpans.length - 1] : null;
+          if (widSpan) widSpan.textContent = "Stellen-Widgets (" + careerWidgetsTotal + ")";
         }
         if (btnFilterFav) {
           btnFilterFav.setAttribute("aria-pressed", wpSsoFilterMode === "favorites" ? "true" : "false");
@@ -7336,7 +8023,9 @@
           if (wpSsoFilterMode === "archived") {
             if (vStat !== "archived") return false;
           } else if (wpSsoFilterMode === "live") {
-            if (!wpIsSiteLive(it.site) || vStat === "archived") return false;
+            if (!wpIsLiveWebsite(it.site) || vStat === "archived") return false;
+          } else if (wpSsoFilterMode === "widgets") {
+            if (!wpIsCareerWidget(it.site) || vStat === "archived") return false;
           } else if (wpSsoFilterMode === "favorites") {
             if (vStat !== "active_favorite") return false;
           } else if (wpSsoFilterMode === "reviews") {
@@ -7352,6 +8041,7 @@
             it.site && it.site.live_domain,
             it.site && it.site.live_label,
             it.site && it.site.variant_note,
+            (it.site && it.site.google_reviews_enabled === true) ? "google-bewertungen google reviews" : null,
             it.baseSlug,
             it.job && it.job.company_name,
             it.job && it.job.city,
@@ -7380,6 +8070,8 @@
           var emptyTxt = document.createElement("p");
           if (wpSsoFilterMode === "live") {
             emptyTxt.textContent = "Keine Live-Websites für die aktuelle Auswahl gefunden.";
+          } else if (wpSsoFilterMode === "widgets") {
+            emptyTxt.textContent = "Keine Stellen-Widgets für die aktuelle Auswahl gefunden.";
           } else if (wpSsoFilterMode === "favorites") {
             emptyTxt.textContent = "Keine Favoriten für die aktuelle Auswahl gefunden.";
           } else if (wpSsoFilterMode === "reviews") {
@@ -7546,10 +8238,7 @@
           meta.appendChild(slugSpan);
           meta.appendChild(pill);
           if (site.google_reviews_enabled === true) {
-            var grBadge = document.createElement("span");
-            grBadge.className = "wp-sso-badge-reviews";
-            grBadge.textContent = "Google-Bewertungen";
-            meta.appendChild(grBadge);
+            meta.appendChild(wpBuildGoogleReviewsBadge());
           }
           var cReviewBadge = wpBuildReviewPinsBadge(site);
           if (cReviewBadge) meta.appendChild(cReviewBadge);
@@ -8590,6 +9279,29 @@
           setWpSsoFilterMode(wpSsoFilterMode === "live" ? "all" : "live");
         });
       }
+      var ownSearchEl = document.getElementById("wpOwnSitesSearch");
+      if (ownSearchEl) {
+        ownSearchEl.addEventListener("input", renderOwnLiveSitesBar);
+      }
+      var ownFAll = document.getElementById("wpOwnSitesFilterAll");
+      var ownFProd = document.getElementById("wpOwnSitesFilterProduct");
+      var ownFProj = document.getElementById("wpOwnSitesFilterProject");
+      var ownVList = document.getElementById("wpOwnSitesBtnViewList");
+      var ownVCards = document.getElementById("wpOwnSitesBtnViewCards");
+      if (ownFAll) ownFAll.addEventListener("click", function () { setWpOwnSitesFilterMode("all"); });
+      if (ownFProd) ownFProd.addEventListener("click", function () { setWpOwnSitesFilterMode(wpOwnSitesFilterMode === "product" ? "all" : "product"); });
+      if (ownFProj) ownFProj.addEventListener("click", function () { setWpOwnSitesFilterMode(wpOwnSitesFilterMode === "project" ? "all" : "project"); });
+      if (ownVList) ownVList.addEventListener("click", function () { setWpOwnSitesViewMode("list"); });
+      if (ownVCards) ownVCards.addEventListener("click", function () { setWpOwnSitesViewMode("cards"); });
+
+      var widgetsSearchEl = document.getElementById("wpWidgetsSearch");
+      if (widgetsSearchEl) {
+        widgetsSearchEl.addEventListener("input", renderLiveWidgetsPanel);
+      }
+      var widgetsVList = document.getElementById("wpWidgetsBtnViewList");
+      var widgetsVCards = document.getElementById("wpWidgetsBtnViewCards");
+      if (widgetsVList) widgetsVList.addEventListener("click", function () { setWpWidgetsViewMode("list"); });
+      if (widgetsVCards) widgetsVCards.addEventListener("click", function () { setWpWidgetsViewMode("cards"); });
       if (ssoFilterFavBtn) {
         ssoFilterFavBtn.addEventListener("click", function () {
           setWpSsoFilterMode(wpSsoFilterMode === "favorites" ? "all" : "favorites");
@@ -10000,6 +10712,7 @@
           }
           window.wpAuthMe = me;
           wpSsoAllSites = Array.isArray(me.sites) ? me.sites : [];
+          wpLiveWidgets = Array.isArray(me.live_widgets) ? me.live_widgets : [];
           wpSsoAgenciesById = {};
           (me.agencies || []).forEach(function (a) { wpSsoAgenciesById[a.id] = a; });
           var teamTopBtn = document.getElementById("wpPartnerTeamBtn");
@@ -10007,6 +10720,7 @@
             teamTopBtn.classList.toggle("hidden", !me.can_manage_team);
           }
           var serverPartnerId = String(me.partner_id || "").trim().toLowerCase();
+          renderLiveWidgetsPanel();
           renderWpSsoSites("");
           enterStudio({
             username: serverPartnerId || me.email,
