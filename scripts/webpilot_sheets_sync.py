@@ -110,7 +110,7 @@ OFFERS_HEADERS = [
     "Eingereicht am (Datum & Uhrzeit)",
     "Status & Fertigstellung",
 ]
-V3_COLUMN_HEADER = "Neu: Werk-Modell v3.1 (Preis & Score)"
+V3_COLUMN_HEADER = "Neu: Werk-Modell v3.2 (Preis & Score)"
 DAVID_OFFERS_HEADERS = [
     "Aktiv",
     "Firma / Verein",
@@ -697,11 +697,12 @@ def calculate_site_complexity_score(
     site_dir: Optional[Path] = None,
 ) -> Optional[Dict[str, Any]]:
     """
-    Deterministisches 2-Saeulen-Werk-Modell (v3.1) ohne Firmen- oder Wortzahl-Bias:
-    - Saeule 1: Qualitaets-Fundament + echter Seiten-Umfang (1-3 / 4-6 / 7-10 / 11-16 / 17+ Seiten)
+    Deterministisches 2-Saeulen-Werk-Modell (v3.2) ohne Firmen-, Rechtstext- oder Saison-Stoerer-Bias:
+    - Saeule 1: Qualitaets-Fundament (CHF 1'400.— inkl. Impressum/Datenschutz/Cockpit)
+                + linear CHF 200.— je weitere echte Inhaltsseite (gedeckelt ab 13 Inhaltsseiten bei CHF 3'800.—)
     - Saeule 2: Echte Funktions- & Migrations-Module ohne Doppelzaehlung:
-      Smart-Anfrage / Pro, Google-Bewertungen, Interaktive Module, Karriere-Seite,
-      PDF-/301-Migration (gedeckelt), Dezentrale Team-Engine, Extra-Domains.
+      Smart-Anfrage / Pro, Google-Bewertungen, Interaktive Module (ohne Saison-Stoerer),
+      Karriere-Seite, PDF-/301-Migration (gedeckelt), Dezentrale Team-Engine, Extra-Domains.
     """
     c_slug = re.sub(r"-(?:vollversion|vv|v1|v2|original|modern)$", "", (slug or "").strip().lower().replace("preview-", ""))
     d = site_dir or _find_primary_preview_dir(c_slug)
@@ -714,6 +715,9 @@ def calculate_site_complexity_score(
     ]
     if not htmls:
         return None
+
+    legal_html_names = {"impressum.html", "datenschutz.html", "agb.html", "rechtliches.html"}
+    content_htmls = [f for f in htmls if f.name.lower() not in legal_html_names]
 
     try:
         from bs4 import BeautifulSoup
@@ -728,9 +732,6 @@ def calculate_site_complexity_score(
     interactive_types: set[str] = set()
     ext_pdfs: set[str] = set()
     used_imgs: set[str] = set()
-
-    if (d / "seasonal-stoerer.json").is_file():
-        interactive_types.add("stoerer")
 
     for f in htmls:
         raw = f.read_text(encoding="utf-8", errors="ignore")
@@ -773,17 +774,15 @@ def calculate_site_complexity_score(
     ctx = f"{c_slug} {company_name} {summary}".lower()
     extra_domains = 2 if ("3 domains" in ctx or "multi-domain" in ctx) else 0
 
-    n_pg = len(htmls)
-    if n_pg <= 3:
-        base_chf, base_score, tier_label = 1400, 2.0, "Mini (1–3 Seiten)"
-    elif n_pg <= 6:
-        base_chf, base_score, tier_label = 2000, 3.5, "KMU-Standard (4–6 Seiten)"
-    elif n_pg <= 10:
-        base_chf, base_score, tier_label = 2500, 4.8, "Ausgebaut (7–10 Seiten)"
-    elif n_pg <= 16:
-        base_chf, base_score, tier_label = 2900, 5.8, "Grossauftritt (11–16 Seiten)"
+    n_pg = max(1, len(content_htmls))
+    base_chf = min(3800, 1400 + max(0, n_pg - 1) * 200)
+    base_score = round(min(6.8, 2.0 + max(0, n_pg - 1) * 0.4), 1)
+    if n_pg == 1:
+        tier_label = "One-Pager (Eine Inhaltsseite)"
+    elif n_pg >= 13:
+        tier_label = f"{n_pg} Inhaltsseiten (gedeckelt)"
     else:
-        base_chf, base_score, tier_label = 3400, 6.8, "Portal (17+ Seiten)"
+        tier_label = f"{n_pg} Inhaltsseiten"
 
     mod_chf = 0
     mod_score = 0.0
@@ -814,7 +813,6 @@ def calculate_site_complexity_score(
             "filter": "Referenz-Filter (+250)",
             "panorama": "Panorama (+250)",
             "rechner": "Rechner (+250)",
-            "stoerer": "Saison-Störer (+250)",
         }
         mod_chf += 250
         mod_score += 0.4
@@ -850,7 +848,7 @@ def calculate_site_complexity_score(
     tot_chf_str = format_chf(tot_chf)
     mod_summary = (" + " + ", ".join(modules)) if modules else ""
     rationale = (
-        f"Werk-Modell v3.1 (Score {score:.1f}/10.0): {n_pg} Seiten ({tier_label}: {format_chf(base_chf)})"
+        f"Werk-Modell v3.2 (Score {score:.1f}/10.0): {tier_label} ({format_chf(base_chf)})"
         f"{mod_summary}. FastSite-Bau 50/50; Konzept/Texte separat (100 % Ersteller)."
     )
     out = _enrich_pricing_dict({
@@ -871,6 +869,8 @@ def calculate_site_complexity_score(
     out["metrics"] = {
         "folder": d.name,
         "pages": n_pg,
+        "content_pages": n_pg,
+        "total_html_files": len(htmls),
         "used_images": len(used_imgs),
         "pdfs": total_pdfs,
         "forms": forms,
@@ -895,7 +895,7 @@ def format_v3_comparison_sheet_cell(
     old_recommended_chf: str,
 ) -> str:
     if not calc:
-        return "v3.1 nicht messbar (Ordner fehlt)\nHinweis: Konzept/Texte separat (100 % Ersteller)"
+        return "v3.2 nicht messbar (Ordner fehlt)\nHinweis: Konzept/Texte separat (100 % Ersteller)"
     old_num = _parse_chf_amount(old_recommended_chf)
     new_num = int(calc["recommended_num"])
     delta = new_num - old_num
@@ -908,10 +908,11 @@ def format_v3_comparison_sheet_cell(
     m_info = compute_monthly_pricing(new_num)
     mods = calc.get("modules") or []
     mod_part = " + " + ", ".join(mods) if mods else " (Basis ohne Zusatzmodule)"
+    page_lbl = "Eine Inhaltsseite" if int(calc["pages"]) == 1 else f"{calc['pages']} Inhaltsseiten"
     return (
         f"{format_chf(new_num)} ({delta_str}) · Score: {calc['complexity_score']}\n"
         f"1. Jahr: CHF {m_info['monthly_year1_chf']}.— / Mt. · ab 2. Jahr: CHF 35.— / Mt.\n"
-        f"Basis: {calc['pages']} Seiten ({format_chf(calc['base_chf'])}){mod_part}\n"
+        f"Basis: {page_lbl} ({format_chf(calc['base_chf'])}){mod_part}\n"
         f"Konzept/Texte separat (100 % Ersteller) · Bau 50/50"
     )
 

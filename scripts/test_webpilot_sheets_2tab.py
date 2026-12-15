@@ -415,34 +415,39 @@ class TestWebpilotSheets2Tab(unittest.TestCase):
         self.assertEqual(mod._get_offers_headers(False), mod.OFFERS_HEADERS)
         self.assertEqual(mod._get_offers_headers(True), mod.DAVID_OFFERS_HEADERS)
 
-        # 2. v3.1 Werk-Modell: stellen.json darf KEIN Karriere-Modul ausloesen!
+        # 2. v3.2 Werk-Modell: Rechtstexte (impressum/datenschutz) & seasonal-stoerer.json & stellen.json treiben keinen Aufpreis!
         with tempfile.TemporaryDirectory() as td:
             d_mini = Path(td) / "preview-mini"
             d_mini.mkdir()
-            for fn in ("index.html", "kontakt.html", "impressum.html"):
+            for fn in ("index.html", "impressum.html", "datenschutz.html"):
                 (d_mini / fn).write_text("<html><body><h1>Mini</h1><form><input name='a'></form></body></html>", encoding="utf-8")
             (d_mini / "stellen.json").write_text('[{"id":"hero","text":"Nur Cockpit-Stellen"}]', encoding="utf-8")
+            (d_mini / "seasonal-stoerer.json").write_text('{"stoerer":{"active":true}}', encoding="utf-8")
             calc_mini = mod.calculate_site_complexity_score("mini", "Mini GmbH", "Praxis", site_dir=d_mini)
             self.assertIsNotNone(calc_mini)
+            self.assertEqual(calc_mini["pages"], 1)
             self.assertEqual(calc_mini["recommended_num"], 1400)
             self.assertEqual(calc_mini["score_num"], 2.0)
             self.assertEqual(calc_mini["modules"], [])
             self.assertNotIn("Karriere", " ".join(calc_mini["modules"]))
+            mini_cell = mod.format_v3_comparison_sheet_cell(calc_mini, "CHF 1'200.—")
+            self.assertIn("Basis: Eine Inhaltsseite (CHF 1'400.—)", mini_cell)
 
-            # 6-Seiten KMU + Smart-Anfrage + Google Reviews + echtes jobs.html
+            # 6 echte Inhaltsseiten (+ impressum) + Smart-Anfrage + Google Reviews + echtes jobs.html
             d_kmu = Path(td) / "preview-kmu"
             d_kmu.mkdir()
-            for fn in ("index.html", "leistungen.html", "team.html", "referenzen.html", "jobs.html", "kontakt.html"):
+            for fn in ("index.html", "leistungen.html", "team.html", "referenzen.html", "jobs.html", "kontakt.html", "impressum.html"):
                 body = "<div class='wizard-step'><button onclick='wpGoStep(2)'>Weiter</button></div><div class='google-reviews'></div>"
                 (d_kmu / fn).write_text(f"<html><body>{body}</body></html>", encoding="utf-8")
             calc_kmu = mod.calculate_site_complexity_score("kmu", "KMU AG", "", site_dir=d_kmu)
             self.assertIsNotNone(calc_kmu)
-            # 2000 (4-6 Seiten) + 350 (Smart-Anfrage) + 250 (Google) + 300 (Karriere) = 2900
-            self.assertEqual(calc_kmu["recommended_num"], 2900)
+            self.assertEqual(calc_kmu["pages"], 6)
+            # 2400 (1400 + 5*200) + 350 (Smart-Anfrage) + 250 (Google) + 300 (Karriere) = 3300
+            self.assertEqual(calc_kmu["recommended_num"], 3300)
             self.assertGreater(calc_kmu["score_num"], calc_mini["score_num"])
 
             cell_txt = mod.format_v3_comparison_sheet_cell(calc_kmu, "CHF 2'400.—")
-            self.assertIn("CHF 2'900.— (+ CHF 500.—)", cell_txt)
+            self.assertIn("CHF 3'300.— (+ CHF 900.—)", cell_txt)
             self.assertIn("Konzept/Texte separat (100 % Ersteller)", cell_txt)
             self.assertNotIn("\u00df", cell_txt)
 
