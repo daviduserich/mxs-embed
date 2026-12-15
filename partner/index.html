@@ -3173,12 +3173,14 @@
         </a>
         <div id="topbarUserArea" class="topbar-actions hidden">
           <span id="userMetaDisplay" class="user-chip"></span>
-          <button type="button" id="btnSendCredsTop" class="btn btn-ghost btn-sm" title="Zugangsdaten ans Natel senden">
-            <svg class="lucide" viewBox="0 0 24 24">
-              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+          <button type="button" id="wpPartnerTeamBtn" class="btn btn-ghost btn-sm hidden" title="Team, Rollen und Zugänge verwalten">
+            <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
             </svg>
-            <span>Zugangsdaten</span>
+            <span>Team &amp; Zugänge</span>
           </button>
           <button type="button" id="btnSecurityTop" class="btn btn-ghost btn-sm" title="Passkeys und angemeldete Geräte verwalten">
             <svg class="lucide" viewBox="0 0 24 24">
@@ -3302,15 +3304,6 @@
                 <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
               </svg>
               <span>Aktualisieren</span>
-            </button>
-            <button type="button" id="wpPartnerTeamBtn" class="btn btn-secondary btn-sm hidden">
-              <svg class="lucide" viewBox="0 0 24 24">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-              </svg>
-              <span>Team &amp; Zugänge</span>
             </button>
           </div>
         </div>
@@ -4515,10 +4508,6 @@
             btnEl.href = targetSheetUrl;
           }
         });
-        const credsTopBtn = document.getElementById("btnSendCredsTop");
-        if (credsTopBtn) {
-          credsTopBtn.classList.toggle("hidden", !canSeeOwnerTools);
-        }
         const canIntake = wpCanCreateJobs();
         if (tabBtnIntake) {
           tabBtnIntake.classList.toggle("hidden", !canIntake);
@@ -4575,27 +4564,6 @@
       loginForm.addEventListener("submit", function (e) {
         e.preventDefault();
         window.location.assign("/login?next=" + encodeURIComponent(window.location.pathname + window.location.search));
-      });
-
-      document.getElementById("btnSendCredsTop").addEventListener("click", async function () {
-        const btn = document.getElementById("btnSendCredsTop");
-        btn.disabled = true;
-        hideBanner(topActionFeedback);
-        try {
-          const resp = await apiCall("/api/partner/send-credentials", {
-            method: "POST",
-            body: JSON.stringify({})
-          });
-          if (resp.status === 200 && resp.data.ok) {
-            showBanner(topActionFeedback, "Zugangsdaten wurden erfolgreich per WhatsApp an " + (resp.data.target || "dein Natel") + " gesendet.", true);
-          } else {
-            showBanner(topActionFeedback, resp.data.error || "WhatsApp-Versand fehlgeschlagen.", false);
-          }
-        } catch (err) {
-          showBanner(topActionFeedback, "Fehler beim WhatsApp-Versand: " + err.message, false);
-        } finally {
-          btn.disabled = false;
-        }
       });
 
       document.querySelectorAll('input[name="design_mode"]').forEach(function (radio) {
