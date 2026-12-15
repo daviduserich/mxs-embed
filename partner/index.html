@@ -7,7 +7,7 @@
   <meta http-equiv="X-Frame-Options" content="DENY">
   <meta http-equiv="X-XSS-Protection" content="1; mode=block">
   <meta name="referrer" content="no-referrer">
-  <title>FastSite Partner-Studio · Kunden-Zentrale &amp; Auftrags-Cockpit</title>
+  <title>FastSite Zentrale · Websites, Projekte &amp; Team</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2040%2040%27%20shape-rendering%3D%27geometricPrecision%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27fav-m5-fill%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%270%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%23111318%27%20stop-opacity%3D%270.22%27%2F%3E%3Cstop%20offset%3D%2750%25%27%20stop-color%3D%27%23111318%27%20stop-opacity%3D%270.06%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%23111318%27%20stop-opacity%3D%270%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27fav-m5-stroke%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%270%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%23111318%27%20stop-opacity%3D%270.95%27%2F%3E%3Cstop%20offset%3D%2755%25%27%20stop-color%3D%27%23111318%27%20stop-opacity%3D%270.45%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%23111318%27%20stop-opacity%3D%270.10%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%271%27%20y%3D%271%27%20width%3D%2738%27%20height%3D%2738%27%20rx%3D%278.5%27%20fill%3D%27%23FFFFFF%27%2F%3E%3Crect%20x%3D%271%27%20y%3D%271%27%20width%3D%2738%27%20height%3D%2738%27%20rx%3D%278.5%27%20fill%3D%27url%28%23fav-m5-fill%29%27%20stroke%3D%27url%28%23fav-m5-stroke%29%27%20stroke-width%3D%272.1%27%2F%3E%3Cg%20transform%3D%27translate%286.52%2C%207.04%29%20scale%280.72%29%27%3E%3Cpath%20d%3D%27M%203.8%202%20L%209.2%202%20Q%2011%202%2012.08%203.44%20L%2021.92%2016.56%20Q%2023%2018%2021.92%2019.44%20L%2012.08%2032.56%20Q%2011%2034%209.2%2034%20L%203.8%2034%20Q%202%2034%203.08%2032.56%20L%2012.92%2019.44%20Q%2014%2018%2012.92%2016.56%20L%203.08%203.44%20Q%202%202%203.8%202%20Z%27%20fill%3D%27%23111318%27%2F%3E%3Cpath%20d%3D%27M%2017.8%202%20L%2022.2%202%20Q%2024%202%2025.08%203.44%20L%2034.92%2016.56%20Q%2036%2018%2034.92%2019.44%20L%2025.08%2032.56%20Q%2024%2034%2022.2%2034%20L%2017.8%2034%20Q%2016%2034%2017.08%2032.56%20L%2026.92%2019.44%20Q%2028%2018%2026.92%2016.56%20L%2017.08%203.44%20Q%2016%202%2017.8%202%20Z%27%20fill%3D%27%23C81E1E%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1417,14 +1417,130 @@
     }
     .wp-team-row {
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .wp-team-row-top {
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      padding: 10px 12px;
-      border-radius: 9px;
-      background: rgba(30, 41, 59, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .wp-team-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .wp-team-perm-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .wp-team-perm-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #cbd5e1;
+    }
+    .wp-team-perm-chip.is-on {
+      border-color: rgba(240, 133, 45, 0.45);
+      color: #ffa858;
+      background: rgba(240, 133, 45, 0.12);
+    }
+    .wp-team-perms-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      min-height: 0;
+    }
+    .wp-team-scope-radios {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .wp-team-scope-opt {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.7);
+      color: #e2e8f0;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .wp-team-sites-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(15, 23, 42, 0.55);
+      scrollbar-color: rgba(148, 163, 184, 0.35) rgba(2, 6, 23, 0.5);
+    }
+    .wp-team-site-check {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 36px;
+      padding: 5px 8px;
+      border-radius: 4px;
+      background: rgba(30, 41, 59, 0.45);
+      color: #f1f5f9;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .wp-team-site-check-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .wp-team-vis-seg {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .wp-team-vis-btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: rgba(2, 6, 23, 0.65);
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .wp-team-vis-btn.is-active {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+    }
+    .wp-team-vis-btn.is-active-private {
+      border-color: rgba(244, 63, 94, 0.55);
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
     }
     .wp-team-form-grid {
       display: grid;
@@ -2250,16 +2366,23 @@
       color: var(--accent-text);
       transform: translateX(2px);
     }
-    .wp-sso-badge-offer {
-      display: inline-block;
+    .wp-sso-badge-private {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       padding: 2px 7px;
       border-radius: 4px;
       font-size: 11px;
       font-weight: 600;
-      background: rgba(59, 130, 246, 0.14);
-      color: #93c5fd;
-      border: 1px solid rgba(59, 130, 246, 0.30);
+      background: rgba(244, 63, 94, 0.14);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.32);
       white-space: nowrap;
+    }
+    .wp-sso-badge-private svg {
+      width: 11px;
+      height: 11px;
+      flex: 0 0 auto;
     }
     .wp-sso-badge-building {
       display: inline-block;
@@ -3034,7 +3157,7 @@
         </div>
         <div class="brand-title">
           <span class="brand-wordmark"><strong>Fast</strong>Site</span>
-          <span class="badge-4">Partner-Studio</span>
+          <span class="badge-4">FastSite Zentrale</span>
         </div>
       </div>
 
@@ -3080,7 +3203,7 @@
   <main id="loginView" class="login-stage">
     <div class="container-1100">
       <div class="obsidian-card login-box">
-        <span class="kicker">FASTSITE PARTNER-STUDIO · ZUGANG</span>
+        <span class="kicker">FASTSITE ZENTRALE · ZUGANG</span>
         <h1 style="font-size: 24px; margin-bottom: 10px;">Partner-Anmeldung</h1>
 
         <div class="invite-only-notice">
@@ -3130,7 +3253,7 @@
       <div id="topActionFeedback" class="status-banner" role="status"></div>
 
       <!-- HAUPT-TABS NAVIGATION (GANZ OBEN, 0 PX SCROLLEN) -->
-      <nav id="studioTabsBar" class="studio-tabs-bar" aria-label="Partner-Studio Bereiche">
+      <nav id="studioTabsBar" class="studio-tabs-bar" aria-label="FastSite Zentrale Bereiche">
         <button type="button" id="tabBtnProjects" class="studio-tab-btn active" data-tab="projects">
           <svg class="lucide" viewBox="0 0 24 24">
             <line x1="8" y1="6" x2="21" y2="6"></line>
@@ -3156,7 +3279,7 @@
           <svg class="lucide" viewBox="0 0 24 24">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
           </svg>
-          <span>Admin (E-Mail &amp; Partner)</span>
+          <span>FastSite Admin (E-Mail &amp; Partner)</span>
         </button>
       </nav>
 
@@ -3164,15 +3287,15 @@
       <section id="wpSsoSitesPanel" class="obsidian-card" data-section="partner-sso-sites">
         <div class="section-head">
           <div>
-            <span class="kicker">ZENTRALE · WEBSITES, OFFERTEN &amp; 1-KLICK-SSO</span>
+            <span class="kicker">ZENTRALE · WEBSITES, PROJEKTE &amp; 1-KLICK-SSO</span>
             <h2>Websites &amp; Projekte</h2>
             <p class="section-desc">
-              Klicke auf einen Firmennamen für die ruhige Vollansicht mit Offerte, Preisen &amp; allen Links – oder starte rechts direkt ins Cockpit.
+              Klicke auf einen Firmennamen für die ruhige Vollansicht mit Status &amp; allen Links – oder starte rechts direkt ins Website-Cockpit.
             </p>
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <span id="wpSsoCountBadge" class="badge-4">0 Sites</span>
-            <button type="button" id="wpRefreshAllBtn" class="btn btn-ghost btn-sm" title="Sites &amp; Offerten aktualisieren">
+            <button type="button" id="wpRefreshAllBtn" class="btn btn-ghost btn-sm" title="Websites &amp; Projekte aktualisieren">
               <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true">
                 <polyline points="23 4 23 10 17 10"></polyline>
                 <polyline points="1 20 1 14 7 14"></polyline>
@@ -3197,7 +3320,7 @@
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input id="wpSsoSearch" class="wp-sso-search" type="search" placeholder="Website, Slug, Ort oder Offerte suchen..." aria-label="Websites suchen">
+            <input id="wpSsoSearch" class="wp-sso-search" type="search" placeholder="Website, Slug oder Ort suchen..." aria-label="Websites suchen">
           </div>
           <div class="wp-sso-filter-group" role="group" aria-label="Status-Filter">
             <button type="button" id="wpSsoFilterAll" class="wp-sso-filter-btn active" aria-pressed="true">
@@ -3212,13 +3335,6 @@
                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
               </svg>
               <span>Favoriten (0)</span>
-            </button>
-            <button type="button" id="wpSsoFilterOffer" class="wp-sso-filter-btn" aria-pressed="false">
-              <svg class="lucide" viewBox="0 0 24 24" style="width:13px;height:13px;color:#93c5fd;" aria-hidden="true">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-              </svg>
-              <span>Mit Offerte (0)</span>
             </button>
             <button type="button" id="wpSsoFilterReview" class="wp-sso-filter-btn" aria-pressed="false">
               <svg class="lucide" viewBox="0 0 24 24" style="width:13px;height:13px;color:#fcd34d;" aria-hidden="true">
@@ -3269,10 +3385,10 @@
       <section id="panelProjects" class="obsidian-card hidden" data-section="partner-jobs" data-retired-duplicate="true" aria-hidden="true">
         <div class="section-head">
           <div>
-            <span class="kicker">KUNDEN- &amp; URL-ZENTRALE · INKL. 2-STUFEN PREISEMPFEHLUNG</span>
+            <span class="kicker">KUNDEN- &amp; URL-ZENTRALE</span>
             <h2>Vorhandene Projekte &amp; Direkt-Links</h2>
             <p class="section-desc">
-              Durchsuche alle FastSite-Vorschauen in Echtzeit. Jedes Projekt enthält Zeigeversion (-v2), Vollversion (-vollversion), Studio Cockpit v4.0, Vorher/Nachher-Beweis-PDF sowie die 2-stufige Preisempfehlung (System-Score &amp; Markt-Richtwert).
+              Durchsuche alle FastSite-Vorschauen in Echtzeit. Jedes Projekt enthält Zeigeversion (-v2), Vollversion (-vollversion), Website-Cockpit und Vorher/Nachher-Beweis-PDF.
             </p>
           </div>
           <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -3933,610 +4049,7 @@
         currentUser = null;
       }
 
-      const FALLBACK_SEED_JOBS = [
-      {
-        "job_id": "job_seit_20261118_100951",
-        "company_name": "Clean Equipe GmbH · Karolina Fabic",
-        "city": "5727 Oberkulm",
-        "slug": "seit",
-        "complexity_score": "4.8 / 10.0",
-        "pricing_formula_chf": "CHF 2'150.—",
-        "pricing_recommended_chf": "CHF 2'200.—",
-        "pricing_rationale": "Vertrauensvoller 5-Seiten-Auftritt im Evolution-Modus für Clean Equipe GmbH (Startseite mit interaktivem Reinigungs-Intervall-Berater, Unterhalts-, Büro-, Fenster- & Baureinigung, echten 5.0-Sterne-Google-Stimmen, Social- & Ratgeber-Sektionen, Über Karolina Fabic sowie 3-Schritte Smart-Offerte) inkl. Studio Cockpit v4.0 + Light.",
-        "monthly_year1_chf": 220,
-        "monthly_year2_chf": 35,
-        "monthly_plan_label": "CHF 35.— / Mt. (Basis: Hosting, Cockpit, SEO-/KI-Such-Autopilot & einfaches Standard-Kontaktformular) bzw. CHF 45.— / Mt. (Smart-Pro: inkl. geführtem Smart-Anfrage-Assistenten, Foto-Upload, Sparten-Routing, 1-Seiten-A4-PDF & WhatsApp-Service)",
-        "monthly_display": "1. Jahr: CHF 220.—/Mt. · ab 2. Jahr: CHF 35.— / 45.— Mt.",
-        "monthly_year1_pro_chf": 230,
-        "monthly_year2_pro_chf": 45,
-        "partner_id": "jenny",
-        "partner_name": "Jenny Ettle (JE-MI)",
-        "source_url": "https://clean-equipe.ch/",
-        "design_mode": "evolution",
-        "design_mode_label": "Ursprungs-Wirkung & Farbwelt beibehalten (Evolution – Empfohlen)",
-        "has_chatgpt_html": false,
-        "context_notes": "Reinigungsunternehmen Clean Equipe GmbH in 5727 Oberkulm (Karolina Fabic, CHE-115.334.918, 20+ Jahre Erfahrung): Unterhaltsreinigung, Büroreinigung, Fenster/Storen, Bügelservice & Baureinigung.",
-        "assets_count": 14,
-        "saved_assets": [],
-        "status": "completed",
-        "status_label": "🟢 Bereit zum Zeigen (Fertig: 18.11.2026 · 11:30 Uhr · 0 P1/P2)",
-        "is_active": true,
-        "created_by": "jenny",
-        "submitted_by": "jenny",
-        "created_by_name": "Jenny Ettle (JE-MI)",
-        "created_at": "2026-11-18 10:09:51",
-        "completed_at": "2026-11-18 11:30:00",
-        "v2_url": "https://vorschau.fastsite.ch/seit-v2/",
-        "vollversion_url": "https://vorschau.fastsite.ch/seit-vollversion/",
-        "preview_url": "https://vorschau.fastsite.ch/seit-v2/",
-        "cockpit_url": "https://vorschau.fastsite.ch/seit-vollversion/cockpit.html?token=seit2026",
-        "cockpit_light_url": "https://vorschau.fastsite.ch/seit-vollversion/cockpit.html?token=seit2026&mode=light",
-        "access_token": "seit2026",
-        "audit_report_url": "https://vorschau.fastsite.ch/reports/seit-vorher-nachher-report.pdf",
-        "summary": "Zeigeversion (-v2) und 5-Seiten Vollversion (-vollversion inkl. interaktivem Reinigungs-Intervall-Berater, Unterhalts-, Büro-, Fenster- & Baureinigung, echten Google-Bewertungen & 3-Schritte Smart-Offerte) im Evolution-Modus live."
-      },
-      {
-        "job_id": "job_die-schule_20261113_073636",
-        "company_name": "Good for Dogs · Hundeschule Martina Sidler",
-        "city": "5406 Baden & 5413 Birmenstorf",
-        "slug": "die-schule",
-        "complexity_score": "4.8 / 10.0",
-        "pricing_formula_chf": "CHF 2'150.—",
-        "pricing_recommended_chf": "CHF 2'200.—",
-        "pricing_rationale": "Heller, vertrauensvoller 5-Seiten-Auftritt im Evolution-Modus für Good for Dogs (Startseite mit allen 6 Kursen, interaktivem Kurs-Finder, Social- & Ratgeber-Einblicken, Angebot, Übungsplatz Birmenstorf, Über Martina Sidler sowie 3-Schritte Smart-Kursanmeldung) inkl. Studio Cockpit v4.0 + Light.",
-        "monthly_year1_chf": 220,
-        "monthly_year2_chf": 35,
-        "monthly_plan_label": "CHF 35.— / Mt. (Basis: Hosting, Cockpit, SEO-/KI-Such-Autopilot & einfaches Standard-Kontaktformular) bzw. CHF 45.— / Mt. (Smart-Pro: inkl. geführtem Smart-Anfrage-Assistenten, Foto-Upload, Sparten-Routing, 1-Seiten-A4-PDF & WhatsApp-Service)",
-        "monthly_display": "1. Jahr: CHF 220.—/Mt. · ab 2. Jahr: CHF 35.— / 45.— Mt.",
-        "monthly_year1_pro_chf": 230,
-        "monthly_year2_pro_chf": 45,
-        "partner_id": "jenny",
-        "partner_name": "Jenny Ettle (JE-MI)",
-        "source_url": "https://goodfordogs.ch/index.html",
-        "design_mode": "evolution",
-        "design_mode_label": "Ursprungs-Wirkung & Farbwelt beibehalten (Evolution – Empfohlen)",
-        "has_chatgpt_html": false,
-        "context_notes": "Gewaltfreie Hundeschule in 5406 Baden & Übungsplatz 5413 Birmenstorf (Martina Sidler, Certodog®): Einzeltraining (CHF 80.—), Welpen, Erziehungskurs 1 & 2, Familienhunde & Schnüffelspass.",
-        "assets_count": 16,
-        "saved_assets": [],
-        "status": "completed",
-        "status_label": "🟢 Bereit zum Zeigen (Fertig: 13.11.2026 · 09:25 Uhr · 0 P1/P2)",
-        "is_active": true,
-        "created_by": "jenny",
-        "submitted_by": "jenny",
-        "created_by_name": "Jenny Ettle (JE-MI)",
-        "created_at": "2026-11-13 07:36:36",
-        "completed_at": "2026-11-13 09:25:00",
-        "v2_url": "https://vorschau.fastsite.ch/die-schule-v2/",
-        "vollversion_url": "https://vorschau.fastsite.ch/die-schule-vollversion/",
-        "preview_url": "https://vorschau.fastsite.ch/die-schule-v2/",
-        "cockpit_url": "https://vorschau.fastsite.ch/die-schule-vollversion/cockpit.html?token=die-schule2026",
-        "cockpit_light_url": "https://vorschau.fastsite.ch/die-schule-vollversion/cockpit.html?token=die-schule2026&mode=light",
-        "access_token": "die-schule2026",
-        "summary": "Zeigeversion (-v2) und 5-Seiten Vollversion (-vollversion inkl. interaktivem Kurs-Finder, allen 6 Kursen, Social- & Ratgeber-Einblicken, 3-Schritte Smart-Kursanmeldung & Studio Cockpit v4.0 + Light) auf Swiss Edge live.",
-        "aha_points": [
-                "Helle, einladende Petrol-Natur-Bühne (S-27 Light-Polarity Lock) im Evolution-Modus mit allen Originalfotos und beiden Qualitätssiegeln (Fairplay mit Hund & Gewaltfreies Hundetraining)",
-                "Interaktiver 15-Sekunden-Kursfinder (Welpe, Junghund, Familienhund, Schnüffelspass oder 1:1-Einzeltraining) mit exakten Wochentagen, Gruppengrössen und TWINT-/Abo-Tarifen",
-                "Geführte 3-Schritte Smart-Kursanmeldung (ohne Cookie-Banner und ohne Google-reCAPTCHA-Rätsel) inklusive Hundedaten, Foto-Upload und 1-Seiten-PDF-Dossier"
-        ],
-        "audit_report_url": "https://vorschau.fastsite.ch/reports/die-schule-vorher-nachher-report.pdf",
-        "audit_report_html_url": "https://vorschau.fastsite.ch/reports/die-schule-vorher-nachher-report.html"
-},
-      {
-        job_id: "job_get_more_sales_20261110_202400",
-        slug: "get-more-sales",
-        company_name: "get.more.sales · Carmen Caselli",
-        city: "Zofingen AG",
-        source_url: "https://get-more-sales.org/",
-        partner_id: "david",
-        created_by: "david",
-        submitted_by: "david",
-        created_by_name: "David Hügli (Magnet XS)",
-        partner_name: "David Hügli (Magnet XS)",
-        status: "completed",
-        progress: 100,
-        step_label: "Fertiggestellt · Vollversion (5 S.), Zeigeversion (2 S.), Vorher/Nachher-Report & Cockpit live (0 P1/P2)",
-        created_at: "2026-11-10 20:24:00",
-        updated_at: "2026-11-10 21:25:00",
-        completed_at: "10.11.2026 · 21:25 Uhr",
-        audit_status: "PASS (0 P1 / 0 P2 · 31 Sensoren)",
-        cockpit_token: "getmoresales2026",
-        urls: {
-          zeigeversion: "https://vorschau.fastsite.ch/get-more-sales-v2/",
-          vollversion: "https://vorschau.fastsite.ch/get-more-sales-vollversion/",
-          cockpit_full: "https://vorschau.fastsite.ch/get-more-sales-vollversion/cockpit.html?token=getmoresales2026",
-          cockpit_light: "https://vorschau.fastsite.ch/get-more-sales-vollversion/cockpit.html?token=getmoresales2026&mode=light",
-          audit_report_pdf: "https://vorschau.fastsite.ch/reports/get-more-sales-vorher-nachher-report.pdf",
-          audit_report_html: "https://vorschau.fastsite.ch/reports/get-more-sales-vorher-nachher-report.html"
-        },
-        pricing: {
-          recommended: "CHF 1'900.—",
-          anchor_agency: "CHF 3'900.—",
-          floor: "CHF 1'500.—",
-          hosting: "CHF 29.— / Mt."
-        },
-        contact: {
-          person: "Carmen Caselli",
-          phone: "",
-          email: "beratungs-termin@get-more-sales.org",
-          address: "Zofingen (Kanton Aargau) · UID: CHE-471.125.841"
-        },
-        notes: "B2B-Verkaufsberatung, Marktforschung, Vertriebstraining & 1:1 Sales-Sparring (get-more-sales.org + LinkedIn carmen-caselli). Evolution-Light-Lock (#UI-16 S-27), interaktiver B2B-Potenzial-Rechner & 3-Schritte Smart-Anfrage."
-      },
-        {
-                "job_id": "job_mondocani_20261110_093500",
-                "company_name": "MONDOCANI · Die mobile Hundeschule · Dorette Sieber",
-                "city": "Solothurn & 4552 Derendingen",
-                "slug": "mondocani",
-                "complexity_score": "3.8 / 10.0",
-                "pricing_formula_chf": "CHF 1'700.—",
-                "pricing_recommended_chf": "CHF 1'500.—",
-                "pricing_rationale": "Herzlicher, naturverbundener 5-Seiten-Auftritt für die mobile Hundeschule MONDOCANI (Startseite mit interaktivem Begleitungs-Finder, Angebot & Preise, Kundenstimmen & Blog-Impulse, Über Dorette Sieber & Philosophie sowie 3-Schritte Smart-Anfrage) inkl. Studio Cockpit v4.0 + Light.",
-                "monthly_year1_chf": 160,
-                "monthly_year2_chf": 35,
-                "monthly_plan_label": "CHF 35.— / Mt. (Basis: Hosting, Cockpit, SEO-/KI-Such-Autopilot & einfaches Standard-Kontaktformular) bzw. CHF 45.— / Mt. (Smart-Pro: inkl. geführtem Smart-Anfrage-Assistenten, Foto-Upload, Sparten-Routing, 1-Seiten-A4-PDF & WhatsApp-Service, statt CHF 295.—/Mt. bei separaten Formular-Anbietern)",
-                "monthly_display": "1. Jahr: CHF 160.—/Mt. (Smart-Pro: CHF 170.—/Mt.) · ab 2. Jahr: CHF 35.— / 45.— Mt.",
-                "monthly_year1_pro_chf": 170,
-                "monthly_year2_pro_chf": 45,
-                "partner_id": "jenny",
-                "partner_name": "Jenny Ettle (JE-MI)",
-                "source_url": "https://mondocani.ch/",
-                "design_mode": "evolution",
-                "design_mode_label": "Ursprungs-Wirkung & Farbwelt beibehalten (Evolution – Empfohlen)",
-                "design_mode_directive": "DESIGN-MODUS: EVOLUTION (Ursprungs-Wirkung & Farbwelt beibehalten – PFLICHT-GRUNDSATZ). Uebernimm zwingend Helligkeit (insb. heller vs. dunkler Hero/Hintergrund!), Farbwelt, Grundstimmung und Aufbau-Charakter der bestehenden Ursprungsseite und veredle sie modern & mobil-perfekt!",
-                "has_chatgpt_html": false,
-                "chatgpt_filename": "",
-                "chatgpt_html_length": 0,
-                "chatgpt_draft_vps_path": "",
-                "context_notes": "Mobile Hundeschule in Flumenthal / Solothurn, Bern & Basel sowie eingezäunter Platz in 4552 Derendingen (Sportstrasse): Einzelcoaching (CHF 80.—/Std.), Freitags-Rudeltreffen (CHF 40.—/1.5 Std.), Hundegestütztes Coaching, Workshops & Erlebnisvortrag.",
-                "assets_count": 24,
-                "saved_assets": [],
-                "status": "completed",
-                "status_label": "🟢 Bereit zum Zeigen (Fertig: 10.11.2026 · 10:15 Uhr · 0 P1/P2)",
-                "is_active": true,
-                "created_by": "jenny",
-                "submitted_by": "jenny",
-                "created_by_name": "Jenny Ettle (JE-MI)",
-                "created_at": "2026-11-10 09:35:00",
-                "completed_at": "2026-11-10 10:15:00",
-                "v2_url": "https://vorschau.fastsite.ch/mondocani-v2/",
-                "vollversion_url": "https://vorschau.fastsite.ch/mondocani-vollversion/",
-                "preview_url": "https://vorschau.fastsite.ch/mondocani-v2/",
-                "cockpit_url": "https://vorschau.fastsite.ch/mondocani-vollversion/cockpit.html?token=mondocani2026",
-                "cockpit_light_url": "https://vorschau.fastsite.ch/mondocani-vollversion/cockpit.html?token=mondocani2026&mode=light",
-                "access_token": "mondocani2026",
-                "summary": "Zeigeversion (-v2) und 5-Seiten Vollversion (-vollversion inkl. interaktivem Mensch-Hund-Begleitungs-Finder, 6 Begleitungsformen, Kundenstimmen & Blog-Impulsen, 3-Schritte Smart-Anfrage & Studio Cockpit v4.0 + Light) auf Swiss Edge live.",
-                "aha_points": [
-                                "Helle, warme Natur-Startbühne (S-27 Light-Polarity Lock) passend zur Philosophie «Beziehung statt Erziehung» von Dorette Sieber mit 24 lokalisierten Originalfotos",
-                                "Interaktiver Mensch-Hund-Begleitungs-Finder (Einzelcoaching CHF 80.—, Freitags-Rudeltreffen Derendingen CHF 40.—, Hundegestütztes Coaching, Welpen & Strassenhunde)",
-                                "Toter WordPress-Menülink (?page_id=2361 → 404) bereinigt plus geführte 3-Schritte Smart-Anfrage mit Hundefoto-Upload und 1-Seiten-A4-PDF-Dossier"
-                ],
-                "audit_report_url": "https://vorschau.fastsite.ch/reports/mondocani-vorher-nachher-report.pdf",
-                "audit_report_html_url": "https://vorschau.fastsite.ch/reports/mondocani-vorher-nachher-report.html"
-},
-        {
-                "job_id": "job_holzsusi_20261109",
-                "company_name": "Holz-Susi GmbH · Susanne «Susi» Schmid",
-                "city": "Frick AG",
-                "slug": "holz-susi",
-                "source_url": "https://holz-susi.ch/",
-                "has_chatgpt_html": false,
-                "chatgpt_filename": "",
-                "chatgpt_html_length": 0,
-                "context_notes": "Zimmerin aus Leidenschaft im Fricktal (Wendelhof 424, 5070 Frick AG, UID CHE-187.492.373): Dachsanierung, Dachfenster, Innenausbau, Terrassen & Böden, Bauleitung & Beratung sowie Rückbau & Entsorgung.",
-                "assets_count": 55,
-                "status": "completed",
-                "created_by": "david",
-                "created_by_name": "David Hügli (Magnet XS)",
-                "submitted_by": "david",
-                "partner_name": "David Hügli (Magnet XS)",
-                "created_at": "2026-11-09 13:44:12",
-                "completed_at": "2026-11-09 15:03:00",
-                "v2_url": "https://vorschau.fastsite.ch/holz-susi-v2/",
-                "vollversion_url": "https://vorschau.fastsite.ch/holz-susi-vollversion/",
-                "preview_url": "https://vorschau.fastsite.ch/holz-susi-v2/",
-                "cockpit_url": "https://vorschau.fastsite.ch/holz-susi-vollversion/cockpit.html?token=holzsusi2026",
-                "cockpit_light_url": "https://vorschau.fastsite.ch/holz-susi-vollversion/cockpit.html?token=holz-susi2026&mode=light",
-                "access_token": "holzsusi2026",
-                "summary": "Zeigeversion (-v2) und 5-Seiten Vollversion (-vollversion inkl. interaktivem Holzbau- & Dach-Berater, 8 Vorher/Nachher-Referenzprojekten, 6 Leistungs-Schwerpunkten, 3-Schritte Smart-Anfrage & Studio Cockpit v4.0 + Light) auf Swiss Edge live.",
-                "aha_points": [
-                        "Helle, warme Naturholz-Startbühne (S-27 Light-Polarity Lock) mit echter Zimmerin-Handschrift von Susanne «Susi» Schmid und 55 lokalisierten Original-Referenzfotos",
-                        "Interaktiver Holzbau- & Dach-Berater (Dachsanierung, Dachfenster, Innenausbau, Terrasse, Bauleitung, Rückbau) mit direkter Vorqualifizierung für das Fricktal",
-                        "8 dokumentierte Vorher/Nachher-Bauprojekte aus der Region plus geführte 3-Schritte Smart-Anfrage mit automatischem 1-Seiten-A4-PDF-Dossier"
-                ],
-                "is_active": true,
-                "complexity_score": "4.6 / 10.0",
-                "pricing_formula_chf": "CHF 2'050.—",
-                "pricing_recommended_chf": "CHF 2'100.—",
-                "pricing_rationale": "Authentischer 5-Seiten-Holzbau- & Zimmerei-Auftritt (Startbühne, Leistungen, Referenzen mit 8 Vorher/Nachher-Projekten, Über uns & Kontakt) inkl. interaktivem Holzbau- & Dach-Berater, 3-Schritte Smart-Anfrage sowie Studio Cockpit v4.0 + Light.",
-                "audit_report_url": "https://vorschau.fastsite.ch/reports/holz-susi-vorher-nachher-report.pdf",
-                "audit_report_html_url": "https://vorschau.fastsite.ch/reports/holz-susi-vorher-nachher-report.html",
-                "monthly_year1_chf": 210,
-                "monthly_year2_chf": 35,
-                "monthly_plan_label": "CHF 35.— / Mt. (Basis: Hosting, Cockpit, SEO-/KI-Such-Autopilot & einfaches Standard-Kontaktformular) bzw. CHF 45.— / Mt. (Smart-Pro: inkl. geführtem Smart-Anfrage-Assistenten, Foto-Upload, Sparten-Routing, 1-Seiten-A4-PDF & WhatsApp-Service, statt CHF 295.—/Mt. bei separaten Formular-Anbietern)",
-                "monthly_display": "1. Jahr: CHF 210.—/Mt. (Smart-Pro: CHF 220.—/Mt.) · ab 2. Jahr: CHF 35.— / 45.— Mt.",
-                "partner_id": "david"
-        },
-        {
-                "job_id": "job_joma_20261105_205431",
-                "company_name": "JOMA Solar GmbH · Wettingen",
-                "city": "Wettingen AG",
-                "slug": "joma",
-                "source_url": "https://www.joma-solar.ch/",
-                "has_chatgpt_html": false,
-                "chatgpt_filename": "",
-                "chatgpt_html_length": 0,
-                "context_notes": "Solar- & Batteriesysteme für Privat- und Geschäftskunden in Wettingen AG (EFH, MFH/ZEV, Batteriespeicher, Solar Manager, Grossanlagen & Contracting).",
-                "assets_count": 23,
-                "status": "completed",
-                "created_by": "jenny",
-                "created_by_name": "Jenny Ettle (JE-MI)",
-                "created_at": "2026-11-05 20:54:31",
-                "completed_at": "2026-11-05 22:55:00",
-                "v2_url": "https://vorschau.fastsite.ch/joma-v2/",
-                "vollversion_url": "https://vorschau.fastsite.ch/joma-vollversion/",
-                "preview_url": "https://vorschau.fastsite.ch/joma-v2/",
-                "cockpit_url": "https://vorschau.fastsite.ch/joma-vollversion/cockpit.html?token=joma2026",
-                "cockpit_light_url": "https://vorschau.fastsite.ch/joma-vollversion/cockpit.html?token=joma2026&mode=light",
-                "access_token": "joma2026",
-                "summary": "Zeigeversion (-v2) und 5-Seiten Vollversion (-vollversion inkl. interaktivem Solar- & Speicher-Rechner, 7 Fallstudien, 5er-Team, 3-Schritte Smart-Anfrage & Studio Cockpit v4.0 + Light) auf Swiss Edge live.",
-                "aha_points": [
-                        "Interaktiver Solar- & Speicher-Potenzial-Rechner mit Direktvergleich zu realisierten JOMA-Referenzanlagen im Aargau",
-                        "Falscher Webflow-Sprachcode (lang=en) und englische KI-Platzhalter-Alt-Tags («image of winery building») durch sauberes de-CH & lokale Solar-SEO ersetzt",
-                        "Geführte 3-Schritte Smart-Anfrage für EFH, MFH/ZEV, Gewerbe & Contracting mit automatischem 1-Seiten-A4-PDF-Dossier"
-                ],
-                "is_active": true,
-                "complexity_score": "4.8 / 10.0",
-                "pricing_formula_chf": "CHF 2'150.—",
-                "pricing_recommended_chf": "CHF 2'200.—",
-                "pricing_rationale": "Umfangreiche Solar- & Speicher-Plattform (Privatkunden, Gewerbekunden, Batteriespeicher, Grossanlagen, Contracting, 7 Referenzprojekte & 5er-Team) inkl. interaktivem Solar-Rechner.",
-                "audit_report_url": "https://vorschau.fastsite.ch/reports/joma-vorher-nachher-report.pdf",
-                "audit_report_html_url": "https://vorschau.fastsite.ch/reports/joma-vorher-nachher-report.html",
-                "monthly_year1_chf": 220,
-                "monthly_year2_chf": 35,
-                "monthly_plan_label": "CHF 35.— / Mt. (Basis: Hosting, Cockpit, SEO-/KI-Such-Autopilot & einfaches Standard-Kontaktformular) bzw. CHF 45.— / Mt. (Smart-Pro: inkl. geführtem Smart-Anfrage-Assistenten, Foto-Upload, Sparten-Routing, 1-Seiten-A4-PDF & WhatsApp-Service, statt CHF 295.—/Mt. bei separaten Formular-Anbietern)",
-                "monthly_display": "1. Jahr: CHF 220.—/Mt. · ab 2. Jahr: CHF 35.—/Mt.",
-                "partner_id": "jenny",
-                "partner_code": "JE-MI",
-                "partner_name": "Jenny Ettle (JE-MI)"
-        },
-        {
-                "job_id": "job_herzensarbeit_20261105",
-                "company_name": "Herzensarbeit · Anne-Katrin Koch",
-                "city": "Härkingen & Oensingen SO",
-                "slug": "herzensarbeit",
-                "source_url": "https://herzensarbeit.ch/",
-                "has_chatgpt_html": false,
-                "chatgpt_filename": "",
-                "chatgpt_html_length": 0,
-                "context_notes": "Paartherapie, Trennungsberatung, Trauerbegleitung, Achtsamkeit & Frauen-Workshops in Härkingen SO und Online. Warme, vertrauensvolle Gestaltung mit klaren Kontaktwegen.",
-                "assets_count": 12,
-                "status": "completed",
-                "created_by": "jenny",
-                "created_by_name": "Jenny Ettle (JE-MI)",
-                "created_at": "2026-11-05 11:00:00",
-                "completed_at": "2026-11-05 11:25:00",
-                "v2_url": "https://vorschau.fastsite.ch/herzensarbeit-v2/",
-                "vollversion_url": "https://vorschau.fastsite.ch/herzensarbeit-vollversion/",
-                "preview_url": "https://vorschau.fastsite.ch/herzensarbeit-v2/",
-                "cockpit_url": "https://vorschau.fastsite.ch/herzensarbeit-vollversion/cockpit?token=herzensarbeit2026",
-                "access_token": "herzensarbeit2026",
-                "summary": "Zeigeversion (-v2 mit 2 Seiten + Themen-Ausblick) und 5-Seiten Vollversion (-vollversion inkl. Angebot, Workshops, Über mich & Studio Cockpit v4.0) auf Swiss Edge live.",
-                "aha_points": [
-                        "Klare Trennung der 4 Begleitungsfelder (Paartherapie, Trennungsberatung, Trauerbegleitung, Achtsamkeit & Frauen-Workshops)",
-                        "3-Schritte Smart-Anfrage für Erstgespräche in Härkingen (SO) oder Online ohne Hemmschwelle",
-                        "Zweistufige Präsentation: Schlanke Zeigeversion (-v2) für den Erstkontakt und ausgebaute 5-Seiten Vollversion (-vollversion)"
-                ],
-                "is_active": true,
-                "complexity_score": "3.5 / 10.0",
-                "pricing_formula_chf": "CHF 1'650.—",
-                "pricing_recommended_chf": "CHF 1'500.—",
-                "pricing_rationale": "Kompakte 5-Seiten-Praxiswebseite (Coaching & Kinesiologie) mit ca. 15 Bildern und Workshop-Sektion. Durch einen einzigen ausgebuchten Workshop (8 Teilnehmende) bereits zu 100 % amortisiert.",
-                "audit_report_url": "https://vorschau.fastsite.ch/reports/herzensarbeit-vorher-nachher-report.pdf",
-                "audit_report_html_url": "https://vorschau.fastsite.ch/reports/herzensarbeit-vorher-nachher-report.html",
-                "monthly_year1_chf": 160,
-                "monthly_year2_chf": 35,
-                "monthly_plan_label": "CHF 35.— / Mt. (Basis: Hosting, Cockpit, SEO-/KI-Such-Autopilot & einfaches Standard-Kontaktformular) bzw. CHF 45.— / Mt. (Smart-Pro: inkl. geführtem Smart-Anfrage-Assistenten, Foto-Upload, Sparten-Routing, 1-Seiten-A4-PDF & WhatsApp-Service, statt CHF 295.—/Mt. bei separaten Formular-Anbietern)",
-                "monthly_display": "1. Jahr: CHF 160.—/Mt. · ab 2. Jahr: CHF 35.—/Mt.",
-                "partner_id": "jenny",
-                "submitted_by": "jenny",
-                "partner_name": "Jenny Ettle (JE-MI)"
-        },
-        {
-                "job_id": "job_frees_20261104",
-                "company_name": "Free's Stefan Fritschi",
-                "city": "Niederrohrdorf AG",
-                "slug": "frees",
-                "source_url": "https://www.frees.ch/",
-                "has_chatgpt_html": false,
-                "chatgpt_filename": "",
-                "chatgpt_html_length": 0,
-                "context_notes": "Studio für Textildesign, Textildruck, Stickerei, Teamsport & Promowear in Niederrohrdorf AG.",
-                "assets_count": 16,
-                "status": "completed",
-                "created_by": "jenny",
-                "created_by_name": "Jenny Ettle (JE-MI)",
-                "created_at": "2026-11-03 21:30:00",
-                "completed_at": "2026-11-04 07:10:00",
-                "v2_url": "https://vorschau.fastsite.ch/frees-v2/",
-                "vollversion_url": "https://vorschau.fastsite.ch/frees-vollversion/",
-                "preview_url": "https://vorschau.fastsite.ch/frees-v2/",
-                "cockpit_url": "https://vorschau.fastsite.ch/frees-vollversion/cockpit?token=frees2026",
-                "access_token": "frees2026",
-                "summary": "Zeigeversion (-v2) und 5-Seiten Vollversion (-vollversion: Startseite, Dienstleistungen, Textilsortiment, Profil, Kontakt & Studio Cockpit v4.0) live.",
-                "aha_points": [
-                        "Strukturierte Produkt- & Veredelungs-Übersicht (Textildruck, Stickerei, Teamsport, Workwear & Promowear)",
-                        "Direkter Offerten-Konfigurator für Vereine und KMU ab einem Stück bis Grossserie",
-                        "Zweistufiges Vorführ-Modell: Zeigeversion (-v2) für Kunden und 100-%-Vollversion (-vollversion) mit Cockpit"
-                ],
-                "is_active": true,
-                "complexity_score": "3.2 / 10.0",
-                "pricing_formula_chf": "CHF 1'550.—",
-                "pricing_recommended_chf": "CHF 1'500.—",
-                "pricing_rationale": "Schlanke 5-Seiten-Gewerbeseite (Teamsport & Textildruck) mit 14 extern verlinkten Marken-Katalogen ohne komplexes Daten-Backend. Perfekter Einstiegs-Sweet-Spot für sofortige Zusage.",
-                "audit_report_url": "https://vorschau.fastsite.ch/reports/frees-vorher-nachher-report.pdf",
-                "audit_report_html_url": "https://vorschau.fastsite.ch/reports/frees-vorher-nachher-report.html",
-                "monthly_year1_chf": 160,
-                "monthly_year2_chf": 35,
-                "monthly_plan_label": "CHF 35.— / Mt. (Basis: Hosting, Cockpit, SEO-/KI-Such-Autopilot & einfaches Standard-Kontaktformular) bzw. CHF 45.— / Mt. (Smart-Pro: inkl. geführtem Smart-Anfrage-Assistenten, Foto-Upload, Sparten-Routing, 1-Seiten-A4-PDF & WhatsApp-Service, statt CHF 295.—/Mt. bei separaten Formular-Anbietern)",
-                "monthly_display": "1. Jahr: CHF 160.—/Mt. · ab 2. Jahr: CHF 35.—/Mt.",
-                "partner_id": "jenny",
-                "submitted_by": "jenny",
-                "partner_name": "Jenny Ettle (JE-MI)"
-        },
-        {
-                "job_id": "job_innere_staerke_20261104",
-                "company_name": "Wüest + Paneduro · Innere Stärke",
-                "city": "Sursee LU",
-                "slug": "innere-staerke",
-                "source_url": "https://www.innere-staerke.business/",
-                "has_chatgpt_html": false,
-                "chatgpt_filename": "",
-                "chatgpt_html_length": 0,
-                "context_notes": "Führungskräfte-Training, Resilienz & Persönlichkeitsentwicklung in Sursee LU (Wüest + Paneduro).",
-                "assets_count": 14,
-                "status": "completed",
-                "created_by": "jenny",
-                "created_by_name": "Jenny Ettle (JE-MI)",
-                "created_at": "2026-11-03 18:30:00",
-                "completed_at": "2026-11-04 07:08:00",
-                "v2_url": "https://vorschau.fastsite.ch/innere-staerke-v2/",
-                "vollversion_url": "https://vorschau.fastsite.ch/innere-staerke-vollversion/",
-                "preview_url": "https://vorschau.fastsite.ch/innere-staerke-v2/",
-                "cockpit_url": "https://vorschau.fastsite.ch/innere-staerke-vollversion/cockpit?token=innerestaerke2026",
-                "access_token": "innerestaerke2026",
-                "summary": "Zeigeversion (-v2) und 5-Seiten Vollversion (-vollversion: Startseite, Angebot, Über uns, Referenzen, Kontakt & Studio Cockpit v4.0) live.",
-                "aha_points": [
-                        "Souveräne Positionierung für Führungskräfte-Sparring, Team-Resilienz und KMU-Begleitung",
-                        "Echte Kundenstimmen & messbare Praxis-Ergebnisse klar strukturiert aufbereitet",
-                        "3-Schritte Standortbestimmungs-Anfrage direkt mit Kalender- & WhatsApp-Anbindung"
-                ],
-                "is_active": true,
-                "complexity_score": "4.2 / 10.0",
-                "pricing_formula_chf": "CHF 1'900.—",
-                "pricing_recommended_chf": "CHF 2'200.—",
-                "pricing_rationale": "5-Seiten-Auftritt für 2 Partnerinnen im B2B-Führungskräfte-Coaching inkl. Buch-Integration. Hoher Kundenwert pro B2B-Mandat rechtfertigt CHF 2'200.— mühelos.",
-                "audit_report_url": "https://vorschau.fastsite.ch/reports/innere-staerke-vorher-nachher-report.pdf",
-                "audit_report_html_url": "https://vorschau.fastsite.ch/reports/innere-staerke-vorher-nachher-report.html",
-                "monthly_year1_chf": 220,
-                "monthly_year2_chf": 35,
-                "monthly_plan_label": "CHF 35.— / Mt. (Basis: Hosting, Cockpit, SEO-/KI-Such-Autopilot & einfaches Standard-Kontaktformular) bzw. CHF 45.— / Mt. (Smart-Pro: inkl. geführtem Smart-Anfrage-Assistenten, Foto-Upload, Sparten-Routing, 1-Seiten-A4-PDF & WhatsApp-Service, statt CHF 295.—/Mt. bei separaten Formular-Anbietern)",
-                "monthly_display": "1. Jahr: CHF 220.—/Mt. · ab 2. Jahr: CHF 35.—/Mt.",
-                "partner_id": "jenny",
-                "submitted_by": "jenny",
-                "partner_name": "Jenny Ettle (JE-MI)"
-        },
-        {
-                "job_id": "job_fcschlieren_20261104",
-                "company_name": "FC Schlieren (33 Teams)",
-                "city": "Schlieren ZH",
-                "slug": "fcschlieren",
-                "source_url": "https://www.fcschlieren.ch/",
-                "has_chatgpt_html": false,
-                "chatgpt_filename": "",
-                "chatgpt_html_length": 0,
-                "context_notes": "Fussballclub Schlieren ZH mit 33 Teams, Sponsoren-Matrix, Team-Update-Formular & Studio Cockpit v4.0.",
-                "assets_count": 28,
-                "status": "completed",
-                "created_by": "jenny",
-                "created_by_name": "Jenny Ettle (JE-MI)",
-                "created_at": "2026-11-02 17:00:00",
-                "completed_at": "2026-11-04 07:12:00",
-                "v2_url": "https://vorschau.fastsite.ch/fcschlieren-v2/",
-                "vollversion_url": "https://vorschau.fastsite.ch/fcschlieren-vollversion/",
-                "preview_url": "https://vorschau.fastsite.ch/fcschlieren-v2/",
-                "cockpit_url": "https://vorschau.fastsite.ch/fcschlieren-vollversion/cockpit?token=fcschlieren2026",
-                "access_token": "fcschlieren2026",
-                "summary": "Vereins-Plattform für 33 Teams inkl. Zeigeversion (-v2), Vollversion (-vollversion), Team-Self-Service-Formular und Sponsoren-Präsentation.",
-                "aha_points": [
-                        "Alle 33 Teams (Aktive, Frauen, Junioren A–G, Senioren) übersichtlich nach Kategorien filterbar",
-                        "Eigenes Trainer- & Team-Update-Formular für Kaderfotos, Trainingszeiten und Sponsoren ohne Webmaster-Aufwand",
-                        "Hochwertige Sponsoren-Bühne für Hauptsponsoren und lokale Gewerbe-Partner"
-                ],
-                "is_active": true,
-                "complexity_score": "9.4 / 10.0",
-                "pricing_formula_chf": "CHF 4'300.—",
-                "pricing_recommended_chf": "CHF 4'500.—",
-                "pricing_rationale": "Grossverein im Raum Zürich (über 20 Teams, hunderte Spieler-/Kaderdaten, Sponsoren-Architektur & Team-Onboarding-Engine). Gegenüber einer klassischen 12'000-Franken-Agenturofferte extrem attraktiv.",
-                "audit_report_url": "https://vorschau.fastsite.ch/reports/fcschlieren-vorher-nachher-report.pdf",
-                "audit_report_html_url": "https://vorschau.fastsite.ch/reports/fcschlieren-vorher-nachher-report.html",
-                "monthly_year1_chf": 410,
-                "monthly_year2_chf": 35,
-                "monthly_plan_label": "CHF 35.— / Mt. (Basis: Hosting, Cockpit, SEO-/KI-Such-Autopilot & einfaches Standard-Kontaktformular) bzw. CHF 45.— / Mt. (Smart-Pro: inkl. geführtem Smart-Anfrage-Assistenten, Foto-Upload, Sparten-Routing, 1-Seiten-A4-PDF & WhatsApp-Service, statt CHF 295.—/Mt. bei separaten Formular-Anbietern)",
-                "monthly_display": "1. Jahr: CHF 410.—/Mt. · ab 2. Jahr: CHF 35.—/Mt.",
-                "partner_id": "jenny",
-                "submitted_by": "jenny",
-                "partner_name": "Jenny Ettle (JE-MI)"
-        },
-        {
-                "job_id": "job_scfulenbach_20261104",
-                "company_name": "SC Fulenbach (14 Teams)",
-                "city": "Fulenbach SO",
-                "slug": "scfulenbach",
-                "source_url": "https://www.scfulenbach.ch/",
-                "has_chatgpt_html": false,
-                "chatgpt_filename": "",
-                "chatgpt_html_length": 0,
-                "context_notes": "Sportclub Fulenbach SO (14 Teams, Vereinsleben, Sponsoren & Team-Update).",
-                "assets_count": 18,
-                "status": "completed",
-                "created_by": "jenny",
-                "created_by_name": "Jenny Ettle (JE-MI)",
-                "created_at": "2026-11-02 17:20:00",
-                "completed_at": "2026-11-04 07:12:00",
-                "v2_url": "https://vorschau.fastsite.ch/scfulenbach-v2/",
-                "vollversion_url": "https://vorschau.fastsite.ch/scfulenbach-vollversion/",
-                "preview_url": "https://vorschau.fastsite.ch/scfulenbach-v2/",
-                "cockpit_url": "https://vorschau.fastsite.ch/scfulenbach-vollversion/cockpit?token=scfulenbach2026",
-                "access_token": "scfulenbach2026",
-                "summary": "Vereins-Auftritt für 14 Teams inkl. Herren 1 Muster-Teamseite, Team-Update-Onboarding und Studio Cockpit v4.0.",
-                "aha_points": [
-                        "14 Mannschaften strukturiert mit direktem Einstieg für Spieler, Eltern und Sponsoren",
-                        "Integriertes Team-Update-Formular für Trainer und Funktionäre per Smartphone",
-                        "Sponsoren-Präsentation und Vereins-Newsroom über das Studio Cockpit steuerbar"
-                ],
-                "is_active": true,
-                "complexity_score": "8.5 / 10.0",
-                "pricing_formula_chf": "CHF 3'850.—",
-                "pricing_recommended_chf": "CHF 4'200.—",
-                "pricing_rationale": "Traditionsverein mit breiter Aktiv-/Junioren-Struktur, Sponsoren-Matrix, Vereinschronik und dezentralem Team-Onboarding-Formular.",
-                "audit_report_url": "https://vorschau.fastsite.ch/reports/scfulenbach-vorher-nachher-report.pdf",
-                "audit_report_html_url": "https://vorschau.fastsite.ch/reports/scfulenbach-vorher-nachher-report.html",
-                "monthly_year1_chf": 385,
-                "monthly_year2_chf": 35,
-                "monthly_plan_label": "CHF 35.— / Mt. (Basis: Hosting, Cockpit, SEO-/KI-Such-Autopilot & einfaches Standard-Kontaktformular) bzw. CHF 45.— / Mt. (Smart-Pro: inkl. geführtem Smart-Anfrage-Assistenten, Foto-Upload, Sparten-Routing, 1-Seiten-A4-PDF & WhatsApp-Service, statt CHF 295.—/Mt. bei separaten Formular-Anbietern)",
-                "monthly_display": "1. Jahr: CHF 385.—/Mt. · ab 2. Jahr: CHF 35.—/Mt.",
-                "partner_id": "jenny",
-                "submitted_by": "jenny",
-                "partner_name": "Jenny Ettle (JE-MI)"
-        },
-        {
-                "job_id": "job_fcattiswil_20261104",
-                "company_name": "FC Attiswil (14 Teams)",
-                "city": "Attiswil BE",
-                "slug": "fcattiswil",
-                "source_url": "https://www.fcattiswil.ch/",
-                "has_chatgpt_html": false,
-                "chatgpt_filename": "",
-                "chatgpt_html_length": 0,
-                "context_notes": "Fussballclub Attiswil BE (14 Teams, Junioren, Sponsoren & Team-Update).",
-                "assets_count": 18,
-                "status": "completed",
-                "created_by": "jenny",
-                "created_by_name": "Jenny Ettle (JE-MI)",
-                "created_at": "2026-11-02 17:40:00",
-                "completed_at": "2026-11-04 07:12:00",
-                "v2_url": "https://vorschau.fastsite.ch/fcattiswil-v2/",
-                "vollversion_url": "https://vorschau.fastsite.ch/fcattiswil-vollversion/",
-                "preview_url": "https://vorschau.fastsite.ch/fcattiswil-v2/",
-                "cockpit_url": "https://vorschau.fastsite.ch/fcattiswil-vollversion/cockpit?token=fcattiswil2026",
-                "access_token": "fcattiswil2026",
-                "summary": "Vereins-Auftritt für 14 Teams inkl. Herren 1 Muster-Teamseite, Team-Update-Onboarding und Studio Cockpit v4.0.",
-                "aha_points": [
-                        "Moderne Vereins-Präsenz für alle 14 Teams mit klarer Junioren- und Aktiv-Gliederung",
-                        "Smartphone-taugliches Team-Update-Formular für Kaderdaten und Matchberichte",
-                        "Attraktive Sponsoren-Sichtbarkeit für das lokale Gewerbe im Oberaargau / Leberberg"
-                ],
-                "is_active": true,
-                "complexity_score": "8.2 / 10.0",
-                "pricing_formula_chf": "CHF 3'700.—",
-                "pricing_recommended_chf": "CHF 3'900.—",
-                "pricing_rationale": "Fussballverein mit vielen Mannschaften, Junioren, Sponsoren-Präsenz & 5-Blöcke Team-Einreichungs-Engine. Ein einziger neuer Hauptsponsor refinanziert bereits die halbe Webseite.",
-                "audit_report_url": "https://vorschau.fastsite.ch/reports/fcattiswil-vorher-nachher-report.pdf",
-                "audit_report_html_url": "https://vorschau.fastsite.ch/reports/fcattiswil-vorher-nachher-report.html",
-                "monthly_year1_chf": 360,
-                "monthly_year2_chf": 35,
-                "monthly_plan_label": "CHF 35.— / Mt. (Basis: Hosting, Cockpit, SEO-/KI-Such-Autopilot & einfaches Standard-Kontaktformular) bzw. CHF 45.— / Mt. (Smart-Pro: inkl. geführtem Smart-Anfrage-Assistenten, Foto-Upload, Sparten-Routing, 1-Seiten-A4-PDF & WhatsApp-Service, statt CHF 295.—/Mt. bei separaten Formular-Anbietern)",
-                "monthly_display": "1. Jahr: CHF 360.—/Mt. · ab 2. Jahr: CHF 35.—/Mt.",
-                "partner_id": "jenny",
-                "submitted_by": "jenny",
-                "partner_name": "Jenny Ettle (JE-MI)"
-        },
-        {
-                "job_id": "job_her11_20261030",
-                "company_name": "HER11 (Jenny Ettle)",
-                "city": "Schweiz",
-                "slug": "her11",
-                "source_url": "https://www.her11.ch/",
-                "has_chatgpt_html": false,
-                "chatgpt_filename": "",
-                "chatgpt_html_length": 0,
-                "context_notes": "HER11 Frauenfussball & Sport-Marketing (Ausbildung, Begleitung, Mach mit, Über uns & Studio Cockpit v4.0).",
-                "assets_count": 22,
-                "status": "completed",
-                "created_by": "jenny",
-                "created_by_name": "Jenny Ettle (JE-MI)",
-                "created_at": "2026-10-30 16:00:00",
-                "completed_at": "2026-10-30 19:58:00",
-                "v2_url": "https://vorschau.fastsite.ch/her11-v2/",
-                "vollversion_url": "https://vorschau.fastsite.ch/her11-vollversion/",
-                "preview_url": "https://vorschau.fastsite.ch/her11-v2/",
-                "cockpit_url": "https://vorschau.fastsite.ch/her11-vollversion/cockpit?token=her112026",
-                "access_token": "her112026",
-                "summary": "6-Seiten Marken-Auftritt (Startseite, Über uns, Ausbildung, Begleitung, Mach mit, Kontakt) inkl. Studio Cockpit v4.0 auf Swiss Edge.",
-                "aha_points": [
-                        "Starke Marken-Identität mit klarer Führung durch Ausbildung, Begleitung und Partner-Programm",
-                        "Interaktive 3-Schritte Anfrage-Weiche für Spielerinnen, Vereine und Sponsoren",
-                        "Volle Eigenregie über Texte, Bilder und Sektionen im FastSite Studio Cockpit"
-                ],
-                "is_active": true,
-                "complexity_score": "5.8 / 10.0",
-                "pricing_formula_chf": "CHF 2'600.—",
-                "pricing_recommended_chf": "CHF 2'800.—",
-                "pricing_rationale": "Gehobene Marken- & Lookbook-Inszenierung mit hoher Bilddichte und laufendem Kollektions-Wechsel über das Studio Cockpit v4.0.",
-                "audit_report_url": "https://vorschau.fastsite.ch/reports/her11-vorher-nachher-report.pdf",
-                "audit_report_html_url": "https://vorschau.fastsite.ch/reports/her11-vorher-nachher-report.html",
-                "monthly_year1_chf": 270,
-                "monthly_year2_chf": 35,
-                "monthly_plan_label": "CHF 35.— / Mt. (Basis: Hosting, Cockpit, SEO-/KI-Such-Autopilot & einfaches Standard-Kontaktformular) bzw. CHF 45.— / Mt. (Smart-Pro: inkl. geführtem Smart-Anfrage-Assistenten, Foto-Upload, Sparten-Routing, 1-Seiten-A4-PDF & WhatsApp-Service, statt CHF 295.—/Mt. bei separaten Formular-Anbietern)",
-                "monthly_display": "1. Jahr: CHF 270.—/Mt. · ab 2. Jahr: CHF 35.—/Mt.",
-                "partner_id": "jenny",
-                "submitted_by": "jenny",
-                "partner_name": "Jenny Ettle (JE-MI)"
-        },
-        {
-                "job_id": "job_impmarketing_20261105",
-                "company_name": "IMP GmbH · Matthias Iseli (Schreinerei-Marketing)",
-                "city": "Obersteckholz BE",
-                "slug": "imp-marketing",
-                "source_url": "https://imp-marketing.ch/",
-                "has_chatgpt_html": false,
-                "chatgpt_filename": "",
-                "chatgpt_html_length": 0,
-                "context_notes": "Spezialisiertes Digital- & Sichtbarkeits-System für Schreinereien und Holzbau-Betriebe (1–15 Mitarbeitende) in der Deutschschweiz. Inhaber Matthias Iseli (Schreiner EFZ, 15+ Jahre Erfahrung, Erfinder des «IMP Sichtbarkeits-Tragwerks»).",
-                "assets_count": 28,
-                "status": "completed",
-                "created_by": "david",
-                "created_by_name": "David Hügli (Magnet XS)",
-                "submitted_by": "david",
-                "partner_name": "David Hügli (Magnet XS)",
-                "created_at": "2026-11-05 12:35:00",
-                "completed_at": "2026-11-05 13:55:00",
-                "v2_url": "https://vorschau.fastsite.ch/imp-marketing-v2/",
-                "vollversion_url": "https://vorschau.fastsite.ch/imp-marketing-vollversion/",
-                "preview_url": "https://vorschau.fastsite.ch/imp-marketing-v2/",
-                "cockpit_url": "https://vorschau.fastsite.ch/imp-marketing-vollversion/cockpit.html?token=impmarketing2026",
-                "access_token": "impmarketing2026",
-                "summary": "Zeigeversion (-v2 mit voll ausgebauter Startseite & 4 Unterseiten als Ausbaustufe) und 5-Seiten Vollversion (-vollversion inkl. Leistungen, Methode, Über uns, Kontakt & Studio Cockpit v4.0) auf Swiss Edge live.",
-                "aha_points": [
-                        "100 % Bereinigung aller englischen GoHighLevel-Template-Reste (Jane Doe, 25+ Years Experience, englische FAQs) zugunsten echter Schweizer Schreiner-EFZ-Substanz",
-                        "Interaktiver «Sichtbarkeits- & Anfrage-Potenzial-Rechner für Schreinereien & Holzbau» nach Betriebsgrösse (1–15 Mitarbeitende) und Schwerpunkt",
-                        "4 klar strukturierte Leistungs-Säulen (Webseiten, Google-Geschäftsprofil, Anfrage-Systeme, Datenautomation) plus 3-Schritte Smart-Anfrage mit PDF-Dossier"
-                ],
-                "is_active": true,
-                "complexity_score": "4.8 / 10.0",
-                "pricing_formula_chf": "CHF 2'150.—",
-                "pricing_recommended_chf": "CHF 2'400.—",
-                "pricing_rationale": "Spezialisierter 5-Seiten-B2B-Auftritt für Schreinerei- & Holzbau-Marketing inkl. 16 Prozess-Visuals, interaktivem Schreinerei-Potenzial-Rechner, 6 Fach-FAQs und 3-Schritte Smart-Anfrage. Durch ein einziges gewonnenes Schreinerei-Mandat mehrfach refinanziert.",
-                "audit_report_url": "https://vorschau.fastsite.ch/reports/imp-marketing-vorher-nachher-report.pdf",
-                "audit_report_html_url": "https://vorschau.fastsite.ch/reports/imp-marketing-vorher-nachher-report.html",
-                "monthly_year1_chf": 235,
-                "monthly_year2_chf": 35,
-                "monthly_plan_label": "CHF 35.— / Mt. (Basis: Hosting, Cockpit, SEO-/KI-Such-Autopilot & einfaches Standard-Kontaktformular) bzw. CHF 45.— / Mt. (Smart-Pro: inkl. geführtem Smart-Anfrage-Assistenten, Foto-Upload, Sparten-Routing, 1-Seiten-A4-PDF & WhatsApp-Service, statt CHF 295.—/Mt. bei separaten Formular-Anbietern)",
-                "monthly_display": "1. Jahr: CHF 235.—/Mt. · ab 2. Jahr: CHF 35.—/Mt.",
-                "partner_id": "david"
-        }
-];
+      const FALLBACK_SEED_JOBS = [];
 
       let allJobsData = FALLBACK_SEED_JOBS.slice();
 
@@ -4571,61 +4084,23 @@
         }
       }
 
-      function getJobPricingInfo(job) {
-        const recPrice = job.pricing_recommended_chf || "CHF 1'800.—";
-        const scoreVal = job.complexity_score || "5.0 / 10.0";
-        const formPrice = job.pricing_formula_chf || recPrice;
-        const rawDigits = parseInt(String(recPrice).replace(/[^0-9]/g, ""), 10) || 1800;
-        const year1Chf = job.monthly_year1_chf || (Math.round(((rawDigits / 12) + 35) / 5) * 5);
-        const year1ProChf = year1Chf + 10;
-        const year2Chf = 35;
-        const year2ProChf = 45;
-        const planLabel = "CHF 35.— / Mt. (Basis: Hosting, Cockpit, SEO-/KI-Such-Autopilot & einfaches Standard-Kontaktformular) bzw. CHF 45.— / Mt. (Smart-Pro: inkl. geführtem Smart-Anfrage-Assistenten, Foto-Upload, Sparten-Routing, 1-Seiten-A4-PDF & WhatsApp-Service, statt CHF 295.—/Mt. bei separaten Formular-Anbietern)";
-        const rationale = job.pricing_rationale || "Marktgerechte FastSite-Einstufung inklusive Zeigeversion, Vollversion und FastSite Studio Cockpit.";
-        return {
-          recPrice: recPrice,
-          scoreVal: scoreVal,
-          formPrice: formPrice,
-          year1Chf: year1Chf,
-          year1ProChf: year1ProChf,
-          year2Chf: year2Chf,
-          year2ProChf: year2ProChf,
-          planLabel: planLabel,
-          rationale: rationale,
-          monthlyBadgeText: "Oder: 1. Jahr CHF " + year1Chf + ".—/Mt. (Smart-Pro: CHF " + year1ProChf + ".—/Mt.) · ab 2. Jahr CHF 35.— / 45.— Mt.",
-          monthlySubText: "CHF 35.—/Mt. Basis (Hosting, Cockpit & SEO-/KI-Autopilot) · CHF 45.—/Mt. Smart-Pro (inkl. Formular-, E-Mail-, 1-Seiten-A4-PDF- & WhatsApp-Service statt CHF 295.—/Mt.). Individuelle Formular-Anpassungen richten wir auf Wunsch gerne im Rahmen der Offerte passgenau ein."
-        };
+
+      function wpIsOwnerOrPlatform() {
+        var me = window.wpAuthMe || {};
+        var r = String(me.highest_role || "");
+        if (r) {
+          return r === "platform_owner" || r === "platform_staff" || r === "agency_owner";
+        }
+        return Boolean(currentUser && (currentUser.role === "admin" || currentUser.username === "david"));
       }
 
-      function buildOfferClipboardText(job) {
-        const p = getJobPricingInfo(job);
-        const comp = job.company_name || job.slug || "Kunde";
-        return [
-          "OFFERTEN-AUSWAHL – " + comp,
-          "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
-          "Variante A (Einmal-Investition):",
-          "• Aufbau & schlüsselfertige Webseite: " + p.recPrice + " einmalig",
-          "• Laufende Monatspauschale (2 Stufen zur Wahl):",
-          "  - CHF 35.— / Mt. (Basis: Hosting, Cockpit, SEO-/KI-Such-Autopilot & einfaches Standard-Kontaktformular)",
-          "  - CHF 45.— / Mt. (Smart-Pro: inkl. geführtem Smart-Anfrage-Assistenten, Foto-Upload, Sparten-Routing, 1-Seiten-A4-PDF & WhatsApp-Service, statt CHF 295.—/Mt. bei separaten Formular-Anbietern)",
-          "",
-          "Variante B (Monats-Modell ohne Start-Hürde):",
-          "• 1. Jahr: CHF " + p.year1Chf + ".— / Mt. (Basis) bzw. CHF " + p.year1ProChf + ".— / Mt. (Smart-Pro), inkl. komplettem Aufbau & Systembetrieb",
-          "• Ab 2. Jahr: automatisch nur noch CHF 35.— / Mt. (Basis: Hosting, Cockpit, SEO-/KI-Such-Autopilot & einfaches Standard-Kontaktformular) bzw. CHF 45.— / Mt. (Smart-Pro: inkl. geführtem Smart-Anfrage-Assistenten, Foto-Upload, Sparten-Routing, 1-Seiten-A4-PDF & WhatsApp-Service, statt CHF 295.—/Mt. bei separaten Formular-Anbietern)",
-          "",
-          "Volle Wahlfreiheit bei der Pflege (Zwei-Wege-Freiheit):",
-          "• Sorglos-Betreuung durch uns (Änderungen einfach per WhatsApp/Zuruf) ODER jederzeit selbst per Studio-Cockpit v4.0 / Kunden-Cockpit Light & KI anpassbar (CHF 0.— pro eigener Änderung).",
-          "",
-          "Was im laufenden Betrieb enthalten ist:",
-          "1. Laufender SEO- & KI-Such-Autopilot (Google & ChatGPT/GEO, in CHF 35.— & 45.—/Mt.): Automatische Pflege von Schema.org JSON-LD, FAQ-Strukturdaten, Local-SEO Bildbeschriftungen, Sitemap & /llms.txt bei jeder Änderung.",
-          "2. Schweizer High-Speed-Hosting, SSL & einfaches Standard-Kontaktformular (in CHF 35.— & 45.—/Mt.): Pfeilschnelle Auslieferung auf Swiss Edge (Zürich/Genf < 50 ms) ohne Update-Rechnungen, inkl. klassischem Kontaktformular (Name, Kontakt, Nachricht per E-Mail).",
-          "3. FastSite Studio-Cockpit & Kunden-Cockpit Light (in CHF 35.— & 45.—/Mt.): Volle Wahlfreiheit – Sorglos-Betreuung durch uns oder jederzeit selbst Texte, Bilder & Sektionen in Echtzeit anpassen.",
-          "4. Geführte 3-Schritte Smart-Anfrage, Routing & PDF-Pro (in CHF 45.—/Mt. Smart-Pro, nur + CHF 10.—/Mt. statt CHF 295.—/Mt. bei separaten Formular-Anbietern): Mehrstufige Anfrage-Assistenten mit Foto-Upload, Sparten-Routing, 1-Seiten-A4-PDF mit 2 QR-Codes sowie WhatsApp-Sofortmeldung.",
-          "• Hinweis Formular-Anpassungen: Individuelle Formular-Anpassungen (massgeschneiderte Fragen, zusätzliche Formulare oder Empfänger-Weichen) richten wir auf Wunsch gerne im Rahmen der Offerte passgenau für Sie ein."
-        ].join("\n");
+      function wpCanCreateJobs() {
+        var me = window.wpAuthMe || {};
+        if (typeof me.can_create_jobs === "boolean") {
+          return me.can_create_jobs;
+        }
+        return wpIsOwnerOrPlatform();
       }
-      const copyOfferText = buildOfferClipboardText;
-      window.copyOfferText = buildOfferClipboardText;
 
       function switchStudioTab(tabName) {
         if (activeTab === "admin" && tabName !== "admin" && typeof window.__wpLeadEmailIsDirty === "function" && window.__wpLeadEmailIsDirty()) {
@@ -4639,6 +4114,9 @@
         activeTab = tabName;
         const isAdminUser = currentUser && (currentUser.role === "admin" || currentUser.username === "david");
         if (tabName === "admin" && !isAdminUser) {
+          activeTab = "projects";
+        }
+        if (tabName === "intake" && !wpCanCreateJobs()) {
           activeTab = "projects";
         }
         if (typeof window.wpCloseFocusForAudit === "function") {
@@ -5002,7 +4480,6 @@
           currentFilter = "all";
         }
 
-        const JENNY_SHEET_URL = "https://docs.google.com/spreadsheets/d/1O3EqOCqGS5HbE5rWxIBoTk8lLA0a2Pz30F7yKiEbRms/edit#gid=1120274994";
         const DAVID_MASTER_SHEET_URL = "https://docs.google.com/spreadsheets/d/1horD2vDfLDnVb9SEoBmXc-tjP8auMAMaqfdrb_g-Sho/edit#gid=1724433308";
         function wpNormalizeSheetUrl(rawUrl) {
           try {
@@ -5022,8 +4499,9 @@
           }
         }
         window.wpNormalizeSheetUrl = wpNormalizeSheetUrl;
-        const hasSheetAccess = isAdmin || uname === "jenny" || uname.indexOf("jenny@") === 0 || Boolean(user && user.google_sheet_url);
-        const rawTargetSheetUrl = (user && user.google_sheet_url) ? user.google_sheet_url : (isAdmin ? DAVID_MASTER_SHEET_URL : JENNY_SHEET_URL);
+        const canSeeOwnerTools = wpIsOwnerOrPlatform();
+        const hasSheetAccess = canSeeOwnerTools && (isAdmin || Boolean(user && user.google_sheet_url));
+        const rawTargetSheetUrl = (user && user.google_sheet_url) ? user.google_sheet_url : (isAdmin ? DAVID_MASTER_SHEET_URL : "");
         const targetSheetUrl = wpNormalizeSheetUrl(rawTargetSheetUrl);
         const b1 = document.getElementById("btnTopGoogleSheet");
         const b2 = document.getElementById("btnSectionGoogleSheet");
@@ -5037,6 +4515,18 @@
             btnEl.href = targetSheetUrl;
           }
         });
+        const credsTopBtn = document.getElementById("btnSendCredsTop");
+        if (credsTopBtn) {
+          credsTopBtn.classList.toggle("hidden", !canSeeOwnerTools);
+        }
+        const canIntake = wpCanCreateJobs();
+        if (tabBtnIntake) {
+          tabBtnIntake.classList.toggle("hidden", !canIntake);
+        }
+        const quickOrderBtn = document.getElementById("btnQuickNewOrder");
+        if (quickOrderBtn) {
+          quickOrderBtn.classList.toggle("hidden", !canIntake);
+        }
 
         var chipEmail = (user && user.email) || (window.wpAuthMe && window.wpAuthMe.email) || (user && (user.display_name || user.username)) || "";
         var chipRole = (user && user.highest_role) || (window.wpAuthMe && window.wpAuthMe.highest_role) || (user && user.role) || "";
@@ -5139,6 +4629,7 @@
             assets: selectedAssets.map(function (a) {
               return { filename: a.filename, data_base64: a.data_base64 };
             }),
+            request_id: "job_req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8),
             send_whatsapp: true
           };
           const resp = await apiCall("/api/partner/jobs", {
@@ -5240,7 +4731,7 @@
       function getVisibleJobs() {
         const baseList = allJobsData.filter(function (j) { return !isExcludedInternalJob(j); });
         const isAdmin = Boolean(currentUser && (currentUser.role === "admin" || currentUser.username === "david" || currentUser.partner_id === "david"));
-        if (isAdmin) {
+        if (isAdmin || (window.wpAuthMe && window.wpAuthMe.highest_role === "agency_staff")) {
           return baseList;
         }
         const uname = String((currentUser && (currentUser.partner_id || currentUser.username)) || "").toLowerCase();
@@ -5288,7 +4779,7 @@
             if (typeof window.wpSyncUnifiedViews === "function") window.wpSyncUnifiedViews(false);
             return;
           }
-          if (resp.data.google_sheet_url) {
+          if (wpIsOwnerOrPlatform() && resp.data.google_sheet_url) {
             const b1 = document.getElementById("btnTopGoogleSheet");
             const b2 = document.getElementById("btnSectionGoogleSheet");
             const normUrl = (typeof window.wpNormalizeSheetUrl === "function") ? window.wpNormalizeSheetUrl(resp.data.google_sheet_url) : "about:blank";
@@ -5395,11 +4886,6 @@
             job.created_by || "",
             job.source_url || "",
             job.summary || "",
-            job.pricing_recommended_chf || "",
-            job.monthly_display || "",
-            job.pricing_formula_chf || "",
-            job.complexity_score || "",
-            job.pricing_rationale || "",
             Array.isArray(job.aha_points) ? job.aha_points.join(" ") : ""
           ].join(" ").toLowerCase();
           if (hay.indexOf(currentSearchQuery) === -1) return false;
@@ -5510,7 +4996,6 @@
           const cockpitLightHref = String(job.cockpit_light_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-vollversion/cockpit.html")).split("?")[0] + "?mode=light";
           const auditPdfHref = job.audit_report_url || ("https://vorschau.fastsite.ch/reports/" + baseSlug + "-vorher-nachher-report.pdf");
           const origHref = job.source_url || v2Href;
-          const pInfo = getJobPricingInfo(job);
 
           const rowCard = document.createElement("article");
           rowCard.className = "project-row-card" + (isAct ? "" : " is-inactive");
@@ -5574,28 +5059,8 @@
             colComp.appendChild(favRow);
           }
 
-          // 3. 2-Wege-Preismodell (Einmalig vs. Monats-Offerte 1. Jahr / ab 2. Jahr)
-          const colPrice = document.createElement("div");
-          colPrice.className = "col-pricing";
-          const priceTop = document.createElement("div");
-          priceTop.className = "price-main-val";
-          priceTop.textContent = "Einmalig: " + pInfo.recPrice + " (+ CHF 35.— Basis / CHF 45.— Smart-Pro Mt.)";
-
-          const monthlyBadge = document.createElement("div");
-          monthlyBadge.className = "price-monthly-badge";
-          monthlyBadge.textContent = pInfo.monthlyBadgeText;
-
-          const monthlySub = document.createElement("div");
-          monthlySub.className = "price-monthly-sub";
-          monthlySub.textContent = pInfo.monthlySubText + " · Score " + pInfo.scoreVal + " (Formel " + pInfo.formPrice + ")";
-
-          colPrice.appendChild(priceTop);
-          colPrice.appendChild(monthlyBadge);
-          colPrice.appendChild(monthlySub);
-
           mainGrid.appendChild(colToggle);
           mainGrid.appendChild(colComp);
-          mainGrid.appendChild(colPrice);
           rowCard.appendChild(mainGrid);
 
           // 4. Primäre 5 Direkt-Links nebeneinander: Zeigeversion, Vollversion, Cockpit, Beweis-PDF, Ursprungs-Seite
@@ -5629,7 +5094,7 @@
           btnCockpit.rel = "noopener noreferrer";
           btnCockpit.appendChild(createSvgIcon('<circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>'));
           const sCockpit = document.createElement("span");
-          sCockpit.textContent = "Cockpit v4.0";
+          sCockpit.textContent = "Website-Cockpit";
           btnCockpit.appendChild(sCockpit);
 
           const btnCockpitLight = document.createElement("a");
@@ -5637,10 +5102,10 @@
           btnCockpitLight.href = cockpitLightHref;
           btnCockpitLight.target = "_blank";
           btnCockpitLight.rel = "noopener noreferrer";
-          btnCockpitLight.title = "Kunden-Cockpit Light (Nur Texte redigieren) öffnen";
+          btnCockpitLight.title = "Website-Cockpit Light (Nur Texte redigieren) öffnen";
           btnCockpitLight.appendChild(createSvgIcon('<path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>'));
           const sCockpitLight = document.createElement("span");
-          sCockpitLight.textContent = "Cockpit Light (Texte)";
+          sCockpitLight.textContent = "Website-Cockpit Light";
           btnCockpitLight.appendChild(sCockpitLight);
 
           const btnAuditPdf = document.createElement("a");
@@ -5693,48 +5158,6 @@
           const drawerEl = document.createElement("div");
           drawerEl.className = "project-drawer" + (expandedJobDrawers[job.job_id] ? "" : " hidden");
 
-          const ratBox = document.createElement("div");
-          const ratHead = document.createElement("div");
-          ratHead.style.display = "flex";
-          ratHead.style.alignItems = "center";
-          ratHead.style.justifyContent = "space-between";
-          ratHead.style.gap = "10px";
-          ratHead.style.flexWrap = "wrap";
-          ratHead.style.marginBottom = "6px";
-
-          const ratKicker = document.createElement("span");
-          ratKicker.className = "aha-title";
-          ratKicker.style.marginBottom = "0";
-          ratKicker.textContent = "2-WEGE-OFFERTEN-PREISMODELL & BEGRÜNDUNG (" + pInfo.recPrice + " · SCORE " + pInfo.scoreVal + ")";
-
-          const btnCopyOfferDrawer = document.createElement("button");
-          btnCopyOfferDrawer.type = "button";
-          btnCopyOfferDrawer.className = "btn btn-secondary btn-sm";
-          btnCopyOfferDrawer.appendChild(createSvgIcon('<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>'));
-          const sCopyOfferDrawer = document.createElement("span");
-          sCopyOfferDrawer.textContent = "Offerten-Text kopieren";
-          btnCopyOfferDrawer.appendChild(sCopyOfferDrawer);
-          btnCopyOfferDrawer.addEventListener("click", function () {
-            copyTextToClipboard(buildOfferClipboardText(job), btnCopyOfferDrawer, "Offerten-Text kopieren");
-          });
-
-          ratHead.appendChild(ratKicker);
-          ratHead.appendChild(btnCopyOfferDrawer);
-          ratBox.appendChild(ratHead);
-
-          const offerDetails = document.createElement("p");
-          offerDetails.style.fontSize = "13px";
-          offerDetails.style.color = "var(--accent-text)";
-          offerDetails.style.marginBottom = "6px";
-          offerDetails.textContent = "Variante A: " + pInfo.recPrice + " einmalig + CHF " + pInfo.year2Chf + ".—/Mt. | Variante B: 1. Jahr CHF " + pInfo.year1Chf + ".—/Mt., ab 2. Jahr CHF " + pInfo.year2Chf + ".—/Mt. («" + pInfo.planLabel + "»)";
-          ratBox.appendChild(offerDetails);
-
-          const ratText = document.createElement("p");
-          ratText.style.fontSize = "13.5px";
-          ratText.style.color = "var(--text-primary)";
-          ratText.textContent = pInfo.rationale;
-          ratBox.appendChild(ratText);
-          drawerEl.appendChild(ratBox);
 
           if (Array.isArray(job.aha_points) && job.aha_points.length > 0) {
             const ahaWrap = document.createElement("div");
@@ -5768,24 +5191,14 @@
           btnDrawer.className = "btn btn-ghost btn-sm";
           btnDrawer.appendChild(createSvgIcon('<polyline points="6 9 12 15 18 9"></polyline>'));
           const sDrawer = document.createElement("span");
-          sDrawer.textContent = expandedJobDrawers[job.job_id] ? "Preis-Begründung & Aha ausblenden" : "Preis-Begründung & 3 Aha-Punkte";
+          sDrawer.textContent = expandedJobDrawers[job.job_id] ? "Aha ausblenden" : "3 Aha-Punkte";
           btnDrawer.appendChild(sDrawer);
           btnDrawer.addEventListener("click", function () {
             expandedJobDrawers[job.job_id] = !expandedJobDrawers[job.job_id];
             drawerEl.classList.toggle("hidden", !expandedJobDrawers[job.job_id]);
-            sDrawer.textContent = expandedJobDrawers[job.job_id] ? "Preis-Begründung & Aha ausblenden" : "Preis-Begründung & 3 Aha-Punkte";
+            sDrawer.textContent = expandedJobDrawers[job.job_id] ? "Aha ausblenden" : "3 Aha-Punkte";
           });
 
-          const btnCopyOffer = document.createElement("button");
-          btnCopyOffer.type = "button";
-          btnCopyOffer.className = "btn btn-ghost btn-sm";
-          btnCopyOffer.appendChild(createSvgIcon('<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>'));
-          const sCopyOffer = document.createElement("span");
-          sCopyOffer.textContent = "Offerten-Text kopieren";
-          btnCopyOffer.appendChild(sCopyOffer);
-          btnCopyOffer.addEventListener("click", function () {
-            copyTextToClipboard(buildOfferClipboardText(job), btnCopyOffer, "Offerten-Text kopieren");
-          });
 
           const btnCopyV2 = document.createElement("button");
           btnCopyV2.type = "button";
@@ -5801,7 +5214,7 @@
           btnCopyCockpitLight.className = "btn btn-ghost btn-sm";
           btnCopyCockpitLight.appendChild(createSvgIcon('<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>'));
           const sCopyCockpitLight = document.createElement("span");
-          sCopyCockpitLight.textContent = "Cockpit-Light Link kopieren";
+          sCopyCockpitLight.textContent = "Website-Cockpit-Light Link kopieren";
           btnCopyCockpitLight.appendChild(sCopyCockpitLight);
           btnCopyCockpitLight.addEventListener("click", function () { copyTextToClipboard(cockpitLightHref, btnCopyCockpitLight, "Cockpit-Light Link kopieren"); });
 
@@ -5831,7 +5244,6 @@
           });
 
           footerBtns.appendChild(btnDrawer);
-          footerBtns.appendChild(btnCopyOffer);
           footerBtns.appendChild(btnCopyV2);
           footerBtns.appendChild(btnCopyCockpitLight);
           footerBtns.appendChild(btnWhatsapp);
@@ -5846,7 +5258,6 @@
       function renderCardsView(jobs) {
         jobs.forEach(function (job) {
           const isAct = job.is_active !== false;
-          const pInfo = getJobPricingInfo(job);
           const card = document.createElement("article");
           card.className = "job-card";
 
@@ -5918,78 +5329,6 @@
           top.appendChild(rightBadges);
           card.appendChild(top);
 
-          // 2-Wege-Offerten-Preisempfehlung Box
-          const priceBox = document.createElement("div");
-          priceBox.className = "pricing-card-box";
-          const priceTop = document.createElement("div");
-          priceTop.className = "pricing-card-top";
-
-          const priceLeft = document.createElement("div");
-          priceLeft.style.display = "flex";
-          priceLeft.style.flexDirection = "column";
-          priceLeft.style.gap = "5px";
-          priceLeft.style.minWidth = "0";
-
-          const priceKicker = document.createElement("span");
-          priceKicker.className = "aha-title";
-          priceKicker.style.marginBottom = "0";
-          priceKicker.textContent = "2-WEGE-OFFERTEN-PREISMODELL & SYSTEM-SCORE";
-
-          const priceVal = document.createElement("div");
-          priceVal.className = "price-main-val";
-          priceVal.style.fontSize = "16px";
-          priceVal.textContent = "Einmalig: " + pInfo.recPrice + " (+ CHF 35.— Basis / CHF 45.— Smart-Pro Mt.)";
-
-          const monthlyBadge = document.createElement("div");
-          monthlyBadge.className = "price-monthly-badge";
-          monthlyBadge.textContent = pInfo.monthlyBadgeText;
-
-          const monthlySub = document.createElement("div");
-          monthlySub.className = "price-monthly-sub";
-          monthlySub.textContent = pInfo.monthlySubText;
-
-          priceLeft.appendChild(priceKicker);
-          priceLeft.appendChild(priceVal);
-          priceLeft.appendChild(monthlyBadge);
-          priceLeft.appendChild(monthlySub);
-
-          const priceRight = document.createElement("div");
-          priceRight.style.display = "flex";
-          priceRight.style.flexDirection = "column";
-          priceRight.style.alignItems = "flex-end";
-          priceRight.style.gap = "8px";
-          priceRight.style.minWidth = "0";
-
-          const scoreBadge = document.createElement("span");
-          scoreBadge.className = "badge-4";
-          scoreBadge.textContent = "System-Score: " + pInfo.scoreVal + " · Formel: " + pInfo.formPrice;
-
-          const btnCopyOfferCard = document.createElement("button");
-          btnCopyOfferCard.type = "button";
-          btnCopyOfferCard.className = "btn btn-secondary btn-sm";
-          btnCopyOfferCard.appendChild(createSvgIcon('<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>'));
-          const sCopyOfferCard = document.createElement("span");
-          sCopyOfferCard.textContent = "Offerten-Text kopieren";
-          btnCopyOfferCard.appendChild(sCopyOfferCard);
-          btnCopyOfferCard.addEventListener("click", function () {
-            copyTextToClipboard(buildOfferClipboardText(job), btnCopyOfferCard, "Offerten-Text kopieren");
-          });
-
-          priceRight.appendChild(scoreBadge);
-          priceRight.appendChild(btnCopyOfferCard);
-
-          priceTop.appendChild(priceLeft);
-          priceTop.appendChild(priceRight);
-          priceBox.appendChild(priceTop);
-
-          if (pInfo.rationale) {
-            const ratP = document.createElement("p");
-            ratP.style.fontSize = "13.5px";
-            ratP.style.color = "var(--text-secondary)";
-            ratP.textContent = pInfo.rationale;
-            priceBox.appendChild(ratP);
-          }
-          card.appendChild(priceBox);
 
           if (job.summary) {
             const sumP = document.createElement("p");
@@ -6063,7 +5402,7 @@
           btnCockpit.rel = "noopener noreferrer";
           btnCockpit.appendChild(createSvgIcon('<circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>'));
           const cockLabel = document.createElement("span");
-          cockLabel.textContent = "Studio Cockpit v4.0 öffnen";
+          cockLabel.textContent = "Website-Cockpit öffnen";
           btnCockpit.appendChild(cockLabel);
 
           const btnCockpitLight = document.createElement("a");
@@ -6071,10 +5410,10 @@
           btnCockpitLight.href = cockpitLightHref;
           btnCockpitLight.target = "_blank";
           btnCockpitLight.rel = "noopener noreferrer";
-          btnCockpitLight.title = "Kunden-Cockpit Light (Nur Texte redigieren) öffnen";
+          btnCockpitLight.title = "Website-Cockpit Light (Nur Texte redigieren) öffnen";
           btnCockpitLight.appendChild(createSvgIcon('<path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>'));
           const cockLightLabel = document.createElement("span");
-          cockLightLabel.textContent = "Cockpit Light (Texte)";
+          cockLightLabel.textContent = "Website-Cockpit Light";
           btnCockpitLight.appendChild(cockLightLabel);
 
           const btnCopyCockpitLightCard = document.createElement("button");
@@ -6381,6 +5720,7 @@
             is_platform: true,
             is_partner_portal_allowed: true,
             can_manage_team: true,
+            can_create_jobs: true,
             highest_role: "platform_owner",
             owned_agency_ids: [],
             partner_id: "david",
@@ -6404,6 +5744,7 @@
             is_platform: false,
             is_partner_portal_allowed: true,
             can_manage_team: false,
+            can_create_jobs: true,
             highest_role: "agency_owner",
             owned_agency_ids: ["5dd1c1de-4386-4a8c-9a21-c2e58c388999"],
             partner_id: "jenny",
@@ -7059,12 +6400,11 @@
         return items;
       }
 
-      function wpBuildJobOfferPanel(job) {
+      function wpBuildJobLinksPanel(job) {
         var panel = document.createElement("div");
         panel.className = "wp-focus-panel";
 
         var baseSlug = getJobBaseSlug(job);
-        var pInfo = getJobPricingInfo(job);
         var isAct = job.is_active !== false;
         var lockKey = String((job && (job.job_id || job.slug)) || "default");
         var errMsg = wpJobErrorByKey[lockKey] || "";
@@ -7072,7 +6412,7 @@
         var headRow = document.createElement("div");
         headRow.className = "wp-focus-panel-title";
         var hTitle = document.createElement("span");
-        hTitle.textContent = "Offerte & 2-Wege-Preisempfehlung";
+        hTitle.textContent = "Projekt-Status & Details";
         headRow.appendChild(hTitle);
 
         if (wpCanEditJob()) {
@@ -7098,36 +6438,20 @@
         }
         panel.appendChild(headRow);
 
-        var partnerDisplay = String(job.created_by || "").toLowerCase() === "david" ? "David Hügli (Magnet XS)" : "Jenny Ettle (JE-MI)";
+        var partnerDisplay = String(job.created_by_name || "").trim() || (String(job.created_by || "").toLowerCase() === "david" ? "David Hügli (Magnet XS)" : "Jenny Ettle (JE-MI)");
         var subTimeStr = formatSubmittedAt(job.created_at);
         var metaLine = document.createElement("div");
         metaLine.className = "wp-sso-meta";
         metaLine.textContent = (job.city ? job.city + " · " : "") + partnerDisplay + (subTimeStr ? (" · Eingereicht: " + subTimeStr) : "");
         panel.appendChild(metaLine);
 
-        var priceBox = document.createElement("div");
-        priceBox.className = "aha-box";
-        priceBox.style.marginTop = "0";
-        var priceMain = document.createElement("div");
-        priceMain.className = "price-main-val";
-        priceMain.textContent = "Einmalig: " + pInfo.recPrice + " (+ CHF 35.– Basis / CHF 45.– Smart-Pro Mt.)";
-        var mBadge = document.createElement("div");
-        mBadge.className = "price-monthly-badge";
-        mBadge.textContent = pInfo.monthlyBadgeText;
-        var mSub = document.createElement("div");
-        mSub.className = "price-monthly-sub";
-        mSub.textContent = pInfo.monthlySubText + " · Score " + pInfo.scoreVal + " (Formel " + pInfo.formPrice + ")";
-        priceBox.appendChild(priceMain);
-        priceBox.appendChild(mBadge);
-        priceBox.appendChild(mSub);
-        if (pInfo.rationale) {
-          var ratP = document.createElement("p");
-          ratP.className = "aha-text";
-          ratP.style.marginTop = "8px";
-          ratP.textContent = pInfo.rationale;
-          priceBox.appendChild(ratP);
+        if (job.summary) {
+          var sumP = document.createElement("p");
+          sumP.style.fontSize = "13px";
+          sumP.style.color = "var(--text-primary)";
+          sumP.textContent = job.summary;
+          panel.appendChild(sumP);
         }
-        panel.appendChild(priceBox);
 
         if (job.description) {
           var descP = document.createElement("p");
@@ -7136,18 +6460,6 @@
           descP.textContent = job.description;
           panel.appendChild(descP);
         }
-
-        var copyBtn = document.createElement("button");
-        copyBtn.type = "button";
-        copyBtn.className = "btn btn-secondary btn-sm wp-focus-offer-copy-btn";
-        copyBtn.appendChild(createSvgIcon('<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>'));
-        var copyLbl = document.createElement("span");
-        copyLbl.textContent = "Offerten-Text kopieren";
-        copyBtn.appendChild(copyLbl);
-        copyBtn.addEventListener("click", function () {
-          copyTextToClipboard(buildOfferClipboardText(job), copyBtn, "Offerten-Text kopieren");
-        });
-        panel.appendChild(copyBtn);
 
         if (errMsg) {
           var errBox = document.createElement("div");
@@ -7180,8 +6492,8 @@
         var linkSpecs = [
           { label: "Zeigeversion (-v2)", url: wpSafeExternalUrl(rawV2), primary: false, icon: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>' },
           { label: "Vollversion (Intern / 2FA)", url: wpSafeExternalUrl(rawVoll), primary: false, icon: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line>' },
-          { label: "Cockpit v4.0", url: wpSafeExternalUrl(rawCockpit), primary: false, icon: '<circle cx="12" cy="12" r="3"></circle><path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"></path>' },
-          { label: "Cockpit Light (Texte)", url: rawCockpitLight, primary: false, icon: '<path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>' },
+          { label: "Website-Cockpit", url: wpSafeExternalUrl(rawCockpit), primary: false, icon: '<circle cx="12" cy="12" r="3"></circle><path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"></path>' },
+          { label: "Website-Cockpit Light", url: rawCockpitLight, primary: false, icon: '<path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>' },
           { label: "Vorher/Nachher-Beweis-PDF", url: wpSafeExternalUrl(rawPdf), primary: false, icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline>' },
           { label: "Original-Website", url: wpSafeExternalUrl(rawOrig), primary: false, icon: '<circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line>' }
         ];
@@ -7200,7 +6512,7 @@
         });
         linksPanel.appendChild(linksGrid);
 
-        return { offerPanel: panel, linksPanel: linksPanel };
+        return { statusPanel: panel, linksPanel: linksPanel };
       }
 
       function renderWpSsoFocusView() {
@@ -7333,6 +6645,15 @@
             rpActivePill.textContent = "Kunden-Korrektur aktiv";
             metaRow.appendChild(rpActivePill);
           }
+          if (wpIsOwnerOrPlatform() && resolvedSite.staff_visible === false) {
+            var privFocusPill = document.createElement("span");
+            privFocusPill.className = "wp-sso-badge-private";
+            privFocusPill.appendChild(createSvgIcon('<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>'));
+            var privFocusLbl = document.createElement("span");
+            privFocusLbl.textContent = "Nur Inhaberin";
+            privFocusPill.appendChild(privFocusLbl);
+            metaRow.appendChild(privFocusPill);
+          }
           if (resolvedSite.live_domain) {
             var fhm = wpFormatLiveHealthMeta(resolvedSite.live_health);
             var fLivePill = document.createElement("span");
@@ -7399,7 +6720,7 @@
           cockpitCta.target = "_blank";
           cockpitCta.rel = "noopener";
           var cLbl = document.createElement("span");
-          cLbl.textContent = "Cockpit öffnen";
+          cLbl.textContent = "Website-Cockpit öffnen";
           cockpitCta.appendChild(cLbl);
           cockpitCta.appendChild(createSvgIcon('<line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline>'));
           headCta.appendChild(cockpitCta);
@@ -7522,14 +6843,14 @@
           grid.appendChild(sitePanel);
         }
 
-        // Panel 2 + Full Links: Projekt- & Offerten-Akte
+        // Panel 2 + Full Links: Projekt-Status & Direkt-Links
         if (resolvedJob) {
-          var offerBuilt = wpBuildJobOfferPanel(resolvedJob);
+          var linksBuilt = wpBuildJobLinksPanel(resolvedJob);
           if (!resolvedSite) {
-            offerBuilt.offerPanel.classList.add("full");
+            linksBuilt.statusPanel.classList.add("full");
           }
-          grid.appendChild(offerBuilt.offerPanel);
-          grid.appendChild(offerBuilt.linksPanel);
+          grid.appendChild(linksBuilt.statusPanel);
+          grid.appendChild(linksBuilt.linksPanel);
         }
 
         if (resolvedSite) {
@@ -7854,7 +7175,6 @@
         var btnFilterAll = document.getElementById("wpSsoFilterAll");
         var btnFilterLive = document.getElementById("wpSsoFilterLive");
         var btnFilterFav = document.getElementById("wpSsoFilterFav");
-        var btnFilterOffer = document.getElementById("wpSsoFilterOffer");
         var btnFilterReview = document.getElementById("wpSsoFilterReview");
         var toggleArchBtn = document.getElementById("wpSsoToggleArchivedBtn");
         if (!grid) return;
@@ -7869,10 +7189,6 @@
         }).length;
         var favoritesTotal = allItems.filter(function (it) {
           return it.site && (it.site.variant_status || "alternative") === "active_favorite";
-        }).length;
-        var offersTotal = allItems.filter(function (it) {
-          var isArch = it.site && (it.site.variant_status || "alternative") === "archived";
-          return Boolean(it.job) && !isArch;
         }).length;
         var reviewOpenPinsTotal = 0;
         var reviewCountsUnavailAny = false;
@@ -7912,12 +7228,7 @@
           var favSpan = btnFilterFav.querySelector("span");
           if (favSpan) favSpan.textContent = "Favoriten (" + favoritesTotal + ")";
         }
-        if (btnFilterOffer) {
-          btnFilterOffer.setAttribute("aria-pressed", wpSsoFilterMode === "offers" ? "true" : "false");
-          btnFilterOffer.classList.toggle("active", wpSsoFilterMode === "offers");
-          var offSpan = btnFilterOffer.querySelector("span");
-          if (offSpan) offSpan.textContent = "Mit Offerte (" + offersTotal + ")";
-        }
+
         if (btnFilterReview) {
           btnFilterReview.setAttribute("aria-pressed", wpSsoFilterMode === "reviews" ? "true" : "false");
           btnFilterReview.classList.toggle("active", wpSsoFilterMode === "reviews");
@@ -7942,8 +7253,6 @@
             if (!(it.site && it.site.live_domain) || vStat === "archived") return false;
           } else if (wpSsoFilterMode === "favorites") {
             if (vStat !== "active_favorite") return false;
-          } else if (wpSsoFilterMode === "offers") {
-            if (!it.job || vStat === "archived") return false;
           } else if (wpSsoFilterMode === "reviews") {
             if (vStat === "archived") return false;
             if (!it.site || (Number(it.site.review_pins_open_count) || 0) <= 0) return false;
@@ -7986,8 +7295,6 @@
             emptyTxt.textContent = "Keine Live-Websites für die aktuelle Auswahl gefunden.";
           } else if (wpSsoFilterMode === "favorites") {
             emptyTxt.textContent = "Keine Favoriten für die aktuelle Auswahl gefunden.";
-          } else if (wpSsoFilterMode === "offers") {
-            emptyTxt.textContent = "Keine Projekte mit Offerte für die aktuelle Auswahl gefunden.";
           } else if (wpSsoFilterMode === "reviews") {
             emptyTxt.textContent = "Keine offenen Korrektur-Pins für die aktuelle Auswahl gefunden.";
           } else if (wpSsoFilterMode === "archived") {
@@ -8053,14 +7360,10 @@
             var bTag = document.createElement("span");
             bTag.className = "wp-sso-badge-building";
             bTag.textContent = "In Erstellung";
-            var oOfferTag = document.createElement("span");
-            oOfferTag.className = "wp-sso-badge-offer";
-            oOfferTag.textContent = "Offerte";
             var oSlugSpan = document.createElement("span");
             oSlugSpan.className = "wp-sso-slug";
             oSlugSpan.textContent = (oJob.city ? oJob.city + " · " : "") + item.baseSlug;
             oMeta.appendChild(bTag);
-            oMeta.appendChild(oOfferTag);
             oMeta.appendChild(oSlugSpan);
             oTrigger.appendChild(oTitle);
             oTrigger.appendChild(oMeta);
@@ -8069,14 +7372,14 @@
             oBody.className = "wp-sso-card-body";
             var oHint = document.createElement("div");
             oHint.className = "wp-sso-variant-controls wp-sso-orphan-status-hint";
-            oHint.textContent = "Auftrag / Preisakte";
+            oHint.textContent = "Auftrag in Erstellung";
             var oActs = document.createElement("div");
             oActs.className = "wp-sso-actions";
             var oOpenBtn = document.createElement("button");
             oOpenBtn.type = "button";
             oOpenBtn.className = "btn btn-sm wp-sso-cockpit-btn";
             var oOpenLbl = document.createElement("span");
-            oOpenLbl.textContent = "Offerte & Links";
+            oOpenLbl.textContent = "Status & Links";
             oOpenBtn.appendChild(oOpenLbl);
             oOpenBtn.appendChild(createSvgIcon('<line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline>'));
             oOpenBtn.addEventListener("click", function () {
@@ -8105,7 +7408,7 @@
           var topTrigger = document.createElement("button");
           topTrigger.type = "button";
           topTrigger.className = "wp-sso-row-trigger";
-          topTrigger.title = "Vollansicht (Offerte, Preise & Links) öffnen";
+          topTrigger.title = "Vollansicht (Status & Links) öffnen";
           topTrigger.addEventListener("click", function () {
             openWpSsoFocus({
               preferredKind: "site",
@@ -8163,11 +7466,14 @@
           }
           var cReviewBadge = wpBuildReviewPinsBadge(site);
           if (cReviewBadge) meta.appendChild(cReviewBadge);
-          if (job) {
-            var offerTag = document.createElement("span");
-            offerTag.className = "wp-sso-badge-offer";
-            offerTag.textContent = "Offerte";
-            meta.appendChild(offerTag);
+          if (wpIsOwnerOrPlatform() && site.staff_visible === false) {
+            var privBadge = document.createElement("span");
+            privBadge.className = "wp-sso-badge-private";
+            privBadge.appendChild(createSvgIcon('<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>'));
+            var privLbl = document.createElement("span");
+            privLbl.textContent = "Nur Inhaberin";
+            privBadge.appendChild(privLbl);
+            meta.appendChild(privBadge);
           }
           if (site.live_domain) {
             var hm = wpFormatLiveHealthMeta(site.live_health);
@@ -8420,6 +7726,11 @@
         reviewPinsWrap.style.cssText = "display:none;padding:12px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);flex-direction:column;gap:10px;";
         modal.appendChild(reviewPinsWrap);
 
+        var staffVisWrap = document.createElement("div");
+        staffVisWrap.id = "wpTeamStaffVisWrap";
+        staffVisWrap.style.cssText = "display:none;padding:12px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;";
+        modal.appendChild(staffVisWrap);
+
         var statusBox = document.createElement("div");
         statusBox.id = "wpTeamStatus";
         statusBox.className = "status-banner";
@@ -8594,12 +7905,15 @@
         }
       }
 
+      var wpTeamExpandedStaffIds = {};
+
       async function loadPartnerTeamMembers() {
         var listWrap = document.getElementById("wpTeamMembersList");
         var roleSel = document.getElementById("wpTeamInviteRole");
         var modeWrap = document.getElementById("wpTeamModeWrap");
         var reviewsWrap = document.getElementById("wpTeamReviewsWrap");
         var reviewPinsWrap = document.getElementById("wpTeamReviewPinsWrap");
+        var staffVisWrap = document.getElementById("wpTeamStaffVisWrap");
         var statusBox = document.getElementById("wpTeamStatus");
         if (!listWrap || !roleSel || !modeWrap) return;
 
@@ -8618,6 +7932,10 @@
         if (reviewPinsWrap) {
           reviewPinsWrap.style.display = "none";
           reviewPinsWrap.textContent = "";
+        }
+        if (staffVisWrap) {
+          staffVisWrap.style.display = "none";
+          staffVisWrap.textContent = "";
         }
         var q = "scope=" + encodeURIComponent(wpTeamModalState.scope);
         if (wpTeamModalState.scope === "site") q += "&site=" + encodeURIComponent(wpTeamModalState.siteSlug);
@@ -8825,6 +8143,80 @@
           reviewPinsWrap.appendChild(rpMToggleLabel);
         }
 
+        if (staffVisWrap && wpTeamModalState.scope === "site" && d.can_change_site_mode) {
+          staffVisWrap.textContent = "";
+          staffVisWrap.style.display = "flex";
+          var svLabel = document.createElement("span");
+          svLabel.style.cssText = "font-size:13px;font-weight:600;color:#e2e8f0;";
+          svLabel.textContent = "Sichtbarkeit für Agentur-Mitarbeiter:";
+
+          var svGroup = document.createElement("div");
+          svGroup.className = "wp-team-vis-seg";
+          svGroup.setAttribute("role", "group");
+          svGroup.setAttribute("aria-label", "Sichtbarkeit für Agentur-Mitarbeiter");
+
+          var curStaffVis = (d.site_staff_visible !== false);
+          var btnVisAll = document.createElement("button");
+          btnVisAll.type = "button";
+          btnVisAll.className = "wp-team-vis-btn" + (curStaffVis ? " is-active" : "");
+          btnVisAll.textContent = "Für Mitarbeiter sichtbar";
+          btnVisAll.setAttribute("aria-pressed", curStaffVis ? "true" : "false");
+
+          var btnVisPriv = document.createElement("button");
+          btnVisPriv.type = "button";
+          btnVisPriv.className = "wp-team-vis-btn" + (!curStaffVis ? " is-active-private" : "");
+          btnVisPriv.textContent = "Nur Inhaberin (Privat)";
+          btnVisPriv.setAttribute("aria-pressed", !curStaffVis ? "true" : "false");
+
+          async function applySiteStaffVisibility(nextVis) {
+            if (btnVisAll.disabled || btnVisPriv.disabled) return;
+            var saveSeq = wpTeamLoadSeq;
+            var targetSlug = d.site_slug;
+            btnVisAll.disabled = true;
+            btnVisPriv.disabled = true;
+            try {
+              var vr = await apiCall("/api/auth/team/site-staff-visibility", {
+                method: "POST",
+                body: JSON.stringify({ site_slug: targetSlug, staff_visible: nextVis })
+              });
+              if (vr.status === 200 && vr.data && vr.data.ok) {
+                var savedVis = vr.data.staff_visible !== false;
+                wpSsoAllSites.forEach(function (st) {
+                  if (st.slug === targetSlug) {
+                    st.staff_visible = savedVis;
+                  }
+                });
+                if (typeof window.wpSyncUnifiedViews === "function") {
+                  window.wpSyncUnifiedViews(true);
+                }
+                if (saveSeq === wpTeamLoadSeq && wpTeamModalState.siteSlug === targetSlug) {
+                  btnVisAll.className = "wp-team-vis-btn" + (savedVis ? " is-active" : "");
+                  btnVisAll.setAttribute("aria-pressed", savedVis ? "true" : "false");
+                  btnVisPriv.className = "wp-team-vis-btn" + (!savedVis ? " is-active-private" : "");
+                  btnVisPriv.setAttribute("aria-pressed", !savedVis ? "true" : "false");
+                  showBanner(statusBox, vr.data.message || "Sichtbarkeit gespeichert.", true);
+                }
+              } else if (saveSeq === wpTeamLoadSeq && wpTeamModalState.siteSlug === targetSlug) {
+                showBanner(statusBox, (vr.data && vr.data.error) || "Sichtbarkeit konnte nicht gespeichert werden.", false);
+              }
+            } catch (err) {
+              if (saveSeq === wpTeamLoadSeq && wpTeamModalState.siteSlug === targetSlug) {
+                showBanner(statusBox, "Netzwerkfehler beim Speichern der Sichtbarkeit.", false);
+              }
+            } finally {
+              if (btnVisAll.isConnected) btnVisAll.disabled = false;
+              if (btnVisPriv.isConnected) btnVisPriv.disabled = false;
+            }
+          }
+
+          btnVisAll.addEventListener("click", function () { applySiteStaffVisibility(true); });
+          btnVisPriv.addEventListener("click", function () { applySiteStaffVisibility(false); });
+          svGroup.appendChild(btnVisAll);
+          svGroup.appendChild(btnVisPriv);
+          staffVisWrap.appendChild(svLabel);
+          staffVisWrap.appendChild(svGroup);
+        }
+
         listWrap.textContent = "";
         if (!d.members || !d.members.length) {
           var emp = document.createElement("p");
@@ -8833,9 +8225,13 @@
           listWrap.appendChild(emp);
           return;
         }
+        var agencySitesList = Array.isArray(d.agency_sites) ? d.agency_sites : [];
         d.members.forEach(function (m) {
           var row = document.createElement("div");
           row.className = "wp-team-row";
+          var rowTop = document.createElement("div");
+          rowTop.className = "wp-team-row-top";
+
           var info = document.createElement("div");
           var em = document.createElement("div");
           em.style.cssText = "font-size:14px;font-weight:600;color:#fff;";
@@ -8845,7 +8241,184 @@
           rl.textContent = (WP_ROLE_LABELS[m.role] || m.role);
           info.appendChild(em);
           info.appendChild(rl);
-          row.appendChild(info);
+
+          if (wpTeamModalState.scope === "agency" && m.role === "agency_staff") {
+            var chips = document.createElement("div");
+            chips.className = "wp-team-perm-chips";
+            var cJobs = document.createElement("span");
+            cJobs.className = "wp-team-perm-chip" + (m.can_create_jobs ? " is-on" : "");
+            cJobs.textContent = m.can_create_jobs ? "Aufträge: Ein" : "Aufträge: Aus";
+            var cSites = document.createElement("span");
+            cSites.className = "wp-team-perm-chip" + (m.site_access_scope === "selected" ? " is-on" : "");
+            var selCnt = Array.isArray(m.allowed_site_slugs) ? m.allowed_site_slugs.length : 0;
+            cSites.textContent = m.site_access_scope === "selected"
+              ? ("Websites: " + selCnt + " ausgewählt")
+              : "Websites: Alle freigegebenen";
+            chips.appendChild(cJobs);
+            chips.appendChild(cSites);
+            info.appendChild(chips);
+          }
+
+          rowTop.appendChild(info);
+
+          var rowActs = document.createElement("div");
+          rowActs.className = "wp-team-row-actions";
+
+          var permEditorEl = null;
+          if (wpTeamModalState.scope === "agency" && m.can_edit_permissions) {
+            var permsBtn = document.createElement("button");
+            permsBtn.type = "button";
+            permsBtn.className = "btn btn-secondary btn-sm";
+            permsBtn.setAttribute("data-wp-staff-perms-btn", m.id);
+            permsBtn.textContent = "Rechte";
+
+            permEditorEl = document.createElement("div");
+            permEditorEl.className = "wp-team-perms-editor" + (wpTeamExpandedStaffIds[m.id] ? "" : " hidden");
+
+            var jobsChkLbl = document.createElement("label");
+            jobsChkLbl.className = "wp-gr-modal-toggle";
+            var jobsChk = document.createElement("input");
+            jobsChk.type = "checkbox";
+            jobsChk.checked = Boolean(m.can_create_jobs);
+            jobsChkLbl.appendChild(jobsChk);
+            jobsChkLbl.appendChild(document.createTextNode("Darf neue Webseiten-Aufträge einreichen"));
+            permEditorEl.appendChild(jobsChkLbl);
+
+            var scopeTitle = document.createElement("div");
+            scopeTitle.style.cssText = "font-size:12px;font-weight:600;color:#94a3b8;margin-top:2px;";
+            scopeTitle.textContent = "Website-Zugriff:";
+            permEditorEl.appendChild(scopeTitle);
+
+            var scopeRadios = document.createElement("div");
+            scopeRadios.className = "wp-team-scope-radios";
+            var curScope = m.site_access_scope === "selected" ? "selected" : "all";
+            var draftSelectedSet = new Set(Array.isArray(m.allowed_site_slugs) ? m.allowed_site_slugs : []);
+
+            var lblAll = document.createElement("label");
+            lblAll.className = "wp-team-scope-opt";
+            var radAll = document.createElement("input");
+            radAll.type = "radio";
+            radAll.name = "wpStaffScope_" + m.id;
+            radAll.value = "all";
+            radAll.checked = (curScope === "all");
+            lblAll.appendChild(radAll);
+            lblAll.appendChild(document.createTextNode("Alle freigegebenen Websites"));
+
+            var lblSel = document.createElement("label");
+            lblSel.className = "wp-team-scope-opt";
+            var radSel = document.createElement("input");
+            radSel.type = "radio";
+            radSel.name = "wpStaffScope_" + m.id;
+            radSel.value = "selected";
+            radSel.checked = (curScope === "selected");
+            lblSel.appendChild(radSel);
+            lblSel.appendChild(document.createTextNode("Nur ausgewählte Websites"));
+
+            scopeRadios.appendChild(lblAll);
+            scopeRadios.appendChild(lblSel);
+            permEditorEl.appendChild(scopeRadios);
+
+            var sitesBox = document.createElement("div");
+            sitesBox.className = "wp-team-sites-box" + (curScope === "selected" ? "" : " hidden");
+            if (!agencySitesList.length) {
+              var noSiteMsg = document.createElement("div");
+              noSiteMsg.style.cssText = "font-size:12px;color:#94a3b8;padding:4px;";
+              noSiteMsg.textContent = "Noch keine Websites in dieser Agentur vorhanden.";
+              sitesBox.appendChild(noSiteMsg);
+            } else {
+              agencySitesList.forEach(function (st) {
+                var stLbl = document.createElement("label");
+                stLbl.className = "wp-team-site-check";
+                var stLeft = document.createElement("span");
+                stLeft.className = "wp-team-site-check-left";
+                var stChk = document.createElement("input");
+                stChk.type = "checkbox";
+                stChk.value = st.slug;
+                stChk.checked = draftSelectedSet.has(st.slug);
+                stChk.addEventListener("change", function () {
+                  if (stChk.checked) {
+                    draftSelectedSet.add(st.slug);
+                  } else {
+                    draftSelectedSet.delete(st.slug);
+                  }
+                });
+                var stTxt = document.createElement("span");
+                stTxt.textContent = (st.display_name || st.slug) + " (" + st.slug + ")";
+                stLeft.appendChild(stChk);
+                stLeft.appendChild(stTxt);
+                stLbl.appendChild(stLeft);
+                if (st.staff_visible === false) {
+                  var pHint = document.createElement("span");
+                  pHint.className = "wp-sso-badge-private";
+                  pHint.textContent = "Privat · gesperrt";
+                  stLbl.appendChild(pHint);
+                }
+                sitesBox.appendChild(stLbl);
+              });
+            }
+            permEditorEl.appendChild(sitesBox);
+
+            function syncScopeVis() {
+              sitesBox.classList.toggle("hidden", !radSel.checked);
+            }
+            radAll.addEventListener("change", syncScopeVis);
+            radSel.addEventListener("change", syncScopeVis);
+
+            var savePermsRow = document.createElement("div");
+            savePermsRow.style.cssText = "display:flex;justify-content:flex-end;gap:8px;";
+            var savePermsBtn = document.createElement("button");
+            savePermsBtn.type = "button";
+            savePermsBtn.className = "btn btn-primary btn-sm";
+            savePermsBtn.setAttribute("data-wp-staff-save-btn", m.id);
+            savePermsBtn.textContent = "Rechte speichern";
+            savePermsBtn.addEventListener("click", async function () {
+              if (savePermsBtn.disabled) return;
+              var saveSeq = wpTeamLoadSeq;
+              var targetAgencyId = wpTeamModalState.agencyId;
+              var nextScope = radSel.checked ? "selected" : "all";
+              var nextSlugs = nextScope === "selected" ? Array.from(draftSelectedSet) : [];
+              savePermsBtn.disabled = true;
+              try {
+                var pr = await apiCall("/api/auth/team/member-permissions", {
+                  method: "POST",
+                  body: JSON.stringify({
+                    membership_id: m.id,
+                    can_create_jobs: Boolean(jobsChk.checked),
+                    site_access_scope: nextScope,
+                    allowed_site_slugs: nextSlugs
+                  })
+                });
+                if (pr.status === 200 && pr.data && pr.data.ok) {
+                  if (saveSeq === wpTeamLoadSeq && wpTeamModalState.agencyId === targetAgencyId) {
+                    showBanner(statusBox, pr.data.message || "Rechte gespeichert.", true);
+                    await loadPartnerTeamMembers();
+                  }
+                } else if (saveSeq === wpTeamLoadSeq && wpTeamModalState.agencyId === targetAgencyId) {
+                  showBanner(statusBox, (pr.data && pr.data.error) || "Rechte konnten nicht gespeichert werden.", false);
+                }
+              } catch (err) {
+                if (saveSeq === wpTeamLoadSeq && wpTeamModalState.agencyId === targetAgencyId) {
+                  showBanner(statusBox, "Netzwerkfehler beim Speichern der Rechte.", false);
+                }
+              } finally {
+                if (savePermsBtn.isConnected) savePermsBtn.disabled = false;
+              }
+            });
+            savePermsRow.appendChild(savePermsBtn);
+            permEditorEl.appendChild(savePermsRow);
+
+            permsBtn.addEventListener("click", function () {
+              var nextOpen = permEditorEl.classList.contains("hidden");
+              if (nextOpen) {
+                wpTeamExpandedStaffIds[m.id] = true;
+                permEditorEl.classList.remove("hidden");
+              } else {
+                delete wpTeamExpandedStaffIds[m.id];
+                permEditorEl.classList.add("hidden");
+              }
+            });
+            rowActs.appendChild(permsBtn);
+          }
 
           if (m.can_revoke && !m.is_self) {
             var revBtn = document.createElement("button");
@@ -8866,10 +8439,15 @@
                   showBanner(statusBox, (rr.data && rr.data.error) || "Entzug fehlgeschlagen.", false);
                 }
               } finally {
-                revBtn.disabled = false;
+                if (revBtn.isConnected) revBtn.disabled = false;
               }
             });
-            row.appendChild(revBtn);
+            rowActs.appendChild(revBtn);
+          }
+          rowTop.appendChild(rowActs);
+          row.appendChild(rowTop);
+          if (permEditorEl) {
+            row.appendChild(permEditorEl);
           }
           listWrap.appendChild(row);
         });
@@ -8906,7 +8484,6 @@
       var ssoFilterAllBtn = document.getElementById("wpSsoFilterAll");
       var ssoFilterLiveBtn = document.getElementById("wpSsoFilterLive");
       var ssoFilterFavBtn = document.getElementById("wpSsoFilterFav");
-      var ssoFilterOfferBtn = document.getElementById("wpSsoFilterOffer");
       var ssoFilterReviewBtn = document.getElementById("wpSsoFilterReview");
       var ssoToggleArchivedBtn = document.getElementById("wpSsoToggleArchivedBtn");
       var wpRefreshAllBtn = document.getElementById("wpRefreshAllBtn");
@@ -8921,11 +8498,6 @@
       if (ssoFilterFavBtn) {
         ssoFilterFavBtn.addEventListener("click", function () {
           setWpSsoFilterMode(wpSsoFilterMode === "favorites" ? "all" : "favorites");
-        });
-      }
-      if (ssoFilterOfferBtn) {
-        ssoFilterOfferBtn.addEventListener("click", function () {
-          setWpSsoFilterMode(wpSsoFilterMode === "offers" ? "all" : "offers");
         });
       }
       if (ssoFilterReviewBtn) {
