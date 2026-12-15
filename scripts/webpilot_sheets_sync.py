@@ -110,7 +110,24 @@ OFFERS_HEADERS = [
     "Eingereicht am (Datum & Uhrzeit)",
     "Status & Fertigstellung",
 ]
+V3_COLUMN_HEADER = "Neu: Werk-Modell v3.1 (Preis & Score)"
+DAVID_OFFERS_HEADERS = [
+    "Aktiv",
+    "Firma / Verein",
+    "Option 1: Einmal-Preis & Score",
+    V3_COLUMN_HEADER,
+    "Option 2: ODER Monats-Offerte (ohne Einmalzahlung)",
+    "Preis-Begründung & Aha-Punkte",
+    "Branche & Kontext",
+    "Partner",
+    "Eingereicht am (Datum & Uhrzeit)",
+    "Status & Fertigstellung",
+]
 HEADERS = OFFERS_HEADERS
+
+
+def _get_offers_headers(is_master: bool) -> List[str]:
+    return list(DAVID_OFFERS_HEADERS if is_master else OFFERS_HEADERS)
 
 LINKS_HEADERS = [
     "Firma / Verein",
@@ -680,11 +697,11 @@ def calculate_site_complexity_score(
     site_dir: Optional[Path] = None,
 ) -> Optional[Dict[str, Any]]:
     """
-    Deterministische 4-Dimensionen-Bewertung (v2) auf Basis realer Ordner-Metriken:
-    - D1 (max 3.2): Seiten- & Textumfang (inkl. virtueller Team-Strukturen bei team-update.html)
-    - D2 (max 1.8): Real genutzte Bilder (ohne og/data) & PDFs (lokal + verlinkt)
-    - D3 (max 2.5): Formulare/Smart-Wizard, FAQs, interaktive Module & Team-Onboarding-Engine
-    - D4 (max 2.5): Betriebs- & Branchenkomplexitaet (Multi-Domain, Teams, Industrie, Mehrsparten)
+    Deterministisches 2-Saeulen-Werk-Modell (v3.1) ohne Firmen- oder Wortzahl-Bias:
+    - Saeule 1: Qualitaets-Fundament + echter Seiten-Umfang (1-3 / 4-6 / 7-10 / 11-16 / 17+ Seiten)
+    - Saeule 2: Echte Funktions- & Migrations-Module ohne Doppelzaehlung:
+      Smart-Anfrage / Pro, Google-Bewertungen, Interaktive Module, Karriere-Seite,
+      PDF-/301-Migration (gedeckelt), Dezentrale Team-Engine, Extra-Domains.
     """
     c_slug = re.sub(r"-(?:vollversion|vv|v1|v2|original|modern)$", "", (slug or "").strip().lower().replace("preview-", ""))
     d = site_dir or _find_primary_preview_dir(c_slug)
@@ -703,22 +720,35 @@ def calculate_site_complexity_score(
     except ImportError:
         BeautifulSoup = None  # type: ignore
 
-    words = 0
     forms = 0
     details_cnt = 0
     has_wizard = False
-    has_interactive = (d / "seasonal-stoerer.json").is_file()
+    has_upload = False
+    has_google = False
+    interactive_types: set[str] = set()
     ext_pdfs: set[str] = set()
     used_imgs: set[str] = set()
 
+    if (d / "seasonal-stoerer.json").is_file():
+        interactive_types.add("stoerer")
+
     for f in htmls:
         raw = f.read_text(encoding="utf-8", errors="ignore")
-        ext_pdfs.update(re.findall(r'https?://[^"\'\s>]+\.pdf', raw, re.I))
         low_raw = raw.lower()
-        if "wizard-step" in raw or "wpgostep" in low_raw or "smart-anfrage" in low_raw or "step-2" in low_raw:
+        ext_pdfs.update(re.findall(r'https?://[^"\'\s>]+\.pdf', raw, re.I))
+        if any(k in low_raw for k in ("wizard-step", "wpgostep", "data-step=")):
             has_wizard = True
-        if any(k in low_raw for k in ("data-ref-filter", "pano-btn", "rechner", "berater", "finder", "range", "tab-btn", "filter-btn")):
-            has_interactive = True
+        if 'type="file"' in low_raw or "type='file'" in low_raw:
+            has_upload = True
+        if any(k in low_raw for k in ("google-reviews", "google_reviews", "reviews.json", "google-bewertungen", "g-review")):
+            has_google = True
+        if "data-ref-filter" in low_raw or "filter-btn" in low_raw:
+            interactive_types.add("filter")
+        if "pano-btn" in low_raw:
+            interactive_types.add("panorama")
+        if 'type="range"' in low_raw or "type='range'" in low_raw:
+            interactive_types.add("rechner")
+
         if BeautifulSoup is not None:
             soup = BeautifulSoup(raw, "html.parser")
             forms += len(soup.find_all("form"))
@@ -727,9 +757,6 @@ def calculate_site_complexity_score(
                 src = (img.get("src") or "").split("?")[0].strip()
                 if src and not src.startswith("data:") and "/og/" not in src:
                     used_imgs.add(src)
-            for tag in soup.find_all(["script", "style", "noscript"]):
-                tag.decompose()
-            words += len(soup.get_text(" ", strip=True).split())
         else:
             forms += len(re.findall(r"<form\b", low_raw))
             details_cnt += len(re.findall(r"<details\b", low_raw))
@@ -737,92 +764,156 @@ def calculate_site_complexity_score(
                 s_clean = src.split("?")[0].strip()
                 if s_clean and not s_clean.startswith("data:") and "/og/" not in s_clean:
                     used_imgs.add(s_clean)
-            stripped = re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", raw, flags=re.S | re.I)
-            words += len(stripped.split())
 
     local_pdfs = list(d.rglob("*.pdf"))
     total_pdfs = len(local_pdfs) + len(ext_pdfs)
     has_team_update = (d / "team-update.html").is_file()
+    has_career = any(any(k in f.name.lower() for k in ("karriere", "stellen", "jobs", "offene")) for f in htmls)
+
     ctx = f"{c_slug} {company_name} {summary}".lower()
-    teams_m = re.search(r"(\d+)\s*teams", ctx)
-    n_teams = int(teams_m.group(1)) if teams_m else 0
+    extra_domains = 2 if ("3 domains" in ctx or "multi-domain" in ctx) else 0
 
     n_pg = len(htmls)
-    eff_pg = n_pg + (n_teams * 0.45 if has_team_update else 0.0)
-    d1_pg = min(2.7, 0.45 + (eff_pg ** 0.62) * 0.48)
-    d1_words = min(0.5, (words / 6000.0) * 0.5)
-    d1 = min(3.2, d1_pg + d1_words)
+    if n_pg <= 3:
+        base_chf, base_score, tier_label = 1400, 2.0, "Mini (1–3 Seiten)"
+    elif n_pg <= 6:
+        base_chf, base_score, tier_label = 2000, 3.5, "KMU-Standard (4–6 Seiten)"
+    elif n_pg <= 10:
+        base_chf, base_score, tier_label = 2500, 4.8, "Ausgebaut (7–10 Seiten)"
+    elif n_pg <= 16:
+        base_chf, base_score, tier_label = 2900, 5.8, "Grossauftritt (11–16 Seiten)"
+    else:
+        base_chf, base_score, tier_label = 3400, 6.8, "Portal (17+ Seiten)"
 
-    n_img = len(used_imgs)
-    d2_img = min(1.0, (n_img / 45.0) * 1.0)
-    d2_pdf = min(0.8, (total_pdfs ** 0.55) * 0.095) if total_pdfs > 0 else 0.0
-    d2 = min(1.8, d2_img + d2_pdf)
+    mod_chf = 0
+    mod_score = 0.0
+    modules: List[str] = []
 
-    d3 = 0.0
-    if has_wizard or forms >= 2:
-        d3 += 0.8
-    elif forms == 1:
-        d3 += 0.4
-    if details_cnt >= 3:
-        d3 += 0.25
-    if has_interactive:
-        d3 += 0.35
+    if has_wizard and (has_upload or extra_domains > 0):
+        mod_chf += 650
+        mod_score += 1.2
+        modules.append("Smart-Anfrage Pro (+650)")
+    elif has_wizard:
+        mod_chf += 350
+        mod_score += 0.6
+        modules.append("Smart-Anfrage (+350)")
+
+    if has_google:
+        mod_chf += 250
+        mod_score += 0.4
+        modules.append("Google-Bewertungen (+250)")
+
+    if len(interactive_types) >= 2:
+        mod_chf += 450
+        mod_score += 0.8
+        inter_names = "/".join(sorted(interactive_types))
+        modules.append(f"Interaktiv: {inter_names} (+450)")
+    elif len(interactive_types) == 1:
+        inter_key = next(iter(interactive_types))
+        label_map = {
+            "filter": "Referenz-Filter (+250)",
+            "panorama": "Panorama (+250)",
+            "rechner": "Rechner (+250)",
+            "stoerer": "Saison-Störer (+250)",
+        }
+        mod_chf += 250
+        mod_score += 0.4
+        modules.append(label_map.get(inter_key, f"Interaktiv: {inter_key} (+250)"))
+
+    if has_career:
+        mod_chf += 300
+        mod_score += 0.5
+        modules.append("Karriere (+300)")
+
+    if total_pdfs >= 26:
+        mod_chf += 650
+        mod_score += 1.2
+        modules.append(f"{total_pdfs} PDFs + 301 (+650)")
+    elif total_pdfs >= 6:
+        mod_chf += 300
+        mod_score += 0.4
+        modules.append(f"{total_pdfs} PDFs (+300)")
+
     if has_team_update:
-        d3 += 1.4
-    d3 = min(2.5, d3)
+        mod_chf += 1400
+        mod_score += 2.4
+        modules.append("Team-Engine (+1'400)")
 
-    if any(k in ctx for k in ("3 domains", "multi-domain")) or n_teams >= 25:
-        d4 = 2.5
-    elif has_team_update or any(k in ctx for k in ("präzisionsgetriebe", "industrie", "antriebstechnik", "getriebebau")):
-        d4 = 2.3
-    elif any(k in ctx for k in ("45 mitarbeitende", "11 dienstleistungen", "5 sparten", "24h-pikett", "24h-notfall", "schlossrued", "elektro-fachbetrieb", "photovoltaik")):
-        d4 = 1.8
-    elif any(k in ctx for k in ("fusspflege", "hundeschule", "therapie", "coaching", "praxis", "textil", "herzensarbeit", "innere stärke", "holz-susi")):
-        d4 = 0.85
-    else:
-        d4 = 1.3
+    if extra_domains > 0:
+        dom_chf = 700 * extra_domains
+        mod_chf += dom_chf
+        mod_score += 1.2 * extra_domains
+        modules.append(f"+{extra_domains} Domains (+{dom_chf:,})".replace(",", "'"))
 
-    score = round(min(10.0, max(1.5, d1 + d2 + d3 + d4)), 1)
-    formel_chf = max(1200, int(round((score * 450) / 50.0) * 50))
-    if score < 3.6:
-        rec_chf = max(1200, int(round((score * 420) / 100.0) * 100))
-    elif score < 6.0:
-        rec_chf = max(1500, int(round((score * 465) / 100.0) * 100))
-    else:
-        rec_chf = max(2900, int(round((score * 490) / 100.0) * 100))
-
-    fmt_chf = lambda n: f"CHF {n:,}.—".replace(",", "'")
+    tot_chf = base_chf + mod_chf
+    score = round(min(10.0, max(1.5, base_score + mod_score)), 1)
+    tot_chf_str = format_chf(tot_chf)
+    mod_summary = (" + " + ", ".join(modules)) if modules else ""
     rationale = (
-        f"Automatischer Umfangs-Score {score:.1f}/10.0 auf Basis von {n_pg} Seiten, {n_img} eingesetzten Bildern"
-        + (f", {total_pdfs} PDFs" if total_pdfs else "")
-        + (f" und {forms} Formularen" if forms else "")
-        + (" inkl. Team-Onboarding-Engine" if has_team_update else "")
-        + " auf FastSite Swiss Edge inkl. Studio Cockpit."
+        f"Werk-Modell v3.1 (Score {score:.1f}/10.0): {n_pg} Seiten ({tier_label}: {format_chf(base_chf)})"
+        f"{mod_summary}. FastSite-Bau 50/50; Konzept/Texte separat (100 % Ersteller)."
     )
     out = _enrich_pricing_dict({
         "complexity_score": f"{score:.1f} / 10.0",
-        "pricing_formula_chf": fmt_chf(formel_chf),
-        "pricing_recommended_chf": fmt_chf(rec_chf),
+        "pricing_formula_chf": tot_chf_str,
+        "pricing_recommended_chf": tot_chf_str,
         "pricing_rationale": rationale,
     })
+    out["base_chf"] = base_chf
+    out["mod_chf"] = mod_chf
+    out["modules"] = modules
+    out["tier_label"] = tier_label
+    out["pages"] = n_pg
+    out["pdfs"] = total_pdfs
     out["score_num"] = score
-    out["formula_num"] = formel_chf
-    out["recommended_num"] = rec_chf
+    out["formula_num"] = tot_chf
+    out["recommended_num"] = tot_chf
     out["metrics"] = {
         "folder": d.name,
         "pages": n_pg,
-        "used_images": n_img,
+        "used_images": len(used_imgs),
         "pdfs": total_pdfs,
-        "words": words,
         "forms": forms,
         "faqs": details_cnt,
         "has_team_update": has_team_update,
-        "d1": round(d1, 2),
-        "d2": round(d2, 2),
-        "d3": round(d3, 2),
-        "d4": round(d4, 2),
+        "has_career": has_career,
+        "has_google": has_google,
+        "has_wizard": has_wizard,
+        "has_upload": has_upload,
+        "interactive_types": sorted(interactive_types),
+        "extra_domains": extra_domains,
+        "base_chf": base_chf,
+        "mod_chf": mod_chf,
+        "base_score": base_score,
+        "mod_score": round(mod_score, 2),
     }
     return out
+
+
+def format_v3_comparison_sheet_cell(
+    calc: Optional[Dict[str, Any]],
+    old_recommended_chf: str,
+) -> str:
+    if not calc:
+        return "v3.1 nicht messbar (Ordner fehlt)\nHinweis: Konzept/Texte separat (100 % Ersteller)"
+    old_num = _parse_chf_amount(old_recommended_chf)
+    new_num = int(calc["recommended_num"])
+    delta = new_num - old_num
+    if delta > 0:
+        delta_str = f"+ {format_chf(delta)}"
+    elif delta < 0:
+        delta_str = f"- {format_chf(abs(delta))}"
+    else:
+        delta_str = "± CHF 0.—"
+    m_info = compute_monthly_pricing(new_num)
+    mods = calc.get("modules") or []
+    mod_part = " + " + ", ".join(mods) if mods else " (Basis ohne Zusatzmodule)"
+    return (
+        f"{format_chf(new_num)} ({delta_str}) · Score: {calc['complexity_score']}\n"
+        f"1. Jahr: CHF {m_info['monthly_year1_chf']}.— / Mt. · ab 2. Jahr: CHF 35.— / Mt.\n"
+        f"Basis: {calc['pages']} Seiten ({format_chf(calc['base_chf'])}){mod_part}\n"
+        f"Konzept/Texte separat (100 % Ersteller) · Bau 50/50"
+    )
 
 
 def build_score_comparison_report() -> Dict[str, Any]:
@@ -831,7 +922,8 @@ def build_score_comparison_report() -> Dict[str, Any]:
     for item in SEED_PROJECTS:
         ctx = f"{item.get('company', '')} {item.get('branch_context', '')} {item.get('pricing_rationale', '')}"
         calc = calculate_site_complexity_score(item["slug"], item.get("company", ""), ctx)
-        old_rec = _parse_chf_amount(item.get("pricing_recommended_chf", ""))
+        old_rec_str = item.get("pricing_recommended_chf", "")
+        old_rec = _parse_chf_amount(old_rec_str)
         old_form = _parse_chf_amount(item.get("pricing_formula_chf", ""))
         new_rec = calc["recommended_num"] if calc else old_rec
         rows.append({
@@ -840,12 +932,16 @@ def build_score_comparison_report() -> Dict[str, Any]:
             "partner": item.get("partner", ""),
             "old_score": item.get("complexity_score", ""),
             "old_formula_chf": item.get("pricing_formula_chf", ""),
-            "old_recommended_chf": item.get("pricing_recommended_chf", ""),
+            "old_recommended_chf": old_rec_str,
             "new_score": calc["complexity_score"] if calc else item.get("complexity_score", ""),
             "new_formula_chf": calc["pricing_formula_chf"] if calc else item.get("pricing_formula_chf", ""),
-            "new_recommended_chf": calc["pricing_recommended_chf"] if calc else item.get("pricing_recommended_chf", ""),
+            "new_recommended_chf": calc["pricing_recommended_chf"] if calc else old_rec_str,
             "delta_chf": new_rec - old_rec,
             "old_formula_num": old_form,
+            "base_chf": calc["base_chf"] if calc else 0,
+            "pages": calc["pages"] if calc else 0,
+            "modules": calc["modules"] if calc else [],
+            "v3_cell_preview": format_v3_comparison_sheet_cell(calc, old_rec_str),
             "metrics": calc["metrics"] if calc else {},
         })
     return {"ok": True, "count": len(rows), "projects": rows}
@@ -1320,10 +1416,12 @@ def apply_sheet_formatting(
     total_rows: int = 100,
     spreadsheet_doc_title: Optional[str] = None,
     target_index: Optional[int] = None,
+    is_master: bool = False,
 ) -> None:
-    """Formatiert den 9-Spalten-Offerten-Tab (A..I) und setzt J:Z komplett ab Zeile 1 zurueck."""
+    """Formatiert den Offerten-Tab (Master: 10 Spalten A..J inkl. Spalte D v3.1, Jenny: 9 Spalten A..I)."""
     requests_list: List[Dict[str, Any]] = []
-    num_cols = len(OFFERS_HEADERS)  # 9 Spalten (A..I)
+    headers = _get_offers_headers(is_master)
+    num_cols = len(headers)  # 10 Spalten (A..J) bei Master, 9 (A..I) bei Jenny
 
     if spreadsheet_doc_title:
         requests_list.append({
@@ -1348,7 +1446,7 @@ def apply_sheet_formatting(
         }
     })
 
-    # Header-Zeile A1:I1 (#0F172A, weiss fett, 38px)
+    # Header-Zeile (#0F172A, weiss fett, 38px)
     requests_list.append({
         "repeatCell": {
             "range": {"sheetId": sheet_id, "startRowIndex": 0, "endRowIndex": 1, "startColumnIndex": 0, "endColumnIndex": num_cols},
@@ -1372,7 +1470,7 @@ def apply_sheet_formatting(
         }
     })
 
-    # Datenzeilen A2:I...
+    # Datenzeilen
     requests_list.append({
         "repeatCell": {
             "range": {"sheetId": sheet_id, "startRowIndex": 1, "endRowIndex": max(total_rows, 100), "startColumnIndex": 0, "endColumnIndex": num_cols},
@@ -1388,7 +1486,34 @@ def apply_sheet_formatting(
         }
     })
 
-    # Voller Reset rechts in J1:Z200 (keine Geister-Header, Validierungen oder Borders aus 19-Spalten-Altstand!)
+    # Visuelle Hervorhebung Spalte D (Werk-Modell v3.1) im Master-Sheet
+    if is_master:
+        requests_list.append({
+            "repeatCell": {
+                "range": {"sheetId": sheet_id, "startRowIndex": 0, "endRowIndex": 1, "startColumnIndex": 3, "endColumnIndex": 4},
+                "cell": {
+                    "userEnteredFormat": {
+                        "backgroundColor": {"red": 0.059, "green": 0.463, "blue": 0.431},
+                        "textFormat": {"bold": True, "underline": False, "fontSize": 10, "foregroundColor": {"red": 1.0, "green": 1.0, "blue": 1.0}},
+                    }
+                },
+                "fields": "userEnteredFormat(backgroundColor,textFormat)",
+            }
+        })
+        requests_list.append({
+            "repeatCell": {
+                "range": {"sheetId": sheet_id, "startRowIndex": 1, "endRowIndex": max(total_rows, 100), "startColumnIndex": 3, "endColumnIndex": 4},
+                "cell": {
+                    "userEnteredFormat": {
+                        "backgroundColor": {"red": 0.941, "green": 0.992, "blue": 0.957},
+                        "textFormat": {"bold": True, "underline": False, "fontSize": 10, "foregroundColor": {"red": 0.059, "green": 0.090, "blue": 0.165}},
+                    }
+                },
+                "fields": "userEnteredFormat(backgroundColor,textFormat)",
+            }
+        })
+
+    # Voller Reset rechts (ab num_cols bis Z200)
     reset_end_row = max(total_rows, 200)
     requests_list.append({
         "repeatCell": {
@@ -1434,8 +1559,9 @@ def apply_sheet_formatting(
         }
     })
 
-    # Spalten B..D (Firma, Preise) & G (Partner) fett
-    for col_start, col_end in ((1, 4), (6, 7)):
+    # Firma, Preise & Partner fett
+    bold_ranges = ((1, 5), (7, 8)) if is_master else ((1, 4), (6, 7))
+    for col_start, col_end in bold_ranges:
         requests_list.append({
             "repeatCell": {
                 "range": {"sheetId": sheet_id, "startRowIndex": 1, "endRowIndex": max(total_rows, 100), "startColumnIndex": col_start, "endColumnIndex": col_end},
@@ -1450,7 +1576,7 @@ def apply_sheet_formatting(
         }
     })
 
-    col_widths = [75, 280, 260, 295, 380, 310, 195, 210, 290]
+    col_widths = [75, 280, 260, 325, 295, 380, 310, 195, 210, 290] if is_master else [75, 280, 260, 295, 380, 310, 195, 210, 290]
     for ci, px in enumerate(col_widths):
         requests_list.append({
             "updateDimensionProperties": {
@@ -1671,10 +1797,18 @@ def _normalize_partner_label(raw_partner: str, slug: str = "") -> str:
 
 
 def _match_seed_slug_from_row(row_text_low: str, comp_low: str, items: List[Dict[str, Any]]) -> Optional[str]:
+    c_in = (comp_low or "").strip()
+    if c_in:
+        for item in items:
+            if c_in == item["company"].lower().strip():
+                return item["slug"]
+        for item in items:
+            c_low = item["company"].lower().strip()
+            if c_in in c_low or c_low in c_in:
+                return item["slug"]
     for item in items:
-        s_low = item["slug"].lower()
-        c_low = item["company"].lower()
-        if f"/{s_low}" in row_text_low or s_low in row_text_low or (comp_low and (comp_low == c_low or comp_low in c_low or c_low in comp_low)):
+        s_low = item["slug"].lower().strip()
+        if s_low and re.search(rf"/{re.escape(s_low)}(?:[-/?#]|$)", row_text_low):
             return item["slug"]
     return None
 
@@ -1714,13 +1848,21 @@ def _seed_single_spreadsheet(
     if has_existing_links_tab:
         live_links_rows = get_all_rows(spreadsheet_id, LINKS_TAB_TITLE, value_render="FORMATTED_VALUE")
 
+    is_master = (owner_filter is None)
+    target_headers = _get_offers_headers(is_master)
     active_by_slug: Dict[str, bool] = {}
     live_status_by_slug: Dict[str, str] = {}
     live_submitted_by_slug: Dict[str, str] = {}
+    live_price_c_by_slug: Dict[str, str] = {}
+    live_monthly_by_slug: Dict[str, str] = {}
+    live_rationale_by_slug: Dict[str, str] = {}
     extra_urls_by_slug: Dict[str, List[Tuple[str, str]]] = {}
 
     live_headers = live_fmt[0] if live_fmt else []
     is_legacy_19 = len(live_headers) >= 15
+    is_live_10 = (not is_legacy_19) and len(live_headers) >= 10 and "Werk-Modell" in str(live_headers[3])
+    c_off = 1 if is_live_10 else 0
+    seen_live_slugs: set[str] = set()
 
     for idx_r in range(1, len(live_fmt)):
         row = live_fmt[idx_r]
@@ -1736,11 +1878,25 @@ def _seed_single_spreadsheet(
             raise RuntimeError(
                 f"Live-Reconciliation Abbruch ({doc_title}): Bestehende Live-Firma {comp_cell!r} fehlt im Write-Set!"
             )
+        if matched_slug in seen_live_slugs:
+            raise RuntimeError(
+                f"Live-Reconciliation Kollision ({doc_title}): {comp_cell!r} mappt doppelt auf {matched_slug!r}!"
+            )
+        seen_live_slugs.add(matched_slug)
         raw_act = str(row[0]).strip().upper()
         active_by_slug[matched_slug] = False if raw_act == "FALSE" else True
 
-        sub_col = 17 if is_legacy_19 else 7
-        stat_col = 18 if is_legacy_19 else 8
+        if len(row) > 2 and str(row[2]).strip():
+            live_price_c_by_slug[matched_slug] = str(row[2]).strip()
+        mon_col = 3 if is_legacy_19 else (3 + c_off)
+        rat_col = 4 if is_legacy_19 else (4 + c_off)
+        if len(row) > mon_col and str(row[mon_col]).strip():
+            live_monthly_by_slug[matched_slug] = str(row[mon_col]).strip()
+        if len(row) > rat_col and str(row[rat_col]).strip():
+            live_rationale_by_slug[matched_slug] = str(row[rat_col]).strip()
+
+        sub_col = 17 if is_legacy_19 else (7 + c_off)
+        stat_col = 18 if is_legacy_19 else (8 + c_off)
         if len(row) > sub_col and str(row[sub_col]).strip():
             live_submitted_by_slug[matched_slug] = str(row[sub_col]).strip()
         if len(row) > stat_col and str(row[stat_col]).strip():
@@ -1813,7 +1969,7 @@ def _seed_single_spreadsheet(
         except Exception:
             pass
 
-    offers_matrix: List[List[Any]] = [list(OFFERS_HEADERS)]
+    offers_matrix: List[List[Any]] = [list(target_headers)]
     links_matrix: List[List[str]] = [list(LINKS_HEADERS)]
 
     for item in target_items:
@@ -1827,27 +1983,46 @@ def _seed_single_spreadsheet(
         status_str = live_status_by_slug.get(slug) or status_by_slug.get(slug) or def_stat
         audit_pdf_url = _resolve_report_url(slug, item.get("audit_report_url", ""))
         cockpit_light_url = item.get("cockpit_light_url") or f"https://vorschau.fastsite.ch/{slug}-vollversion/cockpit.html?token={slug}2026&mode=light"
-        einmal_cell = format_einmal_price_sheet_cell(
+        einmal_cell = live_price_c_by_slug.get(slug) or format_einmal_price_sheet_cell(
             item["pricing_recommended_chf"],
             item["complexity_score"],
             item["pricing_formula_chf"],
         )
         m_info = compute_monthly_pricing(item["pricing_recommended_chf"])
+        monthly_cell = live_monthly_by_slug.get(slug) or m_info["monthly_sheet_display"]
+        rationale_cell = live_rationale_by_slug.get(slug) or item["pricing_rationale"]
         auto_orig_url, auto_mod_url = resolve_variant_urls(slug)
         orig_url = item.get("original_url") or auto_orig_url
         mod_url = item.get("modern_url") or auto_mod_url
 
-        offers_matrix.append([
-            is_active,
-            item["company"],
-            einmal_cell,
-            m_info["monthly_sheet_display"],
-            item["pricing_rationale"],
-            item["branch_context"],
-            partner_label,
-            submitted_str,
-            status_str,
-        ])
+        if is_master:
+            ctx_blob = f"{item.get('company', '')} {item.get('branch_context', '')} {item.get('pricing_rationale', '')}"
+            v3_calc = calculate_site_complexity_score(slug, item["company"], ctx_blob)
+            v3_cell = format_v3_comparison_sheet_cell(v3_calc, einmal_cell)
+            offers_matrix.append([
+                is_active,
+                item["company"],
+                einmal_cell,
+                v3_cell,
+                monthly_cell,
+                rationale_cell,
+                item["branch_context"],
+                partner_label,
+                submitted_str,
+                status_str,
+            ])
+        else:
+            offers_matrix.append([
+                is_active,
+                item["company"],
+                einmal_cell,
+                monthly_cell,
+                rationale_cell,
+                item["branch_context"],
+                partner_label,
+                submitted_str,
+                status_str,
+            ])
 
         links_matrix.extend(
             _build_link_rows_for_project(
@@ -1898,6 +2073,7 @@ def _seed_single_spreadsheet(
         total_rows=offers_data_rows,
         spreadsheet_doc_title=doc_title,
         target_index=None,
+        is_master=is_master,
     )
 
     # Phase 2: '🔗 Link-Zentrale' sicherstellen, schreiben & formatieren
@@ -1960,7 +2136,7 @@ def _seed_single_spreadsheet(
         "owner_filter": owner_filter or "all_partners",
         "offers_rows_written": offers_data_rows - 1,
         "links_rows_written": links_data_rows - 1,
-        "offers_columns": len(OFFERS_HEADERS),
+        "offers_columns": len(target_headers),
         "links_columns": len(LINKS_HEADERS),
     }
 
@@ -2021,11 +2197,14 @@ def _upsert_into_single_sheet(
         offers_title = offers_props["title"]
         rows = get_all_rows(spreadsheet_id, offers_title)
 
+        is_master = (owner_filter is None)
+        target_headers = _get_offers_headers(is_master)
+
         links_props = next(
             ((sh.get("properties") or {}) for sh in meta.get("sheets", []) if (sh.get("properties") or {}).get("title") == LINKS_TAB_TITLE),
             None,
         )
-        if not rows or rows[0] != OFFERS_HEADERS or links_props is None:
+        if not rows or rows[0] != target_headers or links_props is None:
             _seed_single_spreadsheet(
                 spreadsheet_id=spreadsheet_id,
                 spreadsheet_url=spreadsheet_url,
@@ -2079,48 +2258,86 @@ def _upsert_into_single_sheet(
         else:
             canonical_company = company_name.strip() or clean_slug
 
+        live_headers_up = rows[0] if rows else []
+        is_live_10_up = len(live_headers_up) >= 10 and "Werk-Modell" in str(live_headers_up[3])
+        c_off_up = 1 if is_live_10_up else 0
+
         if target_row_idx is not None:
             prev_active = False if (len(existing_row) > 0 and str(existing_row[0]).strip().upper() == "FALSE") else True
             row_active = prev_active if active is None else bool(active)
             final_price = existing_row[2] if len(existing_row) > 2 and existing_row[2].strip() else pricing_display
-            final_monthly = existing_row[3] if len(existing_row) > 3 and existing_row[3].strip() else monthly_sheet_display
-            final_rationale = existing_row[4] if len(existing_row) > 4 and existing_row[4].strip() else pricing_rationale
-            final_branch_ctx = parsed_ctx if parsed_ctx else (existing_row[5] if len(existing_row) > 5 else "")
+            final_monthly = existing_row[3 + c_off_up] if len(existing_row) > (3 + c_off_up) and existing_row[3 + c_off_up].strip() else monthly_sheet_display
+            final_rationale = existing_row[4 + c_off_up] if len(existing_row) > (4 + c_off_up) and existing_row[4 + c_off_up].strip() else pricing_rationale
+            final_branch_ctx = parsed_ctx if parsed_ctx else (existing_row[5 + c_off_up] if len(existing_row) > (5 + c_off_up) else "")
             final_partner = partner_norm if (partner_norm and any(x.strip() for x in (v2_url, vollversion_url, cockpit_url, status_text))) else (
-                existing_row[6] if len(existing_row) > 6 and existing_row[6].strip() else partner_norm
+                existing_row[6 + c_off_up] if len(existing_row) > (6 + c_off_up) and existing_row[6 + c_off_up].strip() else partner_norm
             )
-            final_submitted = submitted_at.strip() if submitted_at else (existing_row[7] if len(existing_row) > 7 else datetime.now().strftime("%d.%m.%Y · %H:%M Uhr"))
-            final_status = status_text.strip() if status_text else (existing_row[8] if len(existing_row) > 8 else "")
-            row_values: List[Any] = [
-                row_active,
-                canonical_company,
-                final_price,
-                final_monthly,
-                final_rationale,
-                final_branch_ctx,
-                final_partner,
-                final_submitted,
-                final_status,
-            ]
+            final_submitted = submitted_at.strip() if submitted_at else (existing_row[7 + c_off_up] if len(existing_row) > (7 + c_off_up) else datetime.now().strftime("%d.%m.%Y · %H:%M Uhr"))
+            final_status = status_text.strip() if status_text else (existing_row[8 + c_off_up] if len(existing_row) > (8 + c_off_up) else "")
+            if is_master:
+                v3_calc = calculate_site_complexity_score(clean_slug, canonical_company, final_branch_ctx)
+                v3_cell = format_v3_comparison_sheet_cell(v3_calc, final_price)
+                row_values: List[Any] = [
+                    row_active,
+                    canonical_company,
+                    final_price,
+                    v3_cell,
+                    final_monthly,
+                    final_rationale,
+                    final_branch_ctx,
+                    final_partner,
+                    final_submitted,
+                    final_status,
+                ]
+            else:
+                row_values = [
+                    row_active,
+                    canonical_company,
+                    final_price,
+                    final_monthly,
+                    final_rationale,
+                    final_branch_ctx,
+                    final_partner,
+                    final_submitted,
+                    final_status,
+                ]
             write_row_idx = target_row_idx
             action = "updated"
         else:
             row_active = True if active is None else bool(active)
-            row_values = [
-                row_active,
-                canonical_company,
-                pricing_display.strip(),
-                monthly_sheet_display.strip(),
-                pricing_rationale.strip(),
-                parsed_ctx,
-                partner_norm,
-                submitted_at.strip() or datetime.now().strftime("%d.%m.%Y · %H:%M Uhr"),
-                status_text.strip(),
-            ]
+            sub_val = submitted_at.strip() or datetime.now().strftime("%d.%m.%Y · %H:%M Uhr")
+            if is_master:
+                v3_calc = calculate_site_complexity_score(clean_slug, canonical_company, parsed_ctx)
+                v3_cell = format_v3_comparison_sheet_cell(v3_calc, pricing_display)
+                row_values = [
+                    row_active,
+                    canonical_company,
+                    pricing_display.strip(),
+                    v3_cell,
+                    monthly_sheet_display.strip(),
+                    pricing_rationale.strip(),
+                    parsed_ctx,
+                    partner_norm,
+                    sub_val,
+                    status_text.strip(),
+                ]
+            else:
+                row_values = [
+                    row_active,
+                    canonical_company,
+                    pricing_display.strip(),
+                    monthly_sheet_display.strip(),
+                    pricing_rationale.strip(),
+                    parsed_ctx,
+                    partner_norm,
+                    sub_val,
+                    status_text.strip(),
+                ]
             write_row_idx = len(rows) + 1
             action = "inserted"
 
-        safe_range = urllib.parse.quote(f"{_quote_a1_tab(offers_title)}!A{write_row_idx}:I{write_row_idx}", safe="")
+        end_col_letter = _col_to_a1(len(target_headers))
+        safe_range = urllib.parse.quote(f"{_quote_a1_tab(offers_title)}!A{write_row_idx}:{end_col_letter}{write_row_idx}", safe="")
         _single_shot_request(
             "PUT",
             f"https://sheets.googleapis.com/v4/spreadsheets/{spreadsheet_id}/values/{safe_range}",
@@ -2128,7 +2345,7 @@ def _upsert_into_single_sheet(
             json={"values": [row_values]},
         )
         if action == "inserted":
-            apply_sheet_formatting(spreadsheet_id, offers_sheet_id, offers_title, total_rows=write_row_idx)
+            apply_sheet_formatting(spreadsheet_id, offers_sheet_id, offers_title, total_rows=write_row_idx, is_master=is_master)
 
         # Partial-Toggle-Guard: Ohne explizite URLs wird '🔗 Link-Zentrale' zu 100 % nicht angefasst!
         has_explicit_urls = bool(
@@ -2157,7 +2374,7 @@ def _upsert_into_single_sheet(
 
             new_company_links = _build_link_rows_for_project(
                 company=canonical_company,
-                partner=str(row_values[6]),
+                partner=str(row_values[7 if is_master else 6]),
                 v2_url=v2_url,
                 full_share_url=full_share_url,
                 special_demos=special_demos,
@@ -2385,19 +2602,23 @@ def _verify_single_sheet(
         return str(ev.get("stringValue") or "")
 
     # 1. Offerten-Tab pruefen
+    expected_offers_headers = _get_offers_headers(is_master)
     offers_row_data = ((offers_sh.get("data") or [{}])[0]).get("rowData") or []
-    offers_headers = [_cell_str(c) for c in ((offers_row_data[0].get("values") or []) if offers_row_data else [])][:len(OFFERS_HEADERS)]
+    offers_headers = [_cell_str(c) for c in ((offers_row_data[0].get("values") or []) if offers_row_data else [])][:len(expected_offers_headers)]
     offers_error_cells = 0
     stale_right_cells = 0
     checkbox_count = 0
     offers_summary = []
+
+    partner_idx = 7 if is_master else 6
+    status_idx = 9 if is_master else 8
 
     for r_idx, r_obj in enumerate(offers_row_data[1:], start=2):
         vals = r_obj.get("values") or []
         for c_i, c in enumerate(vals):
             if (c.get("effectiveValue") or {}).get("errorValue"):
                 offers_error_cells += 1
-            if c_i >= len(OFFERS_HEADERS) and _cell_str(c).strip():
+            if c_i >= len(expected_offers_headers) and _cell_str(c).strip():
                 stale_right_cells += 1
         comp_val = _cell_str(vals[1]).strip() if len(vals) > 1 else ""
         if not comp_val:
@@ -2408,13 +2629,13 @@ def _verify_single_sheet(
             "row": r_idx,
             "active": _cell_str(vals[0]),
             "company": comp_val,
-            "partner": _cell_str(vals[6]) if len(vals) > 6 else "",
-            "status": _cell_str(vals[8]) if len(vals) > 8 else "",
+            "partner": _cell_str(vals[partner_idx]) if len(vals) > partner_idx else "",
+            "status": _cell_str(vals[status_idx]) if len(vals) > status_idx else "",
         })
 
     # Header-Zeile rechts auf stale Werte pruefen
     if offers_row_data:
-        for c in (offers_row_data[0].get("values") or [])[len(OFFERS_HEADERS):]:
+        for c in (offers_row_data[0].get("values") or [])[len(expected_offers_headers):]:
             if _cell_str(c).strip():
                 stale_right_cells += 1
 
@@ -2460,7 +2681,7 @@ def _verify_single_sheet(
 
     ok_flag = bool(
         order_ok
-        and offers_headers == OFFERS_HEADERS
+        and offers_headers == expected_offers_headers
         and links_headers == LINKS_HEADERS
         and offers_error_cells == 0
         and links_error_cells == 0
@@ -2734,8 +2955,15 @@ def restore_sheet_backup(sheet_key: str, backup_file: str) -> Dict[str, Any]:
         restored_links_rows = len(links_rows)
     if orig_title:
         _single_shot_request("POST", f"https://sheets.googleapis.com/v4/spreadsheets/{sid}:batchUpdate", json={"requests": [{"updateSpreadsheetProperties": {"properties": {"title": orig_title}, "fields": "title"}}]})
-    if len(rows[0]) == len(OFFERS_HEADERS):
-        apply_sheet_formatting(sid, props["sheetId"], target_tab_name, total_rows=len(rows), spreadsheet_doc_title=orig_title or None)
+    if len(rows[0]) in (len(OFFERS_HEADERS), len(DAVID_OFFERS_HEADERS)):
+        apply_sheet_formatting(
+            sid,
+            props["sheetId"],
+            target_tab_name,
+            total_rows=len(rows),
+            spreadsheet_doc_title=orig_title or None,
+            is_master=(len(rows[0]) == len(DAVID_OFFERS_HEADERS)),
+        )
     return {
         "ok": True,
         "sheet": sheet_key,
@@ -2750,6 +2978,7 @@ def restore_sheet_backup(sheet_key: str, backup_file: str) -> Dict[str, Any]:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="FastSite Google Sheets Sync (2-Tab)")
     parser.add_argument("--init", action="store_true", help="Initialisiert & befuellt beide Google Sheets (Jenny + David Master)")
+    parser.add_argument("--sync-david-only", action="store_true", help="Synchronisiert ausschliesslich Davids Master-Sheet (10 Spalten inkl. Spalte D v3.1); Jennys Sheet bleibt unberuehrt")
     parser.add_argument("--verify", action="store_true", help="Prueft beide Tabs (Offerten + Link-Zentrale), Tab-Reihenfolge & Public Access")
     parser.add_argument("--score-report", action="store_true", help="Read-Only Vorher/Nachher-Scoring-Vergleich ueber alle SEED_PROJECTS")
     parser.add_argument("--upsert", action="store_true", help="Fuegt eine Zeile ein oder aktualisiert sie")
@@ -2783,6 +3012,15 @@ if __name__ == "__main__":
         print(json.dumps(restore_sheet_backup(args.sheet, args.backup_file), indent=2, ensure_ascii=False))
     elif args.init:
         print(json.dumps(init_and_seed_sheet(), indent=2, ensure_ascii=False))
+    elif args.sync_david_only:
+        cfg = get_sheet_config()
+        david_res = _seed_single_spreadsheet(
+            spreadsheet_id=cfg["david_spreadsheet_id"],
+            spreadsheet_url=cfg["david_spreadsheet_url"],
+            doc_title=DAVID_SPREADSHEET_TITLE,
+            owner_filter=None,
+        )
+        print(json.dumps({"ok": True, "david_master_sheet": david_res, "jenny_partner_sheet": "untouched"}, indent=2, ensure_ascii=False))
     elif args.score_report:
         print(json.dumps(build_score_comparison_report(), indent=2, ensure_ascii=False))
     elif args.verify:

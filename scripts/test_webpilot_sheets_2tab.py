@@ -406,5 +406,116 @@ class TestWebpilotSheets2Tab(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     mod.restore_sheet_backup("jenny", str(bad_bak))
 
+
+    def test_10_v3_1_werk_modell_and_david_master_10col(self):
+        # 1. Header-Struktur: Jenny 9 Spalten, David Master 10 Spalten mit Spalte D = V3_COLUMN_HEADER
+        self.assertEqual(len(mod.OFFERS_HEADERS), 9)
+        self.assertEqual(len(mod.DAVID_OFFERS_HEADERS), 10)
+        self.assertEqual(mod.DAVID_OFFERS_HEADERS[3], mod.V3_COLUMN_HEADER)
+        self.assertEqual(mod._get_offers_headers(False), mod.OFFERS_HEADERS)
+        self.assertEqual(mod._get_offers_headers(True), mod.DAVID_OFFERS_HEADERS)
+
+        # 2. v3.1 Werk-Modell: stellen.json darf KEIN Karriere-Modul ausloesen!
+        with tempfile.TemporaryDirectory() as td:
+            d_mini = Path(td) / "preview-mini"
+            d_mini.mkdir()
+            for fn in ("index.html", "kontakt.html", "impressum.html"):
+                (d_mini / fn).write_text("<html><body><h1>Mini</h1><form><input name='a'></form></body></html>", encoding="utf-8")
+            (d_mini / "stellen.json").write_text('[{"id":"hero","text":"Nur Cockpit-Stellen"}]', encoding="utf-8")
+            calc_mini = mod.calculate_site_complexity_score("mini", "Mini GmbH", "Praxis", site_dir=d_mini)
+            self.assertIsNotNone(calc_mini)
+            self.assertEqual(calc_mini["recommended_num"], 1400)
+            self.assertEqual(calc_mini["score_num"], 2.0)
+            self.assertEqual(calc_mini["modules"], [])
+            self.assertNotIn("Karriere", " ".join(calc_mini["modules"]))
+
+            # 6-Seiten KMU + Smart-Anfrage + Google Reviews + echtes jobs.html
+            d_kmu = Path(td) / "preview-kmu"
+            d_kmu.mkdir()
+            for fn in ("index.html", "leistungen.html", "team.html", "referenzen.html", "jobs.html", "kontakt.html"):
+                body = "<div class='wizard-step'><button onclick='wpGoStep(2)'>Weiter</button></div><div class='google-reviews'></div>"
+                (d_kmu / fn).write_text(f"<html><body>{body}</body></html>", encoding="utf-8")
+            calc_kmu = mod.calculate_site_complexity_score("kmu", "KMU AG", "", site_dir=d_kmu)
+            self.assertIsNotNone(calc_kmu)
+            # 2000 (4-6 Seiten) + 350 (Smart-Anfrage) + 250 (Google) + 300 (Karriere) = 2900
+            self.assertEqual(calc_kmu["recommended_num"], 2900)
+            self.assertGreater(calc_kmu["score_num"], calc_mini["score_num"])
+
+            cell_txt = mod.format_v3_comparison_sheet_cell(calc_kmu, "CHF 2'400.—")
+            self.assertIn("CHF 2'900.— (+ CHF 500.—)", cell_txt)
+            self.assertIn("Konzept/Texte separat (100 % Ersteller)", cell_txt)
+            self.assertNotIn("\u00df", cell_txt)
+
+        # 3. _verify_single_sheet mit 10 Spalten (Master) vs 9 Spalten (Jenny)
+        def fake_verify_master(is_master=True):
+            hdrs = mod._get_offers_headers(is_master)
+            tab_list = (
+                [
+                    {"properties": {"sheetId": 1, "title": "🌐 Domain- & Firewall-Matrix", "index": 0}},
+                    {"properties": {"sheetId": 111, "title": mod.LINKS_TAB_TITLE, "index": 1}},
+                    {"properties": {"sheetId": 0, "title": mod.OFFERS_TAB_TITLE, "index": 2}},
+                    {"properties": {"sheetId": 2, "title": "🛡️ Widget- & Embed-Wächter", "index": 3}},
+                ]
+                if is_master
+                else [
+                    {"properties": {"sheetId": 111, "title": mod.LINKS_TAB_TITLE, "index": 0}},
+                    {"properties": {"sheetId": 0, "title": mod.OFFERS_TAB_TITLE, "index": 1}},
+                ]
+            )
+            def _cell(v, hl=False):
+                d = {"userEnteredValue": {"stringValue": v} if not isinstance(v, bool) else {"boolValue": v}}
+                if hl:
+                    d["hyperlink"] = v
+                return d
+            row_vals = [
+                {"userEnteredValue": {"boolValue": True}, "dataValidation": {"condition": {"type": "BOOLEAN"}}},
+                _cell("EWAG / E. Widmer AG (Suhr AG)"),
+                _cell("CHF 2'400.—"),
+            ]
+            if is_master:
+                row_vals.append(_cell("CHF 3'150.— (+ CHF 750.—)"))
+            row_vals.extend([_cell("M"), _cell("R"), _cell("B"), _cell("Jenny Ettle (JE-MI)"), _cell("D"), _cell("S")])
+            offers_rows = [{"values": [_cell(h) for h in hdrs]}, {"values": row_vals}]
+            links_rows = [
+                {"values": [_cell(h) for h in mod.LINKS_HEADERS]},
+                {"values": [_cell("EWAG"), _cell("🟢"), _cell("Orig"), _cell("2S"), _cell("https://vorschau.fastsite.ch/ewagsuhr-v2/", hl=True), _cell(""), _cell("Jenny"), _cell("H")]},
+            ]
+            def fake_retry(method, url, **kwargs):
+                params = kwargs.get("params") or {}
+                if "ranges" in params:
+                    return _DummyResp(200, {
+                        "properties": {"title": "Test"},
+                        "sheets": [
+                            {"properties": {"sheetId": 0, "title": mod.OFFERS_TAB_TITLE}, "data": [{"rowData": offers_rows}]},
+                            {"properties": {"sheetId": 111, "title": mod.LINKS_TAB_TITLE}, "data": [{"rowData": links_rows}]},
+                        ],
+                    })
+                return _DummyResp(200, {"properties": {"title": "Test"}, "sheets": tab_list})
+            return fake_retry
+
+        with mock.patch.object(mod, "_request_with_retry", side_effect=fake_verify_master(True)),              mock.patch.object(mod.requests, "get", return_value=_DummyResp(200, {})):
+            res_m = mod._verify_single_sheet("S_D", "https://example.com", is_master=True)
+            self.assertTrue(res_m["ok"])
+            self.assertEqual(len(res_m["offers_headers"]), 10)
+            self.assertEqual(res_m["offers_summary"][0]["partner"], "Jenny Ettle (JE-MI)")
+            self.assertEqual(res_m["offers_summary"][0]["status"], "S")
+
+        with mock.patch.object(mod, "_request_with_retry", side_effect=fake_verify_master(False)),              mock.patch.object(mod.requests, "get", return_value=_DummyResp(200, {})):
+            res_j = mod._verify_single_sheet("S_J", "https://example.com", is_master=False)
+            self.assertTrue(res_j["ok"])
+            self.assertEqual(len(res_j["offers_headers"]), 9)
+
+
+    def test_11_match_seed_slug_ignores_seit_in_webseite(self):
+        for item in mod.SEED_PROJECTS:
+            comp_low = item["company"].lower()
+            matched = mod._match_seed_slug_from_row(f"webseite {comp_low} preis", comp_low, mod.SEED_PROJECTS)
+            self.assertEqual(matched, item["slug"])
+        self.assertEqual(
+            mod._match_seed_slug_from_row("https://vorschau.fastsite.ch/seit-vollversion/", "", mod.SEED_PROJECTS),
+            "seit",
+        )
+        self.assertIsNone(mod._match_seed_slug_from_row("webseite ohne url", "", mod.SEED_PROJECTS))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
