@@ -879,6 +879,58 @@
         "Einblick in Nachkalkulation",
         "Ohne Lebenslauf kennenlernen"
       ]
+    },
+    {
+      "id": "ad-6-makita-radio",
+      "hook_label": "ANZEIGE 6 · MAKITA & WERKSTATT (V2-ENTWURF)",
+      "title": "Gepflegtes Werkzeug & gute Stimmung statt Billig-Baustelle",
+      "hero_style": "swiss-bau",
+      "image": "pool/werkstatt-makita-radio.jpg",
+      "formats": [
+        "4x5",
+        "1x1",
+        "9x16"
+      ],
+      "cta": "LEARN_MORE",
+      "cta_label": "Mehr dazu",
+      "slots": {
+        "show_logo": true,
+        "kicker_ribbon": "Werkhof & Baustelle mit Niveau",
+        "job_title": "ZIMMERMANN / ZIMMERIN",
+        "job_badge": "(EFZ)",
+        "location_line": "Werkhof Schlossrued (AG) · Region Aarau / Sursee",
+        "fact_pills": [
+          "Gepflegtes Werkzeug",
+          "Keine Samstagsarbeit",
+          "80–100 % Pensum"
+        ],
+        "bg_pos_x": 47,
+        "bg_pos_y": 40,
+        "bg_veil_opacity": 26,
+        "bg_veil_tone": "light",
+        "band_opacity": 96
+      },
+      "primary_texts": [
+        "Gute Stimmung auf dem Bau beginnt bei anständigem Material und Kollegen, mit denen man auch gerne arbeitet.\n\nBei Hochuli in Schlossrued packst du mit sauber gepflegtem Werkzeug regionale Umbauten an – ohne Samstagsarbeit.",
+        "Schluss mit ausgeleierten Akkuschraubern und endlosem Warten auf Ersatz.\n\nKlemmt eine Maschine bis CHF 300.–, holst du sie direkt neu. Dazu warten 42-Stunden-Woche und Freitag um 16:30 Uhr Feierabend.",
+        "Nicht jedes Baugeschäft verheizt seine Leute auf anonymen Grossbaustellen.\n\nBei uns arbeitest du alle 14 Tage an einem neuen Privatkunden-Projekt im Rueder- und Suhrental – als 100 %- oder 80 %-Stelle.",
+        "Gutes Werkzeug, gepflegte Werkstatt und 15 Tage Vaterschaftsurlaub statt leerer Versprechen.\n\nSchau dir in 60 Sekunden unverbindlich an, wie Holzbau-Leiter Stefan Hofmann tickt – ganz ohne Lebenslauf.",
+        "Zimmermann / Zimmerin EFZ in Schlossrued: gepflegtes Werkzeug, 42h-Woche, kein Autobahn-Stau. Jetzt kurz reinschauen."
+      ],
+      "headlines": [
+        "Gutes Werkzeug, starkes Holzbau-Team",
+        "Keine Samstagsarbeit · 80–100 %",
+        "Zimmermann / Zimmerin EFZ (Schlossrued)",
+        "Freitag 16:30 Uhr Feierabend",
+        "In 60 Sekunden unverbindlich prüfen"
+      ],
+      "descriptions": [
+        "300-CHF-Maschinen-Regel",
+        "Regional statt Autobahn-Stau",
+        "5 Sparten unter einem Dach",
+        "Ohne Lebenslauf reinschauen",
+        "Direkt zu Stefan Hofmann"
+      ]
     }
   ]
 }
