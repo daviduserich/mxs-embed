@@ -219,6 +219,62 @@
       border-color: #3B4963;
     }
 
+    .mfa-recommend-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .mfa-recommend-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .mfa-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      color: #6EE7B7;
+    }
+
+    .mfa-recommend-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .mfa-note {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .rp-links-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rp-host-link {
+      text-decoration: none;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
     .ttl-block {
       margin: 14px 0 18px;
     }
@@ -477,6 +533,39 @@
         </form>
       </div>
 
+      <!-- VIEW 1B: MFA ERST-EINRICHTUNG (PASSKEY EMPFOHLEN ODER AUTHENTICATOR) -->
+      <div id="view-mfa-enroll" class="view">
+        <h1>Zugang absichern</h1>
+        <p class="subtitle">Schütze dein Konto <strong id="mfaEnrollEmailLabel"></strong> beim ersten Login mit einem Passkey oder alternativ der Authenticator-App.</p>
+        <div class="mfa-recommend-box">
+          <div class="mfa-recommend-head">
+            <span class="mfa-badge">Empfohlen</span>
+            <span class="mfa-recommend-title">Passkey einrichten</span>
+          </div>
+          <p class="mfa-note">Schnell und sicher anmelden per Face ID, Touch ID, Windows Hello oder Geräte-PIN, ohne zusätzliche App.</p>
+          <form id="formMfaEnrollPasskey" novalidate>
+            <div class="field">
+              <label for="enrollPasskeyLabel">Gerätename (optional)</label>
+              <input id="enrollPasskeyLabel" type="text" maxlength="80" autocomplete="off" placeholder="z. B. MacBook Pro oder iPhone">
+            </div>
+            <div class="ttl-block">
+              <span class="ttl-label">Angemeldet bleiben</span>
+              <div class="ttl-group" role="group" aria-label="Sitzungsdauer wählen" data-ttl-picker="mfa-enroll">
+                <button type="button" class="ttl-btn active" data-ttl-days="0" aria-pressed="true">12 Std.</button>
+                <button type="button" class="ttl-btn" data-ttl-days="14" aria-pressed="false">14 Tage</button>
+                <button type="button" class="ttl-btn" data-ttl-days="30" aria-pressed="false">30 Tage</button>
+              </div>
+            </div>
+            <button id="btnEnrollPasskey" type="submit" class="btn btn-primary">
+              <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z"></path><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle></svg>
+              Passkey einrichten &amp; anmelden
+            </button>
+          </form>
+        </div>
+        <button type="button" id="btnSwitchToTotpEnroll" class="btn btn-ghost">Stattdessen Authenticator-App einrichten</button>
+        <button type="button" id="btnMfaEnrollBack" class="btn btn-ghost">Zurück zur Anmeldung</button>
+      </div>
+
       <!-- VIEW 2: TOTP EINRICHTEN (ERST-LOGIN PLATTFORM / AGENTUR) -->
       <div id="view-totp-enroll" class="view">
         <h1>Authenticator einrichten</h1>
@@ -503,6 +592,7 @@
             </div>
           </div>
           <button id="btnEnrollVerify" type="submit" class="btn btn-primary">Authenticator aktivieren</button>
+          <button type="button" id="btnSwitchBackToPasskeyEnroll" class="btn btn-ghost" hidden>Lieber direkt Passkey ohne App einrichten</button>
           <button type="button" id="btnEnrollBack" class="btn btn-ghost">Zurück zur Anmeldung</button>
         </form>
       </div>
@@ -539,10 +629,40 @@
           </div>
           <button id="btnTotpVerify" type="submit" class="btn btn-primary">Anmeldung abschliessen</button>
           <div class="links-row">
+            <button type="button" id="btnTotpSwitchPasskey" class="text-link" hidden>Mit Passkey bestätigen</button>
             <button type="button" id="btnToRecoveryInput" class="text-link">Mit Notfall-Code anmelden</button>
             <button type="button" id="btnTotpBack" class="text-link">Anderes Konto</button>
           </div>
         </form>
+      </div>
+
+      <!-- VIEW 4B: PASSKEY BESTÄTIGEN (K3 / K4 / WECHSEL AUS TOTP) -->
+      <div id="view-passkey-verify" class="view">
+        <h1>Mit Passkey bestätigen</h1>
+        <p class="subtitle">Bestätige deine Anmeldung für <strong id="passkeyVerifyEmailLabel"></strong> mit deinem gespeicherten Passkey.</p>
+        <div id="passkeyHostActiveBox">
+          <div class="ttl-block">
+            <span class="ttl-label">Angemeldet bleiben</span>
+            <div class="ttl-group" role="group" aria-label="Sitzungsdauer wählen" data-ttl-picker="passkey-verify">
+              <button type="button" class="ttl-btn active" data-ttl-days="0" aria-pressed="true">12 Std.</button>
+              <button type="button" class="ttl-btn" data-ttl-days="14" aria-pressed="false">14 Tage</button>
+              <button type="button" class="ttl-btn" data-ttl-days="30" aria-pressed="false">30 Tage</button>
+            </div>
+          </div>
+          <button id="btnVerifyPendingPasskey" type="button" class="btn btn-primary">
+            <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z"></path><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle></svg>
+            Mit Passkey bestätigen
+          </button>
+        </div>
+        <div id="passkeyWrongHostBox" class="mfa-recommend-box" hidden>
+          <p id="passkeyWrongHostMsg" class="mfa-note">Für diese Domain ist kein Passkey dieses Kontos hinterlegt. Bitte öffne die Domain, auf der dein Passkey erstellt wurde, oder nutze einen Notfall-Code.</p>
+          <div id="passkeyRpLinks" class="rp-links-list"></div>
+        </div>
+        <div class="links-row">
+          <button type="button" id="btnPasskeyToRecovery" class="text-link">Mit Notfall-Code anmelden</button>
+          <button type="button" id="btnPasskeyBackToTotp" class="text-link" hidden>Lieber Authenticator-Code eingeben</button>
+          <button type="button" id="btnPasskeyVerifyBack" class="text-link">Anderes Konto</button>
+        </div>
       </div>
 
       <!-- VIEW 5: RECOVERY CODE EINGEBEN -->
@@ -645,6 +765,13 @@
         hashTokenHash: "",
         hashTokenType: "recovery",
         sessionDays: 0,
+        allowMfaEnroll: false,
+        passkeyEnrollAllowed: false,
+        passkeyHostAllowed: false,
+        hasPasskey: false,
+        hasTotpFactors: false,
+        passkeyRpIds: [],
+        recoveryBackView: "totp-verify",
         activeAbort: null,
         webauthnAbort: null
       };
@@ -657,9 +784,18 @@
         "embed.magnet-xs.ch": true
       };
 
+      var PASSKEY_LOGIN_URL_BY_RP = {
+        "fastsite.ch": "https://vorschau.fastsite.ch/login/",
+        "magnet-xs.ch": "https://vorschau.magnet-xs.ch/login/"
+      };
+
       function isPasskeyAllowedOnHost() {
         var host = String(window.location.hostname || "").toLowerCase();
         return !!(window.PublicKeyCredential && navigator.credentials && typeof navigator.credentials.get === "function" && ALLOWED_PASSKEY_HOSTS[host]);
+      }
+
+      function isPasskeyEnrollSupported() {
+        return !!(isPasskeyAllowedOnHost() && typeof navigator.credentials.create === "function");
       }
 
       function b64urlToBuf(b64url) {
@@ -804,6 +940,10 @@
 
       async function startTotpEnrollment() {
         showView("totp-enroll");
+        var pkBackBtn = document.getElementById("btnSwitchBackToPasskeyEnroll");
+        if (pkBackBtn) {
+          pkBackBtn.hidden = !(state.allowMfaEnroll && state.passkeyEnrollAllowed && isPasskeyEnrollSupported());
+        }
         var img = document.getElementById("enrollQrImg");
         var fallback = document.getElementById("enrollQrFallback");
         img.style.display = "block";
@@ -884,12 +1024,30 @@
             return;
           }
           state.email = res.data.email || email;
+          state.allowMfaEnroll = !!res.data.allow_mfa_enroll;
+          state.passkeyEnrollAllowed = !!res.data.passkey_enroll_allowed;
+          state.passkeyHostAllowed = !!res.data.passkey_host_allowed;
+          state.hasPasskey = !!res.data.has_passkey;
+          state.passkeyRpIds = Array.isArray(res.data.passkey_rp_ids) ? res.data.passkey_rp_ids : [];
+          state.hasTotpFactors = !!(Array.isArray(res.data.factors) && res.data.factors.length);
           if (res.data.next_step === "done") {
             completeAndRedirect(res.data);
             return;
           }
+          if (res.data.next_step === "mfa_enroll") {
+            if (state.passkeyEnrollAllowed && isPasskeyEnrollSupported()) {
+              openMfaEnrollView();
+            } else {
+              await startTotpEnrollment();
+            }
+            return;
+          }
           if (res.data.next_step === "totp_enroll") {
             await startTotpEnrollment();
+            return;
+          }
+          if (res.data.next_step === "passkey_verify") {
+            openPasskeyVerifyView(false);
             return;
           }
           if (res.data.next_step === "totp_verify") {
@@ -897,6 +1055,10 @@
             state.factorId = factors.length ? factors[0].id : "";
             document.getElementById("totpEmailLabel").textContent = state.email;
             document.getElementById("totpCodeInput").value = "";
+            var pkSwitchBtn = document.getElementById("btnTotpSwitchPasskey");
+            if (pkSwitchBtn) {
+              pkSwitchBtn.hidden = !(state.hasPasskey && state.passkeyHostAllowed && isPasskeyAllowedOnHost());
+            }
             showView("totp-verify");
             document.getElementById("totpCodeInput").focus();
             return;
@@ -1205,13 +1367,299 @@
         hideBanner();
         showView("login");
       });
+      function syncRecoveryBackButton() {
+        var btn = document.getElementById("btnBackToTotp");
+        if (!btn) return;
+        btn.textContent = state.recoveryBackView === "passkey-verify"
+          ? "Zurück zur Passkey-Bestätigung"
+          : "Zurück zur App-Eingabe";
+      }
+
+      function openMfaEnrollView() {
+        var lbl = document.getElementById("mfaEnrollEmailLabel");
+        if (lbl) lbl.textContent = state.email || "";
+        var pkInput = document.getElementById("enrollPasskeyLabel");
+        if (pkInput) pkInput.value = "";
+        showView("mfa-enroll");
+      }
+
+      function renderPasskeyRpLinks(rpIds) {
+        var box = document.getElementById("passkeyRpLinks");
+        if (!box) return;
+        box.textContent = "";
+        var list = Array.isArray(rpIds) ? rpIds : [];
+        for (var i = 0; i < list.length; i++) {
+          var rp = String(list[i] || "").trim().toLowerCase();
+          var targetUrl = PASSKEY_LOGIN_URL_BY_RP[rp];
+          if (!targetUrl) continue;
+          var a = document.createElement("a");
+          a.className = "btn btn-passkey rp-host-link";
+          a.href = targetUrl;
+          a.textContent = "Auf " + rp + " anmelden";
+          box.appendChild(a);
+        }
+      }
+
+      function renderPasskeyVerifyHostState() {
+        var canUseHere = !!(state.passkeyHostAllowed && isPasskeyAllowedOnHost());
+        var activeBox = document.getElementById("passkeyHostActiveBox");
+        var wrongBox = document.getElementById("passkeyWrongHostBox");
+        if (activeBox) activeBox.hidden = !canUseHere;
+        if (wrongBox) wrongBox.hidden = canUseHere;
+        if (!canUseHere) {
+          renderPasskeyRpLinks(state.passkeyRpIds);
+        }
+      }
+
+      function openPasskeyVerifyView(canBackToTotp) {
+        var lbl = document.getElementById("passkeyVerifyEmailLabel");
+        if (lbl) lbl.textContent = state.email || "";
+        var backTotp = document.getElementById("btnPasskeyBackToTotp");
+        if (backTotp) backTotp.hidden = !(canBackToTotp && state.hasTotpFactors);
+        renderPasskeyVerifyHostState();
+        showView("passkey-verify");
+      }
+
+      var formMfaEnrollPasskey = document.getElementById("formMfaEnrollPasskey");
+      if (formMfaEnrollPasskey) {
+        formMfaEnrollPasskey.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          hideBanner();
+          if (!isPasskeyEnrollSupported()) {
+            showBanner("Passkey-Erstellung wird auf dieser Domain oder in diesem Browser nicht unterstützt. Bitte Authenticator-App einrichten.", false);
+            return;
+          }
+          var btnPk = document.getElementById("btnEnrollPasskey");
+          var btnSwitchTotp = document.getElementById("btnSwitchToTotpEnroll");
+          var btnBack = document.getElementById("btnMfaEnrollBack");
+          var labelInput = document.getElementById("enrollPasskeyLabel");
+          var pkLabel = labelInput ? labelInput.value.trim().slice(0, 80) : "";
+          btnPk.disabled = true;
+          if (btnSwitchTotp) btnSwitchTotp.disabled = true;
+          if (btnBack) btnBack.disabled = true;
+          try {
+            var optRes = await apiPost("/api/auth/passkey/enroll/options", { label: pkLabel });
+            if (optRes.status !== 200 || !optRes.data.ok || !optRes.data.options) {
+              showBanner((optRes.data && optRes.data.error) || "Passkey-Einrichtung konnte nicht gestartet werden.", false);
+              return;
+            }
+            var rawOpts = optRes.data.options;
+            var createOpts = {
+              challenge: b64urlToBuf(rawOpts.challenge),
+              rp: rawOpts.rp,
+              user: {
+                id: b64urlToBuf(rawOpts.user.id),
+                name: rawOpts.user.name,
+                displayName: rawOpts.user.displayName
+              },
+              pubKeyCredParams: rawOpts.pubKeyCredParams || [],
+              timeout: rawOpts.timeout || 120000,
+              attestation: rawOpts.attestation || "none",
+              authenticatorSelection: rawOpts.authenticatorSelection || {
+                residentKey: "required",
+                requireResidentKey: true,
+                userVerification: "required"
+              }
+            };
+            if (Array.isArray(rawOpts.excludeCredentials) && rawOpts.excludeCredentials.length) {
+              createOpts.excludeCredentials = rawOpts.excludeCredentials.map(function (c) {
+                var item = { type: c.type || "public-key", id: b64urlToBuf(c.id) };
+                if (Array.isArray(c.transports)) item.transports = c.transports;
+                return item;
+              });
+            }
+            state.webauthnAbort = new AbortController();
+            var cred = await navigator.credentials.create({
+              publicKey: createOpts,
+              signal: state.webauthnAbort.signal
+            });
+            state.webauthnAbort = null;
+            if (!cred || !cred.response) {
+              showBanner("Kein Passkey erstellt. Bitte erneut versuchen.", false);
+              return;
+            }
+            var transports = [];
+            if (typeof cred.response.getTransports === "function") {
+              try { transports = cred.response.getTransports() || []; } catch (_) {}
+            }
+            var credPayload = {
+              id: cred.id,
+              rawId: bufToB64url(cred.rawId),
+              type: cred.type || "public-key",
+              response: {
+                attestationObject: bufToB64url(cred.response.attestationObject),
+                clientDataJSON: bufToB64url(cred.response.clientDataJSON),
+                transports: transports
+              }
+            };
+            if (cred.authenticatorAttachment) {
+              credPayload.authenticatorAttachment = cred.authenticatorAttachment;
+            }
+            var verRes = await apiPost("/api/auth/passkey/enroll/verify", {
+              challenge_id: optRes.data.challenge_id,
+              label: pkLabel,
+              credential: credPayload,
+              session_days: state.sessionDays
+            });
+            if (verRes.status !== 200 || !verRes.data.ok) {
+              showBanner((verRes.data && verRes.data.error) || "Passkey konnte nicht aktiviert werden.", false);
+              return;
+            }
+            if (!Array.isArray(verRes.data.recovery_codes) || verRes.data.recovery_codes.length < 8) {
+              showBanner("Notfall-Codes konnten nicht vollständig erzeugt werden. Bitte erneut versuchen.", false);
+              return;
+            }
+            state.pendingRedirectData = verRes.data;
+            renderRecoveryCodes(verRes.data.recovery_codes);
+          } catch (err) {
+            if (err && (err.name === "NotAllowedError" || err.name === "AbortError")) {
+              showBanner("Passkey-Einrichtung abgebrochen. Du kannst es direkt erneut versuchen oder stattdessen die Authenticator-App einrichten.", false);
+            } else {
+              showBanner("Passkey-Einrichtung fehlgeschlagen. Bitte erneut versuchen.", false);
+            }
+          } finally {
+            state.webauthnAbort = null;
+            btnPk.disabled = false;
+            if (btnSwitchTotp) btnSwitchTotp.disabled = false;
+            if (btnBack) btnBack.disabled = false;
+          }
+        });
+      }
+
+      var btnVerifyPendingPasskey = document.getElementById("btnVerifyPendingPasskey");
+      if (btnVerifyPendingPasskey) {
+        btnVerifyPendingPasskey.addEventListener("click", async function () {
+          hideBanner();
+          if (!isPasskeyAllowedOnHost()) {
+            state.passkeyHostAllowed = false;
+            renderPasskeyVerifyHostState();
+            showBanner("Passkeys werden auf dieser Domain nicht unterstützt.", false);
+            return;
+          }
+          var btnToRec = document.getElementById("btnPasskeyToRecovery");
+          var btnBackTotp = document.getElementById("btnPasskeyBackToTotp");
+          var btnBack = document.getElementById("btnPasskeyVerifyBack");
+          btnVerifyPendingPasskey.disabled = true;
+          if (btnToRec) btnToRec.disabled = true;
+          if (btnBackTotp) btnBackTotp.disabled = true;
+          if (btnBack) btnBack.disabled = true;
+          try {
+            var optRes = await apiPost("/api/auth/passkey/login/options", { use_pending_user: true });
+            if (optRes.status !== 200 || !optRes.data.ok || !optRes.data.options) {
+              if (optRes.status === 409 || (optRes.data && optRes.data.code === "no_passkey_for_host")) {
+                state.passkeyHostAllowed = false;
+                if (Array.isArray(optRes.data && optRes.data.passkey_rp_ids)) {
+                  state.passkeyRpIds = optRes.data.passkey_rp_ids;
+                }
+                renderPasskeyVerifyHostState();
+              }
+              showBanner((optRes.data && optRes.data.error) || "Passkey-Bestätigung konnte nicht gestartet werden.", false);
+              return;
+            }
+            var rawOpts = optRes.data.options;
+            var pkOpts = {
+              challenge: b64urlToBuf(rawOpts.challenge),
+              timeout: rawOpts.timeout || 120000,
+              rpId: rawOpts.rpId || optRes.data.rp_id,
+              userVerification: rawOpts.userVerification || "required"
+            };
+            if (Array.isArray(rawOpts.allowCredentials) && rawOpts.allowCredentials.length) {
+              pkOpts.allowCredentials = rawOpts.allowCredentials.map(function (c) {
+                var item = { type: c.type || "public-key", id: b64urlToBuf(c.id) };
+                if (Array.isArray(c.transports)) item.transports = c.transports;
+                return item;
+              });
+            }
+            state.webauthnAbort = new AbortController();
+            var assertion = await navigator.credentials.get({
+              publicKey: pkOpts,
+              signal: state.webauthnAbort.signal
+            });
+            state.webauthnAbort = null;
+            if (!assertion || !assertion.response) {
+              showBanner("Kein Passkey ausgewählt. Bitte erneut versuchen.", false);
+              return;
+            }
+            var credPayload = {
+              id: assertion.id,
+              rawId: bufToB64url(assertion.rawId),
+              type: assertion.type || "public-key",
+              response: {
+                authenticatorData: bufToB64url(assertion.response.authenticatorData),
+                clientDataJSON: bufToB64url(assertion.response.clientDataJSON),
+                signature: bufToB64url(assertion.response.signature),
+                userHandle: assertion.response.userHandle ? bufToB64url(assertion.response.userHandle) : null
+              }
+            };
+            var verRes = await apiPost("/api/auth/passkey/login/verify", {
+              challenge_id: optRes.data.challenge_id,
+              credential: credPayload,
+              session_days: state.sessionDays
+            });
+            if (verRes.status !== 200 || !verRes.data.ok) {
+              showBanner((verRes.data && verRes.data.error) || "Passkey-Bestätigung fehlgeschlagen.", false);
+              return;
+            }
+            completeAndRedirect(verRes.data);
+          } catch (err) {
+            if (err && (err.name === "NotAllowedError" || err.name === "AbortError")) {
+              showBanner("Passkey-Bestätigung abgebrochen. Du kannst es direkt erneut versuchen oder einen Notfall-Code nutzen.", false);
+            } else {
+              showBanner("Passkey-Bestätigung fehlgeschlagen. Bitte erneut versuchen.", false);
+            }
+          } finally {
+            state.webauthnAbort = null;
+            btnVerifyPendingPasskey.disabled = false;
+            if (btnToRec) btnToRec.disabled = false;
+            if (btnBackTotp) btnBackTotp.disabled = false;
+            if (btnBack) btnBack.disabled = false;
+          }
+        });
+      }
+
       document.getElementById("btnToRecoveryInput").addEventListener("click", function () {
         hideBanner();
+        state.recoveryBackView = "totp-verify";
+        syncRecoveryBackButton();
         showView("recovery-input");
       });
       document.getElementById("btnBackToTotp").addEventListener("click", function () {
         hideBanner();
+        if (state.recoveryBackView === "passkey-verify") {
+          openPasskeyVerifyView(state.hasTotpFactors);
+        } else {
+          showView("totp-verify");
+        }
+      });
+      document.getElementById("btnSwitchToTotpEnroll").addEventListener("click", async function () {
+        hideBanner();
+        await startTotpEnrollment();
+      });
+      document.getElementById("btnMfaEnrollBack").addEventListener("click", function () {
+        hideBanner();
+        showView("login");
+      });
+      document.getElementById("btnSwitchBackToPasskeyEnroll").addEventListener("click", function () {
+        hideBanner();
+        openMfaEnrollView();
+      });
+      document.getElementById("btnTotpSwitchPasskey").addEventListener("click", function () {
+        hideBanner();
+        openPasskeyVerifyView(true);
+      });
+      document.getElementById("btnPasskeyToRecovery").addEventListener("click", function () {
+        hideBanner();
+        state.recoveryBackView = "passkey-verify";
+        syncRecoveryBackButton();
+        showView("recovery-input");
+      });
+      document.getElementById("btnPasskeyBackToTotp").addEventListener("click", function () {
+        hideBanner();
         showView("totp-verify");
+      });
+      document.getElementById("btnPasskeyVerifyBack").addEventListener("click", function () {
+        hideBanner();
+        showView("login");
       });
       document.getElementById("btnResendOtp").addEventListener("click", async function () {
         hideBanner();
