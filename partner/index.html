@@ -1824,26 +1824,52 @@
     }
     .acp-status-dot {
       display: inline-block;
-      width: 8px;
-      height: 8px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: #64748b;
       flex-shrink: 0;
     }
     .acp-status-dot.is-ok {
-      background: #10b981;
-      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
+      background: #34d399;
+      opacity: 0.82;
+      box-shadow: none;
     }
     .acp-status-dot.is-fail {
       background: #ef4444;
-      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.20);
     }
     .acp-status-dot.is-stale {
       background: #f59e0b;
-      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18);
     }
     .acp-status-dot.is-unknown {
       background: #64748b;
+    }
+    .wp-sso-live-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: rgba(255, 255, 255, 0.64);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .wp-sso-live-line.is-fail {
+      color: #fca5a5;
+      font-weight: 600;
+    }
+    .wp-sso-live-line.is-stale {
+      color: #fcd34d;
+      font-weight: 600;
+    }
+    .wp-sso-live-line.is-unknown {
+      color: rgba(255, 255, 255, 0.56);
     }
     .wp-sso-live-pill {
       display: inline-flex;
@@ -1852,38 +1878,40 @@
       padding: 2px 8px;
       border-radius: 4px;
       font-size: 11px;
-      font-weight: 700;
-      background: rgba(16, 185, 129, 0.12);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.32);
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.10);
       white-space: nowrap;
       max-width: 100%;
     }
     .wp-sso-live-pill.is-fail {
-      background: rgba(239, 68, 68, 0.14);
+      background: rgba(239, 68, 68, 0.12);
       color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.36);
+      border-color: rgba(239, 68, 68, 0.30);
+      font-weight: 600;
     }
     .wp-sso-live-pill.is-stale {
-      background: rgba(245, 158, 11, 0.14);
+      background: rgba(245, 158, 11, 0.12);
       color: #fcd34d;
-      border-color: rgba(245, 158, 11, 0.34);
+      border-color: rgba(245, 158, 11, 0.28);
+      font-weight: 600;
     }
     .wp-sso-live-pill.is-unknown {
-      background: rgba(148, 163, 184, 0.12);
+      background: rgba(148, 163, 184, 0.10);
       color: #cbd5e1;
-      border-color: rgba(148, 163, 184, 0.26);
+      border-color: rgba(148, 163, 184, 0.22);
     }
     .wp-sso-live-pill.is-widget {
-      background: rgba(16, 185, 129, 0.12);
-      color: #a7f3d0;
-      border-color: rgba(16, 185, 129, 0.34);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.72);
+      border-color: rgba(255, 255, 255, 0.10);
     }
     .wp-sso-live-btn {
-      background: rgba(16, 185, 129, 0.10);
-      border: 1px solid rgba(16, 185, 129, 0.30);
-      color: #6ee7b7;
-      font-weight: 600;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      color: #cbd5e1;
+      font-weight: 500;
       border-radius: 8px;
       min-height: 32px;
       padding: 5px 11px;
@@ -1894,10 +1922,11 @@
       text-decoration: none;
       transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
-    .wp-sso-live-btn:hover {
-      background: rgba(16, 185, 129, 0.20);
-      border-color: rgba(16, 185, 129, 0.55);
-      color: #a7f3d0;
+    .wp-sso-live-btn:hover,
+    .wp-sso-live-btn:focus-visible {
+      background: rgba(52, 211, 153, 0.08);
+      border-color: rgba(52, 211, 153, 0.40);
+      color: #e2e8f0;
     }
     .wp-own-live-bar {
       display: flex;
@@ -1927,20 +1956,20 @@
     .wp-sso-badge-greviews {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 2px 7px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 600;
-      background: rgba(245, 158, 11, 0.12);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.32);
+      gap: 4px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.64);
       white-space: nowrap;
     }
     .wp-sso-badge-greviews svg.lucide {
       width: 11px;
       height: 11px;
-      color: #fbbf24;
+      color: #d99b43;
+      opacity: 0.85;
     }
     .wp-own-live-list.is-list {
       display: flex;
@@ -2031,6 +2060,8 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
+      white-space: normal;
+      margin-top: 1px;
     }
     .wp-widget-kind-pill {
       display: inline-flex;
@@ -2143,6 +2174,17 @@
     .wp-sso-filter-btn:hover {
       color: #ffffff;
       background: rgba(255, 255, 255, 0.06);
+    }
+    .wp-sso-filter-btn .acp-status-dot,
+    .wp-sso-filter-btn svg.lucide {
+      opacity: 0.55;
+      transition: opacity 0.14s ease;
+    }
+    .wp-sso-filter-btn:hover .acp-status-dot,
+    .wp-sso-filter-btn:hover svg.lucide,
+    .wp-sso-filter-btn.active .acp-status-dot,
+    .wp-sso-filter-btn.active svg.lucide {
+      opacity: 1;
     }
     .wp-sso-filter-btn.active {
       background: rgba(255, 255, 255, 0.12);
@@ -6814,12 +6856,6 @@
           var main = document.createElement("div");
           main.className = "wp-widget-main";
 
-          var dot = document.createElement("span");
-          dot.className = "acp-status-dot " + hm.dotClass;
-          dot.style.marginTop = "6px";
-          dot.title = hm.tooltip;
-          dot.setAttribute("aria-hidden", "true");
-
           var txtWrap = document.createElement("div");
           txtWrap.className = "wp-widget-text";
 
@@ -6831,31 +6867,31 @@
           if (w.label) {
             var lEl = document.createElement("div");
             lEl.className = "wp-widget-label";
-            lEl.textContent = w.label + (typeof w.latency_ms === "number" ? (" · " + w.latency_ms + " ms") : "");
+            lEl.textContent = w.label;
             txtWrap.appendChild(lEl);
           }
 
           var meta = document.createElement("div");
-          meta.className = "wp-widget-meta";
+          meta.className = "wp-widget-meta wp-sso-live-line" + (hm.pillClass && hm.pillClass !== "is-ok" ? (" " + hm.pillClass) : "");
+          meta.title = hm.tooltip;
 
-          var stPill = document.createElement("span");
-          stPill.className = "wp-sso-live-pill " + hm.pillClass;
-          stPill.title = hm.tooltip;
-          stPill.textContent = hm.shortLabel;
-          meta.appendChild(stPill);
+          var dot = document.createElement("span");
+          dot.className = "acp-status-dot " + hm.dotClass;
+          dot.setAttribute("aria-hidden", "true");
+          meta.appendChild(dot);
 
-          var kindPill = document.createElement("span");
-          kindPill.className = "wp-widget-kind-pill";
-          kindPill.textContent = (WP_WIDGET_KIND_META[w.kind] && WP_WIDGET_KIND_META[w.kind].badgeLabel) || w.kind;
-          meta.appendChild(kindPill);
-
-          var embedPill = document.createElement("span");
-          embedPill.className = "wp-widget-embed-pill " + (w.embedded_live ? "is-live" : "is-ready");
-          embedPill.textContent = w.embedded_live ? "Live eingebettet" : "Feed bereit";
-          meta.appendChild(embedPill);
+          var statusLabel = hm.shortLabel === "LIVE" ? "Live" : hm.shortLabel;
+          var kindLabel = (WP_WIDGET_KIND_META[w.kind] && WP_WIDGET_KIND_META[w.kind].badgeLabel) || w.kind;
+          var embedLabel = w.embedded_live ? "Eingebettet" : "Feed bereit";
+          var parts = [statusLabel, kindLabel, embedLabel];
+          if (typeof w.latency_ms === "number") {
+            parts.push(w.latency_ms + " ms");
+          }
+          var metaTxt = document.createElement("span");
+          metaTxt.textContent = parts.join(" · ");
+          meta.appendChild(metaTxt);
 
           txtWrap.appendChild(meta);
-          main.appendChild(dot);
           main.appendChild(txtWrap);
           row.appendChild(main);
 
@@ -7378,13 +7414,13 @@
               fLivePill.className = "wp-sso-live-pill " + fhm.pillClass;
               fLivePill.title = fhm.tooltip;
               fDot.className = "acp-status-dot " + fhm.dotClass;
-              fTxt.textContent = fhm.shortLabel + " · " + resolvedSite.live_domain + (fhm.tooltip && resolvedSite.live_health && typeof resolvedSite.live_health.latency_ms === "number" ? (" · " + resolvedSite.live_health.latency_ms + " ms") : "");
+              fTxt.textContent = (fhm.shortLabel === "LIVE" ? "Live" : fhm.shortLabel) + " · " + resolvedSite.live_domain + (fhm.tooltip && resolvedSite.live_health && typeof resolvedSite.live_health.latency_ms === "number" ? (" · " + resolvedSite.live_health.latency_ms + " ms") : "");
             } else {
               var fIsLanding = wpIsCareerLandingpage(resolvedSite);
               fLivePill.className = "wp-sso-live-pill is-widget";
               fLivePill.title = fIsLanding ? "Produktive Stellen-Landingpage" : "Produktives Stellen-Widget auf Kunden-Website";
               fDot.className = "acp-status-dot is-ok";
-              fTxt.textContent = "LIVE · " + (resolvedSite.live_label || (fIsLanding ? "Stellen-Landingpage" : "Stellen-Widget"));
+              fTxt.textContent = "Live · " + (resolvedSite.live_label || (fIsLanding ? "Stellen-Landingpage" : "Stellen-Widget"));
             }
             fLivePill.appendChild(fDot);
             fLivePill.appendChild(fTxt);
@@ -8304,30 +8340,32 @@
             privBadge.appendChild(privLbl);
             meta.appendChild(privBadge);
           }
+          topTrigger.appendChild(h3);
+          topTrigger.appendChild(meta);
+
           if (wpIsSiteLive(site)) {
-            var livePill = document.createElement("span");
+            var liveLine = document.createElement("span");
             var lDot = document.createElement("span");
             lDot.setAttribute("aria-hidden", "true");
             var lTxt = document.createElement("span");
             if (site.live_domain) {
               var hm = wpFormatLiveHealthMeta(site.live_health);
-              livePill.className = "wp-sso-live-pill " + hm.pillClass;
-              livePill.title = hm.tooltip;
+              liveLine.className = "wp-sso-live-line" + (hm.pillClass && hm.pillClass !== "is-ok" ? (" " + hm.pillClass) : "");
+              liveLine.title = hm.tooltip;
               lDot.className = "acp-status-dot " + hm.dotClass;
-              lTxt.textContent = hm.shortLabel + " · " + site.live_domain;
+              var calmLbl = hm.shortLabel === "LIVE" ? "Live" : hm.shortLabel;
+              lTxt.textContent = calmLbl + " · " + site.live_domain;
             } else {
               var rowIsLanding = wpIsCareerLandingpage(site);
-              livePill.className = "wp-sso-live-pill is-widget";
-              livePill.title = rowIsLanding ? "Produktive Stellen-Landingpage" : "Produktives Stellen-Widget auf Kunden-Website";
+              liveLine.className = "wp-sso-live-line";
+              liveLine.title = rowIsLanding ? "Produktive Stellen-Landingpage" : "Produktives Stellen-Widget auf Kunden-Website";
               lDot.className = "acp-status-dot is-ok";
-              lTxt.textContent = "LIVE · " + (site.live_label || (rowIsLanding ? "Stellen-Landingpage" : "Stellen-Widget"));
+              lTxt.textContent = "Live · " + (site.live_label || (rowIsLanding ? "Stellen-Landingpage" : "Stellen-Widget"));
             }
-            livePill.appendChild(lDot);
-            livePill.appendChild(lTxt);
-            meta.appendChild(livePill);
+            liveLine.appendChild(lDot);
+            liveLine.appendChild(lTxt);
+            topTrigger.appendChild(liveLine);
           }
-          topTrigger.appendChild(h3);
-          topTrigger.appendChild(meta);
 
           if (site.variant_note) {
             var notePrev = document.createElement("span");
