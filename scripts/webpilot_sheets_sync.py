@@ -650,6 +650,207 @@ def _enrich_pricing_dict(base: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
+def _find_primary_preview_dir(clean_slug: str) -> Optional[Path]:
+    """Findet den aussagekraeftigsten lokalen Vorschau-Ordner fuer die Score-Messung."""
+    base_dir = Path("/home/brainuser/workspaces/mxs-embed")
+    c_slug = re.sub(r"-(?:vollversion|vv|v1|v2|original|modern)$", "", (clean_slug or "").strip().lower().replace("preview-", ""))
+    if not c_slug:
+        return None
+    for cand in (
+        f"preview-{c_slug}-modern",
+        f"preview-{c_slug}",
+        f"preview-{c_slug}-original",
+        f"preview-{c_slug}-v2",
+    ):
+        d = base_dir / cand
+        if d.is_dir():
+            return d
+    return None
+
+
+def _parse_chf_amount(val: str) -> int:
+    m = re.search(r"(\d[\d']*)", str(val or ""))
+    return int(m.group(1).replace("'", "")) if m else 0
+
+
+def calculate_site_complexity_score(
+    slug: str,
+    company_name: str = "",
+    summary: str = "",
+    site_dir: Optional[Path] = None,
+) -> Optional[Dict[str, Any]]:
+    """
+    Deterministische 4-Dimensionen-Bewertung (v2) auf Basis realer Ordner-Metriken:
+    - D1 (max 3.2): Seiten- & Textumfang (inkl. virtueller Team-Strukturen bei team-update.html)
+    - D2 (max 1.8): Real genutzte Bilder (ohne og/data) & PDFs (lokal + verlinkt)
+    - D3 (max 2.5): Formulare/Smart-Wizard, FAQs, interaktive Module & Team-Onboarding-Engine
+    - D4 (max 2.5): Betriebs- & Branchenkomplexitaet (Multi-Domain, Teams, Industrie, Mehrsparten)
+    """
+    c_slug = re.sub(r"-(?:vollversion|vv|v1|v2|original|modern)$", "", (slug or "").strip().lower().replace("preview-", ""))
+    d = site_dir or _find_primary_preview_dir(c_slug)
+    if not d or not d.is_dir():
+        return None
+
+    htmls = [
+        f for f in sorted(d.rglob("*.html"))
+        if f.name not in ("cockpit.html", "404.html", "onboarding.html") and "demos/" not in str(f)
+    ]
+    if not htmls:
+        return None
+
+    try:
+        from bs4 import BeautifulSoup
+    except ImportError:
+        BeautifulSoup = None  # type: ignore
+
+    words = 0
+    forms = 0
+    details_cnt = 0
+    has_wizard = False
+    has_interactive = (d / "seasonal-stoerer.json").is_file()
+    ext_pdfs: set[str] = set()
+    used_imgs: set[str] = set()
+
+    for f in htmls:
+        raw = f.read_text(encoding="utf-8", errors="ignore")
+        ext_pdfs.update(re.findall(r'https?://[^"\'\s>]+\.pdf', raw, re.I))
+        low_raw = raw.lower()
+        if "wizard-step" in raw or "wpgostep" in low_raw or "smart-anfrage" in low_raw or "step-2" in low_raw:
+            has_wizard = True
+        if any(k in low_raw for k in ("data-ref-filter", "pano-btn", "rechner", "berater", "finder", "range", "tab-btn", "filter-btn")):
+            has_interactive = True
+        if BeautifulSoup is not None:
+            soup = BeautifulSoup(raw, "html.parser")
+            forms += len(soup.find_all("form"))
+            details_cnt += len(soup.find_all("details"))
+            for img in soup.find_all("img"):
+                src = (img.get("src") or "").split("?")[0].strip()
+                if src and not src.startswith("data:") and "/og/" not in src:
+                    used_imgs.add(src)
+            for tag in soup.find_all(["script", "style", "noscript"]):
+                tag.decompose()
+            words += len(soup.get_text(" ", strip=True).split())
+        else:
+            forms += len(re.findall(r"<form\b", low_raw))
+            details_cnt += len(re.findall(r"<details\b", low_raw))
+            for src in re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', raw, re.I):
+                s_clean = src.split("?")[0].strip()
+                if s_clean and not s_clean.startswith("data:") and "/og/" not in s_clean:
+                    used_imgs.add(s_clean)
+            stripped = re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", raw, flags=re.S | re.I)
+            words += len(stripped.split())
+
+    local_pdfs = list(d.rglob("*.pdf"))
+    total_pdfs = len(local_pdfs) + len(ext_pdfs)
+    has_team_update = (d / "team-update.html").is_file()
+    ctx = f"{c_slug} {company_name} {summary}".lower()
+    teams_m = re.search(r"(\d+)\s*teams", ctx)
+    n_teams = int(teams_m.group(1)) if teams_m else 0
+
+    n_pg = len(htmls)
+    eff_pg = n_pg + (n_teams * 0.45 if has_team_update else 0.0)
+    d1_pg = min(2.7, 0.45 + (eff_pg ** 0.62) * 0.48)
+    d1_words = min(0.5, (words / 6000.0) * 0.5)
+    d1 = min(3.2, d1_pg + d1_words)
+
+    n_img = len(used_imgs)
+    d2_img = min(1.0, (n_img / 45.0) * 1.0)
+    d2_pdf = min(0.8, (total_pdfs ** 0.55) * 0.095) if total_pdfs > 0 else 0.0
+    d2 = min(1.8, d2_img + d2_pdf)
+
+    d3 = 0.0
+    if has_wizard or forms >= 2:
+        d3 += 0.8
+    elif forms == 1:
+        d3 += 0.4
+    if details_cnt >= 3:
+        d3 += 0.25
+    if has_interactive:
+        d3 += 0.35
+    if has_team_update:
+        d3 += 1.4
+    d3 = min(2.5, d3)
+
+    if any(k in ctx for k in ("3 domains", "multi-domain")) or n_teams >= 25:
+        d4 = 2.5
+    elif has_team_update or any(k in ctx for k in ("präzisionsgetriebe", "industrie", "antriebstechnik", "getriebebau")):
+        d4 = 2.3
+    elif any(k in ctx for k in ("45 mitarbeitende", "11 dienstleistungen", "5 sparten", "24h-pikett", "24h-notfall", "schlossrued", "elektro-fachbetrieb", "photovoltaik")):
+        d4 = 1.8
+    elif any(k in ctx for k in ("fusspflege", "hundeschule", "therapie", "coaching", "praxis", "textil", "herzensarbeit", "innere stärke", "holz-susi")):
+        d4 = 0.85
+    else:
+        d4 = 1.3
+
+    score = round(min(10.0, max(1.5, d1 + d2 + d3 + d4)), 1)
+    formel_chf = max(1200, int(round((score * 450) / 50.0) * 50))
+    if score < 3.6:
+        rec_chf = max(1200, int(round((score * 420) / 100.0) * 100))
+    elif score < 6.0:
+        rec_chf = max(1500, int(round((score * 465) / 100.0) * 100))
+    else:
+        rec_chf = max(2900, int(round((score * 490) / 100.0) * 100))
+
+    fmt_chf = lambda n: f"CHF {n:,}.—".replace(",", "'")
+    rationale = (
+        f"Automatischer Umfangs-Score {score:.1f}/10.0 auf Basis von {n_pg} Seiten, {n_img} eingesetzten Bildern"
+        + (f", {total_pdfs} PDFs" if total_pdfs else "")
+        + (f" und {forms} Formularen" if forms else "")
+        + (" inkl. Team-Onboarding-Engine" if has_team_update else "")
+        + " auf FastSite Swiss Edge inkl. Studio Cockpit."
+    )
+    out = _enrich_pricing_dict({
+        "complexity_score": f"{score:.1f} / 10.0",
+        "pricing_formula_chf": fmt_chf(formel_chf),
+        "pricing_recommended_chf": fmt_chf(rec_chf),
+        "pricing_rationale": rationale,
+    })
+    out["score_num"] = score
+    out["formula_num"] = formel_chf
+    out["recommended_num"] = rec_chf
+    out["metrics"] = {
+        "folder": d.name,
+        "pages": n_pg,
+        "used_images": n_img,
+        "pdfs": total_pdfs,
+        "words": words,
+        "forms": forms,
+        "faqs": details_cnt,
+        "has_team_update": has_team_update,
+        "d1": round(d1, 2),
+        "d2": round(d2, 2),
+        "d3": round(d3, 2),
+        "d4": round(d4, 2),
+    }
+    return out
+
+
+def build_score_comparison_report() -> Dict[str, Any]:
+    """Erstellt einen reinen Read-Only-Vorher/Nachher-Vergleich ueber alle SEED_PROJECTS."""
+    rows: List[Dict[str, Any]] = []
+    for item in SEED_PROJECTS:
+        ctx = f"{item.get('company', '')} {item.get('branch_context', '')} {item.get('pricing_rationale', '')}"
+        calc = calculate_site_complexity_score(item["slug"], item.get("company", ""), ctx)
+        old_rec = _parse_chf_amount(item.get("pricing_recommended_chf", ""))
+        old_form = _parse_chf_amount(item.get("pricing_formula_chf", ""))
+        new_rec = calc["recommended_num"] if calc else old_rec
+        rows.append({
+            "slug": item["slug"],
+            "company": item.get("company", ""),
+            "partner": item.get("partner", ""),
+            "old_score": item.get("complexity_score", ""),
+            "old_formula_chf": item.get("pricing_formula_chf", ""),
+            "old_recommended_chf": item.get("pricing_recommended_chf", ""),
+            "new_score": calc["complexity_score"] if calc else item.get("complexity_score", ""),
+            "new_formula_chf": calc["pricing_formula_chf"] if calc else item.get("pricing_formula_chf", ""),
+            "new_recommended_chf": calc["pricing_recommended_chf"] if calc else item.get("pricing_recommended_chf", ""),
+            "delta_chf": new_rec - old_rec,
+            "old_formula_num": old_form,
+            "metrics": calc["metrics"] if calc else {},
+        })
+    return {"ok": True, "count": len(rows), "projects": rows}
+
+
 def estimate_project_pricing(slug: str, company_name: str = "", summary: str = "") -> Dict[str, Any]:
     """Berechnet 2-stufige Preisempfehlung + 2-Wege-Offerten-Modell (Einmalig vs. 1. Jahr / ab 2. Jahr Monats-Offerte)."""
     clean_slug = re.sub(r"-(?:vollversion|vv|v1|v2|original|modern)$", "", (slug or "").strip().lower().replace("preview-", ""))
@@ -661,6 +862,10 @@ def estimate_project_pricing(slug: str, company_name: str = "", summary: str = "
                 "pricing_recommended_chf": item["pricing_recommended_chf"],
                 "pricing_rationale": item["pricing_rationale"],
             })
+
+    measured = calculate_site_complexity_score(clean_slug, company_name, summary)
+    if measured is not None:
+        return measured
 
     text_blob = f"{clean_slug} {company_name} {summary}".lower()
     if any(k in text_blob for k in ("fc ", "sc ", "fussball", "verein", "club", "teams", "junioren")):
@@ -2546,6 +2751,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="FastSite Google Sheets Sync (2-Tab)")
     parser.add_argument("--init", action="store_true", help="Initialisiert & befuellt beide Google Sheets (Jenny + David Master)")
     parser.add_argument("--verify", action="store_true", help="Prueft beide Tabs (Offerten + Link-Zentrale), Tab-Reihenfolge & Public Access")
+    parser.add_argument("--score-report", action="store_true", help="Read-Only Vorher/Nachher-Scoring-Vergleich ueber alle SEED_PROJECTS")
     parser.add_argument("--upsert", action="store_true", help="Fuegt eine Zeile ein oder aktualisiert sie")
     parser.add_argument("--export-backup", action="store_true", help="Exportiert vollstaendige JSON-Dumps (FORMULA) in --out-dir")
     parser.add_argument("--out-dir", type=str, default="", help="Zielverzeichnis fuer --export-backup")
@@ -2577,6 +2783,8 @@ if __name__ == "__main__":
         print(json.dumps(restore_sheet_backup(args.sheet, args.backup_file), indent=2, ensure_ascii=False))
     elif args.init:
         print(json.dumps(init_and_seed_sheet(), indent=2, ensure_ascii=False))
+    elif args.score_report:
+        print(json.dumps(build_score_comparison_report(), indent=2, ensure_ascii=False))
     elif args.verify:
         res = verify_sheet()
         print(json.dumps(res, indent=2, ensure_ascii=False))
