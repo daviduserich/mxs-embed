@@ -1059,21 +1059,38 @@
       border: 1px solid #334155;
       border-left: 4px solid #e30613;
       border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 12.5px;
-      line-height: 1.45;
-      max-width: 320px;
+      padding: 9px 13px;
+      font-size: 12px;
+      line-height: 1.4;
+      max-width: 300px;
       box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+    }
+    .preview-capi-pill.is-collapsed #preview-capi-status,
+    .preview-capi-pill.is-collapsed #preview-capi-list {
+      display: none;
+    }
+    .preview-capi-pill.is-collapsed {
+      padding: 7px 11px;
     }
     .preview-capi-pill-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       font-family: "Plus Jakarta Sans", sans-serif;
       font-weight: 700;
-      margin-bottom: 4px;
       color: #ffffff;
+      cursor: pointer;
+    }
+    .preview-capi-pill:not(.is-collapsed) .preview-capi-pill-head {
+      margin-bottom: 4px;
+    }
+    @media (max-width: 768px) {
+      .preview-capi-pill {
+        right: 10px;
+        bottom: 10px;
+        max-width: calc(100vw - 20px);
+      }
     }
     .preview-capi-pill-close {
       appearance: none;
@@ -2798,13 +2815,19 @@
   </footer>
 
   <aside class="preview-capi-pill" id="preview-capi-pill" aria-live="polite">
-    <div class="preview-capi-pill-head">
-      <span>Vorschau v2 · Signal-Log (nur lokal)</span>
-      <button type="button" class="preview-capi-pill-close" aria-label="Signal-Log schliessen" onclick="document.getElementById('preview-capi-pill').style.display='none'">×</button>
+    <div class="preview-capi-pill-head" onclick="document.getElementById('preview-capi-pill').classList.toggle('is-collapsed')">
+      <span id="preview-capi-title">Vorschau v2 · Signal-Log (0)</span>
+      <button type="button" class="preview-capi-pill-close" aria-label="Signal-Log ein-/ausklappen" onclick="event.stopPropagation();document.getElementById('preview-capi-pill').classList.toggle('is-collapsed')">▾</button>
     </div>
     <div id="preview-capi-status">Warte auf Qualitäts-Signal (15 Sek. + 35 % Scroll, Video oder Quiz) …</div>
     <ul id="preview-capi-list"></ul>
   </aside>
+  <script>
+    if (window.innerWidth <= 768) {
+      var pEl = document.getElementById("preview-capi-pill");
+      if (pEl) pEl.classList.add("is-collapsed");
+    }
+  </script>
 
   <script>
     // =========================================================================
@@ -3166,6 +3189,7 @@
     function logPreviewSignal(eventName, detail) {
       const list = document.getElementById("preview-capi-list");
       const status = document.getElementById("preview-capi-status");
+      const titleEl = document.getElementById("preview-capi-title");
       if (status && eventName === "ViewContent") {
         status.textContent = "Qualitäts-ViewContent aktiv (COTRA Page#02 Äquivalent)!";
       }
@@ -3174,6 +3198,10 @@
       const now = new Date().toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       li.textContent = now + " · " + eventName + (detail ? " (" + detail + ")" : "");
       list.appendChild(li);
+      if (titleEl) {
+        const hasVc = Array.from(list.children).some(function (x) { return x.textContent.indexOf("ViewContent") !== -1; });
+        titleEl.textContent = "Signal-Log (" + list.children.length + ")" + (hasVc ? " · VC aktiv" : " · tippen");
+      }
     }
 
     function emitMetaEvent(eventName, options) {
