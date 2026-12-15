@@ -12631,7 +12631,7 @@ function acpBootstrapAuthSession() {
       if (typeof window.wpRenderArchivedVariantBanner === "function") {
         window.wpRenderArchivedVariantBanner(matchedSite, me.sites || [], me);
       }
-      if (matchedSite && matchedSite.effective_mode === "light" && (matchedSite.effective_role === "client_owner" || matchedSite.effective_role === "client_staff")) {
+      if (matchedSite && matchedSite.effective_mode === "light" && (matchedSite.effective_role === "client_owner" || matchedSite.effective_role === "client_staff" || matchedSite.effective_role === "agency_staff")) {
         window.WP_SERVER_ENFORCED_MODE = "light";
         window.ACP_COCKPIT_LIGHT_MODE = true;
         if (typeof acpCloseImagesModal === "function" && acpImagesModalOpen) acpCloseImagesModal();

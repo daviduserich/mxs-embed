@@ -1564,9 +1564,60 @@
       gap: 8px;
       align-items: stretch;
     }
+    .wp-team-form-grid.is-staff-invite {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    }
+    .wp-team-invite-perms {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+    }
+    .wp-team-invite-perms.hidden {
+      display: none;
+    }
+    .wp-team-invite-head {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.01em;
+    }
+    .wp-team-invite-sub {
+      font-size: 12px;
+      line-height: 1.45;
+      color: #94a3b8;
+      margin: 2px 0 0 24px;
+    }
+    .wp-team-invite-sites-scroll {
+      max-height: 185px;
+      overflow-y: auto;
+    }
+    .wp-team-invite-warn {
+      font-size: 12px;
+      line-height: 1.45;
+      color: #fbbf24;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      background: rgba(251, 191, 36, 0.08);
+    }
+    .wp-team-form-grid.is-staff-invite .wp-team-invite-submit {
+      grid-column: 1 / -1;
+      justify-self: end;
+      min-width: 160px;
+    }
     @media (max-width: 640px) {
-      .wp-team-form-grid {
+      .wp-team-form-grid,
+      .wp-team-form-grid.is-staff-invite {
         grid-template-columns: 1fr;
+      }
+      .wp-team-form-grid.is-staff-invite .wp-team-invite-submit {
+        justify-self: stretch;
+        width: 100%;
       }
     }
 
@@ -8540,6 +8591,99 @@
       var wpTeamModalState = { scope: "site", siteSlug: "", agencyId: "" };
       var wpTeamLoadSeq = 0;
       var wpTeamAbortController = null;
+      var wpTeamAgencySitesCache = [];
+      var wpTeamInviteDraft = {
+        scope: "selected",
+        selectedSet: new Set(),
+        canCreateJobs: false,
+        cockpitModeLock: "light"
+      };
+
+      function resetPartnerTeamInviteDraft() {
+        wpTeamInviteDraft.scope = "selected";
+        wpTeamInviteDraft.selectedSet.clear();
+        wpTeamInviteDraft.canCreateJobs = false;
+        wpTeamInviteDraft.cockpitModeLock = "light";
+      }
+
+      function syncPartnerTeamInvitePermsBox() {
+        var form = document.getElementById("wpTeamInviteForm");
+        var roleSel = document.getElementById("wpTeamInviteRole");
+        var box = document.getElementById("wpTeamInvitePermsBox");
+        var radSel = document.getElementById("wpInviteScopeSel");
+        var radAll = document.getElementById("wpInviteScopeAll");
+        var sitesBox = document.getElementById("wpTeamInviteSitesBox");
+        var privWarn = document.getElementById("wpTeamInvitePrivWarn");
+        var lightChk = document.getElementById("wpInviteLightChk");
+        var jobsChk = document.getElementById("wpInviteJobsChk");
+        if (!form || !roleSel || !box) return;
+
+        var isAgencyStaffInvite = (wpTeamModalState.scope === "agency" && roleSel.value === "agency_staff");
+        form.classList.toggle("is-staff-invite", isAgencyStaffInvite);
+        box.classList.toggle("hidden", !isAgencyStaffInvite);
+        if (!isAgencyStaffInvite) return;
+
+        if (radSel) radSel.checked = (wpTeamInviteDraft.scope !== "all");
+        if (radAll) radAll.checked = (wpTeamInviteDraft.scope === "all");
+        if (lightChk) lightChk.checked = (wpTeamInviteDraft.cockpitModeLock !== "full");
+        if (jobsChk) jobsChk.checked = Boolean(wpTeamInviteDraft.canCreateJobs);
+
+        if (!sitesBox) return;
+        sitesBox.classList.toggle("hidden", wpTeamInviteDraft.scope === "all");
+        sitesBox.textContent = "";
+
+        var siteList = Array.isArray(wpTeamAgencySitesCache) ? wpTeamAgencySitesCache : [];
+        if (!siteList.length) {
+          var noMsg = document.createElement("div");
+          noMsg.style.cssText = "font-size:12px;color:#fbbf24;padding:4px;";
+          noMsg.textContent = "Noch keine Websites in dieser Agentur vorhanden. Wähle «Alle freigegebenen Websites» oder lege zuerst eine Website an.";
+          sitesBox.appendChild(noMsg);
+        } else {
+          siteList.forEach(function (st) {
+            var stLbl = document.createElement("label");
+            stLbl.className = "wp-team-site-check";
+            var stLeft = document.createElement("span");
+            stLeft.className = "wp-team-site-check-left";
+            var stChk = document.createElement("input");
+            stChk.type = "checkbox";
+            stChk.value = st.slug;
+            stChk.checked = wpTeamInviteDraft.selectedSet.has(st.slug);
+            stChk.addEventListener("change", function () {
+              if (stChk.checked) {
+                wpTeamInviteDraft.selectedSet.add(st.slug);
+              } else {
+                wpTeamInviteDraft.selectedSet.delete(st.slug);
+              }
+              updateInvitePrivWarn();
+            });
+            var stTxt = document.createElement("span");
+            stTxt.textContent = (st.display_name || st.slug) + " (" + st.slug + ")";
+            stLeft.appendChild(stChk);
+            stLeft.appendChild(stTxt);
+            stLbl.appendChild(stLeft);
+            if (st.staff_visible === false) {
+              var pHint = document.createElement("span");
+              pHint.className = "wp-sso-badge-private";
+              pHint.textContent = "Privat · gesperrt";
+              stLbl.appendChild(pHint);
+            }
+            sitesBox.appendChild(stLbl);
+          });
+        }
+
+        function updateInvitePrivWarn() {
+          if (!privWarn) return;
+          if (wpTeamInviteDraft.scope === "all") {
+            privWarn.classList.add("hidden");
+            return;
+          }
+          var hasPrivateSelected = siteList.some(function (st) {
+            return st.staff_visible === false && wpTeamInviteDraft.selectedSet.has(st.slug);
+          });
+          privWarn.classList.toggle("hidden", !hasPrivateSelected);
+        }
+        updateInvitePrivWarn();
+      }
 
       function ensurePartnerTeamModalDom() {
         var existing = document.getElementById("wpPartnerTeamOverlay");
@@ -8630,12 +8774,116 @@
         var roleSel = document.createElement("select");
         roleSel.id = "wpTeamInviteRole";
         roleSel.className = "wp-team-select";
+
+        var invPermsBox = document.createElement("div");
+        invPermsBox.id = "wpTeamInvitePermsBox";
+        invPermsBox.className = "wp-team-invite-perms hidden";
+
+        var invPermsHead = document.createElement("div");
+        invPermsHead.className = "wp-team-invite-head";
+        invPermsHead.textContent = "Rechte vor der Einladung festlegen (Agentur-Mitarbeiter)";
+        invPermsBox.appendChild(invPermsHead);
+
+        var invScopeTitle = document.createElement("div");
+        invScopeTitle.style.cssText = "font-size:12px;font-weight:600;color:#94a3b8;";
+        invScopeTitle.textContent = "Website-Zugriff:";
+        invPermsBox.appendChild(invScopeTitle);
+
+        var invScopeRadios = document.createElement("div");
+        invScopeRadios.className = "wp-team-scope-radios";
+
+        var invLblSel = document.createElement("label");
+        invLblSel.className = "wp-team-scope-opt";
+        var invRadSel = document.createElement("input");
+        invRadSel.type = "radio";
+        invRadSel.id = "wpInviteScopeSel";
+        invRadSel.name = "wpInviteSiteScope";
+        invRadSel.value = "selected";
+        invRadSel.checked = true;
+        invLblSel.appendChild(invRadSel);
+        invLblSel.appendChild(document.createTextNode("Nur ausgewählte Websites"));
+
+        var invLblAll = document.createElement("label");
+        invLblAll.className = "wp-team-scope-opt";
+        var invRadAll = document.createElement("input");
+        invRadAll.type = "radio";
+        invRadAll.id = "wpInviteScopeAll";
+        invRadAll.name = "wpInviteSiteScope";
+        invRadAll.value = "all";
+        invLblAll.appendChild(invRadAll);
+        invLblAll.appendChild(document.createTextNode("Alle freigegebenen Websites"));
+
+        invScopeRadios.appendChild(invLblSel);
+        invScopeRadios.appendChild(invLblAll);
+        invPermsBox.appendChild(invScopeRadios);
+
+        var invSitesBox = document.createElement("div");
+        invSitesBox.id = "wpTeamInviteSitesBox";
+        invSitesBox.className = "wp-team-sites-box wp-team-invite-sites-scroll";
+        invPermsBox.appendChild(invSitesBox);
+
+        var invPrivWarn = document.createElement("div");
+        invPrivWarn.id = "wpTeamInvitePrivWarn";
+        invPrivWarn.className = "wp-team-invite-warn hidden";
+        invPrivWarn.textContent = "Hinweis: Mindestens eine gewählte Website ist aktuell privat und für Mitarbeiter ausgeblendet.";
+        invPermsBox.appendChild(invPrivWarn);
+
+        var invLightWrap = document.createElement("div");
+        var invLightLbl = document.createElement("label");
+        invLightLbl.className = "wp-gr-modal-toggle";
+        var invLightChk = document.createElement("input");
+        invLightChk.type = "checkbox";
+        invLightChk.id = "wpInviteLightChk";
+        invLightChk.checked = true;
+        invLightLbl.appendChild(invLightChk);
+        invLightLbl.appendChild(document.createTextNode("Nur Content-Bearbeitung (Light-Modus)"));
+        var invLightSub = document.createElement("div");
+        invLightSub.className = "wp-team-invite-sub";
+        invLightSub.textContent = "Darf nur Texte und Inhalte bearbeiten (Design, Struktur und Historie bleiben gesperrt).";
+        invLightWrap.appendChild(invLightLbl);
+        invLightWrap.appendChild(invLightSub);
+        invPermsBox.appendChild(invLightWrap);
+
+        var invJobsLbl = document.createElement("label");
+        invJobsLbl.className = "wp-gr-modal-toggle";
+        var invJobsChk = document.createElement("input");
+        invJobsChk.type = "checkbox";
+        invJobsChk.id = "wpInviteJobsChk";
+        invJobsChk.checked = false;
+        invJobsLbl.appendChild(invJobsChk);
+        invJobsLbl.appendChild(document.createTextNode("Darf neue Webseiten-Aufträge einreichen"));
+        invPermsBox.appendChild(invJobsLbl);
+
+        roleSel.addEventListener("change", function () {
+          syncPartnerTeamInvitePermsBox();
+        });
+        invRadSel.addEventListener("change", function () {
+          if (invRadSel.checked) {
+            wpTeamInviteDraft.scope = "selected";
+            syncPartnerTeamInvitePermsBox();
+          }
+        });
+        invRadAll.addEventListener("change", function () {
+          if (invRadAll.checked) {
+            wpTeamInviteDraft.scope = "all";
+            syncPartnerTeamInvitePermsBox();
+          }
+        });
+        invLightChk.addEventListener("change", function () {
+          wpTeamInviteDraft.cockpitModeLock = invLightChk.checked ? "light" : "full";
+        });
+        invJobsChk.addEventListener("change", function () {
+          wpTeamInviteDraft.canCreateJobs = Boolean(invJobsChk.checked);
+        });
+
         var subBtn = document.createElement("button");
+        subBtn.id = "wpTeamInviteSubmit";
         subBtn.type = "submit";
-        subBtn.className = "btn btn-primary btn-sm";
+        subBtn.className = "btn btn-primary btn-sm wp-team-invite-submit";
         subBtn.textContent = "Einladen";
         form.appendChild(emailIn);
         form.appendChild(roleSel);
+        form.appendChild(invPermsBox);
         form.appendChild(subBtn);
         modal.appendChild(form);
 
@@ -8656,25 +8904,54 @@
           var emailVal = emailIn.value.trim();
           var roleVal = roleSel.value;
           if (!emailVal || !roleVal) return;
+          var submitSeq = wpTeamLoadSeq;
+          var targetScope = wpTeamModalState.scope;
+          var targetAgencyId = wpTeamModalState.agencyId;
+          var targetSiteSlug = wpTeamModalState.siteSlug;
+
+          var payload = { email: emailVal, role: roleVal, scope: targetScope };
+          if (targetScope === "site") payload.site_slug = targetSiteSlug;
+          if (targetScope === "agency") {
+            payload.agency_id = targetAgencyId;
+            if (roleVal === "agency_staff") {
+              var nextScope = wpTeamInviteDraft.scope === "all" ? "all" : "selected";
+              var nextSlugs = nextScope === "selected" ? Array.from(wpTeamInviteDraft.selectedSet) : [];
+              if (nextScope === "selected" && !nextSlugs.length) {
+                showBanner(statusBox, "Bitte mindestens eine Website für diesen Agentur-Mitarbeiter auswählen.", false);
+                return;
+              }
+              payload.site_access_scope = nextScope;
+              payload.allowed_site_slugs = nextSlugs;
+              payload.cockpit_mode_lock = wpTeamInviteDraft.cockpitModeLock === "full" ? "full" : "light";
+              payload.can_create_jobs = Boolean(wpTeamInviteDraft.canCreateJobs);
+            }
+          }
+
           subBtn.disabled = true;
           hideBanner(statusBox);
           try {
-            var payload = { email: emailVal, role: roleVal, scope: wpTeamModalState.scope };
-            if (wpTeamModalState.scope === "site") payload.site_slug = wpTeamModalState.siteSlug;
-            if (wpTeamModalState.scope === "agency") payload.agency_id = wpTeamModalState.agencyId;
             var res = await apiCall("/api/auth/team/invite", {
               method: "POST",
               body: JSON.stringify(payload)
             });
+            if (submitSeq !== wpTeamLoadSeq || targetScope !== wpTeamModalState.scope || targetAgencyId !== wpTeamModalState.agencyId) {
+              return;
+            }
             if (res.status === 201 && res.data && res.data.ok) {
               emailIn.value = "";
+              resetPartnerTeamInviteDraft();
+              syncPartnerTeamInvitePermsBox();
               showBanner(statusBox, res.data.message || "Zugang freigegeben.", true);
               await loadPartnerTeamMembers();
             } else {
               showBanner(statusBox, (res.data && res.data.error) || "Einladung fehlgeschlagen.", false);
             }
+          } catch (err) {
+            if (submitSeq === wpTeamLoadSeq && targetScope === wpTeamModalState.scope && targetAgencyId === wpTeamModalState.agencyId) {
+              showBanner(statusBox, "Netzwerkfehler beim Einladen. Bitte erneut versuchen.", false);
+            }
           } finally {
-            subBtn.disabled = false;
+            if (subBtn.isConnected) subBtn.disabled = false;
           }
         });
 
@@ -8708,6 +8985,7 @@
           b.textContent = t.label;
           b.addEventListener("click", function () {
             wpTeamModalState.scope = t.id;
+            resetPartnerTeamInviteDraft();
             renderPartnerTeamScopeControls();
             loadPartnerTeamMembers();
           });
@@ -8719,6 +8997,7 @@
           var agList = Array.isArray(me.agencies) ? me.agencies : [];
           if (!wpTeamModalState.agencyId && agList.length) wpTeamModalState.agencyId = agList[0].id;
           var agSel = document.createElement("select");
+          agSel.id = "wpTeamAgencySelect";
           agSel.className = "wp-team-select";
           agList.forEach(function (ag) {
             var opt = document.createElement("option");
@@ -8729,6 +9008,8 @@
           });
           agSel.addEventListener("change", function () {
             wpTeamModalState.agencyId = agSel.value;
+            resetPartnerTeamInviteDraft();
+            syncPartnerTeamInvitePermsBox();
             loadPartnerTeamMembers();
           });
           targetWrap.appendChild(agSel);
@@ -8835,6 +9116,8 @@
           return;
         }
         var d = res.data;
+        wpTeamAgencySitesCache = Array.isArray(d.agency_sites) ? d.agency_sites : [];
+        var prevRoleVal = roleSel.value;
         roleSel.textContent = "";
         (d.allowed_roles || []).forEach(function (r) {
           var opt = document.createElement("option");
@@ -8842,6 +9125,10 @@
           opt.textContent = WP_ROLE_LABELS[r] || r;
           roleSel.appendChild(opt);
         });
+        if (prevRoleVal && (d.allowed_roles || []).indexOf(prevRoleVal) !== -1) {
+          roleSel.value = prevRoleVal;
+        }
+        syncPartnerTeamInvitePermsBox();
 
         if (wpTeamModalState.scope === "site" && d.can_change_site_mode) {
           modeWrap.textContent = "";
@@ -9130,8 +9417,13 @@
             cSites.textContent = m.site_access_scope === "selected"
               ? ("Websites: " + selCnt + " ausgewählt")
               : "Websites: Alle freigegebenen";
+            var isLightLock = (m.cockpit_mode_lock === "light");
+            var cMode = document.createElement("span");
+            cMode.className = "wp-team-perm-chip" + (isLightLock ? " is-on" : "");
+            cMode.textContent = isLightLock ? "Modus: Nur Content (Light)" : "Modus: Voll-Cockpit";
             chips.appendChild(cJobs);
             chips.appendChild(cSites);
+            chips.appendChild(cMode);
             info.appendChild(chips);
           }
 
@@ -9159,6 +9451,15 @@
             jobsChkLbl.appendChild(jobsChk);
             jobsChkLbl.appendChild(document.createTextNode("Darf neue Webseiten-Aufträge einreichen"));
             permEditorEl.appendChild(jobsChkLbl);
+
+            var lightChkLbl = document.createElement("label");
+            lightChkLbl.className = "wp-gr-modal-toggle";
+            var lightChk = document.createElement("input");
+            lightChk.type = "checkbox";
+            lightChk.checked = (m.cockpit_mode_lock === "light");
+            lightChkLbl.appendChild(lightChk);
+            lightChkLbl.appendChild(document.createTextNode("Nur Content-Bearbeitung (Light-Modus)"));
+            permEditorEl.appendChild(lightChkLbl);
 
             var scopeTitle = document.createElement("div");
             scopeTitle.style.cssText = "font-size:12px;font-weight:600;color:#94a3b8;margin-top:2px;";
@@ -9261,7 +9562,8 @@
                     membership_id: m.id,
                     can_create_jobs: Boolean(jobsChk.checked),
                     site_access_scope: nextScope,
-                    allowed_site_slugs: nextSlugs
+                    allowed_site_slugs: nextSlugs,
+                    cockpit_mode_lock: lightChk.checked ? "light" : "full"
                   })
                 });
                 if (pr.status === 200 && pr.data && pr.data.ok) {
@@ -9337,8 +9639,10 @@
         if (o.scope) wpTeamModalState.scope = o.scope;
         if (o.siteSlug) wpTeamModalState.siteSlug = o.siteSlug;
         if (o.agencyId) wpTeamModalState.agencyId = o.agencyId;
+        resetPartnerTeamInviteDraft();
         overlay.classList.remove("hidden");
         renderPartnerTeamScopeControls();
+        syncPartnerTeamInvitePermsBox();
         await loadPartnerTeamMembers();
       }
 
