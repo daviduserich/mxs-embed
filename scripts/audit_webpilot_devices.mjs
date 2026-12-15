@@ -765,6 +765,42 @@ async function main() {
           latency_ms: 82,
           checked_at: '2026-12-13T10:00:00Z'
         }
+      },
+      {
+        slug: 'hiltbrand',
+        display_name: 'Hiltbrand Gebäudehüllen AG',
+        agency_id: '5dd1c1de-4386-4a8c-9a21-c2e58c388999',
+        agency_name: 'Magnet-XS',
+        agency_slug: 'magnet-xs',
+        cockpit_mode: 'full',
+        effective_mode: 'full',
+        effective_role: 'platform_owner',
+        google_reviews_enabled: false,
+        variant_group: 'hiltbrand',
+        variant_status: 'alternative',
+        live_domain: null,
+        live_kind: 'widget',
+        live_label: 'Stellen-Widget',
+        live_url: 'https://dachdecker-berneroberland.ch/jobs/',
+        live_health: null
+      },
+      {
+        slug: 'cotra',
+        display_name: 'COTRA Autotransport AG',
+        agency_id: '5dd1c1de-4386-4a8c-9a21-c2e58c388999',
+        agency_name: 'Magnet-XS',
+        agency_slug: 'magnet-xs',
+        cockpit_mode: 'full',
+        effective_mode: 'full',
+        effective_role: 'platform_owner',
+        google_reviews_enabled: false,
+        variant_group: 'cotra',
+        variant_status: 'alternative',
+        live_domain: null,
+        live_kind: 'landingpage',
+        live_label: 'Stellen-Landingpage',
+        live_url: 'https://embed.magnet-xs.ch/cotra/',
+        live_health: null
       }
     ];
     const mockOwnLiveSites = [
@@ -775,7 +811,8 @@ async function main() {
       { domain: 'acp-authentic-content-pilot.com', label: 'Authentic Content Pilot (ACP)', kind: 'product', live_health: { domain: 'acp-authentic-content-pilot.com', status: 'live_ok', http_status: 200, latency_ms: 77, checked_at: '2026-12-15T10:00:00Z' } }
     ];
     const mockLiveWidgets = [
-      { id: 'career:hiltbrand', kind: 'career', mandant: 'Hiltbrand Gebäudehüllen AG', label: 'Karriere-Widget Dachdecker EFZ', site_slug: 'hiltbrand', status: 'live_ok', latency_ms: 117, checked_at: '2026-12-15T10:00:00Z', embedded_live: true, url: 'https://dachdecker-berneroberland.ch/jobs/' },
+      { id: 'career:hiltbrand', kind: 'career', mandant: 'Hiltbrand Gebäudehüllen AG', label: 'Stellen-Widget Dachdecker EFZ', site_slug: 'hiltbrand', status: 'live_ok', latency_ms: 117, checked_at: '2026-12-15T10:00:00Z', embedded_live: true, url: 'https://dachdecker-berneroberland.ch/jobs/' },
+      { id: 'career_landing:cotra', kind: 'career_landing', mandant: 'COTRA Autotransport AG', label: 'Stellen-Landingpage Chauffeur Kat. CE', site_slug: 'cotra', status: 'live_ok', latency_ms: 92, checked_at: '2026-12-15T10:00:00Z', embedded_live: true, url: 'https://embed.magnet-xs.ch/cotra/' },
       { id: 'social:je-mi', kind: 'social', mandant: 'JE-MI', label: 'ACP Social-Media-Widget (IG/LI)', site_slug: null, status: 'live_ok', latency_ms: 210, checked_at: '2026-12-15T10:00:00Z', embedded_live: false, url: '' },
       { id: 'podcast:melcos-gmbh', kind: 'podcast', mandant: 'Melcos GmbH (Fabian Spitzli)', label: 'CHEFSACH Podcast-Widget', site_slug: null, status: 'live_ok', latency_ms: 185, checked_at: '2026-12-15T10:00:00Z', embedded_live: true, url: 'https://www.melcos.ch/' },
       { id: 'google_reviews:preview-joma-original', kind: 'google_reviews', mandant: 'JOMA Solar GmbH', label: 'Google-Bewertungen (48h-Cache)', site_slug: 'preview-joma-original', status: 'live_ok', latency_ms: 162, checked_at: '2026-12-15T10:00:00Z', embedded_live: true, url: 'https://vorschau.fastsite.ch/joma-original/referenzen.html' }

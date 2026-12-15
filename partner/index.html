@@ -6494,8 +6494,12 @@
         return Boolean(site && site.live_kind === "widget");
       }
 
+      function wpIsCareerLandingpage(site) {
+        return Boolean(site && site.live_kind === "landingpage");
+      }
+
       function wpIsSiteLive(site) {
-        return wpIsLiveWebsite(site) || wpIsCareerWidget(site);
+        return wpIsLiveWebsite(site) || wpIsCareerWidget(site) || wpIsCareerLandingpage(site);
       }
 
       function wpBuildGoogleReviewsBadge() {
@@ -6680,6 +6684,7 @@
 
       var WP_WIDGET_KIND_META = {
         career: { filterLabel: "Stellen-Widgets", badgeLabel: "Stellen-Widget" },
+        career_landing: { filterLabel: "Stellen-Landingpages", badgeLabel: "Stellen-Landingpage" },
         social: { filterLabel: "Social-Media (ACP)", badgeLabel: "Social-Media (ACP)" },
         podcast: { filterLabel: "Podcast", badgeLabel: "Podcast" },
         google_reviews: { filterLabel: "Google-Bewertungen", badgeLabel: "Google-Bewertungen" }
@@ -6724,7 +6729,7 @@
           return;
         }
 
-        var counts = { career: 0, social: 0, podcast: 0, google_reviews: 0 };
+        var counts = { career: 0, career_landing: 0, social: 0, podcast: 0, google_reviews: 0 };
         widgets.forEach(function (w) {
           if (w && counts[w.kind] !== undefined) counts[w.kind]++;
         });
@@ -6734,7 +6739,7 @@
 
         if (filterGroupEl) {
           filterGroupEl.textContent = "";
-          var filterOrder = ["all", "career", "social", "podcast", "google_reviews"];
+          var filterOrder = ["all", "career", "career_landing", "social", "podcast", "google_reviews"];
           filterOrder.forEach(function (key) {
             if (key !== "all" && !counts[key]) return;
             var btn = document.createElement("button");
@@ -6901,7 +6906,7 @@
       }
 
       function setWpSsoFilterMode(mode) {
-        if (mode !== "live" && mode !== "widgets" && mode !== "favorites" && mode !== "offers" && mode !== "reviews" && mode !== "archived") mode = "all";
+        if (mode !== "live" && mode !== "widgets" && mode !== "landingpages" && mode !== "favorites" && mode !== "offers" && mode !== "reviews" && mode !== "archived") mode = "all";
         wpSsoFilterMode = mode;
         wpSsoShowArchived = (mode === "archived");
         renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
@@ -7375,10 +7380,11 @@
               fDot.className = "acp-status-dot " + fhm.dotClass;
               fTxt.textContent = fhm.shortLabel + " · " + resolvedSite.live_domain + (fhm.tooltip && resolvedSite.live_health && typeof resolvedSite.live_health.latency_ms === "number" ? (" · " + resolvedSite.live_health.latency_ms + " ms") : "");
             } else {
+              var fIsLanding = wpIsCareerLandingpage(resolvedSite);
               fLivePill.className = "wp-sso-live-pill is-widget";
-              fLivePill.title = "Produktives Karriere- / Stellen-Widget auf Kunden-Website";
+              fLivePill.title = fIsLanding ? "Produktive Stellen-Landingpage" : "Produktives Stellen-Widget auf Kunden-Website";
               fDot.className = "acp-status-dot is-ok";
-              fTxt.textContent = "LIVE · " + (resolvedSite.live_label || "Stellen-Widget");
+              fTxt.textContent = "LIVE · " + (resolvedSite.live_label || (fIsLanding ? "Stellen-Landingpage" : "Stellen-Widget"));
             }
             fLivePill.appendChild(fDot);
             fLivePill.appendChild(fTxt);
@@ -7426,7 +7432,7 @@
             liveFocusCta.target = "_blank";
             liveFocusCta.rel = "noopener noreferrer";
             var lfLbl = document.createElement("span");
-            lfLbl.textContent = resolvedSite.live_domain ? "Live-Website öffnen" : "Stellen-Widget öffnen";
+            lfLbl.textContent = resolvedSite.live_domain ? "Live-Website öffnen" : (wpIsCareerLandingpage(resolvedSite) ? "Stellen-Landingpage öffnen" : "Stellen-Widget öffnen");
             liveFocusCta.appendChild(lfLbl);
             liveFocusCta.appendChild(createLiveExternalIcon());
             headCta.appendChild(liveFocusCta);
@@ -7921,6 +7927,10 @@
           var isArch = it.site && (it.site.variant_status || "alternative") === "archived";
           return wpIsCareerWidget(it.site) && !isArch;
         }).length;
+        var careerLandingTotal = allItems.filter(function (it) {
+          var isArch = it.site && (it.site.variant_status || "alternative") === "archived";
+          return wpIsCareerLandingpage(it.site) && !isArch;
+        }).length;
         var filterGroupEl = document.getElementById("wpSsoFilterGroup");
         var btnFilterWidgets = document.getElementById("wpSsoFilterWidgets");
         if (careerWidgetsTotal > 0) {
@@ -7950,6 +7960,38 @@
             btnFilterWidgets = null;
           }
           if (wpSsoFilterMode === "widgets") {
+            wpSsoFilterMode = "all";
+          }
+        }
+        var btnFilterLandingpages = document.getElementById("wpSsoFilterLandingpages");
+        if (careerLandingTotal > 0) {
+          if (!btnFilterLandingpages && filterGroupEl) {
+            btnFilterLandingpages = document.createElement("button");
+            btnFilterLandingpages.type = "button";
+            btnFilterLandingpages.id = "wpSsoFilterLandingpages";
+            btnFilterLandingpages.className = "wp-sso-filter-btn";
+            var lDot = document.createElement("span");
+            lDot.className = "acp-status-dot is-ok";
+            lDot.setAttribute("aria-hidden", "true");
+            var lLbl = document.createElement("span");
+            btnFilterLandingpages.appendChild(lDot);
+            btnFilterLandingpages.appendChild(lLbl);
+            btnFilterLandingpages.addEventListener("click", function () {
+              setWpSsoFilterMode(wpSsoFilterMode === "landingpages" ? "all" : "landingpages");
+            });
+            var anchorBtn = btnFilterWidgets || btnFilterLive;
+            if (anchorBtn && anchorBtn.nextSibling) {
+              filterGroupEl.insertBefore(btnFilterLandingpages, anchorBtn.nextSibling);
+            } else {
+              filterGroupEl.appendChild(btnFilterLandingpages);
+            }
+          }
+        } else {
+          if (btnFilterLandingpages && btnFilterLandingpages.parentNode) {
+            btnFilterLandingpages.parentNode.removeChild(btnFilterLandingpages);
+            btnFilterLandingpages = null;
+          }
+          if (wpSsoFilterMode === "landingpages") {
             wpSsoFilterMode = "all";
           }
         }
@@ -7995,6 +8037,13 @@
           var widSpan = widSpans.length > 1 ? widSpans[widSpans.length - 1] : null;
           if (widSpan) widSpan.textContent = "Stellen-Widgets (" + careerWidgetsTotal + ")";
         }
+        if (btnFilterLandingpages) {
+          btnFilterLandingpages.setAttribute("aria-pressed", wpSsoFilterMode === "landingpages" ? "true" : "false");
+          btnFilterLandingpages.classList.toggle("active", wpSsoFilterMode === "landingpages");
+          var lpSpans = btnFilterLandingpages.querySelectorAll("span");
+          var lpSpan = lpSpans.length > 1 ? lpSpans[lpSpans.length - 1] : null;
+          if (lpSpan) lpSpan.textContent = "Stellen-Landingpages (" + careerLandingTotal + ")";
+        }
         if (btnFilterFav) {
           btnFilterFav.setAttribute("aria-pressed", wpSsoFilterMode === "favorites" ? "true" : "false");
           btnFilterFav.classList.toggle("active", wpSsoFilterMode === "favorites");
@@ -8026,6 +8075,8 @@
             if (!wpIsLiveWebsite(it.site) || vStat === "archived") return false;
           } else if (wpSsoFilterMode === "widgets") {
             if (!wpIsCareerWidget(it.site) || vStat === "archived") return false;
+          } else if (wpSsoFilterMode === "landingpages") {
+            if (!wpIsCareerLandingpage(it.site) || vStat === "archived") return false;
           } else if (wpSsoFilterMode === "favorites") {
             if (vStat !== "active_favorite") return false;
           } else if (wpSsoFilterMode === "reviews") {
@@ -8072,6 +8123,8 @@
             emptyTxt.textContent = "Keine Live-Websites für die aktuelle Auswahl gefunden.";
           } else if (wpSsoFilterMode === "widgets") {
             emptyTxt.textContent = "Keine Stellen-Widgets für die aktuelle Auswahl gefunden.";
+          } else if (wpSsoFilterMode === "landingpages") {
+            emptyTxt.textContent = "Keine Stellen-Landingpages für die aktuelle Auswahl gefunden.";
           } else if (wpSsoFilterMode === "favorites") {
             emptyTxt.textContent = "Keine Favoriten für die aktuelle Auswahl gefunden.";
           } else if (wpSsoFilterMode === "reviews") {
@@ -8263,10 +8316,11 @@
               lDot.className = "acp-status-dot " + hm.dotClass;
               lTxt.textContent = hm.shortLabel + " · " + site.live_domain;
             } else {
+              var rowIsLanding = wpIsCareerLandingpage(site);
               livePill.className = "wp-sso-live-pill is-widget";
-              livePill.title = "Produktives Stellen-Widget auf Kunden-Website";
+              livePill.title = rowIsLanding ? "Produktive Stellen-Landingpage" : "Produktives Stellen-Widget auf Kunden-Website";
               lDot.className = "acp-status-dot is-ok";
-              lTxt.textContent = "LIVE · " + (site.live_label || "Stellen-Widget");
+              lTxt.textContent = "LIVE · " + (site.live_label || (rowIsLanding ? "Stellen-Landingpage" : "Stellen-Widget"));
             }
             livePill.appendChild(lDot);
             livePill.appendChild(lTxt);
