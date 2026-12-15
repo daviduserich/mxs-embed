@@ -3876,7 +3876,8 @@
       }
 
       if (target === 3 && currentStepId !== "quiz-1" && currentStepId !== "quiz-2" && currentStepId !== "quiz-3") {
-        goToQuizStep("quiz-1", false);
+        const resumeStep = quizState.F03 ? "quiz-3" : (quizState.F02 ? "quiz-2" : "quiz-1");
+        goToQuizStep(resumeStep, false);
       }
 
       if (target === 4) {
