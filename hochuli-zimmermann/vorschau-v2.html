@@ -520,13 +520,17 @@
       flex: 1 1 auto;
       min-height: 280px;
       overflow: hidden;
+      background: #1e293b;
     }
 
     .hero-photo-wrap img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: center;
+      display: block;
     }
 
     .hero-card-footer {
@@ -2236,6 +2240,16 @@
         grid-template-columns: 1fr;
       }
 
+      .hero-visual-card {
+        height: auto;
+      }
+
+      .hero-photo-wrap {
+        flex: none;
+        aspect-ratio: 3 / 2;
+        min-height: 210px;
+      }
+
       .alltag-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -2255,8 +2269,8 @@
       }
 
       .header-inner {
-        padding: 12px 16px;
-        gap: 10px;
+        padding: 10px 12px;
+        gap: 8px;
       }
 
       .brand-meta {
@@ -2264,12 +2278,18 @@
       }
 
       .brand-logo {
-        height: 30px;
+        height: 26px;
+      }
+
+      .mobile-stage-badge {
+        padding: 4px 8px;
+        font-size: 11.5px;
       }
 
       .header-cta {
-        padding: 9px 12px;
-        font-size: 13px;
+        padding: 8px 11px;
+        font-size: 12.5px;
+        gap: 5px;
       }
 
       section {
@@ -2511,7 +2531,7 @@
 
           <div class="hero-visual-card">
             <div class="hero-photo-wrap">
-              <img src="images/ref-holzbau-webhaeuschen.jpg" alt="Holzbau-Projekt der Hochuli Schlossrued AG" width="900" height="599" fetchpriority="high" decoding="async">
+              <img src="images/ref-holzbau-webhaeuschen.jpg" alt="Holzbau-Projekt der Hochuli Schlossrued AG" width="900" height="599" fetchpriority="high" decoding="sync">
             </div>
             <div class="hero-card-footer">
               <div class="hero-location-list">
@@ -2564,7 +2584,7 @@
         <p class="section-lead">Wir suchen Verstärkung, weil die Auftragsbücher voll sind. Allein in Holzbau und Bedachung arbeiten 33 Leute, davon 9 Lernende. Zuhause sind wir im Rueder- und Suhrental.</p>
 
         <div class="team-banner">
-          <img src="images/team-hauptfoto.jpg" alt="Gesamtes Team der Hochuli Schlossrued AG" width="1200" height="549" loading="lazy" decoding="async">
+          <img src="images/team-hauptfoto.jpg" alt="Gesamtes Team der Hochuli Schlossrued AG" width="1200" height="549" loading="eager" decoding="sync">
           <div class="team-banner-cap">
             <span><strong>Hochuli Schlossrued AG:</strong> Fünf Sparten unter einem Dach, kurze Wege und direkte Absprachen.</span>
             <span>Standort: Hauptstrasse 106, 5044 Schlossrued</span>
@@ -2928,7 +2948,7 @@
         <div class="quiz-options-grid" role="group" aria-label="Frage 1 Antwortoptionen">
           <button type="button" class="quiz-opt-btn quiz-photo-tile" data-q="F01" data-val="1" onclick="selectQuizOption('F01', 1)">
             <span class="quiz-tile-media">
-              <img src="images/ref-holzbau-hirschthal.jpg" alt="Eigenständiger Umbau bei Privatkunden" width="900" height="506" loading="lazy" decoding="async" style="object-position:center center;">
+              <img src="images/ref-holzbau-hirschthal.jpg" alt="Eigenständiger Umbau bei Privatkunden" width="900" height="506" loading="eager" decoding="sync" style="object-position:center center;">
               <span class="quiz-tile-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
             </span>
             <span class="quiz-tile-body">
@@ -2942,7 +2962,7 @@
           </button>
           <button type="button" class="quiz-opt-btn quiz-photo-tile" data-q="F01" data-val="2" onclick="selectQuizOption('F01', 2)">
             <span class="quiz-tile-media">
-              <img src="images/ref-planung-aufstockung.jpg" alt="Abwechslungsreiche Holzbau-Aufstockung" width="900" height="675" loading="lazy" decoding="async" style="object-position:center center;">
+              <img src="images/ref-planung-aufstockung.jpg" alt="Abwechslungsreiche Holzbau-Aufstockung" width="900" height="675" loading="eager" decoding="sync" style="object-position:center center;">
               <span class="quiz-tile-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
             </span>
             <span class="quiz-tile-body">
@@ -2956,7 +2976,7 @@
           </button>
           <button type="button" class="quiz-opt-btn quiz-photo-tile" data-q="F01" data-val="3" onclick="selectQuizOption('F01', 3)">
             <span class="quiz-tile-media">
-              <img src="images/quiz-kappsaege.jpg" alt="Kappsäge und saubere Werkstattarbeit bei Hochuli" width="720" height="336" loading="lazy" decoding="async" style="object-position:center center;">
+              <img src="images/quiz-kappsaege.jpg" alt="Kappsäge und saubere Werkstattarbeit bei Hochuli" width="720" height="336" loading="eager" decoding="sync" style="object-position:center center;">
               <span class="quiz-tile-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
             </span>
             <span class="quiz-tile-body">
@@ -2970,7 +2990,7 @@
           </button>
           <button type="button" class="quiz-opt-btn quiz-photo-tile" data-q="F01" data-val="4" onclick="selectQuizOption('F01', 4)">
             <span class="quiz-tile-media">
-              <img src="images/team-hauptfoto.jpg" alt="Das Holzbau-Team der Hochuli Schlossrued AG" width="1200" height="549" loading="lazy" decoding="async" style="object-position:center 22%;">
+              <img src="images/team-hauptfoto.jpg" alt="Das Holzbau-Team der Hochuli Schlossrued AG" width="1200" height="549" loading="eager" decoding="sync" style="object-position:center 22%;">
               <span class="quiz-tile-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
             </span>
             <span class="quiz-tile-body">
@@ -3011,7 +3031,7 @@
         <div class="quiz-options-grid" role="group" aria-label="Frage 2 Antwortoptionen">
           <button type="button" class="quiz-opt-btn quiz-photo-tile" data-q="F02" data-val="1" onclick="selectQuizOption('F02', 1)">
             <span class="quiz-tile-media">
-              <img src="images/quiz-makita-radio.jpg" alt="Werkbank mit Makita-Baustellenradio in Schlossrued" width="720" height="410" loading="lazy" decoding="async" style="object-position:center center;">
+              <img src="images/quiz-makita-radio.jpg" alt="Werkbank mit Makita-Baustellenradio in Schlossrued" width="720" height="410" loading="eager" decoding="sync" style="object-position:center center;">
               <span class="quiz-tile-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
             </span>
             <span class="quiz-tile-body">
@@ -3025,7 +3045,7 @@
           </button>
           <button type="button" class="quiz-opt-btn quiz-photo-tile" data-q="F02" data-val="2" onclick="selectQuizOption('F02', 2)">
             <span class="quiz-tile-media">
-              <img src="images/social-ausbildungstag.jpg" alt="Weiterbildung und Ausbildungstag im Holzbau" width="800" height="1000" loading="lazy" decoding="async" style="object-position:center 25%;">
+              <img src="images/social-ausbildungstag.jpg" alt="Weiterbildung und Ausbildungstag im Holzbau" width="800" height="1000" loading="eager" decoding="sync" style="object-position:center 25%;">
               <span class="quiz-tile-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
             </span>
             <span class="quiz-tile-body">
@@ -3039,7 +3059,7 @@
           </button>
           <button type="button" class="quiz-opt-btn quiz-photo-tile" data-q="F02" data-val="3" onclick="selectQuizOption('F02', 3)">
             <span class="quiz-tile-media">
-              <img src="images/quiz-dewalt-koffer.jpg" alt="Aufgeräumtes DeWalt-Werkzeugsystem bei Hochuli" width="720" height="336" loading="lazy" decoding="async" style="object-position:center center;">
+              <img src="images/quiz-dewalt-koffer.jpg" alt="Aufgeräumtes DeWalt-Werkzeugsystem bei Hochuli" width="720" height="336" loading="eager" decoding="sync" style="object-position:center center;">
               <span class="quiz-tile-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
             </span>
             <span class="quiz-tile-body">
@@ -3053,7 +3073,7 @@
           </button>
           <button type="button" class="quiz-opt-btn quiz-photo-tile" data-q="F02" data-val="4" onclick="selectQuizOption('F02', 4)">
             <span class="quiz-tile-media">
-              <img src="images/quiz-hochuli-bus.jpg" alt="Patrick Müller vor dem Hochuli Firmenbus" width="720" height="540" loading="lazy" decoding="async" style="object-position:center 22%;">
+              <img src="images/quiz-hochuli-bus.jpg" alt="Patrick Müller vor dem Hochuli Firmenbus" width="720" height="540" loading="eager" decoding="sync" style="object-position:center 22%;">
               <span class="quiz-tile-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
             </span>
             <span class="quiz-tile-body">
@@ -3092,7 +3112,7 @@
         <div class="quiz-options-grid" role="group" aria-label="Frage 3 Antwortoptionen">
           <button type="button" class="quiz-opt-btn quiz-photo-tile" data-q="F03" data-val="1" onclick="selectQuizOption('F03', 1)">
             <span class="quiz-tile-media">
-              <img src="images/quiz-patrick-holzlager.jpg" alt="Zimmermann Patrick Müller im Holzlager in Schlossrued" width="720" height="540" loading="lazy" decoding="async" style="object-position:center 20%;">
+              <img src="images/quiz-patrick-holzlager.jpg" alt="Zimmermann Patrick Müller im Holzlager in Schlossrued" width="720" height="540" loading="eager" decoding="sync" style="object-position:center 20%;">
               <span class="quiz-tile-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
             </span>
             <span class="quiz-tile-body">
@@ -3106,7 +3126,7 @@
           </button>
           <button type="button" class="quiz-opt-btn quiz-photo-tile" data-q="F03" data-val="2" onclick="selectQuizOption('F03', 2)">
             <span class="quiz-tile-media">
-              <img src="images/quiz-dewalt-schrauber.jpg" alt="Werkstatt-Werkzeug direkt griffbereit bei Hochuli" width="720" height="336" loading="lazy" decoding="async" style="object-position:center center;">
+              <img src="images/quiz-dewalt-schrauber.jpg" alt="Werkstatt-Werkzeug direkt griffbereit bei Hochuli" width="720" height="336" loading="eager" decoding="sync" style="object-position:center center;">
               <span class="quiz-tile-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
             </span>
             <span class="quiz-tile-body">
@@ -3120,7 +3140,7 @@
           </button>
           <button type="button" class="quiz-opt-btn quiz-photo-tile" data-q="F03" data-val="3" onclick="selectQuizOption('F03', 3)">
             <span class="quiz-tile-media">
-              <img src="images/team-werte.jpg" alt="Kollegen der Hochuli Schlossrued AG im Einsatz" width="1000" height="551" loading="lazy" decoding="async" style="object-position:center 25%;">
+              <img src="images/team-werte.jpg" alt="Kollegen der Hochuli Schlossrued AG im Einsatz" width="1000" height="551" loading="eager" decoding="sync" style="object-position:center 25%;">
               <span class="quiz-tile-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
             </span>
             <span class="quiz-tile-body">
@@ -3134,7 +3154,7 @@
           </button>
           <button type="button" class="quiz-opt-btn quiz-photo-tile" data-q="F03" data-val="4" onclick="selectQuizOption('F03', 4)">
             <span class="quiz-tile-media">
-              <img src="images/quiz-werkstatt-ordnung.jpg" alt="Saubere Werkstatt-Organisation bei Hochuli" width="720" height="336" loading="lazy" decoding="async" style="object-position:center center;">
+              <img src="images/quiz-werkstatt-ordnung.jpg" alt="Saubere Werkstatt-Organisation bei Hochuli" width="720" height="336" loading="eager" decoding="sync" style="object-position:center center;">
               <span class="quiz-tile-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
             </span>
             <span class="quiz-tile-body">
@@ -3271,7 +3291,7 @@
 
         <div class="danke-bento-grid">
           <div class="danke-visual-card">
-            <img src="images/ref-planung-aufstockung.jpg" alt="Holzbau Aufstockung und Umbau der Hochuli Schlossrued AG" width="900" height="675" loading="lazy" decoding="async">
+            <img src="images/ref-planung-aufstockung.jpg" alt="Holzbau Aufstockung und Umbau der Hochuli Schlossrued AG" width="900" height="675" loading="eager" decoding="sync">
             <div class="danke-visual-body">
               <h3>Einblick in unseren Holzbau</h3>
               <p>Holzbau, Bedachung und Spenglerei: So arbeiten wir auf unseren Umbau-Baustellen im Suhrental.</p>
@@ -3345,7 +3365,7 @@
     </div>
   </footer>
 
-  <aside class="preview-capi-pill" id="preview-capi-pill" aria-live="polite">
+  <aside class="preview-capi-pill is-collapsed" id="preview-capi-pill" aria-live="polite">
     <div class="preview-capi-pill-head" onclick="document.getElementById('preview-capi-pill').classList.toggle('is-collapsed')">
       <span id="preview-capi-title">Signal-Log (0)</span>
       <button type="button" class="preview-capi-pill-close" aria-label="Signal-Log ein-/ausklappen" onclick="event.stopPropagation();document.getElementById('preview-capi-pill').classList.toggle('is-collapsed')">▾</button>
@@ -3873,6 +3893,12 @@
 
       if (target === 2) {
         triggerQualifiedViewContent(reason && reason !== "popstate" ? "stage2_einblick" : "stage2_einblick_history");
+        document.querySelectorAll("#stage-3 .quiz-tile-media img").forEach(function (img) {
+          if (img.src) {
+            const p = new Image();
+            p.src = img.src;
+          }
+        });
       }
 
       if (target === 3 && currentStepId !== "quiz-1" && currentStepId !== "quiz-2" && currentStepId !== "quiz-3") {
