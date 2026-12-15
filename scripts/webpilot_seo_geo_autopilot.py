@@ -231,6 +231,36 @@ SITE_SEO_PROFILES = {
             )
         ]
     },
+    "balance-drive": {
+        "schema_type": "Organization",
+        "company_name": "Balance Drive AG",
+        "legal_name": "Balance Drive AG",
+        "city": "Schmitten",
+        "canton": "FR",
+        "postal_code": "3185",
+        "street_address": "Bodenmattstrasse 5",
+        "phone": "+41 26 497 92 92",
+        "email": "info@balance-drive.ch",
+        "uid": "CHE-394.966.868",
+        "source_url": "https://balance-drive.com/",
+        "hero_image": "images/slideshow-1.jpg",
+        "summary_2s": (
+            "Die Balance Drive AG mit Entwicklung und Administration in CH-3185 Schmitten sowie Montage und Lager in "
+            "CH-3286 Muntelier entwickelt und produziert hochwertige Präzisionsgetriebe, kundenspezifische Antriebe, "
+            "spielfreie Nabtesco Zykloid- und Wellgetriebe sowie das Winkelgetriebe Kronenrad Royal®."
+        ),
+        "area_served": ["Schmitten", "Muntelier", "Kanton Freiburg", "Schweiz", "DACH", "Europa"],
+        "faqs": [
+            (
+                "Welche Getriebearten entwickelt und liefert die Balance Drive AG?",
+                "Die Balance Drive AG entwickelt kundenspezifische Antriebe, produziert das Winkelgetriebe Kronenrad Royal® mit über 95 % Wirkungsgrad und liefert als offizieller Schweizer Partner spielfreie Zykloid- und Wellgetriebe von Nabtesco sowie Standardgetriebe und Elektromotoren."
+            ),
+            (
+                "Wo befinden sich die Standorte der Balance Drive AG?",
+                "Entwicklung und Administration befinden sich an der Bodenmattstrasse 5 in CH-3185 Schmitten, Montage und Lager an der Hauptstrasse 154 in CH-3286 Muntelier."
+            ),
+        ],
+    },
     "ewagsuhr": {
         "schema_type": "Electrician",
         "company_name": "EWAG / E. Widmer AG",
@@ -1087,6 +1117,7 @@ PUBLIC_SLUG_MAP = {
     "preview-ewagsuhr-original": "ewagsuhr-original",
     "preview-atelier-piede": "atelier-piede",
     "preview-ewagsuhr-modern": "ewagsuhr-modern",
+    "preview-balance-drive-modern": "balance-drive-modern",
     "preview-imp-marketing": "imp-marketing-vollversion",
     "preview-imp-marketing-v2": "imp-marketing-v2",
     "preview-herzensarbeit": "herzensarbeit-vollversion",

@@ -5563,5 +5563,121 @@
     "partner_id": "jenny",
     "live_routing_enabled": false,
     "preview_safe_mode": true
+  },
+  "balance-drive": {
+    "client_slug": "balance-drive",
+    "company_name": "Balance Drive AG",
+    "brand_subtitle": "Swiss Motion · Bodenmattstrasse 5, CH-3185 Schmitten",
+    "primary_color": [
+      78,
+      157,
+      47
+    ],
+    "dark_color": [
+      24,
+      32,
+      27
+    ],
+    "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-balance-drive-modern/images/logo-balance-drive.png",
+    "logo_white_bg": true,
+    "default_email": "info@balance-drive.ch",
+    "default_phone": "+41 26 497 92 92",
+    "emergency_phone": "",
+    "service_area_label": "Schweiz & weltweit · Standorte Schmitten (FR) & Muntelier (FR)",
+    "service_area_plz_prefixes": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "departments": {
+      "Kundenspezifische Antriebe": {
+        "name": "Jürg Fürst",
+        "role": "Geschäftsleitung & Entwicklung",
+        "department": "Kundenspezifische Antriebe",
+        "phone": "+41 79 305 52 44",
+        "email": "juerg.fuerst@balance-drive.ch"
+      },
+      "Verzahnungstechnik": {
+        "name": "Dr. Franz J. Joachim",
+        "role": "Experte für Verzahnungstechnik",
+        "department": "Verzahnungstechnik",
+        "phone": "+41 26 497 92 92",
+        "email": "franz.joachim@balance-drive.ch"
+      },
+      "Standardgetriebe & Motoren": {
+        "name": "Stefan Schoen",
+        "role": "Antriebsexperte",
+        "department": "Standardgetriebe & Elektromotoren",
+        "phone": "+41 79 230 69 32",
+        "email": "stefan.schoen@balance-drive.ch"
+      }
+    },
+    "partner_id": "david",
+    "live_routing_enabled": false,
+    "preview_safe_mode": true
+  },
+  "balance-drive-modern": {
+    "client_slug": "balance-drive-modern",
+    "company_name": "Balance Drive AG",
+    "brand_subtitle": "Swiss Motion · Bodenmattstrasse 5, CH-3185 Schmitten",
+    "primary_color": [
+      78,
+      157,
+      47
+    ],
+    "dark_color": [
+      24,
+      32,
+      27
+    ],
+    "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-balance-drive-modern/images/logo-balance-drive.png",
+    "logo_white_bg": true,
+    "default_email": "info@balance-drive.ch",
+    "default_phone": "+41 26 497 92 92",
+    "emergency_phone": "",
+    "service_area_label": "Schweiz & weltweit · Standorte Schmitten (FR) & Muntelier (FR)",
+    "service_area_plz_prefixes": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "departments": {
+      "Kundenspezifische Antriebe": {
+        "name": "Jürg Fürst",
+        "role": "Geschäftsleitung & Entwicklung",
+        "department": "Kundenspezifische Antriebe",
+        "phone": "+41 79 305 52 44",
+        "email": "juerg.fuerst@balance-drive.ch"
+      },
+      "Verzahnungstechnik": {
+        "name": "Dr. Franz J. Joachim",
+        "role": "Experte für Verzahnungstechnik",
+        "department": "Verzahnungstechnik",
+        "phone": "+41 26 497 92 92",
+        "email": "franz.joachim@balance-drive.ch"
+      },
+      "Standardgetriebe & Motoren": {
+        "name": "Stefan Schoen",
+        "role": "Antriebsexperte",
+        "department": "Standardgetriebe & Elektromotoren",
+        "phone": "+41 79 230 69 32",
+        "email": "stefan.schoen@balance-drive.ch"
+      }
+    },
+    "partner_id": "david",
+    "live_routing_enabled": false,
+    "preview_safe_mode": true
   }
 }

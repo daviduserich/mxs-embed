@@ -1,0 +1,31 @@
+{
+  "company_name": "Balance Drive AG",
+  "legal_name": "Balance Drive AG",
+  "short_name": "Balance Drive",
+  "name": "Balance Drive AG (1:1 Modern-Tweak)",
+  "slug": "preview-balance-drive-modern",
+  "public_slug": "balance-drive-modern",
+  "claim": "SWISS MOTION",
+  "street": "Bodenmattstrasse 5",
+  "zip": "3185",
+  "city": "Schmitten",
+  "canton": "FR",
+  "country": "Schweiz",
+  "email": "info@balance-drive.ch",
+  "phone": "+41 26 497 92 92",
+  "website": "https://balance-drive.com/",
+  "zefix_uid": "CHE-394.966.868",
+  "industry": "Antriebstechnik & Getriebebau",
+  "industry_id": "maschinenbau_antriebstechnik",
+  "work_category_label": "Getriebe & Projekte",
+  "studio_title": "FASTSITE STUDIO",
+  "is_website_studio": true,
+  "partner_id": "david",
+  "design_mode": "modern-tweak-1to1",
+  "enabled_sections": {
+    "team_page": true,
+    "career_page": true,
+    "whatsapp_button": false,
+    "emergency_pikett": false
+  }
+}

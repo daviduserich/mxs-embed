@@ -127,6 +127,10 @@ const VORSCHAU_SLUG_TO_FOLDER = {
   'hochuli-original': 'preview-hochuli-original',
   'hochuli-modern': 'preview-hochuli-modern',
 
+  // Balance Drive AG (balance-drive.com): 1:1 Modern-Tweak
+  'balance-drive': 'preview-balance-drive-modern',
+  'balance-drive-modern': 'preview-balance-drive-modern',
+
   // IMP GmbH · Matthias Iseli (Schreinerei- & Holzbau-Marketing): Zeigeversion (-v2, -v1, ohne Suffix) -> preview-imp-marketing-v2 | Vollversion (-vollversion, -vv) -> preview-imp-marketing
   'imp-marketing': 'preview-imp-marketing-v2',
   'imp-marketing-v1': 'preview-imp-marketing-v2',
