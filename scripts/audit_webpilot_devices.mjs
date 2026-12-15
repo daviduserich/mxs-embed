@@ -1231,8 +1231,7 @@ async function main() {
           setup: () => {
             if (typeof window.__wpLeadEmailDiscardDraft === 'function') window.__wpLeadEmailDiscardDraft();
             if (typeof window.wpCloseFocusForAudit === 'function') window.wpCloseFocusForAudit(true);
-            if (typeof window.wpSwitchStudioTab === 'function') window.wpSwitchStudioTab('projects');
-            if (typeof window.setWpSsoFilterMode === 'function') window.setWpSsoFilterMode('all');
+            if (typeof window.wpSwitchStudioTab === 'function') window.wpSwitchStudioTab('own-sites');
           }
         },
         {
