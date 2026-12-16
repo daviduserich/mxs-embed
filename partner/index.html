@@ -205,14 +205,26 @@
     }
 
     @media (min-width: 1024px) and (max-width: 1280px) {
+      .topbar .btn-sm {
+        padding: 6px 9px;
+        font-size: 12.5px;
+      }
+      .topbar-actions {
+        gap: 6px;
+      }
       .user-chip {
-        max-width: 160px;
+        max-width: 135px;
       }
       .user-chip-email {
-        min-width: 80px;
-        max-width: 140px;
+        min-width: 72px;
+        max-width: 118px;
       }
       .user-chip-role {
+        display: none;
+      }
+    }
+    @media (min-width: 1024px) and (max-width: 1150px) {
+      .brand-title .badge-4 {
         display: none;
       }
     }
@@ -3474,6 +3486,13 @@
           </svg>
           <span>Google-Tabelle</span>
         </a>
+        <a id="btnTopKnowledgeHub" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm hidden" title="Wissenszentrale öffnen (Domain, Hosting &amp; Leitfäden)" aria-label="Wissenszentrale öffnen (Domain, Hosting und Leitfäden)">
+          <svg class="lucide" viewBox="0 0 24 24" style="color: var(--accent-text);" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+          <span>Wissen</span>
+        </a>
         <div id="topbarUserArea" class="topbar-actions hidden">
           <span id="userMetaDisplay" class="user-chip"></span>
           <button type="button" id="wpPartnerTeamBtn" class="btn btn-ghost btn-sm hidden" title="Team, Rollen und Zugänge verwalten">
@@ -4520,6 +4539,33 @@
         return Boolean(currentUser && (currentUser.role === "admin" || currentUser.username === "david"));
       }
 
+      function wpNormalizeKnowledgeUrl(rawUrl) {
+        try {
+          var u = new URL(String(rawUrl || "").trim());
+          if (u.protocol !== "https:" || u.hostname !== "drive.google.com") return "about:blank";
+          var m = u.pathname.match(/^\/drive\/folders\/([A-Za-z0-9_-]{10,120})\/?$/);
+          if (!m) return "about:blank";
+          return "https://drive.google.com/drive/folders/" + m[1];
+        } catch (_) {
+          return "about:blank";
+        }
+      }
+      window.wpNormalizeKnowledgeUrl = wpNormalizeKnowledgeUrl;
+
+      function wpApplyKnowledgeHubButton(rawUrl) {
+        var btnEl = document.getElementById("btnTopKnowledgeHub");
+        if (!btnEl) return;
+        var normUrl = wpIsOwnerOrPlatform() && currentUser ? wpNormalizeKnowledgeUrl(rawUrl) : "about:blank";
+        if (!currentUser || normUrl === "about:blank") {
+          btnEl.classList.add("hidden");
+          btnEl.removeAttribute("href");
+        } else {
+          btnEl.classList.remove("hidden");
+          btnEl.href = normUrl;
+        }
+      }
+      window.wpApplyKnowledgeHubButton = wpApplyKnowledgeHubButton;
+
       function wpCanCreateJobs() {
         var me = window.wpAuthMe || {};
         if (typeof me.can_create_jobs === "boolean") {
@@ -4956,6 +5002,7 @@
             btnEl.href = targetSheetUrl;
           }
         });
+        wpApplyKnowledgeHubButton(user && user.knowledge_hub_url);
         const canIntake = wpCanCreateJobs();
         if (tabBtnIntake) {
           tabBtnIntake.classList.toggle("hidden", !canIntake);
@@ -4989,9 +5036,19 @@
       }
 
       async function logout() {
+        ++jobsLoadSeq;
+        if (jobsAbortCtrl) {
+          try { jobsAbortCtrl.abort(); } catch (e) {}
+          jobsAbortCtrl = null;
+        }
         currentToken = "";
         currentUser = null;
         window.wpAuthMe = null;
+        var kBtn = document.getElementById("btnTopKnowledgeHub");
+        if (kBtn) {
+          kBtn.classList.add("hidden");
+          kBtn.removeAttribute("href");
+        }
         if (typeof wpSsoAllSites !== "undefined") wpSsoAllSites = [];
         if (typeof wpLiveWidgets !== "undefined") wpLiveWidgets = [];
         if (typeof wpFocusReturnTab !== "undefined") wpFocusReturnTab = "projects";
@@ -5191,7 +5248,7 @@
         }
         try {
           const resp = await apiCall("/api/partner/jobs", ctrl ? { method: "GET", signal: ctrl.signal } : { method: "GET" });
-          if (reqSeq !== jobsLoadSeq) return;
+          if (reqSeq !== jobsLoadSeq || !currentUser) return;
           if (resp.status === 401) {
             logout();
             return;
@@ -5223,6 +5280,7 @@
               }
             });
           }
+          wpApplyKnowledgeHubButton(resp.data.knowledge_hub_url);
           if (resp.data.quota) {
             const q = resp.data.quota;
             quotaBadgeDisplay.textContent = "Heute genutzt: " + q.used_last_24h + " / " + q.max_per_day + " Aufträge";
