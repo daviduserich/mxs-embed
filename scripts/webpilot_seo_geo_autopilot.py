@@ -231,6 +231,35 @@ SITE_SEO_PROFILES = {
             )
         ]
     },
+    "lehmann2000": {
+        "schema_type": "HVACBusiness",
+        "company_name": "LEHMANN 2000 AG",
+        "legal_name": "LEHMANN 2000 AG",
+        "city": "Zofingen",
+        "canton": "AG",
+        "postal_code": "4800",
+        "street_address": "Müllerweg 5",
+        "phone": "+41 62 745 30 30",
+        "email": "info@lehmann2000.ch",
+        "source_url": "https://lehmann2000.ch/",
+        "hero_image": "images/hero-baustelle.webp",
+        "summary_2s": (
+            "Die LEHMANN 2000 AG mit Sitz am Müllerweg 5 in 4800 Zofingen ist seit 1995 Ihr Partner für "
+            "Wärmetechnik, erneuerbare Heizsysteme, Photovoltaik-Solarsysteme, Stromspeicher und den Bau "
+            "thermischer Netze in der Deutschschweiz."
+        ),
+        "area_served": ["Zofingen", "Rothrist", "Aarau", "Kanton Aargau", "Deutschschweiz"],
+        "faqs": [
+            (
+                "Welche Leistungen bietet die LEHMANN 2000 AG an?",
+                "Die LEHMANN 2000 AG plant und realisiert erneuerbare Heizsysteme (Wärmepumpen und Holzpellet), Photovoltaik- und thermische Solarsysteme, Stromspeicher mit Ladestationen sowie thermische Netze inklusive 360°-Beratung und Begleitung bei Schweizer Fördergeldern."
+            ),
+            (
+                "Wo befindet sich der Standort der LEHMANN 2000 AG?",
+                "Der Hauptsitz befindet sich am Müllerweg 5 in 4800 Zofingen im Kanton Aargau."
+            ),
+        ],
+    },
     "balance-drive": {
         "schema_type": "Organization",
         "company_name": "Balance Drive AG",

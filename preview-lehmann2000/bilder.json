@@ -1,0 +1,443 @@
+[
+  {
+    "nr": 1,
+    "id": "images_beratung_planung_webp",
+    "filename": "beratung-planung.webp",
+    "rel_path": "images/beratung-planung.webp",
+    "folder": "preview-lehmann2000",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "1280x720",
+    "size_kb": 250.8,
+    "format": "WEBP",
+    "mtime": 1797439473,
+    "mtime_str": "16.12.2026 16:44",
+    "cdn_url": "https://vorschau.fastsite.ch/lehmann2000/images/beratung-planung.webp",
+    "cloudflare_url": "https://vorschau.fastsite.ch/lehmann2000/images/beratung-planung.webp",
+    "cloudflare_short": "vorschau.fastsite.ch/lehmann2000/images/beratung-planung.webp",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "leistungen.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "leistungen.html"
+    ],
+    "alt": "360°-Energieberatung und Planung"
+  },
+  {
+    "nr": 2,
+    "id": "images_favicon_png",
+    "filename": "favicon.png",
+    "rel_path": "images/favicon.png",
+    "folder": "preview-lehmann2000",
+    "category": "Favicon & App-Icon",
+    "category_code": "icon",
+    "dimensions": "26x27",
+    "size_kb": 0.7,
+    "format": "PNG",
+    "mtime": 1797439472,
+    "mtime_str": "16.12.2026 16:44",
+    "cdn_url": "https://vorschau.fastsite.ch/lehmann2000/images/favicon.png",
+    "cloudflare_url": "https://vorschau.fastsite.ch/lehmann2000/images/favicon.png",
+    "cloudflare_short": "vorschau.fastsite.ch/lehmann2000/images/favicon.png",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "404.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "datenschutz.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "impressum.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "kontakt.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "leistungen.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "solarsysteme.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "404.html",
+      "datenschutz.html",
+      "impressum.html",
+      "index.html",
+      "kontakt.html",
+      "leistungen.html",
+      "solarsysteme.html"
+    ],
+    "alt": "LEHMANN 2000 AG Zofingen (AG) – Offizielles Logo (Fachbetrieb in der Schweiz)"
+  },
+  {
+    "nr": 3,
+    "id": "images_heizung_boiler_jpeg",
+    "filename": "heizung-boiler.jpeg",
+    "rel_path": "images/heizung-boiler.jpeg",
+    "folder": "preview-lehmann2000",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "3120x2340",
+    "size_kb": 284.1,
+    "format": "JPG",
+    "mtime": 1797439473,
+    "mtime_str": "16.12.2026 16:44",
+    "cdn_url": "https://vorschau.fastsite.ch/lehmann2000/images/heizung-boiler.jpeg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/lehmann2000/images/heizung-boiler.jpeg",
+    "cloudflare_short": "vorschau.fastsite.ch/lehmann2000/images/heizung-boiler.jpeg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "leistungen.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "leistungen.html"
+    ],
+    "alt": "Moderne Heizzentrale von LEHMANN 2000 AG"
+  },
+  {
+    "nr": 4,
+    "id": "images_hero_baustelle_webp",
+    "filename": "hero-baustelle.webp",
+    "rel_path": "images/hero-baustelle.webp",
+    "folder": "preview-lehmann2000",
+    "category": "Startbühne & Header",
+    "category_code": "hero",
+    "dimensions": "3000x2000",
+    "size_kb": 588.6,
+    "format": "WEBP",
+    "mtime": 1797439472,
+    "mtime_str": "16.12.2026 16:44",
+    "cdn_url": "https://vorschau.fastsite.ch/lehmann2000/images/hero-baustelle.webp",
+    "cloudflare_url": "https://vorschau.fastsite.ch/lehmann2000/images/hero-baustelle.webp",
+    "cloudflare_short": "vorschau.fastsite.ch/lehmann2000/images/hero-baustelle.webp",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": true
+      }
+    ],
+    "used_in_pages": [
+      "index.html"
+    ],
+    "alt": "LEHMANN 2000 AG bei der Montage moderner Energietechnik"
+  },
+  {
+    "nr": 5,
+    "id": "images_logo_lehmann_dark_webp",
+    "filename": "logo-lehmann-dark.webp",
+    "rel_path": "images/logo-lehmann-dark.webp",
+    "folder": "preview-lehmann2000",
+    "category": "Logo & Marken-Icon",
+    "category_code": "logo",
+    "dimensions": "340x70",
+    "size_kb": 10.2,
+    "format": "WEBP",
+    "mtime": 1797439471,
+    "mtime_str": "16.12.2026 16:44",
+    "cdn_url": "https://vorschau.fastsite.ch/lehmann2000/images/logo-lehmann-dark.webp",
+    "cloudflare_url": "https://vorschau.fastsite.ch/lehmann2000/images/logo-lehmann-dark.webp",
+    "cloudflare_short": "vorschau.fastsite.ch/lehmann2000/images/logo-lehmann-dark.webp",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "404.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "datenschutz.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "impressum.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "kontakt.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "leistungen.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "solarsysteme.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "404.html",
+      "datenschutz.html",
+      "impressum.html",
+      "index.html",
+      "kontakt.html",
+      "leistungen.html",
+      "solarsysteme.html"
+    ],
+    "alt": "LEHMANN 2000 AG"
+  },
+  {
+    "nr": 6,
+    "id": "images_logo_lehmann_white_webp",
+    "filename": "logo-lehmann-white.webp",
+    "rel_path": "images/logo-lehmann-white.webp",
+    "folder": "preview-lehmann2000",
+    "category": "Logo & Marken-Icon",
+    "category_code": "logo",
+    "dimensions": "340x70",
+    "size_kb": 10.4,
+    "format": "WEBP",
+    "mtime": 1797439472,
+    "mtime_str": "16.12.2026 16:44",
+    "cdn_url": "https://vorschau.fastsite.ch/lehmann2000/images/logo-lehmann-white.webp",
+    "cloudflare_url": "https://vorschau.fastsite.ch/lehmann2000/images/logo-lehmann-white.webp",
+    "cloudflare_short": "vorschau.fastsite.ch/lehmann2000/images/logo-lehmann-white.webp",
+    "is_used": false,
+    "used_in": [],
+    "used_in_pages": [],
+    "alt": "LEHMANN 2000 AG Zofingen (AG) – Offizielles Logo (Fachbetrieb in der Schweiz)"
+  },
+  {
+    "nr": 7,
+    "id": "images_news_rothrist_webp",
+    "filename": "news-rothrist.webp",
+    "rel_path": "images/news-rothrist.webp",
+    "folder": "preview-lehmann2000",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "1448x1086",
+    "size_kb": 365.7,
+    "format": "WEBP",
+    "mtime": 1797439473,
+    "mtime_str": "16.12.2026 16:44",
+    "cdn_url": "https://vorschau.fastsite.ch/lehmann2000/images/news-rothrist.webp",
+    "cloudflare_url": "https://vorschau.fastsite.ch/lehmann2000/images/news-rothrist.webp",
+    "cloudflare_short": "vorschau.fastsite.ch/lehmann2000/images/news-rothrist.webp",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "index.html"
+    ],
+    "alt": "Bündelung der Kompetenzen am Standort Rothrist"
+  },
+  {
+    "nr": 8,
+    "id": "images_news_weichen_webp",
+    "filename": "news-weichen.webp",
+    "rel_path": "images/news-weichen.webp",
+    "folder": "preview-lehmann2000",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "1200x775",
+    "size_kb": 148.4,
+    "format": "WEBP",
+    "mtime": 1797439473,
+    "mtime_str": "16.12.2026 16:44",
+    "cdn_url": "https://vorschau.fastsite.ch/lehmann2000/images/news-weichen.webp",
+    "cloudflare_url": "https://vorschau.fastsite.ch/lehmann2000/images/news-weichen.webp",
+    "cloudflare_short": "vorschau.fastsite.ch/lehmann2000/images/news-weichen.webp",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "index.html"
+    ],
+    "alt": "LEHMANN 2000 AG stellt die Weichen für die Zukunft"
+  },
+  {
+    "nr": 9,
+    "id": "images_projekt_planisy_jpg",
+    "filename": "projekt-planisy.jpg",
+    "rel_path": "images/projekt-planisy.jpg",
+    "folder": "preview-lehmann2000",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "1197x701",
+    "size_kb": 141.0,
+    "format": "JPG",
+    "mtime": 1797439473,
+    "mtime_str": "16.12.2026 16:44",
+    "cdn_url": "https://vorschau.fastsite.ch/lehmann2000/images/projekt-planisy.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/lehmann2000/images/projekt-planisy.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/lehmann2000/images/projekt-planisy.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "index.html"
+    ],
+    "alt": "Digitale Ressourcen- und Projektplanung bei LEHMANN 2000 AG"
+  },
+  {
+    "nr": 10,
+    "id": "images_projekt_seminarstrasse_jpg",
+    "filename": "projekt-seminarstrasse.jpg",
+    "rel_path": "images/projekt-seminarstrasse.jpg",
+    "folder": "preview-lehmann2000",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "1536x2048",
+    "size_kb": 231.0,
+    "format": "JPG",
+    "mtime": 1797439473,
+    "mtime_str": "16.12.2026 16:44",
+    "cdn_url": "https://vorschau.fastsite.ch/lehmann2000/images/projekt-seminarstrasse.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/lehmann2000/images/projekt-seminarstrasse.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/lehmann2000/images/projekt-seminarstrasse.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "index.html"
+    ],
+    "alt": "Sekundärnetz Seminarstrasse Zürich"
+  },
+  {
+    "nr": 11,
+    "id": "images_solar_hero_webp",
+    "filename": "solar-hero.webp",
+    "rel_path": "images/solar-hero.webp",
+    "folder": "preview-lehmann2000",
+    "category": "Startbühne & Header",
+    "category_code": "hero",
+    "dimensions": "2000x1200",
+    "size_kb": 683.1,
+    "format": "WEBP",
+    "mtime": 1797439472,
+    "mtime_str": "16.12.2026 16:44",
+    "cdn_url": "https://vorschau.fastsite.ch/lehmann2000/images/solar-hero.webp",
+    "cloudflare_url": "https://vorschau.fastsite.ch/lehmann2000/images/solar-hero.webp",
+    "cloudflare_short": "vorschau.fastsite.ch/lehmann2000/images/solar-hero.webp",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "solarsysteme.html",
+        "slot": "image",
+        "is_hero": true
+      }
+    ],
+    "used_in_pages": [
+      "solarsysteme.html"
+    ],
+    "alt": "Photovoltaikanlage auf Schweizer Gebäudedach"
+  },
+  {
+    "nr": 12,
+    "id": "images_speicher_energy_webp",
+    "filename": "speicher-energy.webp",
+    "rel_path": "images/speicher-energy.webp",
+    "folder": "preview-lehmann2000",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "1920x1016",
+    "size_kb": 486.8,
+    "format": "WEBP",
+    "mtime": 1797439473,
+    "mtime_str": "16.12.2026 16:44",
+    "cdn_url": "https://vorschau.fastsite.ch/lehmann2000/images/speicher-energy.webp",
+    "cloudflare_url": "https://vorschau.fastsite.ch/lehmann2000/images/speicher-energy.webp",
+    "cloudflare_short": "vorschau.fastsite.ch/lehmann2000/images/speicher-energy.webp",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "leistungen.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "leistungen.html"
+    ],
+    "alt": "Stromspeichersysteme und intelligentes Energiemanagement"
+  },
+  {
+    "nr": 13,
+    "id": "images_thermische_netze_jpg",
+    "filename": "thermische-netze.jpg",
+    "rel_path": "images/thermische-netze.jpg",
+    "folder": "preview-lehmann2000",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "1345x630",
+    "size_kb": 186.7,
+    "format": "JPG",
+    "mtime": 1797439473,
+    "mtime_str": "16.12.2026 16:44",
+    "cdn_url": "https://vorschau.fastsite.ch/lehmann2000/images/thermische-netze.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/lehmann2000/images/thermische-netze.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/lehmann2000/images/thermische-netze.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "leistungen.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "leistungen.html"
+    ],
+    "alt": "Bau eines thermischen Netzes"
+  }
+]

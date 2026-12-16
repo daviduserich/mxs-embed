@@ -5963,5 +5963,63 @@
     "live_routing_enabled": false,
     "preview_safe_mode": true,
     "client_slug": "praxis-vv"
+  },
+  "lehmann2000": {
+    "client_slug": "lehmann2000",
+    "company_name": "LEHMANN 2000 AG",
+    "brand_subtitle": "Wärmetechnik & Solarsysteme · Müllerweg 5, 4800 Zofingen",
+    "primary_color": [
+      227,
+      6,
+      19
+    ],
+    "dark_color": [
+      17,
+      19,
+      24
+    ],
+    "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-lehmann2000/images/logo-lehmann-dark.webp",
+    "logo_white_bg": true,
+    "default_email": "info@lehmann2000.ch",
+    "default_phone": "+41 62 745 30 30",
+    "emergency_phone": "",
+    "service_area_label": "Zofingen (AG) & Deutschschweiz",
+    "service_area_plz_prefixes": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "departments": {
+      "Solarsysteme & Solarrechner": {
+        "name": "Beratung Solarsysteme",
+        "role": "Photovoltaik & Speicher · Zofingen",
+        "department": "Solarsysteme",
+        "phone": "+41 62 745 30 30",
+        "email": "info@lehmann2000.ch"
+      },
+      "Heizungssanierung": {
+        "name": "Beratung Heizsysteme",
+        "role": "Wärmepumpen & Holzpellet · Zofingen",
+        "department": "Heizungssysteme",
+        "phone": "+41 62 745 30 30",
+        "email": "info@lehmann2000.ch"
+      },
+      "Thermische Netze / Fernwärme": {
+        "name": "Fachbereich Thermische Netze",
+        "role": "Fernwärme Deutschschweiz",
+        "department": "Thermische Netze",
+        "phone": "+41 62 745 30 30",
+        "email": "info@lehmann2000.ch"
+      }
+    },
+    "partner_id": "je-mi",
+    "live_routing_enabled": false,
+    "preview_safe_mode": true
   }
 }

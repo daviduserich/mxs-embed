@@ -1,0 +1,30 @@
+{
+  "company_name": "LEHMANN 2000 AG",
+  "legal_name": "LEHMANN 2000 AG",
+  "short_name": "LEHMANN 2000",
+  "name": "LEHMANN 2000 AG · Solarrechner-Test",
+  "slug": "preview-lehmann2000",
+  "public_slug": "lehmann2000",
+  "claim": "Seit 1995 Ihr Partner für Wärmetechnik",
+  "street": "Müllerweg 5",
+  "zip": "4800",
+  "city": "Zofingen",
+  "canton": "AG",
+  "country": "Schweiz",
+  "email": "info@lehmann2000.ch",
+  "phone": "+41 62 745 30 30",
+  "website": "https://lehmann2000.ch/",
+  "industry": "Heizung, Solarsysteme & Thermische Netze",
+  "industry_id": "sanitaer_heizung_haustechnik",
+  "work_category_label": "Projekte & Energie",
+  "studio_title": "FASTSITE STUDIO",
+  "is_website_studio": true,
+  "partner_id": "je-mi",
+  "design_mode": "modern-tweak-1to1",
+  "enabled_sections": {
+    "team_page": false,
+    "career_page": true,
+    "whatsapp_button": false,
+    "emergency_pikett": false
+  }
+}

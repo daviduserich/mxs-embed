@@ -1,0 +1,16 @@
+{
+  "company_name": "LEHMANN 2000 AG · Solarrechner-Test",
+  "slug": "preview-lehmann2000",
+  "public_slug": "lehmann2000",
+  "cockpit_token": "lehmann2000test2026",
+  "template": "modern-tweak-1to1-v1",
+  "partner_id": "je-mi",
+  "pages": [
+    "index.html",
+    "solarsysteme.html",
+    "leistungen.html",
+    "kontakt.html",
+    "impressum.html",
+    "datenschutz.html"
+  ]
+}

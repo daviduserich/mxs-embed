@@ -138,6 +138,10 @@ const VORSCHAU_SLUG_TO_FOLDER = {
   'balance-drive': 'preview-balance-drive-modern',
   'balance-drive-modern': 'preview-balance-drive-modern',
 
+  // LEHMANN 2000 AG (Zofingen AG): Schlanke Test-Vorschau mit Solarrechner-Einbauzone
+  'lehmann2000': 'preview-lehmann2000',
+  'lehmann-2000': 'preview-lehmann2000',
+
   // IMP GmbH · Matthias Iseli (Schreinerei- & Holzbau-Marketing): Zeigeversion (-v2, -v1, ohne Suffix) -> preview-imp-marketing-v2 | Vollversion (-vollversion, -vv) -> preview-imp-marketing
   'imp-marketing': 'preview-imp-marketing-v2',
   'imp-marketing-v1': 'preview-imp-marketing-v2',
@@ -976,7 +980,12 @@ async function handleRequestCore(context) {
   }
 
   // 0b. Meta CAPI & Gate-Refresh Edge-Endpunkte direkt durchlassen
-  if (url.pathname === '/api/meta-capi' || url.pathname === '/api/meta-capi-gate' || url.pathname === '/api/google-reviews') {
+  if (
+    url.pathname === '/api/meta-capi' ||
+    url.pathname === '/api/meta-capi-gate' ||
+    url.pathname === '/api/google-reviews' ||
+    (hostname !== 'fastsite.ch' && (url.pathname === '/api/fssr-config' || url.pathname === '/api/fssr-tarif'))
+  ) {
     return context.next();
   }
 
@@ -1066,6 +1075,8 @@ async function handleRequestCore(context) {
     if (
       lowerPath === '/api' ||
       lowerPath.startsWith('/api/') ||
+      lowerPath === '/fssr' ||
+      lowerPath.startsWith('/fssr/') ||
       lowerPath.startsWith('/preview-') ||
       lowerPath.startsWith('/sites/preview-') ||
       lowerPath === '/webpilot' ||
@@ -1534,6 +1545,11 @@ async function handleRequestCore(context) {
       return Response.redirect(hostname.startsWith('vorschau.') ? 'https://fastsite.ch/' : 'https://magnet-xs.com', 302);
     }
 
+    // FastSite Solarrechner Dual-Modus-Embed (/fssr/<slug>) direkt an Pages Function delegieren
+    if (url.pathname === '/fssr' || url.pathname.startsWith('/fssr/')) {
+      return context.next();
+    }
+
     // Direkte /preview-[slug] Aufrufe auf saubere /[slug] URL umleiten
     if (url.pathname.toLowerCase().startsWith('/preview-')) {
       const cleanPath = url.pathname.replace(/^\/preview-/i, '/');
@@ -1561,7 +1577,7 @@ async function handleRequestCore(context) {
     const DIRECT_ONLY_FOLDERS = ['zurbuchen', 'cotra', 'muster-holzbau', 'hochuli-zimmermann'];
     const DUAL_EMBED_AND_PREVIEW_FOLDERS = ['hiltbrand'];
     const match = url.pathname.match(/^\/([a-zA-Z0-9_-]+)(\/.*)?$/);
-    if (match && !['api', 'ads-review', 'login', 'webpilot', 'boardroom', 'brand-gallery', 'client-preview', 'partner', 'partner-jobs', 'reports', 'mxs-talent', 'images', 'css', 'js', 'fonts'].includes(match[1])) {
+    if (match && !['api', 'ads-review', 'fssr', 'login', 'webpilot', 'boardroom', 'brand-gallery', 'client-preview', 'partner', 'partner-jobs', 'reports', 'mxs-talent', 'images', 'css', 'js', 'fonts'].includes(match[1])) {
       isClientPath = true;
       activeClientSlug = match[1].toLowerCase();
       const rest = match[2];
