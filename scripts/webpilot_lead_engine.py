@@ -15,6 +15,9 @@ import json
 import base64
 import uuid
 import secrets
+import hmac
+import hashlib
+import threading
 import smtplib
 import urllib.parse
 from pathlib import Path
@@ -23,7 +26,7 @@ from zoneinfo import ZoneInfo
 from email.message import EmailMessage
 import requests
 
-from lead_pdf_generator import generate_lead_pdf, _normalize_e164
+from lead_pdf_generator import generate_lead_pdf, generate_fssr_expose_pdf, _normalize_e164
 
 EMBED_DIR = Path("/home/brainuser/workspaces/mxs-embed")
 LEADS_DIR = EMBED_DIR / "leads"
@@ -304,6 +307,7 @@ def _send_via_resend(
     cc_emails: list[str] | None = None,
     pdf_path: Path | None = None,
     pdf_filename: str = "",
+    pdf_bytes: bytes | None = None,
     log_fn=None,
 ) -> tuple[bool, int, str]:
     """Sendet eine E-Mail ueber die Resend REST-API (timeout=12, PDF <= 4 MB, max. 1 Retry bei 429)."""
@@ -320,9 +324,10 @@ def _send_via_resend(
     if reply_to and _is_valid_email(reply_to):
         payload["reply_to"] = reply_to.strip()
 
-    if pdf_path and Path(pdf_path).exists():
-        pdf_bytes = Path(pdf_path).read_bytes()
-        if len(pdf_bytes) <= MAX_RESEND_PDF_BYTES:
+    raw_pdf = pdf_bytes if pdf_bytes is not None else (Path(pdf_path).read_bytes() if (pdf_path and Path(pdf_path).exists()) else None)
+    if raw_pdf:
+        if len(raw_pdf) <= MAX_RESEND_PDF_BYTES:
+            pdf_bytes = raw_pdf
             payload["attachments"] = [
                 {
                     "filename": pdf_filename or Path(pdf_path).name,
@@ -380,6 +385,7 @@ def _deliver_email(
     cc_emails: list[str] | None = None,
     pdf_path: Path | None = None,
     pdf_filename: str = "",
+    pdf_bytes: bytes | None = None,
     idem_prefix: str = "",
     sender_suffix: str = "",
     log_fn=None,
@@ -428,6 +434,7 @@ def _deliver_email(
             cc_emails=valid_cc,
             pdf_path=pdf_path,
             pdf_filename=pdf_filename,
+            pdf_bytes=pdf_bytes,
             log_fn=log_fn,
         )
         if ok_b:
@@ -452,6 +459,7 @@ def _deliver_email(
             cc_emails=valid_cc,
             pdf_path=pdf_path,
             pdf_filename=pdf_filename,
+            pdf_bytes=pdf_bytes,
             log_fn=log_fn,
         )
         if ok_a:
@@ -495,8 +503,9 @@ def _deliver_email(
     msg.set_content(clean_text)
     msg.add_alternative(clean_html, subtype="html")
 
-    if pdf_path and Path(pdf_path).exists():
-        pdf_bytes = Path(pdf_path).read_bytes()
+    smtp_pdf = pdf_bytes if pdf_bytes is not None else (Path(pdf_path).read_bytes() if (pdf_path and Path(pdf_path).exists()) else None)
+    if smtp_pdf:
+        pdf_bytes = smtp_pdf
         msg.add_attachment(
             pdf_bytes,
             maintype="application",
@@ -839,8 +848,682 @@ def send_customer_confirmation_email(to_email: str, lead_data: dict, brand_cfg: 
         log_fn=log_fn,
     )
 
+
+
+# ==============================================================================
+# FSSR V1 – Smart-Lead-Pipeline (Fail-Closed Gates, Clamping, State-Machine, PDF)
+# ==============================================================================
+FSSR_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
+FSSR_FORM_MIN_AGE_SEC = 3
+FSSR_FORM_MAX_AGE_SEC = 7200
+FSSR_IP_WINDOW_SEC = 900
+FSSR_IP_MAX_SUBMITS = 5
+FSSR_EMAIL_WINDOW_SEC = 86400
+FSSR_EMAIL_MAX_EXPOSES = 2
+FSSR_PENDING_STALE_SEC = 60
+
+FSSR_DEMO_PRESET_CONFIG = {
+    "strompreis_fallback": 0.29,
+    "ruecklief_chf": 0.12,
+    "eiv_bis30_angebaut": 360.0,
+    "eiv_bis30_integriert": 400.0,
+    "eiv_ab30_angebaut": 300.0,
+    "eiv_ab30_integriert": 340.0,
+    "speicher_pro_kwh_chf": 850.0,
+    "wallbox_chf": 2400.0,
+    "wp_chf": 38000.0,
+    "wp_foerderung_chf": 6000.0,
+    "pv_marge_faktor": 1.0,
+    "min_kwp": 4.0,
+    "start_kwp": 10.0,
+    "brand_primary": "#C81E1E",
+    "brand_dark": "#111318",
+}
+
+_fssr_rate_lock = threading.Lock()
+_fssr_ip_rate_limits: dict[str, list[float]] = {}
+_fssr_email_rate_limits: dict[str, list[float]] = {}
+
+
+def _load_fssr_hmac_secret() -> str:
+    sec = str(os.environ.get("FSSR_FORM_HMAC_SECRET") or "").strip()
+    if sec:
+        return sec
+    env_file = Path("/home/brainuser/.config/acp/fastsite.env")
+    if env_file.exists():
+        try:
+            for line in env_file.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if line.startswith("FSSR_FORM_HMAC_SECRET="):
+                    return line.split("=", 1)[1].strip().strip('"').strip("'")
+        except Exception:
+            pass
+    return ""
+
+
+def verify_fssr_form_token(token: str, slug: str, now_unix: float | None = None, secret: str | None = None) -> tuple[bool, str]:
+    """Prueft HMAC-SHA256(FSSR_FORM_HMAC_SECRET, f"{slug}|{issued_at_unix}") mit 3s <= age <= 7200s."""
+    sec = (secret if secret is not None else _load_fssr_hmac_secret()).strip()
+    if not sec:
+        return False, "fssr_secret_not_configured"
+    raw = str(token or "").strip()
+    clean_slug = str(slug or "").strip().lower()
+    if not raw or "." not in raw or not clean_slug:
+        return False, "missing_or_malformed_token"
+    ts_part, sig_part = raw.split(".", 1)
+    if not ts_part.isdigit() or len(sig_part) != 64:
+        return False, "malformed_token"
+    issued_at = int(ts_part)
+    now_s = float(time.time() if now_unix is None else now_unix)
+    age = now_s - issued_at
+    if age < FSSR_FORM_MIN_AGE_SEC:
+        return False, "token_too_fresh"
+    if age > FSSR_FORM_MAX_AGE_SEC:
+        return False, "token_expired"
+    expected = hmac.new(sec.encode("utf-8"), f"{clean_slug}|{issued_at}".encode("utf-8"), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expected, sig_part.lower()):
+        return False, "invalid_signature"
+    return True, "ok"
+
+
+def _fssr_clamp(val, lo: float, hi: float, default: float) -> float:
+    try:
+        n = float(val)
+    except (TypeError, ValueError):
+        return float(default)
+    if n != n or n in (float("inf"), float("-inf")):
+        return float(default)
+    if n < lo:
+        return float(lo)
+    if n > hi:
+        return float(hi)
+    return n
+
+
+def calculate_fssr_server_side(fssr_config: dict | None, fssr_input: dict | None) -> dict:
+    """
+    100 % serverseitige Neuberechnung aller Finanzkennzahlen aus fssr_config + hart geklemmten Eingaben.
+    Client-seitig uebermittelte Betraege/Amortisationen werden strikt ignoriert.
+    """
+    raw_cfg = dict(FSSR_DEMO_PRESET_CONFIG)
+    if isinstance(fssr_config, dict):
+        for k, v in fssr_config.items():
+            if v is not None:
+                raw_cfg[k] = v
+
+    strompreis_fb = _fssr_clamp(raw_cfg.get("strompreis_fallback"), 0.05, 1.50, 0.29)
+    ruecklief = _fssr_clamp(raw_cfg.get("ruecklief_chf"), 0.0, 0.80, 0.12)
+    eiv_b30_a = _fssr_clamp(raw_cfg.get("eiv_bis30_angebaut"), 0.0, 1000.0, 360.0)
+    eiv_b30_i = _fssr_clamp(raw_cfg.get("eiv_bis30_integriert"), 0.0, 1000.0, 400.0)
+    eiv_a30_a = _fssr_clamp(raw_cfg.get("eiv_ab30_angebaut"), 0.0, 1000.0, 300.0)
+    eiv_a30_i = _fssr_clamp(raw_cfg.get("eiv_ab30_integriert"), 0.0, 1000.0, 340.0)
+    sp_pro_kwh = _fssr_clamp(raw_cfg.get("speicher_pro_kwh_chf"), 100.0, 2000.0, 850.0)
+    wb_chf = _fssr_clamp(raw_cfg.get("wallbox_chf"), 500.0, 15000.0, 2400.0)
+    wp_chf = _fssr_clamp(raw_cfg.get("wp_chf"), 5000.0, 150000.0, 38000.0)
+    wp_foerd = _fssr_clamp(raw_cfg.get("wp_foerderung_chf"), 0.0, 30000.0, 6000.0)
+    marge = _fssr_clamp(raw_cfg.get("pv_marge_faktor"), 0.70, 1.50, 1.0)
+    start_kwp = _fssr_clamp(raw_cfg.get("start_kwp"), 3.0, 50.0, 10.0)
+
+    inp = fssr_input if isinstance(fssr_input, dict) else {}
+    kwp = _fssr_clamp(inp.get("kwp"), 1.0, 500.0, start_kwp)
+    spez_ertrag = _fssr_clamp(inp.get("spez_ertrag"), 600.0, 1500.0, 950.0)
+    verbrauch_kwh = _fssr_clamp(inp.get("verbrauch_kwh"), 500.0, 100000.0, 3500.0)
+
+    raw_sp = inp.get("strompreis_chf")
+    try:
+        sp_f = float(raw_sp)
+        strompreis_chf = sp_f if (0.05 <= sp_f <= 1.50) else strompreis_fb
+    except (TypeError, ValueError):
+        strompreis_chf = strompreis_fb
+
+    bauart = "integriert" if str(inp.get("bauart") or "").strip().lower() == "integriert" else "angebaut"
+    speicher = bool(inp.get("speicher"))
+    speicher_kwh = _fssr_clamp(inp.get("speicher_kwh"), 1.0, 100.0, 10.0) if speicher else 0.0
+    wallbox = bool(inp.get("wallbox"))
+    wp = bool(inp.get("wp"))
+
+    mwst = 0.081
+    produktion_kwh = kwp * spez_ertrag
+    pv_base_exkl = min(1628.0 * kwp + 5278.0, 681.0 * kwp + 76265.0) * marge
+    if bauart == "integriert":
+        pv_base_exkl *= 1.15
+    inv_pv = pv_base_exkl * (1.0 + mwst)
+    inv_speicher = speicher_kwh * sp_pro_kwh if speicher else 0.0
+    inv_wallbox = wb_chf if wallbox else 0.0
+    inv_wp = wp_chf if wp else 0.0
+    investition_brutto = inv_pv + inv_speicher + inv_wallbox + inv_wp
+
+    eiv_k = min(kwp, 99.9)
+    r_b30 = eiv_b30_i if bauart == "integriert" else eiv_b30_a
+    r_a30 = eiv_a30_i if bauart == "integriert" else eiv_a30_a
+    foerderung_eiv = min(eiv_k, 30.0) * r_b30 + max(0.0, eiv_k - 30.0) * r_a30
+    foerderung_wp = wp_foerd if wp else 0.0
+    investition_netto = max(0.0, investition_brutto - foerderung_eiv - foerderung_wp)
+
+    netto_min = round((investition_netto * 0.90) / 100.0) * 100.0
+    netto_max = round((investition_netto * 1.10) / 100.0) * 100.0
+
+    evq = 0.60 if speicher else 0.30
+    if wallbox:
+        evq += 0.05
+    if wp:
+        evq += 0.10
+    evq = min(evq, 0.85)
+
+    eigenverbrauch_kwh = produktion_kwh * evq
+    einspeisung_kwh = produktion_kwh - eigenverbrauch_kwh
+    ersparnis_eigen_jahr = eigenverbrauch_kwh * strompreis_chf
+    verguetung_einsp_jahr = einspeisung_kwh * ruecklief
+    betrieb_jahr = kwp * 30.0
+    netto_ertrag_jahr = ersparnis_eigen_jahr + verguetung_einsp_jahr - betrieb_jahr
+
+    summe_20j = 0.0
+    for j in range(20):
+        f = (1.0 - 0.005) ** j
+        summe_20j += (eigenverbrauch_kwh * f * strompreis_chf + einspeisung_kwh * f * ruecklief) - betrieb_jahr
+    summe_20j -= 2000.0
+    vorteil_20j = summe_20j - investition_netto
+    amortisation_jahre = (investition_netto / netto_ertrag_jahr) if netto_ertrag_jahr > 0 else None
+
+    def _fmt(v: float) -> str:
+        return f"{int(round(v)):,}".replace(",", "'")
+
+    return {
+        "kwp": round(kwp, 1),
+        "spez_ertrag": round(spez_ertrag, 1),
+        "verbrauch_kwh": round(verbrauch_kwh, 0),
+        "strompreis_chf": round(strompreis_chf, 4),
+        "produktion_kwh": round(produktion_kwh, 0),
+        "inv_pv": round(inv_pv, 2),
+        "inv_speicher": round(inv_speicher, 2),
+        "inv_wallbox": round(inv_wallbox, 2),
+        "inv_wp": round(inv_wp, 2),
+        "investition_brutto": round(investition_brutto, 2),
+        "foerderung_eiv": round(foerderung_eiv, 2),
+        "foerderung_wp": round(foerderung_wp, 2),
+        "investition_netto": round(investition_netto, 2),
+        "netto_min": netto_min,
+        "netto_max": netto_max,
+        "netto_spanne": f"CHF {_fmt(netto_min)} – {_fmt(netto_max)}",
+        "evq": round(evq, 4),
+        "eigenverbrauch_kwh": round(eigenverbrauch_kwh, 0),
+        "einspeisung_kwh": round(einspeisung_kwh, 0),
+        "ersparnis_eigen_jahr": round(ersparnis_eigen_jahr, 2),
+        "verguetung_einsp_jahr": round(verguetung_einsp_jahr, 2),
+        "betrieb_jahr": round(betrieb_jahr, 2),
+        "netto_ertrag_jahr": round(netto_ertrag_jahr, 2),
+        "vorteil_20j": round(vorteil_20j, 2),
+        "amortisation_jahre": round(amortisation_jahre, 1) if amortisation_jahre is not None else None,
+        "fssr_config": raw_cfg,
+        "inputs": {
+            "adresse": str(inp.get("adresse") or "").strip()[:200],
+            "bauart": bauart,
+            "speicher": speicher,
+            "speicher_kwh": speicher_kwh,
+            "wallbox": wallbox,
+            "wp": wp,
+            "tarif_quelle": str(inp.get("tarif_quelle") or "fallback").strip()[:40],
+            "tarif_versorger": str(inp.get("tarif_versorger") or "").strip()[:80],
+            "tarif_gemeinde": str(inp.get("tarif_gemeinde") or "").strip()[:80],
+            "tarif_jahr": inp.get("tarif_jahr"),
+        },
+    }
+
+
+def _fetch_fssr_site_for_lead(slug: str) -> dict | None:
+    """Liest webpilot_sites per service_role fuer Fail-Closed Mandantenpruefung."""
+    if not SUPABASE_KEY:
+        return None
+    try:
+        url = (
+            f"{SUPABASE_URL}/rest/v1/webpilot_sites"
+            f"?slug=eq.{urllib.parse.quote(slug, safe='')}"
+            f"&is_active=eq.true"
+            f"&select=slug,display_name,is_active,fssr_enabled,fssr_config"
+            f"&limit=1"
+        )
+        res = requests.get(
+            url,
+            headers={"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}"},
+            timeout=5,
+        )
+        if res.status_code == 200:
+            rows = res.json()
+            if isinstance(rows, list) and rows:
+                return rows[0]
+    except Exception:
+        pass
+    return None
+
+
+def _fssr_claim_lead_row(sb_payload: dict, slug: str, idempotency_key: str) -> tuple[str, dict | None]:
+    """
+    Atomarer Claim + State-Machine (R-03) ueber idx_webpilot_leads_fssr_idempotency.
+    Rueckgabe:
+      ("claimed", row)        -> Frischer Claim (email_delivery_status='pending'), jetzt senden
+      ("deduplicated", row)   -> Bereits 'sent' -> 200 { ok: True, deduplicated: True }
+      ("processing", row)     -> Frisches 'pending' (< 60s) -> 202 { ok: True, processing: True }
+      ("db_error", None)      -> DB nicht erreichbar -> Fail-Closed 503
+    """
+    headers = {
+        "apikey": SUPABASE_KEY,
+        "Authorization": f"Bearer {SUPABASE_KEY}",
+        "Content-Type": "application/json",
+        "Prefer": "resolution=ignore-duplicates,return=representation",
+    }
+    try:
+        ins = requests.post(
+            f"{SUPABASE_URL}/rest/v1/webpilot_leads",
+            headers=headers,
+            json=sb_payload,
+            timeout=6,
+        )
+    except Exception:
+        return "db_error", None
+
+    if ins.status_code in (200, 201):
+        rows = ins.json() if ins.content else []
+        if isinstance(rows, list) and rows:
+            return "claimed", rows[0]
+    elif ins.status_code != 409:
+        return "db_error", None
+
+    # Konflikt (leere Repraesentation oder 409 unique_violation) -> bestehenden Datensatz pruefen
+    try:
+        q_url = (
+            f"{SUPABASE_URL}/rest/v1/webpilot_leads"
+            f"?client_slug=eq.{urllib.parse.quote(slug, safe='')}"
+            f"&category_key=eq.fssr_solarrechner"
+            f"&extra_fields->>idempotency_key=eq.{urllib.parse.quote(idempotency_key, safe='')}"
+            f"&select=id,lead_id,lead_ref,email_delivery_status,created_at,extra_fields"
+            f"&limit=1"
+        )
+        ex_res = requests.get(
+            q_url,
+            headers={"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}"},
+            timeout=5,
+        )
+        if ex_res.status_code != 200:
+            return "db_error", None
+        ex_rows = ex_res.json() or []
+        if not ex_rows:
+            return "db_error", None
+        existing = ex_rows[0]
+    except Exception:
+        return "db_error", None
+
+    st = str(existing.get("email_delivery_status") or "").strip().lower()
+    if st == "sent":
+        return "deduplicated", existing
+
+    if st == "pending":
+        age_sec = 0.0
+        try:
+            ts_raw = (existing.get("extra_fields") or {}).get("claimed_at_unix")
+            if ts_raw is not None:
+                age_sec = time.time() - float(ts_raw)
+            else:
+                dt = datetime.fromisoformat(str(existing.get("created_at") or "").replace("Z", "+00:00"))
+                age_sec = time.time() - dt.timestamp()
+        except Exception:
+            age_sec = 0.0
+        if age_sec < FSSR_PENDING_STALE_SEC:
+            return "processing", existing
+
+    # Re-Claim bei 'failed' oder abgelaufenem 'pending' (>= 60s)
+    row_id = existing.get("id")
+    old_status = existing.get("email_delivery_status") or "failed"
+    new_extra = dict(existing.get("extra_fields") or {})
+    new_extra["claimed_at_unix"] = int(time.time())
+    try:
+        patch_res = requests.patch(
+            f"{SUPABASE_URL}/rest/v1/webpilot_leads?id=eq.{urllib.parse.quote(str(row_id), safe='')}&email_delivery_status=eq.{urllib.parse.quote(str(old_status), safe='')}",
+            headers={
+                "apikey": SUPABASE_KEY,
+                "Authorization": f"Bearer {SUPABASE_KEY}",
+                "Content-Type": "application/json",
+                "Prefer": "return=representation",
+            },
+            json={"email_delivery_status": "pending", "extra_fields": new_extra},
+            timeout=5,
+        )
+        if patch_res.status_code in (200, 204):
+            p_rows = patch_res.json() if patch_res.content else []
+            if isinstance(p_rows, list) and p_rows:
+                return "claimed", p_rows[0]
+            return "processing", existing
+    except Exception:
+        pass
+    return "db_error", None
+
+
+def _fssr_update_delivery_status(row_id: str | None, lead_id: str, new_status: str) -> None:
+    if not SUPABASE_KEY:
+        return
+    try:
+        if row_id:
+            url = f"{SUPABASE_URL}/rest/v1/webpilot_leads?id=eq.{urllib.parse.quote(str(row_id), safe='')}"
+        else:
+            url = f"{SUPABASE_URL}/rest/v1/webpilot_leads?lead_id=eq.{urllib.parse.quote(str(lead_id), safe='')}"
+        requests.patch(
+            url,
+            headers={
+                "apikey": SUPABASE_KEY,
+                "Authorization": f"Bearer {SUPABASE_KEY}",
+                "Content-Type": "application/json",
+            },
+            json={"email_delivery_status": new_status, "pdf_url": None},
+            timeout=5,
+        )
+    except Exception:
+        pass
+
+
+def _build_fssr_email_bodies(lead_record: dict, calc: dict, brand_cfg: dict, is_visitor: bool = False) -> tuple[str, str]:
+    from xml.sax.saxutils import escape as xml_escape
+
+    company = xml_escape(str(brand_cfg.get("company_name") or "FastSite Solarrechner").replace("\u00df", "ss"))
+    ref_code = xml_escape(str(lead_record.get("ref_code") or ""))
+    visitor_name = xml_escape(str(lead_record.get("name") or ""))
+    addr = xml_escape(str((calc.get("inputs") or {}).get("adresse") or "Manuelle Eingabe"))
+    netto_spanne = xml_escape(str(calc.get("netto_spanne") or ""))
+    kwp = calc.get("kwp")
+    prod = f"{int(round(float(calc.get('produktion_kwh') or 0))):,}".replace(",", "'")
+    intro = (
+        f"vielen Dank für Ihre Solarberechnung bei {company}. Im Anhang erhalten Sie Ihr persönliches 1-Seiten-Solar-Exposé (PDF)."
+        if is_visitor
+        else f"über den FastSite Solarrechner ist eine neue Solar-Anfrage eingegangen. Das 1-Seiten-PDF-Exposé befindet sich direkt im Anhang."
+    )
+    html_body = f"""<!DOCTYPE html>
+<html lang="de-CH"><body style="margin:0;padding:20px;background:#f3f2ee;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#111318;">
+  <div style="max-width:620px;margin:0 auto;background:#ffffff;border:1px solid #dcdad3;border-radius:8px;overflow:hidden;">
+    <div style="background:#111318;color:#ffffff;padding:18px 22px;border-bottom:4px solid #c81e1e;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#d4d7df;">SOLARRECHNER EXPOSE · {ref_code}</div>
+      <div style="font-size:19px;font-weight:800;margin-top:4px;">{company}</div>
+    </div>
+    <div style="padding:20px 22px;font-size:14px;line-height:1.55;">
+      <p>Guten Tag {visitor_name},</p>
+      <p>{intro}</p>
+      <table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px;border:1px solid #dcdad3;">
+        <tr style="background:#fafaf8;"><td style="padding:8px 10px;font-weight:700;border-bottom:1px solid #dcdad3;">Adresse</td><td style="padding:8px 10px;border-bottom:1px solid #dcdad3;">{addr}</td></tr>
+        <tr><td style="padding:8px 10px;font-weight:700;border-bottom:1px solid #dcdad3;">Anlagenleistung</td><td style="padding:8px 10px;border-bottom:1px solid #dcdad3;">{kwp} kWp · ca. {prod} kWh/Jahr</td></tr>
+        <tr style="background:#fafaf8;"><td style="padding:8px 10px;font-weight:700;">Nettoinvestition (±10 %)</td><td style="padding:8px 10px;font-weight:800;">{netto_spanne}</td></tr>
+      </table>
+      <p style="font-size:12px;color:#4b5160;">Hinweis: Unverbindliche Richtpreisberechnung nach Schweizer Bundesdaten (swisstopo / ElCom). Ihre Daten werden nach CH-revDSG vertraulich behandelt.</p>
+    </div>
+  </div>
+</body></html>"""
+    text_body = (
+        f"Solarrechner Expose {ref_code} - {company}\n\n"
+        f"Guten Tag {lead_record.get('name')},\n"
+        f"Adresse: {(calc.get('inputs') or {}).get('adresse') or 'Manuelle Eingabe'}\n"
+        f"Leistung: {kwp} kWp ({prod} kWh/Jahr)\n"
+        f"Nettoinvestition (+/- 10 %): {calc.get('netto_spanne')}\n\n"
+        f"Das 1-Seiten-PDF-Expose befindet sich im Anhang dieser E-Mail."
+    ).replace("\u00df", "ss")
+    return html_body, text_body
+
+
+def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_fn=None) -> tuple[dict, int]:
+    """Fail-Closed Controller fuer category_key == 'fssr_solarrechner' (WP-4)."""
+    # 1) Honeypot
+    if str(data.get("website_url") or data.get("_hp") or "").strip():
+        return {"ok": True, "spam_ignored": True}, 200
+
+    # 2) Slug-Normalisierung & Mandanten-Check (R-04, R-08)
+    raw_slug = str(data.get("client_slug") or data.get("client") or data.get("slug") or "").strip().lower()
+    if not FSSR_SLUG_RE.match(raw_slug):
+        return {"ok": False, "error": "Ungültiger Mandant."}, 400
+
+    is_canonical_demo = (raw_slug == "fssr-demo")
+    if is_canonical_demo:
+        site_row = {
+            "slug": "fssr-demo",
+            "display_name": "FastSite Solarrechner Demo",
+            "is_active": True,
+            "fssr_enabled": True,
+            "fssr_config": dict(FSSR_DEMO_PRESET_CONFIG),
+        }
+    else:
+        site_row = _fetch_fssr_site_for_lead(raw_slug)
+        if not site_row or not site_row.get("is_active") or not site_row.get("fssr_enabled"):
+            return {"ok": False, "error": "Solarrechner für diesen Mandanten nicht freigeschaltet."}, 403
+
+    # 3) Signiertes form_token pruefen (HMAC-SHA256, 3s <= age <= 7200s)
+    tok_ok, tok_reason = verify_fssr_form_token(str(data.get("form_token") or ""), raw_slug)
+    if not tok_ok:
+        return {"ok": False, "error": f"Sicherheits-Token ungültig oder abgelaufen ({tok_reason}). Bitte Seite neu laden."}, 403
+
+    # 4) Kontaktfelder pruefen
+    cust = data.get("customer") if isinstance(data.get("customer"), dict) else {}
+    name = str(data.get("name") or cust.get("name") or "").strip()[:120]
+    email = str(data.get("email") or cust.get("email") or "").strip()[:254]
+    phone = str(data.get("phone") or cust.get("phone") or "").strip()[:40]
+    message = str(data.get("message") or data.get("description") or "").strip()[:2000]
+    if len(name) < 2 or not _is_valid_email(email):
+        return {"ok": False, "error": "Bitte geben Sie Ihren Namen und eine gültige E-Mail-Adresse an."}, 400
+
+    # 5) Dual-Rate-Limit: 5/IP/15 Min. + 2/Email/24 h
+    now_ts = time.time()
+    email_key = email.lower()
+    with _fssr_rate_lock:
+        ip_hist = [t for t in _fssr_ip_rate_limits.get(client_ip, []) if now_ts - t < FSSR_IP_WINDOW_SEC]
+        if len(ip_hist) >= FSSR_IP_MAX_SUBMITS:
+            return {"ok": False, "error": "Zu viele Solarrechner-Anfragen von dieser Verbindung. Bitte warten Sie 15 Minuten."}, 429
+        em_hist = [t for t in _fssr_email_rate_limits.get(email_key, []) if now_ts - t < FSSR_EMAIL_WINDOW_SEC]
+        if len(em_hist) >= FSSR_EMAIL_MAX_EXPOSES:
+            return {"ok": False, "error": "Für diese E-Mail-Adresse wurden heute bereits 2 Solar-Exposés erstellt."}, 429
+        ip_hist.append(now_ts)
+        _fssr_ip_rate_limits[client_ip] = ip_hist
+
+    # 6) Serverseitige Neuberechnung mit hartem Input-Clamping
+    fssr_config = site_row.get("fssr_config") if isinstance(site_row.get("fssr_config"), dict) else {}
+    fssr_input = data.get("fssr_input") if isinstance(data.get("fssr_input"), dict) else {}
+    calc = calculate_fssr_server_side(fssr_config, fssr_input)
+
+    # 7) Routing & serverseitiger preview_safe_mode (Client-Flag wird immer ignoriert!)
+    clean_route_slug = re.sub(r"^preview-", "", raw_slug)
+    brand_cfg, route_target, in_area = resolve_lead_routing_for_request(
+        clean_route_slug, "Solarrechner Richtofferte", "Photovoltaik & Solar", "Planbar / Offerte", ""
+    )
+    brand_cfg = dict(brand_cfg or {})
+    if site_row.get("display_name"):
+        brand_cfg["company_name"] = site_row["display_name"]
+    if is_canonical_demo:
+        preview_safe_mode = True
+        live_routing_enabled = False
+    else:
+        live_routing_enabled = bool(brand_cfg.get("live_routing_enabled", False))
+        preview_safe_mode = True if not live_routing_enabled else bool(brand_cfg.get("preview_safe_mode", False))
+
+    # 8) Atomarer Claim + State-Machine (pending -> sent | failed)
+    raw_extra = data.get("extra_fields") if isinstance(data.get("extra_fields"), dict) else {}
+    idem_key = str(data.get("idempotency_key") or raw_extra.get("idempotency_key") or "").strip()[:120]
+    if not idem_key:
+        idem_key = f"fssr-{uuid.uuid4().hex[:20]}"
+
+    now_ch = datetime.now(ZoneInfo("Europe/Zurich"))
+    rand_num = secrets.randbelow(9000) + 1000
+    ref_code = f"#FSSR-2026-{rand_num}"
+    lead_id = f"fssr_{raw_slug}_{now_ch.strftime('%Y%m%d_%H%M%S')}_{rand_num}"
+
+    extra_fields = {
+        "idempotency_key": idem_key,
+        "claimed_at_unix": int(now_ts),
+        "attribution": raw_extra.get("attribution") if isinstance(raw_extra.get("attribution"), dict) else {},
+        "fssr_calc": {
+            "kwp": calc["kwp"],
+            "produktion_kwh": calc["produktion_kwh"],
+            "investition_brutto": calc["investition_brutto"],
+            "foerderung_eiv": calc["foerderung_eiv"],
+            "investition_netto": calc["investition_netto"],
+            "netto_spanne": calc["netto_spanne"],
+            "amortisation_jahre": calc["amortisation_jahre"],
+            "vorteil_20j": calc["vorteil_20j"],
+            "strompreis_chf": calc["strompreis_chf"],
+        },
+        "fssr_input": calc["inputs"],
+    }
+
+    sb_payload = {
+        "lead_id": lead_id,
+        "lead_ref": ref_code,
+        "client_slug": raw_slug,
+        "source_page": str(data.get("source_page") or f"/fssr/{raw_slug}")[:200],
+        "category_key": "fssr_solarrechner",
+        "category_label": "Solarrechner Richtofferte",
+        "sparte_label": "Photovoltaik & Solar",
+        "urgency": "Planbar / Offerte",
+        "assigned_person": str(route_target.get("name") or "Projektleitung Solar"),
+        "visitor_name": name,
+        "visitor_company": "",
+        "visitor_phone": phone or "-",
+        "visitor_email": email,
+        "visitor_street": str(calc["inputs"].get("adresse") or data.get("street") or "")[:200],
+        "in_service_area": in_area,
+        "description": message,
+        "extra_fields": extra_fields,
+        "photo_count": 0,
+        "pdf_url": None,
+        "email_delivery_status": "pending",
+        "whatsapp_delivery_status": "skipped_fssr",
+        "is_preview_test": bool(preview_safe_mode),
+    }
+
+    claim_state, claimed_row = _fssr_claim_lead_row(sb_payload, raw_slug, idem_key)
+    if claim_state == "deduplicated":
+        return {
+            "ok": True,
+            "deduplicated": True,
+            "lead_id": (claimed_row or {}).get("lead_id") or lead_id,
+            "ref_code": (claimed_row or {}).get("lead_ref") or ref_code,
+            "pdf_url": None,
+            "preview_safe_mode": preview_safe_mode,
+            "fssr_calc": extra_fields["fssr_calc"],
+        }, 200
+    if claim_state == "processing":
+        return {
+            "ok": True,
+            "processing": True,
+            "lead_id": (claimed_row or {}).get("lead_id") or lead_id,
+            "ref_code": (claimed_row or {}).get("lead_ref") or ref_code,
+            "pdf_url": None,
+        }, 202
+    if claim_state != "claimed":
+        return {"ok": False, "error": "Datenbank vorübergehend nicht erreichbar. Bitte versuchen Sie es erneut."}, 503
+
+    row_id = (claimed_row or {}).get("id")
+    eff_lead_id = (claimed_row or {}).get("lead_id") or lead_id
+    eff_ref_code = (claimed_row or {}).get("lead_ref") or ref_code
+
+    lead_record = {
+        "lead_id": eff_lead_id,
+        "ref_code": eff_ref_code,
+        "display_name": brand_cfg.get("company_name") or raw_slug,
+        "created_at_display": now_ch.strftime("%d.%m.%Y, %H:%M Uhr"),
+        "name": name,
+        "email": email,
+        "phone": phone,
+        "street": calc["inputs"].get("adresse") or "",
+        "message": message,
+        "preview_safe_mode": preview_safe_mode,
+        "pdf_url": None,
+    }
+
+    # 9) 1-Seiten-A4-PDF im Speicher erzeugen & als Anhang versenden (pdf_url = NULL)
+    try:
+        pdf_bytes = generate_fssr_expose_pdf(lead_record, calc, brand_cfg)
+        pdf_filename = f"Solar_Expose_{eff_ref_code.lstrip('#')}_{raw_slug.upper()}.pdf"
+
+        if preview_safe_mode:
+            # Sicherer Vorschau-/Demo-Modus: niemals an fremde Kundenpostfaecher!
+            safe_target = str(brand_cfg.get("default_email") or "david.huegli@magnet-xs.ch").strip()
+            html_b, text_b = _build_fssr_email_bodies(lead_record, calc, brand_cfg, is_visitor=False)
+            sent_ok, mail_status = _deliver_email(
+                to_emails=[safe_target],
+                subject=f"[DEMO] Solar-Exposé {eff_ref_code} · {brand_cfg.get('company_name', raw_slug)} ({calc['kwp']} kWp)",
+                html_body=html_b,
+                text_body=text_b,
+                brand_cfg=brand_cfg,
+                reply_to="",
+                pdf_bytes=pdf_bytes,
+                pdf_filename=pdf_filename,
+                idem_prefix=f"fssr-demo-{eff_lead_id}",
+                sender_suffix="– Solarrechner",
+                log_fn=log_fn,
+            )
+            if not sent_ok:
+                raise RuntimeError(f"mail_delivery_failed:{mail_status}")
+        else:
+            biz_target = str(route_target.get("email") or brand_cfg.get("default_email") or "").strip()
+            html_biz, text_biz = _build_fssr_email_bodies(lead_record, calc, brand_cfg, is_visitor=False)
+            sent_biz, st_biz = _deliver_email(
+                to_emails=[biz_target],
+                subject=f"Neue Solar-Anfrage {eff_ref_code} · {calc['kwp']} kWp ({calc['netto_spanne']})",
+                html_body=html_biz,
+                text_body=text_biz,
+                brand_cfg=brand_cfg,
+                reply_to=email,
+                pdf_bytes=pdf_bytes,
+                pdf_filename=pdf_filename,
+                idem_prefix=f"fssr-biz-{eff_lead_id}",
+                sender_suffix="– Solarrechner",
+                log_fn=log_fn,
+            )
+            if not sent_biz:
+                raise RuntimeError(f"biz_mail_failed:{st_biz}")
+
+            html_vis, text_vis = _build_fssr_email_bodies(lead_record, calc, brand_cfg, is_visitor=True)
+            _deliver_email(
+                to_emails=[email],
+                subject=f"Ihr persönliches Solar-Exposé {eff_ref_code} · {brand_cfg.get('company_name', raw_slug)}",
+                html_body=html_vis,
+                text_body=text_vis,
+                brand_cfg=brand_cfg,
+                reply_to=biz_target,
+                pdf_bytes=pdf_bytes,
+                pdf_filename=pdf_filename,
+                idem_prefix=f"fssr-vis-{eff_lead_id}",
+                sender_suffix="– Solarrechner",
+                log_fn=log_fn,
+            )
+
+        _fssr_update_delivery_status(row_id, eff_lead_id, "sent")
+        with _fssr_rate_lock:
+            em_list = [t for t in _fssr_email_rate_limits.get(email_key, []) if now_ts - t < FSSR_EMAIL_WINDOW_SEC]
+            em_list.append(now_ts)
+            _fssr_email_rate_limits[email_key] = em_list
+
+        if log_fn:
+            log_fn(raw_slug, "FSSR_LEAD_OK", "OK", f"ref={eff_ref_code} kwp={calc['kwp']} safe={preview_safe_mode}")
+
+        return {
+            "ok": True,
+            "lead_id": eff_lead_id,
+            "ref_code": eff_ref_code,
+            "pdf_url": None,
+            "pdf_generated": len(pdf_bytes) > 1000,
+            "email_sent": True,
+            "preview_safe_mode": preview_safe_mode,
+            "fssr_calc": extra_fields["fssr_calc"],
+        }, 200
+    except Exception as ex:
+        _fssr_update_delivery_status(row_id, eff_lead_id, "failed")
+        if log_fn:
+            log_fn(raw_slug, "FSSR_LEAD_FAIL", "ERR", f"ref={eff_ref_code} err={ex}")
+        return {
+            "ok": False,
+            "error": "Der E-Mail-Versand Ihres Exposés ist momentan gestört. Bitte versuchen Sie es gleich erneut.",
+            "lead_id": eff_lead_id,
+            "pdf_url": None,
+        }, 502
+
+
 def process_lead_submission(data: dict, client_ip: str, referer: str, resolve_client_dir_fn, send_partner_whatsapp_fn, log_fn) -> tuple[dict, int]:
     """Haupt-Controller fuer POST /api/lead-submit."""
+    if str(data.get("category_key") or "").strip().lower() == "fssr_solarrechner":
+        return _process_fssr_lead_submission(data=data, client_ip=client_ip, referer=referer, log_fn=log_fn)
+
     if str(data.get("website_url") or data.get("_hp") or "").strip():
         return {"ok": True, "spam_ignored": True}, 200
 

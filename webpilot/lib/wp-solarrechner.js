@@ -1,0 +1,2063 @@
+/* ==========================================================================
+   FastSite Solarrechner (FSSR V1) – Frontend-Engine
+   Offizielle Schweizer Bundesdaten (sonnendach.ch + Swissimage + ElCom)
+   100 % ss, 0 Emojis, 0 innerHTML mit Fremd-/Nutzerdaten, AbortController,
+   stabiler Idempotency-Key (Rotation nur bei fachlicher Aenderung).
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var DEFAULT_CONFIG = {
+    strompreis_fallback: 0.29,
+    ruecklief_chf: 0.12,
+    eiv_bis30_angebaut: 360,
+    eiv_bis30_integriert: 400,
+    eiv_ab30_angebaut: 300,
+    eiv_ab30_integriert: 340,
+    speicher_pro_kwh_chf: 850,
+    wallbox_chf: 2400,
+    wp_chf: 38000,
+    wp_foerderung_chf: 6000,
+    pv_marge_faktor: 1.0,
+    min_kwp: 4,
+    start_kwp: 10,
+    brand_primary: "#C81E1E",
+    brand_dark: "#111318"
+  };
+
+  var CONST = {
+    mwst: 0.081,
+    evqOhne: 0.30,
+    evqSpeicher: 0.60,
+    evqWallbox: 0.05,
+    evqWp: 0.10,
+    evqMax: 0.85,
+    betriebProKwp: 30,
+    degradation: 0.005,
+    wrErsatz: 2000,
+    jahre: 20,
+    spanne: 0.10,
+    kwpProM2: 0.20,
+    grundBasis: 4048,
+    grundJePerson: 593.5,
+    kwhProKm: 0.20
+  };
+
+  var APPLIANCES = [
+    { key: "wpheizung", title: "Wärmepumpenheizung", desc: "rund 5'000 kWh im Jahr", kwh: 5000 },
+    { key: "eheizung", title: "Elektroheizung", desc: "rund 14'000 kWh im Jahr", kwh: 14000 },
+    { key: "boiler", title: "Elektroboiler", desc: "rund 900 kWh je Person", kwh: 0 },
+    { key: "eauto", title: "Elektroauto", desc: "nach Ihrer Jahresfahrleistung", kwh: 0 },
+    { key: "whirl", title: "Whirlpool im Freien", desc: "rund 4'000 kWh im Jahr", kwh: 4000 },
+    { key: "sauna", title: "Sauna", desc: "rund 500 kWh im Jahr", kwh: 500 }
+  ];
+
+  var CLASS_COLORS = {
+    1: "#DC2626",
+    2: "#EA580C",
+    3: "#EAB308",
+    4: "#65A30D",
+    5: "#15803D"
+  };
+
+  var CLASS_LABELS = {
+    1: "geringe Eignung",
+    2: "mittlere Eignung",
+    3: "gute Eignung",
+    4: "sehr gute Eignung",
+    5: "hervorragende Eignung"
+  };
+
+  function clamp(val, min, max, fallback) {
+    var n = Number(val);
+    if (!Number.isFinite(n)) return fallback;
+    if (n < min) return min;
+    if (n > max) return max;
+    return n;
+  }
+
+  function fmtInt(n) {
+    var v = Number(n);
+    if (!Number.isFinite(v)) v = 0;
+    return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+  }
+
+  function fmtDec1(n) {
+    var v = Number(n);
+    if (!Number.isFinite(v)) v = 0;
+    return (Math.round(v * 10) / 10).toFixed(1);
+  }
+
+  function fmtRp(chf) {
+    var v = Number(chf);
+    if (!Number.isFinite(v)) v = 0;
+    return (v * 100).toFixed(2);
+  }
+
+  function round100(v) {
+    var n = Number(v);
+    if (!Number.isFinite(n)) return 0;
+    return Math.round(n / 100) * 100;
+  }
+
+  function formatRange(v) {
+    var lo = round100(v * (1 - CONST.spanne));
+    var hi = round100(v * (1 + CONST.spanne));
+    return "CHF " + fmtInt(lo) + " – " + fmtInt(hi);
+  }
+
+  function directionLabel(deg) {
+    var g = Number(deg) || 0;
+    if (g <= -157.5 || g >= 157.5) return "Nord";
+    if (g < -112.5) return "Nordost";
+    if (g < -67.5) return "Ost";
+    if (g < -22.5) return "Südost";
+    if (g <= 22.5) return "Süd";
+    if (g <= 67.5) return "Südwest";
+    if (g <= 112.5) return "West";
+    return "Nordwest";
+  }
+
+  function pointInRing(x, y, ring) {
+    var inside = false;
+    for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      var xi = ring[i][0], yi = ring[i][1];
+      var xj = ring[j][0], yj = ring[j][1];
+      if (((yi > y) !== (yj > y)) && (x < ((xj - xi) * (y - yi)) / (yj - yi) + xi)) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  }
+
+  function randomIdemKey() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return "fssr-" + window.crypto.randomUUID();
+    }
+    var buf = new Uint8Array(12);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(buf);
+    } else {
+      for (var i = 0; i < buf.length; i++) buf[i] = Math.floor(Math.random() * 256);
+    }
+    var hex = "";
+    for (var j = 0; j < buf.length; j++) hex += buf[j].toString(16).padStart(2, "0");
+    return "fssr-" + hex;
+  }
+
+  function collectAttribution() {
+    var params = new URLSearchParams(window.location.search || "");
+    var keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid", "gclid"];
+    var out = {};
+    for (var i = 0; i < keys.length; i++) {
+      var v = params.get(keys[i]);
+      if (v && v.trim()) out[keys[i]] = v.trim().slice(0, 120);
+    }
+    return out;
+  }
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function createSvgIcon(paths, size) {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.75");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("class", "fssr-svg");
+    if (size) {
+      svg.style.width = size + "px";
+      svg.style.height = size + "px";
+    }
+    for (var i = 0; i < paths.length; i++) {
+      var p = document.createElementNS(ns, paths[i].tag || "path");
+      var attrs = paths[i].attrs || {};
+      var keys = Object.keys(attrs);
+      for (var k = 0; k < keys.length; k++) p.setAttribute(keys[k], attrs[keys[k]]);
+      svg.appendChild(p);
+    }
+    return svg;
+  }
+
+  function iconCheck() {
+    return createSvgIcon([{ tag: "polyline", attrs: { points: "20 6 9 17 4 12" } }], 12);
+  }
+
+  function iconMapPin() {
+    return createSvgIcon([
+      { tag: "path", attrs: { d: "M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" } },
+      { tag: "circle", attrs: { cx: "12", cy: "10", r: "3" } }
+    ], 15);
+  }
+
+  function iconClose() {
+    return createSvgIcon([
+      { tag: "line", attrs: { x1: "18", y1: "6", x2: "6", y2: "18" } },
+      { tag: "line", attrs: { x1: "6", y1: "6", x2: "18", y2: "18" } }
+    ], 15);
+  }
+
+  function mergeConfig(raw) {
+    var out = {};
+    var keys = Object.keys(DEFAULT_CONFIG);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      out[k] = raw && raw[k] !== undefined && raw[k] !== null ? raw[k] : DEFAULT_CONFIG[k];
+    }
+    out.strompreis_fallback = clamp(out.strompreis_fallback, 0.05, 1.50, DEFAULT_CONFIG.strompreis_fallback);
+    out.ruecklief_chf = clamp(out.ruecklief_chf, 0.0, 0.80, DEFAULT_CONFIG.ruecklief_chf);
+    out.eiv_bis30_angebaut = clamp(out.eiv_bis30_angebaut, 0, 1000, DEFAULT_CONFIG.eiv_bis30_angebaut);
+    out.eiv_bis30_integriert = clamp(out.eiv_bis30_integriert, 0, 1000, DEFAULT_CONFIG.eiv_bis30_integriert);
+    out.eiv_ab30_angebaut = clamp(out.eiv_ab30_angebaut, 0, 1000, DEFAULT_CONFIG.eiv_ab30_angebaut);
+    out.eiv_ab30_integriert = clamp(out.eiv_ab30_integriert, 0, 1000, DEFAULT_CONFIG.eiv_ab30_integriert);
+    out.speicher_pro_kwh_chf = clamp(out.speicher_pro_kwh_chf, 100, 2000, DEFAULT_CONFIG.speicher_pro_kwh_chf);
+    out.wallbox_chf = clamp(out.wallbox_chf, 500, 15000, DEFAULT_CONFIG.wallbox_chf);
+    out.wp_chf = clamp(out.wp_chf, 5000, 150000, DEFAULT_CONFIG.wp_chf);
+    out.wp_foerderung_chf = clamp(out.wp_foerderung_chf, 0, 30000, DEFAULT_CONFIG.wp_foerderung_chf);
+    out.pv_marge_faktor = clamp(out.pv_marge_faktor, 0.70, 1.50, DEFAULT_CONFIG.pv_marge_faktor);
+    out.min_kwp = clamp(out.min_kwp, 2, 30, DEFAULT_CONFIG.min_kwp);
+    out.start_kwp = clamp(out.start_kwp, 3, 50, DEFAULT_CONFIG.start_kwp);
+    if (!/^#[0-9a-fA-F]{6}$/.test(String(out.brand_primary || ""))) out.brand_primary = DEFAULT_CONFIG.brand_primary;
+    if (!/^#[0-9a-fA-F]{6}$/.test(String(out.brand_dark || ""))) out.brand_dark = DEFAULT_CONFIG.brand_dark;
+    return out;
+  }
+
+  function calculateSolar(cfg, st) {
+    var kwp = clamp(st.kwp, 1, 500, cfg.start_kwp);
+    var spezErtrag = clamp(st.spezErtrag, 600, 1500, 950);
+    var verbrauch = clamp(st.verbrauch, 500, 100000, 3500);
+    var strompreis = clamp(st.strompreisChf, 0.05, 1.50, cfg.strompreis_fallback);
+    var bauart = st.bauart === "integriert" ? "integriert" : "angebaut";
+    var speicherKwh = st.speicher ? clamp(st.speicherKwh, 1, 100, 10) : 0;
+
+    var produktion = kwp * spezErtrag;
+    var pvBaseExkl = Math.min(1628 * kwp + 5278, 681 * kwp + 76265) * cfg.pv_marge_faktor;
+    if (bauart === "integriert") pvBaseExkl *= 1.15;
+    var invPv = pvBaseExkl * (1 + CONST.mwst);
+    var invSp = st.speicher ? speicherKwh * cfg.speicher_pro_kwh_chf : 0;
+    var invWb = st.wallbox ? cfg.wallbox_chf : 0;
+    var invWp = st.wp ? cfg.wp_chf : 0;
+    var brutto = invPv + invSp + invWb + invWp;
+
+    var eivK = Math.min(kwp, 99.9);
+    var rateBis30 = bauart === "integriert" ? cfg.eiv_bis30_integriert : cfg.eiv_bis30_angebaut;
+    var rateAb30 = bauart === "integriert" ? cfg.eiv_ab30_integriert : cfg.eiv_ab30_angebaut;
+    var foerderPv = Math.min(eivK, 30) * rateBis30 + Math.max(0, eivK - 30) * rateAb30;
+    var foerderWp = st.wp ? cfg.wp_foerderung_chf : 0;
+    var netto = Math.max(0, brutto - foerderPv - foerderWp);
+
+    var evq = st.speicher ? CONST.evqSpeicher : CONST.evqOhne;
+    if (st.wallbox) evq += CONST.evqWallbox;
+    if (st.wp) evq += CONST.evqWp;
+    evq = Math.min(evq, CONST.evqMax);
+
+    var eigen = produktion * evq;
+    var einsp = produktion - eigen;
+    var ersparnisEigen = eigen * strompreis;
+    var verguetungEinsp = einsp * cfg.ruecklief_chf;
+    var betrieb = kwp * CONST.betriebProKwp;
+    var nettoJahr = ersparnisEigen + verguetungEinsp - betrieb;
+
+    var summe20 = 0;
+    for (var j = 0; j < CONST.jahre; j++) {
+      var factor = Math.pow(1 - CONST.degradation, j);
+      summe20 += (eigen * factor * strompreis + einsp * factor * cfg.ruecklief_chf) - betrieb;
+    }
+    summe20 -= CONST.wrErsatz;
+    var vorteil20 = summe20 - netto;
+    var amort = nettoJahr > 0 ? netto / nettoJahr : null;
+
+    return {
+      kwp: kwp,
+      spezErtrag: spezErtrag,
+      verbrauch: verbrauch,
+      strompreis: strompreis,
+      produktion: produktion,
+      invPv: invPv,
+      invSp: invSp,
+      invWb: invWb,
+      invWp: invWp,
+      brutto: brutto,
+      foerderPv: foerderPv,
+      foerderWp: foerderWp,
+      netto: netto,
+      evq: evq,
+      eigen: eigen,
+      einsp: einsp,
+      ersparnisEigen: ersparnisEigen,
+      verguetungEinsp: verguetungEinsp,
+      betrieb: betrieb,
+      nettoJahr: nettoJahr,
+      vorteil20: vorteil20,
+      amort: amort
+    };
+  }
+
+  function initFssrWidget(rootEl, bootstrap) {
+    var slug = String(bootstrap.slug || rootEl.getAttribute("data-fssr-slug") || "").trim().toLowerCase();
+    var displayName = String(bootstrap.display_name || "FastSite Solarrechner").trim();
+    var cfg = mergeConfig(bootstrap.fssr_config || {});
+    var isEmbed = Boolean(
+      bootstrap.embed ||
+      rootEl.getAttribute("data-fssr-embed") === "1" ||
+      window.self !== window.top
+    );
+    var isStandalone = document.body && document.body.classList.contains("fssr-mode-standalone");
+    var apiBase = String(rootEl.getAttribute("data-fssr-api-base") || "").replace(/\/+$/, "");
+
+    rootEl.classList.add("fssr-root");
+    rootEl.style.setProperty("--fssr-primary", cfg.brand_primary);
+    rootEl.style.setProperty("--fssr-dark", cfg.brand_dark);
+
+    var state = {
+      slug: slug,
+      displayName: displayName,
+      formToken: String(bootstrap.form_token || ""),
+      adresse: "",
+      lat: null,
+      lon: null,
+      facets: [],
+      selectedIds: [],
+      manualMode: false,
+      kwpMax: 25,
+      spezErtrag: 950,
+      kwp: Math.max(cfg.min_kwp, Math.min(25, cfg.start_kwp)),
+      variante: "eigen",
+      bauart: "angebaut",
+      verbrauchModus: "rechnen",
+      personen: 3,
+      geraete: {},
+      km: 12500,
+      verbrauch: 3450,
+      speicher: false,
+      speicherKwh: 10,
+      wallbox: false,
+      wp: false,
+      strompreisChf: cfg.strompreis_fallback,
+      tarifManualOverride: false,
+      tarifInfo: {
+        source: "fallback",
+        operator: "",
+        municipality: "",
+        year: null,
+        strompreis_chf: cfg.strompreis_fallback,
+        multiple_operators: false
+      },
+      name: "",
+      email: "",
+      phone: "",
+      message: "",
+      honeypot: "",
+      submitting: false,
+      submitted: false,
+      submittedRef: "",
+      submittedSummary: "",
+      submitError: "",
+      submitNotice: "",
+      idempotencyKey: randomIdemKey(),
+      idempotencyFp: ""
+    };
+
+    var map = null;
+    var mapLayers = [];
+    var searchTimer = null;
+    var searchAbort = null;
+    var searchGen = 0;
+    var roofAbort = null;
+    var tarifAbort = null;
+    var loadGen = 0;
+
+    function computeFingerprint() {
+      return JSON.stringify([
+        state.slug,
+        state.adresse,
+        Math.round(state.kwp * 10),
+        Math.round(state.spezErtrag),
+        state.bauart,
+        Math.round(state.verbrauch),
+        state.speicher,
+        state.speicherKwh,
+        state.wallbox,
+        state.wp,
+        Math.round(state.strompreisChf * 10000),
+        state.name.trim(),
+        state.email.trim().toLowerCase(),
+        state.phone.trim(),
+        state.message.trim()
+      ]);
+    }
+
+    function markFactChanged() {
+      var nextFp = computeFingerprint();
+      if (state.idempotencyFp && nextFp !== state.idempotencyFp) {
+        state.idempotencyKey = randomIdemKey();
+      }
+      state.idempotencyFp = nextFp;
+      rootEl.setAttribute("data-fssr-idempotency-key", state.idempotencyKey);
+    }
+
+    // Build static skeleton cleanly without innerHTML
+    while (rootEl.firstChild) rootEl.removeChild(rootEl.firstChild);
+
+    // Header
+    var header = el("div", "fssr-head");
+    header.appendChild(el("span", "fssr-kicker", "SOLARRECHNER · OFFIZIELLE BUNDESDATEN"));
+    var headingTag = isStandalone && !isEmbed ? "h1" : "h2";
+    header.appendChild(el(headingTag, "fssr-title", "Solaranlage für Ihr Dach berechnen"));
+    header.appendChild(
+      el(
+        "p",
+        "fssr-subtitle",
+        "Prüfen Sie Ihr Dachpotenzial mit offiziellen Geodaten des Bundes, aktuellem ElCom-Gemeindetarif und unverbindlicher Richtofferte von " +
+          displayName +
+          "."
+      )
+    );
+    rootEl.appendChild(header);
+
+    // 12-Col Grid
+    var grid = el("div", "fssr-grid");
+    var colMain = el("div", "fssr-col-main");
+    var colSide = el("div", "fssr-col-side");
+    grid.appendChild(colMain);
+    grid.appendChild(colSide);
+    rootEl.appendChild(grid);
+
+    // ---------------- SCHRITT 1: Adresse & Dachkarte ----------------
+    var cardStep1 = el("section", "fssr-card");
+    cardStep1.setAttribute("data-fssr-step", "1");
+    var head1 = el("div", "fssr-step-head");
+    var head1Left = el("div");
+    head1Left.appendChild(el("span", "fssr-step-num", "Schritt 1 von 4"));
+    head1Left.appendChild(el("h3", "fssr-step-title", "Adresse eingeben & Dachflächen wählen"));
+    head1.appendChild(head1Left);
+    cardStep1.appendChild(head1);
+
+    var searchWrap = el("div", "fssr-search-wrap");
+    var addrLabel = el("label", "fssr-label", "Schweizer Gebäudeadresse");
+    addrLabel.setAttribute("for", "fssr-addr-input");
+    searchWrap.appendChild(addrLabel);
+
+    var inputRow = el("div", "fssr-input-row");
+    var addrInput = el("input", "fssr-input fssr-input-search");
+    addrInput.id = "fssr-addr-input";
+    addrInput.type = "text";
+    addrInput.autocomplete = "off";
+    addrInput.placeholder = "z. B. Bahnhofstrasse 10, 5000 Aarau";
+    addrInput.setAttribute("aria-label", "Schweizer Gebäudeadresse");
+    inputRow.appendChild(addrInput);
+
+    var clearBtn = el("button", "fssr-clear-btn");
+    clearBtn.type = "button";
+    clearBtn.id = "fssr-addr-clear";
+    clearBtn.setAttribute("aria-label", "Adresse leeren");
+    clearBtn.hidden = true;
+    clearBtn.appendChild(iconClose());
+    inputRow.appendChild(clearBtn);
+    searchWrap.appendChild(inputRow);
+
+    var sugBox = el("div", "fssr-suggestions");
+    sugBox.id = "fssr-suggestions";
+    sugBox.hidden = true;
+    searchWrap.appendChild(sugBox);
+    cardStep1.appendChild(searchWrap);
+
+    var inlineActions = el("div", "fssr-inline-actions");
+    var manualStartBtn = el("button", "fssr-btn-link", "Ohne Adresse direkt manuell rechnen");
+    manualStartBtn.type = "button";
+    manualStartBtn.id = "fssr-manual-btn";
+    inlineActions.appendChild(manualStartBtn);
+    inlineActions.appendChild(el("span", "fssr-hint", "Datenquelle: swisstopo / sonnendach.ch"));
+    cardStep1.appendChild(inlineActions);
+
+    var mapPanel = el("div", "fssr-map-panel");
+    mapPanel.id = "fssr-map-panel";
+    mapPanel.hidden = true;
+
+    var mapBar = el("div", "fssr-map-bar");
+    var mapAddrEl = el("div", "fssr-map-addr");
+    mapAddrEl.id = "fssr-map-addr";
+    mapBar.appendChild(mapAddrEl);
+
+    var mapControls = el("div", "fssr-map-controls");
+    var btnSelectGood = el("button", "fssr-btn fssr-btn-sm", "Alle geeigneten Flächen");
+    btnSelectGood.type = "button";
+    btnSelectGood.id = "fssr-select-good";
+    var btnClearFacets = el("button", "fssr-btn fssr-btn-sm", "Auswahl leeren");
+    btnClearFacets.type = "button";
+    btnClearFacets.id = "fssr-clear-facets";
+    mapControls.appendChild(btnSelectGood);
+    mapControls.appendChild(btnClearFacets);
+    mapBar.appendChild(mapControls);
+    mapPanel.appendChild(mapBar);
+
+    var mapBox = el("div", "fssr-map-box");
+    mapBox.id = "fssr-map";
+    mapPanel.appendChild(mapBox);
+
+    var mapLegend = el("div", "fssr-map-legend");
+    var legendDefs = [
+      { color: "#15803D", text: "Hervorragend" },
+      { color: "#65A30D", text: "Sehr gut" },
+      { color: "#EAB308", text: "Gut" },
+      { color: "#EA580C", text: "Mittel" },
+      { color: "#DC2626", text: "Gering" }
+    ];
+    for (var li = 0; li < legendDefs.length; li++) {
+      var item = el("span", "fssr-legend-item");
+      var sw = el("span", "fssr-swatch");
+      sw.style.backgroundColor = legendDefs[li].color;
+      item.appendChild(sw);
+      item.appendChild(document.createTextNode(legendDefs[li].text));
+      mapLegend.appendChild(item);
+    }
+    mapPanel.appendChild(mapLegend);
+
+    var roofStatusBox = el("div");
+    roofStatusBox.id = "fssr-roof-status";
+    mapPanel.appendChild(roofStatusBox);
+
+    cardStep1.appendChild(mapPanel);
+    colMain.appendChild(cardStep1);
+
+    // ---------------- SCHRITT 2: Lokaler ElCom-Stromtarif ----------------
+    var cardStep2 = el("section", "fssr-card");
+    cardStep2.setAttribute("data-fssr-step", "2");
+    var head2 = el("div", "fssr-step-head");
+    var head2Left = el("div");
+    head2Left.appendChild(el("span", "fssr-step-num", "Schritt 2 von 4"));
+    head2Left.appendChild(el("h3", "fssr-step-title", "Lokaler Stromtarif (ElCom)"));
+    head2.appendChild(head2Left);
+    cardStep2.appendChild(head2);
+
+    var tarifRow = el("div", "fssr-tarif-row");
+    var tarifMeta = el("div", "fssr-tarif-meta");
+    var tarifBadge = el("span", "fssr-badge");
+    tarifBadge.id = "fssr-tarif-badge";
+    tarifMeta.appendChild(tarifBadge);
+    var tarifSub = el("div", "fssr-hint");
+    tarifSub.id = "fssr-tarif-sub";
+    tarifMeta.appendChild(tarifSub);
+    tarifRow.appendChild(tarifMeta);
+
+    var tarifEdit = el("div", "fssr-tarif-edit");
+    var tarifLbl = el("label", "fssr-label", "Strompreis (CHF/kWh)");
+    tarifLbl.setAttribute("for", "fssr-tarif-input");
+    tarifEdit.appendChild(tarifLbl);
+    var tarifInput = el("input", "fssr-input fssr-num");
+    tarifInput.id = "fssr-tarif-input";
+    tarifInput.type = "number";
+    tarifInput.step = "0.01";
+    tarifInput.min = "0.05";
+    tarifInput.max = "1.50";
+    tarifInput.value = state.strompreisChf.toFixed(2);
+    tarifEdit.appendChild(tarifInput);
+    tarifRow.appendChild(tarifEdit);
+    cardStep2.appendChild(tarifRow);
+
+    var tarifResetBtn = el("button", "fssr-btn-link", "Wieder offiziellen ElCom-Tarif übernehmen");
+    tarifResetBtn.type = "button";
+    tarifResetBtn.id = "fssr-tarif-reset";
+    tarifResetBtn.hidden = true;
+    cardStep2.appendChild(tarifResetBtn);
+
+    var tarifMultiNotice = el("div", "fssr-notice fssr-notice-warn");
+    tarifMultiNotice.id = "fssr-tarif-multi";
+    tarifMultiNotice.hidden = true;
+    cardStep2.appendChild(tarifMultiNotice);
+
+    colMain.appendChild(cardStep2);
+
+    // ---------------- SCHRITT 3: Verbrauch, Anlagengrösse & Komponenten ----------------
+    var cardStep3 = el("section", "fssr-card");
+    cardStep3.setAttribute("data-fssr-step", "3");
+    var head3 = el("div", "fssr-step-head");
+    var head3Left = el("div");
+    head3Left.appendChild(el("span", "fssr-step-num", "Schritt 3 von 4"));
+    head3Left.appendChild(el("h3", "fssr-step-title", "Verbrauch, Anlagengrösse & Komponenten"));
+    head3.appendChild(head3Left);
+    cardStep3.appendChild(head3);
+
+    // 3A: Stromverbrauch
+    var consWrap = el("div");
+    consWrap.appendChild(el("div", "fssr-label", "Jährlicher Stromverbrauch"));
+    var consTabs = el("div", "fssr-tabs");
+    var tabCalc = el("button", "fssr-tab is-active", "Haushalt abschätzen");
+    tabCalc.type = "button";
+    tabCalc.setAttribute("data-fssr-tab", "rechnen");
+    var tabManual = el("button", "fssr-tab", "kWh direkt eingeben");
+    tabManual.type = "button";
+    tabManual.setAttribute("data-fssr-tab", "hand");
+    consTabs.appendChild(tabCalc);
+    consTabs.appendChild(tabManual);
+    consWrap.appendChild(consTabs);
+
+    var paneCalc = el("div");
+    paneCalc.id = "fssr-pane-calc";
+    var persRow = el("div", "fssr-slider-head");
+    var persLeft = el("div");
+    persLeft.appendChild(el("span", "fssr-label", "Personen im Haushalt"));
+    var consDisplay = el("div", "fssr-hint fssr-num");
+    consDisplay.id = "fssr-cons-display";
+    persLeft.appendChild(consDisplay);
+    persRow.appendChild(persLeft);
+
+    var stepper = el("div", "fssr-stepper");
+    var btnPersMinus = el("button", "fssr-stepper-btn", "−");
+    btnPersMinus.type = "button";
+    btnPersMinus.id = "fssr-pers-minus";
+    btnPersMinus.setAttribute("aria-label", "Eine Person weniger");
+    var persVal = el("span", "fssr-stepper-val fssr-num", String(state.personen));
+    persVal.id = "fssr-pers-val";
+    var btnPersPlus = el("button", "fssr-stepper-btn", "+");
+    btnPersPlus.type = "button";
+    btnPersPlus.id = "fssr-pers-plus";
+    btnPersPlus.setAttribute("aria-label", "Eine Person mehr");
+    stepper.appendChild(btnPersMinus);
+    stepper.appendChild(persVal);
+    stepper.appendChild(btnPersPlus);
+    persRow.appendChild(stepper);
+    paneCalc.appendChild(persRow);
+
+    var appGrid = el("div", "fssr-appliance-grid");
+    appGrid.id = "fssr-appliances";
+    paneCalc.appendChild(appGrid);
+
+    var kmRow = el("div", "fssr-field-group");
+    kmRow.id = "fssr-km-row";
+    kmRow.hidden = true;
+    var kmLbl = el("label", "fssr-label", "Fahrleistung Elektroauto (km pro Jahr)");
+    kmLbl.setAttribute("for", "fssr-km-input");
+    kmRow.appendChild(kmLbl);
+    var kmInput = el("input", "fssr-input fssr-num");
+    kmInput.id = "fssr-km-input";
+    kmInput.type = "number";
+    kmInput.min = "0";
+    kmInput.max = "100000";
+    kmInput.step = "500";
+    kmInput.value = String(state.km);
+    kmRow.appendChild(kmInput);
+    paneCalc.appendChild(kmRow);
+    consWrap.appendChild(paneCalc);
+
+    var paneManual = el("div");
+    paneManual.id = "fssr-pane-manual";
+    paneManual.hidden = true;
+    var manLbl = el("label", "fssr-label", "Ihr Jahresverbrauch laut Stromrechnung (kWh)");
+    manLbl.setAttribute("for", "fssr-cons-manual");
+    paneManual.appendChild(manLbl);
+    var manInput = el("input", "fssr-input fssr-num");
+    manInput.id = "fssr-cons-manual";
+    manInput.type = "number";
+    manInput.min = "500";
+    manInput.max = "100000";
+    manInput.step = "100";
+    manInput.value = String(state.verbrauch);
+    paneManual.appendChild(manInput);
+    consWrap.appendChild(paneManual);
+
+    cardStep3.appendChild(consWrap);
+
+    // 3B: Anlagengrösse & Bauart
+    var sizeWrap = el("div", "fssr-field-group");
+    sizeWrap.appendChild(el("div", "fssr-label", "Anlagengrösse & Montageart"));
+    var sizeOptGrid = el("div", "fssr-opt-grid");
+    sizeOptGrid.id = "fssr-size-opts";
+    sizeWrap.appendChild(sizeOptGrid);
+
+    var kwpControl = el("div", "fssr-field-group");
+    var kwpHead = el("div", "fssr-slider-head");
+    var kwpLbl = el("label", "fssr-label", "Leistung der Solaranlage (kWp)");
+    kwpLbl.setAttribute("for", "fssr-kwp-input");
+    kwpHead.appendChild(kwpLbl);
+    var kwpNumInput = el("input", "fssr-input fssr-num fssr-num-inline");
+    kwpNumInput.id = "fssr-kwp-input";
+    kwpNumInput.type = "number";
+    kwpNumInput.step = "0.5";
+    kwpNumInput.min = String(cfg.min_kwp);
+    kwpNumInput.max = "500";
+    kwpHead.appendChild(kwpNumInput);
+    kwpControl.appendChild(kwpHead);
+
+    var kwpRange = el("input", "fssr-range");
+    kwpRange.id = "fssr-kwp-range";
+    kwpRange.type = "range";
+    kwpRange.step = "0.5";
+    kwpRange.min = String(cfg.min_kwp);
+    kwpRange.max = String(Math.max(state.kwpMax, cfg.min_kwp + 1));
+    kwpRange.setAttribute("aria-label", "Leistung der Solaranlage in kWp");
+    kwpControl.appendChild(kwpRange);
+
+    var kwpMarks = el("div", "fssr-range-marks fssr-num");
+    var markMin = el("span", "", fmtDec1(cfg.min_kwp) + " kWp");
+    var markMid = el("span");
+    var markMax = el("span");
+    kwpMarks.appendChild(markMin);
+    kwpMarks.appendChild(markMid);
+    kwpMarks.appendChild(markMax);
+    kwpControl.appendChild(kwpMarks);
+
+    var kwpHint = el("div", "fssr-hint fssr-num");
+    kwpHint.id = "fssr-kwp-hint";
+    kwpControl.appendChild(kwpHint);
+    sizeWrap.appendChild(kwpControl);
+
+    var bauartGroup = el("div", "fssr-field-group");
+    bauartGroup.appendChild(el("div", "fssr-label", "Bauart auf dem Dach"));
+    var bauartGrid = el("div", "fssr-opt-grid");
+    bauartGrid.id = "fssr-bauart-opts";
+    bauartGroup.appendChild(bauartGrid);
+    sizeWrap.appendChild(bauartGroup);
+    cardStep3.appendChild(sizeWrap);
+
+    // 3C: Optionale Komponenten
+    var compWrap = el("div", "fssr-field-group");
+    compWrap.appendChild(el("div", "fssr-label", "Optionale Komponenten"));
+    var compGrid = el("div", "fssr-comp-grid");
+    compGrid.id = "fssr-comp-opts";
+    compWrap.appendChild(compGrid);
+
+    var spRow = el("div", "fssr-field-group");
+    spRow.id = "fssr-speicher-row";
+    spRow.hidden = true;
+    var spHead = el("div", "fssr-slider-head");
+    var spLbl = el("label", "fssr-label", "Speicherkapazität (kWh)");
+    spLbl.setAttribute("for", "fssr-speicher-range");
+    spHead.appendChild(spLbl);
+    var spValBadge = el("span", "fssr-badge fssr-num", state.speicherKwh + " kWh");
+    spValBadge.id = "fssr-speicher-val";
+    spHead.appendChild(spValBadge);
+    spRow.appendChild(spHead);
+    var spRange = el("input", "fssr-range");
+    spRange.id = "fssr-speicher-range";
+    spRange.type = "range";
+    spRange.min = "5";
+    spRange.max = "30";
+    spRange.step = "1";
+    spRange.value = String(state.speicherKwh);
+    spRow.appendChild(spRange);
+    var spMarks = el("div", "fssr-range-marks fssr-num");
+    spMarks.appendChild(el("span", "", "5 kWh"));
+    spMarks.appendChild(el("span", "", "15 kWh"));
+    spMarks.appendChild(el("span", "", "30 kWh"));
+    spRow.appendChild(spMarks);
+    compWrap.appendChild(spRow);
+
+    cardStep3.appendChild(compWrap);
+    colMain.appendChild(cardStep3);
+
+    // ---------------- SCHRITT 4 (RECHTE SPALTE): Ergebnis & Smart-Anfrage ----------------
+    var cardResult = el("section", "fssr-card");
+    cardResult.setAttribute("data-fssr-step", "4");
+
+    var heroMetric = el("div", "fssr-hero-metric");
+    heroMetric.appendChild(el("div", "fssr-hero-kicker", "Richtpreis Nettoinvestition (±10 %)"));
+    var heroPrice = el("div", "fssr-hero-price fssr-num");
+    heroPrice.id = "fssr-hero-price";
+    heroMetric.appendChild(heroPrice);
+    var heroSub = el("div", "fssr-hero-sub fssr-num");
+    heroSub.id = "fssr-hero-sub";
+    heroMetric.appendChild(heroSub);
+    cardResult.appendChild(heroMetric);
+
+    var kpiRow = el("div", "fssr-kpi-row");
+    var kpiAmortBox = el("div", "fssr-kpi-box");
+    kpiAmortBox.appendChild(el("span", "fssr-kpi-lbl", "Amortisation"));
+    var kpiAmortVal = el("span", "fssr-kpi-val fssr-num");
+    kpiAmortVal.id = "fssr-kpi-amort";
+    kpiAmortBox.appendChild(kpiAmortVal);
+
+    var kpi20Box = el("div", "fssr-kpi-box");
+    kpi20Box.appendChild(el("span", "fssr-kpi-lbl", "Vorteil über 20 Jahre"));
+    var kpi20Val = el("span", "fssr-kpi-val fssr-num");
+    kpi20Val.id = "fssr-kpi-vorteil";
+    kpi20Box.appendChild(kpi20Val);
+
+    kpiRow.appendChild(kpiAmortBox);
+    kpiRow.appendChild(kpi20Box);
+    cardResult.appendChild(kpiRow);
+
+    var investSec = el("div", "fssr-table-sec");
+    investSec.id = "fssr-invest-sec";
+    cardResult.appendChild(investSec);
+
+    var yieldSec = el("div", "fssr-table-sec");
+    yieldSec.id = "fssr-yield-sec";
+    cardResult.appendChild(yieldSec);
+
+    var assumpDetails = el("details", "fssr-details");
+    assumpDetails.appendChild(el("summary", "", "Berechnungsgrundlagen & Annahmen"));
+    var assumpTable = el("table", "fssr-assump-table fssr-num");
+    assumpTable.id = "fssr-assump-table";
+    assumpDetails.appendChild(assumpTable);
+    cardResult.appendChild(assumpDetails);
+
+    colSide.appendChild(cardResult);
+
+    // Smart-Anfrage Form Card
+    var cardLead = el("section", "fssr-card");
+    cardLead.id = "fssr-lead-card";
+    var leadHead = el("div", "fssr-step-head");
+    var leadHeadLeft = el("div");
+    leadHeadLeft.appendChild(el("span", "fssr-step-num", "Schritt 4 von 4"));
+    leadHeadLeft.appendChild(el("h3", "fssr-step-title", "Richtofferte & 1-Seiten-PDF anfordern"));
+    leadHead.appendChild(leadHeadLeft);
+    cardLead.appendChild(leadHead);
+
+    var leadFormWrap = el("div");
+    leadFormWrap.id = "fssr-lead-body";
+    cardLead.appendChild(leadFormWrap);
+    colSide.appendChild(cardLead);
+
+    // ---------------- Render Helpers ----------------
+    function renderTarifUI() {
+      var ti = state.tarifInfo;
+      if (ti.source === "elcom_lindas" && ti.operator) {
+        tarifBadge.className = "fssr-badge fssr-badge-ok fssr-num";
+        var parts = [ti.operator, fmtRp(state.strompreisChf) + " Rp./kWh"];
+        if (ti.year) parts.push("ElCom " + ti.year);
+        tarifBadge.textContent = parts.join(" · ");
+        tarifSub.textContent = ti.municipality
+          ? "Gemeinde " + ti.municipality + (state.tarifManualOverride ? " (manuell angepasst)" : " · Standardtarif H4")
+          : (state.tarifManualOverride ? "Manuell angepasst" : "Offizieller ElCom-Standardtarif H4");
+      } else {
+        tarifBadge.className = "fssr-badge fssr-num";
+        tarifBadge.textContent = "Richtwert · " + fmtRp(state.strompreisChf) + " Rp./kWh";
+        tarifSub.textContent = state.adresse
+          ? "ElCom-Gemeindetarif aktuell nicht verfügbar. Es gilt der konfigurierte Richtwert."
+          : "Wählen Sie oben Ihre Adresse, um den offiziellen ElCom-Gemeindetarif zu laden.";
+      }
+      if (document.activeElement !== tarifInput) {
+        tarifInput.value = state.strompreisChf.toFixed(2);
+      }
+      tarifResetBtn.hidden = !(state.tarifManualOverride && ti.source === "elcom_lindas");
+      if (ti.source === "elcom_lindas" && ti.multiple_operators) {
+        tarifMultiNotice.hidden = false;
+        tarifMultiNotice.textContent =
+          "Hinweis: In dieser Gemeinde sind mehrere Stromversorger tätig. Angezeigt wird der tiefste Standardtarif (H4). Sie können Ihren persönlichen Tarif oben direkt überschreiben.";
+      } else {
+        tarifMultiNotice.hidden = true;
+      }
+    }
+
+    function computeConsumption() {
+      if (state.verbrauchModus === "hand") {
+        state.verbrauch = clamp(manInput.value, 500, 100000, 3500);
+      } else {
+        var base = CONST.grundBasis + (state.personen - 4) * CONST.grundJePerson;
+        var sum = Math.round(base / 50) * 50;
+        for (var i = 0; i < APPLIANCES.length; i++) {
+          var a = APPLIANCES[i];
+          if (!state.geraete[a.key]) continue;
+          if (a.key === "boiler") sum += 900 * state.personen;
+          else if (a.key === "eauto") sum += Math.round(clamp(state.km, 0, 100000, 12500) * CONST.kwhProKm);
+          else sum += a.kwh;
+        }
+        state.verbrauch = clamp(sum, 500, 100000, 3500);
+      }
+      consDisplay.textContent = "Geschätzter Verbrauch: " + fmtInt(state.verbrauch) + " kWh pro Jahr";
+      persVal.textContent = String(state.personen);
+      kmRow.hidden = !state.geraete.eauto;
+    }
+
+    function renderAppliances() {
+      while (appGrid.firstChild) appGrid.removeChild(appGrid.firstChild);
+      for (var i = 0; i < APPLIANCES.length; i++) {
+        (function (a) {
+          var active = Boolean(state.geraete[a.key]);
+          var lbl = el("label", "fssr-appliance" + (active ? " is-active" : ""));
+          var cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = active;
+          cb.addEventListener("change", function () {
+            state.geraete[a.key] = cb.checked;
+            lbl.classList.toggle("is-active", cb.checked);
+            computeConsumption();
+            if (state.variante === "passend") {
+              state.kwp = recommendedKwp();
+            }
+            markFactChanged();
+            renderAllDynamic();
+          });
+          var txt = el("span");
+          txt.appendChild(el("span", "fssr-appliance-title", a.title));
+          txt.appendChild(el("span", "fssr-appliance-desc", a.desc));
+          lbl.appendChild(cb);
+          lbl.appendChild(txt);
+          appGrid.appendChild(lbl);
+        })(APPLIANCES[i]);
+      }
+    }
+
+    function recommendedKwp() {
+      var raw = Math.round(((state.verbrauch * 1.5) / state.spezErtrag) * 10) / 10;
+      return clamp(raw, cfg.min_kwp, Math.max(state.kwpMax, cfg.min_kwp), cfg.start_kwp);
+    }
+
+    function makeOptionCard(title, desc, price, active, onClick) {
+      var btn = el("button", "fssr-opt" + (active ? " is-active" : ""));
+      btn.type = "button";
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+      var top = el("span", "fssr-opt-title");
+      top.appendChild(el("span", "", title));
+      var chk = el("span", "fssr-opt-check");
+      if (active) chk.appendChild(iconCheck());
+      top.appendChild(chk);
+      btn.appendChild(top);
+      if (desc) btn.appendChild(el("span", "fssr-opt-desc", desc));
+      if (price) btn.appendChild(el("span", "fssr-opt-price fssr-num", price));
+      btn.addEventListener("click", onClick);
+      return btn;
+    }
+
+    function renderSizeAndBauart() {
+      var maxSlider = Math.max(state.kwpMax, cfg.min_kwp + 1);
+      kwpRange.min = String(cfg.min_kwp);
+      kwpRange.max = String(Math.round(maxSlider * 10) / 10);
+      kwpRange.value = String(clamp(state.kwp, cfg.min_kwp, maxSlider, cfg.start_kwp));
+      if (document.activeElement !== kwpNumInput) {
+        kwpNumInput.value = fmtDec1(state.kwp);
+      }
+      markMin.textContent = fmtDec1(cfg.min_kwp) + " kWp";
+      markMid.textContent = fmtDec1((cfg.min_kwp + maxSlider) / 2) + " kWp";
+      markMax.textContent = fmtDec1(maxSlider) + " kWp";
+      kwpHint.textContent =
+        "rund " + fmtInt(state.kwp * state.spezErtrag) + " kWh im Jahr · ca. " + fmtInt(state.kwp / CONST.kwpProM2) + " m² Modulfläche";
+
+      while (sizeOptGrid.firstChild) sizeOptGrid.removeChild(sizeOptGrid.firstChild);
+      var passKwp = recommendedKwp();
+      var vollKwp = clamp(state.kwpMax, cfg.min_kwp, 500, cfg.start_kwp);
+
+      sizeOptGrid.appendChild(
+        makeOptionCard(
+          "Auf Ihren Verbrauch",
+          "Deckt rund das 1.5-Fache Ihres Bedarfs",
+          fmtDec1(passKwp) + " kWp · " + fmtInt(passKwp * state.spezErtrag) + " kWh/Jahr",
+          state.variante === "passend",
+          function () {
+            state.variante = "passend";
+            state.kwp = passKwp;
+            markFactChanged();
+            renderAllDynamic();
+          }
+        )
+      );
+      sizeOptGrid.appendChild(
+        makeOptionCard(
+          "Dach voll nutzen",
+          "Beste Wirtschaftlichkeit je kWp",
+          fmtDec1(vollKwp) + " kWp · " + fmtInt(vollKwp * state.spezErtrag) + " kWh/Jahr",
+          state.variante === "voll",
+          function () {
+            state.variante = "voll";
+            state.kwp = vollKwp;
+            markFactChanged();
+            renderAllDynamic();
+          }
+        )
+      );
+
+      while (bauartGrid.firstChild) bauartGrid.removeChild(bauartGrid.firstChild);
+      bauartGrid.appendChild(
+        makeOptionCard(
+          "Aufdach (angebaut)",
+          "Bewährte Montage auf bestehender Eindeckung",
+          "EIV " + fmtInt(cfg.eiv_bis30_angebaut) + " CHF/kWp",
+          state.bauart === "angebaut",
+          function () {
+            state.bauart = "angebaut";
+            markFactChanged();
+            renderAllDynamic();
+          }
+        )
+      );
+      bauartGrid.appendChild(
+        makeOptionCard(
+          "Indach (integriert)",
+          "Ästhetische Integration als Dacheindeckung",
+          "EIV " + fmtInt(cfg.eiv_bis30_integriert) + " CHF/kWp",
+          state.bauart === "integriert",
+          function () {
+            state.bauart = "integriert";
+            markFactChanged();
+            renderAllDynamic();
+          }
+        )
+      );
+    }
+
+    function renderComponents() {
+      while (compGrid.firstChild) compGrid.removeChild(compGrid.firstChild);
+      compGrid.appendChild(
+        makeOptionCard(
+          "Stromspeicher",
+          "Solarstrom auch am Abend nutzen",
+          "CHF " + fmtInt(state.speicherKwh * cfg.speicher_pro_kwh_chf) + " (" + state.speicherKwh + " kWh)",
+          state.speicher,
+          function () {
+            state.speicher = !state.speicher;
+            markFactChanged();
+            renderAllDynamic();
+          }
+        )
+      );
+      compGrid.appendChild(
+        makeOptionCard(
+          "Wallbox 11 kW",
+          "Elektroauto mit eigenem Strom laden",
+          "CHF " + fmtInt(cfg.wallbox_chf),
+          state.wallbox,
+          function () {
+            state.wallbox = !state.wallbox;
+            markFactChanged();
+            renderAllDynamic();
+          }
+        )
+      );
+      compGrid.appendChild(
+        makeOptionCard(
+          "Wärmepumpe",
+          "Heizen mit eigenem Solarstrom",
+          "CHF " + fmtInt(cfg.wp_chf),
+          state.wp,
+          function () {
+            state.wp = !state.wp;
+            markFactChanged();
+            renderAllDynamic();
+          }
+        )
+      );
+      spRow.hidden = !state.speicher;
+      spValBadge.textContent = state.speicherKwh + " kWh";
+    }
+
+    function makeLine(label, value, extraCls) {
+      var row = el("div", "fssr-line fssr-num" + (extraCls ? " " + extraCls : ""));
+      row.appendChild(el("span", "", label));
+      row.appendChild(el("strong", "", value));
+      return row;
+    }
+
+    function renderResults() {
+      var r = calculateSolar(cfg, state);
+      heroPrice.textContent = formatRange(r.netto);
+      heroSub.textContent =
+        "Mittelwert CHF " +
+        fmtInt(r.netto) +
+        " · " +
+        fmtDec1(r.kwp) +
+        " kWp · " +
+        fmtInt(r.produktion) +
+        " kWh/Jahr";
+
+      kpiAmortVal.textContent =
+        r.amort && r.amort < 40 ? "ca. " + fmtDec1(r.amort) + " Jahre" : "über 40 Jahre";
+      kpi20Val.textContent = (r.vorteil20 >= 0 ? "+ " : "− ") + "CHF " + fmtInt(Math.abs(r.vorteil20));
+      kpi20Val.classList.toggle("is-good", r.vorteil20 >= 0);
+
+      while (investSec.firstChild) investSec.removeChild(investSec.firstChild);
+      investSec.appendChild(el("h4", "fssr-table-title", "Investition & Förderung"));
+      investSec.appendChild(makeLine("Solaranlage (" + fmtDec1(r.kwp) + " kWp)", "CHF " + fmtInt(r.invPv)));
+      if (state.speicher) {
+        investSec.appendChild(makeLine("Stromspeicher (" + state.speicherKwh + " kWh)", "CHF " + fmtInt(r.invSp)));
+      }
+      if (state.wallbox) {
+        investSec.appendChild(makeLine("Ladestation 11 kW", "CHF " + fmtInt(r.invWb)));
+      }
+      if (state.wp) {
+        investSec.appendChild(makeLine("Wärmepumpe (Richtwert)", "CHF " + fmtInt(r.invWp)));
+      }
+      investSec.appendChild(makeLine("Investition brutto (inkl. MWST)", "CHF " + fmtInt(r.brutto)));
+      investSec.appendChild(makeLine("Einmalvergütung Bund (Pronovo)", "− CHF " + fmtInt(r.foerderPv), "fssr-line-good"));
+      if (state.wp && r.foerderWp > 0) {
+        investSec.appendChild(makeLine("Förderung Wärmepumpe (Richtwert)", "− CHF " + fmtInt(r.foerderWp), "fssr-line-good"));
+      }
+      investSec.appendChild(makeLine("Nettoinvestition Mittelwert", "CHF " + fmtInt(r.netto), "fssr-line-sum"));
+
+      while (yieldSec.firstChild) yieldSec.removeChild(yieldSec.firstChild);
+      yieldSec.appendChild(el("h4", "fssr-table-title", "Wirtschaftlichkeit"));
+      yieldSec.appendChild(makeLine("Eigenverbrauch", Math.round(r.evq * 100) + " % · " + fmtInt(r.eigen) + " kWh"));
+      yieldSec.appendChild(makeLine("Ersparnis Strombezug", "CHF " + fmtInt(r.ersparnisEigen) + " / Jahr"));
+      yieldSec.appendChild(makeLine("Einspeisevergütung", "CHF " + fmtInt(r.verguetungEinsp) + " / Jahr"));
+      yieldSec.appendChild(makeLine("Betrieb & Versicherung", "− CHF " + fmtInt(r.betrieb) + " / Jahr"));
+      yieldSec.appendChild(makeLine("Netto-Ertrag im ersten Jahr", "CHF " + fmtInt(r.nettoJahr) + " / Jahr", "fssr-line-sum"));
+
+      while (assumpTable.firstChild) assumpTable.removeChild(assumpTable.firstChild);
+      var rows = [
+        ["Strompreis Haushalt", fmtRp(r.strompreis) + " Rp./kWh"],
+        ["Rückliefervergütung", fmtRp(cfg.ruecklief_chf) + " Rp./kWh"],
+        ["Spezifischer Jahresertrag", fmtInt(r.spezErtrag) + " kWh/kWp"],
+        ["Eigenverbrauch ohne / mit Speicher", "30 % / 60 %"],
+        ["Betrieb & Versicherung", fmtInt(CONST.betriebProKwp) + " CHF/kWp/Jahr"],
+        ["Modul-Degradation / WR-Ersatz", "0.5 %/Jahr · CHF 2'000"],
+        ["Betrachtungszeitraum", "20 Jahre"]
+      ];
+      for (var i = 0; i < rows.length; i++) {
+        var tr = document.createElement("tr");
+        tr.appendChild(el("td", "", rows[i][0]));
+        tr.appendChild(el("td", "", rows[i][1]));
+        assumpTable.appendChild(tr);
+      }
+    }
+
+    function renderLeadForm() {
+      while (leadFormWrap.firstChild) leadFormWrap.removeChild(leadFormWrap.firstChild);
+      if (state.submitted) {
+        var okBox = el("div", "fssr-notice fssr-notice-ok");
+        okBox.id = "fssr-submit-success";
+        var okTitle = el("strong", "", "Vielen Dank! Ihre Solar-Anfrage ist eingegangen.");
+        okBox.appendChild(okTitle);
+        okBox.appendChild(document.createElement("br"));
+        okBox.appendChild(
+          document.createTextNode(
+            "Referenz: " +
+              (state.submittedRef || "erfasst") +
+              ". Sie erhalten Ihr persönliches 1-Seiten-Solar-Exposé per E-Mail."
+          )
+        );
+        if (state.submittedSummary) {
+          okBox.appendChild(document.createElement("br"));
+          okBox.appendChild(el("span", "fssr-hint", state.submittedSummary));
+        }
+        leadFormWrap.appendChild(okBox);
+
+        var againBtn = el("button", "fssr-btn fssr-btn-sm", "Neue Berechnung anfragen");
+        againBtn.type = "button";
+        againBtn.style.marginTop = "12px";
+        againBtn.addEventListener("click", function () {
+          state.submitted = false;
+          state.submitError = "";
+          state.submitNotice = "";
+          state.idempotencyKey = randomIdemKey();
+          state.idempotencyFp = computeFingerprint();
+          rootEl.setAttribute("data-fssr-idempotency-key", state.idempotencyKey);
+          renderLeadForm();
+        });
+        leadFormWrap.appendChild(againBtn);
+        return;
+      }
+
+      var form = document.createElement("form");
+      form.id = "fssr-lead-form";
+      form.noValidate = true;
+
+      var fGrid = el("div", "fssr-form-grid");
+
+      function addField(id, labelText, type, value, placeholder, required, full) {
+        var wrap = el("div", full ? "fssr-form-full" : "");
+        var lbl = el("label", "fssr-label", labelText);
+        lbl.setAttribute("for", id);
+        wrap.appendChild(lbl);
+        var inp = type === "textarea" ? el("textarea", "fssr-textarea") : el("input", "fssr-input");
+        inp.id = id;
+        if (type !== "textarea") inp.type = type;
+        else inp.maxLength = 2000;
+        inp.value = value;
+        inp.placeholder = placeholder;
+        if (required) inp.required = true;
+        wrap.appendChild(inp);
+        fGrid.appendChild(wrap);
+        return inp;
+      }
+
+      var inpName = addField("fssr-f-name", "Vor- und Nachname *", "text", state.name, "Max Muster", true, false);
+      var inpMail = addField("fssr-f-email", "E-Mail *", "email", state.email, "name@beispiel.ch", true, false);
+      var inpPhone = addField("fssr-f-phone", "Telefon", "tel", state.phone, "079 000 00 00", false, true);
+      var inpMsg = addField("fssr-f-message", "Bemerkung / Wunschtermin", "textarea", state.message, "z. B. Dachsanierung geplant im Herbst", false, true);
+
+      // Honeypot
+      var hpWrap = el("div", "fssr-hp");
+      hpWrap.setAttribute("aria-hidden", "true");
+      var hpInp = document.createElement("input");
+      hpInp.type = "text";
+      hpInp.id = "fssr-f-website";
+      hpInp.name = "website_url";
+      hpInp.tabIndex = -1;
+      hpInp.autocomplete = "off";
+      hpInp.value = state.honeypot;
+      hpWrap.appendChild(hpInp);
+      form.appendChild(hpWrap);
+
+      form.appendChild(fGrid);
+
+      if (state.submitNotice) {
+        var infoBox = el("div", "fssr-notice fssr-notice-warn", state.submitNotice);
+        infoBox.id = "fssr-submit-notice";
+        form.appendChild(infoBox);
+      }
+
+      if (state.submitError) {
+        var errBox = el("div", "fssr-notice fssr-notice-err", state.submitError);
+        errBox.id = "fssr-submit-error";
+        form.appendChild(errBox);
+      }
+
+      var submitBtn = el("button", "fssr-btn fssr-btn-primary", state.submitting ? "Wird gesendet …" : "Richtofferte & PDF anfordern");
+      submitBtn.type = "submit";
+      submitBtn.id = "fssr-submit-btn";
+      submitBtn.style.marginTop = "14px";
+      submitBtn.disabled = state.submitting;
+      form.appendChild(submitBtn);
+
+      form.appendChild(
+        el(
+          "p",
+          "fssr-hint",
+          "Unverbindlich und kostenlos. Ihre Daten werden vertraulich nach Schweizer Datenschutzgesetz (revDSG) behandelt."
+        )
+      );
+
+      function syncInputs() {
+        state.name = inpName.value;
+        state.email = inpMail.value;
+        state.phone = inpPhone.value;
+        state.message = inpMsg.value;
+        state.honeypot = hpInp.value;
+        markFactChanged();
+      }
+
+      inpName.addEventListener("input", syncInputs);
+      inpMail.addEventListener("input", syncInputs);
+      inpPhone.addEventListener("input", syncInputs);
+      inpMsg.addEventListener("input", syncInputs);
+      hpInp.addEventListener("input", syncInputs);
+
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        syncInputs();
+        if (state.submitting) return;
+        if (state.name.trim().length < 2) {
+          state.submitError = "Bitte geben Sie Ihren Vor- und Nachnamen an.";
+          renderLeadForm();
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email.trim())) {
+          state.submitError = "Bitte geben Sie eine gültige E-Mail-Adresse an.";
+          renderLeadForm();
+          return;
+        }
+        submitLead();
+      });
+
+      leadFormWrap.appendChild(form);
+    }
+
+    function submitLead() {
+      state.submitting = true;
+      state.submitError = "";
+      state.submitNotice = "";
+      renderLeadForm();
+
+      var selectedFacets = state.facets.filter(function (f) {
+        return state.selectedIds.indexOf(f.id) >= 0;
+      });
+      var roofArea = selectedFacets.reduce(function (acc, f) {
+        return acc + (Number(f.attrs.flaeche) || 0);
+      }, 0);
+      var activeApps = APPLIANCES.filter(function (a) {
+        return Boolean(state.geraete[a.key]);
+      }).map(function (a) {
+        return a.title;
+      });
+
+      var payload = {
+        client_slug: state.slug,
+        category_key: "fssr_solarrechner",
+        category: "Solarrechner Richtofferte",
+        sparte: "Photovoltaik & Solar",
+        source_page: window.location.pathname || "/fssr/" + state.slug,
+        form_token: state.formToken,
+        idempotency_key: state.idempotencyKey,
+        website_url: state.honeypot,
+        name: state.name.trim(),
+        email: state.email.trim(),
+        phone: state.phone.trim(),
+        street: state.adresse.trim(),
+        message: state.message.trim().slice(0, 2000),
+        fssr_input: {
+          adresse: state.adresse.trim(),
+          lat: state.lat,
+          lon: state.lon,
+          flaechen_anzahl: selectedFacets.length,
+          dachflaeche_m2: Math.round(roofArea),
+          kwp: Math.round(state.kwp * 10) / 10,
+          spez_ertrag: Math.round(state.spezErtrag),
+          bauart: state.bauart,
+          verbrauch_kwh: Math.round(state.verbrauch),
+          verbrauch_modus: state.verbrauchModus,
+          personen: state.personen,
+          geraete: activeApps,
+          km_jahr: state.geraete.eauto ? Math.round(state.km) : 0,
+          speicher: state.speicher,
+          speicher_kwh: state.speicher ? state.speicherKwh : 0,
+          wallbox: state.wallbox,
+          wp: state.wp,
+          strompreis_chf: Number(state.strompreisChf.toFixed(4)),
+          tarif_quelle: state.tarifManualOverride ? "manual" : state.tarifInfo.source,
+          tarif_versorger: state.tarifInfo.operator || "",
+          tarif_gemeinde: state.tarifInfo.municipality || "",
+          tarif_jahr: state.tarifInfo.year || null,
+          multiple_operators: Boolean(state.tarifInfo.multiple_operators)
+        },
+        extra_fields: {
+          idempotency_key: state.idempotencyKey,
+          attribution: collectAttribution()
+        }
+      };
+
+      fetch(apiBase + "/api/lead-submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+        .then(function (res) {
+          return res
+            .json()
+            .catch(function () {
+              return { ok: false, error: "Unerwartete Server-Antwort." };
+            })
+            .then(function (body) {
+              return { status: res.status, body: body || {} };
+            });
+        })
+        .then(function (result) {
+          state.submitting = false;
+          if (result.status === 202 && result.body.processing) {
+            state.submitNotice = "Ihre Anfrage wird gerade verarbeitet. Bitte warten Sie einen Moment.";
+            renderLeadForm();
+            return;
+          }
+          if (result.status >= 200 && result.status < 300 && result.body.ok) {
+            state.submitted = true;
+            state.submittedRef = result.body.ref_code || "";
+            if (result.body.fssr_calc && result.body.fssr_calc.netto_spanne) {
+              state.submittedSummary =
+                "Berechnete Nettoinvestition: " + result.body.fssr_calc.netto_spanne + ".";
+            }
+            renderLeadForm();
+            return;
+          }
+          // Error -> keep idempotencyKey stable for safe retry!
+          state.submitError =
+            result.body.error ||
+            "Die Anfrage konnte gerade nicht übermittelt werden. Bitte versuchen Sie es erneut.";
+          renderLeadForm();
+        })
+        .catch(function () {
+          state.submitting = false;
+          // Network failure -> keep idempotencyKey stable!
+          state.submitError =
+            "Verbindungsfehler beim Senden. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.";
+          renderLeadForm();
+        });
+    }
+
+    function renderAllDynamic() {
+      renderTarifUI();
+      renderSizeAndBauart();
+      renderComponents();
+      renderResults();
+      notifyEmbedHeight();
+    }
+
+    // ---------------- Map & Roof Facets ----------------
+    function facetStyle(facet, selected) {
+      var col = CLASS_COLORS[facet.attrs.klasse || 1] || "#DC2626";
+      return selected
+        ? { color: cfg.brand_primary, weight: 3, fillColor: col, fillOpacity: 0.82 }
+        : { color: "#FFFFFF", weight: 1.2, fillColor: col, fillOpacity: 0.48 };
+    }
+
+    function renderRoofStatus() {
+      while (roofStatusBox.firstChild) roofStatusBox.removeChild(roofStatusBox.firstChild);
+      var selected = state.facets.filter(function (f) {
+        return state.selectedIds.indexOf(f.id) >= 0;
+      });
+      rootEl.setAttribute("data-fssr-selected-facets", String(selected.length));
+
+      if (!state.facets.length) {
+        roofStatusBox.appendChild(
+          el(
+            "div",
+            "fssr-notice fssr-notice-warn",
+            "Für diese Adresse liegen keine auswertbaren Dachflächen vor. Sie können die Anlagengrösse unten direkt manuell einstellen."
+          )
+        );
+        return;
+      }
+
+      if (!selected.length) {
+        state.manualMode = true;
+        state.kwpMax = 30;
+        state.spezErtrag = 950;
+        roofStatusBox.appendChild(
+          el(
+            "div",
+            "fssr-notice fssr-notice-warn",
+            "Keine Dachfläche gewählt. Klicken Sie eine Fläche in der Karte an oder stellen Sie die Anlagengrösse unten manuell ein."
+          )
+        );
+        return;
+      }
+
+      state.manualMode = false;
+      var totalArea = selected.reduce(function (a, f) {
+        return a + (Number(f.attrs.flaeche) || 0);
+      }, 0);
+      var totalYield = selected.reduce(function (a, f) {
+        return a + (Number(f.attrs.stromertrag) || 0);
+      }, 0);
+      var kwpMax = Math.max(1, Math.round(totalArea * CONST.kwpProM2 * 10) / 10);
+      var spez = totalYield > 0 && kwpMax > 0 ? clamp(totalYield / kwpMax, 600, 1500, 950) : 950;
+      state.kwpMax = kwpMax;
+      state.spezErtrag = spez;
+
+      var statGrid = el("div", "fssr-stat-grid fssr-num");
+      var stats = [
+        [String(selected.length), "Dachflächen"],
+        [fmtInt(totalArea) + " m²", "Fläche"],
+        [fmtDec1(kwpMax) + " kWp", "Maximal möglich"],
+        [fmtInt(totalYield) + " kWh", "Ertrag / Jahr"]
+      ];
+      for (var i = 0; i < stats.length; i++) {
+        var box = el("div", "fssr-stat");
+        box.appendChild(el("span", "fssr-stat-val", stats[i][0]));
+        box.appendChild(el("span", "fssr-stat-lbl", stats[i][1]));
+        statGrid.appendChild(box);
+      }
+      roofStatusBox.appendChild(statGrid);
+
+      var largest = selected.slice().sort(function (a, b) {
+        return (Number(b.attrs.flaeche) || 0) - (Number(a.attrs.flaeche) || 0);
+      })[0].attrs;
+      var isFlat = Math.round(Number(largest.neigung) || 0) < 5;
+      roofStatusBox.appendChild(
+        el(
+          "div",
+          "fssr-hint",
+          "Grösste Fläche: " +
+            fmtInt(largest.flaeche) +
+            " m², " +
+            (isFlat
+              ? "Flachdach"
+              : "Ausrichtung " + directionLabel(largest.ausrichtung) + ", Neigung " + Math.round(Number(largest.neigung) || 0) + "°") +
+            ", spezifischer Ertrag rund " +
+            fmtInt(spez) +
+            " kWh/kWp. Klicken Sie auf eine Fläche in der Karte, um sie ein- oder auszuschalten."
+        )
+      );
+
+      if (kwpMax < cfg.min_kwp) {
+        roofStatusBox.appendChild(
+          el(
+            "div",
+            "fssr-notice fssr-notice-warn",
+            "Die gewählten Flächen tragen weniger als " +
+              cfg.min_kwp +
+              " kWp. Wählen Sie weitere Dachflächen oder rechnen Sie mit mindestens " +
+              cfg.min_kwp +
+              " kWp."
+          )
+        );
+      } else if (kwpMax >= 100) {
+        roofStatusBox.appendChild(
+          el(
+            "div",
+            "fssr-notice fssr-notice-warn",
+            "Die gewählten Flächen tragen über 100 kWp. Die Einmalvergütung wird hier konservativ bis 99.9 kWp gerechnet."
+          )
+        );
+      }
+    }
+
+    function updateMapStyles() {
+      for (var i = 0; i < state.facets.length; i++) {
+        if (mapLayers[i]) {
+          var isSel = state.selectedIds.indexOf(state.facets[i].id) >= 0;
+          mapLayers[i].setStyle(facetStyle(state.facets[i], isSel));
+        }
+      }
+    }
+
+    function toggleFacet(facetId) {
+      var idx = state.selectedIds.indexOf(facetId);
+      if (idx >= 0) state.selectedIds.splice(idx, 1);
+      else state.selectedIds.push(facetId);
+      updateMapStyles();
+      renderRoofStatus();
+      if (state.selectedIds.length > 0) {
+        if (state.variante === "voll") state.kwp = clamp(state.kwpMax, cfg.min_kwp, 500, cfg.start_kwp);
+        else if (state.variante === "passend") state.kwp = recommendedKwp();
+        else if (state.kwp > state.kwpMax) state.kwp = clamp(state.kwpMax, cfg.min_kwp, 500, cfg.min_kwp);
+      }
+      markFactChanged();
+      renderAllDynamic();
+    }
+
+    function renderLeafletMap() {
+      if (typeof window.L === "undefined") {
+        mapBox.hidden = true;
+        return;
+      }
+      mapBox.hidden = false;
+      if (map) {
+        map.remove();
+        map = null;
+      }
+      map = window.L.map(mapBox, { scrollWheelZoom: false, fadeAnimation: false }).setView([state.lat, state.lon], 19);
+      window.L.tileLayer(
+        "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage-product/default/current/3857/{z}/{x}/{y}.jpeg",
+        { maxZoom: 20, maxNativeZoom: 20, attribution: "Luftbild & Dachdaten © swisstopo, BFE" }
+      ).addTo(map);
+      window.L.circleMarker([state.lat, state.lon], {
+        radius: 6,
+        color: "#FFFFFF",
+        weight: 2,
+        fillColor: cfg.brand_dark,
+        fillOpacity: 1
+      }).addTo(map);
+
+      mapLayers = [];
+      for (var i = 0; i < state.facets.length; i++) {
+        (function (f) {
+          var pts = f.ring.map(function (p) {
+            return [p[1], p[0]];
+          });
+          var poly = window.L.polygon(pts, facetStyle(f, false)).addTo(map);
+          poly.on("click", function () {
+            toggleFacet(f.id);
+          });
+          var tipText =
+            fmtInt(f.attrs.flaeche) +
+            " m² · " +
+            (CLASS_LABELS[f.attrs.klasse] || "Dachfläche") +
+            " · " +
+            fmtInt(f.attrs.stromertrag) +
+            " kWh/Jahr";
+          poly.bindTooltip(tipText);
+          mapLayers.push(poly);
+        })(state.facets[i]);
+      }
+
+      if (mapLayers.length) {
+        try {
+          var grp = window.L.featureGroup(mapLayers);
+          map.fitBounds(grp.getBounds().pad(0.15), { maxZoom: 20 });
+        } catch (e) {}
+      }
+      setTimeout(function () {
+        if (!map) return;
+        map.invalidateSize();
+        try {
+          var selLayers = mapLayers.filter(function (_l, idx) {
+            return state.selectedIds.indexOf(state.facets[idx].id) >= 0;
+          });
+          if (selLayers.length) {
+            map.fitBounds(window.L.featureGroup(selLayers).getBounds().pad(0.75), { maxZoom: 19 });
+          }
+        } catch (e) {}
+      }, 280);
+    }
+
+    function autoSelectBuilding() {
+      var nearest = null;
+      var minDist = 1e12;
+      for (var i = 0; i < state.facets.length; i++) {
+        var f = state.facets[i];
+        for (var j = 0; j < f.ring.length; j++) {
+          var dx = (f.ring[j][0] - state.lon) * 0.75;
+          var dy = f.ring[j][1] - state.lat;
+          var d = dx * dx + dy * dy;
+          if (d < minDist) {
+            minDist = d;
+            nearest = f;
+          }
+        }
+      }
+      var containing = state.facets.filter(function (f) {
+        return pointInRing(state.lon, state.lat, f.ring);
+      });
+      if (containing.length) nearest = containing[0];
+
+      // Primary grouping via building_id, fallback via gwr_egid
+      var basis = [];
+      if (nearest && nearest.buildingId !== null && nearest.buildingId !== undefined && String(nearest.buildingId).trim() !== "") {
+        var bid = String(nearest.buildingId);
+        basis = state.facets.filter(function (f) {
+          return String(f.buildingId) === bid;
+        });
+      } else if (nearest && nearest.egid !== null && nearest.egid !== undefined && String(nearest.egid).trim() !== "") {
+        var egid = String(nearest.egid);
+        basis = state.facets.filter(function (f) {
+          return String(f.egid) === egid;
+        });
+      } else if (containing.length) {
+        basis = containing;
+      } else if (nearest) {
+        basis = [nearest];
+      }
+
+      var good = basis.filter(function (f) {
+        return (Number(f.attrs.klasse) || 0) >= 3;
+      });
+      state.selectedIds = (good.length ? good : nearest ? [nearest] : []).map(function (f) {
+        return f.id;
+      });
+    }
+
+    function loadAddressData(lon, lat, label) {
+      if (roofAbort) roofAbort.abort();
+      if (tarifAbort) tarifAbort.abort();
+      loadGen += 1;
+      var myGen = loadGen;
+      roofAbort = new AbortController();
+      tarifAbort = new AbortController();
+
+      state.adresse = label;
+      state.lon = lon;
+      state.lat = lat;
+      state.facets = [];
+      state.selectedIds = [];
+      state.tarifManualOverride = false;
+      state.tarifInfo = {
+        source: "fallback",
+        operator: "",
+        municipality: "",
+        year: null,
+        strompreis_chf: cfg.strompreis_fallback,
+        multiple_operators: false
+      };
+      state.strompreisChf = cfg.strompreis_fallback;
+
+      mapPanel.hidden = false;
+      mapAddrEl.textContent = label;
+      while (roofStatusBox.firstChild) roofStatusBox.removeChild(roofStatusBox.firstChild);
+      roofStatusBox.appendChild(el("div", "fssr-notice", "Dachdaten und lokaler ElCom-Tarif werden geladen …"));
+      renderTarifUI();
+
+      // 1) Parallel ElCom Tarif
+      fetch(
+        apiBase + "/api/fssr-tarif?lon=" + encodeURIComponent(lon) + "&lat=" + encodeURIComponent(lat),
+        { signal: tarifAbort.signal }
+      )
+        .then(function (r) {
+          return r.json();
+        })
+        .then(function (j) {
+          if (myGen !== loadGen) return;
+          if (j && j.ok && j.source === "elcom_lindas" && Number.isFinite(Number(j.strompreis_chf))) {
+            state.tarifInfo = {
+              source: "elcom_lindas",
+              operator: String(j.operator || ""),
+              municipality: String(j.municipality || ""),
+              year: j.year || null,
+              strompreis_chf: clamp(j.strompreis_chf, 0.05, 1.50, cfg.strompreis_fallback),
+              multiple_operators: Boolean(j.multiple_operators)
+            };
+            if (!state.tarifManualOverride) {
+              state.strompreisChf = state.tarifInfo.strompreis_chf;
+            }
+          }
+          markFactChanged();
+          renderAllDynamic();
+        })
+        .catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          if (myGen !== loadGen) return;
+          renderTarifUI();
+        });
+
+      // 2) Parallel sonnendach.ch Roof Facets
+      var d = 0.0012;
+      var identifyUrl =
+        "https://api3.geo.admin.ch/rest/services/all/MapServer/identify?geometry=" +
+        encodeURIComponent(lon + "," + lat) +
+        "&geometryType=esriGeometryPoint&layers=all:ch.bfe.solarenergie-eignung-daecher" +
+        "&mapExtent=" +
+        encodeURIComponent((lon - d) + "," + (lat - d) + "," + (lon + d) + "," + (lat + d)) +
+        "&imageDisplay=100,100,96&tolerance=40&sr=4326&returnGeometry=true&lang=de";
+
+      fetch(identifyUrl, { signal: roofAbort.signal })
+        .then(function (r) {
+          return r.json();
+        })
+        .then(function (j) {
+          if (myGen !== loadGen) return;
+          var valid = (j.results || []).filter(function (f) {
+            return f && f.geometry && Array.isArray(f.geometry.rings) && f.geometry.rings[0] && f.attributes && Number(f.attributes.flaeche) >= 5;
+          });
+          state.facets = valid.map(function (f, idx) {
+            return {
+              id: idx,
+              attrs: f.attributes,
+              ring: f.geometry.rings[0],
+              buildingId: f.attributes.building_id !== undefined ? f.attributes.building_id : null,
+              egid: f.attributes.gwr_egid !== undefined ? f.attributes.gwr_egid : null
+            };
+          });
+          if (!state.facets.length) {
+            state.manualMode = true;
+            state.kwpMax = 25;
+            state.spezErtrag = 950;
+            renderLeafletMap();
+            renderRoofStatus();
+            markFactChanged();
+            renderAllDynamic();
+            return;
+          }
+          autoSelectBuilding();
+          renderLeafletMap();
+          updateMapStyles();
+          renderRoofStatus();
+          if (state.variante === "voll") state.kwp = clamp(state.kwpMax, cfg.min_kwp, 500, cfg.start_kwp);
+          else if (state.variante === "passend") state.kwp = recommendedKwp();
+          else state.kwp = clamp(cfg.start_kwp, cfg.min_kwp, Math.max(state.kwpMax, cfg.min_kwp), cfg.start_kwp);
+          markFactChanged();
+          renderAllDynamic();
+        })
+        .catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          if (myGen !== loadGen) return;
+          state.manualMode = true;
+          state.kwpMax = 25;
+          state.spezErtrag = 950;
+          while (roofStatusBox.firstChild) roofStatusBox.removeChild(roofStatusBox.firstChild);
+          roofStatusBox.appendChild(
+            el(
+              "div",
+              "fssr-notice fssr-notice-warn",
+              "Die Dachdaten des Bundes sind momentan nicht erreichbar. Sie können die Anlagengrösse unten manuell einstellen."
+            )
+          );
+          markFactChanged();
+          renderAllDynamic();
+        });
+    }
+
+    // ---------------- Address Autocomplete ----------------
+    function closeSuggestions() {
+      while (sugBox.firstChild) sugBox.removeChild(sugBox.firstChild);
+      sugBox.hidden = true;
+    }
+
+    function runAddressSearch(q) {
+      if (searchAbort) searchAbort.abort();
+      searchGen += 1;
+      var myGen = searchGen;
+      searchAbort = new AbortController();
+
+      fetch(
+        "https://api3.geo.admin.ch/rest/services/api/SearchServer?type=locations&origins=address&limit=6&searchText=" +
+          encodeURIComponent(q),
+        { signal: searchAbort.signal }
+      )
+        .then(function (r) {
+          return r.json();
+        })
+        .then(function (j) {
+          if (myGen !== searchGen) return;
+          closeSuggestions();
+          var results = j && Array.isArray(j.results) ? j.results : [];
+          if (!results.length) return;
+          for (var i = 0; i < results.length; i++) {
+            (function (item) {
+              var attrs = item && item.attrs ? item.attrs : {};
+              var cleanLabel = String(attrs.label || "").replace(/<[^>]+>/g, "").trim();
+              if (!cleanLabel || !Number.isFinite(Number(attrs.lon)) || !Number.isFinite(Number(attrs.lat))) return;
+              var btn = el("button", "fssr-suggestion-btn");
+              btn.type = "button";
+              btn.appendChild(iconMapPin());
+              btn.appendChild(el("span", "", cleanLabel));
+              btn.addEventListener("click", function () {
+                addrInput.value = cleanLabel;
+                clearBtn.hidden = false;
+                closeSuggestions();
+                loadAddressData(Number(attrs.lon), Number(attrs.lat), cleanLabel);
+              });
+              sugBox.appendChild(btn);
+            })(results[i]);
+          }
+          if (sugBox.childNodes.length > 0) sugBox.hidden = false;
+        })
+        .catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          closeSuggestions();
+        });
+    }
+
+    addrInput.addEventListener("input", function () {
+      var q = addrInput.value.trim();
+      clearBtn.hidden = q.length === 0;
+      clearTimeout(searchTimer);
+      if (q.length < 3) {
+        if (searchAbort) searchAbort.abort();
+        closeSuggestions();
+        return;
+      }
+      searchTimer = setTimeout(function () {
+        runAddressSearch(q);
+      }, 300);
+    });
+
+    clearBtn.addEventListener("click", function () {
+      clearTimeout(searchTimer);
+      if (searchAbort) searchAbort.abort();
+      if (roofAbort) roofAbort.abort();
+      if (tarifAbort) tarifAbort.abort();
+      loadGen += 1;
+      addrInput.value = "";
+      clearBtn.hidden = true;
+      closeSuggestions();
+      state.adresse = "";
+      state.lat = null;
+      state.lon = null;
+      state.facets = [];
+      state.selectedIds = [];
+      mapPanel.hidden = true;
+      state.manualMode = true;
+      state.kwpMax = 25;
+      state.spezErtrag = 950;
+      state.tarifManualOverride = false;
+      state.tarifInfo = {
+        source: "fallback",
+        operator: "",
+        municipality: "",
+        year: null,
+        strompreis_chf: cfg.strompreis_fallback,
+        multiple_operators: false
+      };
+      state.strompreisChf = cfg.strompreis_fallback;
+      markFactChanged();
+      renderAllDynamic();
+      addrInput.focus();
+    });
+
+    manualStartBtn.addEventListener("click", function () {
+      closeSuggestions();
+      state.manualMode = true;
+      cardStep3.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    btnSelectGood.addEventListener("click", function () {
+      state.selectedIds = state.facets
+        .filter(function (f) {
+          return (Number(f.attrs.klasse) || 0) >= 3;
+        })
+        .map(function (f) {
+          return f.id;
+        });
+      updateMapStyles();
+      renderRoofStatus();
+      markFactChanged();
+      renderAllDynamic();
+    });
+
+    btnClearFacets.addEventListener("click", function () {
+      state.selectedIds = [];
+      updateMapStyles();
+      renderRoofStatus();
+      markFactChanged();
+      renderAllDynamic();
+    });
+
+    // Tarif manual override
+    tarifInput.addEventListener("input", function () {
+      var v = parseFloat(String(tarifInput.value).replace(",", "."));
+      if (!Number.isFinite(v)) return;
+      state.strompreisChf = clamp(v, 0.05, 1.50, cfg.strompreis_fallback);
+      state.tarifManualOverride = true;
+      markFactChanged();
+      renderAllDynamic();
+    });
+
+    tarifResetBtn.addEventListener("click", function () {
+      if (state.tarifInfo.source === "elcom_lindas") {
+        state.tarifManualOverride = false;
+        state.strompreisChf = state.tarifInfo.strompreis_chf;
+        tarifInput.value = state.strompreisChf.toFixed(2);
+        markFactChanged();
+        renderAllDynamic();
+      }
+    });
+
+    // Consumption tabs & controls
+    tabCalc.addEventListener("click", function () {
+      state.verbrauchModus = "rechnen";
+      tabCalc.classList.add("is-active");
+      tabManual.classList.remove("is-active");
+      paneCalc.hidden = false;
+      paneManual.hidden = true;
+      computeConsumption();
+      if (state.variante === "passend") state.kwp = recommendedKwp();
+      markFactChanged();
+      renderAllDynamic();
+    });
+
+    tabManual.addEventListener("click", function () {
+      state.verbrauchModus = "hand";
+      tabManual.classList.add("is-active");
+      tabCalc.classList.remove("is-active");
+      paneManual.hidden = false;
+      paneCalc.hidden = true;
+      manInput.value = String(Math.round(state.verbrauch));
+      computeConsumption();
+      if (state.variante === "passend") state.kwp = recommendedKwp();
+      markFactChanged();
+      renderAllDynamic();
+    });
+
+    btnPersMinus.addEventListener("click", function () {
+      state.personen = clamp(state.personen - 1, 1, 8, 3);
+      computeConsumption();
+      if (state.variante === "passend") state.kwp = recommendedKwp();
+      markFactChanged();
+      renderAllDynamic();
+    });
+
+    btnPersPlus.addEventListener("click", function () {
+      state.personen = clamp(state.personen + 1, 1, 8, 3);
+      computeConsumption();
+      if (state.variante === "passend") state.kwp = recommendedKwp();
+      markFactChanged();
+      renderAllDynamic();
+    });
+
+    kmInput.addEventListener("input", function () {
+      state.km = clamp(kmInput.value, 0, 100000, 12500);
+      computeConsumption();
+      if (state.variante === "passend") state.kwp = recommendedKwp();
+      markFactChanged();
+      renderAllDynamic();
+    });
+
+    manInput.addEventListener("input", function () {
+      computeConsumption();
+      if (state.variante === "passend") state.kwp = recommendedKwp();
+      markFactChanged();
+      renderAllDynamic();
+    });
+
+    // kWp controls
+    kwpRange.addEventListener("input", function () {
+      state.variante = "eigen";
+      state.kwp = clamp(kwpRange.value, cfg.min_kwp, 500, cfg.start_kwp);
+      kwpNumInput.value = fmtDec1(state.kwp);
+      markFactChanged();
+      renderAllDynamic();
+    });
+
+    kwpNumInput.addEventListener("input", function () {
+      var v = parseFloat(String(kwpNumInput.value).replace(",", "."));
+      if (!Number.isFinite(v)) return;
+      state.variante = "eigen";
+      state.kwp = clamp(v, cfg.min_kwp, 500, cfg.start_kwp);
+      markFactChanged();
+      renderAllDynamic();
+    });
+
+    spRange.addEventListener("input", function () {
+      state.speicherKwh = clamp(spRange.value, 5, 30, 10);
+      markFactChanged();
+      renderAllDynamic();
+    });
+
+    // Close suggestions on outside click
+    document.addEventListener("click", function (ev) {
+      if (!searchWrap.contains(ev.target)) closeSuggestions();
+    });
+
+    // Embed ResizeObserver Protocol
+    var lastPostedHeight = 0;
+    var resizeThrottleTimer = null;
+    function notifyEmbedHeight() {
+      if (!isEmbed || !window.parent || window.parent === window) return;
+      if (resizeThrottleTimer) return;
+      resizeThrottleTimer = setTimeout(function () {
+        resizeThrottleTimer = null;
+        var h = Math.ceil(document.documentElement.scrollHeight || rootEl.getBoundingClientRect().height || 0);
+        if (h > 0 && Math.abs(h - lastPostedHeight) >= 2) {
+          lastPostedHeight = h;
+          try {
+            window.parent.postMessage({ type: "fastsite:fssr:resize", height: h }, "*");
+          } catch (e) {}
+        }
+      }, 120);
+    }
+
+    if (isEmbed && typeof window.ResizeObserver === "function") {
+      var ro = new window.ResizeObserver(function () {
+        notifyEmbedHeight();
+      });
+      ro.observe(rootEl);
+    }
+
+    window.addEventListener("resize", function () {
+      if (map) map.invalidateSize();
+      notifyEmbedHeight();
+    });
+
+    // Initial render
+    renderAppliances();
+    computeConsumption();
+    markFactChanged();
+    renderAllDynamic();
+    renderLeadForm();
+    rootEl.setAttribute("data-fssr-ready", "1");
+    notifyEmbedHeight();
+  }
+
+  function bootAll() {
+    var bootstrapData = null;
+    var bsEl = document.getElementById("fssr-bootstrap");
+    if (bsEl && bsEl.textContent) {
+      try {
+        bootstrapData = JSON.parse(bsEl.textContent);
+      } catch (e) {
+        bootstrapData = null;
+      }
+    }
+
+    var targets = document.querySelectorAll("[data-fssr-slug]");
+    for (var i = 0; i < targets.length; i++) {
+      (function (container) {
+        var slug = String(container.getAttribute("data-fssr-slug") || "").trim().toLowerCase();
+        if (!slug) return;
+        if (bootstrapData && String(bootstrapData.slug || "").toLowerCase() === slug) {
+          initFssrWidget(container, bootstrapData);
+          return;
+        }
+        var apiBase = String(container.getAttribute("data-fssr-api-base") || "").replace(/\/+$/, "");
+        fetch(apiBase + "/api/fssr-config?slug=" + encodeURIComponent(slug))
+          .then(function (res) {
+            if (!res.ok) throw new Error("fssr_unavailable");
+            return res.json();
+          })
+          .then(function (data) {
+            if (!data || !data.ok) {
+              container.hidden = true;
+              return;
+            }
+            initFssrWidget(container, data);
+          })
+          .catch(function () {
+            container.hidden = true;
+          });
+      })(targets[i]);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootAll);
+  } else {
+    bootAll();
+  }
+})();

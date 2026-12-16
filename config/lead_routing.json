@@ -6021,5 +6021,42 @@
     "partner_id": "je-mi",
     "live_routing_enabled": false,
     "preview_safe_mode": true
+  },
+  "fssr-demo": {
+    "client_slug": "fssr-demo",
+    "company_name": "FastSite Solarrechner Demo",
+    "brand_subtitle": "Schweizer Bundesdaten · ElCom-Live-Tarif · Unverbindliche Richtofferte",
+    "primary_color": [
+      200,
+      30,
+      30
+    ],
+    "dark_color": [
+      17,
+      19,
+      24
+    ],
+    "default_email": "david.huegli@magnet-xs.ch",
+    "default_phone": "",
+    "service_area_label": "Gesamte Schweiz (Demo)",
+    "service_area_plz_prefixes": [],
+    "default_assignee": {
+      "name": "FastSite Solar-Demo",
+      "role": "Demo-Routing (Vorschau-Modus)",
+      "department": "Photovoltaik & Solar",
+      "phone": "",
+      "email": "david.huegli@magnet-xs.ch"
+    },
+    "routes": {
+      "Photovoltaik & Solar": {
+        "name": "FastSite Solar-Demo",
+        "role": "Demo-Routing (Vorschau-Modus)",
+        "department": "Photovoltaik & Solar",
+        "phone": "",
+        "email": "david.huegli@magnet-xs.ch"
+      }
+    },
+    "live_routing_enabled": false,
+    "preview_safe_mode": true
   }
 }

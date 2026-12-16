@@ -575,6 +575,347 @@ def generate_lead_pdf(lead_data: dict, brand_cfg: dict, output_pdf_path: str | P
     return out_path
 
 
+
+
+def _fmt_chf_int(val: float) -> str:
+    n = int(round(float(val or 0)))
+    return f"{n:,}".replace(",", "'")
+
+
+def _hex_to_rgb(hex_color: str, fallback: tuple[int, int, int]) -> tuple[int, int, int]:
+    s = str(hex_color or "").strip().lstrip("#")
+    if len(s) == 6 and all(c in "0123456789abcdefABCDEF" for c in s):
+        return (int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16))
+    return fallback
+
+
+def _render_fssr_20y_chart_jpg(
+    netto: float,
+    netto_jahr: float,
+    primary_rgb: tuple[int, int, int],
+    dark_rgb: tuple[int, int, int],
+    dst_path: Path,
+) -> None:
+    """Erzeugt eine hochaufloesende 20-Jahres-Cashflow-Grafik mit Achsenbeschriftung (PIL JPEG)."""
+    from PIL import ImageDraw, ImageFont
+
+    w, h = 1640, 460
+    im = Image.new("RGB", (w, h), (250, 250, 248))
+    draw = ImageDraw.Draw(im)
+
+    font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    font_bold_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    try:
+        font_lbl = ImageFont.truetype(font_path, 20)
+        font_b = ImageFont.truetype(font_bold_path, 21)
+    except Exception:
+        font_lbl = ImageFont.load_default()
+        font_b = font_lbl
+
+    pad_l, pad_r, pad_t, pad_b = 148, 36, 36, 62
+    plot_w = w - pad_l - pad_r
+    plot_h = h - pad_t - pad_b
+
+    points = []
+    cum = -float(netto)
+    for yr in range(1, 21):
+        factor = (1.0 - 0.005) ** (yr - 1)
+        cum += float(netto_jahr) * factor
+        if yr == 15:
+            cum -= 2000.0
+        points.append((yr, cum))
+
+    min_v = min(-float(netto), min(v for _, v in points), -2000.0)
+    max_v = max(max(v for _, v in points), 4000.0)
+    span = max(max_v - min_v, 1.0)
+
+    def y_of(val: float) -> int:
+        return int(pad_t + plot_h - ((val - min_v) / span) * plot_h)
+
+    # Horizontal grid + Y-axis labels
+    zero_y = y_of(0.0)
+    for frac in (0.0, 0.25, 0.5, 0.75, 1.0):
+        val = max_v - frac * span
+        gy = int(pad_t + frac * plot_h)
+        draw.line([(pad_l, gy), (w - pad_r, gy)], fill=(224, 222, 215), width=2)
+        lbl = f"CHF {int(round(val / 1000.0))}k"
+        draw.text((16, gy - 11), lbl, fill=(95, 102, 118), font=font_lbl)
+
+    draw.line([(pad_l, zero_y), (w - pad_r, zero_y)], fill=dark_rgb, width=3)
+
+    bar_step = plot_w / 20.0
+    bar_w = max(22, int(bar_step * 0.64))
+    for idx, (yr, val) in enumerate(points):
+        bx = int(pad_l + idx * bar_step + (bar_step - bar_w) / 2.0)
+        by = y_of(val)
+        y0, y1 = (by, zero_y) if val >= 0 else (zero_y, by)
+        fill = (21, 128, 61) if val >= 0 else primary_rgb
+        draw.rectangle([bx, y0, bx + bar_w, max(y1, y0 + 3)], fill=fill)
+        if yr in (1, 5, 10, 15, 20):
+            draw.text((bx, pad_t + plot_h + 16), f"Jahr {yr}", fill=(75, 81, 96), font=font_b)
+
+    draw.rectangle([pad_l, pad_t, w - pad_r, pad_t + plot_h], outline=(192, 189, 180), width=2)
+    im.save(str(dst_path), format="JPEG", quality=92, optimize=True)
+
+
+def generate_fssr_expose_pdf(lead_data: dict, calc: dict, brand_cfg: dict) -> bytes:
+    """
+    Erzeugt exakt 1 A4-Seite Solar-Richtofferten-Expose im Speicher (bytes, revDSG-konform).
+    Nutzt xml.sax.saxutils.escape + _pdf_safe (100 % ss, 0 Eszett, 0 Em-Dash, 0 Emojis).
+    Bemerkung wird hart auf <= 600 Zeichen gekuerzt.
+    """
+    from xml.sax.saxutils import escape as xml_escape
+
+    def clean(val: object, max_len: int | None = None) -> str:
+        raw = str(val or "")
+        escaped = xml_escape(raw).replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+        txt = _pdf_safe(escaped)
+        if max_len is not None and len(txt) > max_len:
+            txt = txt[: max(1, max_len - 3)].rstrip() + "..."
+        return txt
+
+    cfg_primary = tuple(brand_cfg.get("primary_color") or [200, 30, 30])
+    cfg_dark = tuple(brand_cfg.get("dark_color") or [17, 19, 24])
+    fssr_cfg = calc.get("fssr_config") or {}
+    primary_rgb = _hex_to_rgb(fssr_cfg.get("brand_primary"), cfg_primary)
+    dark_rgb = _hex_to_rgb(fssr_cfg.get("brand_dark"), cfg_dark)
+
+    company_name = clean(brand_cfg.get("company_name") or lead_data.get("display_name") or "FastSite Solarrechner", 54)
+    ref_code = clean(lead_data.get("ref_code") or "#FSSR-2026-0000", 32)
+    created_display = clean(lead_data.get("created_at_display") or datetime.now().strftime("%d.%m.%Y, %H:%M Uhr"), 32)
+    is_demo = bool(lead_data.get("preview_safe_mode"))
+
+    inp = calc.get("inputs") or {}
+    kwp = float(calc.get("kwp") or 0)
+    produktion = float(calc.get("produktion_kwh") or 0)
+    brutto = float(calc.get("investition_brutto") or 0)
+    foerder_pv = float(calc.get("foerderung_eiv") or 0)
+    foerder_wp = float(calc.get("foerderung_wp") or 0)
+    netto = float(calc.get("investition_netto") or 0)
+    netto_min = float(calc.get("netto_min") or 0)
+    netto_max = float(calc.get("netto_max") or 0)
+    evq_pct = int(round(float(calc.get("evq") or 0) * 100))
+    eigen_kwh = float(calc.get("eigenverbrauch_kwh") or 0)
+    netto_jahr = float(calc.get("netto_ertrag_jahr") or 0)
+    vorteil_20j = float(calc.get("vorteil_20j") or 0)
+    amort = calc.get("amortisation_jahre")
+    amort_txt = f"ca. {amort:.1f} Jahre" if (amort is not None and amort < 40) else "über 40 Jahre"
+
+    strompreis_rp = float(calc.get("strompreis_chf") or 0.29) * 100.0
+    tarif_quelle = clean(inp.get("tarif_versorger") or "Richtwert", 22)
+    tarif_jahr = clean(inp.get("tarif_jahr") or "", 6)
+    tarif_lbl = f"{tarif_quelle} · {strompreis_rp:.2f} Rp." + (f" ({tarif_jahr})" if tarif_jahr else "")
+
+    bauart_lbl = "Indach (integriert)" if inp.get("bauart") == "integriert" else "Aufdach (angebaut)"
+    komps = []
+    if inp.get("speicher"):
+        komps.append(f"Speicher {int(round(float(inp.get('speicher_kwh') or 0)))} kWh")
+    if inp.get("wallbox"):
+        komps.append("Wallbox 11 kW")
+    if inp.get("wp"):
+        komps.append("Wärmepumpe")
+    komps_txt = ", ".join(komps) if komps else "Keine Zusatzkomponenten"
+
+    pdf = FPDF(orientation="P", unit="mm", format="A4")
+    pdf.set_auto_page_break(auto=False)
+    pdf.add_page()
+
+    # 1) Dark architectural header bar (0..31 mm)
+    pdf.set_fill_color(*dark_rgb)
+    pdf.rect(0, 0, 210, 31, "F")
+    pdf.set_fill_color(*primary_rgb)
+    pdf.rect(0, 31, 210, 2.2, "F")
+
+    pdf.set_xy(14, 7.5)
+    pdf.set_text_color(210, 214, 224)
+    pdf.set_font("helvetica", "B", 8)
+    kicker = "SOLAR-RICHTPREIS-EXPOSÉ · SCHWEIZER BUNDESDATEN" + (" (DEMO)" if is_demo else "")
+    pdf.cell(125, 4.5, kicker, align="L")
+
+    pdf.set_xy(14, 13.5)
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("helvetica", "B", 16)
+    pdf.cell(125, 7.5, company_name, align="L")
+
+    pdf.set_xy(14, 21.8)
+    pdf.set_text_color(210, 214, 224)
+    pdf.set_font("helvetica", "", 8.5)
+    pdf.cell(125, 5, "Unverbindliche Wirtschaftlichkeits- und Richtpreisberechnung", align="L")
+
+    pdf.set_xy(142, 8.5)
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("helvetica", "B", 10)
+    pdf.cell(54, 5.5, ref_code, align="R")
+    pdf.set_xy(142, 15.0)
+    pdf.set_text_color(210, 214, 224)
+    pdf.set_font("helvetica", "", 8)
+    pdf.cell(54, 4.5, created_display, align="R")
+
+    # 2) Hero KPI Strip (38..62 mm)
+    y = 38.0
+    kpis = [
+        ("Nettoinvestition (+/- 10 %)", f"CHF {_fmt_chf_int(netto_min)} - {_fmt_chf_int(netto_max)}", f"Mittelwert CHF {_fmt_chf_int(netto)}", primary_rgb),
+        ("Anlagenleistung", f"{kwp:.1f} kWp", f"ca. {_fmt_chf_int(produktion)} kWh / Jahr", dark_rgb),
+        ("Amortisation", amort_txt, f"Ertrag CHF {_fmt_chf_int(netto_jahr)} / Jahr", dark_rgb),
+        ("20-Jahres-Vorteil", ("+ " if vorteil_20j >= 0 else "- ") + f"CHF {_fmt_chf_int(abs(vorteil_20j))}", "inkl. Degradation & WR", (21, 128, 61) if vorteil_20j >= 0 else primary_rgb),
+    ]
+    box_w = 43.5
+    gap = 2.66
+    for i, (lbl, val, sub, col) in enumerate(kpis):
+        bx = 14.0 + i * (box_w + gap)
+        pdf.set_fill_color(246, 245, 242)
+        pdf.set_draw_color(218, 216, 209)
+        pdf.rect(bx, y, box_w, 23, "DF")
+        pdf.set_xy(bx + 3, y + 2.8)
+        pdf.set_text_color(95, 102, 118)
+        pdf.set_font("helvetica", "B", 7.0)
+        pdf.cell(box_w - 6, 3.8, lbl, align="L")
+        pdf.set_xy(bx + 3, y + 8.5)
+        pdf.set_text_color(*col)
+        pdf.set_font("helvetica", "B", 9.0 if i == 0 else 10.5)
+        pdf.cell(box_w - 6, 5.5, val, align="L")
+        pdf.set_xy(bx + 3, y + 15.6)
+        pdf.set_text_color(95, 102, 118)
+        pdf.set_font("helvetica", "", 7.0)
+        pdf.cell(box_w - 6, 3.8, sub, align="L")
+
+    # 3) Two-column Project & Contact Cards (66..114 mm)
+    y = 66.0
+    col_w = 88.5
+    pdf.set_fill_color(255, 255, 255)
+    pdf.set_draw_color(218, 216, 209)
+    pdf.rect(14, y, col_w, 48, "DF")
+    pdf.set_xy(17, y + 3.5)
+    pdf.set_text_color(*primary_rgb)
+    pdf.set_font("helvetica", "B", 8)
+    pdf.cell(col_w - 6, 4.5, "OBJEKT & KONFIGURATION", align="L")
+
+    obj_rows = [
+        ("Adresse", clean(inp.get("adresse") or lead_data.get("street") or "Manuelle Eingabe", 38)),
+        ("Bauart", clean(bauart_lbl, 38)),
+        ("Stromtarif", clean(tarif_lbl, 38)),
+        ("Jahresverbrauch", f"{_fmt_chf_int(calc.get('verbrauch_kwh'))} kWh / Jahr"),
+        ("Komponenten", clean(komps_txt, 38)),
+        ("Eigenverbrauch", f"{evq_pct} % ({_fmt_chf_int(eigen_kwh)} kWh / Jahr)"),
+    ]
+    ry = y + 9.5
+    for k_lbl, k_val in obj_rows:
+        pdf.set_xy(17, ry)
+        pdf.set_text_color(95, 102, 118)
+        pdf.set_font("helvetica", "B", 7.6)
+        pdf.cell(25, 5.8, k_lbl, align="L")
+        pdf.set_text_color(17, 19, 24)
+        pdf.set_font("helvetica", "", 7.5)
+        pdf.cell(col_w - 31, 5.8, k_val, align="L")
+        ry += 6.0
+
+    rx = 14 + col_w + 5
+    pdf.set_fill_color(255, 255, 255)
+    pdf.set_draw_color(218, 216, 209)
+    pdf.rect(rx, y, col_w, 48, "DF")
+    pdf.set_xy(rx + 3, y + 3.5)
+    pdf.set_text_color(*primary_rgb)
+    pdf.set_font("helvetica", "B", 8)
+    pdf.cell(col_w - 6, 4.5, "KONTAKTDATEN & ANFRAGE", align="L")
+
+    c_rows = [
+        ("Name", clean(lead_data.get("name"), 38)),
+        ("E-Mail", clean(lead_data.get("email"), 38)),
+        ("Telefon", clean(lead_data.get("phone") or "-", 38)),
+    ]
+    ry = y + 9.5
+    for k_lbl, k_val in c_rows:
+        pdf.set_xy(rx + 3, ry)
+        pdf.set_text_color(95, 102, 118)
+        pdf.set_font("helvetica", "B", 7.6)
+        pdf.cell(17, 5.6, k_lbl, align="L")
+        pdf.set_text_color(17, 19, 24)
+        pdf.set_font("helvetica", "", 7.5)
+        pdf.cell(col_w - 23, 5.6, k_val, align="L")
+        ry += 5.8
+
+    note_txt = clean(lead_data.get("message") or "Keine zusätzliche Bemerkung angegeben.", 600)
+    pdf.set_xy(rx + 3, ry + 1.0)
+    pdf.set_text_color(95, 102, 118)
+    pdf.set_font("helvetica", "B", 7.5)
+    pdf.cell(col_w - 6, 4.2, "Bemerkung:", align="L")
+    pdf.set_xy(rx + 3, ry + 5.2)
+    pdf.set_text_color(17, 19, 24)
+    pdf.set_font("helvetica", "", 7.3)
+    pdf.multi_cell(col_w - 6, 3.6, note_txt[:260] + ("..." if len(note_txt) > 260 else ""), align="L")
+
+    # 4) Investment & Yield Breakdown Table (119..193 mm)
+    y = 119.0
+    pdf.set_fill_color(255, 255, 255)
+    pdf.set_draw_color(218, 216, 209)
+    pdf.rect(14, y, 182, 74, "DF")
+
+    pdf.set_fill_color(243, 242, 238)
+    pdf.rect(14, y, 182, 8.5, "F")
+    pdf.set_xy(17, y + 2.0)
+    pdf.set_text_color(*dark_rgb)
+    pdf.set_font("helvetica", "B", 8.5)
+    pdf.cell(170, 4.5, "INVESTITION, FÖRDERUNG & WIRTSCHAFTLICHKEIT (SERVERSEITIG GEPRÜFT)", align="L")
+
+    table_rows = [
+        (f"Solaranlage ({kwp:.1f} kWp, inkl. MWST)", f"CHF {_fmt_chf_int(calc.get('inv_pv'))}", False),
+        ("Stromspeicher / Wallbox / Wärmepumpe", f"CHF {_fmt_chf_int(float(calc.get('inv_speicher') or 0) + float(calc.get('inv_wallbox') or 0) + float(calc.get('inv_wp') or 0))}", False),
+        ("Investition brutto (inkl. 8.1 % MWST)", f"CHF {_fmt_chf_int(brutto)}", True),
+        ("Abzüglich Einmalvergütung Bund (Pronovo EIV)", f"- CHF {_fmt_chf_int(foerder_pv)}", False),
+        ("Abzüglich Förderung Wärmepumpe (Richtwert)", f"- CHF {_fmt_chf_int(foerder_wp)}", False),
+        ("Nettoinvestition Mittelwert (Spannbreite +/- 10 %)", f"CHF {_fmt_chf_int(netto)}", True),
+        ("Jährliche Stromersparnis (Eigenverbrauch)", f"CHF {_fmt_chf_int(calc.get('ersparnis_eigen_jahr'))} / Jahr", False),
+        ("Jährliche Einspeisevergütung", f"CHF {_fmt_chf_int(calc.get('verguetung_einsp_jahr'))} / Jahr", False),
+        ("Abzüglich Betrieb & Versicherung (30 CHF/kWp/J)", f"- CHF {_fmt_chf_int(calc.get('betrieb_jahr'))} / Jahr", False),
+        ("Netto-Ertrag im ersten Jahr", f"CHF {_fmt_chf_int(netto_jahr)} / Jahr", True),
+    ]
+    ty = y + 10.2
+    for label, val, is_bold in table_rows:
+        if is_bold:
+            pdf.set_fill_color(248, 248, 246)
+            pdf.rect(14.5, ty - 0.5, 181, 6.0, "F")
+        pdf.set_xy(17, ty)
+        pdf.set_font("helvetica", "B" if is_bold else "", 8.2)
+        pdf.set_text_color(17, 19, 24)
+        pdf.cell(124, 5.2, label, align="L")
+        pdf.cell(52, 5.2, val, align="R")
+        ty += 6.2
+
+    # 5) 20-Year Cashflow Chart (198..255 mm)
+    y = 198.0
+    pdf.set_xy(14, y)
+    pdf.set_text_color(*dark_rgb)
+    pdf.set_font("helvetica", "B", 8.5)
+    pdf.cell(182, 5, "KUMULIERTER CASHFLOW ÜBER 20 JAHRE (INKL. 0.5 % DEGRADATION & WECHSELRICHTER-ERSATZ)", align="L")
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        chart_path = Path(tmpdir) / "fssr_20y.jpg"
+        _render_fssr_20y_chart_jpg(netto, netto_jahr, primary_rgb, dark_rgb, chart_path)
+        pdf.image(str(chart_path), x=14, y=y + 5.8, w=182, h=51)
+
+    # 6) Legal Disclaimer & Footer (259..290 mm)
+    pdf.set_xy(14, 259.0)
+    pdf.set_text_color(95, 102, 118)
+    pdf.set_font("helvetica", "", 7.2)
+    pdf.multi_cell(
+        182,
+        3.6,
+        "Hinweis: Diese Berechnung ist eine unverbindliche Richtofferte auf Basis offizieller Schweizer Bundesdaten (swisstopo / sonnendach.ch / ElCom) und hinterlegter Betriebsparameter. Nicht enthalten sind allfällige Dachsanierungen, Gerüstsonderkosten oder Netzverstärkungen. Eine verbindliche Offerte erfolgt nach Besichtigung vor Ort.",
+        align="L",
+    )
+
+    pdf.set_draw_color(218, 216, 209)
+    pdf.line(14, 281.0, 196, 281.0)
+    pdf.set_xy(14, 283.0)
+    pdf.set_text_color(95, 102, 118)
+    pdf.set_font("helvetica", "", 7.5)
+    pdf.cell(120, 4.5, f"{company_name} · Erstellt über FastSite Solarrechner (CH-revDSG)", align="L")
+    pdf.set_xy(136, 283.0)
+    pdf.set_font("helvetica", "B", 7.5)
+    pdf.cell(60, 4.5, f"Referenz {ref_code} · Seite 1 von 1", align="R")
+
+    return bytes(pdf.output())
+
 if __name__ == "__main__":
     import json
     import time
