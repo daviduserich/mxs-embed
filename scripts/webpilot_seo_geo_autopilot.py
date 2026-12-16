@@ -497,6 +497,34 @@ SITE_SEO_PROFILES = {
             )
         ]
     },
+    "familiengeschichten": {
+        "schema_type": "LocalBusiness",
+        "company_name": "Familiengeschichten · Yvonne Theiler-Amsler",
+        "legal_name": "Familiengeschichten · Yvonne Theiler-Amsler",
+        "city": "Tegerfelden",
+        "canton": "AG",
+        "postal_code": "5306",
+        "street_address": "",
+        "phone": "",
+        "email": "yvonne@familiengeschichten.ch",
+        "uid": "",
+        "source_url": "https://familiengeschichten.ch/",
+        "hero_image": "images/hero-schreibtisch.jpg",
+        "summary_2s": (
+            "Familiengeschichten ist die offizielle Autorinnen-Website von Yvonne Theiler-Amsler aus 5306 Tegerfelden (Kanton Aargau). "
+            "Sie präsentiert ihr Buch «Eintauchen in andere Lebenswelten – Einblick in die sozialpädagogische Familienbegleitung in den Niederlanden» "
+            "(308 Seiten, ISBN 978-3-696-39585-8, CHF 24.— inklusive Versandkosten oder als E-Book) sowie persönliche Gedankenwelten und einen Ausblick auf ihr zweites Buch."
+        ),
+        "area_served": [
+            "Tegerfelden", "Zurzibiet", "Baden", "Brugg", "Aarau", "Kanton Aargau", "Zürich", "Deutschschweiz", "Schweiz"
+        ],
+        "services": [
+            "Taschenbuch «Eintauchen in andere Lebenswelten» (308 Seiten, ISBN 978-3-696-39585-8, CHF 24.— inklusive Versandkosten, auf Wunsch mit Widmung)",
+            "Digitale E-Book-Ausgabe im Verlag BoD – Books on Demand",
+            "Einblicke und Erfahrungsberichte aus zwölf Jahren sozialpädagogischer Familienbegleitung (SPF) in den Niederlanden",
+            "Unverbindliche Vormerkung für das zweite Buchprojekt sowie Lesungen und Fachaustausch für Soziale Arbeit und Schulen"
+        ]
+    },
     "praxis": {
         "schema_type": "LocalBusiness",
         "company_name": "Praxis für Psychologie und Autogenes Training · Lisa Schoch",
@@ -1164,6 +1192,8 @@ PUBLIC_SLUG_MAP = {
     "preview-get-more-sales-v2": "get-more-sales-v2",
     "preview-die-schule": "die-schule-vollversion",
     "preview-die-schule-v2": "die-schule-v2",
+    "preview-familiengeschichten": "familiengeschichten-vollversion",
+    "preview-familiengeschichten-v2": "familiengeschichten-v2",
     "preview-praxis": "praxis-vollversion",
     "preview-praxis-v2": "praxis-v2",
     "preview-mondocani": "mondocani-vollversion",

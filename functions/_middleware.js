@@ -58,6 +58,13 @@ import {
 } from './lib/ads-review-auth.js';
 
 const VORSCHAU_SLUG_TO_FOLDER = {
+  // Familiengeschichten · Yvonne Theiler-Amsler (5306 Tegerfelden): Zeigeversion (-v2, -v1, ohne Suffix) -> preview-familiengeschichten-v2 | Vollversion (-vollversion, -vv) -> preview-familiengeschichten
+  'familiengeschichten': 'preview-familiengeschichten-v2',
+  'familiengeschichten-v1': 'preview-familiengeschichten-v2',
+  'familiengeschichten-v2': 'preview-familiengeschichten-v2',
+  'familiengeschichten-vollversion': 'preview-familiengeschichten',
+  'familiengeschichten-vv': 'preview-familiengeschichten',
+
   // Praxis für Psychologie und Autogenes Training · Lisa Schoch (4153 Reinach BL): Zeigeversion (-v2, -v1, ohne Suffix) -> preview-praxis-v2 | Vollversion (-vollversion, -vv) -> preview-praxis
   'praxis': 'preview-praxis-v2',
   'praxis-v1': 'preview-praxis-v2',

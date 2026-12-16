@@ -6158,5 +6158,321 @@
     },
     "partner_id": "jenny",
     "preview_safe_mode": true
+  },
+  "familiengeschichten": {
+    "company_name": "Familiengeschichten · Yvonne Theiler-Amsler",
+    "brand_subtitle": "Bücher, Gedankenwelten & Einblicke in die Familienbegleitung · CH-5306 Tegerfelden",
+    "primary_color": [
+      0,
+      114,
+      160
+    ],
+    "dark_color": [
+      10,
+      24,
+      32
+    ],
+    "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-familiengeschichten/images/logo-familiengeschichten.png",
+    "logo_white_bg": true,
+    "default_email": "yvonne@familiengeschichten.ch",
+    "default_phone": "",
+    "emergency_phone": "",
+    "service_area_label": "5306 Tegerfelden, Zurzibiet, Kanton Aargau & gesamte Schweiz (Buchversand)",
+    "service_area_plz_prefixes": [
+      "5",
+      "8",
+      "4",
+      "6",
+      "3",
+      "9",
+      "7",
+      "1",
+      "2"
+    ],
+    "default_assignee": {
+      "name": "Yvonne Theiler-Amsler",
+      "role": "Autorin · Sozialpädagogin BSc ZHAW",
+      "department": "Buchbestellung & Leserpost",
+      "phone": "",
+      "email": "yvonne@familiengeschichten.ch"
+    },
+    "default": {
+      "name": "Yvonne Theiler-Amsler",
+      "role": "Autorin · Sozialpädagogin BSc ZHAW",
+      "department": "Buchbestellung & Leserpost",
+      "phone": "",
+      "email": "yvonne@familiengeschichten.ch"
+    },
+    "routes": {
+      "Taschenbuch bestellen (CHF 24.— inkl. Versand)": {
+        "name": "Yvonne Theiler-Amsler",
+        "role": "Autorin · Direktversand mit optionaler Widmung",
+        "department": "Buchbestellung (CHF 24.— inkl. Versand)",
+        "phone": "",
+        "email": "yvonne@familiengeschichten.ch"
+      },
+      "Zweites Buch unverbindlich vormerken": {
+        "name": "Yvonne Theiler-Amsler",
+        "role": "Autorin · Vormerkliste Band 2",
+        "department": "Vormerkung zweites Buch",
+        "phone": "",
+        "email": "yvonne@familiengeschichten.ch"
+      },
+      "Lesung, Fachgespräch oder Schule": {
+        "name": "Yvonne Theiler-Amsler",
+        "role": "Sozialpädagogin BSc ZHAW & Autorin",
+        "department": "Lesungen & Fachaustausch",
+        "phone": "",
+        "email": "yvonne@familiengeschichten.ch"
+      },
+      "Persönliche Rückmeldung & Leseeindruck": {
+        "name": "Yvonne Theiler-Amsler",
+        "role": "Autorin Familiengeschichten",
+        "department": "Leserpost & Austausch",
+        "phone": "",
+        "email": "yvonne@familiengeschichten.ch"
+      }
+    },
+    "partner_id": "jenny",
+    "live_routing_enabled": false,
+    "preview_safe_mode": true,
+    "client_slug": "familiengeschichten"
+  },
+  "familiengeschichten-v2": {
+    "company_name": "Familiengeschichten · Yvonne Theiler-Amsler (Zeigeversion)",
+    "brand_subtitle": "Bücher, Gedankenwelten & Einblicke in die Familienbegleitung · CH-5306 Tegerfelden",
+    "primary_color": [
+      0,
+      114,
+      160
+    ],
+    "dark_color": [
+      10,
+      24,
+      32
+    ],
+    "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-familiengeschichten/images/logo-familiengeschichten.png",
+    "logo_white_bg": true,
+    "default_email": "yvonne@familiengeschichten.ch",
+    "default_phone": "",
+    "emergency_phone": "",
+    "service_area_label": "5306 Tegerfelden, Zurzibiet, Kanton Aargau & gesamte Schweiz (Buchversand)",
+    "service_area_plz_prefixes": [
+      "5",
+      "8",
+      "4",
+      "6",
+      "3",
+      "9",
+      "7",
+      "1",
+      "2"
+    ],
+    "default_assignee": {
+      "name": "Yvonne Theiler-Amsler",
+      "role": "Autorin · Sozialpädagogin BSc ZHAW",
+      "department": "Buchbestellung & Leserpost",
+      "phone": "",
+      "email": "yvonne@familiengeschichten.ch"
+    },
+    "default": {
+      "name": "Yvonne Theiler-Amsler",
+      "role": "Autorin · Sozialpädagogin BSc ZHAW",
+      "department": "Buchbestellung & Leserpost",
+      "phone": "",
+      "email": "yvonne@familiengeschichten.ch"
+    },
+    "routes": {
+      "Taschenbuch bestellen (CHF 24.— inkl. Versand)": {
+        "name": "Yvonne Theiler-Amsler",
+        "role": "Autorin · Direktversand mit optionaler Widmung",
+        "department": "Buchbestellung (CHF 24.— inkl. Versand)",
+        "phone": "",
+        "email": "yvonne@familiengeschichten.ch"
+      },
+      "Zweites Buch unverbindlich vormerken": {
+        "name": "Yvonne Theiler-Amsler",
+        "role": "Autorin · Vormerkliste Band 2",
+        "department": "Vormerkung zweites Buch",
+        "phone": "",
+        "email": "yvonne@familiengeschichten.ch"
+      },
+      "Lesung, Fachgespräch oder Schule": {
+        "name": "Yvonne Theiler-Amsler",
+        "role": "Sozialpädagogin BSc ZHAW & Autorin",
+        "department": "Lesungen & Fachaustausch",
+        "phone": "",
+        "email": "yvonne@familiengeschichten.ch"
+      },
+      "Persönliche Rückmeldung & Leseeindruck": {
+        "name": "Yvonne Theiler-Amsler",
+        "role": "Autorin Familiengeschichten",
+        "department": "Leserpost & Austausch",
+        "phone": "",
+        "email": "yvonne@familiengeschichten.ch"
+      }
+    },
+    "partner_id": "jenny",
+    "live_routing_enabled": false,
+    "preview_safe_mode": true,
+    "client_slug": "familiengeschichten-v2"
+  },
+  "familiengeschichten-vollversion": {
+    "company_name": "Familiengeschichten · Yvonne Theiler-Amsler",
+    "brand_subtitle": "Bücher, Gedankenwelten & Einblicke in die Familienbegleitung · CH-5306 Tegerfelden",
+    "primary_color": [
+      0,
+      114,
+      160
+    ],
+    "dark_color": [
+      10,
+      24,
+      32
+    ],
+    "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-familiengeschichten/images/logo-familiengeschichten.png",
+    "logo_white_bg": true,
+    "default_email": "yvonne@familiengeschichten.ch",
+    "default_phone": "",
+    "emergency_phone": "",
+    "service_area_label": "5306 Tegerfelden, Zurzibiet, Kanton Aargau & gesamte Schweiz (Buchversand)",
+    "service_area_plz_prefixes": [
+      "5",
+      "8",
+      "4",
+      "6",
+      "3",
+      "9",
+      "7",
+      "1",
+      "2"
+    ],
+    "default_assignee": {
+      "name": "Yvonne Theiler-Amsler",
+      "role": "Autorin · Sozialpädagogin BSc ZHAW",
+      "department": "Buchbestellung & Leserpost",
+      "phone": "",
+      "email": "yvonne@familiengeschichten.ch"
+    },
+    "default": {
+      "name": "Yvonne Theiler-Amsler",
+      "role": "Autorin · Sozialpädagogin BSc ZHAW",
+      "department": "Buchbestellung & Leserpost",
+      "phone": "",
+      "email": "yvonne@familiengeschichten.ch"
+    },
+    "routes": {
+      "Taschenbuch bestellen (CHF 24.— inkl. Versand)": {
+        "name": "Yvonne Theiler-Amsler",
+        "role": "Autorin · Direktversand mit optionaler Widmung",
+        "department": "Buchbestellung (CHF 24.— inkl. Versand)",
+        "phone": "",
+        "email": "yvonne@familiengeschichten.ch"
+      },
+      "Zweites Buch unverbindlich vormerken": {
+        "name": "Yvonne Theiler-Amsler",
+        "role": "Autorin · Vormerkliste Band 2",
+        "department": "Vormerkung zweites Buch",
+        "phone": "",
+        "email": "yvonne@familiengeschichten.ch"
+      },
+      "Lesung, Fachgespräch oder Schule": {
+        "name": "Yvonne Theiler-Amsler",
+        "role": "Sozialpädagogin BSc ZHAW & Autorin",
+        "department": "Lesungen & Fachaustausch",
+        "phone": "",
+        "email": "yvonne@familiengeschichten.ch"
+      },
+      "Persönliche Rückmeldung & Leseeindruck": {
+        "name": "Yvonne Theiler-Amsler",
+        "role": "Autorin Familiengeschichten",
+        "department": "Leserpost & Austausch",
+        "phone": "",
+        "email": "yvonne@familiengeschichten.ch"
+      }
+    },
+    "partner_id": "jenny",
+    "live_routing_enabled": false,
+    "preview_safe_mode": true,
+    "client_slug": "familiengeschichten-vollversion"
+  },
+  "familiengeschichten-vv": {
+    "company_name": "Familiengeschichten · Yvonne Theiler-Amsler",
+    "brand_subtitle": "Bücher, Gedankenwelten & Einblicke in die Familienbegleitung · CH-5306 Tegerfelden",
+    "primary_color": [
+      0,
+      114,
+      160
+    ],
+    "dark_color": [
+      10,
+      24,
+      32
+    ],
+    "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-familiengeschichten/images/logo-familiengeschichten.png",
+    "logo_white_bg": true,
+    "default_email": "yvonne@familiengeschichten.ch",
+    "default_phone": "",
+    "emergency_phone": "",
+    "service_area_label": "5306 Tegerfelden, Zurzibiet, Kanton Aargau & gesamte Schweiz (Buchversand)",
+    "service_area_plz_prefixes": [
+      "5",
+      "8",
+      "4",
+      "6",
+      "3",
+      "9",
+      "7",
+      "1",
+      "2"
+    ],
+    "default_assignee": {
+      "name": "Yvonne Theiler-Amsler",
+      "role": "Autorin · Sozialpädagogin BSc ZHAW",
+      "department": "Buchbestellung & Leserpost",
+      "phone": "",
+      "email": "yvonne@familiengeschichten.ch"
+    },
+    "default": {
+      "name": "Yvonne Theiler-Amsler",
+      "role": "Autorin · Sozialpädagogin BSc ZHAW",
+      "department": "Buchbestellung & Leserpost",
+      "phone": "",
+      "email": "yvonne@familiengeschichten.ch"
+    },
+    "routes": {
+      "Taschenbuch bestellen (CHF 24.— inkl. Versand)": {
+        "name": "Yvonne Theiler-Amsler",
+        "role": "Autorin · Direktversand mit optionaler Widmung",
+        "department": "Buchbestellung (CHF 24.— inkl. Versand)",
+        "phone": "",
+        "email": "yvonne@familiengeschichten.ch"
+      },
+      "Zweites Buch unverbindlich vormerken": {
+        "name": "Yvonne Theiler-Amsler",
+        "role": "Autorin · Vormerkliste Band 2",
+        "department": "Vormerkung zweites Buch",
+        "phone": "",
+        "email": "yvonne@familiengeschichten.ch"
+      },
+      "Lesung, Fachgespräch oder Schule": {
+        "name": "Yvonne Theiler-Amsler",
+        "role": "Sozialpädagogin BSc ZHAW & Autorin",
+        "department": "Lesungen & Fachaustausch",
+        "phone": "",
+        "email": "yvonne@familiengeschichten.ch"
+      },
+      "Persönliche Rückmeldung & Leseeindruck": {
+        "name": "Yvonne Theiler-Amsler",
+        "role": "Autorin Familiengeschichten",
+        "department": "Leserpost & Austausch",
+        "phone": "",
+        "email": "yvonne@familiengeschichten.ch"
+      }
+    },
+    "partner_id": "jenny",
+    "live_routing_enabled": false,
+    "preview_safe_mode": true,
+    "client_slug": "familiengeschichten-vv"
   }
 }

@@ -230,6 +230,22 @@ SHOWCASE_CONFIGS = {
         "navy_hex": "#07191D",
         "font_heading": "'Lora', Georgia, serif",
     },
+    "preview-familiengeschichten": {
+        "routing_slug": "familiengeschichten",
+        "site_label": "Familiengeschichten · Yvonne Theiler-Amsler (5306 Tegerfelden)",
+        "entity_hint": "Familiengeschichten (Yvonne Theiler-Amsler, Tegerfelden)",
+        "accent_hex": "#0072A0",
+        "navy_hex": "#0A1820",
+        "font_heading": "'Lora', Georgia, serif",
+    },
+    "preview-familiengeschichten-v2": {
+        "routing_slug": "familiengeschichten-v2",
+        "site_label": "Familiengeschichten · Yvonne Theiler-Amsler (Zeigeversion / Vorschau-Entwurf)",
+        "entity_hint": "Familiengeschichten (Yvonne Theiler-Amsler, Tegerfelden)",
+        "accent_hex": "#0072A0",
+        "navy_hex": "#0A1820",
+        "font_heading": "'Lora', Georgia, serif",
+    },
     "preview-praxis": {
         "routing_slug": "praxis",
         "site_label": "Praxis für Psychologie und Autogenes Training (Lisa Schoch, 4153 Reinach BL)",
