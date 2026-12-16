@@ -497,12 +497,16 @@
     }
     .embed-stage-header {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 20px;
       flex-wrap: wrap;
       padding-bottom: 18px;
       border-bottom: 1px solid var(--border);
+    }
+    .embed-stage-header > div:first-child {
+      flex: 1 1 520px;
+      min-width: 0;
     }
     .embed-slot-box {
       background: var(--bg-soft);
@@ -1161,7 +1165,7 @@
       "name": "LEHMANN 2000 AG | Wärmetechnik, Solarsysteme & Thermische Netze",
       "description": "Seit 1995 Ihr Partner für Heizsysteme, Solarsysteme, Stromspeicher und thermische Netze in Zofingen und der Deutschschweiz.",
       "inLanguage": "de-CH",
-      "dateModified": "2026-12-16T16:45:39+00:00",
+      "dateModified": "2026-12-16T16:48:03+00:00",
       "isPartOf": {
         "@id": "https://vorschau.fastsite.ch/lehmann2000/#website"
       },

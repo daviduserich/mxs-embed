@@ -552,12 +552,16 @@ SHARED_CSS = """
     }
     .embed-stage-header {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 20px;
       flex-wrap: wrap;
       padding-bottom: 18px;
       border-bottom: 1px solid var(--border);
+    }
+    .embed-stage-header > div:first-child {
+      flex: 1 1 520px;
+      min-width: 0;
     }
     .embed-slot-box {
       background: var(--bg-soft);
