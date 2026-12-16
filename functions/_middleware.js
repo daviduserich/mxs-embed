@@ -155,6 +155,7 @@ const VORSCHAU_SLUG_TO_FOLDER = {
   'herzensarbeit-v2': 'preview-herzensarbeit-v2',
   'herzensarbeit-vollversion': 'preview-herzensarbeit',
   'herzensarbeit-vv': 'preview-herzensarbeit',
+  'herzensarbeit-original': 'preview-herzensarbeit-original',
 
   // Free's: Zeigeversion (-v2, -v1, ohne Suffix) -> preview-frees-v2 | Vollversion (-vollversion, -vv) -> preview-frees
   'frees': 'preview-frees-v2',
