@@ -6020,7 +6020,23 @@
     },
     "partner_id": "je-mi",
     "live_routing_enabled": false,
-    "preview_safe_mode": true
+    "preview_safe_mode": true,
+    "default_assignee": {
+      "name": "LEHMANN 2000 Solar-Beratung (Test-Modus)",
+      "role": "Photovoltaik & Speicher · Zofingen",
+      "department": "Photovoltaik & Solar",
+      "phone": "+41 62 745 30 30",
+      "email": "info@lehmann2000.ch"
+    },
+    "routes": {
+      "Photovoltaik & Solar": {
+        "name": "LEHMANN 2000 Solar-Beratung (Test-Modus)",
+        "role": "Photovoltaik & Speicher · Zofingen",
+        "department": "Photovoltaik & Solar",
+        "phone": "+41 62 745 30 30",
+        "email": "info@lehmann2000.ch"
+      }
+    }
   },
   "fssr-demo": {
     "client_slug": "fssr-demo",

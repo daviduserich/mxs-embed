@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Solarsysteme &amp; Solarrechner | LEHMANN 2000 AG</title>
-  <meta name="description" content="Photovoltaik, thermische Solaranlagen, Montagekonstruktionen und die vorbereitete Solarrechner-Einbauzone bei LEHMANN 2000 AG.">
+  <meta name="description" content="Photovoltaik, thermische Solaranlagen, Montagekonstruktionen und interaktiver Schweizer Solarrechner von LEHMANN 2000 AG.">
   <!-- WP-SEO-META-START -->
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="geo.region" content="CH-AG">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LEHMANN 2000 AG">
   <meta property="og:title" content="Solarsysteme &amp; Solarrechner | LEHMANN 2000 AG">
-  <meta property="og:description" content="Photovoltaik, thermische Solaranlagen, Montagekonstruktionen und die vorbereitete Solarrechner-Einbauzone bei LEHMANN 2000 AG.">
+  <meta property="og:description" content="Photovoltaik, thermische Solaranlagen, Montagekonstruktionen und interaktiver Schweizer Solarrechner von LEHMANN 2000 AG.">
   <meta property="og:url" content="https://vorschau.fastsite.ch/lehmann2000/solarsysteme.html">
   <meta property="og:image" content="https://vorschau.fastsite.ch/lehmann2000/images/og/solar-hero.jpg?v=e6d7487c">
   <meta property="og:image:type" content="image/jpeg">
@@ -23,7 +23,7 @@
   <meta property="og:image:alt" content="LEHMANN 2000 AG – Zofingen (AG)">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Solarsysteme &amp; Solarrechner | LEHMANN 2000 AG">
-  <meta name="twitter:description" content="Photovoltaik, thermische Solaranlagen, Montagekonstruktionen und die vorbereitete Solarrechner-Einbauzone bei LEHMANN 2000 AG.">
+  <meta name="twitter:description" content="Photovoltaik, thermische Solaranlagen, Montagekonstruktionen und interaktiver Schweizer Solarrechner von LEHMANN 2000 AG.">
   <meta name="twitter:image" content="https://vorschau.fastsite.ch/lehmann2000/images/og/solar-hero.jpg?v=e6d7487c">
   <!-- WP-SEO-META-END -->
   <meta name="acp-titel" content="Solarsysteme &amp; Solarrechner | LEHMANN 2000 AG">
@@ -754,6 +754,8 @@
     }
 
   </style>
+  <link rel="stylesheet" href="/webpilot/lib/vendor/leaflet.min.css">
+  <link rel="stylesheet" href="/webpilot/lib/wp-solarrechner.css">
   <!-- WP-SEO-AUTOPILOT-START -->
   <style id="wp-modern-web-css">
     @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
@@ -1079,32 +1081,24 @@
         }
       ],
       "knowsAbout": [
-        "Hier wird der Solarrechner eingebettet",
         "Photovoltaik und thermische Solaranlagen",
         "Passende Befestigung für jedes Dach",
         "Schweizer Fördergelder optimal ausschöpfen",
-        "1. Adresse & Dachfläche",
-        "2. Verbrauch & Speicher",
-        "3. Fördergelder & Offerte",
         "Photovoltaik (Solarstrom)",
         "Thermische Solaranlagen (Warmwasser & Heizung)",
         "Ost/West-Ausrichtung",
         "Süd-Ausrichtung",
         "Ziegel-, Trapez- & Eternitdächer",
         "Einmalvergütung (Pronovo)",
-        "Kantonale Förderprogramme"
+        "Kantonale Förderprogramme",
+        "Steuerabzug & 360°-Service",
+        "Standort & Kontakt",
+        "Seiten & Rechtliches"
       ],
       "hasOfferCatalog": {
         "@type": "OfferCatalog",
         "name": "Leistungen und Schwerpunkte – LEHMANN 2000 AG",
         "itemListElement": [
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Hier wird der Solarrechner eingebettet"
-            }
-          },
           {
             "@type": "Offer",
             "itemOffered": {
@@ -1130,14 +1124,21 @@
             "@type": "Offer",
             "itemOffered": {
               "@type": "Service",
-              "name": "1. Adresse & Dachfläche"
+              "name": "Photovoltaik (Solarstrom)"
             }
           },
           {
             "@type": "Offer",
             "itemOffered": {
               "@type": "Service",
-              "name": "2. Verbrauch & Speicher"
+              "name": "Thermische Solaranlagen (Warmwasser & Heizung)"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Ost/West-Ausrichtung"
             }
           }
         ]
@@ -1163,9 +1164,9 @@
       "@id": "https://vorschau.fastsite.ch/lehmann2000/solarsysteme.html#webpage",
       "url": "https://vorschau.fastsite.ch/lehmann2000/solarsysteme.html",
       "name": "Solarsysteme & Solarrechner | LEHMANN 2000 AG",
-      "description": "Photovoltaik, thermische Solaranlagen, Montagekonstruktionen und die vorbereitete Solarrechner-Einbauzone bei LEHMANN 2000 AG.",
+      "description": "Photovoltaik, thermische Solaranlagen, Montagekonstruktionen und interaktiver Schweizer Solarrechner von LEHMANN 2000 AG.",
       "inLanguage": "de-CH",
-      "dateModified": "2026-12-16T16:48:03+00:00",
+      "dateModified": "2026-12-16T17:27:13+00:00",
       "isPartOf": {
         "@id": "https://vorschau.fastsite.ch/lehmann2000/#website"
       },
@@ -1273,60 +1274,14 @@
       </div>
     </section>
 
-    <section class="sec sec-soft" id="solarrechner" data-section="solarrechner_stage">
+    <section class="sec sec-soft" id="solarrechner" data-section="solarrechner">
       <div class="container">
         <!-- SOLARRECHNER-EMBED-START -->
-        <div id="wp-solarrechner-slot" class="embed-stage" data-solarrechner-slot="main" data-client="lehmann2000" data-embed-ready="true">
-          <div class="embed-stage-header">
-            <div>
-              <span class="kicker">Interaktive Test-Bühne · Solarrechner</span>
-              <h2>Hier wird der Solarrechner eingebettet</h2>
-              <p style="margin-top:8px; max-width:66ch;">Dieser Container (<code>#wp-solarrechner-slot</code>) stellt die volle Breite von 1120 px für das echte Solarrechner-Widget oder einen iFrame bereit. Alle Parameter und das Ergebnis werden direkt im Kontext von LEHMANN 2000 AG sichtbar.</p>
-            </div>
-            <span class="tag-badge">Einbau-Status: Bereit für Widget / Script</span>
-          </div>
-
-          <div class="embed-slot-box">
-            <div class="grid-3">
-              <div class="editorial-item">
-                <div class="editorial-head"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg> <h3>1. Adresse &amp; Dachfläche</h3></div>
-                <p>Gebäudestandort, Dachform (Flachdach oder Schrägdach) und verfügbare Modulfläche erfassen.</p>
-              </div>
-              <div class="editorial-item">
-                <div class="editorial-head"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="10" x="2" y="7" rx="2"/><line x1="22" x2="22" y1="11" y2="13"/><path d="M10 10v4"/><path d="M7 12h6"/></svg> <h3>2. Verbrauch &amp; Speicher</h3></div>
-                <p>Haushaltsstrom, Wärmepumpe und Elektroauto für eine realistische Eigenverbrauchs-Quote berücksichtigen.</p>
-              </div>
-              <div class="editorial-item">
-                <div class="editorial-head"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <h3>3. Fördergelder &amp; Offerte</h3></div>
-                <p>Schweizer Einmalvergütung (Pronovo) einrechnen und direkte Rückmeldung durch Zofingen anfordern.</p>
-              </div>
-            </div>
-
-            <div class="grid-4" aria-label="Vorschau-Kennzahlen des Solarrechners">
-              <div class="embed-kpi">
-                <div class="embed-kpi-lbl">Beispiel-Anlagengrösse</div>
-                <div class="embed-kpi-val num">12.4 kWp</div>
-              </div>
-              <div class="embed-kpi">
-                <div class="embed-kpi-lbl">Erwarteter Jahresertrag</div>
-                <div class="embed-kpi-val num">12&#x27;800 kWh</div>
-              </div>
-              <div class="embed-kpi">
-                <div class="embed-kpi-lbl">Eigenverbrauch mit Speicher</div>
-                <div class="embed-kpi-val num">bis 68 %</div>
-              </div>
-              <div class="embed-kpi">
-                <div class="embed-kpi-lbl">Einmalvergütung (Richtwert)</div>
-                <div class="embed-kpi-val num">CHF 4&#x27;200.—</div>
-              </div>
-            </div>
-
-            <div class="embed-tech-bar">
-              <span>Technischer Mount-Punkt: <code>&lt;div id=&quot;wp-solarrechner-slot&quot; data-client=&quot;lehmann2000&quot;&gt;</code></span>
-              <a href="kontakt.html?anliegen=Solarsysteme#anfrage" class="btn btn-primary">Persönliche Solarberatung anfragen</a>
-            </div>
-          </div>
-        </div>
+        <div
+          id="fastsite-solarrechner"
+          data-fssr-slug="lehmann2000"
+          data-fssr-embed="0"
+        ></div>
         <!-- SOLARRECHNER-EMBED-END -->
       </div>
     </section>
@@ -1450,6 +1405,7 @@
       }
     })();
   </script>
-  
+  <script defer src="/webpilot/lib/vendor/leaflet.min.js"></script>
+  <script defer src="/webpilot/lib/wp-solarrechner.js"></script>
 </body>
 </html>

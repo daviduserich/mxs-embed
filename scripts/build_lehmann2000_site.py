@@ -817,6 +817,7 @@ def render_shell(
     description: str,
     body_html: str,
     extra_script: str = "",
+    extra_head: str = "",
 ) -> str:
     nav_items = [
         ("index.html", "Startseite", "index"),
@@ -850,6 +851,7 @@ def render_shell(
   <link rel="apple-touch-icon" href="images/favicon.png">
   <style>{SHARED_CSS}
   </style>
+  {extra_head}
 </head>
 <body>
   <a class="wp-skip-link" href="#site-content">Direkt zum Inhalt</a>
@@ -1007,35 +1009,35 @@ def build_index(dims: dict[str, tuple[int, int]]) -> str:
     <section class="sec sec-soft" id="solarrechner-teaser" data-section="solarrechner_teaser">
       <div class="container">
         <!-- SOLARRECHNER-EMBED-START -->
-        <div id="wp-solarrechner-slot-home" class="embed-stage" data-solarrechner-slot="teaser" data-client="lehmann2000">
+        <div id="solarrechner-teaser-card" class="embed-stage">
           <div class="embed-stage-header">
             <div>
-              <span class="kicker" data-slot="solar_teaser_kicker">Solarrechner · Einbauzone Startseite</span>
+              <span class="kicker" data-slot="solar_teaser_kicker">Interaktiver Solarrechner · Schweizer Bundesdaten</span>
               <h2 data-slot="solar_teaser_title">In zwei Minuten zum Solarpotenzial Ihres Gebäudes</h2>
-              <p style="margin-top:8px; max-width:62ch;">Vorbereiteter Integrationsplatz für den interaktiven Schweizer Solarrechner: Dachfläche prüfen, Eigenverbrauch abschätzen und Schweizer Fördergelder direkt einordnen.</p>
+              <p style="margin-top:8px; max-width:62ch;">Prüfen Sie Ihr Dach mit offiziellen swisstopo-Sonnendach-Daten, aktuellem ElCom-Gemeindetarif und 20-Jahres-Amortisationskurve – unverbindlich und direkt online.</p>
             </div>
-            <a href="solarsysteme.html#solarrechner" class="btn btn-primary">{ICONS["sun"]} Zur Solarrechner-Bühne</a>
+            <a href="solarsysteme.html#solarrechner" class="btn btn-primary">{ICONS["sun"]} Solarrechner starten</a>
           </div>
           <div class="grid-3">
             <div class="embed-kpi">
               <span class="tag-badge">Schritt 1</span>
               <div class="embed-kpi-val" style="margin-top:6px;">Dach &amp; Standort</div>
-              <div class="embed-kpi-lbl">Ausrichtung, Neigung und nutzbare Dachfläche in Zofingen oder Ihrer Gemeinde erfassen.</div>
+              <div class="embed-kpi-lbl">Adresse eingeben und reale Dachflächen aus dem offiziellen Schweizer Solarkataster wählen.</div>
             </div>
             <div class="embed-kpi">
               <span class="tag-badge">Schritt 2</span>
               <div class="embed-kpi-val" style="margin-top:6px;">Ertrag &amp; Speicher</div>
-              <div class="embed-kpi-lbl">Realistischer Jahresertrag in kWh sowie Kombination mit Stromspeicher und Wärmepumpe.</div>
+              <div class="embed-kpi-lbl">Jahresertrag in kWh, 12-Monats-Profil sowie Kombination mit Speicher, Wallbox und Wärmepumpe.</div>
             </div>
             <div class="embed-kpi">
               <span class="tag-badge">Schritt 3</span>
               <div class="embed-kpi-val" style="margin-top:6px;">Fördergelder &amp; Offerte</div>
-              <div class="embed-kpi-lbl">Einmalvergütung einrechnen und unverbindliche Beratung bei LEHMANN 2000 AG anfragen.</div>
+              <div class="embed-kpi-lbl">Einmalvergütung und 20-Jahres-Amortisation einsehen und unverbindliche Offerte anfordern.</div>
             </div>
           </div>
           <div class="embed-tech-bar">
-            <span>Einbau-Anker: <code>#wp-solarrechner-slot-home</code> (Teaser) · Hauptbühne: <code>solarsysteme.html#wp-solarrechner-slot</code></span>
-            <a href="solarsysteme.html#solarrechner" class="text-link">Direkt zur Einbau-Bühne {ICONS["arrow"]}</a>
+            <span>Mit Schweizer Sonnendach-Karte, ElCom-Gemeindetarif sowie Speicher-, Wallbox- &amp; Wärmepumpen-Kombination</span>
+            <a href="solarsysteme.html#solarrechner" class="text-link">Jetzt Dach berechnen {ICONS["arrow"]}</a>
           </div>
         </div>
         <!-- SOLARRECHNER-EMBED-END -->
@@ -1230,60 +1232,14 @@ def build_solarsysteme(dims: dict[str, tuple[int, int]]) -> str:
       </div>
     </section>
 
-    <section class="sec sec-soft" id="solarrechner" data-section="solarrechner_stage">
+    <section class="sec sec-soft" id="solarrechner" data-section="solarrechner">
       <div class="container">
         <!-- SOLARRECHNER-EMBED-START -->
-        <div id="wp-solarrechner-slot" class="embed-stage" data-solarrechner-slot="main" data-client="lehmann2000" data-embed-ready="true">
-          <div class="embed-stage-header">
-            <div>
-              <span class="kicker">Interaktive Test-Bühne · Solarrechner</span>
-              <h2>Hier wird der Solarrechner eingebettet</h2>
-              <p style="margin-top:8px; max-width:66ch;">Dieser Container (<code>#wp-solarrechner-slot</code>) stellt die volle Breite von 1120 px für das echte Solarrechner-Widget oder einen iFrame bereit. Alle Parameter und das Ergebnis werden direkt im Kontext von LEHMANN 2000 AG sichtbar.</p>
-            </div>
-            <span class="tag-badge">Einbau-Status: Bereit für Widget / Script</span>
-          </div>
-
-          <div class="embed-slot-box">
-            <div class="grid-3">
-              <div class="editorial-item">
-                <div class="editorial-head">{ICONS["map"]} <h3>1. Adresse &amp; Dachfläche</h3></div>
-                <p>Gebäudestandort, Dachform (Flachdach oder Schrägdach) und verfügbare Modulfläche erfassen.</p>
-              </div>
-              <div class="editorial-item">
-                <div class="editorial-head">{ICONS["battery"]} <h3>2. Verbrauch &amp; Speicher</h3></div>
-                <p>Haushaltsstrom, Wärmepumpe und Elektroauto für eine realistische Eigenverbrauchs-Quote berücksichtigen.</p>
-              </div>
-              <div class="editorial-item">
-                <div class="editorial-head">{ICONS["check"]} <h3>3. Fördergelder &amp; Offerte</h3></div>
-                <p>Schweizer Einmalvergütung (Pronovo) einrechnen und direkte Rückmeldung durch Zofingen anfordern.</p>
-              </div>
-            </div>
-
-            <div class="grid-4" aria-label="Vorschau-Kennzahlen des Solarrechners">
-              <div class="embed-kpi">
-                <div class="embed-kpi-lbl">Beispiel-Anlagengrösse</div>
-                <div class="embed-kpi-val num">12.4 kWp</div>
-              </div>
-              <div class="embed-kpi">
-                <div class="embed-kpi-lbl">Erwarteter Jahresertrag</div>
-                <div class="embed-kpi-val num">12&#x27;800 kWh</div>
-              </div>
-              <div class="embed-kpi">
-                <div class="embed-kpi-lbl">Eigenverbrauch mit Speicher</div>
-                <div class="embed-kpi-val num">bis 68 %</div>
-              </div>
-              <div class="embed-kpi">
-                <div class="embed-kpi-lbl">Einmalvergütung (Richtwert)</div>
-                <div class="embed-kpi-val num">CHF 4&#x27;200.—</div>
-              </div>
-            </div>
-
-            <div class="embed-tech-bar">
-              <span>Technischer Mount-Punkt: <code>&lt;div id=&quot;wp-solarrechner-slot&quot; data-client=&quot;lehmann2000&quot;&gt;</code></span>
-              <a href="kontakt.html?anliegen=Solarsysteme#anfrage" class="btn btn-primary">Persönliche Solarberatung anfragen</a>
-            </div>
-          </div>
-        </div>
+        <div
+          id="fastsite-solarrechner"
+          data-fssr-slug="lehmann2000"
+          data-fssr-embed="0"
+        ></div>
         <!-- SOLARRECHNER-EMBED-END -->
       </div>
     </section>
@@ -1359,12 +1315,18 @@ def build_solarsysteme(dims: dict[str, tuple[int, int]]) -> str:
       </div>
     </section>
     """
+    fssr_head = """<link rel="stylesheet" href="/webpilot/lib/vendor/leaflet.min.css">
+  <link rel="stylesheet" href="/webpilot/lib/wp-solarrechner.css">"""
+    fssr_script = """<script defer src="/webpilot/lib/vendor/leaflet.min.js"></script>
+  <script defer src="/webpilot/lib/wp-solarrechner.js"></script>"""
     return render_shell(
         dims,
         "solarsysteme",
         "Solarsysteme & Solarrechner | LEHMANN 2000 AG",
-        "Photovoltaik, thermische Solaranlagen, Montagekonstruktionen und die vorbereitete Solarrechner-Einbauzone bei LEHMANN 2000 AG.",
+        "Photovoltaik, thermische Solaranlagen, Montagekonstruktionen und interaktiver Schweizer Solarrechner von LEHMANN 2000 AG.",
         body,
+        extra_script=fssr_script,
+        extra_head=fssr_head,
     )
 
 
