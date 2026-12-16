@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hochuli Schlossrued AG · 1:1 Modern-Tweak · FastSite Studio · v4.4.10</title>
+<title>Hochuli Schlossrued AG · 1:1 Modern-Tweak · FastSite Studio · v4.4.11</title>
 <meta name="description" content="Hochuli Schlossrued AG · 1:1 Modern-Tweak · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="Hochuli Schlossrued AG · 1:1 Modern-Tweak · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -8084,7 +8084,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.10">v4.4.10</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.11">v4.4.11</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -10402,8 +10402,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.4.10";
-var ACP_COCKPIT_BUILD = "2026-12-16 09:01";
+var ACP_COCKPIT_VERSION = "v4.4.11";
+var ACP_COCKPIT_BUILD = "2026-12-16 10:37";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -10572,8 +10572,27 @@ function acpResolveActiveClientSlug() {
   return cand.toLowerCase();
 }
 
+function acpDecodeBasicHtmlEntities(rawStr) {
+  if (!rawStr) return "";
+  return String(rawStr)
+    .replace(/&szlig;/gi, "\u00df")
+    .replace(/&mdash;/gi, "\u2014")
+    .replace(/&ndash;/gi, "\u2013")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#0*([0-9]+);/g, function(_, dec) {
+      var code = parseInt(dec, 10);
+      return (code >= 0 && code <= 0x10FFFF) ? String.fromCodePoint(code) : _;
+    })
+    .replace(/&#x0*([0-9a-f]+);/gi, function(_, hex) {
+      var code = parseInt(hex, 16);
+      return (code >= 0 && code <= 0x10FFFF) ? String.fromCodePoint(code) : _;
+    });
+}
+
 function acpGetAvailableImagePaths(limit) {
-  var maxItems = limit || 15;
+  var maxItems = limit || 40;
   var list = [];
   var seen = {};
   if (typeof ACP_BILDER !== "undefined" && Array.isArray(ACP_BILDER)) {
@@ -10589,8 +10608,119 @@ function acpGetAvailableImagePaths(limit) {
   return list;
 }
 
-function acpBuildServerAirbagValidationObj(payload, fallbackMsg) {
+function acpGetKnownSitePages() {
+  var knownMap = {};
+  var rootList = [];
+  var rootSeen = {};
+
+  function addPageCandidate(rawPath) {
+    if (!rawPath) return;
+    var clean = String(rawPath).trim();
+    try { clean = decodeURIComponent(clean); } catch (_) {}
+    clean = clean.split("#")[0].split("?")[0].trim();
+    if (!clean || /^(?:https?:|mailto:|tel:|#|javascript:|vbscript:|data:)/i.test(clean)) return;
+    if (clean.indexOf("/") === 0) return;
+    var norm = clean.replace(/^\.\//, "");
+    var low = norm.toLowerCase();
+    if (!/\.html$/i.test(low)) return;
+    if (low === "cockpit.html" || low === "404.html" || low === "cockpit-app.html") return;
+    knownMap[low] = true;
+    if (norm.indexOf("/") === -1 && !rootSeen[low]) {
+      rootSeen[low] = true;
+      rootList.push(norm);
+    }
+  }
+
+  if (typeof ACP_STELLEN !== "undefined" && Array.isArray(ACP_STELLEN)) {
+    for (var i = 0; i < ACP_STELLEN.length; i++) {
+      var st = ACP_STELLEN[i];
+      if (st && st.datei) addPageCandidate(st.datei);
+    }
+  }
+
+  var iframe = document.getElementById("acp-widget-viewport");
+  var doc = null;
+  try {
+    doc = iframe ? (iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document)) : null;
+  } catch (_) {}
+  if (doc && doc.querySelectorAll) {
+    var anchors = doc.querySelectorAll("a[href]");
+    for (var j = 0; j < anchors.length; j++) {
+      addPageCandidate(anchors[j].getAttribute("href") || "");
+    }
+  }
+
+  rootList.sort(function(a, b) {
+    if (a.toLowerCase() === "index.html") return -1;
+    if (b.toLowerCase() === "index.html") return 1;
+    return a.localeCompare(b);
+  });
+
+  return {
+    list: rootList,
+    knownMap: knownMap,
+    hasPool: rootList.length >= 1
+  };
+}
+
+function acpGetKnownContactLinks() {
+  var list = [];
+  var seen = {};
+  var dummyRe = /beispiel-|beispiel\.|@beispiel|example\.|deine-domain|ihre-domain|musterfirma|your-domain|placeholder\.|test@test\./i;
+  var iframe = document.getElementById("acp-widget-viewport");
+  var doc = null;
+  try {
+    doc = iframe ? (iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document)) : null;
+  } catch (_) {}
+  if (doc && doc.querySelectorAll) {
+    var anchors = doc.querySelectorAll("a[href^='mailto:'], a[href^='tel:']");
+    for (var i = 0; i < anchors.length && list.length < 6; i++) {
+      var href = String(anchors[i].getAttribute("href") || "").trim();
+      var low = href.toLowerCase();
+      if (!href || dummyRe.test(low) || seen[low]) continue;
+      seen[low] = true;
+      list.push(href);
+    }
+  }
+  return list;
+}
+
+function acpBuildWebsiteContractBlock(opts) {
+  var o = opts || {};
+  var cssCtx = o.cssCtx || (typeof acpExtractClientCssContextFromIframe === "function"
+    ? acpExtractClientCssContextFromIframe()
+    : { classes: [".section-wrap", ".section-inner", ".section-header", ".section-kicker", ".section-title", ".section-desc", ".her-card", ".btn-cta"], tokens: [] });
+  var pages = acpGetKnownSitePages();
+  var pageList = pages.list.slice();
+  if (o.newPageSlug) {
+    var npFile = String(o.newPageSlug).trim().toLowerCase() + ".html";
+    if (!pages.knownMap[npFile]) pageList.push(npFile);
+  }
+  var contacts = acpGetKnownContactLinks();
+  var availImgs = acpGetAvailableImagePaths(40);
+  var totalPoolCount = (typeof ACP_BILDER !== "undefined" && Array.isArray(ACP_BILDER)) ? ACP_BILDER.length : availImgs.length;
+  var extraImgHint = (totalPoolCount > availImgs.length) ? (" (+" + (totalPoolCount - availImgs.length) + " weitere im Bild-Manager)") : "";
+  var activeFile = o.activeFile ? String(o.activeFile) : "";
+  var subfolderNote = (activeFile && activeFile.indexOf("/") !== -1)
+    ? (" (Hinweis Unterordner '" + activeFile + "': Root-Seiten mit '../' verlinken, z. B. '../kontakt.html')")
+    : "";
+
+  return (
+    "- ECHTE CSS-KLASSEN DIESER WEBSITE (NIEMALS eigene Klassen erfinden): " + cssCtx.classes.join(", ") + "\n" +
+    "- ECHTE SEITEN & LINKS DIESER WEBSITE" + subfolderNote + ": " + (pageList.length > 0 ? pageList.join(", ") : "index.html") +
+      ". Erfinde NIEMALS nicht existierende Seiten (wie leistungen.html), KEINE Platzhalter-Domains (beispiel-..., example.com), KEINEN fuehrenden '/' (/kontakt.html) und KEINE leeren Button-Links (href=\"#\").\n" +
+    (contacts.length > 0 ? ("- ECHTE KONTAKT-LINKS DIESER WEBSITE: " + contacts.join(", ") + "\n") : "") +
+    "- ECHTE BILDER & PLATZHALTER (STRIKT): " + (availImgs.length > 0 ? (availImgs.join(", ") + extraImgHint) : "(keine hochgeladen – nutze zwingend den Bildplatzhalter)") +
+      ". NIEMALS Bildpfade erfinden (wie logos/partner-1.svg), NIEMALS externe/protokollrelative Bild-URLs (https://..., //...) in src/srcset/poster/CSS url(...), NIEMALS 1x1-GIFs oder grosse <svg>-Attrappen. Fuer neue Bilder IMMER genau diesen klickbaren Platzhalter (mit einmaligem data-slot) nutzen:\n" +
+      "  <div data-acp-image-placeholder=\"true\" data-slot=\"<eindeutiger_slot_name>\" style=\"width:100%; aspect-ratio:16/9; border:1px dashed rgba(148,163,184,0.45); border-radius:8px; display:flex; align-items:center; justify-content:center; padding:16px;\">Bildplatzhalter</div>\n" +
+    "- FORMULARE & FLUIDES GRID: NIEMALS tote <form>-Tags (ohne Handler oder .php/https://-action) einbauen – verlinke stattdessen per Button auf die Kontaktseite! NIEMALS inline style=\"grid-template-columns: ...\" verwenden (zerstoert Smartphone-Ansicht!).\n" +
+    "- STRUKTUR & SPRACHE: NIEMALS <style>, <script>, <!DOCTYPE>, <html>, <head>, <body>, <iframe>, <link>, <meta> sowie NIEMALS <header> oder <footer> in Inhalts-Sektionen (<div class=\"section-header\"> nutzen!). 100 % Schweizer Hochdeutsch ('ss' statt Eszett, kein langer englischer Gedankenstrich Em-Dash)."
+  );
+}
+
+function acpBuildServerAirbagValidationObj(payload, fallbackMsg, opts) {
   var p = payload || {};
+  var o = opts || {};
   var code = p.airbag_code || p.code || "";
   var issues = Array.isArray(p.airbag_issues) && p.airbag_issues.length > 0 ? p.airbag_issues.slice() : [];
   if (!code && !issues.length) return null;
@@ -10599,19 +10729,31 @@ function acpBuildServerAirbagValidationObj(payload, fallbackMsg) {
     ok: false,
     code: code || "SERVER_AIRBAG",
     error: String(fallbackMsg || issues[0] || ""),
-    issues: issues
+    issues: issues,
+    mode: o.mode || p.mode || "replace",
+    newPageSlug: o.newPageSlug || p.newPageSlug || ""
   };
 }
 
-function acpBuildAirbagCorrectionPrompt(validation) {
+function acpBuildAirbagCorrectionPrompt(validation, opts) {
   var v = validation || {};
+  var o = opts || {};
+  var mode = o.mode || v.mode || "replace";
+  var newPageSlug = o.newPageSlug || v.newPageSlug || "";
   var issues = (Array.isArray(v.issues) && v.issues.length > 0)
     ? v.issues
-    : (v.error ? [v.error] : ["Unzulässige HTML- oder Design-Struktur erkannt."]);
+    : (v.error ? [v.error] : ["Unzulaessige HTML- oder Design-Struktur erkannt."]);
   var cssCtx = (typeof acpExtractClientCssContextFromIframe === "function")
     ? acpExtractClientCssContextFromIframe()
     : { classes: [".section-wrap", ".section-inner", ".section-header", ".section-kicker", ".section-title", ".section-desc", ".her-card", ".btn-cta"], tokens: [] };
-  var availImgs = acpGetAvailableImagePaths(15);
+  var pages = acpGetKnownSitePages();
+  var pageList = pages.list.slice();
+  if (newPageSlug) {
+    var npf = String(newPageSlug).trim().toLowerCase() + ".html";
+    if (!pages.knownMap[npf]) pageList.push(npf);
+  }
+  var contacts = acpGetKnownContactLinks();
+  var availImgs = acpGetAvailableImagePaths(40);
   var imgLine = availImgs.length > 0
     ? availImgs.join(", ")
     : "(aktuell keine hochgeladenen Bilder im Pool – nutze unbedingt den Bildplatzhalter unten!)";
@@ -10620,18 +10762,25 @@ function acpBuildAirbagCorrectionPrompt(validation) {
     return (idx + 1) + ". " + String(it);
   }).join("\n");
 
+  var outputTargetText = (mode === "new-page")
+    ? "Bitte gib mir die Sektionen JETZT korrigiert und komplett als saubere <section data-section=\"...\" id=\"...\">...</section>-Bloecke aus und halte dich STRIKT an diese Regeln:"
+    : "Bitte gib mir denselben Abschnitt JETZT korrigiert und komplett in einem einzigen <section ...>...</section>-Codeblock aus und halte dich STRIKT an diese Regeln:";
+
   return (
-    "ACHTUNG: Der FastSite-Airbag hat deine letzte HTML-Antwort wegen folgender Verstösse gegen die Website-Vorgaben blockiert:\n" +
+    "ACHTUNG: Der FastSite-Airbag hat deine letzte HTML-Antwort wegen folgender Verstoessen gegen die Website-Vorgaben blockiert:\n" +
     issueBlock + "\n\n" +
-    "Bitte gib mir denselben Abschnitt JETZT korrigiert und komplett in einem einzigen <section ...>...</section>-Codeblock aus und halte dich STRIKT an diese Regeln:\n" +
+    outputTargetText + "\n" +
     "1. VERBOTENE TAGS: NIEMALS <style>, <script>, <iframe>, <link>, <meta>, <!DOCTYPE>, <html>, <head>, <body> sowie NIEMALS <header> oder <footer> innerhalb einer Inhalts-Sektion verwenden (nutze <div class=\"section-header\"> statt <header>).\n" +
     "2. NUR ECHTE CSS-KLASSEN DIESER WEBSITE: Erfinde KEINE eigenen Klassennamen (wie __grid, __inner, __header). Nutze ausschliesslich vorhandene Klassen dieser Seite:\n" +
     "   " + cssCtx.classes.join(", ") + "\n" +
-    "3. BILDER & LOGOS (SEHR WICHTIG): Erfinde NIEMALS Bildpfade wie logos/partner-1.svg, placeholder-URLs oder grosse <svg>-Attrappen!\n" +
+    "3. LINKS & KONTAKT: Nutze fuer interne Links ausschliesslich existierende Seiten dieser Website (ohne fuehrenden '/'): " + (pageList.join(", ") || "index.html") + ".\n" +
+    (contacts.length > 0 ? ("   Echte Kontakt-Links: " + contacts.join(", ") + "\n") : "") +
+    "   Erfinde KEINE Platzhalter-Domains (beispiel-..., example.com) und KEINE leeren Button-Links (href=\"#\").\n" +
+    "4. BILDER & LOGOS (SEHR WICHTIG): Erfinde NIEMALS Bildpfade wie logos/partner-1.svg, KEINE externen/protokollrelativen URLs (https://..., //...) in src/srcset/poster/CSS url(...), und KEINE grossen <svg>-Attrappen!\n" +
     "   - Entweder nutze vorhandene echte Bildpfade dieser Website: " + imgLine + "\n" +
-    "   - ODER (fuer neue Bilder/Logos, die ich danach im FastSite-Cockpit per Klick hochlade) nutze EXAKT diesen klickbaren FastSite-Platzhalter (mit eindeutigem data-slot pro Bild):\n" +
+    "   - ODER (fuer neue Bilder/Logos, die ich danach im FastSite-Cockpit per Klick hochlade) nutze EXAKT diesen klickbaren FastSite-Platzhalter (mit einmaligem data-slot pro Bild):\n" +
     "     <div data-acp-image-placeholder=\"true\" data-slot=\"eindeutiger_bild_name\" style=\"width:100%; aspect-ratio:16/9; border:1px dashed rgba(148,163,184,0.45); border-radius:8px; display:flex; align-items:center; justify-content:center; padding:16px;\">Bildplatzhalter</div>\n" +
-    "4. EIGENSTÄNDIGE SLOTS & SPRACHE: Vergib fuer jedes Bild und jeden Platzhalter einen eigenen, einmaligen data-slot=\"...\". Schweizer Hochdeutsch (100 % 'ss', kein Eszett, kein langer Gedankenstrich)."
+    "5. FORMULARE, MOBILE-GRID & SCHWEIZER SPRACHE: Keine toten/externen <form>-Tags (lieber Link auf Kontaktseite), KEIN inline style=\"grid-template-columns: ...\", und 100 % Schweizer Hochdeutsch ('ss' statt Eszett, kein langer Gedankenstrich Em-Dash)."
   );
 }
 
@@ -15391,12 +15540,12 @@ function acpBuildSectionCoachPrompt(targetSecId) {
 "================================================================================\n" +
 (promptRules.indexOf("Schweizer Hochdeutsch") === -1 ? "- Sprache: Authentisches Schweizer Hochdeutsch (100% Verbot von \"\u00df\", verwende immer \"ss\").\n" : "") +
 promptRules + "\n" +
-"- Schweizer Typografie: Nutze ausschliesslich vorhandene Klassen dieser Website (.section-wrap, .section-inner, .section-kicker, .section-title, .section-desc etc.) – erfinde KEINE eigenen CSS-Klassen!\n" +
-"- Kicker- & Sprach-Regel: <span class=\"section-kicker\">Kicker-Text</span> ist 100% freistehend, linksbündig in der Marken-Schriftart (ohne Box, ohne Vor-Strich, ohne JetBrains Mono). Keine englischen Gedankenstriche (\u2014), sondern Komma, Doppelpunkt oder kurzer Schweizer Halbgeviertstrich (–).\n" +
-"- STRUKTUR-SCHUTZ: Verwende innerhalb von Inhalts-Sektionen NIEMALS <header> oder <footer> (nutze stattdessen <div class=\"section-header\">)!\n" +
-"- FLUIDE GRID-DOKTRIN (KEINE INLINE-GRIDS): Verwende NIEMALS inline style=\"grid-template-columns: ...\"! Das FastSite-Design-System nutzt automatische fluide Grids 'repeat(auto-fit, minmax(300px, 1fr))'. Ob du 1, 2, 3 oder 4 Kacheln hast – das System verteilt sie auf Desktop automatisch gleichmässig über die volle Breite und bricht auf Smartphones automatisch sauber auf 1 Spalte um. Inline-Grids zerstören das Mobile-Layout!\n" +
+"- Kicker-Regel: <span class=\"section-kicker\">Kicker-Text</span> ist 100% freistehend, linksbündig in der Marken-Schriftart (ohne Box, ohne Vor-Strich, ohne JetBrains Mono).\n" +
 "- Fluchtlinie: max-width 1100px mit margin 0 auto.\n" +
-"- BILDER & PLATZHALTER (STRIKT): Verfügbare echte Bilder dieser Website: " + (acpGetAvailableImagePaths(15).join(", ") || "(keine – nutze den Platzhalter)") + ". Erfinde NIEMALS Dateipfade (wie logos/partner-1.svg) oder externe Stock-/Placeholder-URLs! Wenn ein neues Bild oder Logo noch hochgeladen wird, nutze IMMER <div data-acp-image-placeholder=\"true\" data-slot=\"<eindeutiger_slot_name>\" style=\"width:100%; aspect-ratio:16/9; border:1px dashed rgba(148,163,184,0.45); border-radius:8px; display:flex; align-items:center; justify-content:center; padding:16px;\">Bildplatzhalter</div>. Vergib pro Bildstelle zwingend einen eigenen, einmaligen data-slot (niemals doppelt!). Verwende NIEMALS 1x1-data:image/gif;base64-Pixel und NIEMALS unerkannte SVG-Attrappen ohne data-acp-image-placeholder=\"true\"!\n" + "\n" +
+acpBuildWebsiteContractBlock({
+  activeFile: (typeof acpGetActualIframeFile === "function") ? acpGetActualIframeFile(document.getElementById("acp-widget-viewport")) : "index.html",
+  cssCtx: (typeof acpExtractClientCssContextFromIframe === "function") ? acpExtractClientCssContextFromIframe() : null
+}) + "\n\n" +
 
 "================================================================================\n" +
 "AKTUELLER QUELLTEXT DIESER SEKTION (ZUR ANALYSE):\n" +
@@ -15407,7 +15556,7 @@ targetSec.outerHTML +
 "================================================================================\n" +
 "- Gib AUSSCHLIESSLICH diesen einen HTML-Block (<section ...>...</section> bzw. <header>...</header> / <footer>...</footer>) zurück.\n" +
 "- STRIKT VERBOTEN: <style>, <script>, <!DOCTYPE>, <html>, <head>, <body>, <iframe>, <link>, <meta> sowie <header>/<footer> in Inhalts-Sektionen – diese Tags werden vom FastSite-Airbag blockiert!\n" +
-"- Nutze ausschliesslich bestehende CSS-Klassen und echte relative Bildpfade oder FastSite-Bildplatzhalter (keine erfundenen Klassen/Dateien, keine Auslassungs-Kommentare).";
+"- Halte dich strikt an den oben genannten Website-Vertrag (keine erfundenen CSS-Klassen, Links, Formulare oder Bildpfade; keine Auslassungs-Kommentare).";
 
   return prompt;
 }
@@ -15885,6 +16034,7 @@ function acpCollectKnownIframeImages() {
 
 function acpRunSharedSectionChecks(clean, secId, opts) {
   var mode = (opts && opts.mode) ? String(opts.mode) : "replace";
+  var newPageSlug = (opts && opts.newPageSlug) ? String(opts.newPageSlug).trim().toLowerCase() : "";
   var isInlineOrDraft = (mode === "inline" || mode === "draft");
   var isNewMode = (mode === "new" || mode === "new-page");
   var secLow = String(secId || "").trim().toLowerCase();
@@ -15940,22 +16090,91 @@ function acpRunSharedSectionChecks(clean, secId, opts) {
     }
   }
 
-  // 3 & 4. Medien-, Bildpfad-, SVG- & CSS-Klassen-Checks (nicht bei inline/draft)
+  // 2b. Symmetrische Schweizer Sprach-Prüfung auf sichtbarem Text (kommentar- und attribut-sicher, inkl. inline/draft)
+  var visNoComments = clean.replace(/<!--[\s\S]*?-->/g, " ");
+  var visNoTags = visNoComments.replace(/<(?:[^>"']|"[^"]*"|'[^']*')*>/g, " ");
+  var visDecoded = acpDecodeBasicHtmlEntities(visNoTags).replace(/\.\u2014/g, " ");
+  if (visDecoded.indexOf("\u00df") !== -1) {
+    addIssue("SWISS_LANG_VIOLATION", "Schweizer Sprach-Schranke: Eszett (\u00df) ist in FastSite-Texten verboten – immer 'ss' verwenden.");
+  }
+  if (visDecoded.indexOf("\u2014") !== -1) {
+    addIssue("SWISS_LANG_VIOLATION", "Schweizer Sprach-Schranke: Langer englischer Gedankenstrich (Em-Dash) erkannt – bitte Komma, Doppelpunkt oder kurzen Bindestrich (–) nutzen.");
+  }
+
+  // 3 & 4. Medien-, Bildpfad-, SVG-, Link-, Form-, Inline-Grid- & CSS-Klassen-Checks (nicht bei inline/draft)
   if (!isInlineOrDraft) {
     var imgPool = acpCollectKnownIframeImages();
-    var fakeHosts = ["via.placeholder.com", "placehold.co", "placeholder.com", "picsum.photos", "dummyimage.com", "unsplash.com", "pexels.com", "pixabay.com", "shutterstock.com", "istockphoto.com", "example.com", "beispiel-"];
+    var pagePool = acpGetKnownSitePages();
+    var fakeImgHosts = ["via.placeholder.com", "placehold.co", "placeholder.com", "picsum.photos", "dummyimage.com", "unsplash.com", "pexels.com", "pixabay.com", "shutterstock.com", "istockphoto.com", "example.com", "beispiel-"];
+    var fakeLinkHosts = ["beispiel-", "beispiel.", "@beispiel", "example.", "deine-domain", "ihre-domain", "musterfirma", "your-domain", "placeholder.", "test@test."];
     var seenSlots = {};
     var dupSlots = {};
     var tagRe = /<([a-zA-Z][a-zA-Z0-9:-]*)(?:\s+(?:[^>"']|"[^"]*"|'[^']*')*)?>/g;
     var tm;
     var unknownClasses = {};
-    var knownLayoutCount = 0;
     var defCss = acpExtractDefinedCssClassesFromIframe();
     var layoutTagSet = { section: true, div: true, ul: true, li: true, article: true };
+
+    function normalizeMediaCandidate(rawVal) {
+      var dec = acpDecodeBasicHtmlEntities(String(rawVal || ""));
+      try { dec = decodeURIComponent(dec); } catch (_) {}
+      return dec.replace(/[\u0000-\u0020]+/g, "").toLowerCase();
+    }
+
+    function checkMediaUrlValue(rawU, label) {
+      var rawTrim = String(rawU || "").trim();
+      if (!rawTrim) return;
+      var norm = normalizeMediaCandidate(rawTrim);
+      if (norm.indexOf("r0lgodlhaqab") !== -1 || norm.indexOf("data:image/svg+xml") === 0) {
+        addIssue("BROKEN_OR_FAKE_IMAGE", "Unsichtbare 1x1-GIF- oder SVG-Daten-Pixel in " + label + " sind nicht erlaubt.");
+        return;
+      }
+      if (/^(?:https?:|\/\/)/i.test(norm)) {
+        addIssue("BROKEN_OR_FAKE_IMAGE", "Externe oder protokollrelative Bild-URL '" + rawTrim + "' in " + label + " ist verboten (nutze ein vorhandenes lokales Bild oder einen klickbaren FastSite-Bildplatzhalter).");
+        return;
+      }
+      if (fakeImgHosts.some(function(h) { return norm.indexOf(h) !== -1; })) {
+        addIssue("BROKEN_OR_FAKE_IMAGE", "Platzhalter-Bild-URL '" + rawTrim + "' in " + label + " ist nicht erlaubt.");
+        return;
+      }
+      var schM = /^([a-z0-9+.-]+):/i.exec(norm);
+      if (schM && schM[1] !== "data") {
+        addIssue("BROKEN_OR_FAKE_IMAGE", "Unerlaubtes Bild-Schema '" + schM[1] + ":' in " + label + ".");
+        return;
+      }
+      if (norm.indexOf("data:") !== 0 && imgPool.hasPool) {
+        var np = acpDecodeBasicHtmlEntities(rawTrim);
+        try { np = decodeURIComponent(np); } catch (_) {}
+        np = np.replace(/^\/+/, "").split("#")[0].split("?")[0].toLowerCase();
+        if (np && !imgPool.knownMap[np]) {
+          addIssue("BROKEN_OR_FAKE_IMAGE", "Bildpfad '" + rawTrim + "' existiert auf dieser Website nicht – nutze ein vorhandenes Bild oder einen FastSite-Bildplatzhalter.");
+        }
+      }
+    }
 
     while ((tm = tagRe.exec(clean)) !== null) {
       var tName = tm[1].toLowerCase();
       var tStr = tm[0];
+
+      // Inline grid check (ausserhalb Platzhalter)
+      if (tStr.toLowerCase().indexOf("data-acp-image-placeholder") === -1) {
+        var stAttrM = /\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(tStr);
+        if (stAttrM) {
+          var stTxt = String(stAttrM[1] !== undefined ? stAttrM[1] : (stAttrM[2] || ""));
+          if (/grid-template-columns\s*:/i.test(stTxt)) {
+            addIssue("INLINE_FIXED_GRID", "Starr eingebettetes Inline-Grid (style=\"grid-template-columns: ...\") ist verboten – zerstört die Smartphone-Ansicht. Bitte fluide CSS-Klassen dieser Website nutzen.");
+          }
+          var cssUrlRe = /url\(\s*(['"]?)(.*?)\1\s*\)/gi;
+          var cuM;
+          while ((cuM = cssUrlRe.exec(stTxt)) !== null) {
+            var cssUrlRaw = String(cuM[2] || "").trim();
+            var cssUrlNorm = normalizeMediaCandidate(cssUrlRaw);
+            if (/^(?:https?:|\/\/|javascript:|vbscript:|data:image\/svg\+xml)/i.test(cssUrlNorm) || fakeImgHosts.some(function(h) { return cssUrlNorm.indexOf(h) !== -1; })) {
+              addIssue("BROKEN_OR_FAKE_IMAGE", "Externe oder unsichere Bild-URL '" + cssUrlRaw + "' in style=\"url(...)\" ist verboten.");
+            }
+          }
+        }
+      }
 
       // data-slot Sammeln
       var slotM = /\sdata-slot\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(tStr);
@@ -15965,31 +16184,79 @@ function acpRunSharedSectionChecks(clean, secId, opts) {
         seenSlots[slotVal] = true;
       }
 
+      // srcset (img/source)
+      if (tName === "img" || tName === "source") {
+        var srcsetM = /\ssrcset\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(tStr);
+        if (srcsetM) {
+          var ssVal = String(srcsetM[1] !== undefined ? srcsetM[1] : (srcsetM[2] || ""));
+          ssVal.split(/,\s+(?![^;]*;base64)/).forEach(function(cand) {
+            var tok = cand.trim().split(/\s+/)[0];
+            if (tok) checkMediaUrlValue(tok, "<" + tName + " srcset>");
+          });
+        }
+      }
+
       if (tName === "img") {
         var srcM = /\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(tStr);
         var rawSrc = srcM ? String(srcM[1] || srcM[2] || srcM[3] || "").trim() : "";
-        var lowSrc = rawSrc.toLowerCase();
         if (!srcM || !rawSrc) {
           addIssue("BROKEN_OR_FAKE_IMAGE", "Ein <img>-Element hat keinen gültigen Bildpfad (src ist leer).");
-        } else if (lowSrc.indexOf("r0lgodlhaqab") !== -1 || lowSrc.indexOf("data:image/svg+xml") === 0) {
-          addIssue("BROKEN_OR_FAKE_IMAGE", "Unsichtbare 1x1-GIF- oder SVG-Daten-Pixel in <img> sind nicht erlaubt.");
-        } else if (lowSrc.indexOf("//") === 0) {
-          addIssue("BROKEN_OR_FAKE_IMAGE", "Protokollrelative Bild-URL '" + rawSrc + "' ist nicht erlaubt.");
         } else {
-          var isFake = fakeHosts.some(function(h) { return lowSrc.indexOf(h) !== -1; });
-          if (isFake) {
-            addIssue("BROKEN_OR_FAKE_IMAGE", "Externe Platzhalter- oder Stock-URL '" + rawSrc + "' ist nicht erlaubt.");
-          } else if (!/^(?:https?:|data:)/i.test(lowSrc) && imgPool.hasPool) {
-            var normPath = rawSrc;
-            try { normPath = decodeURIComponent(normPath); } catch (_) {}
-            normPath = normPath.replace(/^\/+/, "").split("#")[0].split("?")[0].toLowerCase();
-            if (normPath && !imgPool.knownMap[normPath]) {
-              addIssue("BROKEN_OR_FAKE_IMAGE", "Bildpfad '" + rawSrc + "' existiert auf dieser Website nicht – nutze ein vorhandenes Bild oder einen FastSite-Bildplatzhalter.");
-            }
-          }
+          checkMediaUrlValue(rawSrc, "<img src>");
         }
         if (isNewMode && !slotVal) {
           addIssue("NON_EDITABLE_MEDIA", "Ein neues <img> benötigt zwingend data-slot=\"...\", damit das Bild danach im Cockpit per Klick getauscht werden kann.");
+        }
+      } else if (tName === "source") {
+        var sSrcM = /\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(tStr);
+        if (sSrcM) checkMediaUrlValue(String(sSrcM[1] || sSrcM[2] || sSrcM[3] || ""), "<source src>");
+      } else if (tName === "video") {
+        var postM = /\sposter\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(tStr);
+        if (postM) checkMediaUrlValue(String(postM[1] || postM[2] || postM[3] || ""), "<video poster>");
+      } else if (tName === "image") {
+        var imgHrefM = /\s(?:xlink:)?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(tStr);
+        if (imgHrefM) checkMediaUrlValue(String(imgHrefM[1] || imgHrefM[2] || imgHrefM[3] || ""), "<image href>");
+      } else if (tName === "a") {
+        var hrefM = /\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(tStr);
+        if (hrefM) {
+          var rawHref = String(hrefM[1] !== undefined ? hrefM[1] : (hrefM[2] !== undefined ? hrefM[2] : (hrefM[3] || ""))).trim();
+          var decHref = acpDecodeBasicHtmlEntities(rawHref);
+          try { decHref = decodeURIComponent(decHref); } catch (_) {}
+          decHref = decHref.trim();
+          var normHref = decHref.replace(/[\u0000-\u0020]+/g, "").toLowerCase();
+
+          if (/^(?:https?:\/\/|mailto:)/i.test(normHref) && fakeLinkHosts.some(function(h) { return normHref.indexOf(h) !== -1; })) {
+            addIssue("BROKEN_OR_FAKE_LINK", "Platzhalter-Link '" + rawHref + "' ist nicht erlaubt – bitte echte Ziel-Seite oder echte Kontakt-Adresse nutzen.");
+          } else if (/^\/[^/]+\.html(?:[?#]|$)/i.test(decHref)) {
+            addIssue("BROKEN_OR_FAKE_LINK", "Link '" + rawHref + "' beginnt mit '/' – auf FastSite-Seiten führt das zu 404 (nutze '" + decHref.replace(/^\/+/, "") + "').");
+          } else if (normHref === "" || normHref === "#") {
+            var hasJsToggle = /\bonclick\s*=|\brole\s*=\s*(?:"button"|'button'|button\b)|\bdata-(?:toggle|modal|tab|action|filter|bs-toggle)\s*=/i.test(tStr);
+            if (!hasJsToggle) {
+              addIssue("BROKEN_OR_FAKE_LINK", "Leerer Platzhalter-Link (href=\"" + rawHref + "\") ist nicht erlaubt – bitte echte Unterseite oder #Sektions-Anker verlinken.");
+            }
+          } else if (!/^(?:https?:|mailto:|tel:|#|javascript:|vbscript:|data:)/i.test(normHref)) {
+            var hrefPath = decHref.split("#")[0].split("?")[0].trim();
+            var hrefPathLow = hrefPath.toLowerCase();
+            if (/\.html$/i.test(hrefPathLow) && hrefPath.indexOf("/") === -1 && pagePool.hasPool) {
+              var isSelfNew = (newPageSlug && hrefPathLow === (newPageSlug + ".html"));
+              if (!pagePool.knownMap[hrefPathLow] && !isSelfNew) {
+                var allowedList = pagePool.list.slice();
+                if (newPageSlug && !pagePool.knownMap[newPageSlug + ".html"]) allowedList.push(newPageSlug + ".html");
+                addIssue("BROKEN_OR_FAKE_LINK", "Link-Ziel '" + hrefPath + "' existiert auf dieser Website nicht (verfügbar: " + allowedList.slice(0, 12).join(", ") + ").");
+              }
+            }
+          }
+        }
+      } else if (tName === "form") {
+        var fActM = /\saction\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(tStr);
+        var fFaM = /\sformaction\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(tStr);
+        var fOnSub = /\bonsubmit\s*=\s*(?:"[^"]+"|'[^']+'|[^\s>]+)/i.test(tStr);
+        var actNorm = fActM ? normalizeMediaCandidate(fActM[1] !== undefined ? fActM[1] : (fActM[2] || fActM[3] || "")) : "";
+        var faNorm = fFaM ? normalizeMediaCandidate(fFaM[1] !== undefined ? fFaM[1] : (fFaM[2] || fFaM[3] || "")) : "";
+        if (/^(?:https?:|\/\/)/i.test(actNorm) || actNorm.indexOf(".php") !== -1 || /^(?:https?:|\/\/)/i.test(faNorm) || faNorm.indexOf(".php") !== -1) {
+          addIssue("DEAD_FORM", "Totes oder externes Formular-Ziel (<form action>) erkannt – verlinke stattdessen per Button auf die Kontaktseite.");
+        } else if (!fOnSub && (actNorm === "" || actNorm === "#")) {
+          addIssue("DEAD_FORM", "Totes Formular (<form> ohne gültige action oder FastSite-Handler) erkannt – verlinke stattdessen per Button auf die Kontaktseite.");
         }
       } else if (tName === "svg" && !isFixedLandmarkSec) {
         if (tStr.toLowerCase().indexOf("data-acp-image-placeholder") === -1) {
@@ -16019,9 +16286,7 @@ function acpRunSharedSectionChecks(clean, secId, opts) {
           for (var cp = 0; cp < clsParts.length; cp++) {
             var cn = clsParts[cp].trim();
             if (!cn || cn.indexOf("acp-") === 0 || cn.indexOf("wp-") === 0) continue;
-            if (defCss.classSet[cn]) {
-              knownLayoutCount++;
-            } else {
+            if (!defCss.classSet[cn]) {
               unknownClasses[cn] = true;
             }
           }
@@ -16035,8 +16300,8 @@ function acpRunSharedSectionChecks(clean, secId, opts) {
     }
 
     var unkList = Object.keys(unknownClasses);
-    if (defCss.available && unkList.length >= 2 && knownLayoutCount === 0) {
-      addIssue("UNKNOWN_CSS_CLASSES", "Unbekannte CSS-Klassen ohne Design-System-Basis erkannt (" + unkList.slice(0, 5).map(function(c) { return "." + c; }).join(", ") + ") – würden ungestylt dargestellt.");
+    if (defCss.available && unkList.length >= 2) {
+      addIssue("UNKNOWN_CSS_CLASSES", "Unbekannte CSS-Klassen dieser Website nicht bekannt (" + unkList.slice(0, 5).map(function(c) { return "." + c; }).join(", ") + ") – würden ungestylt dargestellt.");
     }
   }
 
@@ -16060,10 +16325,12 @@ function acpRunSharedSectionChecks(clean, secId, opts) {
       tagName: primaryTag,
       lineNumber: primaryLine,
       issues: issues,
-      error: issues[0]
+      error: issues[0],
+      mode: mode,
+      newPageSlug: newPageSlug
     };
   }
-  return { ok: true, html: clean };
+  return { ok: true, html: clean, mode: mode, newPageSlug: newPageSlug };
 }
 
 function acpNormalizeAndValidateSection(rawInput, secId, opts) {
@@ -16097,17 +16364,19 @@ function acpNormalizeAndValidateSection(rawInput, secId, opts) {
 
   clean = clean.replace(/^(?:html|xml)\s*\n?/i, "").trim();
 
-  // 1b. Destruktive Inline-Grid-Styles auf bekannten Kachel-Containern neutralisieren
-  clean = clean.replace(/(class=["'][^"']*(?:service-cards|teaser-grid|blog-grid|benefits-grid|value-cards|team-grid|jobs-grid)[^"']*["'][^>]*?)style="([^"]*)"/gi, function(match, pre, styleContent) {
-    var newStyle = styleContent
-      .replace(/display\s*:\s*grid\s*;?/gi, "")
-      .replace(/grid-template-columns\s*:\s*[^;]+;?/gi, "")
-      .replace(/width\s*:\s*100%\s*;?/gi, "")
-      .replace(/gap\s*:\s*[^;]+;?/gi, "")
-      .trim();
-    if (!newStyle || newStyle === ";") return pre.trim();
-    return pre + 'style="' + newStyle + '"';
-  });
+  // 1b. Destruktive Inline-Grid-Styles nur bei inline/draft neutralisieren (replace/new melden INLINE_FIXED_GRID)
+  if (mode === "inline" || mode === "draft") {
+    clean = clean.replace(/(class=["'][^"']*(?:service-cards|teaser-grid|blog-grid|benefits-grid|value-cards|team-grid|jobs-grid)[^"']*["'][^>]*?)style="([^"]*)"/gi, function(match, pre, styleContent) {
+      var newStyle = styleContent
+        .replace(/display\s*:\s*grid\s*;?/gi, "")
+        .replace(/grid-template-columns\s*:\s*[^;]+;?/gi, "")
+        .replace(/width\s*:\s*100%\s*;?/gi, "")
+        .replace(/gap\s*:\s*[^;]+;?/gi, "")
+        .trim();
+      if (!newStyle || newStyle === ";") return pre.trim();
+      return pre + 'style="' + newStyle + '"';
+    });
+  }
 
   // 2. Sektions-Erkennung & ggf. Auto-Wrapper für reinen Text
   var mDataSec = clean.match(/data-section=["']([^"']+)["']/i);
@@ -16210,7 +16479,8 @@ function acpSubmitReplaceSection() {
       file: targetFile,
       section_id: targetSecId,
       content: validation.html,
-      expected_section_sha256: expectedSha
+      expected_section_sha256: expectedSha,
+      edit_source: "ai_paste"
     };
     return fetch("/api/publish-career/replace-section", {
       method: "POST",
@@ -16287,7 +16557,7 @@ function acpSubmitReplaceSection() {
     if (err && err.name === "AbortError") return;
     console.error("Fehler beim Ersetzen der Sektion:", err);
     var errMsg = (err && err.message) ? err.message : String(err);
-    var srvVal = acpBuildServerAirbagValidationObj(err && err.payload, errMsg);
+    var srvVal = acpBuildServerAirbagValidationObj(err && err.payload, errMsg, { mode: "replace" });
     acpRenderAirbagStatusMessage(status, "error", "Server-Fehler:", errMsg, srvVal);
   })
   .finally(function() {
@@ -18818,7 +19088,7 @@ function acpSaveServerDraft() {
     method: "POST",
     credentials: "same-origin",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ client: clientSlug, file: targetFile, sections: sectionsPayload })
+    body: JSON.stringify({ client: clientSlug, file: targetFile, sections: sectionsPayload, edit_source: "draft" })
   })
   .then(function(r) { return r.json().then(function(j) { if (!r.ok || !j.ok) throw new Error((j && j.error) || ("HTTP " + r.status)); return j; }); })
   .then(function(res) {
@@ -19054,7 +19324,8 @@ function acpSaveInlineEdits() {
       client: clientSlug,
       file: targetFile,
       section_id: secId,
-      content: validation.html
+      content: validation.html,
+      edit_source: "inline"
     };
     var baseSha = acpSectionBaseHashes[targetFile + "::" + secId];
     if (baseSha) {
@@ -19411,11 +19682,10 @@ refExcerpt.html + "\n\n"
 "--------------------------------------------------------------------------------\n" +
 "- Genau ein Wurzel-Block: <section class=\"section-wrap\" data-section=\"" + slug + "\" id=\"" + slug + "\">...</section>\n" +
 "- KEIN <h1> verwenden (<h1> bleibt auf der Startbühne); nutze <h2> und <h3>.\n" +
-"- Keine <style>-, <script>-, <!DOCTYPE>-, <html>-, <head>-, <body>-, <iframe>-, <link>- oder <meta>-Tags UND kein <header>/<footer> innerhalb der Sektion (<div class=\"section-header\"> verwenden; alles andere wird blockiert!).\n" +
-"- NUR ECHTE KLASSEN: Erfinde KEINE neuen CSS-Klassen – nutze ausschliesslich die oben gelisteten Klassen dieser Website!\n" +
-"- Keine CSS-Reset-Überschreibungen und keine starren inline grid-template-columns; mobile-responsive.\n" +
-"- Schweizer Hochdeutsch: 100 % 'ss' statt Eszett, keine langen KI-Gedankenstriche (Em-Dash).\n" +
-"- BILDER & PLATZHALTER (STRIKT): Verfügbare echte Bilder dieser Website: " + (acpGetAvailableImagePaths(15).join(", ") || "(keine – nutze den Platzhalter)") + ". Erfinde NIEMALS Dateipfade (wie logos/partner-1.svg) oder externe Stock-/Placeholder-URLs! Wenn ein neues Bild oder Logo noch hochgeladen wird, nutze IMMER <div data-acp-image-placeholder=\"true\" data-slot=\"<eindeutiger_slot_name>\" style=\"width:100%; aspect-ratio:16/9; border:1px dashed rgba(148,163,184,0.45); border-radius:8px; display:flex; align-items:center; justify-content:center; padding:16px;\">Bildplatzhalter</div>. Vergib pro Bildstelle zwingend einen eigenen, einmaligen data-slot (niemals doppelt!). Verwende NIEMALS 1x1-data:image/gif;base64-Pixel und NIEMALS unerkannte SVG-Attrappen ohne data-acp-image-placeholder=\"true\"!\n" +
+acpBuildWebsiteContractBlock({
+  activeFile: activeFile,
+  cssCtx: cssCtx
+}) + "\n" +
 promptRules + "\n\n" +
 "--------------------------------------------------------------------------------\n" +
 "7. AUSGABE-FORMAT FÜR DEN PASTE-BACK:\n" +
@@ -19575,7 +19845,8 @@ function acpSubmitNewSection() {
       file: targetFile,
       section_id: finalSecId,
       insert_after: insertAfter,
-      content: finalHtml
+      content: finalHtml,
+      edit_source: "ai_paste"
     }),
     signal: localNewCtrl ? localNewCtrl.signal : undefined
   })
@@ -19625,7 +19896,7 @@ function acpSubmitNewSection() {
     if (reqGen !== acpCurrentPageLoadGen) return;
     if (err && err.name === "AbortError") return;
     var errMsg = (err && err.message) ? err.message : String(err);
-    var srvVal = acpBuildServerAirbagValidationObj(err && err.payload, errMsg);
+    var srvVal = acpBuildServerAirbagValidationObj(err && err.payload, errMsg, { mode: "new" });
     acpRenderAirbagStatusMessage(status, "error", "Fehler beim Veröffentlichen:", errMsg, srvVal);
   })
   .finally(function() {
@@ -24828,6 +25099,10 @@ function acpOnNewPageTitleInput() {
   if (prevEl) {
     prevEl.textContent = "Datei: " + (curSlug || "neue-seite") + ".html";
   }
+  if (acpNewPageMode === "ai") {
+    var codeTa = document.getElementById("acp-np-sections-code");
+    if (codeTa && codeTa.value && codeTa.value.trim()) acpUpdateNewPageCodeFeedback();
+  }
 }
 
 function acpOnNewPageSlugInput() {
@@ -24837,6 +25112,10 @@ function acpOnNewPageSlugInput() {
   var curSlug = slugEl ? acpSlugifyClient(slugEl.value) : "";
   if (prevEl) {
     prevEl.textContent = "Datei: " + (curSlug || "neue-seite") + ".html";
+  }
+  if (acpNewPageMode === "ai") {
+    var codeTa = document.getElementById("acp-np-sections-code");
+    if (codeTa && codeTa.value && codeTa.value.trim()) acpUpdateNewPageCodeFeedback();
   }
 }
 
@@ -24939,15 +25218,17 @@ promptRules + "\n" +
 "- Maximal 1 <h1> in der ersten Sektion, alle weiteren Sektionen nutzen <h2>/<h3>.\n" +
 "- Jede Sektion benötigt ein eindeutiges data-section=\"...\" und id=\"...\" Attribut.\n" +
 "- Keine Header-, Nav- oder Footer-Blöcke ausgeben – diese klont FastSite automatisch!\n" +
-"- STRUKTUR-SCHUTZ: Verwende in Inhalts-Sektionen NIEMALS <header> oder <footer> (nutze <div class=\"section-header\">).\n" +
-"- NUR ECHTE KLASSEN: Erfinde KEINE eigenen CSS-Klassen – nutze ausschliesslich die oben genannten Klassen!\n" +
-"- BILDER & PLATZHALTER (STRIKT): Verfügbare echte Bilder dieser Website: " + (acpGetAvailableImagePaths(15).join(", ") || "(keine – nutze den Platzhalter)") + ". Erfinde NIEMALS Dateipfade oder externe Stock-/Placeholder-URLs! Wenn ein neues Bild oder Logo noch hochgeladen wird, nutze IMMER <div data-acp-image-placeholder=\"true\" data-slot=\"<eindeutiger_slot_name>\" style=\"width:100%; aspect-ratio:16/9; border:1px dashed rgba(148,163,184,0.45); border-radius:8px; display:flex; align-items:center; justify-content:center; padding:16px;\">Bildplatzhalter</div>. Vergib pro Bildstelle zwingend einen eigenen, einmaligen data-slot (niemals doppelt!). Verwende NIEMALS 1x1-data:image/gif;base64-Pixel und NIEMALS unerkannte SVG-Attrappen ohne data-acp-image-placeholder=\"true\"!\n" + "\n" +
+acpBuildWebsiteContractBlock({
+  activeFile: "index.html",
+  newPageSlug: slug || "neue-seite",
+  cssCtx: cssCtx
+}) + "\n\n" +
 "================================================================================\n" +
 "VERBINDLICHER CODE-EXPORT-VERTRAG (WENN DU DEN CODE AUSGIBST):\n" +
 "================================================================================\n" +
 "- Gib AUSSCHLIESSLICH einen oder mehrere saubere <section data-section=\"...\" id=\"...\">...</section>-Blöcke zurück.\n" +
 "- STRIKT VERBOTEN: <style>, <script>, <!DOCTYPE>, <html>, <head>, <body>, <iframe>, <link>, <meta>, <header>, <footer> sowie Inline-Event-Handler (onload/onerror/onclick) – diese werden vom FastSite-Airbag blockiert!\n" +
-"- Nutze ausschliesslich die oben genannten bestehenden CSS-Klassen und relative Pfade (z. B. kontakt.html), keine inline grid-template-columns.";
+"- Halte dich strikt an den oben genannten Website-Vertrag.";
 
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(prompt).then(function() {
@@ -24988,7 +25269,8 @@ function acpNormalizeAndValidateMultiSections(rawInput, baseSlug) {
   }
   clean = clean.replace(/^(?:html|xml)\s*\n?/i, "").trim();
 
-  var sharedCheck = acpRunSharedSectionChecks(clean, "", { mode: "new-page" });
+  var cleanSlug = String(baseSlug || "").trim().toLowerCase();
+  var sharedCheck = acpRunSharedSectionChecks(clean, "", { mode: "new-page", newPageSlug: cleanSlug });
   if (!sharedCheck.ok) {
     return sharedCheck;
   }
@@ -24996,9 +25278,9 @@ function acpNormalizeAndValidateMultiSections(rawInput, baseSlug) {
   var secCount = (clean.match(/<section\b/gi) || []).length;
   var divSecCount = (clean.match(/<div\b[^>]*data-section=/gi) || []).length;
   if (secCount + divSecCount === 0) {
-    return { ok: false, code: "NO_SECTION_ROOT", issues: ["Bitte mindestens einen <section data-section=\"...\">...</section>-Block einfügen."], error: "Bitte mindestens einen <section data-section=\"...\">...</section>-Block einfügen." };
+    return { ok: false, code: "NO_SECTION_ROOT", mode: "new-page", newPageSlug: cleanSlug, issues: ["Bitte mindestens einen <section data-section=\"...\">...</section>-Block einfügen."], error: "Bitte mindestens einen <section data-section=\"...\">...</section>-Block einfügen." };
   }
-  return { ok: true, html: clean, sectionCount: secCount + divSecCount };
+  return { ok: true, html: clean, sectionCount: secCount + divSecCount, mode: "new-page", newPageSlug: cleanSlug };
 }
 
 function acpUpdateNewPageCodeFeedback() {
@@ -25013,7 +25295,10 @@ function acpUpdateNewPageCodeFeedback() {
     if (statusEl) { statusEl.style.display = "none"; statusEl.innerHTML = ""; }
     return;
   }
-  var res = acpNormalizeAndValidateMultiSections(val, "seite");
+  var slugEl = document.getElementById("acp-np-slug");
+  var titleEl = document.getElementById("acp-np-title");
+  var curSlug = acpSlugifyClient((slugEl && slugEl.value.trim()) ? slugEl.value : (titleEl ? titleEl.value : "")) || "";
+  var res = acpNormalizeAndValidateMultiSections(val, curSlug);
   if (!res.ok) {
     fb.style.color = "#ef4444";
     fb.textContent = res.error;
@@ -25149,7 +25434,7 @@ function acpSubmitNewPage() {
       return;
     }
     var errMsg = (err && err.message) ? err.message : String(err);
-    var srvVal = acpBuildServerAirbagValidationObj(err && err.payload, errMsg);
+    var srvVal = acpBuildServerAirbagValidationObj(err && err.payload, errMsg, { mode: "new-page", newPageSlug: slug });
     acpRenderAirbagStatusMessage(statusEl, "error", "Fehler:", errMsg, srvVal);
   })
   .finally(function() {
