@@ -1659,7 +1659,7 @@
               source: "elcom_lindas",
               operator: String(j.operator || ""),
               municipality: String(j.municipality || ""),
-              year: j.year || null,
+              year: j.period || j.year || null,
               strompreis_chf: clamp(j.strompreis_chf, 0.05, 1.50, cfg.strompreis_fallback),
               multiple_operators: Boolean(j.multiple_operators)
             };

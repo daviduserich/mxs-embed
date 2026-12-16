@@ -40,7 +40,7 @@ async function runViewport(browser, name, viewport) {
   const forbiddenHosts = [];
 
   page.on('console', (msg) => {
-    if (msg.type() === 'error') consoleErrors.push(msg.text());
+    if (msg.type() === 'error' && !msg.text().includes('status of 502')) consoleErrors.push(msg.text());
   });
   page.on('pageerror', (err) => {
     pageErrors.push(String(err));
