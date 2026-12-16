@@ -52,6 +52,16 @@
     { key: "sauna", title: "Sauna", desc: "rund 500 kWh im Jahr", kwh: 500 }
   ];
 
+  var BFE_MONTH_RAW = [0.032, 0.052, 0.090, 0.115, 0.132, 0.140, 0.142, 0.125, 0.095, 0.058, 0.031, 0.024];
+  var BFE_MONTH_SUM = BFE_MONTH_RAW.reduce(function (a, b) { return a + b; }, 0);
+  var BFE_MONTH_WEIGHTS = BFE_MONTH_RAW.map(function (w) { return w / BFE_MONTH_SUM; });
+  var MONTH_LABELS = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+  var SCENARIOS = [
+    { rate: 0, label: "Stabil (0 %/J.)" },
+    { rate: 0.02, label: "Realistisch (+2 %/J.)" },
+    { rate: 0.04, label: "Preissprung (+4 %/J.)" }
+  ];
+
   var CLASS_COLORS = {
     1: "#DC2626",
     2: "#EA580C",
@@ -199,6 +209,32 @@
     ], 15);
   }
 
+  function iconShare() {
+    return createSvgIcon([
+      { tag: "circle", attrs: { cx: "18", cy: "5", r: "3" } },
+      { tag: "circle", attrs: { cx: "6", cy: "12", r: "3" } },
+      { tag: "circle", attrs: { cx: "18", cy: "19", r: "3" } },
+      { tag: "line", attrs: { x1: "8.59", y1: "13.51", x2: "15.42", y2: "17.49" } },
+      { tag: "line", attrs: { x1: "15.41", y1: "6.51", x2: "8.59", y2: "10.49" } }
+    ], 15);
+  }
+
+  function iconChevron() {
+    return createSvgIcon([
+      { tag: "polyline", attrs: { points: "6 9 12 15 18 9" } }
+    ], 14);
+  }
+
+  function svgEl(tag, attrs, text) {
+    var n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    if (attrs) {
+      var ks = Object.keys(attrs);
+      for (var i = 0; i < ks.length; i++) n.setAttribute(ks[i], String(attrs[ks[i]]));
+    }
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+
   function iconClose() {
     return createSvgIcon([
       { tag: "line", attrs: { x1: "18", y1: "6", x2: "6", y2: "18" } },
@@ -267,14 +303,25 @@
     var betrieb = kwp * CONST.betriebProKwp;
     var nettoJahr = ersparnisEigen + verguetungEinsp - betrieb;
 
-    var summe20 = 0;
+    var szenario = clamp(st.szenario !== undefined ? st.szenario : 0.02, 0, 0.08, 0.02);
+    var cumSeries = [-netto];
+    var cum = -netto;
+    var breakEvenYear = null;
     for (var j = 0; j < CONST.jahre; j++) {
-      var factor = Math.pow(1 - CONST.degradation, j);
-      summe20 += (eigen * factor * strompreis + einsp * factor * cfg.ruecklief_chf) - betrieb;
+      var degFactor = Math.pow(1 - CONST.degradation, j);
+      var priceFactor = Math.pow(1 + szenario, j);
+      var yearCf = (eigen * degFactor * strompreis * priceFactor + einsp * degFactor * cfg.ruecklief_chf) - betrieb;
+      if (j === 14) yearCf -= CONST.wrErsatz;
+      var prevCum = cum;
+      cum += yearCf;
+      cumSeries.push(cum);
+      if (breakEvenYear === null && prevCum < 0 && cum >= 0) {
+        var frac = yearCf > 0 ? (-prevCum / yearCf) : 0;
+        breakEvenYear = j + frac;
+      }
     }
-    summe20 -= CONST.wrErsatz;
-    var vorteil20 = summe20 - netto;
-    var amort = nettoJahr > 0 ? netto / nettoJahr : null;
+    var vorteil20 = cum;
+    var amort = breakEvenYear !== null ? breakEvenYear : (nettoJahr > 0 ? netto / nettoJahr : null);
 
     return {
       kwp: kwp,
@@ -298,7 +345,10 @@
       betrieb: betrieb,
       nettoJahr: nettoJahr,
       vorteil20: vorteil20,
-      amort: amort
+      amort: amort,
+      szenario: szenario,
+      cumSeries: cumSeries,
+      breakEvenYear: breakEvenYear
     };
   }
 
@@ -342,6 +392,7 @@
       speicherKwh: 10,
       wallbox: false,
       wp: false,
+      szenario: 0.02,
       strompreisChf: cfg.strompreis_fallback,
       tarifManualOverride: false,
       tarifInfo: {
@@ -799,9 +850,78 @@
     var assumpTable = el("table", "fssr-assump-table fssr-num");
     assumpTable.id = "fssr-assump-table";
     assumpDetails.appendChild(assumpTable);
-    cardResult.appendChild(assumpDetails);
+    // Hebel 1: Interaktive 20-Jahres-Amortisationskurve + Szenario-Pills
+    var curveSec = el("div", "fssr-chart-card");
+    curveSec.id = "fssr-curve-card";
+    var curveHead = el("div", "fssr-chart-head");
+    curveHead.appendChild(el("h4", "fssr-table-title", "20-Jahres-Amortisationskurve"));
+    var breakEvenBadge = el("span", "fssr-badge fssr-badge-ok fssr-num");
+    breakEvenBadge.id = "fssr-breakeven-badge";
+    curveHead.appendChild(breakEvenBadge);
+    curveSec.appendChild(curveHead);
 
+    var scenBar = el("div", "fssr-scenario-bar");
+    scenBar.id = "fssr-scenario-bar";
+    curveSec.appendChild(scenBar);
+
+    var curveBox = el("div");
+    curveBox.id = "fssr-curve-svg-wrap";
+    curveSec.appendChild(curveBox);
+    cardResult.appendChild(curveSec);
+
+    // Hebel 2: 12-Monats-Ertrags- & Eigenverbrauchsprofil (BFE-Gewichte)
+    var monthSec = el("div", "fssr-chart-card");
+    monthSec.id = "fssr-month-card";
+    var monthHead = el("div", "fssr-chart-head");
+    monthHead.appendChild(el("h4", "fssr-table-title", "12-Monats-Ertrags- & Eigenverbrauchsprofil"));
+    monthSec.appendChild(monthHead);
+    var monthBox = el("div");
+    monthBox.id = "fssr-month-svg-wrap";
+    monthSec.appendChild(monthBox);
+    var monthLegend = el("div", "fssr-chart-legend");
+    var mlLeft = el("div", "fssr-map-legend");
+    mlLeft.style.marginTop = "0";
+    var legEig = el("span", "fssr-legend-item");
+    var swEig = el("span", "fssr-swatch");
+    swEig.style.backgroundColor = "var(--fssr-primary)";
+    legEig.appendChild(swEig);
+    legEig.appendChild(document.createTextNode("Eigenverbrauch"));
+    var legEinsp = el("span", "fssr-legend-item");
+    var swEinsp = el("span", "fssr-swatch");
+    swEinsp.style.backgroundColor = "#B8B5AA";
+    legEinsp.appendChild(swEinsp);
+    legEinsp.appendChild(document.createTextNode("Einspeisung"));
+    mlLeft.appendChild(legEig);
+    mlLeft.appendChild(legEinsp);
+    monthLegend.appendChild(mlLeft);
+    monthLegend.appendChild(el("span", "", "Schweizer BFE-Monatsprofil"));
+    monthSec.appendChild(monthLegend);
+    cardResult.appendChild(monthSec);
+
+    // Hebel 4: Konfiguration teilen (URL-Share-Link ohne PII)
+    var shareBar = el("div", "fssr-share-bar");
+    shareBar.appendChild(el("span", "fssr-hint", "Ohne persönliche Daten teilbar"));
+    var shareBtn = el("button", "fssr-btn fssr-btn-sm");
+    shareBtn.type = "button";
+    shareBtn.id = "fssr-share-btn";
+    shareBtn.appendChild(iconShare());
+    var shareBtnTxt = el("span", "", "Konfiguration teilen");
+    shareBtn.appendChild(shareBtnTxt);
+    shareBar.appendChild(shareBtn);
+    cardResult.appendChild(shareBar);
+
+    cardResult.appendChild(assumpDetails);
     colSide.appendChild(cardResult);
+
+    // Hebel 3: Kontext-bewusste Kluge Folgefragen (4 Chips, 100 % deterministisch)
+    var cardFaq = el("section", "fssr-card");
+    cardFaq.id = "fssr-smart-faq-card";
+    cardFaq.appendChild(el("span", "fssr-step-num", "Kluge Folgefragen zu Ihrem Dach"));
+    cardFaq.appendChild(el("h3", "fssr-step-title", "Antworten mit Ihren Live-Zahlen"));
+    var faqList = el("div", "fssr-faq-list");
+    faqList.id = "fssr-faq-list";
+    cardFaq.appendChild(faqList);
+    colSide.appendChild(cardFaq);
 
     // Smart-Anfrage Form Card
     var cardLead = el("section", "fssr-card");
@@ -1106,6 +1226,210 @@
         tr.appendChild(el("td", "", rows[i][0]));
         tr.appendChild(el("td", "", rows[i][1]));
         assumpTable.appendChild(tr);
+      }
+
+      renderScenarioAndCurve(r);
+      renderMonthlyProfile(r);
+      renderSmartFollowups(r);
+    }
+
+    function renderScenarioAndCurve(r) {
+      while (scenBar.firstChild) scenBar.removeChild(scenBar.firstChild);
+      for (var si = 0; si < SCENARIOS.length; si++) {
+        (function (sc) {
+          var active = Math.abs(state.szenario - sc.rate) < 0.001;
+          var b = el("button", "fssr-scenario-btn" + (active ? " is-active" : ""), sc.label);
+          b.type = "button";
+          b.setAttribute("data-fssr-scenario", String(sc.rate));
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+          b.addEventListener("click", function () {
+            state.szenario = sc.rate;
+            renderResults();
+            notifyEmbedHeight();
+          });
+          scenBar.appendChild(b);
+        })(SCENARIOS[si]);
+      }
+
+      if (r.breakEvenYear !== null && r.breakEvenYear <= 20) {
+        breakEvenBadge.className = "fssr-badge fssr-badge-ok fssr-num";
+        breakEvenBadge.textContent = "Ab Jahr " + fmtDec1(r.breakEvenYear) + " im Plus";
+      } else {
+        breakEvenBadge.className = "fssr-badge fssr-num";
+        breakEvenBadge.textContent = "Amortisation über 20 Jahre";
+      }
+
+      while (curveBox.firstChild) curveBox.removeChild(curveBox.firstChild);
+      var W = 520, H = 190, padL = 54, padR = 16, padT = 18, padB = 28;
+      var plotW = W - padL - padR, plotH = H - padT - padB;
+      var series = r.cumSeries || [-r.netto];
+      var minV = Math.min.apply(null, series.concat([-1000]));
+      var maxV = Math.max.apply(null, series.concat([2000]));
+      var span = Math.max(maxV - minV, 1);
+
+      function xOf(yr) { return padL + (yr / 20) * plotW; }
+      function yOf(val) { return padT + plotH - ((val - minV) / span) * plotH; }
+
+      var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, class: "fssr-svg-chart", role: "img", "aria-label": "20-Jahres-Amortisationskurve" });
+
+      // Grid + Y labels
+      var yTicks = [maxV, 0, minV];
+      for (var yi = 0; yi < yTicks.length; yi++) {
+        var tv = yTicks[yi];
+        var ty = yOf(tv);
+        svg.appendChild(svgEl("line", {
+          x1: padL, y1: ty.toFixed(1), x2: W - padR, y2: ty.toFixed(1),
+          stroke: tv === 0 ? "#111318" : "#DCDAD3",
+          "stroke-width": tv === 0 ? "1.4" : "1",
+          "stroke-dasharray": tv === 0 ? "" : "3 3"
+        }));
+        var kVal = Math.round(tv / 1000);
+        svg.appendChild(svgEl("text", {
+          x: padL - 6, y: (ty + 3.5).toFixed(1),
+          "text-anchor": "end", fill: "#4B5160", "font-size": "10", "font-family": "system-ui, sans-serif"
+        }, (kVal > 0 ? "+" : "") + kVal + "k"));
+      }
+
+      // X labels
+      var xTicks = [0, 5, 10, 15, 20];
+      for (var xi = 0; xi < xTicks.length; xi++) {
+        svg.appendChild(svgEl("text", {
+          x: xOf(xTicks[xi]).toFixed(1), y: H - 8,
+          "text-anchor": "middle", fill: "#4B5160", "font-size": "10", "font-family": "system-ui, sans-serif"
+        }, "J" + xTicks[xi]));
+      }
+
+      // Polyline
+      var pts = [];
+      for (var i = 0; i < series.length; i++) {
+        pts.push(xOf(i).toFixed(1) + "," + yOf(series[i]).toFixed(1));
+      }
+      var zeroY = yOf(0);
+      var areaPts = pts.slice();
+      areaPts.push(xOf(20).toFixed(1) + "," + zeroY.toFixed(1));
+      areaPts.push(xOf(0).toFixed(1) + "," + zeroY.toFixed(1));
+      svg.appendChild(svgEl("polygon", {
+        points: areaPts.join(" "),
+        fill: r.vorteil20 >= 0 ? "#15803D" : cfg.brand_primary,
+        opacity: "0.10"
+      }));
+      svg.appendChild(svgEl("polyline", {
+        points: pts.join(" "),
+        fill: "none",
+        stroke: cfg.brand_primary,
+        "stroke-width": "2.4",
+        "stroke-linejoin": "round"
+      }));
+
+      // Break-even marker
+      if (r.breakEvenYear !== null && r.breakEvenYear <= 20) {
+        var bx = xOf(r.breakEvenYear);
+        svg.appendChild(svgEl("circle", {
+          cx: bx.toFixed(1), cy: zeroY.toFixed(1), r: "5",
+          fill: "#15803D", stroke: "#FFFFFF", "stroke-width": "2"
+        }));
+      }
+
+      curveBox.appendChild(svg);
+    }
+
+    function renderMonthlyProfile(r) {
+      while (monthBox.firstChild) monthBox.removeChild(monthBox.firstChild);
+      var W = 520, H = 170, padL = 44, padR = 12, padT = 14, padB = 26;
+      var plotW = W - padL - padR, plotH = H - padT - padB;
+      var monthly = BFE_MONTH_WEIGHTS.map(function (w) { return r.produktion * w; });
+      var maxM = Math.max.apply(null, monthly.concat([100]));
+
+      var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, class: "fssr-svg-chart", role: "img", "aria-label": "12-Monats-Ertrags- und Eigenverbrauchsprofil" });
+      svg.appendChild(svgEl("line", { x1: padL, y1: padT + plotH, x2: W - padR, y2: padT + plotH, stroke: "#C2BFB6", "stroke-width": "1" }));
+      svg.appendChild(svgEl("text", { x: padL - 6, y: padT + 8, "text-anchor": "end", fill: "#4B5160", "font-size": "9.5", "font-family": "system-ui, sans-serif" }, fmtInt(maxM)));
+      svg.appendChild(svgEl("text", { x: padL - 6, y: padT + plotH, "text-anchor": "end", fill: "#4B5160", "font-size": "9.5", "font-family": "system-ui, sans-serif" }, "0"));
+
+      var step = plotW / 12;
+      var barW = Math.max(14, step * 0.62);
+      for (var m = 0; m < 12; m++) {
+        var tot = monthly[m];
+        var eig = tot * r.evq;
+        var totH = (tot / maxM) * plotH;
+        var eigH = (eig / maxM) * plotH;
+        var einspH = Math.max(0, totH - eigH);
+        var x = padL + m * step + (step - barW) / 2;
+        var yEinsp = padT + plotH - totH;
+        var yEig = padT + plotH - eigH;
+
+        if (einspH > 0.5) {
+          svg.appendChild(svgEl("rect", { x: x.toFixed(1), y: yEinsp.toFixed(1), width: barW.toFixed(1), height: einspH.toFixed(1), fill: "#B8B5AA", rx: "2" }));
+        }
+        if (eigH > 0.5) {
+          svg.appendChild(svgEl("rect", { x: x.toFixed(1), y: yEig.toFixed(1), width: barW.toFixed(1), height: eigH.toFixed(1), fill: cfg.brand_primary, rx: "2" }));
+        }
+        svg.appendChild(svgEl("text", {
+          x: (x + barW / 2).toFixed(1), y: H - 8,
+          "text-anchor": "middle", fill: "#4B5160", "font-size": "9.5", "font-family": "system-ui, sans-serif"
+        }, MONTH_LABELS[m]));
+      }
+      monthBox.appendChild(svg);
+    }
+
+    function renderSmartFollowups(r) {
+      // Preserve open state across live re-renders
+      var openMap = {};
+      var existing = faqList.querySelectorAll("details[data-faq-id]");
+      for (var ei = 0; ei < existing.length; ei++) {
+        if (existing[ei].open) openMap[existing[ei].getAttribute("data-faq-id")] = true;
+      }
+
+      var rNoSp = calculateSolar(cfg, Object.assign({}, state, { speicher: false }));
+      var rWithSp = calculateSolar(cfg, Object.assign({}, state, { speicher: true }));
+      var spExtraInv = Math.max(0, rWithSp.netto - rNoSp.netto);
+      var spExtraJahr = Math.max(0, rWithSp.nettoJahr - rNoSp.nettoJahr);
+      var spAmort = spExtraJahr > 0 ? fmtDec1(spExtraInv / spExtraJahr) + " Jahre" : "über 20 Jahre";
+
+      var taxLow = round100(r.netto * 0.15);
+      var taxHigh = round100(r.netto * 0.25);
+
+      var operatorName = (state.tarifInfo && state.tarifInfo.operator) ? state.tarifInfo.operator : "mein Netzbetreiber";
+      var dropImpact = Math.round(r.einsp * 0.02);
+
+      var bauartAnswer = state.bauart === "integriert"
+        ? "Bei einer Indach-Anlage (integriert) genügt auf den meisten Schweizer Dächern ausserhalb von Ortsbild- und Denkmalschutzzonen das vereinfachte Meldeverfahren nach Raumplanungsgesetz (RPG Art. 18a), da die Module sauber bündig in die Dachhaut integriert sind."
+        : "Bei einer sorgfältig angepassten Aufdach-Anlage (angebaut) gilt in der Schweiz nach RPG Art. 18a in der Regel die bewilligungsfreie Meldepflicht bei der Gemeinde (ausgenommen geschützte Kultur- und Naturdenkmäler).";
+
+      var chips = [
+        {
+          id: "speicher",
+          q: "Lohnt sich ein Speicher bei meinen " + fmtDec1(r.kwp) + " kWp?",
+          a: "Ein " + state.speicherKwh + "-kWh-Speicher kostet rund CHF " + fmtInt(spExtraInv) + " zusätzlich und steigert Ihren Eigenverbrauch auf ca. " + Math.round(rWithSp.evq * 100) + " %. Das bringt rund CHF " + fmtInt(spExtraJahr) + " zusätzliche Ersparnis pro Jahr (rechnerische Speicher-Amortisation ca. " + spAmort + ")."
+        },
+        {
+          id: "steuern",
+          q: "Wie viel Steuern kann ich in der Schweiz abziehen?",
+          a: "Bei bestehenden Liegenschaften gelten Solaranlagen in fast allen Kantonen als Energiespar- und Unterhaltsinvestition. Als grobe Richtspanne (15 bis 25 % je nach Grenzsteuersatz) entspricht dies bei CHF " + fmtInt(r.netto) + " Nettoinvestition rund CHF " + fmtInt(taxLow) + " bis CHF " + fmtInt(taxHigh) + " Steuerersparnis. Die genaue Höhe hängt von Ihrem Kanton und Einkommen ab."
+        },
+        {
+          id: "bewilligung",
+          q: "Brauche ich für mein Dach eine Baubewilligung?",
+          a: bauartAnswer
+        },
+        {
+          id: "verguetung",
+          q: "Was, wenn " + operatorName + " die Vergütung senkt?",
+          a: "Sinkt die Rückspeisevergütung um 2 Rp./kWh, reduziert sich Ihr Jahresertrag bei " + fmtInt(r.einsp) + " kWh Einspeisung um lediglich CHF " + fmtInt(dropImpact) + " pro Jahr. Ihr hoher Eigenverbrauch (" + Math.round(r.evq * 100) + " %) schützt die Rendite, da selbst genutzter Strom den deutlich höheren Bezugstarif von " + fmtRp(r.strompreis) + " Rp./kWh ersetzt."
+        }
+      ];
+
+      while (faqList.firstChild) faqList.removeChild(faqList.firstChild);
+      for (var ci = 0; ci < chips.length; ci++) {
+        var d = el("details", "fssr-faq-chip");
+        d.setAttribute("data-faq-id", chips[ci].id);
+        if (openMap[chips[ci].id]) d.open = true;
+        var sum = document.createElement("summary");
+        sum.appendChild(el("span", "", chips[ci].q));
+        sum.appendChild(iconChevron());
+        d.appendChild(sum);
+        d.appendChild(el("p", "fssr-faq-answer", chips[ci].a));
+        d.addEventListener("toggle", function () { notifyEmbedHeight(); });
+        faqList.appendChild(d);
       }
     }
 
@@ -2005,9 +2329,107 @@
       notifyEmbedHeight();
     });
 
+    // Hebel 4: Share-URL bauen (strikt ohne PII!) & kopieren
+    function buildShareUrl() {
+      var u = new URL(window.location.href);
+      var p = u.searchParams;
+      p.set("s_kwp", fmtDec1(state.kwp));
+      p.set("s_bau", state.bauart);
+      p.set("s_sp", state.speicher ? "1" : "0");
+      p.set("s_kwh", String(state.speicherKwh));
+      p.set("s_wb", state.wallbox ? "1" : "0");
+      p.set("s_wp", state.wp ? "1" : "0");
+      p.set("s_ver", String(Math.round(state.verbrauch)));
+      p.set("s_sz", String(state.szenario));
+      if (Number.isFinite(state.lat) && Number.isFinite(state.lon)) {
+        p.set("s_lat", state.lat.toFixed(5));
+        p.set("s_lon", state.lon.toFixed(5));
+        if (state.adresse) p.set("s_adr", state.adresse.slice(0, 120));
+      } else {
+        p.delete("s_lat"); p.delete("s_lon"); p.delete("s_adr");
+      }
+      return u.toString();
+    }
+
+    var shareResetTimer = null;
+    shareBtn.addEventListener("click", function () {
+      var urlStr = buildShareUrl();
+      shareBtn.setAttribute("data-fssr-last-share-url", urlStr);
+      function markCopied() {
+        shareBtnTxt.textContent = "Link kopiert";
+        clearTimeout(shareResetTimer);
+        shareResetTimer = setTimeout(function () { shareBtnTxt.textContent = "Konfiguration teilen"; }, 2500);
+      }
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(urlStr).then(markCopied).catch(function () {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = urlStr;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          } catch (e) {}
+          markCopied();
+        });
+      } else {
+        try {
+          var ta2 = document.createElement("textarea");
+          ta2.value = urlStr;
+          ta2.style.position = "fixed";
+          ta2.style.opacity = "0";
+          document.body.appendChild(ta2);
+          ta2.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta2);
+        } catch (e) {}
+        markCopied();
+      }
+    });
+
+    // URL-Konfiguration wiederherstellen (falls via Share-Link geoeffnet)
+    function restoreFromUrlParams() {
+      var sp = new URLSearchParams(window.location.search || "");
+      if (sp.has("s_kwp")) {
+        state.kwp = clamp(sp.get("s_kwp"), cfg.min_kwp, 500, cfg.start_kwp);
+        state.variante = "eigen";
+      }
+      if (sp.get("s_bau") === "integriert" || sp.get("s_bau") === "angebaut") {
+        state.bauart = sp.get("s_bau");
+      }
+      if (sp.has("s_sp")) state.speicher = sp.get("s_sp") === "1";
+      if (sp.has("s_kwh")) state.speicherKwh = clamp(sp.get("s_kwh"), 5, 30, 10);
+      if (sp.has("s_wb")) state.wallbox = sp.get("s_wb") === "1";
+      if (sp.has("s_wp")) state.wp = sp.get("s_wp") === "1";
+      if (sp.has("s_ver")) {
+        state.verbrauchModus = "hand";
+        state.verbrauch = clamp(sp.get("s_ver"), 500, 100000, 3500);
+        manInput.value = String(Math.round(state.verbrauch));
+        tabManual.classList.add("is-active");
+        tabCalc.classList.remove("is-active");
+        paneManual.hidden = false;
+        paneCalc.hidden = true;
+      }
+      if (sp.has("s_sz")) {
+        var sv = Number(sp.get("s_sz"));
+        if (sv === 0 || sv === 0.02 || sv === 0.04) state.szenario = sv;
+      }
+      var sLat = Number(sp.get("s_lat"));
+      var sLon = Number(sp.get("s_lon"));
+      var sAdr = String(sp.get("s_adr") || "").trim().slice(0, 120);
+      if (Number.isFinite(sLat) && Number.isFinite(sLon) && sLat >= 45.8 && sLat <= 47.9 && sLon >= 5.9 && sLon <= 10.6) {
+        addrInput.value = sAdr || (sLat.toFixed(4) + ", " + sLon.toFixed(4));
+        clearBtn.hidden = false;
+        loadAddressData(sLon, sLat, addrInput.value);
+      }
+    }
+
     // Initial render
     renderAppliances();
     computeConsumption();
+    restoreFromUrlParams();
     markFactChanged();
     renderAllDynamic();
     renderLeadForm();

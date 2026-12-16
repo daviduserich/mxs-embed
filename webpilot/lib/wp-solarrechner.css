@@ -973,3 +973,126 @@
 [hidden] {
   display: none !important;
 }
+
+/* === 4 Pareto-Wow-Hebel (Charts, Szenario, Folgefragen, Share-Link) === */
+.fssr-chart-card {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--fssr-border);
+}
+
+.fssr-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.fssr-scenario-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 440px) {
+  .fssr-scenario-bar {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fssr-scenario-btn {
+  min-height: 36px;
+  padding: 6px 8px;
+  border-radius: var(--fssr-radius-sm);
+  border: 1px solid var(--fssr-border-strong);
+  background: var(--fssr-surface-alt);
+  color: var(--fssr-text-muted);
+  font-family: var(--fssr-font-head);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+
+.fssr-scenario-btn.is-active {
+  background: var(--fssr-dark);
+  border-color: var(--fssr-dark);
+  color: #FFFFFF;
+}
+
+.fssr-svg-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--fssr-bg);
+  border: 1px solid var(--fssr-border);
+  border-radius: var(--fssr-radius-sm);
+}
+
+.fssr-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--fssr-text-muted);
+}
+
+.fssr-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.fssr-faq-chip {
+  border: 1px solid var(--fssr-border);
+  border-radius: var(--fssr-radius-md);
+  background: var(--fssr-bg);
+  padding: 10px 12px;
+}
+
+.fssr-faq-chip[open] {
+  border-color: var(--fssr-border-strong);
+  background: #FFFFFF;
+}
+
+.fssr-faq-chip summary {
+  cursor: pointer;
+  font-family: var(--fssr-font-head);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fssr-dark);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fssr-faq-chip summary::-webkit-details-marker {
+  display: none;
+}
+
+.fssr-faq-answer {
+  margin: 8px 0 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--fssr-text-muted);
+}
+
+.fssr-share-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--fssr-border);
+}

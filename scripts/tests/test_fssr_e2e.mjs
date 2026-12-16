@@ -117,6 +117,31 @@ async function runViewport(browser, name, viewport) {
     fullPage: true
   });
 
+  // PARETO HEBEL 1–4 VERIFICATION (SVG Charts, Szenario-Pills, Kluge Folgefragen, Share-Link ohne PII)
+  const curveSvgCount = await page.locator('#fssr-curve-svg-wrap svg polyline').count();
+  const monthBarsCount = await page.locator('#fssr-month-svg-wrap svg rect').count();
+  assert(curveSvgCount === 1, `[${name}] Expected 20y curve SVG polyline`);
+  assert(monthBarsCount >= 12, `[${name}] Expected >= 12 monthly SVG bars, got ${monthBarsCount}`);
+
+  // Scenario pill switch (+4 %/J.) updates 20y advantage live
+  const advBefore = await page.locator('#fssr-kpi-vorteil').textContent();
+  await page.locator('[data-fssr-scenario="0.04"]').click();
+  const advAfter = await page.locator('#fssr-kpi-vorteil').textContent();
+  assert(advBefore !== advAfter, `[${name}] Scenario switch did not update 20y advantage`);
+  await page.locator('[data-fssr-scenario="0.02"]').click();
+
+  // Open smart follow-up chip #1 (Speicher) & verify live values
+  const faqFirst = page.locator('#fssr-faq-list details[data-faq-id="speicher"]');
+  await faqFirst.locator('summary').click();
+  const faqAnswer = await faqFirst.locator('.fssr-faq-answer').textContent();
+  assert(faqAnswer && faqAnswer.includes('CHF') && faqAnswer.includes('%'), `[${name}] Smart FAQ missing live CHF/%`);
+
+  // Share button generates non-PII URL & shows Link kopiert
+  await page.locator('#fssr-share-btn').click();
+  const shareUrl = await page.locator('#fssr-share-btn').getAttribute('data-fssr-last-share-url');
+  assert(shareUrl && shareUrl.includes('s_kwp=') && shareUrl.includes('s_sz='), `[${name}] Share URL missing config params`);
+  assert(!shareUrl.includes('beatrice') && !shareUrl.includes('email'), `[${name}] Share URL leaked PII`);
+
   // Toggle Stromspeicher + Wallbox ON
   await page.locator('#fssr-comp-opts .fssr-opt').nth(0).click();
   await page.locator('#fssr-comp-opts .fssr-opt').nth(1).click();
