@@ -47,7 +47,7 @@
     { key: "wpheizung", title: "Wärmepumpenheizung", desc: "rund 5'000 kWh im Jahr", kwh: 5000 },
     { key: "eheizung", title: "Elektroheizung", desc: "rund 14'000 kWh im Jahr", kwh: 14000 },
     { key: "boiler", title: "Elektroboiler", desc: "rund 900 kWh je Person", kwh: 0 },
-    { key: "eauto", title: "Elektroauto", desc: "nach Ihrer Jahresfahrleistung", kwh: 0 },
+    { key: "eauto", title: "Elektroauto", desc: "nach Ihrer Jahresfahrleistung (nach Auswahl einstellbar)", kwh: 0 },
     { key: "whirl", title: "Whirlpool im Freien", desc: "rund 4'000 kWh im Jahr", kwh: 4000 },
     { key: "sauna", title: "Sauna", desc: "rund 500 kWh im Jahr", kwh: 500 }
   ];
@@ -61,6 +61,45 @@
     { rate: 0.02, label: "Realistisch (+2 %/J.)" },
     { rate: 0.04, label: "Preissprung (+4 %/J.)" }
   ];
+
+  var CANTON_NAMES = {
+    AG: "Aargau",
+    AI: "Appenzell Innerrhoden",
+    AR: "Appenzell Ausserrhoden",
+    BE: "Bern",
+    BL: "Basel-Landschaft",
+    BS: "Basel-Stadt",
+    FR: "Freiburg",
+    GE: "Genf",
+    GL: "Glarus",
+    GR: "Graubünden",
+    JU: "Jura",
+    LU: "Luzern",
+    NE: "Neuenburg",
+    NW: "Nidwalden",
+    OW: "Obwalden",
+    SG: "St. Gallen",
+    SH: "Schaffhausen",
+    SO: "Solothurn",
+    SZ: "Schwyz",
+    TG: "Thurgau",
+    TI: "Tessin",
+    UR: "Uri",
+    VD: "Waadt",
+    VS: "Wallis",
+    ZG: "Zug",
+    ZH: "Zürich"
+  };
+  var CANTON_LOW_TAX = { ZG: true, SZ: true, NW: true, OW: true, AI: true, AR: true };
+  var CANTON_HIGH_TAX = { BS: true, GE: true, VD: true, NE: true, JU: true };
+
+  function getCantonTaxBand(code) {
+    var c = String(code || "").trim().toUpperCase();
+    var name = CANTON_NAMES[c] || "";
+    if (CANTON_LOW_TAX[c]) return { name: name, low: 0.10, high: 0.18, label: "10 bis 18 %" };
+    if (CANTON_HIGH_TAX[c]) return { name: name, low: 0.20, high: 0.30, label: "20 bis 30 %" };
+    return { name: name, low: 0.15, high: 0.25, label: "15 bis 25 %" };
+  }
 
   var CLASS_COLORS = {
     1: "#DC2626",
@@ -399,6 +438,7 @@
         source: "fallback",
         operator: "",
         municipality: "",
+        canton: "",
         year: null,
         strompreis_chf: cfg.strompreis_fallback,
         multiple_operators: false
@@ -571,7 +611,25 @@
       item.appendChild(document.createTextNode(legendDefs[li].text));
       mapLegend.appendChild(item);
     }
+    var mapLegendHead = el(
+      "div",
+      "fssr-hint",
+      "Sonneneignung pro Dachfläche (je grüner, desto mehr Sonne trifft im Jahr aufs Dach):"
+    );
+    mapLegendHead.style.marginTop = "10px";
+    mapLegendHead.style.marginBottom = "4px";
+    mapLegendHead.style.color = "var(--fssr-dark)";
+    mapLegendHead.style.fontWeight = "600";
+    mapPanel.appendChild(mapLegendHead);
+    mapLegend.style.marginTop = "2px";
     mapPanel.appendChild(mapLegend);
+    var mapLegendTip = el(
+      "div",
+      "fssr-hint",
+      "Tipp: Klicken Sie auf eine Dachfläche in der Karte, um sie ein- oder abzuwählen."
+    );
+    mapLegendTip.style.marginTop = "6px";
+    mapPanel.appendChild(mapLegendTip);
 
     var roofStatusBox = el("div");
     roofStatusBox.id = "fssr-roof-status";
@@ -720,14 +778,14 @@
 
     // 3B: Anlagengrösse & Bauart
     var sizeWrap = el("div", "fssr-field-group");
-    sizeWrap.appendChild(el("div", "fssr-label", "Anlagengrösse & Montageart"));
+    sizeWrap.appendChild(el("div", "fssr-label", "Anlagengrösse wählen"));
     var sizeOptGrid = el("div", "fssr-opt-grid");
     sizeOptGrid.id = "fssr-size-opts";
     sizeWrap.appendChild(sizeOptGrid);
 
     var kwpControl = el("div", "fssr-field-group");
     var kwpHead = el("div", "fssr-slider-head");
-    var kwpLbl = el("label", "fssr-label", "Leistung der Solaranlage (kWp)");
+    var kwpLbl = el("label", "fssr-label", "Grösse frei anpassen (optional)");
     kwpLbl.setAttribute("for", "fssr-kwp-input");
     kwpHead.appendChild(kwpLbl);
     var kwpNumInput = el("input", "fssr-input fssr-num fssr-num-inline");
@@ -738,6 +796,14 @@
     kwpNumInput.max = "500";
     kwpHead.appendChild(kwpNumInput);
     kwpControl.appendChild(kwpHead);
+    var kwpSubHint = el(
+      "div",
+      "fssr-hint",
+      "Ziehen Sie nur, wenn Sie eine eigene Anlagengrösse vergleichen möchten."
+    );
+    kwpSubHint.style.marginTop = "2px";
+    kwpSubHint.style.marginBottom = "6px";
+    kwpControl.appendChild(kwpSubHint);
 
     var kwpRange = el("input", "fssr-range");
     kwpRange.id = "fssr-kwp-range";
@@ -772,7 +838,15 @@
 
     // 3C: Optionale Komponenten
     var compWrap = el("div", "fssr-field-group");
-    compWrap.appendChild(el("div", "fssr-label", "Optionale Komponenten"));
+    compWrap.appendChild(el("div", "fssr-label", "Zusatz-Optionen (freiwillig anklicken)"));
+    var compSubHint = el(
+      "div",
+      "fssr-hint",
+      "Tippen Sie bei Bedarf Extras an – Preis und Eigenverbrauch passen sich sofort an."
+    );
+    compSubHint.style.marginTop = "2px";
+    compSubHint.style.marginBottom = "8px";
+    compWrap.appendChild(compSubHint);
     var compGrid = el("div", "fssr-comp-grid");
     compGrid.id = "fssr-comp-opts";
     compWrap.appendChild(compGrid);
@@ -850,6 +924,13 @@
     var assumpTable = el("table", "fssr-assump-table fssr-num");
     assumpTable.id = "fssr-assump-table";
     assumpDetails.appendChild(assumpTable);
+    var assumpNote = el(
+      "p",
+      "fssr-hint",
+      "Richtwerte für Solaranlage, Haushaltsverbrauch und Zusatz-Optionen basieren auf Schweizer Branchen-Referenzwerten (EnergieSchweiz, Swissolar, BFE) und dienen als unverbindliche Erstorientierung. Ihr Fachbetrieb erstellt daraus Ihre verbindliche Offerte."
+    );
+    assumpNote.style.marginTop = "10px";
+    assumpDetails.appendChild(assumpNote);
     // Hebel 1: Interaktive 20-Jahres-Amortisationskurve + Szenario-Pills
     var curveSec = el("div", "fssr-chart-card");
     curveSec.id = "fssr-curve-card";
@@ -1050,8 +1131,17 @@
       markMin.textContent = fmtDec1(cfg.min_kwp) + " kWp";
       markMid.textContent = fmtDec1((cfg.min_kwp + maxSlider) / 2) + " kWp";
       markMax.textContent = fmtDec1(maxSlider) + " kWp";
+      var approxModules = Math.max(1, Math.round(state.kwp / 0.435));
+      var approxM2 = Math.max(1, Math.round(state.kwp / CONST.kwpProM2));
       kwpHint.textContent =
-        "rund " + fmtInt(state.kwp * state.spezErtrag) + " kWh im Jahr · ca. " + fmtInt(state.kwp / CONST.kwpProM2) + " m² Modulfläche";
+        fmtDec1(state.kwp) +
+        " kWp ≈ ca. " +
+        fmtInt(approxModules) +
+        " Solarmodule · ca. " +
+        fmtInt(approxM2) +
+        " m² Dachfläche · rund " +
+        fmtInt(state.kwp * state.spezErtrag) +
+        " kWh/Jahr";
 
       while (sizeOptGrid.firstChild) sizeOptGrid.removeChild(sizeOptGrid.firstChild);
       var passKwp = recommendedKwp();
@@ -1059,8 +1149,8 @@
 
       sizeOptGrid.appendChild(
         makeOptionCard(
-          "Auf Ihren Verbrauch",
-          "Deckt rund das 1.5-Fache Ihres Bedarfs",
+          "Passend für Ihren Haushalt",
+          "Deckt Ihren eigenen Strombedarf ab, kleinere Investition",
           fmtDec1(passKwp) + " kWp · " + fmtInt(passKwp * state.spezErtrag) + " kWh/Jahr",
           state.variante === "passend",
           function () {
@@ -1073,8 +1163,8 @@
       );
       sizeOptGrid.appendChild(
         makeOptionCard(
-          "Dach voll nutzen",
-          "Beste Wirtschaftlichkeit je kWp",
+          "Ganzes Dach nutzen (Empfohlen)",
+          "Bester Preis pro kWp und höchster Gewinn über 20 Jahre",
           fmtDec1(vollKwp) + " kWp · " + fmtInt(vollKwp * state.spezErtrag) + " kWh/Jahr",
           state.variante === "voll",
           function () {
@@ -1089,9 +1179,9 @@
       while (bauartGrid.firstChild) bauartGrid.removeChild(bauartGrid.firstChild);
       bauartGrid.appendChild(
         makeOptionCard(
-          "Aufdach (angebaut)",
-          "Bewährte Montage auf bestehender Eindeckung",
-          "EIV " + fmtInt(cfg.eiv_bis30_angebaut) + " CHF/kWp",
+          "Auf das bestehende Dach (Aufdach)",
+          "Günstigste Lösung auf bestehender Eindeckung",
+          "Bundesförderung CHF " + fmtInt(cfg.eiv_bis30_angebaut) + ".– pro kWp",
           state.bauart === "angebaut",
           function () {
             state.bauart = "angebaut";
@@ -1102,9 +1192,9 @@
       );
       bauartGrid.appendChild(
         makeOptionCard(
-          "Indach (integriert)",
-          "Ästhetische Integration als Dacheindeckung",
-          "EIV " + fmtInt(cfg.eiv_bis30_integriert) + " CHF/kWp",
+          "In die Dachhaut integriert (Indach)",
+          "Bündige Optik bei Dachsanierung oder Neubau",
+          "Bundesförderung CHF " + fmtInt(cfg.eiv_bis30_integriert) + ".– pro kWp",
           state.bauart === "integriert",
           function () {
             state.bauart = "integriert";
@@ -1121,7 +1211,7 @@
         makeOptionCard(
           "Stromspeicher",
           "Solarstrom auch am Abend nutzen",
-          "CHF " + fmtInt(state.speicherKwh * cfg.speicher_pro_kwh_chf) + " (" + state.speicherKwh + " kWh)",
+          "+ CHF " + fmtInt(state.speicherKwh * cfg.speicher_pro_kwh_chf) + ".– (" + state.speicherKwh + " kWh)",
           state.speicher,
           function () {
             state.speicher = !state.speicher;
@@ -1134,7 +1224,7 @@
         makeOptionCard(
           "Wallbox 11 kW",
           "Elektroauto mit eigenem Strom laden",
-          "CHF " + fmtInt(cfg.wallbox_chf),
+          "+ CHF " + fmtInt(cfg.wallbox_chf) + ".–",
           state.wallbox,
           function () {
             state.wallbox = !state.wallbox;
@@ -1147,7 +1237,7 @@
         makeOptionCard(
           "Wärmepumpe",
           "Heizen mit eigenem Solarstrom",
-          "CHF " + fmtInt(cfg.wp_chf),
+          "+ CHF " + fmtInt(cfg.wp_chf) + ".–",
           state.wp,
           function () {
             state.wp = !state.wp;
@@ -1385,8 +1475,9 @@
       var spExtraJahr = Math.max(0, rWithSp.nettoJahr - rNoSp.nettoJahr);
       var spAmort = spExtraJahr > 0 ? fmtDec1(spExtraInv / spExtraJahr) + " Jahre" : "über 20 Jahre";
 
-      var taxLow = round100(r.netto * 0.15);
-      var taxHigh = round100(r.netto * 0.25);
+      var taxBand = getCantonTaxBand(state.tarifInfo && state.tarifInfo.canton);
+      var taxLow = round100(r.netto * taxBand.low);
+      var taxHigh = round100(r.netto * taxBand.high);
 
       var operatorName = (state.tarifInfo && state.tarifInfo.operator) ? state.tarifInfo.operator : "mein Netzbetreiber";
       var dropImpact = Math.round(r.einsp * 0.02);
@@ -1403,8 +1494,21 @@
         },
         {
           id: "steuern",
-          q: "Wie viel Steuern kann ich in der Schweiz abziehen?",
-          a: "Bei bestehenden Liegenschaften gelten Solaranlagen in fast allen Kantonen als Energiespar- und Unterhaltsinvestition. Als grobe Richtspanne (15 bis 25 % je nach Grenzsteuersatz) entspricht dies bei CHF " + fmtInt(r.netto) + " Nettoinvestition rund CHF " + fmtInt(taxLow) + " bis CHF " + fmtInt(taxHigh) + " Steuerersparnis. Die genaue Höhe hängt von Ihrem Kanton und Einkommen ab."
+          q: taxBand.name
+            ? "Wie viel Steuern kann ich im Kanton " + taxBand.name + " abziehen?"
+            : "Wie viel Steuern kann ich in der Schweiz abziehen?",
+          a: (taxBand.name
+            ? "Im Kanton " + taxBand.name + " können Solaranlagen auf bestehenden Liegenschaften"
+            : "In allen Schweizer Kantonen können Solaranlagen auf bestehenden Liegenschaften") +
+            " als Energiespar- und Unterhaltsinvestition vom steuerbaren Einkommen abgezogen werden. Als grobe Richtspanne (" +
+            taxBand.label +
+            " je nach persönlichem Grenzsteuersatz und Einkommen) entspricht dies bei CHF " +
+            fmtInt(r.netto) +
+            " Nettoinvestition rund CHF " +
+            fmtInt(taxLow) +
+            " bis CHF " +
+            fmtInt(taxHigh) +
+            " Steuerersparnis."
         },
         {
           id: "bewilligung",
@@ -1956,6 +2060,7 @@
         source: "fallback",
         operator: "",
         municipality: "",
+        canton: "",
         year: null,
         strompreis_chf: cfg.strompreis_fallback,
         multiple_operators: false
@@ -1983,6 +2088,7 @@
               source: "elcom_lindas",
               operator: String(j.operator || ""),
               municipality: String(j.municipality || ""),
+              canton: String(j.canton || "").trim().toUpperCase(),
               year: j.period || j.year || null,
               strompreis_chf: clamp(j.strompreis_chf, 0.05, 1.50, cfg.strompreis_fallback),
               multiple_operators: Boolean(j.multiple_operators)
@@ -1990,6 +2096,8 @@
             if (!state.tarifManualOverride) {
               state.strompreisChf = state.tarifInfo.strompreis_chf;
             }
+          } else if (j && j.canton) {
+            state.tarifInfo.canton = String(j.canton || "").trim().toUpperCase();
           }
           markFactChanged();
           renderAllDynamic();
@@ -2155,6 +2263,7 @@
         source: "fallback",
         operator: "",
         municipality: "",
+        canton: "",
         year: null,
         strompreis_chf: cfg.strompreis_fallback,
         multiple_operators: false
