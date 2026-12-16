@@ -2034,6 +2034,69 @@
       color: #d99b43;
       opacity: 0.85;
     }
+    .wp-sso-badge-fssr {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.64);
+      white-space: nowrap;
+    }
+    .wp-sso-badge-fssr svg.lucide {
+      width: 11px;
+      height: 11px;
+      color: #f0852d;
+      opacity: 0.85;
+    }
+    .wp-fssr-modal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 10px;
+    }
+    .wp-fssr-modal-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .wp-fssr-modal-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      line-height: 1.3;
+    }
+    .wp-fssr-modal-textarea {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 62px;
+      padding: 7px 9px;
+      border-radius: 4px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #f8fafc;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+    .wp-fssr-modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 600px) {
+      .wp-fssr-modal-grid {
+        grid-template-columns: 1fr;
+      }
+      .wp-fssr-modal-actions > button {
+        width: 100%;
+      }
+    }
     .wp-own-live-list.is-list {
       display: flex;
       flex-direction: column;
@@ -6663,6 +6726,52 @@
         return b;
       }
 
+      function createLucideSunSvg() {
+        return createSvgIcon('<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>');
+      }
+
+      function wpBuildFssrBadge() {
+        var b = document.createElement("span");
+        b.className = "wp-sso-badge-fssr";
+        b.appendChild(createLucideSunSvg());
+        var lbl = document.createElement("span");
+        lbl.textContent = "Solarrechner";
+        b.appendChild(lbl);
+        return b;
+      }
+
+      function wpBuildFssrEmbedSnippet(slug) {
+        var cleanSlug = String(slug || "").trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
+        var iframeId = "fssr-frame-" + cleanSlug;
+        var baseUrl = "https://vorschau.fastsite.ch/fssr/" + cleanSlug + "?embed=1";
+        return [
+          '<!-- FastSite Solarrechner (FSSR) Stand-alone Embed -->',
+          '<iframe id="' + iframeId + '" src="' + baseUrl + '" title="Solarrechner" style="width:100%;min-height:760px;border:0;display:block;overflow:hidden;" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>',
+          '<script>',
+          '(function () {',
+          '  var frame = document.getElementById("' + iframeId + '");',
+          '  if (!frame) return;',
+          '  try {',
+          '    var srcUrl = new URL(frame.src);',
+          '    var curParams = new URLSearchParams(window.location.search);',
+          '    ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid"].forEach(function (k) {',
+          '      var v = curParams.get(k);',
+          '      if (v) srcUrl.searchParams.set(k, v);',
+          '    });',
+          '    if (srcUrl.toString() !== frame.src) frame.src = srcUrl.toString();',
+          '  } catch (_) {}',
+          '  window.addEventListener("message", function (e) {',
+          "    if (e.origin !== 'https://vorschau.fastsite.ch' || !e.data || e.data.type !== 'fastsite:fssr:resize') return;",
+          '    var h = Number(e.data.height);',
+          '    if (Number.isFinite(h) && h >= 400 && h <= 4500) {',
+          '      frame.style.height = Math.ceil(h) + "px";',
+          '    }',
+          '  });',
+          '})();',
+          '</scr' + 'ipt>'
+        ].join("\n");
+      }
+
       function wpGetSiteLiveUrl(site) {
         if (!site) return "about:blank";
         if (site.live_url) return wpSafeExternalUrl(site.live_url);
@@ -7496,6 +7605,9 @@
           if (resolvedSite.google_reviews_enabled === true) {
             metaRow.appendChild(wpBuildGoogleReviewsBadge());
           }
+          if (resolvedSite.fssr_enabled === true) {
+            metaRow.appendChild(wpBuildFssrBadge());
+          }
           var fReviewBadge = wpBuildReviewPinsBadge(resolvedSite);
           if (fReviewBadge) metaRow.appendChild(fReviewBadge);
           if (resolvedSite.review_pins_enabled === true) {
@@ -8238,6 +8350,7 @@
             it.site && it.site.live_label,
             it.site && it.site.variant_note,
             (it.site && it.site.google_reviews_enabled === true) ? "google-bewertungen google reviews" : null,
+            (it.site && it.site.fssr_enabled === true) ? "solarrechner fssr photovoltaik" : null,
             it.baseSlug,
             it.job && it.job.company_name,
             it.job && it.job.city,
@@ -8437,6 +8550,9 @@
           meta.appendChild(pill);
           if (site.google_reviews_enabled === true) {
             meta.appendChild(wpBuildGoogleReviewsBadge());
+          }
+          if (site.fssr_enabled === true) {
+            meta.appendChild(wpBuildFssrBadge());
           }
           var cReviewBadge = wpBuildReviewPinsBadge(site);
           if (cReviewBadge) meta.appendChild(cReviewBadge);
@@ -8799,6 +8915,11 @@
         reviewsWrap.style.cssText = "display:none;padding:12px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);flex-direction:column;gap:10px;";
         modal.appendChild(reviewsWrap);
 
+        var fssrWrap = document.createElement("div");
+        fssrWrap.id = "wpTeamFssrWrap";
+        fssrWrap.style.cssText = "display:none;padding:12px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);flex-direction:column;gap:10px;";
+        modal.appendChild(fssrWrap);
+
         var reviewPinsWrap = document.createElement("div");
         reviewPinsWrap.id = "wpTeamReviewPinsWrap";
         reviewPinsWrap.style.cssText = "display:none;padding:12px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);flex-direction:column;gap:10px;";
@@ -9127,6 +9248,7 @@
         var roleSel = document.getElementById("wpTeamInviteRole");
         var modeWrap = document.getElementById("wpTeamModeWrap");
         var reviewsWrap = document.getElementById("wpTeamReviewsWrap");
+        var fssrWrap = document.getElementById("wpTeamFssrWrap");
         var reviewPinsWrap = document.getElementById("wpTeamReviewPinsWrap");
         var staffVisWrap = document.getElementById("wpTeamStaffVisWrap");
         var statusBox = document.getElementById("wpTeamStatus");
@@ -9143,6 +9265,10 @@
         if (reviewsWrap) {
           reviewsWrap.style.display = "none";
           reviewsWrap.textContent = "";
+        }
+        if (fssrWrap) {
+          fssrWrap.style.display = "none";
+          fssrWrap.textContent = "";
         }
         if (reviewPinsWrap) {
           reviewPinsWrap.style.display = "none";
@@ -9332,6 +9458,218 @@
           reviewsWrap.appendChild(rHead);
           reviewsWrap.appendChild(rToggleLabel);
           reviewsWrap.appendChild(rControls);
+        }
+
+        if (fssrWrap && wpTeamModalState.scope === "site" && d.can_change_site_mode) {
+          fssrWrap.textContent = "";
+          fssrWrap.style.display = "flex";
+
+          var fHead = document.createElement("div");
+          fHead.className = "wp-gr-modal-head";
+          var fTitle = document.createElement("span");
+          fTitle.className = "wp-gr-modal-title";
+          fTitle.appendChild(createLucideSunSvg());
+          fTitle.appendChild(document.createTextNode("FastSite Solarrechner (FSSR)"));
+          var fUpdated = document.createElement("span");
+          fUpdated.id = "wpFssrUpdatedLabel";
+          fUpdated.style.cssText = "font-size:12px;color:#94a3b8;";
+          fUpdated.textContent = d.site_fssr_updated_at ? formatReviewsCacheDate(d.site_fssr_updated_at) : "Standardwerte aktiv";
+          fHead.appendChild(fTitle);
+          fHead.appendChild(fUpdated);
+
+          var fToggleLabel = document.createElement("label");
+          fToggleLabel.className = "wp-gr-modal-toggle";
+          var fssrChk = document.createElement("input");
+          fssrChk.type = "checkbox";
+          fssrChk.id = "wpFssrEnabledInput";
+          fssrChk.checked = Boolean(d.site_fssr_enabled);
+          fToggleLabel.appendChild(fssrChk);
+          fToggleLabel.appendChild(document.createTextNode("FastSite Solarrechner (FSSR) aktiv"));
+
+          var fOrigWrap = document.createElement("div");
+          fOrigWrap.className = "wp-fssr-modal-field";
+          var fOrigLabel = document.createElement("label");
+          fOrigLabel.className = "wp-fssr-modal-label";
+          fOrigLabel.htmlFor = "wpFssrOriginsInput";
+          fOrigLabel.textContent = "Erlaubte Embed-Domains (optional, https:// pro Zeile oder Komma; leer = nur vorschau.fastsite.ch)";
+          var fOrigInput = document.createElement("textarea");
+          fOrigInput.id = "wpFssrOriginsInput";
+          fOrigInput.className = "wp-fssr-modal-textarea";
+          fOrigInput.placeholder = "https://www.kunden-domain.ch";
+          fOrigInput.value = Array.isArray(d.site_fssr_allowed_embed_origins) ? d.site_fssr_allowed_embed_origins.join("\n") : "";
+          fOrigWrap.appendChild(fOrigLabel);
+          fOrigWrap.appendChild(fOrigInput);
+
+          var fCfg = (d.site_fssr_config && typeof d.site_fssr_config === "object") ? d.site_fssr_config : {};
+          var fAdminFields = [
+            { key: "wp_foerderung_chf", label: "WP-Förderung (CHF)", type: "number", min: 0, max: 30000, step: 100, def: 6000 },
+            { key: "min_kwp", label: "Min. Leistung (kWp)", type: "number", min: 2, max: 30, step: 0.5, def: 4 },
+            { key: "start_kwp", label: "Startwert (kWp)", type: "number", min: 3, max: 50, step: 0.5, def: 10 },
+            { key: "brand_primary", label: "Primärfarbe (#RRGGBB)", type: "text", def: "#C81E1E" },
+            { key: "brand_dark", label: "Dunkelfarbe (#RRGGBB)", type: "text", def: "#111318" }
+          ];
+          var fGrid = document.createElement("div");
+          fGrid.className = "wp-fssr-modal-grid";
+          var fFieldInputs = {};
+          fAdminFields.forEach(function (fld) {
+            var fw = document.createElement("div");
+            fw.className = "wp-fssr-modal-field";
+            var fl = document.createElement("label");
+            fl.className = "wp-fssr-modal-label";
+            fl.htmlFor = "wpFssrCfg_" + fld.key;
+            fl.textContent = fld.label;
+            var fi = document.createElement("input");
+            fi.id = "wpFssrCfg_" + fld.key;
+            fi.type = fld.type;
+            fi.className = "wp-team-input";
+            fi.style.cssText = "width:100%;box-sizing:border-box;border-radius:4px;";
+            if (fld.type === "number") {
+              fi.min = String(fld.min);
+              fi.max = String(fld.max);
+              fi.step = String(fld.step);
+              fi.value = (typeof fCfg[fld.key] === "number" && isFinite(fCfg[fld.key])) ? String(fCfg[fld.key]) : String(fld.def);
+            } else {
+              fi.maxLength = 7;
+              fi.placeholder = fld.def;
+              fi.value = (typeof fCfg[fld.key] === "string" && /^#[0-9a-fA-F]{6}$/.test(fCfg[fld.key].trim())) ? fCfg[fld.key].trim() : fld.def;
+            }
+            fFieldInputs[fld.key] = fi;
+            fw.appendChild(fl);
+            fw.appendChild(fi);
+            fGrid.appendChild(fw);
+          });
+
+          var fActions = document.createElement("div");
+          fActions.className = "wp-fssr-modal-actions";
+
+          var fSaveBtn = document.createElement("button");
+          fSaveBtn.type = "button";
+          fSaveBtn.id = "wpFssrSaveBtn";
+          fSaveBtn.className = "btn btn-secondary btn-sm";
+          fSaveBtn.style.borderRadius = "8px";
+          fSaveBtn.textContent = "Speichern";
+
+          var fCopyBtn = document.createElement("button");
+          fCopyBtn.type = "button";
+          fCopyBtn.id = "wpFssrCopyEmbedBtn";
+          fCopyBtn.className = "btn btn-secondary btn-sm";
+          fCopyBtn.style.borderRadius = "8px";
+          fCopyBtn.textContent = "Embed-Code kopieren";
+          fCopyBtn.disabled = !Boolean(d.site_fssr_enabled);
+
+          fCopyBtn.addEventListener("click", async function () {
+            if (fCopyBtn.disabled) return;
+            var snippet = wpBuildFssrEmbedSnippet(d.site_slug);
+            var copied = false;
+            try {
+              if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+                await navigator.clipboard.writeText(snippet);
+                copied = true;
+              }
+            } catch (_) {}
+            if (!copied) {
+              try {
+                var ta = document.createElement("textarea");
+                ta.value = snippet;
+                ta.style.cssText = "position:fixed;opacity:0;left:-9999px;";
+                document.body.appendChild(ta);
+                ta.select();
+                copied = document.execCommand("copy");
+                document.body.removeChild(ta);
+              } catch (_) {}
+            }
+            showBanner(statusBox, copied ? "Embed-Code in die Zwischenablage kopiert." : "Embed-Code konnte nicht kopiert werden.", copied);
+          });
+
+          fSaveBtn.addEventListener("click", async function () {
+            var saveSeq = wpTeamLoadSeq;
+            var targetSlug = d.site_slug;
+            var wantEnabled = Boolean(fssrChk.checked);
+            var rawOrigins = fOrigInput.value.split(/[\n,]+/).map(function (s) {
+              return s.trim().replace(/\/+$/, "").toLowerCase();
+            }).filter(Boolean);
+            var originRe = /^https:\/\/[a-z0-9.-]+(?::\d{1,5})?$/;
+            var uniqueOrigins = [];
+            for (var oi = 0; oi < rawOrigins.length; oi++) {
+              if (!originRe.test(rawOrigins[oi])) {
+                showBanner(statusBox, "Ungültige Embed-Domain: " + rawOrigins[oi] + " (erwartet: https://domain.tld ohne Pfad).", false);
+                return;
+              }
+              if (uniqueOrigins.indexOf(rawOrigins[oi]) === -1) uniqueOrigins.push(rawOrigins[oi]);
+            }
+            if (uniqueOrigins.length > 10) {
+              showBanner(statusBox, "Maximal 10 Embed-Domains erlaubt.", false);
+              return;
+            }
+
+            var cfgPatch = {};
+            for (var fiIdx = 0; fiIdx < fAdminFields.length; fiIdx++) {
+              var af = fAdminFields[fiIdx];
+              var inpEl = fFieldInputs[af.key];
+              if (af.type === "number") {
+                var nv = Number(String(inpEl.value || "").trim().replace(",", "."));
+                if (!Number.isFinite(nv) || nv < af.min || nv > af.max) {
+                  showBanner(statusBox, af.label + " muss zwischen " + af.min + " und " + af.max + " liegen.", false);
+                  return;
+                }
+                cfgPatch[af.key] = nv;
+              } else {
+                var cv = String(inpEl.value || "").trim();
+                if (!/^#[0-9a-fA-F]{6}$/.test(cv)) {
+                  showBanner(statusBox, af.label + " muss ein 6-stelliger Hex-Code sein (z. B. " + af.def + ").", false);
+                  return;
+                }
+                cfgPatch[af.key] = cv;
+              }
+            }
+
+            fSaveBtn.disabled = true;
+            try {
+              var fRes = await apiCall("/api/auth/team/site-fssr", {
+                method: "POST",
+                body: JSON.stringify({
+                  site_slug: targetSlug,
+                  fssr_enabled: wantEnabled,
+                  fssr_allowed_embed_origins: uniqueOrigins,
+                  fssr_config: cfgPatch
+                })
+              });
+              if (fRes.status === 200 && fRes.data && fRes.data.ok) {
+                var savedEnabled = Boolean(fRes.data.fssr_enabled);
+                var savedOrigins = Array.isArray(fRes.data.fssr_allowed_embed_origins) ? fRes.data.fssr_allowed_embed_origins : uniqueOrigins;
+                var savedCfg = (fRes.data.fssr_config && typeof fRes.data.fssr_config === "object") ? fRes.data.fssr_config : cfgPatch;
+                var savedUpdated = fRes.data.fssr_updated_at || null;
+                wpSsoAllSites.forEach(function (st) {
+                  if (st.slug === targetSlug) {
+                    st.fssr_enabled = savedEnabled;
+                    st.fssr_allowed_embed_origins = savedOrigins;
+                    st.fssr_config = Object.assign({}, st.fssr_config || {}, savedCfg);
+                    st.fssr_updated_at = savedUpdated;
+                  }
+                });
+                renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
+                if (saveSeq === wpTeamLoadSeq && wpTeamModalState.siteSlug === targetSlug) {
+                  fssrChk.checked = savedEnabled;
+                  fOrigInput.value = savedOrigins.join("\n");
+                  fCopyBtn.disabled = !savedEnabled;
+                  fUpdated.textContent = savedUpdated ? formatReviewsCacheDate(savedUpdated) : "Gerade gespeichert";
+                  showBanner(statusBox, fRes.data.message || "Solarrechner-Einstellungen gespeichert.", true);
+                }
+              } else if (saveSeq === wpTeamLoadSeq && wpTeamModalState.siteSlug === targetSlug) {
+                showBanner(statusBox, (fRes.data && fRes.data.error) || "Speichern fehlgeschlagen.", false);
+              }
+            } finally {
+              fSaveBtn.disabled = false;
+            }
+          });
+
+          fActions.appendChild(fSaveBtn);
+          fActions.appendChild(fCopyBtn);
+          fssrWrap.appendChild(fHead);
+          fssrWrap.appendChild(fToggleLabel);
+          fssrWrap.appendChild(fOrigWrap);
+          fssrWrap.appendChild(fGrid);
+          fssrWrap.appendChild(fActions);
         }
 
         var canToggleModalReview = Boolean(d.can_toggle_review_pins !== undefined ? d.can_toggle_review_pins : d.can_change_site_mode);

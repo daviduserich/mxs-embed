@@ -1501,6 +1501,7 @@ var ACP_STUDIO_MODULES = [
     key: "google_reviews",
     siteField: "google_reviews_enabled",
     fetchedField: "google_reviews_fetched_at",
+    icon: "star",
     title: "Google-Bewertungen (Live-Sync)",
     category: "Vertrauen & Sichtbarkeit",
     description: "Zeigt Ihre verifizierten Google-Kundenbewertungen direkt auf Ihrer Website im passenden Design und weckt sofort Vertrauen bei neuen Besuchern.",
@@ -1509,7 +1510,34 @@ var ACP_STUDIO_MODULES = [
       "100 % Schweizer Datenschutz (nDSG): Besucher-Browser senden keine direkten Anfragen an Google-Server.",
       "Saubere Einbindung in die bestehenden Sektionen Ihrer Website inklusive direktem Link zu Ihrem Google-Profil."
     ]
+  },
+  {
+    key: "fssr",
+    siteField: "fssr_enabled",
+    fetchedField: "fssr_updated_at",
+    icon: "sun",
+    title: "FastSite Solarrechner",
+    category: "Lead-Gewinnung & Kalkulation",
+    description: "Berechnet für Besucher direkt auf Ihrer Website das Solarpotenzial ihres Dachs mit offiziellen Bundesdaten (sonnendach.ch & ElCom) und erzeugt automatisch ein PDF-Exposé.",
+    benefits: [
+      "Offizielle Dachflächen- und Gemeindetarif-Daten aus der Schweiz, 100 % datenschutzkonform (CH-revDSG).",
+      "Eigene Richtpreise, Margen und Pauschalen passen Sie direkt hier im Cockpit in 30 Sekunden selbst an.",
+      "Qualifizierte Anfragen landen mit allen Dach- und Finanzkennzahlen direkt in Ihrem Postfach."
+    ]
   }
+];
+
+var ACP_FSSR_CUSTOMER_FIELDS = [
+  { key: "strompreis_fallback", label: "Strompreis (Fallback)", unit: "CHF/kWh", min: 0.05, max: 1.50, step: 0.01, defaultVal: 0.29 },
+  { key: "ruecklief_chf", label: "Rückliefervergütung", unit: "CHF/kWh", min: 0.00, max: 0.80, step: 0.01, defaultVal: 0.12 },
+  { key: "eiv_bis30_angebaut", label: "EIV bis 30 kWp (angebaut)", unit: "CHF/kWp", min: 0, max: 1000, step: 10, defaultVal: 360 },
+  { key: "eiv_bis30_integriert", label: "EIV bis 30 kWp (integriert)", unit: "CHF/kWp", min: 0, max: 1000, step: 10, defaultVal: 400 },
+  { key: "eiv_ab30_angebaut", label: "EIV ab 30 kWp (angebaut)", unit: "CHF/kWp", min: 0, max: 1000, step: 10, defaultVal: 300 },
+  { key: "eiv_ab30_integriert", label: "EIV ab 30 kWp (integriert)", unit: "CHF/kWp", min: 0, max: 1000, step: 10, defaultVal: 340 },
+  { key: "speicher_pro_kwh_chf", label: "Batteriespeicher", unit: "CHF/kWh", min: 100, max: 2000, step: 10, defaultVal: 850 },
+  { key: "wallbox_chf", label: "Wallbox (inkl. Montage)", unit: "CHF", min: 500, max: 15000, step: 50, defaultVal: 2400 },
+  { key: "wp_chf", label: "Wärmepumpe (Richtpreis)", unit: "CHF", min: 5000, max: 150000, step: 500, defaultVal: 38000 },
+  { key: "pv_marge_faktor", label: "PV-Preisfaktor (Marge)", unit: "Faktor", min: 0.70, max: 1.50, step: 0.01, defaultVal: 1.0 }
 ];
 
 function acpIsWebsiteStudioFlag() {
@@ -1638,6 +1666,209 @@ function acpMakeModuleStarSvg() {
   return svg;
 }
 
+function acpMakeModuleSunSvg() {
+  var ns = "http://www.w3.org/2000/svg";
+  var svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("width", "18");
+  svg.setAttribute("height", "18");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("data-acp-light-allowed", "1");
+  var circle = document.createElementNS(ns, "circle");
+  circle.setAttribute("cx", "12");
+  circle.setAttribute("cy", "12");
+  circle.setAttribute("r", "4");
+  circle.setAttribute("data-acp-light-allowed", "1");
+  svg.appendChild(circle);
+  var rays = [
+    ["12", "2", "12", "4"], ["12", "20", "12", "22"],
+    ["4.93", "4.93", "6.34", "6.34"], ["17.66", "17.66", "19.07", "19.07"],
+    ["2", "12", "4", "12"], ["20", "12", "22", "12"],
+    ["6.34", "17.66", "4.93", "19.07"], ["19.07", "4.93", "17.66", "6.34"]
+  ];
+  for (var r = 0; r < rays.length; r++) {
+    var ln = document.createElementNS(ns, "line");
+    ln.setAttribute("x1", rays[r][0]);
+    ln.setAttribute("y1", rays[r][1]);
+    ln.setAttribute("x2", rays[r][2]);
+    ln.setAttribute("y2", rays[r][3]);
+    ln.setAttribute("data-acp-light-allowed", "1");
+    svg.appendChild(ln);
+  }
+  return svg;
+}
+
+function acpBuildFssrEditorBlock(matchedSite, updatedDateNode) {
+  var wrap = acpMakeLightEl("div", "acp-fssr-editor-wrap");
+  wrap.id = "acp-fssr-editor-wrap";
+
+  var intro = acpMakeLightEl(
+    "p",
+    "acp-fssr-editor-intro",
+    "Passen Sie hier Ihre 10 Kalkulations-Parameter an. Änderungen wirken sofort im Solarrechner auf Ihrer Website und im Kunden-PDF."
+  );
+  wrap.appendChild(intro);
+
+  var form = acpMakeLightEl("form", "");
+  form.id = "acp-fssr-editor-form";
+  form.noValidate = true;
+
+  var grid = acpMakeLightEl("div", "acp-fssr-grid");
+  var cfg = (matchedSite && matchedSite.fssr_config && typeof matchedSite.fssr_config === "object")
+    ? matchedSite.fssr_config
+    : {};
+  var inputsByKey = {};
+
+  for (var i = 0; i < ACP_FSSR_CUSTOMER_FIELDS.length; i++) {
+    var f = ACP_FSSR_CUSTOMER_FIELDS[i];
+    var fieldEl = acpMakeLightEl("div", "acp-fssr-field");
+
+    var head = acpMakeLightEl("div", "acp-fssr-field-head");
+    var lbl = acpMakeLightEl("label", "acp-fssr-label", f.label);
+    lbl.setAttribute("for", "acp-fssr-input-" + f.key);
+    head.appendChild(lbl);
+    head.appendChild(acpMakeLightEl("span", "acp-fssr-unit", f.unit));
+    fieldEl.appendChild(head);
+
+    var inp = acpMakeLightEl("input", "acp-fssr-input");
+    inp.type = "number";
+    inp.id = "acp-fssr-input-" + f.key;
+    inp.name = f.key;
+    inp.min = String(f.min);
+    inp.max = String(f.max);
+    inp.step = String(f.step);
+    inp.inputMode = "decimal";
+    var rawVal = (typeof cfg[f.key] === "number" && isFinite(cfg[f.key])) ? cfg[f.key] : f.defaultVal;
+    inp.value = String(rawVal);
+    inputsByKey[f.key] = inp;
+    fieldEl.appendChild(inp);
+
+    fieldEl.appendChild(acpMakeLightEl("span", "acp-fssr-hint", "Bereich: " + f.min + " bis " + f.max + " " + f.unit));
+    grid.appendChild(fieldEl);
+  }
+  form.appendChild(grid);
+
+  var statusEl = acpMakeLightEl("div", "acp-fssr-status");
+  statusEl.id = "acp-fssr-status";
+  statusEl.setAttribute("role", "status");
+  statusEl.setAttribute("aria-live", "polite");
+
+  var footer = acpMakeLightEl("div", "acp-fssr-footer");
+  var footerBtns = acpMakeLightEl("div", "acp-fssr-footer-btns");
+
+  var saveBtn = acpMakeLightEl("button", "acp-module-cta", "Parameter speichern");
+  saveBtn.type = "submit";
+  saveBtn.id = "acp-btn-fssr-save";
+
+  var cancelBtn = acpMakeLightEl("button", "acp-module-btn-secondary", "Schliessen");
+  cancelBtn.type = "button";
+  cancelBtn.id = "acp-btn-fssr-cancel";
+  cancelBtn.addEventListener("click", function() {
+    wrap.classList.remove("is-open");
+    var tBtn = document.getElementById("acp-btn-fssr-toggle-editor");
+    if (tBtn) {
+      tBtn.textContent = "Parameter anpassen";
+      tBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  footerBtns.appendChild(saveBtn);
+  footerBtns.appendChild(cancelBtn);
+  footer.appendChild(footerBtns);
+  form.appendChild(statusEl);
+  form.appendChild(footer);
+
+  function setFssrStatus(msg, isOk) {
+    statusEl.textContent = msg;
+    statusEl.className = "acp-fssr-status is-visible " + (isOk ? "is-ok" : "is-error");
+  }
+
+  form.addEventListener("submit", function(ev) {
+    ev.preventDefault();
+    if (saveBtn.disabled) return;
+
+    var patch = {};
+    var firstErr = null;
+    for (var j = 0; j < ACP_FSSR_CUSTOMER_FIELDS.length; j++) {
+      var fld = ACP_FSSR_CUSTOMER_FIELDS[j];
+      var el = inputsByKey[fld.key];
+      el.classList.remove("is-invalid");
+      var normStr = String(el.value || "").trim().replace(",", ".");
+      var num = normStr === "" ? NaN : Number(normStr);
+      if (!isFinite(num) || num < fld.min || num > fld.max) {
+        el.classList.add("is-invalid");
+        if (!firstErr) {
+          firstErr = fld.label + " muss zwischen " + fld.min + " und " + fld.max + " " + fld.unit + " liegen.";
+        }
+      } else {
+        patch[fld.key] = num;
+      }
+    }
+
+    if (firstErr) {
+      setFssrStatus(firstErr, false);
+      return;
+    }
+
+    saveBtn.disabled = true;
+    var origLabel = saveBtn.textContent;
+    saveBtn.textContent = "Wird gespeichert ...";
+    statusEl.className = "acp-fssr-status";
+    statusEl.textContent = "";
+
+    fetch("/api/auth/site/fssr-config", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        site_slug: matchedSite.slug,
+        fssr_config: patch
+      })
+    })
+      .then(function(res) {
+        return res.json().catch(function() { return {}; }).then(function(data) {
+          return { ok: res.ok, status: res.status, data: data || {} };
+        });
+      })
+      .then(function(result) {
+        if (result.ok && result.data && result.data.ok) {
+          var savedCfg = (result.data.fssr_config && typeof result.data.fssr_config === "object")
+            ? result.data.fssr_config
+            : patch;
+          matchedSite.fssr_config = Object.assign({}, matchedSite.fssr_config || {}, savedCfg);
+          if (result.data.fssr_updated_at) {
+            matchedSite.fssr_updated_at = result.data.fssr_updated_at;
+          }
+          if (updatedDateNode) {
+            var fmtDate = acpFormatModuleChDate(matchedSite.fssr_updated_at);
+            updatedDateNode.textContent = fmtDate || "Gerade eben gespeichert";
+          }
+          setFssrStatus(result.data.message || "Solarrechner-Parameter gespeichert.", true);
+        } else {
+          var errMsg = (result.data && result.data.error)
+            ? String(result.data.error)
+            : "Speichern fehlgeschlagen (Status " + result.status + ").";
+          setFssrStatus(errMsg, false);
+        }
+      })
+      .catch(function() {
+        setFssrStatus("Verbindungsfehler beim Speichern. Ihre Eingaben bleiben erhalten, bitte erneut versuchen.", false);
+      })
+      .then(function() {
+        saveBtn.disabled = false;
+        saveBtn.textContent = origLabel;
+      });
+  });
+
+  wrap.appendChild(form);
+  return wrap;
+}
+
 function acpRenderModulesModal() {
   var btn = document.getElementById("acp-btn-open-modules");
   var pill = document.getElementById("acp-modules-btn-pill");
@@ -1655,14 +1886,20 @@ function acpRenderModulesModal() {
   var me = (typeof window !== "undefined" && window.WP_AUTH_ME) ? window.WP_AUTH_ME : null;
   var matchedSite = (authState === "ok" && me) ? acpResolveMatchedAuthSite(me) : null;
 
-  var isEnabled = !!(matchedSite && matchedSite.google_reviews_enabled === true);
+  var activeCount = 0;
+  if (matchedSite) {
+    for (var acIdx = 0; acIdx < ACP_STUDIO_MODULES.length; acIdx++) {
+      if (matchedSite[ACP_STUDIO_MODULES[acIdx].siteField] === true) activeCount++;
+    }
+  }
+  var isEnabled = activeCount > 0;
   if (btn) {
     btn.classList.toggle("is-module-active", authState === "ok" && matchedSite !== null && isEnabled);
   }
   if (pill) {
     if (authState === "ok" && matchedSite) {
       pill.hidden = false;
-      pill.textContent = isEnabled ? "Aktiv" : "Buchbar";
+      pill.textContent = activeCount > 1 ? (activeCount + " aktiv") : (isEnabled ? "Aktiv" : "Buchbar");
       pill.className = "acp-modules-pill " + (isEnabled ? "is-active" : "is-bookable");
     } else {
       pill.hidden = true;
@@ -1725,7 +1962,7 @@ function acpRenderModulesModal() {
     var head = acpMakeLightEl("div", "acp-module-card-head");
     var titleRow = acpMakeLightEl("div", "acp-module-title-row");
     var iconBox = acpMakeLightEl("div", "acp-module-icon");
-    iconBox.appendChild(acpMakeModuleStarSvg());
+    iconBox.appendChild(mod.icon === "sun" ? acpMakeModuleSunSvg() : acpMakeModuleStarSvg());
     var titleWrap = acpMakeLightEl("div");
     titleWrap.appendChild(acpMakeLightEl("div", "acp-module-category", mod.category));
     titleWrap.appendChild(acpMakeLightEl("h4", "acp-module-title", mod.title));
@@ -1753,7 +1990,10 @@ function acpRenderModulesModal() {
       var formattedDate = acpFormatModuleChDate(matchedSite[mod.fetchedField]);
       var m2 = acpMakeLightEl("div", "acp-module-meta-item");
       m2.appendChild(acpMakeLightEl("strong", "", "Letzte Aktualisierung: "));
-      m2.appendChild(document.createTextNode(formattedDate || "Wird automatisch beim nächsten Abruf synchronisiert"));
+      var dateTextNode = document.createTextNode(
+        formattedDate || (mod.key === "fssr" ? "Standardwerte aktiv" : "Wird automatisch beim nächsten Abruf synchronisiert")
+      );
+      m2.appendChild(dateTextNode);
       meta.appendChild(m2);
 
       var m3 = acpMakeLightEl("div", "acp-module-meta-item");
@@ -1762,10 +2002,35 @@ function acpRenderModulesModal() {
       meta.appendChild(m3);
       card.appendChild(meta);
 
-      if (isPartnerManager) {
+      if (mod.key === "fssr") {
+        var fssrEditorWrap = acpBuildFssrEditorBlock(matchedSite, dateTextNode);
+        var fssrActions = acpMakeLightEl("div", "acp-module-actions-row");
+        var fssrToggleBtn = acpMakeLightEl("button", "acp-module-cta", "Parameter anpassen");
+        fssrToggleBtn.type = "button";
+        fssrToggleBtn.id = "acp-btn-fssr-toggle-editor";
+        fssrToggleBtn.setAttribute("aria-expanded", "false");
+        fssrToggleBtn.setAttribute("aria-controls", "acp-fssr-editor-wrap");
+        fssrToggleBtn.addEventListener("click", (function(edWrap, tBtn) {
+          return function() {
+            var nowOpen = edWrap.classList.toggle("is-open");
+            tBtn.textContent = nowOpen ? "Editor schliessen" : "Parameter anpassen";
+            tBtn.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+          };
+        })(fssrEditorWrap, fssrToggleBtn));
+        fssrActions.appendChild(fssrToggleBtn);
+        if (isPartnerManager) {
+          var fssrPartnerLink = acpMakeLightEl("a", "acp-module-btn-secondary", "In der Zentrale verwalten");
+          fssrPartnerLink.href = partnerUrl;
+          fssrPartnerLink.target = "_blank";
+          fssrPartnerLink.rel = "noopener noreferrer";
+          fssrActions.appendChild(fssrPartnerLink);
+        }
+        card.appendChild(fssrActions);
+        card.appendChild(fssrEditorWrap);
+      } else if (isPartnerManager) {
         var mgrRow = acpMakeLightEl("div", "acp-module-upsell");
-        mgrRow.appendChild(acpMakeLightEl("p", "acp-module-upsell-note", "Dieses Modul ist für Ihre Website freigeschaltet. Place ID und Aktivierung verwalten Sie zentral im Partner-Studio."));
-        var mgrLink = acpMakeLightEl("a", "acp-module-cta", "Im Partner-Studio verwalten");
+        mgrRow.appendChild(acpMakeLightEl("p", "acp-module-upsell-note", "Dieses Modul ist für Ihre Website freigeschaltet. Place ID und Aktivierung verwalten Sie zentral in der FastSite Zentrale."));
+        var mgrLink = acpMakeLightEl("a", "acp-module-cta", "In der Zentrale verwalten");
         mgrLink.href = partnerUrl;
         mgrLink.target = "_blank";
         mgrLink.rel = "noopener noreferrer";
