@@ -110,7 +110,7 @@ class TestWebpilotSheets2Tab(unittest.TestCase):
             vollversion_url="https://vorschau.fastsite.ch/atelier-piede/",
         )
         self.assertEqual(len(piede_rows), 1)
-        self.assertEqual(piede_rows[0][2], "1:1 Original")
+        self.assertEqual(piede_rows[0][2], "Übernahme 1:1 (Original)")
 
     def test_03_merge_company_link_rows_preserves_hashes_and_other_firms(self):
         existing = [

@@ -137,9 +137,9 @@ LEGACY_19_HEADERS = [
     "Option 2: ODER Monats-Offerte (ohne Einmalzahlung)",
     "Preis-Begründung & Aha-Punkte",
     "Für Kunden: Zeigeversion (-v2)",
-    "Intern: Vollversion (Redesign)",
-    "Intern: 1:1 Original-Übernahme",
-    "Intern: 1:1 Modern-Tweak",
+    "Intern: Komplettes Redesign",
+    "Intern: Übernahme 1:1 (Original)",
+    "Intern: Übernahme Modern",
     "Kunden-Freigabe Vollversion (Hash-Link)",
     "Spezial-Demos & Parameter (?demo=...)",
     "Studio Cockpit v4.0",
@@ -392,6 +392,24 @@ SEED_PROJECTS = [
         "branch_context": "3-Sparten-Carrosseriebetrieb seit 1948 (Unfallreparatur, Autobeschriftung, Classic Cars · CHE-103.749.299) in 4665 Oftringen AG",
         "partner": "David Hügli (Magnet XS)",
         "status": "🟢 Bereit zum Zeigen (Fertig: 18.11.2026 · 19:34 Uhr · 0 P1/P2)",
+    },
+    {
+        "slug": "familiengeschichten",
+        "active": True,
+        "company": "Familiengeschichten (Tegerfelden) · Yvonne Theiler-Amsler",
+        "pricing_recommended_chf": "CHF 2'200.—",
+        "complexity_score": "4.8 / 10.0",
+        "pricing_formula_chf": "CHF 2'150.—",
+        "pricing_rationale": "Ruhiger, lesefreundlicher 5-Seiten-Autorinnen-Auftritt im Evolution-Modus für Yvonne Theiler-Amsler (helle Tinted-Neutral-Architektur in Himmelblau/Papier, vollständige Bücher-Seite für «Eintauchen in andere Lebenswelten» CHF 24.— inkl. Versand & Ausblick Band 2, Gedankenwelten mit Fachthemen aus 12 Jahren Familienbegleitung, 8 Lebensstationen, 15-Sekunden-Lesewegweiser sowie 3-Schritte-Buchbestellungs- & Nachrichten-Assistent) inkl. Studio Cockpit + Light.",
+        "v2_url": "https://vorschau.fastsite.ch/familiengeschichten-v2/",
+        "vollversion_url": "https://vorschau.fastsite.ch/familiengeschichten-vollversion/",
+        "cockpit_url": "https://vorschau.fastsite.ch/familiengeschichten-vollversion/cockpit?token=familiengeschichten2026",
+        "cockpit_light_url": "https://vorschau.fastsite.ch/familiengeschichten-vollversion/cockpit.html?token=familiengeschichten2026&mode=light",
+        "audit_report_url": "https://vorschau.fastsite.ch/reports/familiengeschichten-vorher-nachher-report.pdf",
+        "source_url": "https://familiengeschichten.ch/",
+        "branch_context": "Buchautorin & Sozialpädagogin BSc ZHAW («Eintauchen in andere Lebenswelten», ISBN 978-3-696-39585-8, CHF 24.— inkl. Versand, Einblicke aus 12 Jahren Familienbegleitung in den Niederlanden & Ausblick Band 2) in 5306 Tegerfelden",
+        "partner": "Jenny Ettle (JE-MI)",
+        "status": "🟢 Bereit zum Zeigen (Fertig: 16.12.2026 · 0 P1/P2)",
     },
     {
         "slug": "praxis",
@@ -1182,11 +1200,11 @@ def _extract_labeled_urls(raw_formula: str, raw_formatted: str = "") -> List[Tup
 def _infer_variant_label(label: str, default_val: str) -> str:
     low = (label or "").lower()
     if "modern" in low:
-        return "1:1 Modern-Tweak"
+        return "Übernahme Modern"
     if "original" in low and "slider" in low:
-        return "1:1 Original (Hero-Slider)"
+        return "Übernahme 1:1 (Original · Hero-Slider)"
     if "original" in low:
-        return "1:1 Original"
+        return "Übernahme 1:1 (Original)"
     if "slider" in low:
         return "Hero-Slider"
     return default_val
@@ -1230,7 +1248,7 @@ def _build_link_rows_for_project(
         seen_content_urls.add(_norm_url_key(url))
         is_hash = bool(re.search(r"-v2-[0-9a-f]{16}(?:/|$)", url))
         b = "🟢 Kunden-Vorschau (Hash)" if is_hash else "🟢 Kunden-Vorschau (-v2)"
-        c = _infer_variant_label(lbl, "Redesign")
+        c = _infer_variant_label(lbl, "Komplettes Redesign")
         h = "Für Erstkontakt / Akquise (2 Seiten, unerratbarer Hash)" if is_hash else "Für Erstkontakt / Akquise (2 Seiten)"
         add_row(b, c, "Zeigeversion (2 Seiten)", url, "", h)
 
@@ -1257,7 +1275,7 @@ def _build_link_rows_for_project(
             param_txt = f"?{q}" if q else ""
         c = _infer_variant_label(lbl, "Spezial-Demo")
         if "joma-original" in url and "slider" in url.lower():
-            c = "1:1 Original (Hero-Slider)"
+            c = "Übernahme 1:1 (Original · Hero-Slider)"
         add_row(
             "🟣 Spezial-Demo",
             c,
@@ -1269,9 +1287,9 @@ def _build_link_rows_for_project(
 
     # 4. Interne Vollversionen (Prioritaet 1:1 Original -> 1:1 Modern-Tweak -> Redesign)
     for raw_val, default_var in [
-        (original_1to1_url, "1:1 Original"),
-        (modern_1to1_url, "1:1 Modern-Tweak"),
-        (vollversion_url, "Redesign"),
+        (original_1to1_url, "Übernahme 1:1 (Original)"),
+        (modern_1to1_url, "Übernahme Modern"),
+        (vollversion_url, "Komplettes Redesign"),
     ]:
         for _, url in _extract_labeled_urls(raw_val):
             ukey = _norm_url_key(url)
@@ -1343,7 +1361,7 @@ def _build_link_rows_for_project(
         elif "?demo=" in low_u or "?slider" in low_u:
             add_row("🟣 Spezial-Demo", lbl or "Spezial-Demo", "Spezial-Demo", url, f"?{urllib.parse.urlparse(url).query}", "Aus Live-Bestand übernommen")
         elif re.search(r"-v2-[0-9a-f]{16}(?:/|$)", low_u):
-            add_row("🟢 Kunden-Vorschau (Hash)", _infer_variant_label(lbl, "Redesign"), "Zeigeversion (2 Seiten)", url, "", "Aus Live-Bestand übernommen")
+            add_row("🟢 Kunden-Vorschau (Hash)", _infer_variant_label(lbl, "Komplettes Redesign"), "Zeigeversion (2 Seiten)", url, "", "Aus Live-Bestand übernommen")
         elif re.search(r"-f-[0-9a-f]{16}(?:/|$)", low_u):
             add_row("🟠 Kunden-Freigabe Vollversion (Hash)", _infer_variant_label(lbl, "Vollversion"), "Vollversion (komplett)", url, "", "Aus Live-Bestand übernommen")
         else:
@@ -1935,6 +1953,7 @@ def _seed_single_spreadsheet(
                 extra_urls_by_slug.setdefault(matched_slug, []).append((str(r[2] if len(r) > 2 else ""), u))
 
     DEFAULT_SUBMITTED_MAP = {
+        "familiengeschichten": ("16.12.2026 · 19:50 Uhr", "🟢 Bereit zum Zeigen (Fertig: 16.12.2026 · 0 P1/P2)"),
         "praxis": ("16.12.2026 · 12:18 Uhr", "🟢 Bereit zum Zeigen (Fertig: 16.12.2026 · 0 P1/P2)"),
         "hochuli": ("11.12.2026 · 22:00 Uhr", "🟢 Bereit zum Zeigen (Fertig: 11.12.2026 · 23:00 Uhr · 0 P1/P2)"),
         "atelier-piede": ("27.11.2026 · 15:30 Uhr", "🟢 Bereit zum Zeigen (Fertig: 27.11.2026 · 16:00 Uhr · 0 P1/P2)"),

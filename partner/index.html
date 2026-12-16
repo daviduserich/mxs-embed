@@ -346,11 +346,11 @@
 
     .design-mode-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
       align-items: stretch;
     }
-    @media (max-width: 768px) {
+    @media (max-width: 960px) {
       .design-mode-grid {
         grid-template-columns: 1fr;
       }
@@ -383,9 +383,10 @@
     }
     .design-mode-head {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
     .design-mode-title {
       font-family: 'Barlow', sans-serif;
@@ -3998,7 +3999,7 @@
             <span class="kicker">KUNDEN- &amp; URL-ZENTRALE</span>
             <h2>Vorhandene Projekte &amp; Direkt-Links</h2>
             <p class="section-desc">
-              Durchsuche alle FastSite-Vorschauen in Echtzeit. Jedes Projekt enthält Zeigeversion (-v2), Vollversion (-vollversion), Website-Cockpit und Vorher/Nachher-Beweis-PDF.
+              Durchsuche alle FastSite-Vorschauen in Echtzeit. Jedes Projekt enthält Zeigeversion, Vollversion, Website-Cockpit und Vorher/Nachher-Beweis-PDF.
             </p>
           </div>
           <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -4092,10 +4093,10 @@
       <section id="panelIntake" class="obsidian-card hidden" data-section="partner-intake">
         <div class="section-head">
           <div>
-            <span class="kicker">NEUER VORSCHAU-AUFTRAG · ANTIGRAVITY ENGINE</span>
+            <span class="kicker">NEUER VORSCHAU-AUFTRAG · FASTSITE WEBSEITEN-GENERATOR</span>
             <h2>Neuen FastSite-Auftrag starten</h2>
             <p class="section-desc">
-              Gib eine bestehende Website-URL, deinen eigenen HTML-Entwurf aus ChatGPT oder beides zusammen ein. Antigravity baut daraus automatisch Zeigeversion (-v2), Vollversion (-vollversion) und Studio-Cockpit.
+              Gib eine bestehende Website-URL, einen eigenen HTML-Entwurf (z. B. aus ChatGPT) oder beides zusammen ein. FastSite erstellt daraus automatisch die Zeigeversion für Kunden, die Vollversion und das Website-Cockpit.
             </p>
           </div>
           <div>
@@ -4108,12 +4109,12 @@
           <div class="step-guide-card">
             <span class="kicker">SCHRITT 1</span>
             <div class="step-guide-title">Firma &amp; Website angeben</div>
-            <p class="step-guide-desc">Bestehende URL eintragen oder optional einen ChatGPT-HTML-Entwurf und Fotos beilegen.</p>
+            <p class="step-guide-desc">Bestehende URL eintragen oder optional einen eigenen HTML-Entwurf (z. B. aus ChatGPT) und Fotos beilegen.</p>
           </div>
           <div class="step-guide-card">
             <span class="kicker">SCHRITT 2</span>
-            <div class="step-guide-title">Antigravity baut 2 Versionen</div>
-            <p class="step-guide-desc">Erstellt automatisch die schlanke Zeigeversion (-v2) für Kunden sowie die Vollversion (-vollversion) mit Cockpit.</p>
+            <div class="step-guide-title">FastSite erstellt deine Vorschau</div>
+            <p class="step-guide-desc">Erstellt automatisch die schlanke Zeigeversion für Kunden sowie die Vollversion mit Website-Cockpit.</p>
           </div>
           <div class="step-guide-card">
             <span class="kicker">SCHRITT 3</span>
@@ -4157,24 +4158,42 @@
 
             <div class="form-group full-width">
               <label class="field-label">
-                <span>Design- &amp; Farbwelt-Modus (Grundsatz-Regel für Antigravity)</span>
-                <span class="field-hint">Standardmässig wird die Helligkeit &amp; Stimmung der Ursprungsseite übernommen</span>
+                <span>Ausbau-Stufe &amp; Design-Modus (FastSite Webseiten-Generator)</span>
+                <span class="field-hint">Standardmässig übernimmt FastSite die Farbwelt &amp; Stimmung und modernisiert das Layout</span>
               </label>
-              <div class="design-mode-grid" id="designModeGroup" role="radiogroup" aria-label="Design- und Farbwelt-Modus">
-                <label class="design-mode-card is-selected" id="lblDesignModeEvolution">
-                  <input type="radio" name="design_mode" id="radioDesignEvolution" value="evolution" checked>
+              <div class="design-mode-grid" id="designModeGroup" role="radiogroup" aria-label="Ausbau-Stufe und Design-Modus">
+                <label class="design-mode-card" id="lblDesignModeOriginal">
+                  <input type="radio" name="design_mode" id="radioDesignOriginal" value="original">
+                  <div>
+                    <div class="design-mode-head">
+                      <span class="design-mode-title">
+                        <svg class="lucide" viewBox="0 0 24 24" style="color: var(--accent-text);">
+                          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        <span>Übernahme 1:1 (Original)</span>
+                      </span>
+                    </div>
+                    <p class="design-mode-desc" style="margin-top: 6px;">
+                      Übernimmt Aufbau, Farben und Inhalte der bestehenden Website möglichst originalgetreu – technisch sauber, mobil-perfekt &amp; mit Website-Cockpit.
+                    </p>
+                  </div>
+                </label>
+
+                <label class="design-mode-card is-selected" id="lblDesignModeModern">
+                  <input type="radio" name="design_mode" id="radioDesignModern" value="modern" checked>
                   <div>
                     <div class="design-mode-head">
                       <span class="design-mode-title">
                         <svg class="lucide" viewBox="0 0 24 24" style="color: var(--accent-text);">
                           <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
                         </svg>
-                        <span>Ursprungs-Wirkung &amp; Farbwelt beibehalten (Evolution – Empfohlen)</span>
+                        <span>Übernahme Modern</span>
                       </span>
                       <span class="badge-4">Standard</span>
                     </div>
                     <p class="design-mode-desc" style="margin-top: 6px;">
-                      Übernimmt Helligkeit, Farben und Grundstimmung der bestehenden Webseite und veredelt sie modern &amp; mobil-perfekt.
+                      Behält Helligkeit, Farben und Grundstimmung der bestehenden Website bei und veredelt Layout &amp; Wirkung modern und mobil-perfekt.
                     </p>
                   </div>
                 </label>
@@ -4191,11 +4210,11 @@
                           <circle cx="6.5" cy="12.5" r=".5"></circle>
                           <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
                         </svg>
-                        <span>Neues Layout / Neue Farbwelt entwerfen (Redesign)</span>
+                        <span>Komplettes Redesign</span>
                       </span>
                     </div>
                     <p class="design-mode-desc" style="margin-top: 6px;">
-                      Nur wählen, wenn der Kunde ausdrücklich einen komplett neuen Look wünscht (Details bitte unten ins Kontext-Feld schreiben).
+                      Entwirft ein komplett neues Layout mit frischer Farbwelt – ideal bei gewünschtem Neuanfang oder Neubau (Details bitte unten ins Kontext-Feld).
                     </p>
                   </div>
                 </label>
@@ -4205,7 +4224,7 @@
             <div class="form-group full-width">
               <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
                 <label class="field-label" for="jobChatgptHtml">
-                  <span>3. Eigener HTML-Entwurf aus ChatGPT (Optional)</span>
+                  <span>3. Eigener HTML-Entwurf (z. B. aus ChatGPT) – Optional</span>
                 </label>
                 <div style="display: flex; align-items: center; gap: 10px;">
                   <span id="htmlCharCounter" class="badge-4">0 Zeichen</span>
@@ -4227,18 +4246,18 @@
                   <line x1="12" y1="18" x2="12" y2="12"></line>
                   <line x1="9" y1="15" x2="15" y2="15"></line>
                 </svg>
-                <div id="htmlDropzoneTitle" class="dropzone-title">ChatGPT .html-Datei hierher ziehen oder antippen zum Auswählen</div>
+                <div id="htmlDropzoneTitle" class="dropzone-title">Eigene .html-Datei hierher ziehen oder antippen zum Auswählen</div>
                 <div class="dropzone-sub">Oder klicke oben rechts auf «HTML-Code direkt einfügen», um Code aus der Zwischenablage einzukopieren.</div>
               </div>
 
               <div id="codeAreaWrapper" class="hidden" style="margin-top: 10px;">
-                <textarea id="jobChatgptHtml" class="code-textarea" placeholder="<!DOCTYPE html>&#10;<html>... Hier deinen HTML-Entwurf aus ChatGPT hineinkopieren ...</html>"></textarea>
+                <textarea id="jobChatgptHtml" class="code-textarea" placeholder="<!DOCTYPE html>&#10;<html>... Hier deinen eigenen HTML-Entwurf (z. B. aus ChatGPT) hineinkopieren ...</html>"></textarea>
               </div>
             </div>
 
             <div class="form-group full-width">
               <label class="field-label" for="jobContextNotes">
-                <span>4. Kontext, Schwerpunkte &amp; Regie-Anweisungen für Antigravity</span>
+                <span>4. Kontext, Schwerpunkte &amp; Hinweise für den Webseiten-Generator</span>
                 <span class="field-hint">Was ist dem Kunden besonders wichtig?</span>
               </label>
               <textarea id="jobContextNotes" placeholder="z. B. 5 Sparten farblich trennen, bestehende Projektbilder übernehmen, Offerte-Button prominent platzieren..."></textarea>
@@ -4278,7 +4297,7 @@
               <svg class="lucide" viewBox="0 0 24 24">
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
               </svg>
-              <span id="btnSubmitJobLabel">Vorschau-Seite durch Antigravity bauen lassen</span>
+              <span id="btnSubmitJobLabel">Vorschau-Seite mit FastSite bauen lassen</span>
             </button>
           </div>
         </form>
@@ -4621,7 +4640,7 @@
       const assetsSummary = document.getElementById("assetsSummary");
       const btnSubmitJob = document.getElementById("btnSubmitJob");
       const btnSubmitJobLabel = document.getElementById("btnSubmitJobLabel");
-      const SUBMIT_JOB_DEFAULT_LABEL = "Vorschau-Seite durch Antigravity bauen lassen";
+      const SUBMIT_JOB_DEFAULT_LABEL = "Vorschau-Seite mit FastSite bauen lassen";
       const htmlDropzone = document.getElementById("htmlDropzone");
       const htmlFileInput = document.getElementById("htmlFileInput");
       const htmlDropzoneTitle = document.getElementById("htmlDropzoneTitle");
@@ -5403,11 +5422,19 @@
         window.location.assign("/login?next=" + encodeURIComponent(window.location.pathname + window.location.search));
       });
 
+      function syncDesignModeCards() {
+        var rOrig = document.getElementById("radioDesignOriginal");
+        var rMod = document.getElementById("radioDesignModern");
+        var rRed = document.getElementById("radioDesignRedesign");
+        var lOrig = document.getElementById("lblDesignModeOriginal");
+        var lMod = document.getElementById("lblDesignModeModern");
+        var lRed = document.getElementById("lblDesignModeRedesign");
+        if (lOrig && rOrig) lOrig.classList.toggle("is-selected", rOrig.checked);
+        if (lMod && rMod) lMod.classList.toggle("is-selected", rMod.checked);
+        if (lRed && rRed) lRed.classList.toggle("is-selected", rRed.checked);
+      }
       document.querySelectorAll('input[name="design_mode"]').forEach(function (radio) {
-        radio.addEventListener("change", function () {
-          document.getElementById("lblDesignModeEvolution").classList.toggle("is-selected", document.getElementById("radioDesignEvolution").checked);
-          document.getElementById("lblDesignModeRedesign").classList.toggle("is-selected", document.getElementById("radioDesignRedesign").checked);
-        });
+        radio.addEventListener("change", syncDesignModeCards);
       });
 
       jobForm.addEventListener("submit", async function (e) {
@@ -5421,7 +5448,7 @@
         syncAssetUploadUiState();
         try {
           const selectedDesignRadio = document.querySelector('input[name="design_mode"]:checked');
-          const designModeVal = selectedDesignRadio ? selectedDesignRadio.value : "evolution";
+          const designModeVal = selectedDesignRadio ? selectedDesignRadio.value : "modern";
           const payload = {
             company_name: jobCompanyName.value.trim(),
             city: jobCity.value.trim(),
@@ -5446,11 +5473,10 @@
             jobCity.value = "";
             jobSourceUrl.value = "";
             jobSlug.value = "";
-            const evoRadio = document.getElementById("radioDesignEvolution");
-            if (evoRadio) {
-              evoRadio.checked = true;
-              document.getElementById("lblDesignModeEvolution").classList.add("is-selected");
-              document.getElementById("lblDesignModeRedesign").classList.remove("is-selected");
+            const modRadio = document.getElementById("radioDesignModern");
+            if (modRadio) {
+              modRadio.checked = true;
+              syncDesignModeCards();
             }
             jobChatgptHtml.value = "";
             jobContextNotes.value = "";
@@ -5459,7 +5485,7 @@
             loadedChatgptFilename = "";
             hideAssetError();
             renderSelectedAssets();
-            htmlDropzoneTitle.textContent = "ChatGPT .html-Datei hierher ziehen oder antippen zum Auswählen";
+            htmlDropzoneTitle.textContent = "Eigene .html-Datei hierher ziehen oder antippen zum Auswählen";
             updateCharCount();
             await loadJobs();
             switchStudioTab("projects");
