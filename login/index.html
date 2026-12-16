@@ -744,6 +744,7 @@
             <input id="newPw2" type="password" autocomplete="new-password" minlength="10" placeholder="Passwort bestätigen" required>
           </div>
           <button id="btnSetPassword" type="submit" class="btn btn-primary">Passwort speichern</button>
+          <button type="button" id="btnSetPwBack" class="btn btn-ghost">Zurück zum Login</button>
         </form>
       </div>
     </section>
@@ -1311,12 +1312,24 @@
             new_password: p1
           });
           if (res.status !== 200 || !res.data.ok) {
-            showBanner(res.data.error || "Passwort konnte nicht gesetzt werden.", false);
+            if (res.data && res.data.code === "same_password") {
+              state.hashAccessToken = "";
+              state.hashTokenHash = "";
+              state.hashTokenType = "recovery";
+              document.getElementById("newPw1").value = "";
+              document.getElementById("newPw2").value = "";
+              showView("login");
+              showBanner(res.data.error || "Dieses Passwort ist bereits aktiv. Bitte melde dich jetzt direkt damit an.", true);
+              return;
+            }
+            showBanner((res.data && res.data.error) || "Passwort konnte nicht gesetzt werden.", false);
             return;
           }
           state.hashAccessToken = "";
           state.hashTokenHash = "";
           state.hashTokenType = "recovery";
+          document.getElementById("newPw1").value = "";
+          document.getElementById("newPw2").value = "";
           showView("login");
           showBanner(res.data.message || "Passwort gesetzt. Bitte jetzt anmelden.", true);
         } catch (err) {
@@ -1326,6 +1339,15 @@
         } finally {
           btn.disabled = false;
         }
+      });
+
+      document.getElementById("btnSetPwBack").addEventListener("click", function () {
+        state.hashAccessToken = "";
+        state.hashTokenHash = "";
+        state.hashTokenType = "recovery";
+        document.getElementById("newPw1").value = "";
+        document.getElementById("newPw2").value = "";
+        showView("login");
       });
 
       document.getElementById("chkRecoverySaved").addEventListener("change", function (e) {
