@@ -5,7 +5,7 @@
 > **Lokaler Ordner (VPS & Git):** `preview-her11/`  
 > **Cloudflare-Basis-URL:** [vorschau.fastsite.ch/her11/](https://vorschau.fastsite.ch/her11/)  
 > **Bestand:** **42 Assets** (35.99 MB gesamt) · **🟢 17 aktiv im HTML** · **⚪ 25 frei im Bild-Pool** · **Externe Hotlinks: 0**  
-> **Letzte Aktualisierung:** 16.12.2026 07:27 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
+> **Letzte Aktualisierung:** 16.12.2026 15:09 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
 
 ---
 
