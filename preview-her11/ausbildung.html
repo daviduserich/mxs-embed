@@ -2310,7 +2310,6 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
         "Individuelles Mentoring, Laufbahnberatung und Persönlichkeitsentwicklung für Spielerinnen",
         "Beratung und Begleitung für Eltern sowie Vereine im Nachwuchs- und Frauenfussball",
         "Partner-Netzwerk für Schweizer Unternehmen zur Gewinnung disziplinierter Nachwuchstalente",
-        "Unsere Partnerschaften",
         "SPORTFREUNDLICHE LEHRSTELLEN",
         "FÜR SPIELERINNEN",
         "SO FUNKTIONIERT DIE ZUSAMMENARBEIT",
@@ -2318,7 +2317,8 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
         "Flexible Arbeitszeiten, abgestimmt auf den Trainingsplan",
         "Möglichkeiten zur Teilnahme an Morgentrainings",
         "Berücksichtigung von Wettkämpfen und sportlichen Verpflichtungen",
-        "Individuelle Abstimmung der Ausbildungsorganisation"
+        "Individuelle Abstimmung der Ausbildungsorganisation",
+        "Regelmässiger Austausch zwischen Spielerin, Betrieb und sportlichem Umfeld"
       ],
       "hasOfferCatalog": {
         "@type": "OfferCatalog",
@@ -2384,7 +2384,7 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
       "name": "Ausbildung · Zwei Karrieren. Eine Zukunft. | HER11",
       "description": "HER11 · Dein Talent. Dein Weg. Deine Zukunft. Ausbildung und Karrierebegleitung für junge Fussballerinnen in der Schweiz.",
       "inLanguage": "de-CH",
-      "dateModified": "2026-12-16T06:26:59+00:00",
+      "dateModified": "2026-12-14T09:10:14+00:00",
       "isPartOf": {
         "@id": "https://her11.ch/#website"
       },
@@ -2469,10 +2469,34 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
   </div>
 
   <!-- HAUPTNAVIGATION -->
-  <header class="partnerschaften__header">
-      <h2 id="partnerschaften-titel">Unsere Partnerschaften</h2>
-      <p>Die Zukunft des Frauenfussballs gestalten wir gemeinsam.</p>
-    </header>
+  <header class="top-bar" id="top-bar" data-section-id="top-bar" data-section="top-bar" data-section-label="Kopfzeile &amp; Navigation">
+    <div class="top-bar-inner">
+      <a href="index.html" class="brand-logo-wrap" aria-label="HER11 Startseite">
+        <img src="images/her11-logo-master-fresch-mint-letzte.png" alt="HER11 Offizielles Emblem" class="brand-emblem-img" data-slot="brand_logo" width="500" height="500" decoding="async" style="">
+        <div class="brand-wordmark-box">
+          <div class="brand-wordmark" data-slot="brand_wordmark">HER<span>11</span></div>
+          <div class="brand-subclaim" data-slot="brand_subclaim">dein talent. deine zukunft. dein weg</div>
+        </div>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Hauptnavigation">
+        <a href="index.html" class="desk-nav-link" data-slot="nav_startseite">Startseite</a>
+          <a href="ueber-uns.html" class="desk-nav-link" data-slot="nav_ueber-uns">Über uns</a>
+          <a href="ausbildung.html" class="desk-nav-link active" data-slot="nav_ausbildung" aria-current="page">Für Spielerinnen</a>
+          <a href="lehrbetriebe.html" class="desk-nav-link" data-slot="nav_begleitung">Für Lehrbetriebe</a>
+          <a href="mach-mit.html" class="desk-nav-link" data-slot="nav_mach-mit" data-wp-href-locked="true">Partnerschaft</a>
+          <a href="kontakt.html" class="desk-nav-link" data-slot="nav_kontakt">Kontakt</a>
+        <a href="mach-mit.html" class="btn-desk-cta" data-slot="nav_cta_btn" data-wp-href-locked="true">
+          <span>starte mit uns</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </a>
+      </nav>
+
+      <button type="button" class="nav-burger" id="navBurgerBtn" aria-label="Menü öffnen" onclick="document.getElementById('mobileNavDrawer').classList.toggle('open')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+    </div>
+  </header>
 
   <div class="nav-drawer" id="mobileNavDrawer">
     <a href="index.html" class="drawer-nav-link" data-slot="drawer_startseite"><span>Startseite</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
