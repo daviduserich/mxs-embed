@@ -388,4 +388,141 @@ function makeSandbox(opts = {}) {
   assert.equal(feedbackEl.style.color, '#ef4444', 'Expected stale self-link to reject after slug change');
 }
 
+
+// =========================================================================
+// v4.4.14 Matrix Tests (T1..T11): 1-Klick-Auto-Fix & Gruppierte Korrektur-Auftraege
+// =========================================================================
+{
+  const sb = makeSandbox();
+  sb.ACP_BILDER = [
+    { rel_path: 'images/existing-hero.png', filename: 'existing-hero.png' },
+    { rel_path: 'images/hero.jpg', filename: 'hero.jpg' },
+  ];
+  sb.ACP_STELLEN = [{ id: 'index', datei: 'index.html' }, { id: 'kontakt', datei: 'kontakt.html' }];
+
+  // T1: Jennys realer Fall (8 fehlende images/ref-neu-01..04-{vorher,nachher}.png) -> Auto-Fix -> 0 Restfehler
+  const jennyHtml = '<section id="alle-referenzen" data-section="alle-referenzen" class="section-wrap">' +
+    [1, 2, 3, 4].map(n =>
+      `<div class="her-card"><img src="images/ref-neu-0${n}-vorher.png" alt="Vorher ${n}"><img src="images/ref-neu-0${n}-nachher.png" alt="Nachher ${n}"></div>`
+    ).join('') + '</section>';
+  const vBefore = sb.acpNormalizeAndValidateSection(jennyHtml, 'alle-referenzen', { mode: 'replace' });
+  assert.equal(vBefore.ok, false, 'T1: Jenny payload must fail before auto-fix');
+  assert.equal(vBefore.issues.length, 8, 'T1: Expected 8 raw image issues');
+  const fixT1 = sb.acpAutoFixAirbagHtml(jennyHtml, { mode: 'replace' });
+  assert.equal(fixT1.changed, true);
+  assert.equal(fixT1.imgFixes, 8, 'T1: Expected 8 img fixes');
+  assert.equal(fixT1.fixCount, 8);
+  const vAfterT1 = sb.acpNormalizeAndValidateSection(fixT1.html, 'alle-referenzen', { mode: 'replace' });
+  assert.equal(vAfterT1.ok, true, `T1: Expected valid HTML after auto-fix, got: ${vAfterT1.error}`);
+  const slotsT1 = [...fixT1.html.matchAll(/data-slot="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(slotsT1).size, 8, 'T1: All 8 data-slot attributes must be unique');
+
+  // T2: Gruppierung + kein 8-Zeilen-Cut (8 fehlende Bilder + DEAD_FORM + SWISS_LANG_VIOLATION)
+  const mixedHtml = jennyHtml.replace('</section>', '<form action=""><input type="text"></form><p>Große Straße</p></section>');
+  const vMixed = sb.acpNormalizeAndValidateSection(mixedHtml, 'alle-referenzen', { mode: 'replace' });
+  assert.equal(vMixed.ok, false);
+  const groupedT2 = sb.acpGroupAirbagIssues(vMixed.issues);
+  assert.ok(groupedT2.some(g => g.includes('8 nicht existierende Bildpfade')), 'T2: 8 missing images must be grouped into 1 line');
+  const corrPrompt = sb.acpBuildAirbagCorrectionPrompt(vMixed);
+  assert.ok(corrPrompt.includes('8 nicht existierende Bildpfade'), 'T2: Prompt must include grouped image line');
+  assert.ok(corrPrompt.includes('Totes Formular'), 'T2: Prompt must NOT cut off DEAD_FORM after 8 image errors');
+  assert.ok(corrPrompt.includes('Eszett'), 'T2: Prompt must NOT cut off SWISS_LANG_VIOLATION after 8 image errors');
+
+  // T3: Echte Pool-Bilder (/images/hero.jpg & images/hero.jpg), CHF 35.—, Entities & //example.com
+  const t3Html = '<section id="s3" data-section="s3" class="section-wrap">' +
+    '<img src="images/hero.jpg" alt="Echt 1">' +
+    '<img src="/images/hero.jpg?v=2" alt="Echt 2">' +
+    '<img src="images/fehlt.png" alt="Fehlt">' +
+    '<a href="/kontakt.html#top">Kontakt</a>' +
+    '<a href="//example.com/a.html">Proto</a>' +
+    '<p>CHF 35.\u2014 f&uuml;r Stra\u00dfe &amp; Ma&szlig;e \u2014 super &mdash; klar</p>' +
+    '</section>';
+  const fixT3 = sb.acpAutoFixAirbagHtml(t3Html, { mode: 'replace' });
+  assert.equal(fixT3.imgFixes, 1, 'T3: Only the 1 missing image should be replaced');
+  assert.ok(fixT3.html.includes('src="images/hero.jpg"'), 'T3: Real image 1 preserved');
+  assert.ok(fixT3.html.includes('src="/images/hero.jpg?v=2"'), 'T3: Real image 2 with leading slash preserved');
+  assert.equal(fixT3.linkFixes, 1, 'T3: Only /kontakt.html should be fixed');
+  assert.ok(fixT3.html.includes('href="kontakt.html#top"'), 'T3: Leading slash stripped on local .html');
+  assert.ok(fixT3.html.includes('href="//example.com/a.html"'), 'T3: Protocol-relative link untouched');
+  assert.ok(fixT3.html.includes('CHF 35.\u2014'), 'T3: Swiss Rappenstrich .— preserved');
+  assert.ok(!fixT3.html.includes('\u00df') && !fixT3.html.includes('&szlig;'), 'T3: Eszett & entity smoothed');
+  assert.ok(!fixT3.html.includes('&mdash;'), 'T3: &mdash; smoothed');
+
+  // T4: Idempotenz & data-slot Truncation-Kollision (identische 60-Zeichen-Dateinamen)
+  const longName = 'images/sehr_langer_projektname_holzbau_sanierung_fricktal_vorher_detail_01.jpg';
+  const t4Html = `<section id="s4" data-section="s4" class="section-wrap"><img src="${longName}"><img src="${longName}"></section>`;
+  const fixT4a = sb.acpAutoFixAirbagHtml(t4Html, { mode: 'replace' });
+  assert.equal(fixT4a.imgFixes, 2);
+  const slotsT4 = [...fixT4a.html.matchAll(/data-slot="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(slotsT4).size, 2, 'T4: Truncated long slots must stay unique');
+  assert.ok(slotsT4.every(s => s.length <= 48), 'T4: Slot lengths <= 48');
+  const fixT4b = sb.acpAutoFixAirbagHtml(fixT4a.html, { mode: 'replace' });
+  assert.equal(fixT4b.changed, false, 'T4: 2nd run must be idempotent No-Op');
+  assert.equal(fixT4b.fixCount, 0);
+
+  // T5: Teil-Fix (2 fehlende Bilder + <form> -> Bilder gefixt, DEAD_FORM bleibt)
+  const t5Html = '<section id="s5" data-section="s5" class="section-wrap"><img src="images/a.png"><img src="images/b.png"><form action=""><button>Go</button></form></section>';
+  const fixT5 = sb.acpAutoFixAirbagHtml(t5Html, { mode: 'replace' });
+  assert.equal(fixT5.imgFixes, 2);
+  const vT5 = sb.acpNormalizeAndValidateSection(fixT5.html, 's5', { mode: 'replace' });
+  assert.equal(vT5.ok, false);
+  assert.equal(vT5.code, 'DEAD_FORM', 'T5: Only DEAD_FORM should remain');
+  assert.equal(sb.acpAutoFixAirbagHtml(fixT5.html, { mode: 'replace' }).changed, false, 'T5: No more auto-fixable issues');
+
+  // T6: Mehrzeiliges <img ... /> & alt="Vorher -> Nachher" (> in Quotes!)
+  const t6Html = '<section id="s6" data-section="s6" class="section-wrap"><img\n  src="images/multi.png"\n  alt="Vorher -> Nachher"\n/></section>';
+  const fixT6 = sb.acpAutoFixAirbagHtml(t6Html, { mode: 'replace' });
+  assert.equal(fixT6.imgFixes, 1, 'T6: Quote-safe multiline img replacement');
+  assert.ok(!fixT6.html.includes('Nachher"'), 'T6: Must not leave trailing broken attribute text');
+  assert.equal(sb.acpNormalizeAndValidateSection(fixT6.html, 's6', { mode: 'replace' }).ok, true);
+
+  // T7: Kommentare, <script> & <style> bleiben geschuetzt
+  const t7Html = '<section id="s7" data-section="s7" class="section-wrap"><!-- <img src="images/comment.png"> Straße --><p>Straße</p></section>';
+  const fixT7 = sb.acpAutoFixAirbagHtml(t7Html, { mode: 'replace' });
+  assert.equal(fixT7.imgFixes, 0, 'T7: Commented img must not be replaced');
+  assert.equal(fixT7.langFixes, 1, 'T7: Only visible text smoothed, not comment');
+  assert.ok(fixT7.html.includes('<!-- <img src="images/comment.png"> Straße -->'), 'T7: Comment intact');
+
+  // T8: Markdown-Codefence + ChatGPT-Begleittext mit Eszett
+  const t8Raw = 'Hier ist dein Code für die Straße — viel Erfolg:\n```html\n<section id="s8" data-section="s8" class="section-wrap"><img src="images/f8.png"><p>Sauber</p></section>\n```\nMelde dich bei Fragen!';
+  const fixT8 = sb.acpAutoFixAirbagHtml(t8Raw, { mode: 'replace' });
+  assert.equal(fixT8.imgFixes, 1);
+  assert.equal(fixT8.langFixes, 0, 'T8: Preamble Eszett/Em-Dash must not be counted');
+  assert.ok(!fixT8.html.includes('Hier ist dein Code'), 'T8: Preamble stripped');
+
+  // T9: 8 externe https://unsplash.com/... URLs gruppiert & auto-gefixt
+  const extHtml = '<section id="s9" data-section="s9" class="section-wrap">' +
+    [1,2,3,4,5,6,7,8].map(n => `<img src="https://unsplash.com/photo-${n}.jpg">`).join('') + '</section>';
+  const vExt = sb.acpNormalizeAndValidateSection(extHtml, 's9', { mode: 'replace' });
+  const grpExt = sb.acpGroupAirbagIssues(vExt.issues);
+  assert.ok(grpExt.some(g => g.includes('8 externe/protokollrelative Bild-URLs')), 'T9: 8 external URLs grouped');
+  const fixT9 = sb.acpAutoFixAirbagHtml(extHtml, { mode: 'replace' });
+  assert.equal(fixT9.imgFixes, 8);
+  assert.equal(sb.acpNormalizeAndValidateSection(fixT9.html, 's9', { mode: 'replace' }).ok, true);
+
+  // T10: new-page mit 3 <section>-Bloecken (alle 3 erhalten + seitenuebergreifende data-slot-Deduplizierung)
+  const npRaw = 'Hier sind deine 3 Sektionen:\n```html\n' +
+    '<section id="np1" data-section="np1" class="section-wrap"><img src="images/neu.png"><p>Teil 1</p></section>\n' +
+    '<section id="np2" data-section="np2" class="section-wrap"><img src="images/neu.png"><p>Teil 2</p></section>\n' +
+    '<section id="np3" data-section="np3" class="section-wrap"><img src="images/neu.png"><p>Teil 3</p></section>\n```';
+  const fixT10 = sb.acpAutoFixAirbagHtml(npRaw, { mode: 'new-page' });
+  assert.equal(fixT10.imgFixes, 3);
+  const vT10 = sb.acpNormalizeAndValidateMultiSections(fixT10.html, 'neu');
+  assert.equal(vT10.ok, true, `T10: Multi-section new-page must keep all 3 sections, got: ${vT10.error}`);
+  assert.equal(vT10.sectionCount, 3, 'T10: Must preserve all 3 sections');
+
+  // T11: Defensiv, 6-Arg-Caller-Kompatibilitaet & textContent-Escaping
+  assert.equal(sb.acpAutoFixAirbagHtml('', {}).changed, false);
+  assert.equal(sb.acpAutoFixAirbagHtml(undefined, {}).changed, false);
+  assert.equal(sb.acpAutoFixAirbagHtml('<section><img src="x.png"', {}).changed, false);
+  const statusEl = { style: {}, innerHTML: '', children: [], appendChild(c) { this.children.push(c); return c; } };
+  sb.acpRenderAirbagStatusMessage(statusEl, 'error', 'Titel:', 'Text', null, 'Tipp');
+  assert.ok(statusEl.children.length >= 2, 'T11: 6-arg call works without throwing');
+  const xssVal = { ok: false, code: 'BROKEN_OR_FAKE_IMAGE', issues: ['Bildpfad \'images/a"<b>x</b>.png\' existiert auf dieser Website nicht – nutze ein vorhandenes Bild.'] };
+  const statusXss = { style: {}, innerHTML: '', children: [], appendChild(c) { this.children.push(c); return c; } };
+  sb.acpRenderAirbagStatusMessage(statusXss, 'error', 'Airbag:', xssVal.issues[0], xssVal);
+  const ulNode = statusXss.children.find(c => String(c.tag || c.tagName || '').toLowerCase() === 'ul');
+  assert.ok(ulNode && ulNode.children[0].textContent.includes('<b>x</b>'), 'T11: Dangerous filename stored as safe textContent');
+}
+
 console.log('TEST_COCKPIT_AI_AIRBAG_ALL_PASS');

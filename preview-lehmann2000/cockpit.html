@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LEHMANN 2000 AG · Solarrechner-Test · FastSite Studio · v4.4.13</title>
+<title>LEHMANN 2000 AG · Solarrechner-Test · FastSite Studio · v4.4.14</title>
 <meta name="description" content="LEHMANN 2000 AG · Solarrechner-Test · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="LEHMANN 2000 AG · Solarrechner-Test · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -8235,7 +8235,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.13">v4.4.13</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.14">v4.4.14</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -10557,8 +10557,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.4.13";
-var ACP_COCKPIT_BUILD = "2026-12-16 18:27";
+var ACP_COCKPIT_VERSION = "v4.4.14";
+var ACP_COCKPIT_BUILD = "2026-12-16 22:18";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -10890,6 +10890,247 @@ function acpBuildServerAirbagValidationObj(payload, fallbackMsg, opts) {
   };
 }
 
+function acpGroupAirbagIssues(issues) {
+  if (!Array.isArray(issues) || issues.length === 0) return [];
+  var missingImgs = [];
+  var externalImgs = [];
+  var placeholderImgs = [];
+  var others = [];
+  var seenOther = {};
+
+  for (var i = 0; i < issues.length; i++) {
+    var msg = String(issues[i] || "").trim();
+    if (!msg) continue;
+    var mMiss = /^Bildpfad '([^']+)' existiert auf dieser Website nicht/i.exec(msg);
+    if (mMiss) {
+      if (missingImgs.indexOf(mMiss[1]) === -1) missingImgs.push(mMiss[1]);
+      continue;
+    }
+    var mExt = /^Externe oder protokollrelative Bild-URL '([^']+)'/i.exec(msg);
+    if (mExt) {
+      if (externalImgs.indexOf(mExt[1]) === -1) externalImgs.push(mExt[1]);
+      continue;
+    }
+    var mFake = /^Platzhalter-Bild-URL '([^']+)'/i.exec(msg);
+    if (mFake) {
+      if (placeholderImgs.indexOf(mFake[1]) === -1) placeholderImgs.push(mFake[1]);
+      continue;
+    }
+    if (!seenOther[msg]) {
+      seenOther[msg] = true;
+      others.push(msg);
+    }
+  }
+
+  var grouped = [];
+  function formatGroup(list, singleTpl, multiTpl) {
+    if (list.length === 0) return;
+    if (list.length === 1) {
+      grouped.push(singleTpl(list[0]));
+      return;
+    }
+    var shown = list.slice(0, 12).map(function(x) { return "'" + x + "'"; }).join(", ");
+    var rest = list.length > 12 ? (" (+" + (list.length - 12) + " weitere)") : "";
+    grouped.push(multiTpl(list.length, shown + rest));
+  }
+
+  formatGroup(
+    missingImgs,
+    function(u) { return "Bildpfad '" + u + "' existiert auf dieser Website nicht – nutze ein vorhandenes Bild oder einen FastSite-Bildplatzhalter."; },
+    function(n, s) { return n + " nicht existierende Bildpfade (" + s + ") – ALLE durch vorhandene Bilder oder klickbare FastSite-Bildplatzhalter ersetzen."; }
+  );
+  formatGroup(
+    externalImgs,
+    function(u) { return "Externe oder protokollrelative Bild-URL '" + u + "' ist verboten – nutze ein vorhandenes lokales Bild oder einen FastSite-Bildplatzhalter."; },
+    function(n, s) { return n + " externe/protokollrelative Bild-URLs (" + s + ") – ALLE durch vorhandene lokale Bilder oder klickbare FastSite-Bildplatzhalter ersetzen."; }
+  );
+  formatGroup(
+    placeholderImgs,
+    function(u) { return "Platzhalter-Bild-URL '" + u + "' ist nicht erlaubt – nutze ein vorhandenes Bild oder einen FastSite-Bildplatzhalter."; },
+    function(n, s) { return n + " Platzhalter-Bild-URLs (" + s + ") – ALLE durch echte Bilder oder klickbare FastSite-Bildplatzhalter ersetzen."; }
+  );
+
+  for (var j = 0; j < others.length; j++) {
+    grouped.push(others[j]);
+  }
+  return grouped;
+}
+
+function acpAutoFixAirbagHtml(rawHtml, opts) {
+  if (typeof rawHtml !== "string" || !rawHtml.trim()) {
+    return { html: typeof rawHtml === "string" ? rawHtml : "", changed: false, fixCount: 0, imgFixes: 0, linkFixes: 0, langFixes: 0, summaryParts: [] };
+  }
+  var o = opts || {};
+  var mode = o.mode ? String(o.mode).toLowerCase() : "replace";
+  var working = rawHtml.trim();
+
+  // 1. Mode-bewusstes Abschälen von Markdown-Codefences & KI-Begleittext
+  var fenceMatches = [];
+  var fenceRe = /```(?:html|xml|htm)?\s*\r?\n?([\s\S]*?)```/gi;
+  var fm;
+  while ((fm = fenceRe.exec(working)) !== null) {
+    if (fm[1] && fm[1].trim()) fenceMatches.push(fm[1].trim());
+  }
+  if (fenceMatches.length > 0) {
+    working = (mode === "new-page") ? fenceMatches.join("\n\n") : fenceMatches[0];
+  } else {
+    var secBlocks = working.match(/<section\b[\s\S]*?<\/section>/gi);
+    if (secBlocks && secBlocks.length > 0) {
+      var firstIdx = working.toLowerCase().indexOf("<section");
+      var lastClose = working.toLowerCase().lastIndexOf("</section>");
+      var hasPreambleOrTail = (firstIdx > 0 || (lastClose !== -1 && lastClose + 10 < working.length));
+      if (hasPreambleOrTail) {
+        working = (mode === "new-page") ? secBlocks.join("\n\n") : secBlocks[0];
+      }
+    }
+  }
+
+  // 2. Kommentare, <script> und <style> vor jeder Mutation schützen
+  var protectedChunks = [];
+  function stashProtected(match) {
+    var idx = protectedChunks.length;
+    protectedChunks.push(match);
+    return "\u0000ACP_PROT_" + idx + "\u0000";
+  }
+  working = working
+    .replace(/<!--[\s\S]*?-->/g, stashProtected)
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, stashProtected)
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, stashProtected);
+
+  // 3. Vorhandene data-slot-Namen sammeln (Eindeutigkeit garantieren)
+  var usedSlots = {};
+  var slotScanRe = /\sdata-slot\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi;
+  var sm;
+  while ((sm = slotScanRe.exec(working)) !== null) {
+    var sv = String(sm[1] !== undefined ? sm[1] : (sm[2] !== undefined ? sm[2] : (sm[3] || ""))).trim().toLowerCase();
+    if (sv) usedSlots[sv] = true;
+  }
+
+  function allocUniqueSlot(rawHint) {
+    var base = String(rawHint || "").trim().toLowerCase()
+      .replace(/^.*[\/\\]/, "")
+      .replace(/\.[a-z0-9]{1,6}(?:[?#].*)?$/i, "")
+      .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/\u00df/g, "ss")
+      .replace(/[^a-z0-9_]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+    if (!base) base = "bild_platzhalter";
+    base = base.slice(0, 42).replace(/_+$/g, "") || "bild_platzhalter";
+    if (!usedSlots[base]) {
+      usedSlots[base] = true;
+      return base;
+    }
+    var n = 2;
+    while (usedSlots[base + "_" + n]) n++;
+    var finalSlot = base + "_" + n;
+    usedSlots[finalSlot] = true;
+    return finalSlot;
+  }
+
+  // 4. Ungültige <img>-Tags (fehlend, extern, leer, 1x1-GIF, Fake-Host) -> klickbarer FastSite-Bildplatzhalter
+  var imgPool = o.imgPool || (typeof acpCollectKnownIframeImages === "function" ? acpCollectKnownIframeImages() : { knownMap: {}, hasPool: false });
+  var fakeImgHosts = Array.isArray(o.fakeImgHosts)
+    ? o.fakeImgHosts
+    : ["via.placeholder.com", "placehold.co", "placeholder.com", "picsum.photos", "dummyimage.com", "unsplash.com", "pexels.com", "pixabay.com", "shutterstock.com", "istockphoto.com", "example.com", "beispiel-"];
+
+  function normMedia(rawVal) {
+    var dec = (typeof acpDecodeBasicHtmlEntities === "function") ? acpDecodeBasicHtmlEntities(String(rawVal || "")) : String(rawVal || "");
+    try { dec = decodeURIComponent(dec); } catch (_) {}
+    return dec.replace(/[\u0000-\u0020]+/g, "").toLowerCase();
+  }
+
+  function isInvalidImgSrc(rawSrc) {
+    var trimmed = String(rawSrc || "").trim();
+    if (!trimmed) return true;
+    var norm = normMedia(trimmed);
+    if (norm.indexOf("r0lgodlhaqab") !== -1 || norm.indexOf("data:image/svg+xml") === 0) return true;
+    if (/^(?:https?:|\/\/)/i.test(norm)) return true;
+    for (var fi = 0; fi < fakeImgHosts.length; fi++) {
+      if (norm.indexOf(fakeImgHosts[fi]) !== -1) return true;
+    }
+    var schM = /^([a-z0-9+.-]+):/i.exec(norm);
+    if (schM && schM[1] !== "data") return true;
+    if (norm.indexOf("data:") !== 0 && imgPool && imgPool.hasPool) {
+      var np = (typeof acpDecodeBasicHtmlEntities === "function") ? acpDecodeBasicHtmlEntities(trimmed) : trimmed;
+      try { np = decodeURIComponent(np); } catch (_) {}
+      np = np.replace(/^\/+/, "").split("#")[0].split("?")[0].toLowerCase();
+      if (np && (!imgPool.knownMap || !imgPool.knownMap[np])) return true;
+    }
+    return false;
+  }
+
+  var imgFixes = 0;
+  var imgTagRe = /<img\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
+  working = working.replace(imgTagRe, function(tagStr) {
+    var srcM = /\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(tagStr);
+    var rawSrc = srcM ? String(srcM[1] !== undefined ? srcM[1] : (srcM[2] !== undefined ? srcM[2] : (srcM[3] || ""))).trim() : "";
+    if (!isInvalidImgSrc(rawSrc)) return tagStr;
+    var existingSlotM = /\sdata-slot\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(tagStr);
+    var existingSlot = existingSlotM ? String(existingSlotM[1] || existingSlotM[2] || existingSlotM[3] || "").trim().toLowerCase() : "";
+    var altM = /\salt\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(tagStr);
+    var altHint = altM ? String(altM[1] !== undefined ? altM[1] : (altM[2] || "")).trim() : "";
+    var slotName = existingSlot ? existingSlot.replace(/[^a-z0-9_]+/g, "_").slice(0, 48) : allocUniqueSlot(rawSrc || altHint || "bild_platzhalter");
+    if (existingSlot) usedSlots[slotName] = true;
+    imgFixes++;
+    return '<div data-acp-image-placeholder="true" data-slot="' + slotName + '" style="width:100%; aspect-ratio:16/9; border:1px dashed rgba(148,163,184,0.45); border-radius:8px; display:flex; align-items:center; justify-content:center; padding:16px;">Bildplatzhalter</div>';
+  });
+
+  // 5. Führendes '/' bei internen .html-Links entfernen (strikt ohne '//example.com')
+  var linkFixes = 0;
+  var aTagRe = /<a\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
+  working = working.replace(aTagRe, function(aTag) {
+    return aTag.replace(/(\shref\s*=\s*)(?:"([^"]*)"|'([^']*)')/i, function(full, prefix, dq, sq) {
+      var quote = (dq !== undefined) ? '"' : "'";
+      var val = (dq !== undefined) ? dq : sq;
+      var trimmed = String(val || "").trim();
+      if (/^\/[^/]+\.html(?:[?#]|$)/i.test(trimmed)) {
+        linkFixes++;
+        return prefix + quote + trimmed.replace(/^\/+/, "") + quote;
+      }
+      return full;
+    });
+  });
+
+  // 6. Schweizer Sprach-Glättung NUR in sichtbaren Textknoten (Safari-sicher, 0 Lookbehinds!)
+  var langFixes = 0;
+  var parts = working.split(/(<(?:[^>"']|"[^"]*"|'[^']*')*>)/g);
+  for (var pi = 0; pi < parts.length; pi += 2) {
+    var seg = parts[pi];
+    if (!seg) continue;
+    seg = seg.replace(/(?:\u00df|&szlig;|&#223;|&#xdf;)/gi, function() {
+      langFixes++;
+      return "ss";
+    });
+    seg = seg.replace(/(\.)?(?:\u2014|&mdash;|&#8212;|&#x2014;)/gi, function(m, dot) {
+      if (dot) return m;
+      langFixes++;
+      return "\u2013";
+    });
+    parts[pi] = seg;
+  }
+  working = parts.join("");
+
+  // 7. Geschützte Kommentare/Scripts/Styles unverändert restaurieren
+  working = working.replace(/\u0000ACP_PROT_(\d+)\u0000/g, function(_, idxStr) {
+    return protectedChunks[parseInt(idxStr, 10)] || "";
+  });
+
+  var fixCount = imgFixes + linkFixes + langFixes;
+  var summaryParts = [];
+  if (imgFixes > 0) summaryParts.push(imgFixes + " Bildplatzhalter eingesetzt");
+  if (linkFixes > 0) summaryParts.push(linkFixes + (linkFixes === 1 ? " Link-Pfad korrigiert" : " Link-Pfade korrigiert"));
+  if (langFixes > 0) summaryParts.push(langFixes + (langFixes === 1 ? " Schweizer Sprach-Korrektur" : " Schweizer Sprach-Korrekturen"));
+
+  return {
+    html: working,
+    changed: fixCount > 0,
+    fixCount: fixCount,
+    imgFixes: imgFixes,
+    linkFixes: linkFixes,
+    langFixes: langFixes,
+    summaryParts: summaryParts
+  };
+}
+
 function acpBuildAirbagCorrectionPrompt(validation, opts) {
   var v = validation || {};
   var o = opts || {};
@@ -10913,7 +11154,8 @@ function acpBuildAirbagCorrectionPrompt(validation, opts) {
     ? availImgs.join(", ")
     : "(aktuell keine hochgeladenen Bilder im Pool – nutze unbedingt den Bildplatzhalter unten!)";
 
-  var issueBlock = issues.slice(0, 8).map(function(it, idx) {
+  var groupedIssues = acpGroupAirbagIssues(issues);
+  var issueBlock = groupedIssues.slice(0, 30).map(function(it, idx) {
     return (idx + 1) + ". " + String(it);
   }).join("\n");
 
@@ -10939,7 +11181,7 @@ function acpBuildAirbagCorrectionPrompt(validation, opts) {
   );
 }
 
-function acpRenderAirbagStatusMessage(statusEl, kind, titlePrefix, messageText, validationObj, tipText) {
+function acpRenderAirbagStatusMessage(statusEl, kind, titlePrefix, messageText, validationObj, tipText, uiOpts) {
   if (!statusEl) return;
   statusEl.style.display = "block";
   statusEl.style.padding = "12px 14px";
@@ -10980,9 +11222,10 @@ function acpRenderAirbagStatusMessage(statusEl, kind, titlePrefix, messageText, 
   }
   statusEl.appendChild(msgWrap);
 
-  var issuesList = (validationObj && Array.isArray(validationObj.issues) && validationObj.issues.length > 0)
+  var rawIssuesList = (validationObj && Array.isArray(validationObj.issues) && validationObj.issues.length > 0)
     ? validationObj.issues
     : (isAiModelRejection && messageText ? [String(messageText)] : []);
+  var issuesList = acpGroupAirbagIssues(rawIssuesList);
 
   if (issuesList.length > 0) {
     var ul = document.createElement("ul");
@@ -11062,6 +11305,33 @@ function acpRenderAirbagStatusMessage(statusEl, kind, titlePrefix, messageText, 
         showFallback();
       }
     });
+    if (uiOpts && uiOpts.textareaEl && typeof uiOpts.onRevalidate === "function") {
+      var afMode = uiOpts.mode || (validationObj && validationObj.mode) || "replace";
+      var afPreview = acpAutoFixAirbagHtml(uiOpts.textareaEl.value || "", { mode: afMode });
+      if (afPreview.changed && afPreview.fixCount > 0) {
+        var autoFixBtn = document.createElement("button");
+        autoFixBtn.type = "button";
+        autoFixBtn.className = "acp-btn-primary";
+        autoFixBtn.setAttribute("data-acp-airbag-autofix", "true");
+        autoFixBtn.style.fontSize = "12.5px";
+        autoFixBtn.style.padding = "8px 14px";
+        autoFixBtn.style.background = "#15803d";
+        autoFixBtn.style.borderColor = "#16a34a";
+        autoFixBtn.style.color = "#ffffff";
+        autoFixBtn.textContent = "Automatisch reparieren (" + afPreview.fixCount + (afPreview.fixCount === 1 ? " Stelle)" : " Stellen)");
+        autoFixBtn.addEventListener("click", function() {
+          if (typeof uiOpts.isBusy === "function" && uiOpts.isBusy()) return;
+          if (typeof uiOpts.isStale === "function" && uiOpts.isStale()) return;
+          var curVal = uiOpts.textareaEl.value || "";
+          var applied = acpAutoFixAirbagHtml(curVal, { mode: afMode });
+          if (!applied.changed) return;
+          uiOpts.textareaEl._acpPrevBeforeAutoFix = curVal;
+          uiOpts.textareaEl.value = applied.html;
+          uiOpts.onRevalidate(applied);
+        });
+        btnRow.appendChild(autoFixBtn);
+      }
+    }
     btnRow.appendChild(fixBtn);
     statusEl.appendChild(btnRow);
     statusEl.appendChild(fallbackBox);
@@ -11074,6 +11344,42 @@ function acpRenderAirbagStatusMessage(statusEl, kind, titlePrefix, messageText, 
     statusEl.appendChild(tipDiv);
   }
 }
+function acpMakeAirbagModalUiOpts(mode, textareaEl, statusEl, extra) {
+  var ex = extra || {};
+  return {
+    mode: mode,
+    textareaEl: textareaEl,
+    isBusy: ex.isBusy || null,
+    isStale: ex.isStale || null,
+    onRevalidate: function(applied) {
+      if (typeof ex.afterApply === "function") ex.afterApply(applied);
+      var reval = (typeof ex.validateFn === "function") ? ex.validateFn(textareaEl.value) : null;
+      if (reval && reval.ok) {
+        var summary = (applied && Array.isArray(applied.summaryParts) && applied.summaryParts.length > 0)
+          ? applied.summaryParts.join(", ")
+          : (applied.fixCount + " Stellen korrigiert");
+        if (typeof ex.onSuccess === "function") ex.onSuccess(reval, applied);
+        acpRenderAirbagStatusMessage(
+          statusEl,
+          "success",
+          "Automatisch repariert:",
+          summary + " – jetzt einfach auf Speichern klicken."
+        );
+      } else if (reval) {
+        acpRenderAirbagStatusMessage(
+          statusEl,
+          "error",
+          "Airbag-Schranke:",
+          reval.error,
+          reval,
+          null,
+          acpMakeAirbagModalUiOpts(mode, textareaEl, statusEl, ex)
+        );
+      }
+    }
+  };
+}
+
 var acpSelectedInlineLink = null;
 var acpInlineLinkOrigHref = "";
 var acpInlineRemoving = false;
@@ -16850,9 +17156,18 @@ function acpSubmitReplaceSection() {
     return;
   }
 
+  var replaceUiOpts = acpMakeAirbagModalUiOpts("replace", textarea, status, {
+    isBusy: function() { return Boolean(acpReplaceSectionInFlight); },
+    isStale: function() { return Boolean(acpActiveReplacePageGen && acpActiveReplacePageGen !== acpCurrentPageLoadGen); },
+    afterApply: function() {
+      acpReplaceUserEdited = true;
+      if (typeof acpUpdateReplaceTextFeedback === "function") acpUpdateReplaceTextFeedback();
+    },
+    validateFn: function(v) { return acpNormalizeAndValidateSection(v, acpActiveEditSectionId, { mode: "replace" }); }
+  });
   var validation = acpNormalizeAndValidateSection(textarea.value, acpActiveEditSectionId, { mode: "replace" });
   if (!validation.ok) {
-    acpRenderAirbagStatusMessage(status, "error", "Airbag-Schranke:", validation.error, validation);
+    acpRenderAirbagStatusMessage(status, "error", "Airbag-Schranke:", validation.error, validation, null, replaceUiOpts);
     return;
   }
 
@@ -16976,7 +17291,7 @@ function acpSubmitReplaceSection() {
     console.error("Fehler beim Ersetzen der Sektion:", err);
     var errMsg = (err && err.message) ? err.message : String(err);
     var srvVal = acpBuildServerAirbagValidationObj(err && err.payload, errMsg, { mode: "replace" });
-    acpRenderAirbagStatusMessage(status, "error", "Server-Fehler:", errMsg, srvVal);
+    acpRenderAirbagStatusMessage(status, "error", "Server-Fehler:", errMsg, srvVal, null, replaceUiOpts);
   })
   .finally(function() {
     acpReplaceSectionInFlight = false;
@@ -20308,9 +20623,15 @@ function acpSubmitNewSection() {
     .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/\u00df/g, "ss")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || ("sektion-" + Date.now().toString().slice(-4));
 
+  var newSecPageGen = acpCurrentPageLoadGen;
+  var newSecUiOpts = acpMakeAirbagModalUiOpts("new", textarea, status, {
+    isBusy: function() { return Boolean(acpNewSectionInFlight); },
+    isStale: function() { return Boolean(newSecPageGen && newSecPageGen !== acpCurrentPageLoadGen); },
+    validateFn: function(v) { return acpNormalizeAndValidateSection(v, slug, { mode: "new" }); }
+  });
   var validation = acpNormalizeAndValidateSection(rawVal, slug, { mode: "new" });
   if (!validation.ok) {
-    acpRenderAirbagStatusMessage(status, "error", "Airbag-Schranke:", validation.error, validation);
+    acpRenderAirbagStatusMessage(status, "error", "Airbag-Schranke:", validation.error, validation, null, newSecUiOpts);
     return;
   }
 
@@ -20427,7 +20748,7 @@ function acpSubmitNewSection() {
     if (err && err.name === "AbortError") return;
     var errMsg = (err && err.message) ? err.message : String(err);
     var srvVal = acpBuildServerAirbagValidationObj(err && err.payload, errMsg, { mode: "new" });
-    acpRenderAirbagStatusMessage(status, "error", "Fehler beim Veröffentlichen:", errMsg, srvVal);
+    acpRenderAirbagStatusMessage(status, "error", "Fehler beim Veröffentlichen:", errMsg, srvVal, null, newSecUiOpts);
   })
   .finally(function() {
     acpNewSectionInFlight = false;
@@ -25829,11 +26150,19 @@ function acpUpdateNewPageCodeFeedback() {
   var titleEl = document.getElementById("acp-np-title");
   var curSlug = acpSlugifyClient((slugEl && slugEl.value.trim()) ? slugEl.value : (titleEl ? titleEl.value : "")) || "";
   var res = acpNormalizeAndValidateMultiSections(val, curSlug);
+  var npUiOpts = acpMakeAirbagModalUiOpts("new-page", ta, statusEl, {
+    isBusy: function() { return Boolean(acpNewPageInFlight); },
+    validateFn: function(v) { return acpNormalizeAndValidateMultiSections(v, curSlug); },
+    onSuccess: function(reval) {
+      fb.style.color = "#10b981";
+      fb.textContent = reval.sectionCount + " gültige Sektion(en) erkannt (" + ta.value.length + " Zeichen). Bereit zum Anlegen.";
+    }
+  });
   if (!res.ok) {
     fb.style.color = "#ef4444";
     fb.textContent = res.error;
     if (statusEl) {
-      acpRenderAirbagStatusMessage(statusEl, "error", "Airbag-Schranke:", res.error, res);
+      acpRenderAirbagStatusMessage(statusEl, "error", "Airbag-Schranke:", res.error, res, null, npUiOpts);
     }
   } else {
     fb.style.color = "#10b981";
@@ -25965,7 +26294,18 @@ function acpSubmitNewPage() {
     }
     var errMsg = (err && err.message) ? err.message : String(err);
     var srvVal = acpBuildServerAirbagValidationObj(err && err.payload, errMsg, { mode: "new-page", newPageSlug: slug });
-    acpRenderAirbagStatusMessage(statusEl, "error", "Fehler:", errMsg, srvVal);
+    var npSrvUiOpts = acpMakeAirbagModalUiOpts("new-page", codeEl, statusEl, {
+      isBusy: function() { return Boolean(acpNewPageInFlight); },
+      validateFn: function(v) { return acpNormalizeAndValidateMultiSections(v, slug); },
+      onSuccess: function(reval) {
+        var fbEl = document.getElementById("acp-np-code-feedback");
+        if (fbEl) {
+          fbEl.style.color = "#10b981";
+          fbEl.textContent = reval.sectionCount + " gültige Sektion(en) erkannt (" + (codeEl ? codeEl.value.length : 0) + " Zeichen). Bereit zum Anlegen.";
+        }
+      }
+    });
+    acpRenderAirbagStatusMessage(statusEl, "error", "Fehler:", errMsg, srvVal, null, npSrvUiOpts);
   })
   .finally(function() {
     clearTimeout(timeoutId);
