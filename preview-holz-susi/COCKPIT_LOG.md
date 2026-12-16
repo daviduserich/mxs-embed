@@ -24,3 +24,4 @@
 - `2026-11-11 22:27:47` · **Saison-Sektionen & Aktions-Störer aktualisiert:** (1 Sektionen, Störer `seal` aktiv=`True`).
 - `2026-11-11 22:27:47` · **Saison-Sektionen & Aktions-Störer aktualisiert:** (1 Sektionen, Störer `seal` aktiv=`True`).
 - `2026-11-11 23:08:05` · **Saison-Sektionen & Aktions-Störer aktualisiert:** (7 Sektionen, Störer `seal` aktiv=`True`).
+- `2026-12-16 20:25:23` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (345.3 ms).
