@@ -394,6 +394,24 @@ SEED_PROJECTS = [
         "status": "🟢 Bereit zum Zeigen (Fertig: 18.11.2026 · 19:34 Uhr · 0 P1/P2)",
     },
     {
+        "slug": "praxis",
+        "active": True,
+        "company": "Praxis für Psychologie und Autogenes Training · Lisa Schoch (4153 Reinach BL)",
+        "pricing_recommended_chf": "CHF 1'500.—",
+        "complexity_score": "3.6 / 10.0",
+        "pricing_formula_chf": "CHF 1'650.—",
+        "pricing_rationale": "Ruhiger, vertrauensvoller 5-Seiten-Praxisauftritt im Evolution-Modus für Lisa Schoch (helle Tinted-Neutral-Architektur in Violett/Leinen, Autogenes Training EMR-zertifiziert, Psychologische Beratung SgPH, Kinder & Jugendliche, 5 Sprachen DE/FR/IT/EN/ES, interaktiver 15-Sekunden-Wegweiser sowie diskrete 3-Schritte-Terminanfrage) inkl. Studio Cockpit + Light.",
+        "v2_url": "https://vorschau.fastsite.ch/praxis-v2/",
+        "vollversion_url": "https://vorschau.fastsite.ch/praxis-vollversion/",
+        "cockpit_url": "https://vorschau.fastsite.ch/praxis-vollversion/cockpit?token=praxis2026",
+        "cockpit_light_url": "https://vorschau.fastsite.ch/praxis-vollversion/cockpit.html?token=praxis2026&mode=light",
+        "audit_report_url": "https://vorschau.fastsite.ch/reports/praxis-vorher-nachher-report.pdf",
+        "source_url": "https://praxis-fuer-psychologie-und-autogenes-training.digitalone.site/",
+        "branch_context": "Psychologische Beratung (Dipl. SgPH), Autogenes Training (EMR-zertifiziert, CHF 144.—/Std.) & Begleitung für Erwachsene, Kinder & Jugendliche in 5 Sprachen (DE/FR/IT/EN/ES) in 4153 Reinach BL",
+        "partner": "Jenny Ettle (JE-MI)",
+        "status": "🟢 Bereit zum Zeigen (Fertig: 16.12.2026 · 0 P1/P2)",
+    },
+    {
         "slug": "seit",
         "active": True,
         "company": "Clean Equipe GmbH · Karolina Fabic (5727 Oberkulm AG)",
@@ -1917,6 +1935,7 @@ def _seed_single_spreadsheet(
                 extra_urls_by_slug.setdefault(matched_slug, []).append((str(r[2] if len(r) > 2 else ""), u))
 
     DEFAULT_SUBMITTED_MAP = {
+        "praxis": ("16.12.2026 · 12:18 Uhr", "🟢 Bereit zum Zeigen (Fertig: 16.12.2026 · 0 P1/P2)"),
         "hochuli": ("11.12.2026 · 22:00 Uhr", "🟢 Bereit zum Zeigen (Fertig: 11.12.2026 · 23:00 Uhr · 0 P1/P2)"),
         "atelier-piede": ("27.11.2026 · 15:30 Uhr", "🟢 Bereit zum Zeigen (Fertig: 27.11.2026 · 16:00 Uhr · 0 P1/P2)"),
         "ewagsuhr": ("26.11.2026 · 22:00 Uhr", "🟢 Bereit zum Zeigen (Fertig: 26.11.2026 · 22:15 Uhr · 0 P1/P2)"),

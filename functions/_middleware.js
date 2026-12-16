@@ -58,6 +58,13 @@ import {
 } from './lib/ads-review-auth.js';
 
 const VORSCHAU_SLUG_TO_FOLDER = {
+  // Praxis für Psychologie und Autogenes Training · Lisa Schoch (4153 Reinach BL): Zeigeversion (-v2, -v1, ohne Suffix) -> preview-praxis-v2 | Vollversion (-vollversion, -vv) -> preview-praxis
+  'praxis': 'preview-praxis-v2',
+  'praxis-v1': 'preview-praxis-v2',
+  'praxis-v2': 'preview-praxis-v2',
+  'praxis-vollversion': 'preview-praxis',
+  'praxis-vv': 'preview-praxis',
+
   // Clean Equipe GmbH · Karolina Fabic (5727 Oberkulm): Zeigeversion (-v2, -v1, ohne Suffix) -> preview-seit-v2 | Vollversion (-vollversion, -vv) -> preview-seit
   'seit': 'preview-seit-v2',
   'seit-v1': 'preview-seit-v2',

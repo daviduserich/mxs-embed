@@ -1,0 +1,304 @@
+[
+  {
+    "nr": 1,
+    "id": "images_apple_touch_icon_png",
+    "filename": "apple-touch-icon.png",
+    "rel_path": "images/apple-touch-icon.png",
+    "folder": "preview-praxis-v2",
+    "category": "Favicon & App-Icon",
+    "category_code": "icon",
+    "dimensions": "180x180",
+    "size_kb": 57.5,
+    "format": "PNG",
+    "mtime": 1797424171,
+    "mtime_str": "16.12.2026 12:29",
+    "cdn_url": "https://vorschau.fastsite.ch/praxis-v2/images/apple-touch-icon.png",
+    "cloudflare_url": "https://vorschau.fastsite.ch/praxis-v2/images/apple-touch-icon.png",
+    "cloudflare_short": "vorschau.fastsite.ch/praxis-v2/images/apple-touch-icon.png",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "404.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "kontakt.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "404.html",
+      "index.html",
+      "kontakt.html"
+    ],
+    "alt": "Praxis für Psychologie und Autogenes Training Reinach (BL) – Offizielles Logo (Autogenes Training (EMR-zertifiziert, Kostenbeteiligung)"
+  },
+  {
+    "nr": 2,
+    "id": "images_atmosphaere_autogenes_training_jpg",
+    "filename": "atmosphaere-autogenes-training.jpg",
+    "rel_path": "images/atmosphaere-autogenes-training.jpg",
+    "folder": "preview-praxis-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "1200x800",
+    "size_kb": 114.3,
+    "format": "JPG",
+    "mtime": 1797424087,
+    "mtime_str": "16.12.2026 12:28",
+    "cdn_url": "https://vorschau.fastsite.ch/praxis-v2/images/atmosphaere-autogenes-training.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/praxis-v2/images/atmosphaere-autogenes-training.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/praxis-v2/images/atmosphaere-autogenes-training.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "index.html"
+    ],
+    "alt": "Ruhige Tageslicht-Atmosphäre für Autogenes Training in Reinach BL"
+  },
+  {
+    "nr": 3,
+    "id": "images_atmosphaere_kinder_jugendliche_jpg",
+    "filename": "atmosphaere-kinder-jugendliche.jpg",
+    "rel_path": "images/atmosphaere-kinder-jugendliche.jpg",
+    "folder": "preview-praxis-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "1200x800",
+    "size_kb": 124.8,
+    "format": "JPG",
+    "mtime": 1797424087,
+    "mtime_str": "16.12.2026 12:28",
+    "cdn_url": "https://vorschau.fastsite.ch/praxis-v2/images/atmosphaere-kinder-jugendliche.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/praxis-v2/images/atmosphaere-kinder-jugendliche.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/praxis-v2/images/atmosphaere-kinder-jugendliche.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "index.html"
+    ],
+    "alt": "Helle, freundliche Umgebung für Kinder, Jugendliche und Familien"
+  },
+  {
+    "nr": 4,
+    "id": "images_atmosphaere_psychologische_beratung_jpg",
+    "filename": "atmosphaere-psychologische-beratung.jpg",
+    "rel_path": "images/atmosphaere-psychologische-beratung.jpg",
+    "folder": "preview-praxis-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "1200x800",
+    "size_kb": 127.9,
+    "format": "JPG",
+    "mtime": 1797424087,
+    "mtime_str": "16.12.2026 12:28",
+    "cdn_url": "https://vorschau.fastsite.ch/praxis-v2/images/atmosphaere-psychologische-beratung.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/praxis-v2/images/atmosphaere-psychologische-beratung.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/praxis-v2/images/atmosphaere-psychologische-beratung.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "index.html"
+    ],
+    "alt": "Geschützter Gesprächsplatz für psychologische Beratung bei Lisa Schoch"
+  },
+  {
+    "nr": 5,
+    "id": "images_favicon_32x32_png",
+    "filename": "favicon-32x32.png",
+    "rel_path": "images/favicon-32x32.png",
+    "folder": "preview-praxis-v2",
+    "category": "Favicon & App-Icon",
+    "category_code": "icon",
+    "dimensions": "32x32",
+    "size_kb": 2.6,
+    "format": "PNG",
+    "mtime": 1797424171,
+    "mtime_str": "16.12.2026 12:29",
+    "cdn_url": "https://vorschau.fastsite.ch/praxis-v2/images/favicon-32x32.png",
+    "cloudflare_url": "https://vorschau.fastsite.ch/praxis-v2/images/favicon-32x32.png",
+    "cloudflare_short": "vorschau.fastsite.ch/praxis-v2/images/favicon-32x32.png",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "kontakt.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "index.html",
+      "kontakt.html"
+    ],
+    "alt": "Praxis für Psychologie und Autogenes Training Reinach (BL) – Offizielles Logo (Autogenes Training (EMR-zertifiziert, Kostenbeteiligung)"
+  },
+  {
+    "nr": 6,
+    "id": "images_hero_praxis_reinach_jpg",
+    "filename": "hero-praxis-reinach.jpg",
+    "rel_path": "images/hero-praxis-reinach.jpg",
+    "folder": "preview-praxis-v2",
+    "category": "Startbühne & Header",
+    "category_code": "hero",
+    "dimensions": "1200x900",
+    "size_kb": 158.3,
+    "format": "JPG",
+    "mtime": 1797424087,
+    "mtime_str": "16.12.2026 12:28",
+    "cdn_url": "https://vorschau.fastsite.ch/praxis-v2/images/hero-praxis-reinach.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/praxis-v2/images/hero-praxis-reinach.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/praxis-v2/images/hero-praxis-reinach.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": true
+      },
+      {
+        "datei": "kontakt.html",
+        "slot": "image",
+        "is_hero": true
+      }
+    ],
+    "used_in_pages": [
+      "index.html",
+      "kontakt.html"
+    ],
+    "alt": "Ruhiger, heller Gesprächs- und Entspannungsraum der Praxis in Reinach BL"
+  },
+  {
+    "nr": 7,
+    "id": "images_hero_praxis_reinach_webp",
+    "filename": "hero-praxis-reinach.webp",
+    "rel_path": "images/hero-praxis-reinach.webp",
+    "folder": "preview-praxis-v2",
+    "category": "Startbühne & Header",
+    "category_code": "hero",
+    "dimensions": "1200x900",
+    "size_kb": 88.9,
+    "format": "WEBP",
+    "mtime": 1797424087,
+    "mtime_str": "16.12.2026 12:28",
+    "cdn_url": "https://vorschau.fastsite.ch/praxis-v2/images/hero-praxis-reinach.webp",
+    "cloudflare_url": "https://vorschau.fastsite.ch/praxis-v2/images/hero-praxis-reinach.webp",
+    "cloudflare_short": "vorschau.fastsite.ch/praxis-v2/images/hero-praxis-reinach.webp",
+    "is_used": false,
+    "used_in": [],
+    "used_in_pages": [],
+    "alt": "Praxis für Psychologie und Autogenes Training (Reinach BL) – Startbühne & Hauptansicht: Praxis Reinach: Startbühne & Header – Praxis für Psychologie und Autogenes Training in Reinach (BL) – Praxis für Psychologie und Autogenes Training in Reinach (BL) – Praxis für Psychologie und Autogenes Training in Reinach (BL)"
+  },
+  {
+    "nr": 8,
+    "id": "images_logo_praxis_png",
+    "filename": "logo-praxis.png",
+    "rel_path": "images/logo-praxis.png",
+    "folder": "preview-praxis-v2",
+    "category": "Logo & Marken-Icon",
+    "category_code": "logo",
+    "dimensions": "256x256",
+    "size_kb": 107.5,
+    "format": "PNG",
+    "mtime": 1797424171,
+    "mtime_str": "16.12.2026 12:29",
+    "cdn_url": "https://vorschau.fastsite.ch/praxis-v2/images/logo-praxis.png",
+    "cloudflare_url": "https://vorschau.fastsite.ch/praxis-v2/images/logo-praxis.png",
+    "cloudflare_short": "vorschau.fastsite.ch/praxis-v2/images/logo-praxis.png",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "404.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "kontakt.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "404.html",
+      "index.html",
+      "kontakt.html"
+    ],
+    "alt": "Praxis für Psychologie und Autogenes Training"
+  },
+  {
+    "nr": 9,
+    "id": "images_praxis_aquarell_motiv_jpg",
+    "filename": "praxis-aquarell-motiv.jpg",
+    "rel_path": "images/praxis-aquarell-motiv.jpg",
+    "folder": "preview-praxis-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "960x720",
+    "size_kb": 67.3,
+    "format": "JPG",
+    "mtime": 1797424171,
+    "mtime_str": "16.12.2026 12:29",
+    "cdn_url": "https://vorschau.fastsite.ch/praxis-v2/images/praxis-aquarell-motiv.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/praxis-v2/images/praxis-aquarell-motiv.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/praxis-v2/images/praxis-aquarell-motiv.jpg",
+    "is_used": false,
+    "used_in": [],
+    "used_in_pages": [],
+    "alt": "Praxis für Psychologie und Autogenes Training (Reinach BL) – Einblick & Referenz: Praxis Aquarell Motiv: Referenz, Projekt & Angebot – Praxis für Psychologie und Autogenes Training in Reinach (BL) – Praxis für Psychologie und Autogenes Training in Reinach (BL) – Praxis für Psychologie und Autogenes Training in Reinach (BL)"
+  },
+  {
+    "nr": 10,
+    "id": "images_praxis_visitenkarte_original_jpg",
+    "filename": "praxis-visitenkarte-original.jpg",
+    "rel_path": "images/praxis-visitenkarte-original.jpg",
+    "folder": "preview-praxis-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "801x556",
+    "size_kb": 91.7,
+    "format": "JPG",
+    "mtime": 1797424087,
+    "mtime_str": "16.12.2026 12:28",
+    "cdn_url": "https://vorschau.fastsite.ch/praxis-v2/images/praxis-visitenkarte-original.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/praxis-v2/images/praxis-visitenkarte-original.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/praxis-v2/images/praxis-visitenkarte-original.jpg",
+    "is_used": false,
+    "used_in": [],
+    "used_in_pages": [],
+    "alt": "Praxis für Psychologie und Autogenes Training (Reinach BL) – Einblick & Referenz: Praxis Visitenkarte Original: Referenz, Projekt & Angebot – Praxis für Psychologie und Autogenes Training in Reinach (BL) – Praxis für Psychologie und Autogenes Training in Reinach (BL) – Praxis für Psychologie und Autogenes Training in Reinach (BL)"
+  }
+]

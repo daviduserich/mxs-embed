@@ -230,6 +230,22 @@ SHOWCASE_CONFIGS = {
         "navy_hex": "#07191D",
         "font_heading": "'Lora', Georgia, serif",
     },
+    "preview-praxis": {
+        "routing_slug": "praxis",
+        "site_label": "Praxis für Psychologie und Autogenes Training (Lisa Schoch, 4153 Reinach BL)",
+        "entity_hint": "die Praxis für Psychologie und Autogenes Training (Lisa Schoch, Reinach BL)",
+        "accent_hex": "#6754BE",
+        "navy_hex": "#151421",
+        "font_heading": "'Lora', Georgia, serif",
+    },
+    "preview-praxis-v2": {
+        "routing_slug": "praxis-v2",
+        "site_label": "Praxis für Psychologie und Autogenes Training (Zeigeversion / Vorschau-Entwurf)",
+        "entity_hint": "die Praxis für Psychologie und Autogenes Training (Lisa Schoch, Reinach BL)",
+        "accent_hex": "#6754BE",
+        "navy_hex": "#151421",
+        "font_heading": "'Lora', Georgia, serif",
+    },
     "preview-mondocani": {
         "routing_slug": "mondocani",
         "site_label": "MONDOCANI · Die mobile Hundeschule (Dorette Sieber, Solothurn)",

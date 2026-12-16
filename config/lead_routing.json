@@ -5679,5 +5679,289 @@
     "partner_id": "david",
     "live_routing_enabled": false,
     "preview_safe_mode": true
+  },
+  "praxis": {
+    "company_name": "Praxis für Psychologie und Autogenes Training · Lisa Schoch",
+    "brand_subtitle": "Psychologische Beratung (SgPH) & Autogenes Training (EMR) · Zihlackerstrasse 4, CH-4153 Reinach BL",
+    "primary_color": [
+      103,
+      84,
+      190
+    ],
+    "dark_color": [
+      21,
+      20,
+      33
+    ],
+    "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-praxis/images/logo-praxis.png",
+    "logo_white_bg": true,
+    "default_email": "lisa.schoch@bluewin.ch",
+    "default_phone": "+41 79 773 44 12",
+    "emergency_phone": "",
+    "service_area_label": "4153 Reinach BL, Birseck, Arlesheim, Münchenstein, Dornach, Aesch & Region Basel",
+    "service_area_plz_prefixes": [
+      "4"
+    ],
+    "default_assignee": {
+      "name": "Lisa Schoch",
+      "role": "Dipl. psychologische Beraterin SgPH · Dipl. Lehrerin für Autogenes Training",
+      "department": "Psychologische Beratung & Autogenes Training",
+      "phone": "+41 79 773 44 12",
+      "email": "lisa.schoch@bluewin.ch"
+    },
+    "default": {
+      "name": "Lisa Schoch",
+      "role": "Dipl. psychologische Beraterin SgPH · Dipl. Lehrerin für Autogenes Training",
+      "department": "Psychologische Beratung & Autogenes Training",
+      "phone": "+41 79 773 44 12",
+      "email": "lisa.schoch@bluewin.ch"
+    },
+    "routes": {
+      "Autogenes Training (EMR-zertifiziert)": {
+        "name": "Lisa Schoch",
+        "role": "Dipl. Lehrerin für Autogenes Training (EMR-zertifiziert)",
+        "department": "Autogenes Training (EMR-zertifiziert)",
+        "phone": "+41 79 773 44 12",
+        "email": "lisa.schoch@bluewin.ch"
+      },
+      "Psychologische Beratung & Begleitung (SgPH)": {
+        "name": "Lisa Schoch",
+        "role": "Dipl. psychologische Beraterin SgPH",
+        "department": "Psychologische Beratung & Begleitung",
+        "phone": "+41 79 773 44 12",
+        "email": "lisa.schoch@bluewin.ch"
+      },
+      "Begleitung für Kinder, Jugendliche & Babys": {
+        "name": "Lisa Schoch",
+        "role": "Psychologische Begleitung & Entspannung für junge Menschen",
+        "department": "Kinder, Jugendliche & Familien",
+        "phone": "+41 79 773 44 12",
+        "email": "lisa.schoch@bluewin.ch"
+      },
+      "Allgemeine Frage & kurzes Kennenlernen": {
+        "name": "Lisa Schoch",
+        "role": "Praxisleitung Reinach BL",
+        "department": "Terminvereinbarung & Auskunft",
+        "phone": "+41 79 773 44 12",
+        "email": "lisa.schoch@bluewin.ch"
+      }
+    },
+    "partner_id": "jenny",
+    "live_routing_enabled": false,
+    "preview_safe_mode": true,
+    "client_slug": "praxis"
+  },
+  "praxis-v2": {
+    "company_name": "Praxis für Psychologie und Autogenes Training · Lisa Schoch (Zeigeversion)",
+    "brand_subtitle": "Psychologische Beratung (SgPH) & Autogenes Training (EMR) · Zihlackerstrasse 4, CH-4153 Reinach BL",
+    "primary_color": [
+      103,
+      84,
+      190
+    ],
+    "dark_color": [
+      21,
+      20,
+      33
+    ],
+    "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-praxis/images/logo-praxis.png",
+    "logo_white_bg": true,
+    "default_email": "lisa.schoch@bluewin.ch",
+    "default_phone": "+41 79 773 44 12",
+    "emergency_phone": "",
+    "service_area_label": "4153 Reinach BL, Birseck, Arlesheim, Münchenstein, Dornach, Aesch & Region Basel",
+    "service_area_plz_prefixes": [
+      "4"
+    ],
+    "default_assignee": {
+      "name": "Lisa Schoch",
+      "role": "Dipl. psychologische Beraterin SgPH · Dipl. Lehrerin für Autogenes Training",
+      "department": "Psychologische Beratung & Autogenes Training",
+      "phone": "+41 79 773 44 12",
+      "email": "lisa.schoch@bluewin.ch"
+    },
+    "default": {
+      "name": "Lisa Schoch",
+      "role": "Dipl. psychologische Beraterin SgPH · Dipl. Lehrerin für Autogenes Training",
+      "department": "Psychologische Beratung & Autogenes Training",
+      "phone": "+41 79 773 44 12",
+      "email": "lisa.schoch@bluewin.ch"
+    },
+    "routes": {
+      "Autogenes Training (EMR-zertifiziert)": {
+        "name": "Lisa Schoch",
+        "role": "Dipl. Lehrerin für Autogenes Training (EMR-zertifiziert)",
+        "department": "Autogenes Training (EMR-zertifiziert)",
+        "phone": "+41 79 773 44 12",
+        "email": "lisa.schoch@bluewin.ch"
+      },
+      "Psychologische Beratung & Begleitung (SgPH)": {
+        "name": "Lisa Schoch",
+        "role": "Dipl. psychologische Beraterin SgPH",
+        "department": "Psychologische Beratung & Begleitung",
+        "phone": "+41 79 773 44 12",
+        "email": "lisa.schoch@bluewin.ch"
+      },
+      "Begleitung für Kinder, Jugendliche & Babys": {
+        "name": "Lisa Schoch",
+        "role": "Psychologische Begleitung & Entspannung für junge Menschen",
+        "department": "Kinder, Jugendliche & Familien",
+        "phone": "+41 79 773 44 12",
+        "email": "lisa.schoch@bluewin.ch"
+      },
+      "Allgemeine Frage & kurzes Kennenlernen": {
+        "name": "Lisa Schoch",
+        "role": "Praxisleitung Reinach BL",
+        "department": "Terminvereinbarung & Auskunft",
+        "phone": "+41 79 773 44 12",
+        "email": "lisa.schoch@bluewin.ch"
+      }
+    },
+    "partner_id": "jenny",
+    "live_routing_enabled": false,
+    "preview_safe_mode": true,
+    "client_slug": "praxis-v2"
+  },
+  "praxis-vollversion": {
+    "company_name": "Praxis für Psychologie und Autogenes Training · Lisa Schoch",
+    "brand_subtitle": "Psychologische Beratung (SgPH) & Autogenes Training (EMR) · Zihlackerstrasse 4, CH-4153 Reinach BL",
+    "primary_color": [
+      103,
+      84,
+      190
+    ],
+    "dark_color": [
+      21,
+      20,
+      33
+    ],
+    "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-praxis/images/logo-praxis.png",
+    "logo_white_bg": true,
+    "default_email": "lisa.schoch@bluewin.ch",
+    "default_phone": "+41 79 773 44 12",
+    "emergency_phone": "",
+    "service_area_label": "4153 Reinach BL, Birseck, Arlesheim, Münchenstein, Dornach, Aesch & Region Basel",
+    "service_area_plz_prefixes": [
+      "4"
+    ],
+    "default_assignee": {
+      "name": "Lisa Schoch",
+      "role": "Dipl. psychologische Beraterin SgPH · Dipl. Lehrerin für Autogenes Training",
+      "department": "Psychologische Beratung & Autogenes Training",
+      "phone": "+41 79 773 44 12",
+      "email": "lisa.schoch@bluewin.ch"
+    },
+    "default": {
+      "name": "Lisa Schoch",
+      "role": "Dipl. psychologische Beraterin SgPH · Dipl. Lehrerin für Autogenes Training",
+      "department": "Psychologische Beratung & Autogenes Training",
+      "phone": "+41 79 773 44 12",
+      "email": "lisa.schoch@bluewin.ch"
+    },
+    "routes": {
+      "Autogenes Training (EMR-zertifiziert)": {
+        "name": "Lisa Schoch",
+        "role": "Dipl. Lehrerin für Autogenes Training (EMR-zertifiziert)",
+        "department": "Autogenes Training (EMR-zertifiziert)",
+        "phone": "+41 79 773 44 12",
+        "email": "lisa.schoch@bluewin.ch"
+      },
+      "Psychologische Beratung & Begleitung (SgPH)": {
+        "name": "Lisa Schoch",
+        "role": "Dipl. psychologische Beraterin SgPH",
+        "department": "Psychologische Beratung & Begleitung",
+        "phone": "+41 79 773 44 12",
+        "email": "lisa.schoch@bluewin.ch"
+      },
+      "Begleitung für Kinder, Jugendliche & Babys": {
+        "name": "Lisa Schoch",
+        "role": "Psychologische Begleitung & Entspannung für junge Menschen",
+        "department": "Kinder, Jugendliche & Familien",
+        "phone": "+41 79 773 44 12",
+        "email": "lisa.schoch@bluewin.ch"
+      },
+      "Allgemeine Frage & kurzes Kennenlernen": {
+        "name": "Lisa Schoch",
+        "role": "Praxisleitung Reinach BL",
+        "department": "Terminvereinbarung & Auskunft",
+        "phone": "+41 79 773 44 12",
+        "email": "lisa.schoch@bluewin.ch"
+      }
+    },
+    "partner_id": "jenny",
+    "live_routing_enabled": false,
+    "preview_safe_mode": true,
+    "client_slug": "praxis-vollversion"
+  },
+  "praxis-vv": {
+    "company_name": "Praxis für Psychologie und Autogenes Training · Lisa Schoch",
+    "brand_subtitle": "Psychologische Beratung (SgPH) & Autogenes Training (EMR) · Zihlackerstrasse 4, CH-4153 Reinach BL",
+    "primary_color": [
+      103,
+      84,
+      190
+    ],
+    "dark_color": [
+      21,
+      20,
+      33
+    ],
+    "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-praxis/images/logo-praxis.png",
+    "logo_white_bg": true,
+    "default_email": "lisa.schoch@bluewin.ch",
+    "default_phone": "+41 79 773 44 12",
+    "emergency_phone": "",
+    "service_area_label": "4153 Reinach BL, Birseck, Arlesheim, Münchenstein, Dornach, Aesch & Region Basel",
+    "service_area_plz_prefixes": [
+      "4"
+    ],
+    "default_assignee": {
+      "name": "Lisa Schoch",
+      "role": "Dipl. psychologische Beraterin SgPH · Dipl. Lehrerin für Autogenes Training",
+      "department": "Psychologische Beratung & Autogenes Training",
+      "phone": "+41 79 773 44 12",
+      "email": "lisa.schoch@bluewin.ch"
+    },
+    "default": {
+      "name": "Lisa Schoch",
+      "role": "Dipl. psychologische Beraterin SgPH · Dipl. Lehrerin für Autogenes Training",
+      "department": "Psychologische Beratung & Autogenes Training",
+      "phone": "+41 79 773 44 12",
+      "email": "lisa.schoch@bluewin.ch"
+    },
+    "routes": {
+      "Autogenes Training (EMR-zertifiziert)": {
+        "name": "Lisa Schoch",
+        "role": "Dipl. Lehrerin für Autogenes Training (EMR-zertifiziert)",
+        "department": "Autogenes Training (EMR-zertifiziert)",
+        "phone": "+41 79 773 44 12",
+        "email": "lisa.schoch@bluewin.ch"
+      },
+      "Psychologische Beratung & Begleitung (SgPH)": {
+        "name": "Lisa Schoch",
+        "role": "Dipl. psychologische Beraterin SgPH",
+        "department": "Psychologische Beratung & Begleitung",
+        "phone": "+41 79 773 44 12",
+        "email": "lisa.schoch@bluewin.ch"
+      },
+      "Begleitung für Kinder, Jugendliche & Babys": {
+        "name": "Lisa Schoch",
+        "role": "Psychologische Begleitung & Entspannung für junge Menschen",
+        "department": "Kinder, Jugendliche & Familien",
+        "phone": "+41 79 773 44 12",
+        "email": "lisa.schoch@bluewin.ch"
+      },
+      "Allgemeine Frage & kurzes Kennenlernen": {
+        "name": "Lisa Schoch",
+        "role": "Praxisleitung Reinach BL",
+        "department": "Terminvereinbarung & Auskunft",
+        "phone": "+41 79 773 44 12",
+        "email": "lisa.schoch@bluewin.ch"
+      }
+    },
+    "partner_id": "jenny",
+    "live_routing_enabled": false,
+    "preview_safe_mode": true,
+    "client_slug": "praxis-vv"
   }
 }

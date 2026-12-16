@@ -468,6 +468,35 @@ SITE_SEO_PROFILES = {
             )
         ]
     },
+    "praxis": {
+        "schema_type": "LocalBusiness",
+        "company_name": "Praxis für Psychologie und Autogenes Training · Lisa Schoch",
+        "legal_name": "Praxis für Psychologie und Autogenes Training · Lisa Schoch",
+        "city": "Reinach BL",
+        "canton": "BL",
+        "postal_code": "4153",
+        "street_address": "Zihlackerstrasse 4",
+        "phone": "+41 79 773 44 12",
+        "email": "lisa.schoch@bluewin.ch",
+        "uid": "",
+        "source_url": "https://praxis-fuer-psychologie-und-autogenes-training.digitalone.site/",
+        "hero_image": "images/hero-praxis-reinach.jpg",
+        "summary_2s": (
+            "Die Praxis für Psychologie und Autogenes Training von Lisa Schoch an der Zihlackerstrasse 4 in 4153 Reinach BL "
+            "bietet persönliche psychologische Beratung (Dipl. psychologische Beraterin SgPH) sowie EMR-zertifiziertes Autogenes Training "
+            "für Erwachsene, Jugendliche, Kinder und Babys (CHF 144.— pro Stunde, Beratung in Deutsch, Französisch, Italienisch, Englisch und Spanisch)."
+        ),
+        "area_served": [
+            "Reinach BL", "Arlesheim", "Münchenstein", "Dornach", "Aesch BL",
+            "Therwil", "Oberwil BL", "Muttenz", "Binningen", "Basel", "Birseck", "Kanton Basel-Landschaft"
+        ],
+        "services": [
+            "Autogenes Training (EMR-zertifiziert, Kostenbeteiligung über viele Krankenkassen-Zusatzversicherungen, CHF 144.— pro Stunde)",
+            "Psychologische Beratung und Lebensbegleitung (Dipl. psychologische Beraterin SgPH)",
+            "Einfühlsame psychologische Begleitung und Entspannung für Kinder, Jugendliche, Kleinkinder und Babys",
+            "Mehrsprachige Beratung in Deutsch, Französisch, Italienisch, Englisch und Spanisch"
+        ]
+    },
     "mondocani": {
         "schema_type": "LocalBusiness",
         "company_name": "MONDOCANI · Die mobile Hundeschule · Dorette Sieber",
@@ -1106,6 +1135,8 @@ PUBLIC_SLUG_MAP = {
     "preview-get-more-sales-v2": "get-more-sales-v2",
     "preview-die-schule": "die-schule-vollversion",
     "preview-die-schule-v2": "die-schule-v2",
+    "preview-praxis": "praxis-vollversion",
+    "preview-praxis-v2": "praxis-v2",
     "preview-mondocani": "mondocani-vollversion",
     "preview-mondocani-v2": "mondocani-v2",
     "preview-holz-susi": "holz-susi-vollversion",
