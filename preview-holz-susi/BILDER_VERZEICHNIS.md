@@ -4,7 +4,7 @@
 > **Angefordert von (Partner):** David Hügli (Magnet XS) · **Eingereicht am:** 09.11.2026 · 13:44 Uhr  
 > **Lokaler Ordner (VPS & Git):** `preview-holz-susi/`  
 > **Cloudflare-Basis-URL:** [vorschau.fastsite.ch/holz-susi-vollversion/](https://vorschau.fastsite.ch/holz-susi-vollversion/)  
-> **Bestand:** **63 Assets** (16.69 MB gesamt) · **🟢 34 aktiv im HTML** · **⚪ 29 frei im Bild-Pool** · **Externe Hotlinks: 0**  
+> **Bestand:** **62 Assets** (15.90 MB gesamt) · **🟢 34 aktiv im HTML** · **⚪ 28 frei im Bild-Pool** · **Externe Hotlinks: 0**  
 > **Letzte Aktualisierung:** 16.12.2026 20:31 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
 
 ---
@@ -75,7 +75,6 @@
 | 60 | `images/team-susi-schmid-portrait.png` | Team, Porträt & Kader (`team`) | 358×640 px · 441.2 KB (PNG) | 🟢 Aktiv in `index.html`, `ueber-uns.html` | Susanne Susi Schmid, Inhaberin der Holz-Susi GmbH in Frick | [vorschau.fastsite.ch/holz-susi-vollversion/images/team-susi-schmid-portrait.png](https://vorschau.fastsite.ch/holz-susi-vollversion/images/team-susi-schmid-portrait.png) |
 | 61 | `images/whatsapp-image-2026-12-16-at-14-50-35.jpg` | Referenz, Projekt & Angebot (`ref`) | 1600×1200 px · 261.2 KB (JPG) | ⚪ Frei im Pool | Holz-Susi GmbH · Susanne Schmid (Frick AG) – Einblick & Referenz: Whatsapp Image 2026 12 16 At 14 50 35: Referenz, Projekt & Angebot – Holz-Susi GmbH in Frick (AG) – Holz-Susi GmbH in Frick (AG) – Holz-Susi GmbH in Frick (AG) | [vorschau.fastsite.ch/holz-susi-vollversion/images/whatsapp-image-2026-12-16-at-14-50-35.jpg](https://vorschau.fastsite.ch/holz-susi-vollversion/images/whatsapp-image-2026-12-16-at-14-50-35.jpg) |
 | 62 | `images/whatsapp-image-2026-12-16-at-14-50-36-2-1.jpg` | Referenz, Projekt & Angebot (`ref`) | 1600×1200 px · 804.0 KB (JPG) | ⚪ Frei im Pool | Holz-Susi GmbH · Susanne Schmid (Frick AG) – Einblick & Referenz: Whatsapp Image 2026 12 16 At 14 50 36 2 1: Referenz, Projekt & Angebot – Holz-Susi GmbH in Frick (AG) | [vorschau.fastsite.ch/holz-susi-vollversion/images/whatsapp-image-2026-12-16-at-14-50-36-2-1.jpg](https://vorschau.fastsite.ch/holz-susi-vollversion/images/whatsapp-image-2026-12-16-at-14-50-36-2-1.jpg) |
-| 63 | `images/whatsapp-image-2026-12-16-at-14-50-36-2.jpg` | Referenz, Projekt & Angebot (`ref`) | 1600×1200 px · 804.0 KB (JPG) | ⚪ Frei im Pool | Holz-Susi GmbH · Susanne Schmid (Frick AG) – Einblick & Referenz: Whatsapp Image 2026 12 16 At 14 50 36 2: Referenz, Projekt & Angebot – Holz-Susi GmbH in Frick (AG) – Holz-Susi GmbH in Frick (AG) | [vorschau.fastsite.ch/holz-susi-vollversion/images/whatsapp-image-2026-12-16-at-14-50-36-2.jpg](https://vorschau.fastsite.ch/holz-susi-vollversion/images/whatsapp-image-2026-12-16-at-14-50-36-2.jpg) |
 
 ---
 
