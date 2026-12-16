@@ -2442,6 +2442,305 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
 }
   </script>
   <!-- WP-SEO-AUTOPILOT-END -->
+<style id="wp-kompakt-style">
+    /* === FASTSITE SCAN-PRINZIP (KOMPAKT DEMO) === */
+    @media (min-width: 768px) {
+      .section-inner { padding: 48px 24px; }
+      .hero-actions { flex-wrap: nowrap; gap: 12px; }
+      .hero-actions .btn-cta { white-space: nowrap; padding-left: 18px; padding-right: 18px; }
+    }
+    @media (max-width: 767px) {
+      .section-inner { padding: 34px 16px; }
+    }
+
+    /* 1-stufiges natives <details> / <summary> Akkordeon */
+    .kompakt-acc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .kompakt-details {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kompakt-details[open] {
+      border-color: #0B1A3B;
+      box-shadow: var(--shadow-md);
+    }
+    .section-dark .kompakt-details {
+      background: var(--navy-surface);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+      color: var(--white);
+    }
+    .section-dark .kompakt-details[open] {
+      border-color: rgba(160, 235, 203, 0.55);
+    }
+    .kompakt-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 54px;
+      padding: 14px 18px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .kompakt-summary::-webkit-details-marker,
+    .kompakt-inline-summary::-webkit-details-marker {
+      display: none;
+    }
+    .kompakt-summary:focus-visible,
+    .kompakt-inline-summary:focus-visible {
+      outline: 2px solid #0B1A3B;
+      outline-offset: -2px;
+    }
+    .section-dark .kompakt-summary:focus-visible,
+    .section-dark .kompakt-inline-summary:focus-visible {
+      outline-color: #A0EBCB;
+    }
+    .kompakt-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .kompakt-acc-head {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .kompakt-acc-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .kompakt-acc-title {
+      font-size: 1rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      color: #0B1A3B;
+    }
+    .section-dark .kompakt-acc-title {
+      color: #FFFFFF;
+    }
+    .kompakt-acc-teaser {
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+    .section-dark .kompakt-acc-teaser {
+      color: var(--text-muted-dark);
+    }
+    .kompakt-chevron {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+      color: #0B1A3B;
+      transition: transform 0.2s ease;
+    }
+    .section-dark .kompakt-chevron {
+      color: #A0EBCB;
+    }
+    .kompakt-details[open] .kompakt-chevron {
+      transform: rotate(180deg);
+    }
+    .kompakt-body {
+      padding: 14px 18px 18px 18px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    details.kompakt-details:not([open]) > .kompakt-body,
+    details.kompakt-inline-more:not([open]) > .card-text {
+      display: none;
+    }
+    .section-dark .kompakt-body {
+      border-top-color: rgba(255, 255, 255, 0.12);
+    }
+    .section-dark .kompakt-body .card-text {
+      color: #E2E8F0;
+    }
+    .section-dark .kompakt-body .card-link {
+      color: #A0EBCB;
+    }
+    .kompakt-body .card-link {
+      margin-top: 2px;
+      padding-top: 2px;
+      align-self: flex-start;
+    }
+
+    /* Partner-Abschlussleiste in #mach-mit-intro */
+    .kompakt-partner-cta {
+      margin-top: 22px;
+      padding: 20px 22px;
+      background: linear-gradient(135deg, rgba(19, 38, 84, 0.98) 0%, rgba(11, 26, 59, 0.98) 100%);
+      border: 1px solid rgba(160, 235, 203, 0.28);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-card);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    @media (min-width: 768px) {
+      .kompakt-partner-cta {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+    .kompakt-partner-cta-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 62ch;
+    }
+    .kompakt-partner-cta-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      letter-spacing: -0.01em;
+    }
+    .kompakt-partner-cta-text {
+      font-size: 0.88rem;
+      color: #CBD5E1;
+      line-height: 1.5;
+    }
+
+    /* Inline-Karten-Aufklapper (Stimmen, Einblicke, Ratgeber) */
+    .kompakt-inline-more {
+      margin-top: 2px;
+      margin-bottom: 4px;
+      flex: 1 1 auto;
+    }
+    .kompakt-inline-summary {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: var(--radius-badge);
+      border: 1px solid var(--border-light);
+      background: var(--surface-light);
+      color: #0B1A3B;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .kompakt-inline-more-dark .kompakt-inline-summary {
+      border-color: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.07);
+      color: #A0EBCB;
+    }
+    .kompakt-inline-chevron {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 14px;
+      transition: transform 0.2s ease;
+    }
+    .kompakt-inline-more[open] .kompakt-inline-chevron {
+      transform: rotate(180deg);
+    }
+    .kompakt-inline-more .card-text {
+      margin-top: 10px;
+    }
+
+    /* Mobile Peek-Swipe-Spur (nur <= 767px) */
+    @media (max-width: 767px) {
+      .swipe-track {
+        display: flex !important;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        gap: 14px;
+        padding: 4px 20px 10px 0;
+        scrollbar-width: none;
+        touch-action: pan-x pan-y;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+      .swipe-track::-webkit-scrollbar { display: none; }
+      .swipe-track > * {
+        flex: 0 0 84%;
+        min-width: 0;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+        height: auto;
+      }
+      .swipe-track .card-title {
+        font-size: 0.94rem;
+        line-height: 1.35;
+        overflow-wrap: break-word;
+        hyphens: auto;
+      }
+    }
+    .swipe-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    @media (min-width: 768px) {
+      .swipe-meta { display: none !important; }
+    }
+    .swipe-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .swipe-dot {
+      min-width: 34px;
+      min-height: 32px;
+      padding: 0 4px;
+      border-radius: var(--radius-badge);
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgba(11, 26, 59, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+    .swipe-dot.is-active {
+      color: #0B1A3B;
+    }
+    .swipe-meta-dark .swipe-dot {
+      color: rgba(255, 255, 255, 0.32);
+    }
+    .swipe-meta-dark .swipe-dot.is-active {
+      color: #A0EBCB;
+    }
+    .swipe-counter {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+      font-variant-numeric: tabular-nums;
+    }
+    .swipe-meta-dark .swipe-counter {
+      color: #E2E8F0;
+    }
+  </style>
 </head>
 <body data-wp-archetype="custom" data-wp-surface="tonal" data-wp-rhythm="original" data-wp-hero="original" data-wp-typo="spartan_inter">
 
@@ -2552,7 +2851,7 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
   <!-- SEKTION 2: FUSSBALL UND AUSBILDUNG. BEIDES IST MÖGLICH. -->
   <section class="section-wrap" id="ausbildung-intro" data-section-id="ausbildung-intro" data-section="ausbildung-intro" data-section-label="02 | Fussball und Ausbildung: Beides ist möglich">
     <div class="section-inner">
-      <div class="split-grid" style="margin-bottom: 32px;">
+      <div class="split-grid" style="margin-bottom: 24px;">
         <div class="split-col-card">
           <div>
             <span class="section-kicker" data-slot="ausb_intro_kicker">DUALE KARRIERE IM FRAUENFUSSBALL</span>
@@ -2574,219 +2873,200 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
         </div>
       </div>
 
-      <div class="pillar-cards">
-        <div class="her-card">
-          <div class="card-top-row">
-            <span class="icon-box-pink">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+      <div class="kompakt-acc-list">
+        <details class="kompakt-details">
+          <summary class="kompakt-summary">
+            <span class="kompakt-summary-left">
+              <span class="icon-box-pink">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+              </span>
+              <span class="kompakt-acc-head">
+                <span class="kompakt-acc-meta">
+                  <span class="card-tag-badge" data-slot="pillar_1_badge">Her11</span>
+                  <span class="kompakt-acc-title" data-slot="pillar_1_title">Sportfreundliche Lehrstellen</span>
+                </span>
+                <span class="kompakt-acc-teaser">Morgentrainings, Wettkämpfe und Berufslehre unter einem Dach.</span>
+              </span>
             </span>
-            <span class="card-tag-badge" data-slot="pillar_1_badge">Her11</span>
+            <svg class="kompakt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
+          <div class="kompakt-body">
+            <p class="card-text" data-slot="pillar_1_text">
+              Wir vernetzen junge Fussballerinnen mit Ausbildungsbetrieben, die Morgentrainings, Wettkämpfe und eine Berufslehre gemeinsam möglich machen.
+            </p>
+            <a href="ausbildung.html" class="card-link" data-slot="pillar_1_link">
+              <span>Zur Ausbildungs-Übersicht</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </a>
           </div>
-          <h3 class="card-title" data-slot="pillar_1_title">Sportfreundliche Lehrstellen</h3>
-          <p class="card-text" data-slot="pillar_1_text">
-            Wir vernetzen junge Fussballerinnen mit Ausbildungsbetrieben, die Morgentrainings, Wettkämpfe und eine Berufslehre gemeinsam möglich machen.
-          </p>
-          <a href="ausbildung.html" class="card-link" data-slot="pillar_1_link">
-            <span>Zur Ausbildungs-Übersicht</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </a>
-        </div>
+        </details>
 
-        <div class="her-card">
-          <div class="card-top-row">
-            <span class="icon-box-pink">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+        <details class="kompakt-details">
+          <summary class="kompakt-summary">
+            <span class="kompakt-summary-left">
+              <span class="icon-box-pink">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+              </span>
+              <span class="kompakt-acc-head">
+                <span class="kompakt-acc-meta">
+                  <span class="card-tag-badge" data-slot="pillar_2_badge">Her11</span>
+                  <span class="kompakt-acc-title" data-slot="pillar_2_title">Ganzheitliche Begleitung</span>
+                </span>
+                <span class="kompakt-acc-teaser">Unabhängige Ansprechstelle für Spielerinnen und Eltern.</span>
+              </span>
             </span>
-            <span class="card-tag-badge" data-slot="pillar_2_badge">Her11</span>
+            <svg class="kompakt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
+          <div class="kompakt-body">
+            <p class="card-text" data-slot="pillar_2_text">
+              Ob Karriereplanung oder Ausbildungswahl, wir stehen Spielerinnen und Eltern als unabhängige Ansprechstelle persönlich zur Seite.
+            </p>
+            <a href="lehrbetriebe.html" class="card-link" data-slot="pillar_2_link">
+              <span>Alle 5 Begleitungs-Bereiche</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </a>
           </div>
-          <h3 class="card-title" data-slot="pillar_2_title">Ganzheitliche Begleitung</h3>
-          <p class="card-text" data-slot="pillar_2_text">
-            Ob Karriereplanung oder Ausbildungswahl, wir stehen Spielerinnen und Eltern als unabhängige Ansprechstelle persönlich zur Seite.
-          </p>
-          <a href="lehrbetriebe.html" class="card-link" data-slot="pillar_2_link">
-            <span>Alle 5 Begleitungs-Bereiche</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </a>
-        </div>
+        </details>
 
-        <div class="her-card">
-          <div class="card-top-row">
-            <span class="icon-box-pink">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        <details class="kompakt-details">
+          <summary class="kompakt-summary">
+            <span class="kompakt-summary-left">
+              <span class="icon-box-pink">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              </span>
+              <span class="kompakt-acc-head">
+                <span class="kompakt-acc-meta">
+                  <span class="card-tag-badge" data-slot="pillar_3_badge">Her11</span>
+                  <span class="kompakt-acc-title" data-slot="pillar_3_title">Starkes Partner-Netzwerk</span>
+                </span>
+                <span class="kompakt-acc-teaser">Lehrbetriebe, Sponsoren und Fachpersonen für echte Chancen.</span>
+              </span>
             </span>
-            <span class="card-tag-badge" data-slot="pillar_3_badge">Her11</span>
+            <svg class="kompakt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
+          <div class="kompakt-body">
+            <p class="card-text" data-slot="pillar_3_text">
+              Gemeinsam mit Ausbildungsbetrieben, Sponsoren und Fachpersonen bauen wir echte Zukunftschancen für junge Fussballerinnen auf.
+            </p>
+            <a href="mach-mit.html" class="card-link" data-slot="pillar_3_link">
+              <span>Partner &amp; Unterstützer werden</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </a>
           </div>
-          <h3 class="card-title" data-slot="pillar_3_title">Starkes Partner-Netzwerk</h3>
-          <p class="card-text" data-slot="pillar_3_text">
-            Gemeinsam mit Ausbildungsbetrieben, Sponsoren und Fachpersonen bauen wir echte Zukunftschancen für junge Fussballerinnen auf.
-          </p>
-          <a href="mach-mit.html" class="card-link" data-slot="pillar_3_link">
-            <span>Partner &amp; Unterstützer werden</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </a>
-        </div>
+        </details>
       </div>
     </div>
   </section>
 
-  <!-- SEKTION 3: GEMEINSAM MACHEN WIR DEN UNTERSCHIED (DEEP BLUE) -->
+  <!-- SEKTION 3: GEBÜNDELTES PARTNER- & FÖRDERNETZWERK (DEEP BLUE) -->
   <section class="section-wrap section-dark" id="mach-mit-intro" data-section-id="mach-mit-intro" data-section="mach-mit-intro" data-section-label="03 | Gemeinsam machen wir den Unterschied">
     <div class="section-inner">
       <div class="section-header">
-        <span class="section-kicker" data-slot="diff_kicker">NETZWERK FÜR CHANCENGLEICHHEIT</span>
+        <span class="section-kicker" data-slot="diff_kicker">PARTNER- &amp; FÖRDERNETZWERK</span>
         <h2 class="section-title" data-slot="diff_title">GEMEINSAM MACHEN WIR DEN UNTERSCHIED.</h2>
         <p class="section-desc" data-slot="diff_desc">
-          Wir suchen Menschen und Unternehmen, die an das Potenzial junger Fussballerinnen glauben. Ob mit einer sportfreundlichen Lehrstelle, einer Partnerschaft oder finanzieller Unterstützung: Gemeinsam eröffnen wir jungen Frauen neue Perspektiven.
+          Dieses Netzwerk wächst laufend: Ausbildungsbetriebe, Sponsoren und Fachpartner eröffnen jungen Fussballerinnen sportfreundliche Lehrstellen und echte Förderstrukturen in der Schweiz.
         </p>
       </div>
 
-      <div class="pillar-cards">
-        <div class="her-card-dark">
-          <div class="card-top-row">
-            <span class="icon-box-pink">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+      <div class="kompakt-acc-list">
+        <details class="kompakt-details">
+          <summary class="kompakt-summary">
+            <span class="kompakt-summary-left">
+              <span class="icon-box-pink">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+              </span>
+              <span class="kompakt-acc-head">
+                <span class="kompakt-acc-meta">
+                  <span class="card-tag-badge" data-slot="diff_c1_tag">LEHRBETRIEBE</span>
+                  <span class="kompakt-acc-title" data-slot="diff_c1_title">Ausbildungspartner &amp; Schweizer KMU</span>
+                </span>
+                <span class="kompakt-acc-teaser">Sportfreundliche Lehrstellen in KV, Gesundheit, IT, Gewerbe und Dienstleistung.</span>
+              </span>
             </span>
-            <span class="card-tag-badge" data-slot="diff_c1_tag">&nbsp;LEHRBETRIEBE</span>
+            <svg class="kompakt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
+          <div class="kompakt-body">
+            <p class="card-text" data-slot="diff_c1_text">
+              Ermöglichen Sie einer jungen Leistungssportlerin eine sportfreundliche Lehrstelle mit flexiblen Trainings- und Arbeitszeitmodellen und gewinnen Sie extrem disziplinierte, zielstrebige Lernende für Ihren Betrieb. Erste zertifizierte HER11-Ausbildungsbetriebe werden laufend sichtbar vorgestellt.
+            </p>
+            <a href="kontakt.html?thema=betrieb" class="card-link" data-slot="diff_c1_link">
+              <span>Als Ausbildungsbetrieb melden</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </a>
           </div>
-          <h3 class="card-title" data-slot="diff_c1_title">Ausbildungspartner werden</h3>
-          <p class="card-text" data-slot="diff_c1_text">
-            Ermöglichen Sie einer jungen Leistungssportlerin eine sportfreundliche Lehrstelle und gewinnen Sie extrem disziplinierte, zielstrebige Lernende für Ihren Betrieb.
-          </p>
-          <a href="kontakt.html?thema=betrieb" class="card-link" data-slot="diff_c1_link">
-            <span>Als Ausbildungsbetrieb melden</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </a>
-        </div>
+        </details>
 
-        <div class="her-card-dark">
-          <div class="card-top-row">
-            <span class="icon-box-pink">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        <details class="kompakt-details">
+          <summary class="kompakt-summary">
+            <span class="kompakt-summary-left">
+              <span class="icon-box-pink">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              </span>
+              <span class="kompakt-acc-head">
+                <span class="kompakt-acc-meta">
+                  <span class="card-tag-badge" data-slot="diff_c2_tag">SPONSORING</span>
+                  <span class="kompakt-acc-title" data-slot="diff_c2_title">Sponsor &amp; Förderpartner</span>
+                </span>
+                <span class="kompakt-acc-teaser">Chancengleichheit, Talentförderung und duale Karrieren nachhaltig stärken.</span>
+              </span>
             </span>
-            <span class="card-tag-badge" data-slot="diff_c2_tag">SPONSORING</span>
+            <svg class="kompakt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
+          <div class="kompakt-body">
+            <p class="card-text" data-slot="diff_c2_text">
+              Investieren Sie nicht nur in den Fussball, sondern in die berufliche und persönliche Zukunft junger Frauen. Engagierte Unternehmen und Stiftungen setzen mit HER11 ein sichtbares Zeichen mit nachhaltiger gesellschaftlicher Wirkung.
+            </p>
+            <a href="kontakt.html?thema=sponsor" class="card-link" data-slot="diff_c2_link">
+              <span>Sponsoring-Möglichkeiten prüfen</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </a>
           </div>
-          <h3 class="card-title" data-slot="diff_c2_title">Sponsor &amp; Förderpartner werden</h3>
-          <p class="card-text" data-slot="diff_c2_text">
-            Investieren Sie nicht nur in den Fussball, sondern in die berufliche und persönliche Zukunft junger Frauen. Partnerschaften mit nachhaltiger gesellschaftlicher Wirkung.
-          </p>
-          <a href="kontakt.html?thema=sponsor" class="card-link" data-slot="diff_c2_link">
-            <span>Sponsoring-Möglichkeiten prüfen</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </a>
-        </div>
+        </details>
 
-        <div class="her-card-dark">
-          <div class="card-top-row">
-            <span class="icon-box-pink">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+        <details class="kompakt-details">
+          <summary class="kompakt-summary">
+            <span class="kompakt-summary-left">
+              <span class="icon-box-pink">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+              </span>
+              <span class="kompakt-acc-head">
+                <span class="kompakt-acc-meta">
+                  <span class="card-tag-badge" data-slot="diff_c3_tag">FACHNETZWERK</span>
+                  <span class="kompakt-acc-title" data-slot="diff_c3_title">Kompetenz- &amp; Fachpartner</span>
+                </span>
+                <span class="kompakt-acc-teaser">Sportmedizin, Physiotherapie, Athletik, Mentaltraining und Laufbahnberatung.</span>
+              </span>
             </span>
-            <span class="card-tag-badge" data-slot="diff_c3_tag">FACHNETZWERK</span>
+            <svg class="kompakt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
+          <div class="kompakt-body">
+            <p class="card-text" data-slot="diff_c3_text">
+              Bringen Sie Ihre Expertise in Sportphysiotherapie, Verletzungsprävention, Leistungsdiagnostik, Ernährung, Sportpsychologie, Bildung oder Berufsberatung als spezialisierte Anlaufstelle in das HER11-Kompetenznetzwerk ein.
+            </p>
+            <a href="kontakt.html?thema=netzwerk" class="card-link" data-slot="diff_c3_link">
+              <span>Fachnetzwerk beitreten</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </a>
           </div>
-          <h3 class="card-title" data-slot="diff_c3_title">Netzwerkpartner werden</h3>
-          <p class="card-text" data-slot="diff_c3_text">
-            Bringen Sie Ihre Expertise in Sportmedizin, Physiotherapie, Athletik, Mentaltraining, Bildung oder Berufsberatung in das HER11-Kompetenznetzwerk ein.
-          </p>
-          <a href="kontakt.html?thema=netzwerk" class="card-link" data-slot="diff_c3_link">
-            <span>Fachnetzwerk beitreten</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </a>
-        </div>
+        </details>
       </div>
 
-      <div style="margin-top: 28px;">
+      <div class="kompakt-partner-cta">
+        <div class="kompakt-partner-cta-copy">
+          <span class="kompakt-partner-cta-title" data-slot="pcard_4_title">Werden Sie Partner der ersten Stunde</span>
+          <span class="kompakt-partner-cta-text" data-slot="pcard_4_text">Wir präsentieren Ihr Unternehmen mit Logo, Porträt und direktem Link im wachsenden HER11-Netzwerk.</span>
+        </div>
         <a href="mach-mit.html" class="btn-cta btn-cta-pink" data-slot="diff_main_cta" data-wp-href-locked="true">
-          <span>Starte mit uns</span>
+          <span>Alle Partner-Wege ansehen</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
         </a>
       </div>
     </div>
   </section>
 
-  <!-- SEKTION 4: WACHSENDES PARTNER-, AUSBILDUNGSBETRIEB- & SPONSOREN-NETZWERK -->
-  <section class="section-wrap section-surface" id="partner-netzwerk" data-section-id="partner-netzwerk" data-section="partner-netzwerk" data-section-label="04 | Wachsende Ausbildungsbetriebe &amp; Sponsoren">
-    <div class="section-inner">
-      <div class="section-header">
-        <span class="section-kicker" data-slot="part_kicker">UNSERE WEGBEGLEITER &amp; PIONIERE</span>
-        <h2 class="section-title" data-slot="part_title">UNTERNEHMEN, DIE AN JUNGE TALENTE GLAUBEN.</h2>
-        <p class="section-desc" data-slot="part_desc">
-          Dieses Netzwerk wächst laufend. Hier stellen wir Ausbildungsbetriebe, Sponsoren und Fachpartner vor, die gemeinsam mit HER11 sportfreundliche Lehrstellen und echte Förderstrukturen in der Schweiz aufbauen.
-        </p>
-      </div>
-
-      <div class="partner-grid">
-        <div class="her-card">
-          <div class="card-top-row">
-            <span class="icon-box-pink">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path></svg>
-            </span>
-            <span class="card-tag-badge" data-slot="pcard_1_badge">AUSBILDUNGSBETRIEB</span>
-          </div>
-          <h3 class="card-title" data-slot="pcard_1_title">Schweizer KMU &amp; Lehrbetriebe</h3>
-          <p class="card-text" data-slot="pcard_1_text">
-            Offizieller Platzhalter für die ersten zertifizierten HER11-Ausbildungsbetriebe (KV, Gesundheit, IT, Gewerbe &amp; Dienstleistung) mit flexiblen Trainings- und Arbeitszeitmodellen.
-          </p>
-          <a href="kontakt.html?thema=betrieb" class="card-link" data-slot="pcard_1_link">
-            <span>Jetzt Lehrbetrieb-Profil eintragen lassen</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </a>
-        </div>
-
-        <div class="her-card">
-          <div class="card-top-row">
-            <span class="icon-box-pink">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg>
-            </span>
-            <span class="card-tag-badge" data-slot="pcard_2_badge">HAUPT- &amp; FÖRDERPARTNER</span>
-          </div>
-          <h3 class="card-title" data-slot="pcard_2_title">HER11 Sponsoring-Partner</h3>
-          <p class="card-text" data-slot="pcard_2_text">
-            Offizieller Platzhalter für engagierte Unternehmen und Stiftungen, die Chancengleichheit, Talentförderung und duale Karrieren im Schweizer Frauenfussball unterstützen.
-          </p>
-          <a href="kontakt.html?thema=sponsor" class="card-link" data-slot="pcard_2_link">
-            <span>Förderpartnerschaft anfragen</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </a>
-        </div>
-
-        <div class="her-card">
-          <div class="card-top-row">
-            <span class="icon-box-pink">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
-            </span>
-            <span class="card-tag-badge" data-slot="pcard_3_badge">MEDIZIN, ATHLETIK &amp; MENTAL</span>
-          </div>
-          <h3 class="card-title" data-slot="pcard_3_title">Kompetenz- &amp; Fachpartner&nbsp;</h3>
-          <p class="card-text" data-slot="pcard_3_text">
-            Spezialisierte Anlaufstellen für Sportphysiotherapie, Verletzungsprävention, Leistungsdiagnostik, Ernährung, Sportpsychologie und Laufbahnberatung.
-          </p>
-          <a href="kontakt.html?thema=netzwerk" class="card-link" data-slot="pcard_3_link">
-            <span>Netzwerkpartner werden</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </a>
-        </div>
-
-        <div class="her-card-pink-callout">
-          <div class="card-top-row">
-            <span class="icon-box-pink" style="background: rgba(160, 235, 203, 0.14); border-color: rgba(160, 235, 203, 0.34); color: #A0EBCB;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-            </span>
-            <span class="card-tag-badge" data-slot="pcard_4_badge">IHR UNTERNEHMEN HIER?</span>
-          </div>
-          <h3 class="card-title" data-slot="pcard_4_title">Werden Sie Partner der ersten Stunde</h3>
-          <p class="card-text" data-slot="pcard_4_text">
-            Setzen Sie ein sichtbares Zeichen für junge Talente im Frauenfussball. Wir präsentieren Ihr Unternehmen mit Logo, Porträt und direktem Link an dieser Stelle.
-          </p>
-          <a href="mach-mit.html" class="card-link" style="color: #A0EBCB;" data-slot="pcard_4_link">
-            <span>Alle Partner-Wege im Überblick</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SEKTION 5: STIMMEN & PERSPEKTIVEN (MITWACHSENDE TESTIMONIALS) -->
-  <section class="section-wrap" id="stimmen" data-section-id="stimmen" data-section="stimmen" data-section-label="05 | Stimmen &amp; Perspektiven (Spielerinnen, Eltern, Betriebe)">
+  <!-- SEKTION 4: STIMMEN & PERSPEKTIVEN (MOBILE PEEK-SWIPE) -->
+  <section class="section-wrap section-surface" id="stimmen" data-section-id="stimmen" data-section="stimmen" data-section-label="04 | Stimmen &amp; Perspektiven (Spielerinnen, Eltern, Betriebe)">
     <div class="section-inner">
       <div class="section-header">
         <span class="section-kicker" data-slot="stimmen_kicker">STIMMEN ZU HER11 · PERSPEKTIVEN AUS DER PRAXIS</span>
@@ -2796,15 +3076,21 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
         </p>
       </div>
 
-      <div class="testimonials-grid">
+      <div class="testimonials-grid swipe-track" data-swipe-id="stimmen" data-allow-x-scroll="true">
         <div class="her-card">
           <div class="card-top-row">
             <span class="card-tag-badge" data-slot="quote_1_badge">PERSPEKTIVE SPIELERIN</span>
           </div>
           <h3 class="card-title" data-slot="quote_1_title">«Fussball ist mein grosser Traum – und meine Lehre gibt mir Sicherheit.»</h3>
-          <p class="card-text" data-slot="quote_1_text">
-            «Durch die Abstimmung zwischen Trainingsplan, Morgentrainings und meinem Ausbildungsbetrieb muss ich mich nicht gegen den Sport oder gegen den Beruf entscheiden, sondern kann in beiden Bereichen Vollgas geben.»
-          </p>
+          <details class="kompakt-inline-more">
+            <summary class="kompakt-inline-summary">
+              <span>Ganzes Zitat lesen</span>
+              <svg class="kompakt-inline-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <p class="card-text" data-slot="quote_1_text">
+              «Durch die Abstimmung zwischen Trainingsplan, Morgentrainings und meinem Ausbildungsbetrieb muss ich mich nicht gegen den Sport oder gegen den Beruf entscheiden, sondern kann in beiden Bereichen Vollgas geben.»
+            </p>
+          </details>
           <div style="font-size: 0.8rem; font-weight: 700; color: var(--navy); padding-top: 8px; border-top: 1px solid var(--border-light);" data-slot="quote_1_author">
             Nachwuchsspielerin U17 / U19 · Duale Karriere
           </div>
@@ -2815,9 +3101,15 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
             <span class="card-tag-badge" data-slot="quote_2_badge">PERSPEKTIVE LEHRBETRIEB</span>
           </div>
           <h3 class="card-title" data-slot="quote_2_title">«Leistungssportlerinnen bringen aussergewöhnliche Disziplin ins Team.»</h3>
-          <p class="card-text" data-slot="quote_2_text">
-            «Junge Fussballerinnen wissen, was Fokus, Pünktlichkeit, Teamgeist und Eigenverantwortung bedeuten. Mit klaren Absprachen rund um Trainings- und Wettkampfzeiten gewinnen beide Seiten.»
-          </p>
+          <details class="kompakt-inline-more">
+            <summary class="kompakt-inline-summary">
+              <span>Ganzes Zitat lesen</span>
+              <svg class="kompakt-inline-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <p class="card-text" data-slot="quote_2_text">
+              «Junge Fussballerinnen wissen, was Fokus, Pünktlichkeit, Teamgeist und Eigenverantwortung bedeuten. Mit klaren Absprachen rund um Trainings- und Wettkampfzeiten gewinnen beide Seiten.»
+            </p>
+          </details>
           <div style="font-size: 0.8rem; font-weight: 700; color: var(--navy); padding-top: 8px; border-top: 1px solid var(--border-light);" data-slot="quote_2_author">
             Berufsbildner / Ausbildungsbetrieb · HER11 Partnernetzwerk
           </div>
@@ -2828,19 +3120,34 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
             <span class="card-tag-badge" data-slot="quote_3_badge">PERSPEKTIVE ELTERN</span>
           </div>
           <h3 class="card-title" data-slot="quote_3_title">«Endlich eine unabhängige Anlaufstelle auf Augenhöhe.»</h3>
-          <p class="card-text" data-slot="quote_3_text">
-            «Beim Übergang von der Schule in die Berufswelt prallen viele Fragen gleichzeitig aufeinander. Eine persönliche Begleitung, die Sport, Schule, Gesundheit und Familie zusammendenkt, entlastet enorm.»
-          </p>
+          <details class="kompakt-inline-more">
+            <summary class="kompakt-inline-summary">
+              <span>Ganzes Zitat lesen</span>
+              <svg class="kompakt-inline-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <p class="card-text" data-slot="quote_3_text">
+              «Beim Übergang von der Schule in die Berufswelt prallen viele Fragen gleichzeitig aufeinander. Eine persönliche Begleitung, die Sport, Schule, Gesundheit und Familie zusammendenkt, entlastet enorm.»
+            </p>
+          </details>
           <div style="font-size: 0.8rem; font-weight: 700; color: var(--navy); padding-top: 8px; border-top: 1px solid var(--border-light);" data-slot="quote_3_author">
             Eltern einer Nachwuchsspielerin · Familienbegleitung
           </div>
         </div>
       </div>
+
+      <div class="swipe-meta" data-swipe-meta="stimmen">
+        <div class="swipe-dots" role="tablist" aria-label="Stimmen durchblättern">
+          <button type="button" class="swipe-dot is-active" data-swipe-dot="0" aria-label="Stimme 1 von 3"><svg width="22" height="6" viewBox="0 0 22 6" aria-hidden="true"><rect width="22" height="6" rx="3" fill="currentColor"></rect></svg></button>
+          <button type="button" class="swipe-dot" data-swipe-dot="1" aria-label="Stimme 2 von 3"><svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><rect width="10" height="6" rx="3" fill="currentColor"></rect></svg></button>
+          <button type="button" class="swipe-dot" data-swipe-dot="2" aria-label="Stimme 3 von 3"><svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><rect width="10" height="6" rx="3" fill="currentColor"></rect></svg></button>
+        </div>
+        <span class="swipe-counter">Wischen · 1 / 3</span>
+      </div>
     </div>
   </section>
 
-  <!-- SEKTION 6: SOCIAL MEDIA HUB (ACP FEED INTEGRATION) -->
-  <section class="section-wrap section-dark" id="social-media" data-section-id="social-media" data-section="social-media" data-section-label="06 | Social Media Einblicke (@her11.ch)">
+  <!-- SEKTION 5: SOCIAL MEDIA HUB (MOBILE PEEK-SWIPE) -->
+  <section class="section-wrap section-dark" id="social-media" data-section-id="social-media" data-section="social-media" data-section-label="05 | Social Media Einblicke (@her11.ch)">
     <div class="section-inner">
       <div class="section-header">
         <span class="section-kicker" data-slot="social_kicker">AUF UND NEBEN DEM PLATZ</span>
@@ -2850,16 +3157,22 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
         </p>
       </div>
 
-      <div class="social-grid">
+      <div class="social-grid swipe-track" data-swipe-id="social" data-allow-x-scroll="true">
         <div class="her-card-dark">
           <img src="images/ruhiges-portraet-einer-sportlerin-im-abendlicht.png" alt="Stark – Mentale Stärke und Fokus im Flutlicht" class="media-card-img wp-lb-zoomable" data-slot="social_1_img" width="1536" height="1024" loading="lazy" decoding="async" style="object-position: center top;">
           <div class="card-top-row">
             <span class="card-tag-badge" data-slot="social_1_badge">STARK. · FOKUS</span>
           </div>
           <h3 class="card-title" data-slot="social_1_title">Mentale Stärke in entscheidenden Momenten</h3>
-          <p class="card-text" data-slot="social_1_text">
-            Leistungsdruck, Schule, Training und grosse Ziele unter einen Hut bringen: Warum die richtige Begleitung neben dem Platz genauso zählt wie das Training auf dem Rasen.
-          </p>
+          <details class="kompakt-inline-more kompakt-inline-more-dark">
+            <summary class="kompakt-inline-summary">
+              <span>Kurz erklärt</span>
+              <svg class="kompakt-inline-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <p class="card-text" data-slot="social_1_text">
+              Leistungsdruck, Schule, Training und grosse Ziele unter einen Hut bringen: Warum die richtige Begleitung neben dem Platz genauso zählt wie das Training auf dem Rasen.
+            </p>
+          </details>
           <a href="lehrbetriebe.html" class="card-link" data-slot="social_1_link">
             <span>Mehr zur Begleitung</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -2872,9 +3185,15 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
             <span class="card-tag-badge" data-slot="social_2_badge">AUTHENTISCH. · DUALER WEG</span>
           </div>
           <h3 class="card-title" data-slot="social_2_title">Vom Morgentraining direkt in den Lehrbetrieb</h3>
-          <p class="card-text" data-slot="social_2_text">
-            Wenn Ausbildungsbetrieb und sportliches Umfeld Hand in Hand arbeiten, entstehen Wege, die jungen Fussballerinnen beides eröffnen: Spitzensport und Berufsabschluss.
-          </p>
+          <details class="kompakt-inline-more kompakt-inline-more-dark">
+            <summary class="kompakt-inline-summary">
+              <span>Kurz erklärt</span>
+              <svg class="kompakt-inline-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <p class="card-text" data-slot="social_2_text">
+              Wenn Ausbildungsbetrieb und sportliches Umfeld Hand in Hand arbeiten, entstehen Wege, die jungen Fussballerinnen beides eröffnen: Spitzensport und Berufsabschluss.
+            </p>
+          </details>
           <a href="ausbildung.html" class="card-link" data-slot="social_2_link">
             <span>Sportfreundliche Lehrstellen</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -2887,20 +3206,35 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
             <span class="card-tag-badge" data-slot="social_3_badge">GEMEINSAM. · #HER11</span>
           </div>
           <h3 class="card-title" data-slot="social_3_title">Ein starkes Team hinter jedem einzelnen Talent</h3>
-          <p class="card-text" data-slot="social_3_text">
-            Keine Spielerin geht ihren Weg allein. Gemeinsam mit Familien, Ausbildungsbetrieben, Sponsoren und Fachpersonen schaffen wir faire Chancen im Schweizer Frauenfussball.
-          </p>
+          <details class="kompakt-inline-more kompakt-inline-more-dark">
+            <summary class="kompakt-inline-summary">
+              <span>Kurz erklärt</span>
+              <svg class="kompakt-inline-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <p class="card-text" data-slot="social_3_text">
+              Keine Spielerin geht ihren Weg allein. Gemeinsam mit Familien, Ausbildungsbetrieben, Sponsoren und Fachpersonen schaffen wir faire Chancen im Schweizer Frauenfussball.
+            </p>
+          </details>
           <a href="mach-mit.html" class="card-link" data-slot="social_3_link">
             <span>Teil des Netzwerks werden</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </a>
         </div>
       </div>
+
+      <div class="swipe-meta swipe-meta-dark" data-swipe-meta="social">
+        <div class="swipe-dots" role="tablist" aria-label="Einblicke durchblättern">
+          <button type="button" class="swipe-dot is-active" data-swipe-dot="0" aria-label="Einblick 1 von 3"><svg width="22" height="6" viewBox="0 0 22 6" aria-hidden="true"><rect width="22" height="6" rx="3" fill="currentColor"></rect></svg></button>
+          <button type="button" class="swipe-dot" data-swipe-dot="1" aria-label="Einblick 2 von 3"><svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><rect width="10" height="6" rx="3" fill="currentColor"></rect></svg></button>
+          <button type="button" class="swipe-dot" data-swipe-dot="2" aria-label="Einblick 3 von 3"><svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><rect width="10" height="6" rx="3" fill="currentColor"></rect></svg></button>
+        </div>
+        <span class="swipe-counter">Wischen · 1 / 3</span>
+      </div>
     </div>
   </section>
 
-  <!-- SEKTION 7: RATGEBER & MAGAZIN (BLOG FÜR ACP INTEGRATION) -->
-  <section class="section-wrap" id="blog" data-section-id="blog" data-section="blog" data-section-label="07 | Ratgeber &amp; Wissen rund um duale Karrieren">
+  <!-- SEKTION 6: RATGEBER & MAGAZIN (MOBILE PEEK-SWIPE) -->
+  <section class="section-wrap" id="blog" data-section-id="blog" data-section="blog" data-section-label="06 | Ratgeber &amp; Wissen rund um duale Karrieren">
     <div class="section-inner">
       <div class="section-header">
         <span class="section-kicker" data-slot="blog_kicker">WISSEN FÜR SPIELERINNEN, ELTERN &amp; BETRIEBE</span>
@@ -2910,16 +3244,22 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
         </p>
       </div>
 
-      <div class="blog-grid">
+      <div class="blog-grid swipe-track" data-swipe-id="blog" data-allow-x-scroll="true">
         <div class="her-card">
           <img src="images/spielerisches-bauen-in-der-kita.png" alt="Junge Spielerin am Spielfeldrand im Abendflutlicht" class="media-card-img" data-slot="blog_1_img" width="1536" height="1024" loading="lazy" decoding="async" style="object-position: center top;">
           <div class="card-top-row">
             <span class="card-tag-badge" data-slot="blog_1_tag">FÜR SPIELERINNEN &amp; ELTERN</span>
           </div>
           <h3 class="card-title" data-slot="blog_1_title">Berufslehre und Leistungssport: Worauf es bei der Berufswahl ankommt</h3>
-          <p class="card-text" data-slot="blog_1_text">
-            Wie lässt sich eine Lehre mit Morgentrainings, Auswärtsspielen und Regenerationszeiten vereinbaren? Ein Leitfaden für die frühzeitige Planung mit Familie, Verein und Betrieb.
-          </p>
+          <details class="kompakt-inline-more">
+            <summary class="kompakt-inline-summary">
+              <span>Kurzfassung lesen</span>
+              <svg class="kompakt-inline-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <p class="card-text" data-slot="blog_1_text">
+              Wie lässt sich eine Lehre mit Morgentrainings, Auswärtsspielen und Regenerationszeiten vereinbaren? Ein Leitfaden für die frühzeitige Planung mit Familie, Verein und Betrieb.
+            </p>
+          </details>
           <a href="ausbildung.html" class="card-link" data-slot="blog_1_link">
             <span>Mehr erfahren</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -2932,9 +3272,15 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
             <span class="card-tag-badge" data-slot="blog_2_tag">FÜR UNTERNEHMEN &amp; KMU</span>
           </div>
           <h3 class="card-title" data-slot="blog_2_title">Warum junge Fussballerinnen ein Gewinn für jeden Lehrbetrieb sind</h3>
-          <p class="card-text" data-slot="blog_2_text">
-            Disziplin, Teamgeist, Eigenverantwortung und hohe Belastbarkeit: Wie kleine, mittlere und grosse Unternehmen mit flexiblen Rahmenbedingungen Top-Nachwuchskräfte gewinnen.
-          </p>
+          <details class="kompakt-inline-more">
+            <summary class="kompakt-inline-summary">
+              <span>Kurzfassung lesen</span>
+              <svg class="kompakt-inline-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <p class="card-text" data-slot="blog_2_text">
+              Disziplin, Teamgeist, Eigenverantwortung und hohe Belastbarkeit: Wie kleine, mittlere und grosse Unternehmen mit flexiblen Rahmenbedingungen Top-Nachwuchskräfte gewinnen.
+            </p>
+          </details>
           <a href="ausbildung.html#zusammenarbeit-ablauf" class="card-link" data-slot="blog_2_link">
             <span>Ablauf für Unternehmen ansehen</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -2946,17 +3292,31 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
           <div class="card-top-row">
             <span class="card-tag-badge" data-slot="blog_3_tag">GANZHEITLICHE ENTWICKLUNG</span>
           </div>
-          <h3 class="card-title" data-slot="blog_3_title">DEIN WEG ZUR SPORTLEHRE: WELCHE VORAUSSETZUNGEN MUSST DU ERFÜLLEN?</h3>
-          <p class="card-text" data-slot="blog_3_text">Du spielst in einem anerkannten Leistungsgefäss und besitzt eine Swiss Olympic Talent Card Lokal, Regional oder National? Erfahre, welche sportlichen Voraussetzungen für eine Sportlehre wichtig sind und wie HER11 dich auf deinem beruflichen und sportlichen Weg unterstützt.</p>
+          <h3 class="card-title" data-slot="blog_3_title">Dein Weg zur Sportlehre: Welche Voraussetzungen musst du erfüllen?</h3>
+          <details class="kompakt-inline-more">
+            <summary class="kompakt-inline-summary">
+              <span>Kurzfassung lesen</span>
+              <svg class="kompakt-inline-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <p class="card-text" data-slot="blog_3_text">Du spielst in einem anerkannten Leistungsgefäss und besitzt eine Swiss Olympic Talent Card Lokal, Regional oder National? Erfahre, welche sportlichen Voraussetzungen für eine Sportlehre wichtig sind und wie HER11 dich auf deinem beruflichen und sportlichen Weg unterstützt.</p>
+          </details>
           <a href="lehrbetriebe.html" class="card-link" data-slot="blog_3_link">
-            <span>Zu den&nbsp; Voraussetzungen</span>
+            <span>Zu den Voraussetzungen</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </a>
         </div>
       </div>
+
+      <div class="swipe-meta" data-swipe-meta="blog">
+        <div class="swipe-dots" role="tablist" aria-label="Ratgeber durchblättern">
+          <button type="button" class="swipe-dot is-active" data-swipe-dot="0" aria-label="Beitrag 1 von 3"><svg width="22" height="6" viewBox="0 0 22 6" aria-hidden="true"><rect width="22" height="6" rx="3" fill="currentColor"></rect></svg></button>
+          <button type="button" class="swipe-dot" data-swipe-dot="1" aria-label="Beitrag 2 von 3"><svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><rect width="10" height="6" rx="3" fill="currentColor"></rect></svg></button>
+          <button type="button" class="swipe-dot" data-swipe-dot="2" aria-label="Beitrag 3 von 3"><svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><rect width="10" height="6" rx="3" fill="currentColor"></rect></svg></button>
+        </div>
+        <span class="swipe-counter">Wischen · 1 / 3</span>
+      </div>
     </div>
   </section>
-
 
   <!-- FUSSZEILE (SEITE 9 REDAKTIONSKONZEPT) -->
   <footer class="footer-wrap" id="footer" data-section-id="footer" data-section="footer" data-section-label="Fusszeile &amp; Direktkontakt">
@@ -3381,57 +3741,62 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
   }
 })();
 </script>
-  <script id="wp-compare-bar-loader">
+  <script id="wp-kompakt-runtime">
     (function() {
-      var host = (window.location.hostname || '').toLowerCase();
-      var isPreviewHost = (
-        host.indexOf('vorschau.') === 0 ||
-        host.indexOf('embed.') === 0 ||
-        host.slice(-10) === '.pages.dev' ||
-        host === 'localhost' ||
-        host === '127.0.0.1'
-      );
-      if (!isPreviewHost) return;
-      var params = new URLSearchParams(window.location.search || '');
-      if (params.get('vergleich') !== '1') return;
-      if (document.getElementById('wp-compare-bar')) return;
+      var tracks = document.querySelectorAll('.swipe-track[data-swipe-id]');
+      for (var t = 0; t < tracks.length; t++) {
+        (function(track) {
+          var id = track.getAttribute('data-swipe-id');
+          var meta = document.querySelector('.swipe-meta[data-swipe-meta="' + id + '"]');
+          if (!meta) return;
+          var dots = meta.querySelectorAll('.swipe-dot');
+          var counter = meta.querySelector('.swipe-counter');
+          var items = track.children;
+          var total = items.length;
 
-      var st = document.createElement('style');
-      st.id = 'wp-compare-bar-style';
-      st.textContent = [
-        '.wp-compare-bar{position:fixed;right:18px;bottom:18px;z-index:9500;display:inline-flex;align-items:center;gap:4px;padding:5px;background:rgba(11,26,59,0.96);border:1px solid rgba(160,235,203,0.35);border-radius:8px;box-shadow:0 10px 26px rgba(4,9,22,0.38);backdrop-filter:blur(8px);}',
-        '@media (max-width:979px){.wp-compare-bar{right:12px;bottom:78px;}}',
-        '.wp-compare-label{font-size:0.72rem;font-weight:700;color:#CBD5E1;padding:0 8px 0 6px;white-space:nowrap;}',
-        '.wp-compare-btn{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 11px;border-radius:4px;font-size:0.76rem;font-weight:800;text-decoration:none;color:#F1F5F9;background:transparent;border:1px solid transparent;white-space:nowrap;}',
-        '.wp-compare-btn:hover{background:rgba(255,255,255,0.08);}',
-        '.wp-compare-btn.is-active{background:#A0EBCB;color:#0B1A3B;border-color:#A0EBCB;}'
-      ].join('');
-      document.head.appendChild(st);
+          function updateIndicator() {
+            if (!total) return;
+            var scrollLeft = track.scrollLeft;
+            var bestIdx = 0;
+            var bestDist = Infinity;
+var baseLeft = items[0].offsetLeft;
+            for (var i = 0; i < total; i++) {
+              var dist = Math.abs((items[i].offsetLeft - baseLeft) - scrollLeft);
+              if (dist < bestDist) {
+                bestDist = dist;
+                bestIdx = i;
+              }
+            }
+            for (var j = 0; j < dots.length; j++) {
+              var isAct = (j === bestIdx);
+              if (isAct) dots[j].classList.add('is-active');
+              else dots[j].classList.remove('is-active');
+              var svgEl = dots[j].querySelector('svg');
+              var rectEl = dots[j].querySelector('rect');
+              if (svgEl && rectEl) {
+                var w = isAct ? '22' : '10';
+                svgEl.setAttribute('width', w);
+                svgEl.setAttribute('viewBox', '0 0 ' + w + ' 6');
+                rectEl.setAttribute('width', w);
+              }
+            }
+            if (counter) {
+              counter.textContent = 'Wischen \u00b7 ' + (bestIdx + 1) + ' / ' + total;
+            }
+          }
 
-      var bar = document.createElement('nav');
-      bar.id = 'wp-compare-bar';
-      bar.className = 'wp-compare-bar';
-      bar.setAttribute('aria-label', 'Ansicht vergleichen');
-
-      var lbl = document.createElement('span');
-      lbl.className = 'wp-compare-label';
-      lbl.textContent = 'Ansicht:';
-      bar.appendChild(lbl);
-
-      var aOrig = document.createElement('a');
-      aOrig.className = 'wp-compare-btn is-active';
-      aOrig.href = './?vergleich=1';
-      aOrig.setAttribute('aria-current', 'page');
-      aOrig.textContent = 'Aktuell';
-      bar.appendChild(aOrig);
-
-      var aLean = document.createElement('a');
-      aLean.className = 'wp-compare-btn';
-      aLean.href = './?kompakt';
-      aLean.textContent = 'Schlank';
-      bar.appendChild(aLean);
-
-      document.body.appendChild(bar);
+          track.addEventListener('scroll', updateIndicator, { passive: true });
+          for (var d = 0; d < dots.length; d++) {
+            (function(idx) {
+              dots[idx].addEventListener('click', function() {
+                if (items[idx]) {
+                  track.scrollTo({ left: Math.max(0, items[idx].offsetLeft - items[0].offsetLeft), behavior: 'smooth' });
+                }
+              });
+            })(d);
+          }
+        })(tracks[t]);
+      }
     })();
   </script>
 </body>
