@@ -1348,8 +1348,7 @@ function acpSwitchJob(jobId, forceReload) {
           acpDispatchSwapMode(true);
           acpRenderSwapDockTargets();
         }
-        if (acpInlineEditActive || acpIsLightMode()) {
-          acpInlineEditActive = true;
+        if (acpInlineEditActive) {
           try {
             var doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
             if (doc) acpApplyInlineEditToIframe(doc);
@@ -1381,8 +1380,7 @@ function acpSwitchJob(jobId, forceReload) {
         acpDispatchSwapMode(true);
         acpRenderSwapDockTargets();
       }
-      if (acpInlineEditActive || acpIsLightMode()) {
-        acpInlineEditActive = true;
+      if (acpInlineEditActive) {
         try {
           var docSame = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
           if (docSame) acpApplyInlineEditToIframe(docSame);
@@ -4160,7 +4158,7 @@ function setupActiveJobAndRender() {
     acpToggleInlineEdit(true);
     acpUpdateInlineEditStatus();
     setTimeout(function() {
-      if (acpIsLightMode()) {
+      if (acpIsLightMode() && !acpLightEditUserToggled) {
         acpToggleInlineEdit(true);
         acpUpdateInlineEditStatus();
       }
@@ -6430,6 +6428,7 @@ function acpSubmitReplaceSection() {
 /* WYSIWYG IN-PLACE TEXT-EDITOR («KLICK & SCHREIB»)         */
 /* ======================================================= */
 var acpInlineEditActive = false;
+var acpLightEditUserToggled = false;
 var acpDirtySections = new Set();
 
 function acpSyncInlineDockPosition() {
@@ -6731,6 +6730,111 @@ function acpCanRemoveInlineLink(aEl) {
   return true;
 }
 
+function acpResolveInternalPageTarget(rawHref) {
+  var h = String(rawHref || "").trim();
+  if (!h || h.indexOf("#") === 0) return null;
+  var iframe = document.getElementById("acp-widget-viewport");
+  if (!iframe || !iframe.contentWindow) return null;
+  var baseHref = "";
+  try {
+    baseHref = String(iframe.contentWindow.location.href || "");
+  } catch (_) {
+    return null;
+  }
+  if (!baseHref) return null;
+  var baseUrl, targetUrl;
+  try {
+    baseUrl = new URL(baseHref);
+    targetUrl = new URL(h, baseHref);
+  } catch (_) {
+    return null;
+  }
+  if (baseUrl.origin === "null" || targetUrl.origin === "null") return null;
+  if (targetUrl.protocol !== "http:" && targetUrl.protocol !== "https:") return null;
+  if (targetUrl.origin !== window.location.origin) return null;
+
+  var baseSegs = (baseUrl.pathname || "").split("/").filter(Boolean);
+  if (!baseSegs.length) return null;
+  var siteRootSeg = baseSegs[0];
+  var sitePrefix = "/" + siteRootSeg;
+  var targetPath = targetUrl.pathname || "";
+  if (targetPath !== sitePrefix && targetPath.indexOf(sitePrefix + "/") !== 0) return null;
+
+  var lowPath = targetPath.toLowerCase();
+  if (/\.(pdf|png|jpe?g|webp|gif|svg|mp4|webm|zip|docx?|xlsx?)$/i.test(lowPath)) return null;
+  if (lowPath.indexOf("/cockpit") !== -1) return null;
+
+  var isHtmlOrDir = lowPath.endsWith(".html") || lowPath.endsWith("/") || targetPath === sitePrefix;
+  if (!isHtmlOrDir) return null;
+
+  if (!targetUrl.searchParams.has("embed")) {
+    targetUrl.searchParams.set("embed", "true");
+  }
+  var cleanFile = targetPath.slice(sitePrefix.length).replace(/^\/+/, "") || "index.html";
+  return {
+    url: targetUrl.href,
+    pathname: targetPath,
+    file: cleanFile
+  };
+}
+
+function acpOpenActiveInlineLinkPage() {
+  if ((typeof acpInlineSaving !== "undefined" && acpInlineSaving) || (typeof acpDraftSaving !== "undefined" && acpDraftSaving)) {
+    return;
+  }
+  var inp = document.getElementById("acp-inline-link-input");
+  var rawHref = (inp && inp.value && inp.value.trim()) ? inp.value.trim() : (acpSelectedInlineLink ? String(acpSelectedInlineLink.getAttribute("href") || "").trim() : "");
+  var target = acpResolveInternalPageTarget(rawHref);
+  if (!target) return;
+
+  var hasPendingLink = (typeof acpHasPendingInlineLinkEdit === "function" && acpHasPendingInlineLinkEdit());
+  if ((typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0) || hasPendingLink) {
+    if (!window.confirm("Du hast ungespeicherte Änderungen auf dieser Seite. Trotzdem zur anderen Seite wechseln?")) {
+      return;
+    }
+  }
+
+  var matchedJob = null;
+  if (typeof ACP_STELLEN !== "undefined" && Array.isArray(ACP_STELLEN)) {
+    var iframe = document.getElementById("acp-widget-viewport");
+    var baseHref = "";
+    try { baseHref = String(iframe && iframe.contentWindow ? iframe.contentWindow.location.href : ""); } catch (_) {}
+    for (var i = 0; i < ACP_STELLEN.length; i++) {
+      var j = ACP_STELLEN[i];
+      var jFile = String(j.file || j.url || "").trim();
+      if (!jFile || !baseHref) continue;
+      try {
+        var jUrl = new URL(jFile, baseHref);
+        if (jUrl.origin === window.location.origin && jUrl.pathname === target.pathname) {
+          matchedJob = j;
+          break;
+        }
+      } catch (_) {}
+    }
+  }
+
+  if (matchedJob && typeof acpSwitchJob === "function") {
+    if (typeof acpDirtySections !== "undefined") acpDirtySections.clear();
+    if (typeof acpDraftSavedClean !== "undefined") acpDraftSavedClean = true;
+    if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
+    acpDeselectInlineLink();
+    acpSwitchJob(matchedJob.id);
+    return;
+  }
+
+  var frame = document.getElementById("acp-widget-viewport");
+  if (!frame || !frame.contentWindow) return;
+  try {
+    frame.contentWindow.location.href = target.url;
+    if (typeof acpDirtySections !== "undefined") acpDirtySections.clear();
+    if (typeof acpDraftSavedClean !== "undefined") acpDraftSavedClean = true;
+    if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
+    acpDeselectInlineLink();
+  } catch (err) {
+    console.warn("[FastSite Studio] Seitenwechsel über Link-Leiste fehlgeschlagen:", err);
+  }
+}
+
 function acpSelectInlineLink(aEl, skipInputReset) {
   if (!aEl) return;
   if (acpSelectedInlineLink && acpSelectedInlineLink !== aEl) {
@@ -6761,6 +6865,10 @@ function acpSelectInlineLink(aEl, skipInputReset) {
     errEl.textContent = "";
   }
   acpRefreshInlineLinkMismatchHint(aEl);
+  var openPageBtn = document.getElementById("acp-btn-inline-link-open-page");
+  if (openPageBtn) {
+    openPageBtn.style.display = acpResolveInternalPageTarget(curHref) ? "inline-flex" : "none";
+  }
   var rmBtn = document.getElementById("acp-btn-inline-link-remove");
   if (rmBtn) {
     rmBtn.style.display = acpCanRemoveInlineLink(aEl) ? "inline-flex" : "none";
@@ -6796,6 +6904,8 @@ function acpDeselectInlineLink() {
   }
   var syncBtn = document.getElementById("acp-btn-inline-link-sync-text");
   if (syncBtn) syncBtn.style.display = "none";
+  var openPageBtn = document.getElementById("acp-btn-inline-link-open-page");
+  if (openPageBtn) openPageBtn.style.display = "none";
   var rmBtn = document.getElementById("acp-btn-inline-link-remove");
   if (rmBtn) rmBtn.style.display = "none";
   if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
@@ -7211,15 +7321,15 @@ function acpPickMediaAsset(kind, relPath, filename) {
   }
 }
 
-function acpToggleInlineEdit(forceState) {
+function acpToggleInlineEdit(forceState, opts) {
   if (typeof acpReviewState !== "undefined" && acpReviewState.active && forceState !== false) {
     acpShowToast("Bitte zuerst den Korrektur-Modus beenden, um Texte direkt zu bearbeiten.");
     return;
   }
-  if (acpIsLightMode()) {
-    if (forceState === false) return;
-    acpInlineEditActive = true;
-  } else if (typeof forceState === "boolean") {
+  if (opts && opts.userInitiated) {
+    acpLightEditUserToggled = true;
+  }
+  if (typeof forceState === "boolean") {
     acpInlineEditActive = forceState;
   } else {
     acpInlineEditActive = !acpInlineEditActive;
@@ -9783,7 +9893,7 @@ function acpRemoveSection(secId) {
       if (typeof acpSyncCockpitToIframeLocation === "function") {
         acpSyncCockpitToIframeLocation(viewportIframe);
       }
-      if (acpInlineEditActive || acpIsLightMode()) {
+      if (acpInlineEditActive) {
         try {
           var doc = viewportIframe.contentDocument || (viewportIframe.contentWindow && viewportIframe.contentWindow.document);
           if (doc) acpApplyInlineEditToIframe(doc);
@@ -13287,7 +13397,7 @@ function acpBootstrapAuthSession() {
         window.ACP_COCKPIT_LIGHT_MODE = true;
         if (typeof acpCloseImagesModal === "function" && acpImagesModalOpen) acpCloseImagesModal();
         if (typeof checkEnvironmentAndRender === "function") checkEnvironmentAndRender();
-        if (typeof acpToggleInlineEdit === "function") acpToggleInlineEdit(true);
+        if (typeof acpToggleInlineEdit === "function" && !acpLightEditUserToggled) acpToggleInlineEdit(true);
         if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
         if (typeof acpSyncInlineDockPosition === "function") acpSyncInlineDockPosition();
       }
@@ -15681,7 +15791,7 @@ function acpSetReviewMode(active) {
     if (acpReviewState.prevInspector && typeof acpToggleInspector === "function") {
       acpToggleInspector();
     }
-    if (!acpIsLightMode() && acpReviewState.prevInlineEdit && typeof acpToggleInlineEdit === "function") {
+    if (acpReviewState.prevInlineEdit && typeof acpToggleInlineEdit === "function") {
       acpToggleInlineEdit(false);
     }
     if (doc) {
@@ -15704,7 +15814,7 @@ function acpSetReviewMode(active) {
       if (layer) layer.style.display = "none";
       acpRestoreIframeEditorsAfterReview(doc);
     }
-    if (!acpIsLightMode() && acpReviewState.prevInlineEdit && typeof acpToggleInlineEdit === "function") {
+    if (acpReviewState.prevInlineEdit && typeof acpToggleInlineEdit === "function") {
       acpToggleInlineEdit(true);
     }
     if (acpReviewState.prevInspector && typeof acpToggleInspector === "function") {

@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Good for Dogs · Die Schule für Halter (und Hund) · Baden · FastSite Studio · v4.4.11</title>
+<title>Good for Dogs · Die Schule für Halter (und Hund) · Baden · FastSite Studio · v4.4.12</title>
 <meta name="description" content="Good for Dogs · Die Schule für Halter (und Hund) · Baden · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="Good for Dogs · Die Schule für Halter (und Hund) · Baden · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -6781,8 +6781,6 @@ html.acp-cockpit-light-mode .acp-live-badge-wrap,
 body.acp-cockpit-light-mode .acp-live-badge-wrap,
 html.acp-cockpit-light-mode .acp-topbar-divider,
 body.acp-cockpit-light-mode .acp-topbar-divider,
-html.acp-cockpit-light-mode #acp-btn-toggle-inline-edit,
-body.acp-cockpit-light-mode #acp-btn-toggle-inline-edit,
 html.acp-cockpit-light-mode .acp-nav-btn-vibe,
 body.acp-cockpit-light-mode .acp-nav-btn-vibe,
 html.acp-cockpit-light-mode #acp-btn-open-design-vibe,
@@ -6848,10 +6846,6 @@ body.acp-cockpit-light-mode #acp-draft-widget,
 html.acp-cockpit-light-mode #acp-inline-edit-dock .btn-inline-cancel,
 body.acp-cockpit-light-mode #acp-inline-edit-dock .btn-inline-cancel {
   display: none !important;
-}
-html.acp-cockpit-light-mode #acp-inline-edit-dock,
-body.acp-cockpit-light-mode #acp-inline-edit-dock {
-  display: block !important;
 }
 html.acp-auth-resolving #acp-btn-pdf-picker,
 html.acp-cockpit-light-mode #acp-btn-pdf-picker,
@@ -8084,7 +8078,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.11">v4.4.11</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.12">v4.4.12</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -8123,13 +8117,13 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
       <div class="acp-live-badge-wrap" id="acp-live-badge-wrap"></div>
       <div class="acp-light-mode-hint-badge" id="acp-light-mode-hint-badge">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-        <span>Direkt-Redaktion aktiv: Klicke auf einen Text in der Vorschau, um ihn zu ändern</span>
+        <span>Direkt-Redaktion: Texte/Bilder klicken oder oben rechts zum Navigieren pausieren</span>
       </div>
       <div class="acp-topbar-account-slot" id="acp-topbar-account-slot"></div>
     </div>
 
     <div class="acp-cockpit-right">
-      <button type="button" class="acp-nav-btn acp-nav-btn-inline-edit" id="acp-btn-toggle-inline-edit" onclick="acpToggleInlineEdit()" title="Texte und Bilder direkt im Simulator anklicken und anpassen">
+      <button type="button" class="acp-nav-btn acp-nav-btn-inline-edit" id="acp-btn-toggle-inline-edit" onclick="acpToggleInlineEdit(null, { userInitiated: true })" title="Texte und Bilder direkt im Simulator anklicken und anpassen">
         <span class="nav-icon" style="display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
         <span class="nav-label">Direkt bearbeiten</span>
       </button>
@@ -8290,6 +8284,10 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
         <button type="button" id="acp-btn-inline-link-apply" class="acp-inline-link-btn is-primary" onclick="acpApplyInlineLinkEdit()">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
           <span>Übernehmen</span>
+        </button>
+        <button type="button" id="acp-btn-inline-link-open-page" class="acp-inline-link-btn" onclick="acpOpenActiveInlineLinkPage()" style="display:none;" title="Diese Unterseite direkt im Studio öffnen">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span>Seite öffnen</span>
         </button>
         <button type="button" id="acp-btn-pdf-picker" class="acp-inline-link-btn acp-inline-link-pdf-btn" onclick="acpOpenPdfPickerForActiveLink()">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -10402,8 +10400,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.4.11";
-var ACP_COCKPIT_BUILD = "2026-12-16 10:37";
+var ACP_COCKPIT_VERSION = "v4.4.12";
+var ACP_COCKPIT_BUILD = "2026-12-16 17:14";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -11489,8 +11487,7 @@ function acpSwitchJob(jobId, forceReload) {
           acpDispatchSwapMode(true);
           acpRenderSwapDockTargets();
         }
-        if (acpInlineEditActive || acpIsLightMode()) {
-          acpInlineEditActive = true;
+        if (acpInlineEditActive) {
           try {
             var doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
             if (doc) acpApplyInlineEditToIframe(doc);
@@ -11522,8 +11519,7 @@ function acpSwitchJob(jobId, forceReload) {
         acpDispatchSwapMode(true);
         acpRenderSwapDockTargets();
       }
-      if (acpInlineEditActive || acpIsLightMode()) {
-        acpInlineEditActive = true;
+      if (acpInlineEditActive) {
         try {
           var docSame = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
           if (docSame) acpApplyInlineEditToIframe(docSame);
@@ -14301,7 +14297,7 @@ function setupActiveJobAndRender() {
     acpToggleInlineEdit(true);
     acpUpdateInlineEditStatus();
     setTimeout(function() {
-      if (acpIsLightMode()) {
+      if (acpIsLightMode() && !acpLightEditUserToggled) {
         acpToggleInlineEdit(true);
         acpUpdateInlineEditStatus();
       }
@@ -16571,6 +16567,7 @@ function acpSubmitReplaceSection() {
 /* WYSIWYG IN-PLACE TEXT-EDITOR («KLICK & SCHREIB»)         */
 /* ======================================================= */
 var acpInlineEditActive = false;
+var acpLightEditUserToggled = false;
 var acpDirtySections = new Set();
 
 function acpSyncInlineDockPosition() {
@@ -16872,6 +16869,111 @@ function acpCanRemoveInlineLink(aEl) {
   return true;
 }
 
+function acpResolveInternalPageTarget(rawHref) {
+  var h = String(rawHref || "").trim();
+  if (!h || h.indexOf("#") === 0) return null;
+  var iframe = document.getElementById("acp-widget-viewport");
+  if (!iframe || !iframe.contentWindow) return null;
+  var baseHref = "";
+  try {
+    baseHref = String(iframe.contentWindow.location.href || "");
+  } catch (_) {
+    return null;
+  }
+  if (!baseHref) return null;
+  var baseUrl, targetUrl;
+  try {
+    baseUrl = new URL(baseHref);
+    targetUrl = new URL(h, baseHref);
+  } catch (_) {
+    return null;
+  }
+  if (baseUrl.origin === "null" || targetUrl.origin === "null") return null;
+  if (targetUrl.protocol !== "http:" && targetUrl.protocol !== "https:") return null;
+  if (targetUrl.origin !== window.location.origin) return null;
+
+  var baseSegs = (baseUrl.pathname || "").split("/").filter(Boolean);
+  if (!baseSegs.length) return null;
+  var siteRootSeg = baseSegs[0];
+  var sitePrefix = "/" + siteRootSeg;
+  var targetPath = targetUrl.pathname || "";
+  if (targetPath !== sitePrefix && targetPath.indexOf(sitePrefix + "/") !== 0) return null;
+
+  var lowPath = targetPath.toLowerCase();
+  if (/\.(pdf|png|jpe?g|webp|gif|svg|mp4|webm|zip|docx?|xlsx?)$/i.test(lowPath)) return null;
+  if (lowPath.indexOf("/cockpit") !== -1) return null;
+
+  var isHtmlOrDir = lowPath.endsWith(".html") || lowPath.endsWith("/") || targetPath === sitePrefix;
+  if (!isHtmlOrDir) return null;
+
+  if (!targetUrl.searchParams.has("embed")) {
+    targetUrl.searchParams.set("embed", "true");
+  }
+  var cleanFile = targetPath.slice(sitePrefix.length).replace(/^\/+/, "") || "index.html";
+  return {
+    url: targetUrl.href,
+    pathname: targetPath,
+    file: cleanFile
+  };
+}
+
+function acpOpenActiveInlineLinkPage() {
+  if ((typeof acpInlineSaving !== "undefined" && acpInlineSaving) || (typeof acpDraftSaving !== "undefined" && acpDraftSaving)) {
+    return;
+  }
+  var inp = document.getElementById("acp-inline-link-input");
+  var rawHref = (inp && inp.value && inp.value.trim()) ? inp.value.trim() : (acpSelectedInlineLink ? String(acpSelectedInlineLink.getAttribute("href") || "").trim() : "");
+  var target = acpResolveInternalPageTarget(rawHref);
+  if (!target) return;
+
+  var hasPendingLink = (typeof acpHasPendingInlineLinkEdit === "function" && acpHasPendingInlineLinkEdit());
+  if ((typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0) || hasPendingLink) {
+    if (!window.confirm("Du hast ungespeicherte Änderungen auf dieser Seite. Trotzdem zur anderen Seite wechseln?")) {
+      return;
+    }
+  }
+
+  var matchedJob = null;
+  if (typeof ACP_STELLEN !== "undefined" && Array.isArray(ACP_STELLEN)) {
+    var iframe = document.getElementById("acp-widget-viewport");
+    var baseHref = "";
+    try { baseHref = String(iframe && iframe.contentWindow ? iframe.contentWindow.location.href : ""); } catch (_) {}
+    for (var i = 0; i < ACP_STELLEN.length; i++) {
+      var j = ACP_STELLEN[i];
+      var jFile = String(j.file || j.url || "").trim();
+      if (!jFile || !baseHref) continue;
+      try {
+        var jUrl = new URL(jFile, baseHref);
+        if (jUrl.origin === window.location.origin && jUrl.pathname === target.pathname) {
+          matchedJob = j;
+          break;
+        }
+      } catch (_) {}
+    }
+  }
+
+  if (matchedJob && typeof acpSwitchJob === "function") {
+    if (typeof acpDirtySections !== "undefined") acpDirtySections.clear();
+    if (typeof acpDraftSavedClean !== "undefined") acpDraftSavedClean = true;
+    if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
+    acpDeselectInlineLink();
+    acpSwitchJob(matchedJob.id);
+    return;
+  }
+
+  var frame = document.getElementById("acp-widget-viewport");
+  if (!frame || !frame.contentWindow) return;
+  try {
+    frame.contentWindow.location.href = target.url;
+    if (typeof acpDirtySections !== "undefined") acpDirtySections.clear();
+    if (typeof acpDraftSavedClean !== "undefined") acpDraftSavedClean = true;
+    if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
+    acpDeselectInlineLink();
+  } catch (err) {
+    console.warn("[FastSite Studio] Seitenwechsel über Link-Leiste fehlgeschlagen:", err);
+  }
+}
+
 function acpSelectInlineLink(aEl, skipInputReset) {
   if (!aEl) return;
   if (acpSelectedInlineLink && acpSelectedInlineLink !== aEl) {
@@ -16902,6 +17004,10 @@ function acpSelectInlineLink(aEl, skipInputReset) {
     errEl.textContent = "";
   }
   acpRefreshInlineLinkMismatchHint(aEl);
+  var openPageBtn = document.getElementById("acp-btn-inline-link-open-page");
+  if (openPageBtn) {
+    openPageBtn.style.display = acpResolveInternalPageTarget(curHref) ? "inline-flex" : "none";
+  }
   var rmBtn = document.getElementById("acp-btn-inline-link-remove");
   if (rmBtn) {
     rmBtn.style.display = acpCanRemoveInlineLink(aEl) ? "inline-flex" : "none";
@@ -16937,6 +17043,8 @@ function acpDeselectInlineLink() {
   }
   var syncBtn = document.getElementById("acp-btn-inline-link-sync-text");
   if (syncBtn) syncBtn.style.display = "none";
+  var openPageBtn = document.getElementById("acp-btn-inline-link-open-page");
+  if (openPageBtn) openPageBtn.style.display = "none";
   var rmBtn = document.getElementById("acp-btn-inline-link-remove");
   if (rmBtn) rmBtn.style.display = "none";
   if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
@@ -17352,15 +17460,15 @@ function acpPickMediaAsset(kind, relPath, filename) {
   }
 }
 
-function acpToggleInlineEdit(forceState) {
+function acpToggleInlineEdit(forceState, opts) {
   if (typeof acpReviewState !== "undefined" && acpReviewState.active && forceState !== false) {
     acpShowToast("Bitte zuerst den Korrektur-Modus beenden, um Texte direkt zu bearbeiten.");
     return;
   }
-  if (acpIsLightMode()) {
-    if (forceState === false) return;
-    acpInlineEditActive = true;
-  } else if (typeof forceState === "boolean") {
+  if (opts && opts.userInitiated) {
+    acpLightEditUserToggled = true;
+  }
+  if (typeof forceState === "boolean") {
     acpInlineEditActive = forceState;
   } else {
     acpInlineEditActive = !acpInlineEditActive;
@@ -19924,7 +20032,7 @@ function acpRemoveSection(secId) {
       if (typeof acpSyncCockpitToIframeLocation === "function") {
         acpSyncCockpitToIframeLocation(viewportIframe);
       }
-      if (acpInlineEditActive || acpIsLightMode()) {
+      if (acpInlineEditActive) {
         try {
           var doc = viewportIframe.contentDocument || (viewportIframe.contentWindow && viewportIframe.contentWindow.document);
           if (doc) acpApplyInlineEditToIframe(doc);
@@ -23428,7 +23536,7 @@ function acpBootstrapAuthSession() {
         window.ACP_COCKPIT_LIGHT_MODE = true;
         if (typeof acpCloseImagesModal === "function" && acpImagesModalOpen) acpCloseImagesModal();
         if (typeof checkEnvironmentAndRender === "function") checkEnvironmentAndRender();
-        if (typeof acpToggleInlineEdit === "function") acpToggleInlineEdit(true);
+        if (typeof acpToggleInlineEdit === "function" && !acpLightEditUserToggled) acpToggleInlineEdit(true);
         if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
         if (typeof acpSyncInlineDockPosition === "function") acpSyncInlineDockPosition();
       }
@@ -25822,7 +25930,7 @@ function acpSetReviewMode(active) {
     if (acpReviewState.prevInspector && typeof acpToggleInspector === "function") {
       acpToggleInspector();
     }
-    if (!acpIsLightMode() && acpReviewState.prevInlineEdit && typeof acpToggleInlineEdit === "function") {
+    if (acpReviewState.prevInlineEdit && typeof acpToggleInlineEdit === "function") {
       acpToggleInlineEdit(false);
     }
     if (doc) {
@@ -25845,7 +25953,7 @@ function acpSetReviewMode(active) {
       if (layer) layer.style.display = "none";
       acpRestoreIframeEditorsAfterReview(doc);
     }
-    if (!acpIsLightMode() && acpReviewState.prevInlineEdit && typeof acpToggleInlineEdit === "function") {
+    if (acpReviewState.prevInlineEdit && typeof acpToggleInlineEdit === "function") {
       acpToggleInlineEdit(true);
     }
     if (acpReviewState.prevInspector && typeof acpToggleInspector === "function") {
