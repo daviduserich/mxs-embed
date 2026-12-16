@@ -417,10 +417,10 @@
       facets: [],
       selectedIds: [],
       manualMode: false,
-      kwpMax: 25,
+      kwpMax: Math.max(cfg.min_kwp, cfg.start_kwp),
       spezErtrag: 950,
-      kwp: Math.max(cfg.min_kwp, Math.min(25, cfg.start_kwp)),
-      variante: "eigen",
+      kwp: Math.max(cfg.min_kwp, cfg.start_kwp),
+      variante: "voll",
       bauart: "angebaut",
       verbrauchModus: "rechnen",
       personen: 3,
@@ -563,7 +563,7 @@
     cardStep1.appendChild(searchWrap);
 
     var inlineActions = el("div", "fssr-inline-actions");
-    var manualStartBtn = el("button", "fssr-btn-link", "Ohne Adresse direkt manuell rechnen");
+    var manualStartBtn = el("button", "fssr-btn-link", "Ohne Adresse mit Richtwerten rechnen");
     manualStartBtn.type = "button";
     manualStartBtn.id = "fssr-manual-btn";
     inlineActions.appendChild(manualStartBtn);
@@ -737,6 +737,18 @@
     persRow.appendChild(stepper);
     paneCalc.appendChild(persRow);
 
+    var appHead = el("div", "fssr-label", "Welche grossen Stromverbraucher haben Sie heute schon? (optional)");
+    appHead.style.marginTop = "14px";
+    paneCalc.appendChild(appHead);
+    var appSub = el(
+      "div",
+      "fssr-hint",
+      "Für eine genauere Schätzung Ihres heutigen Jahresverbrauchs \u2013 verursacht hier noch keine Kosten."
+    );
+    appSub.style.marginTop = "2px";
+    appSub.style.marginBottom = "8px";
+    paneCalc.appendChild(appSub);
+
     var appGrid = el("div", "fssr-appliance-grid");
     appGrid.id = "fssr-appliances";
     paneCalc.appendChild(appGrid);
@@ -778,55 +790,15 @@
 
     // 3B: Anlagengrösse & Bauart
     var sizeWrap = el("div", "fssr-field-group");
-    sizeWrap.appendChild(el("div", "fssr-label", "Anlagengrösse wählen"));
+    sizeWrap.appendChild(el("div", "fssr-label", "Wie gross soll Ihre Solaranlage sein?"));
     var sizeOptGrid = el("div", "fssr-opt-grid");
     sizeOptGrid.id = "fssr-size-opts";
     sizeWrap.appendChild(sizeOptGrid);
 
-    var kwpControl = el("div", "fssr-field-group");
-    var kwpHead = el("div", "fssr-slider-head");
-    var kwpLbl = el("label", "fssr-label", "Grösse frei anpassen (optional)");
-    kwpLbl.setAttribute("for", "fssr-kwp-input");
-    kwpHead.appendChild(kwpLbl);
-    var kwpNumInput = el("input", "fssr-input fssr-num fssr-num-inline");
-    kwpNumInput.id = "fssr-kwp-input";
-    kwpNumInput.type = "number";
-    kwpNumInput.step = "0.5";
-    kwpNumInput.min = String(cfg.min_kwp);
-    kwpNumInput.max = "500";
-    kwpHead.appendChild(kwpNumInput);
-    kwpControl.appendChild(kwpHead);
-    var kwpSubHint = el(
-      "div",
-      "fssr-hint",
-      "Ziehen Sie nur, wenn Sie eine eigene Anlagengrösse vergleichen möchten."
-    );
-    kwpSubHint.style.marginTop = "2px";
-    kwpSubHint.style.marginBottom = "6px";
-    kwpControl.appendChild(kwpSubHint);
-
-    var kwpRange = el("input", "fssr-range");
-    kwpRange.id = "fssr-kwp-range";
-    kwpRange.type = "range";
-    kwpRange.step = "0.5";
-    kwpRange.min = String(cfg.min_kwp);
-    kwpRange.max = String(Math.max(state.kwpMax, cfg.min_kwp + 1));
-    kwpRange.setAttribute("aria-label", "Leistung der Solaranlage in kWp");
-    kwpControl.appendChild(kwpRange);
-
-    var kwpMarks = el("div", "fssr-range-marks fssr-num");
-    var markMin = el("span", "", fmtDec1(cfg.min_kwp) + " kWp");
-    var markMid = el("span");
-    var markMax = el("span");
-    kwpMarks.appendChild(markMin);
-    kwpMarks.appendChild(markMid);
-    kwpMarks.appendChild(markMax);
-    kwpControl.appendChild(kwpMarks);
-
     var kwpHint = el("div", "fssr-hint fssr-num");
     kwpHint.id = "fssr-kwp-hint";
-    kwpControl.appendChild(kwpHint);
-    sizeWrap.appendChild(kwpControl);
+    kwpHint.style.marginTop = "8px";
+    sizeWrap.appendChild(kwpHint);
 
     var bauartGroup = el("div", "fssr-field-group");
     bauartGroup.appendChild(el("div", "fssr-label", "Bauart auf dem Dach"));
@@ -838,11 +810,11 @@
 
     // 3C: Optionale Komponenten
     var compWrap = el("div", "fssr-field-group");
-    compWrap.appendChild(el("div", "fssr-label", "Zusatz-Optionen (freiwillig anklicken)"));
+    compWrap.appendChild(el("div", "fssr-label", "Neu zusammen mit der Solaranlage dazukaufen? (optional)"));
     var compSubHint = el(
       "div",
       "fssr-hint",
-      "Tippen Sie bei Bedarf Extras an – Preis und Eigenverbrauch passen sich sofort an."
+      "Wählen Sie, was gleich mitofferiert werden soll \u2013 fliesst in den Richtpreis ein."
     );
     compSubHint.style.marginTop = "2px";
     compSubHint.style.marginBottom = "8px";
@@ -1121,19 +1093,10 @@
     }
 
     function renderSizeAndBauart() {
-      var maxSlider = Math.max(state.kwpMax, cfg.min_kwp + 1);
-      kwpRange.min = String(cfg.min_kwp);
-      kwpRange.max = String(Math.round(maxSlider * 10) / 10);
-      kwpRange.value = String(clamp(state.kwp, cfg.min_kwp, maxSlider, cfg.start_kwp));
-      if (document.activeElement !== kwpNumInput) {
-        kwpNumInput.value = fmtDec1(state.kwp);
-      }
-      markMin.textContent = fmtDec1(cfg.min_kwp) + " kWp";
-      markMid.textContent = fmtDec1((cfg.min_kwp + maxSlider) / 2) + " kWp";
-      markMax.textContent = fmtDec1(maxSlider) + " kWp";
       var approxModules = Math.max(1, Math.round(state.kwp / 0.435));
       var approxM2 = Math.max(1, Math.round(state.kwp / CONST.kwpProM2));
       kwpHint.textContent =
+        "Aktuell gewählt: " +
         fmtDec1(state.kwp) +
         " kWp ≈ ca. " +
         fmtInt(approxModules) +
@@ -1149,8 +1112,8 @@
 
       sizeOptGrid.appendChild(
         makeOptionCard(
-          "Passend für Ihren Haushalt",
-          "Deckt Ihren eigenen Strombedarf ab, kleinere Investition",
+          "Passend für Ihren Haushalt berechnen",
+          "Orientiert sich an Ihrem Stromverbrauch, kleinere Investition",
           fmtDec1(passKwp) + " kWp · " + fmtInt(passKwp * state.spezErtrag) + " kWh/Jahr",
           state.variante === "passend",
           function () {
@@ -1163,8 +1126,8 @@
       );
       sizeOptGrid.appendChild(
         makeOptionCard(
-          "Ganzes Dach nutzen (Empfohlen)",
-          "Bester Preis pro kWp und höchster Gewinn über 20 Jahre",
+          "Ganzes Dach nutzen \u2013 maximale Leistung (Empfohlen)",
+          "Holt das Maximum aus Ihrem Dach, bester Preis pro kWp und höchster Gewinn über 20 Jahre",
           fmtDec1(vollKwp) + " kWp · " + fmtInt(vollKwp * state.spezErtrag) + " kWh/Jahr",
           state.variante === "voll",
           function () {
@@ -1222,7 +1185,7 @@
       );
       compGrid.appendChild(
         makeOptionCard(
-          "Wallbox 11 kW",
+          "Wallbox 11 kW (E-Auto-Ladestation)",
           "Elektroauto mit eigenem Strom laden",
           "+ CHF " + fmtInt(cfg.wallbox_chf) + ".–",
           state.wallbox,
@@ -1519,6 +1482,11 @@
           id: "verguetung",
           q: "Was, wenn " + operatorName + " die Vergütung senkt?",
           a: "Sinkt die Rückspeisevergütung um 2 Rp./kWh, reduziert sich Ihr Jahresertrag bei " + fmtInt(r.einsp) + " kWh Einspeisung um lediglich CHF " + fmtInt(dropImpact) + " pro Jahr. Ihr hoher Eigenverbrauch (" + Math.round(r.evq * 100) + " %) schützt die Rendite, da selbst genutzter Strom den deutlich höheren Bezugstarif von " + fmtRp(r.strompreis) + " Rp./kWh ersetzt."
+        },
+        {
+          id: "offerte",
+          q: "Sie haben bereits eine Offerte auf dem Tisch?",
+          a: "Gerne prüfen oder vergleichen wir eine bestehende Offerte unverbindlich für Sie \u2013 oder berechnen jede gewünschte Zwischengrösse (z. B. Teilbelegung oder fixes Budget) individuell für Ihr Dach. Tragen Sie sich einfach unten ein und notieren Sie kurz Ihre Eckdaten im Bemerkungsfeld."
         }
       ];
 
@@ -1817,7 +1785,7 @@
           el(
             "div",
             "fssr-notice fssr-notice-warn",
-            "Für diese Adresse liegen keine auswertbaren Dachflächen vor. Sie können die Anlagengrösse unten direkt manuell einstellen."
+            "Für diese Adresse liegen keine auswertbaren Dachflächen vor. Sie können unten mit unseren Richtwerten weiterrechnen."
           )
         );
         return;
@@ -1831,7 +1799,7 @@
           el(
             "div",
             "fssr-notice fssr-notice-warn",
-            "Keine Dachfläche gewählt. Klicken Sie eine Fläche in der Karte an oder stellen Sie die Anlagengrösse unten manuell ein."
+            "Keine Dachfläche gewählt. Klicken Sie eine Fläche in der Karte an oder wählen Sie unten direkt eine Anlagengrösse."
           )
         );
         return;
@@ -2138,8 +2106,9 @@
           });
           if (!state.facets.length) {
             state.manualMode = true;
-            state.kwpMax = 25;
+            state.kwpMax = Math.max(cfg.min_kwp, cfg.start_kwp);
             state.spezErtrag = 950;
+            state.kwp = state.variante === "passend" ? recommendedKwp() : state.kwpMax;
             renderLeafletMap();
             renderRoofStatus();
             markFactChanged();
@@ -2160,14 +2129,15 @@
           if (err && err.name === "AbortError") return;
           if (myGen !== loadGen) return;
           state.manualMode = true;
-          state.kwpMax = 25;
+          state.kwpMax = Math.max(cfg.min_kwp, cfg.start_kwp);
           state.spezErtrag = 950;
+          state.kwp = state.variante === "passend" ? recommendedKwp() : state.kwpMax;
           while (roofStatusBox.firstChild) roofStatusBox.removeChild(roofStatusBox.firstChild);
           roofStatusBox.appendChild(
             el(
               "div",
               "fssr-notice fssr-notice-warn",
-              "Die Dachdaten des Bundes sind momentan nicht erreichbar. Sie können die Anlagengrösse unten manuell einstellen."
+              "Die Dachdaten des Bundes sind momentan nicht erreichbar. Sie können unten mit unseren Richtwerten weiterrechnen."
             )
           );
           markFactChanged();
@@ -2256,8 +2226,9 @@
       state.selectedIds = [];
       mapPanel.hidden = true;
       state.manualMode = true;
-      state.kwpMax = 25;
+      state.kwpMax = Math.max(cfg.min_kwp, cfg.start_kwp);
       state.spezErtrag = 950;
+      state.kwp = state.variante === "passend" ? recommendedKwp() : state.kwpMax;
       state.tarifManualOverride = false;
       state.tarifInfo = {
         source: "fallback",
@@ -2375,24 +2346,6 @@
     manInput.addEventListener("input", function () {
       computeConsumption();
       if (state.variante === "passend") state.kwp = recommendedKwp();
-      markFactChanged();
-      renderAllDynamic();
-    });
-
-    // kWp controls
-    kwpRange.addEventListener("input", function () {
-      state.variante = "eigen";
-      state.kwp = clamp(kwpRange.value, cfg.min_kwp, 500, cfg.start_kwp);
-      kwpNumInput.value = fmtDec1(state.kwp);
-      markFactChanged();
-      renderAllDynamic();
-    });
-
-    kwpNumInput.addEventListener("input", function () {
-      var v = parseFloat(String(kwpNumInput.value).replace(",", "."));
-      if (!Number.isFinite(v)) return;
-      state.variante = "eigen";
-      state.kwp = clamp(v, cfg.min_kwp, 500, cfg.start_kwp);
       markFactChanged();
       renderAllDynamic();
     });
