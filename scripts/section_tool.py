@@ -53,12 +53,15 @@ def find_tag_span(html: str, start_pos: int, tag_name: str) -> tuple[int, int]:
 
 
 def parse_sections(html: str) -> list[dict]:
-    """Findet alle Sektionen (data-section oder id auf section, header, footer)."""
+    """Findet alle Top-Level-Sektionen (data-section oder id auf section, header, footer)."""
     sections = []
     seen_ids = set()
+    captured_spans: list[tuple[int, int]] = []
     pattern = re.compile(r"<(section|div|header|footer)\b([^>]*)>", re.I)
     for m in pattern.finditer(html):
         start_idx = m.start()
+        if any(s <= start_idx < e for s, e in captured_spans):
+            continue
         tag = m.group(1).lower()
         attrs = m.group(2)
         if "acp-cockpit" in attrs or "acp-cockpit" in tag:
@@ -81,6 +84,7 @@ def parse_sections(html: str) -> list[dict]:
             continue
         s_pos, e_pos = find_tag_span(html, start_idx, tag)
         if s_pos != -1 and e_pos != -1:
+            captured_spans.append((s_pos, e_pos))
             seen_ids.add(sec_id)
             content = html[s_pos:e_pos]
             start_line = html.count("\n", 0, s_pos) + 1
@@ -135,10 +139,14 @@ FOOTER_SECTION_IDS = {"footer", "site-footer"}
 
 
 def _count_raw_section_id_occurrences(html: str, anchor_id: str) -> int:
-    """Zaehlt alle Sektions-/Landmark-Tags im HTML, die exakt anchor_id tragen (auch bei Duplikaten)."""
+    """Zaehlt alle Top-Level-Sektions-/Landmark-Tags im HTML, die exakt anchor_id tragen (auch bei Duplikaten)."""
     count = 0
+    captured_spans: list[tuple[int, int]] = []
     pattern = re.compile(r"<(section|div|header|footer)\b([^>]*)>", re.I)
     for m in pattern.finditer(html):
+        start_idx = m.start()
+        if any(s <= start_idx < e for s, e in captured_spans):
+            continue
         tag = m.group(1).lower()
         attrs = m.group(2)
         if "acp-cockpit" in attrs or "acp-cockpit" in tag:
@@ -157,6 +165,10 @@ def _count_raw_section_id_occurrences(html: str, anchor_id: str) -> int:
                 sec_id = "header"
             elif tag == "footer":
                 sec_id = "footer"
+        if sec_id:
+            s_pos, e_pos = find_tag_span(html, start_idx, tag)
+            if s_pos != -1 and e_pos != -1:
+                captured_spans.append((s_pos, e_pos))
         if sec_id == anchor_id:
             count += 1
     return count
