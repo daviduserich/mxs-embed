@@ -3381,5 +3381,58 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
   }
 })();
 </script>
+  <script id="wp-compare-bar-loader">
+    (function() {
+      var host = (window.location.hostname || '').toLowerCase();
+      var isPreviewHost = (
+        host.indexOf('vorschau.') === 0 ||
+        host.indexOf('embed.') === 0 ||
+        host.slice(-10) === '.pages.dev' ||
+        host === 'localhost' ||
+        host === '127.0.0.1'
+      );
+      if (!isPreviewHost) return;
+      var params = new URLSearchParams(window.location.search || '');
+      if (params.get('vergleich') !== '1') return;
+      if (document.getElementById('wp-compare-bar')) return;
+
+      var st = document.createElement('style');
+      st.id = 'wp-compare-bar-style';
+      st.textContent = [
+        '.wp-compare-bar{position:fixed;right:18px;bottom:18px;z-index:9500;display:inline-flex;align-items:center;gap:4px;padding:5px;background:rgba(11,26,59,0.96);border:1px solid rgba(160,235,203,0.35);border-radius:8px;box-shadow:0 10px 26px rgba(4,9,22,0.38);backdrop-filter:blur(8px);}',
+        '@media (max-width:979px){.wp-compare-bar{right:12px;bottom:78px;}}',
+        '.wp-compare-label{font-size:0.72rem;font-weight:700;color:#CBD5E1;padding:0 8px 0 6px;white-space:nowrap;}',
+        '.wp-compare-btn{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 11px;border-radius:4px;font-size:0.76rem;font-weight:800;text-decoration:none;color:#F1F5F9;background:transparent;border:1px solid transparent;white-space:nowrap;}',
+        '.wp-compare-btn:hover{background:rgba(255,255,255,0.08);}',
+        '.wp-compare-btn.is-active{background:#A0EBCB;color:#0B1A3B;border-color:#A0EBCB;}'
+      ].join('');
+      document.head.appendChild(st);
+
+      var bar = document.createElement('nav');
+      bar.id = 'wp-compare-bar';
+      bar.className = 'wp-compare-bar';
+      bar.setAttribute('aria-label', 'Ansicht vergleichen');
+
+      var lbl = document.createElement('span');
+      lbl.className = 'wp-compare-label';
+      lbl.textContent = 'Ansicht:';
+      bar.appendChild(lbl);
+
+      var aOrig = document.createElement('a');
+      aOrig.className = 'wp-compare-btn is-active';
+      aOrig.href = './?vergleich=1';
+      aOrig.setAttribute('aria-current', 'page');
+      aOrig.textContent = 'Aktuell';
+      bar.appendChild(aOrig);
+
+      var aLean = document.createElement('a');
+      aLean.className = 'wp-compare-btn';
+      aLean.href = './?kompakt';
+      aLean.textContent = 'Schlank';
+      bar.appendChild(aLean);
+
+      document.body.appendChild(bar);
+    })();
+  </script>
 </body>
 </html>
