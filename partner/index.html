@@ -223,6 +223,15 @@
         display: none;
       }
     }
+    @media (min-width: 1024px) and (max-width: 1180px) {
+      .user-chip {
+        max-width: 118px;
+      }
+      .user-chip-email {
+        min-width: 64px;
+        max-width: 102px;
+      }
+    }
     @media (min-width: 1024px) and (max-width: 1150px) {
       .brand-title .badge-4 {
         display: none;
@@ -3504,6 +3513,94 @@
         justify-content: center;
       }
     }
+    .wp-kh-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .wp-kh-wrap.hidden {
+      display: none !important;
+    }
+    .wp-kh-caret {
+      font-size: 11px;
+      line-height: 1;
+      opacity: 0.78;
+      margin-left: 2px;
+      transition: transform 0.15s ease;
+    }
+    #btnTopKnowledgeHubToggle[aria-expanded="true"] .wp-kh-caret {
+      transform: rotate(180deg);
+    }
+    .wp-kh-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 268px;
+      max-width: calc(100vw - 24px);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), var(--bevel);
+      padding: 6px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .wp-kh-menu.hidden {
+      display: none !important;
+    }
+    .wp-kh-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 9px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .wp-kh-item:hover,
+    .wp-kh-item:focus-visible {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      outline: none;
+    }
+    .wp-kh-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .wp-kh-item-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .wp-kh-item-ext {
+      font-size: 11px;
+      color: var(--accent-text);
+      flex-shrink: 0;
+    }
+    .wp-kh-item-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+    @media (max-width: 768px) {
+      .wp-kh-wrap {
+        position: static;
+      }
+      .wp-kh-menu {
+        position: fixed;
+        left: 14px;
+        right: 14px;
+        min-width: 0;
+        width: auto;
+        max-width: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -3549,13 +3646,24 @@
           </svg>
           <span>Google-Tabelle</span>
         </a>
-        <a id="btnTopKnowledgeHub" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm hidden" title="Wissenszentrale öffnen (Domain, Hosting &amp; Leitfäden)" aria-label="Wissenszentrale öffnen (Domain, Hosting und Leitfäden)">
-          <svg class="lucide" viewBox="0 0 24 24" style="color: var(--accent-text);" aria-hidden="true">
-            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-          </svg>
-          <span>Wissen</span>
-        </a>
+        <div id="wpKnowledgeHubWrap" class="wp-kh-wrap hidden">
+          <a id="btnTopKnowledgeHubDirect" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm hidden" title="Wissenszentrale öffnen" aria-label="Wissenszentrale öffnen">
+            <svg class="lucide" viewBox="0 0 24 24" style="color: var(--accent-text);" aria-hidden="true">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+            <span>Wissen</span>
+          </a>
+          <button type="button" id="btnTopKnowledgeHubToggle" class="btn btn-secondary btn-sm hidden" aria-haspopup="menu" aria-expanded="false" aria-controls="wpKnowledgeHubMenu" title="Wissenszentralen öffnen" aria-label="Wissenszentralen öffnen">
+            <svg class="lucide" viewBox="0 0 24 24" style="color: var(--accent-text);" aria-hidden="true">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+            <span>Wissen</span>
+            <span class="wp-kh-caret" aria-hidden="true">&#9662;</span>
+          </button>
+          <div id="wpKnowledgeHubMenu" class="wp-kh-menu hidden" role="menu" aria-labelledby="btnTopKnowledgeHubToggle"></div>
+        </div>
         <div id="topbarUserArea" class="topbar-actions hidden">
           <span id="userMetaDisplay" class="user-chip"></span>
           <button type="button" id="wpPartnerTeamBtn" class="btn btn-ghost btn-sm hidden" title="Team, Rollen und Zugänge verwalten">
@@ -4615,19 +4723,169 @@
       }
       window.wpNormalizeKnowledgeUrl = wpNormalizeKnowledgeUrl;
 
-      function wpApplyKnowledgeHubButton(rawUrl) {
-        var btnEl = document.getElementById("btnTopKnowledgeHub");
-        if (!btnEl) return;
-        var normUrl = wpIsOwnerOrPlatform() && currentUser ? wpNormalizeKnowledgeUrl(rawUrl) : "about:blank";
-        if (!currentUser || normUrl === "about:blank") {
-          btnEl.classList.add("hidden");
-          btnEl.removeAttribute("href");
-        } else {
-          btnEl.classList.remove("hidden");
-          btnEl.href = normUrl;
+      function wpCloseKnowledgeHubMenu(restoreFocus) {
+        var menuEl = document.getElementById("wpKnowledgeHubMenu");
+        var toggleEl = document.getElementById("btnTopKnowledgeHubToggle");
+        if (menuEl) {
+          menuEl.classList.add("hidden");
+          menuEl.style.top = "";
+        }
+        if (toggleEl) {
+          toggleEl.setAttribute("aria-expanded", "false");
+          if (restoreFocus && !toggleEl.classList.contains("hidden")) {
+            toggleEl.focus();
+          }
         }
       }
+
+      function wpOpenKnowledgeHubMenu() {
+        var menuEl = document.getElementById("wpKnowledgeHubMenu");
+        var toggleEl = document.getElementById("btnTopKnowledgeHubToggle");
+        if (!menuEl || !toggleEl || toggleEl.classList.contains("hidden")) return;
+        if (window.innerWidth <= 768) {
+          var toggleRect = toggleEl.getBoundingClientRect();
+          var topbarEl = menuEl.closest(".topbar");
+          var baseTop = topbarEl ? topbarEl.getBoundingClientRect().top : 0;
+          menuEl.style.top = Math.round(toggleRect.bottom - baseTop + 8) + "px";
+        } else {
+          menuEl.style.top = "";
+        }
+        menuEl.classList.remove("hidden");
+        toggleEl.setAttribute("aria-expanded", "true");
+      }
+
+      function wpApplyKnowledgeHubLinks(links, fallbackSingleUrl) {
+        var wrapEl = document.getElementById("wpKnowledgeHubWrap");
+        var directEl = document.getElementById("btnTopKnowledgeHubDirect");
+        var toggleEl = document.getElementById("btnTopKnowledgeHubToggle");
+        var menuEl = document.getElementById("wpKnowledgeHubMenu");
+        if (menuEl) {
+          menuEl.replaceChildren();
+          menuEl.classList.add("hidden");
+          menuEl.style.top = "";
+        }
+        if (toggleEl) {
+          toggleEl.setAttribute("aria-expanded", "false");
+          toggleEl.classList.add("hidden");
+        }
+        if (directEl) {
+          directEl.classList.add("hidden");
+          directEl.removeAttribute("href");
+        }
+        if (!wrapEl) return;
+        if (!currentUser) {
+          wrapEl.classList.add("hidden");
+          return;
+        }
+        var safeLinks = [];
+        if (Array.isArray(links)) {
+          links.forEach(function (item) {
+            if (!item || typeof item !== "object") return;
+            var norm = wpNormalizeKnowledgeUrl(item.url);
+            if (norm === "about:blank") return;
+            safeLinks.push({
+              key: String(item.key || ""),
+              label: String(item.label || "Wissen"),
+              subtitle: String(item.subtitle || ""),
+              url: norm
+            });
+          });
+        } else if (wpIsOwnerOrPlatform()) {
+          var singleNorm = wpNormalizeKnowledgeUrl(fallbackSingleUrl);
+          if (singleNorm !== "about:blank") {
+            safeLinks.push({
+              key: "owner",
+              label: "Agentur-Inhaber",
+              subtitle: "",
+              url: singleNorm
+            });
+          }
+        }
+        if (safeLinks.length === 0) {
+          wrapEl.classList.add("hidden");
+          return;
+        }
+        wrapEl.classList.remove("hidden");
+        if (safeLinks.length === 1) {
+          if (directEl) {
+            directEl.classList.remove("hidden");
+            directEl.href = safeLinks[0].url;
+            directEl.title = safeLinks[0].label + " (Wissenszentrale öffnen)";
+          }
+          return;
+        }
+        if (toggleEl) toggleEl.classList.remove("hidden");
+        if (menuEl) {
+          safeLinks.forEach(function (item) {
+            var a = document.createElement("a");
+            a.className = "wp-kh-item";
+            a.href = item.url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.setAttribute("role", "menuitem");
+            a.setAttribute("data-kh-key", item.key);
+            var head = document.createElement("div");
+            head.className = "wp-kh-item-head";
+            var titleEl = document.createElement("span");
+            titleEl.className = "wp-kh-item-title";
+            titleEl.textContent = item.label;
+            var extEl = document.createElement("span");
+            extEl.className = "wp-kh-item-ext";
+            extEl.setAttribute("aria-hidden", "true");
+            extEl.textContent = "Drive ↗";
+            head.appendChild(titleEl);
+            head.appendChild(extEl);
+            a.appendChild(head);
+            if (item.subtitle) {
+              var subEl = document.createElement("span");
+              subEl.className = "wp-kh-item-sub";
+              subEl.textContent = item.subtitle;
+              a.appendChild(subEl);
+            }
+            a.addEventListener("click", function () {
+              wpCloseKnowledgeHubMenu(false);
+            });
+            menuEl.appendChild(a);
+          });
+        }
+      }
+      window.wpApplyKnowledgeHubLinks = wpApplyKnowledgeHubLinks;
+
+      function wpApplyKnowledgeHubButton(rawUrl) {
+        return wpApplyKnowledgeHubLinks(null, rawUrl);
+      }
       window.wpApplyKnowledgeHubButton = wpApplyKnowledgeHubButton;
+
+      (function initKnowledgeHubDropdownEvents() {
+        var toggleEl = document.getElementById("btnTopKnowledgeHubToggle");
+        var wrapEl = document.getElementById("wpKnowledgeHubWrap");
+        if (toggleEl) {
+          toggleEl.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            var isOpen = toggleEl.getAttribute("aria-expanded") === "true";
+            if (isOpen) {
+              wpCloseKnowledgeHubMenu(false);
+            } else {
+              wpOpenKnowledgeHubMenu();
+            }
+          });
+        }
+        document.addEventListener("click", function (ev) {
+          if (!wrapEl) return;
+          if (!wrapEl.contains(ev.target)) {
+            wpCloseKnowledgeHubMenu(false);
+          }
+        });
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape") {
+            var m = document.getElementById("wpKnowledgeHubMenu");
+            if (m && !m.classList.contains("hidden")) {
+              ev.preventDefault();
+              wpCloseKnowledgeHubMenu(true);
+            }
+          }
+        });
+      })();
 
       function wpCanCreateJobs() {
         var me = window.wpAuthMe || {};
@@ -4638,6 +4896,7 @@
       }
 
       function switchStudioTab(tabName) {
+        wpCloseKnowledgeHubMenu(false);
         if (activeTab === "admin" && tabName !== "admin" && typeof window.__wpLeadEmailIsDirty === "function" && window.__wpLeadEmailIsDirty()) {
           if (!window.confirm("Es gibt ungespeicherte E-Mail-Einstellungen. Bereich trotzdem wechseln?")) {
             return;
@@ -5065,7 +5324,7 @@
             btnEl.href = targetSheetUrl;
           }
         });
-        wpApplyKnowledgeHubButton(user && user.knowledge_hub_url);
+        wpApplyKnowledgeHubLinks(user && user.knowledge_hub_links, user && user.knowledge_hub_url);
         const canIntake = wpCanCreateJobs();
         if (tabBtnIntake) {
           tabBtnIntake.classList.toggle("hidden", !canIntake);
@@ -5107,11 +5366,8 @@
         currentToken = "";
         currentUser = null;
         window.wpAuthMe = null;
-        var kBtn = document.getElementById("btnTopKnowledgeHub");
-        if (kBtn) {
-          kBtn.classList.add("hidden");
-          kBtn.removeAttribute("href");
-        }
+        wpCloseKnowledgeHubMenu(false);
+        wpApplyKnowledgeHubLinks([], "");
         if (typeof wpSsoAllSites !== "undefined") wpSsoAllSites = [];
         if (typeof wpLiveWidgets !== "undefined") wpLiveWidgets = [];
         if (typeof wpFocusReturnTab !== "undefined") wpFocusReturnTab = "projects";
@@ -5343,7 +5599,7 @@
               }
             });
           }
-          wpApplyKnowledgeHubButton(resp.data.knowledge_hub_url);
+          wpApplyKnowledgeHubLinks(resp.data.knowledge_hub_links, resp.data.knowledge_hub_url);
           if (resp.data.quota) {
             const q = resp.data.quota;
             quotaBadgeDisplay.textContent = "Heute genutzt: " + q.used_last_24h + " / " + q.max_per_day + " Aufträge";
@@ -10045,6 +10301,7 @@
       var wpPartnerTeamTopBtn = document.getElementById("wpPartnerTeamBtn");
       if (wpPartnerTeamTopBtn) {
         wpPartnerTeamTopBtn.addEventListener("click", function () {
+          wpCloseKnowledgeHubMenu(false);
           var me = window.wpAuthMe || {};
           var defScope = (me.highest_role === "platform_owner") ? "platform" : "agency";
           openPartnerTeamModal({ scope: defScope });
@@ -11486,7 +11743,10 @@
       window.openWpSecurityModal = openWpSecurityModal;
       var btnSecurityTopEl = document.getElementById("btnSecurityTop");
       if (btnSecurityTopEl) {
-        btnSecurityTopEl.addEventListener("click", openWpSecurityModal);
+        btnSecurityTopEl.addEventListener("click", function () {
+          wpCloseKnowledgeHubMenu(false);
+          openWpSecurityModal();
+        });
       }
 
       // Zero-Trust Session-Bootstrap über HttpOnly Cookie (/api/auth/me)
