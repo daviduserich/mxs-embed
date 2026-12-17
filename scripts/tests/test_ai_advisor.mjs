@@ -9,7 +9,8 @@ import {
   normalizeAdvisorResponse,
   signAdvisorToken,
   verifyAdvisorToken,
-  sanitizeLinkUrl
+  sanitizeLinkUrl,
+  onRequest
 } from '../../functions/api/site-assistant.js';
 import { buildBeraterCspHeader } from '../../functions/berater/[[slug]].js';
 
@@ -90,6 +91,61 @@ for (const rel of filesToScan) {
     assert.equal(txt.includes('(?<='), false, `Lookbehind (?<= found in ${rel}`);
     assert.equal(txt.includes('(?<!'), false, `Lookbehind (?<! found in ${rel}`);
   }
+}
+
+
+// 9. onRequest mode=chat end-to-end mock test (no crash, structured JSON)
+const kbJson = fs.readFileSync(path.join(REPO, 'preview-bucher-holzbau/site-knowledge.json'), 'utf8');
+const mockEnv = {
+  GEMINI_API_KEY: 'mock-key',
+  ADVISOR_HMAC_SECRET: 'mock-hmac-secret',
+  ASSETS: {
+    async fetch() {
+      return new Response(kbJson, { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+  }
+};
+const origFetch = globalThis.fetch;
+globalThis.fetch = async () => new Response(JSON.stringify({
+  candidates: [{
+    content: {
+      parts: [{
+        text: JSON.stringify({
+          antwort: 'Eine Dachsanierung kostet ca. CHF 35000 bis 65000.',
+          kontakt: { name: 'Sandra Meier', role: 'Projektleiterin', phone: '+41 62 000 01 20', email: 'dach@bucher-holzbau-muster.ch' },
+          referenzen: [],
+          links: [{ label: 'Leistungen', url: '/bucher-holzbau/leistungen.html' }],
+          handoff_trigger: false,
+          confidence: 'high'
+        })
+      }]
+    }
+  }]
+}), { status: 200, headers: { 'Content-Type': 'application/json' } });
+
+try {
+  const validTok = await signAdvisorToken('mock-hmac-secret', 'berater-demo');
+  const req = new Request('https://vorschau.fastsite.ch/api/site-assistant?slug=berater-demo', {
+    method: 'POST',
+    headers: {
+      'Origin': 'https://fastsite.ch',
+      'Content-Type': 'application/json',
+      'X-Advisor-Token': validTok
+    },
+    body: JSON.stringify({
+      mode: 'chat',
+      slug: 'berater-demo',
+      messages: [{ role: 'user', text: 'Was kostet eine Dachsanierung?' }]
+    })
+  });
+  const res = await onRequest({ request: req, env: mockEnv });
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.ok, true);
+  assert.equal(data.confidence, 'high');
+  assert.equal(data.kontakt.name, 'Sandra Meier');
+} finally {
+  globalThis.fetch = origFetch;
 }
 
 console.log('ALL_AI_ADVISOR_UNIT_TESTS_PASSED');

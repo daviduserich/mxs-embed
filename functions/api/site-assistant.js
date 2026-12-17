@@ -240,44 +240,52 @@ async function checkRateLimit(request) {
   if (typeof caches === 'undefined' || !caches.default) {
     return { allowed: true };
   }
-  const ip = (request.headers.get('CF-Connecting-IP') || 'unknown').replace(/[^a-zA-Z0-9:.-]/g, '');
-  const bucket = Math.floor(Date.now() / 1000 / RATE_LIMIT_WINDOW_SEC);
-  const cacheKey = new Request(`https://rate-limit.fastsite.internal/advisor/${ip}/${bucket}`, { method: 'GET' });
-  const existing = await caches.default.match(cacheKey);
-  let count = 0;
-  if (existing) {
-    const raw = await existing.text();
-    count = Number.parseInt(raw, 10) || 0;
+  try {
+    const ip = (request.headers.get('CF-Connecting-IP') || 'unknown').replace(/[^a-zA-Z0-9:.-]/g, '');
+    const bucket = Math.floor(Date.now() / 1000 / RATE_LIMIT_WINDOW_SEC);
+    const cacheKey = new Request(`https://vorschau.fastsite.ch/__internal/rl/${ip}/${bucket}`, { method: 'GET' });
+    const existing = await caches.default.match(cacheKey);
+    let count = 0;
+    if (existing) {
+      const raw = await existing.text();
+      count = Number.parseInt(raw, 10) || 0;
+    }
+    if (count >= RATE_LIMIT_MAX) {
+      return { allowed: false, count };
+    }
+    const nextCount = count + 1;
+    await caches.default.put(
+      cacheKey,
+      new Response(String(nextCount), {
+        headers: { 'Cache-Control': `public, max-age=${RATE_LIMIT_WINDOW_SEC}` }
+      })
+    );
+    return { allowed: true, count: nextCount };
+  } catch {
+    return { allowed: true };
   }
-  if (count >= RATE_LIMIT_MAX) {
-    return { allowed: false, count };
-  }
-  const nextCount = count + 1;
-  await caches.default.put(
-    cacheKey,
-    new Response(String(nextCount), {
-      headers: { 'Cache-Control': `public, max-age=${RATE_LIMIT_WINDOW_SEC}` }
-    })
-  );
-  return { allowed: true, count: nextCount };
 }
 
 async function checkLeadIdempotency(slug, idempotencyKey) {
   if (typeof caches === 'undefined' || !caches.default || !idempotencyKey) {
     return { duplicate: false };
   }
-  const cleanKey = String(idempotencyKey).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
-  if (!cleanKey) return { duplicate: false };
-  const cacheKey = new Request(`https://idemp.fastsite.internal/advisor-lead/${slug}/${cleanKey}`, { method: 'GET' });
-  const existing = await caches.default.match(cacheKey);
-  if (existing) {
-    return { duplicate: true };
+  try {
+    const cleanKey = String(idempotencyKey).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+    if (!cleanKey) return { duplicate: false };
+    const cacheKey = new Request(`https://vorschau.fastsite.ch/__internal/idemp/${slug}/${cleanKey}`, { method: 'GET' });
+    const existing = await caches.default.match(cacheKey);
+    if (existing) {
+      return { duplicate: true };
+    }
+    await caches.default.put(
+      cacheKey,
+      new Response('1', { headers: { 'Cache-Control': 'public, max-age=600' } })
+    );
+    return { duplicate: false };
+  } catch {
+    return { duplicate: false };
   }
-  await caches.default.put(
-    cacheKey,
-    new Response('1', { headers: { 'Cache-Control': 'public, max-age=600' } })
-  );
-  return { duplicate: false };
 }
 
 function buildSystemInstruction(knowledge) {
@@ -342,8 +350,9 @@ async function callGeminiProvider({ env, model, payload, timeoutMs }) {
     if (!res.ok) {
       return {
         ok: false,
-        status: res.status >= 500 ? 502 : 502,
+        status: 503,
         code: 'UPSTREAM_ERROR',
+        upstream_status: res.status,
         message: 'Der KI-Dienst ist momentan nicht erreichbar.'
       };
     }
@@ -374,6 +383,19 @@ async function callGeminiProvider({ env, model, payload, timeoutMs }) {
 }
 
 export async function onRequest(context) {
+  try {
+    return await handleSiteAssistantRequest(context);
+  } catch (err) {
+    const reqOrigin = context?.request?.headers?.get('Origin') || '';
+    return jsonResponse({
+      ok: false,
+      code: 'INTERNAL_ERROR',
+      message: 'Unerwarteter Fehler im KI-Berater.'
+    }, 500, reqOrigin);
+  }
+}
+
+async function handleSiteAssistantRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
   const hostname = url.hostname.toLowerCase();
@@ -573,7 +595,7 @@ export async function onRequest(context) {
       }
     });
     if (!res.ok) {
-      return jsonResponse({ ok: false, code: res.code, message: res.message }, res.status, reqOrigin, extraOrigins);
+      return jsonResponse({ ok: false, code: res.code, upstream_status: res.upstream_status || null, message: res.message }, res.status, reqOrigin, extraOrigins);
     }
     return jsonResponse({
       ok: true,
@@ -618,7 +640,7 @@ export async function onRequest(context) {
       }
     });
     if (!res.ok) {
-      return jsonResponse({ ok: false, code: res.code, message: res.message }, res.status, reqOrigin, extraOrigins);
+      return jsonResponse({ ok: false, code: res.code, upstream_status: res.upstream_status || null, message: res.message }, res.status, reqOrigin, extraOrigins);
     }
     const parsed = extractJsonObject(res.text);
     const normalized = normalizeAdvisorResponse(parsed, res.text);
