@@ -9759,6 +9759,7 @@
           fHead.appendChild(fTitle);
           fHead.appendChild(fUpdated);
 
+          var fCfg = (d.site_fssr_config && typeof d.site_fssr_config === "object") ? d.site_fssr_config : {};
           var fToggleLabel = document.createElement("label");
           fToggleLabel.className = "wp-gr-modal-toggle";
           var fssrChk = document.createElement("input");
@@ -9767,6 +9768,19 @@
           fssrChk.checked = Boolean(d.site_fssr_enabled);
           fToggleLabel.appendChild(fssrChk);
           fToggleLabel.appendChild(document.createTextNode("FastSite Solarrechner (FSSR) aktiv"));
+
+          var fSendPdfLabel = document.createElement("label");
+          fSendPdfLabel.className = "wp-gr-modal-toggle";
+          var fSendPdfChk = document.createElement("input");
+          fSendPdfChk.type = "checkbox";
+          fSendPdfChk.id = "wpFssrSendVisitorPdfInput";
+          fSendPdfChk.checked = (fCfg.send_visitor_pdf === true);
+          fSendPdfLabel.appendChild(fSendPdfChk);
+          fSendPdfLabel.appendChild(document.createTextNode("1-Seiten-PDF automatisch an Interessenten senden"));
+
+          var fSendPdfHint = document.createElement("div");
+          fSendPdfHint.style.cssText = "font-size:11.5px;line-height:1.45;color:#94a3b8;margin:-4px 0 2px 22px;";
+          fSendPdfHint.textContent = "Aus (Standard): Interessent erhält nur eine neutrale Eingangsbestätigung ohne PDF/Zahlen. Der Betrieb erhält intern immer das volle 1-Seiten-PDF.";
 
           var fOrigWrap = document.createElement("div");
           fOrigWrap.className = "wp-fssr-modal-field";
@@ -9781,8 +9795,6 @@
           fOrigInput.value = Array.isArray(d.site_fssr_allowed_embed_origins) ? d.site_fssr_allowed_embed_origins.join("\n") : "";
           fOrigWrap.appendChild(fOrigLabel);
           fOrigWrap.appendChild(fOrigInput);
-
-          var fCfg = (d.site_fssr_config && typeof d.site_fssr_config === "object") ? d.site_fssr_config : {};
           var fAdminFields = [
             { key: "wp_foerderung_chf", label: "WP-Förderung (CHF)", type: "number", min: 0, max: 30000, step: 100, def: 6000 },
             { key: "min_kwp", label: "Min. Leistung (kWp)", type: "number", min: 2, max: 30, step: 0.5, def: 4 },
@@ -9864,6 +9876,7 @@
           });
 
           fSaveBtn.addEventListener("click", async function () {
+            if (fSaveBtn.disabled) return;
             var saveSeq = wpTeamLoadSeq;
             var targetSlug = d.site_slug;
             var wantEnabled = Boolean(fssrChk.checked);
@@ -9884,7 +9897,9 @@
               return;
             }
 
-            var cfgPatch = {};
+            var cfgPatch = {
+              send_visitor_pdf: Boolean(fSendPdfChk.checked)
+            };
             for (var fiIdx = 0; fiIdx < fAdminFields.length; fiIdx++) {
               var af = fAdminFields[fiIdx];
               var inpEl = fFieldInputs[af.key];
@@ -9932,6 +9947,7 @@
                 renderWpSsoSites((document.getElementById("wpSsoSearch") || {}).value || "");
                 if (saveSeq === wpTeamLoadSeq && wpTeamModalState.siteSlug === targetSlug) {
                   fssrChk.checked = savedEnabled;
+                  fSendPdfChk.checked = (savedCfg.send_visitor_pdf === true);
                   fOrigInput.value = savedOrigins.join("\n");
                   fCopyBtn.disabled = !savedEnabled;
                   fUpdated.textContent = savedUpdated ? formatReviewsCacheDate(savedUpdated) : "Gerade gespeichert";
@@ -9949,6 +9965,8 @@
           fActions.appendChild(fCopyBtn);
           fssrWrap.appendChild(fHead);
           fssrWrap.appendChild(fToggleLabel);
+          fssrWrap.appendChild(fSendPdfLabel);
+          fssrWrap.appendChild(fSendPdfHint);
           fssrWrap.appendChild(fOrigWrap);
           fssrWrap.appendChild(fGrid);
           fssrWrap.appendChild(fActions);

@@ -878,6 +878,7 @@ FSSR_DEMO_PRESET_CONFIG = {
     "start_kwp": 10.0,
     "brand_primary": "#C81E1E",
     "brand_dark": "#111318",
+    "send_visitor_pdf": True,
 }
 
 _fssr_rate_lock = threading.Lock()
@@ -1175,6 +1176,10 @@ def _fssr_claim_lead_row(sb_payload: dict, slug: str, idempotency_key: str) -> t
     old_status = existing.get("email_delivery_status") or "failed"
     new_extra = dict(existing.get("extra_fields") or {})
     new_extra["claimed_at_unix"] = int(time.time())
+    incoming_extra = sb_payload.get("extra_fields") if isinstance(sb_payload.get("extra_fields"), dict) else {}
+    for sync_key in ("send_visitor_pdf", "visitor_pdf_sent", "fssr_calc"):
+        if sync_key in incoming_extra:
+            new_extra[sync_key] = incoming_extra[sync_key]
     try:
         patch_res = requests.patch(
             f"{SUPABASE_URL}/rest/v1/webpilot_leads?id=eq.{urllib.parse.quote(str(row_id), safe='')}&email_delivery_status=eq.{urllib.parse.quote(str(old_status), safe='')}",
@@ -1264,6 +1269,47 @@ def _build_fssr_email_bodies(lead_record: dict, calc: dict, brand_cfg: dict, is_
     return html_body, text_body
 
 
+def _build_fssr_visitor_neutral_confirmation(lead_record: dict, brand_cfg: dict) -> tuple[str, str]:
+    """Neutrale Eingangsbestaetigung ohne PDF und ohne gerechnete Richtwerte."""
+    from xml.sax.saxutils import escape as xml_escape
+
+    raw_company = str(brand_cfg.get("company_name") or "FastSite Solarrechner").replace("\u00df", "ss")
+    raw_ref = str(lead_record.get("ref_code") or "").replace("\u00df", "ss")
+    raw_name = str(lead_record.get("name") or "").replace("\u00df", "ss")
+
+    company_html = xml_escape(raw_company)
+    ref_html = xml_escape(raw_ref)
+    name_html = xml_escape(raw_name)
+
+    html_body = f"""<!DOCTYPE html>
+<html lang="de-CH"><body style="margin:0;padding:20px;background:#f3f2ee;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#111318;">
+  <div style="max-width:620px;margin:0 auto;background:#ffffff;border:1px solid #dcdad3;border-radius:8px;overflow:hidden;">
+    <div style="background:#111318;color:#ffffff;padding:18px 22px;border-bottom:4px solid #c81e1e;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#d4d7df;">SOLAR-ANFRAGE · {ref_html}</div>
+      <div style="font-size:19px;font-weight:800;margin-top:4px;">{company_html}</div>
+    </div>
+    <div style="padding:20px 22px;font-size:14px;line-height:1.55;">
+      <p>Guten Tag {name_html},</p>
+      <p>vielen Dank für Ihre unverbindliche Anfrage bei {company_html}.</p>
+      <p>Wir haben Ihre Angaben erhalten, prüfen Ihr Dach sorgfältig und melden uns persönlich bei Ihnen für eine Beratung.</p>
+      <p style="margin:14px 0;padding:10px 12px;background:#fafaf8;border:1px solid #dcdad3;border-radius:6px;font-size:13.5px;"><strong>Ihre Referenz:</strong> {ref_html}</p>
+      <p style="font-size:12px;color:#4b5160;">Ihre Angaben werden gemäss Schweizer Datenschutzgesetz (revDSG) vertraulich behandelt.</p>
+    </div>
+  </div>
+</body></html>"""
+    text_body = (
+        f"Solar-Anfrage {raw_ref} - {raw_company}\n\n"
+        f"Guten Tag {raw_name},\n\n"
+        f"vielen Dank für Ihre unverbindliche Anfrage bei {raw_company}.\n"
+        f"Wir haben Ihre Angaben erhalten, prüfen Ihr Dach sorgfältig und melden uns persönlich bei Ihnen für eine Beratung.\n\n"
+        f"Ihre Referenz: {raw_ref}\n"
+        f"Ihre Angaben werden gemäss Schweizer Datenschutzgesetz (revDSG) vertraulich behandelt."
+    ).replace("\u00df", "ss")
+    assert "\u00df" not in html_body and "\u00df" not in text_body
+    assert "\u2014" not in html_body and "\u2014" not in text_body
+    return html_body, text_body
+
+
 def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_fn=None) -> tuple[dict, int]:
     """Fail-Closed Controller fuer category_key == 'fssr_solarrechner' (WP-4)."""
     # 1) Honeypot
@@ -1289,6 +1335,9 @@ def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_
         if not site_row or not site_row.get("is_active") or not site_row.get("fssr_enabled"):
             return {"ok": False, "error": "Solarrechner für diesen Mandanten nicht freigeschaltet."}, 403
 
+    fssr_config = site_row.get("fssr_config") if isinstance(site_row.get("fssr_config"), dict) else {}
+    send_visitor_pdf = (fssr_config.get("send_visitor_pdf") is True)
+
     # 3) Signiertes form_token pruefen (HMAC-SHA256, 3s <= age <= 7200s)
     tok_ok, tok_reason = verify_fssr_form_token(str(data.get("form_token") or ""), raw_slug)
     if not tok_ok:
@@ -1312,12 +1361,16 @@ def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_
             return {"ok": False, "error": "Zu viele Solarrechner-Anfragen von dieser Verbindung. Bitte warten Sie 15 Minuten."}, 429
         em_hist = [t for t in _fssr_email_rate_limits.get(email_key, []) if now_ts - t < FSSR_EMAIL_WINDOW_SEC]
         if len(em_hist) >= FSSR_EMAIL_MAX_EXPOSES:
-            return {"ok": False, "error": "Für diese E-Mail-Adresse wurden heute bereits 2 Solar-Exposés erstellt."}, 429
+            rate_msg = (
+                "Für diese E-Mail-Adresse wurden heute bereits 2 Solar-Exposés erstellt."
+                if send_visitor_pdf
+                else "Für diese E-Mail-Adresse wurden heute bereits 2 Solar-Anfragen übermittelt."
+            )
+            return {"ok": False, "error": rate_msg}, 429
         ip_hist.append(now_ts)
         _fssr_ip_rate_limits[client_ip] = ip_hist
 
     # 6) Serverseitige Neuberechnung mit hartem Input-Clamping
-    fssr_config = site_row.get("fssr_config") if isinstance(site_row.get("fssr_config"), dict) else {}
     fssr_input = data.get("fssr_input") if isinstance(data.get("fssr_input"), dict) else {}
     calc = calculate_fssr_server_side(fssr_config, fssr_input)
 
@@ -1335,6 +1388,8 @@ def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_
     else:
         live_routing_enabled = bool(brand_cfg.get("live_routing_enabled", False))
         preview_safe_mode = True if not live_routing_enabled else bool(brand_cfg.get("preview_safe_mode", False))
+
+    visitor_pdf_will_send = bool(send_visitor_pdf and (not preview_safe_mode or is_canonical_demo))
 
     # 8) Atomarer Claim + State-Machine (pending -> sent | failed)
     raw_extra = data.get("extra_fields") if isinstance(data.get("extra_fields"), dict) else {}
@@ -1362,6 +1417,8 @@ def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_
             "vorteil_20j": calc["vorteil_20j"],
             "strompreis_chf": calc["strompreis_chf"],
         },
+        "send_visitor_pdf": bool(send_visitor_pdf),
+        "visitor_pdf_sent": visitor_pdf_will_send,
         "fssr_input": calc["inputs"],
     }
 
@@ -1392,6 +1449,11 @@ def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_
 
     claim_state, claimed_row = _fssr_claim_lead_row(sb_payload, raw_slug, idem_key)
     if claim_state == "deduplicated":
+        orig_extra = (claimed_row or {}).get("extra_fields")
+        if not isinstance(orig_extra, dict):
+            orig_extra = {}
+        orig_vis_pdf = orig_extra.get("visitor_pdf_sent") is True
+        orig_fssr_calc = orig_extra.get("fssr_calc") if orig_vis_pdf else None
         return {
             "ok": True,
             "deduplicated": True,
@@ -1399,7 +1461,8 @@ def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_
             "ref_code": (claimed_row or {}).get("lead_ref") or ref_code,
             "pdf_url": None,
             "preview_safe_mode": preview_safe_mode,
-            "fssr_calc": extra_fields["fssr_calc"],
+            "visitor_pdf_sent": orig_vis_pdf,
+            "fssr_calc": orig_fssr_calc,
         }, 200
     if claim_state == "processing":
         return {
@@ -1455,16 +1518,25 @@ def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_
             if not sent_ok:
                 raise RuntimeError(f"mail_delivery_failed:{mail_status}")
             if is_canonical_demo and email.lower() != safe_target.lower():
-                html_vis, text_vis = _build_fssr_email_bodies(lead_record, calc, brand_cfg, is_visitor=True)
+                if send_visitor_pdf:
+                    html_vis, text_vis = _build_fssr_email_bodies(lead_record, calc, brand_cfg, is_visitor=True)
+                    vis_subj = f"Ihr Demo-Solar-Exposé {eff_ref_code} · FastSite Solarrechner"
+                    vis_pdf = pdf_bytes
+                    vis_fname = pdf_filename
+                else:
+                    html_vis, text_vis = _build_fssr_visitor_neutral_confirmation(lead_record, brand_cfg)
+                    vis_subj = f"Ihre Demo-Solar-Anfrage {eff_ref_code} · FastSite Solarrechner"
+                    vis_pdf = None
+                    vis_fname = ""
                 vis_ok, vis_st = _deliver_email(
                     to_emails=[email],
-                    subject=f"Ihr Demo-Solar-Exposé {eff_ref_code} · FastSite Solarrechner",
+                    subject=vis_subj,
                     html_body=html_vis,
                     text_body=text_vis,
                     brand_cfg=brand_cfg,
                     reply_to=safe_target,
-                    pdf_bytes=pdf_bytes,
-                    pdf_filename=pdf_filename,
+                    pdf_bytes=vis_pdf,
+                    pdf_filename=vis_fname,
                     idem_prefix=f"fssr-demovis-{eff_lead_id}",
                     sender_suffix="– Solarrechner",
                     log_fn=log_fn,
@@ -1490,16 +1562,25 @@ def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_
             if not sent_biz:
                 raise RuntimeError(f"biz_mail_failed:{st_biz}")
 
-            html_vis, text_vis = _build_fssr_email_bodies(lead_record, calc, brand_cfg, is_visitor=True)
+            if send_visitor_pdf:
+                html_vis, text_vis = _build_fssr_email_bodies(lead_record, calc, brand_cfg, is_visitor=True)
+                vis_subj = f"Ihr persönliches Solar-Exposé {eff_ref_code} · {brand_cfg.get('company_name', raw_slug)}"
+                vis_pdf = pdf_bytes
+                vis_fname = pdf_filename
+            else:
+                html_vis, text_vis = _build_fssr_visitor_neutral_confirmation(lead_record, brand_cfg)
+                vis_subj = f"Ihre Solar-Anfrage {eff_ref_code} · {brand_cfg.get('company_name', raw_slug)}"
+                vis_pdf = None
+                vis_fname = ""
             _deliver_email(
                 to_emails=[email],
-                subject=f"Ihr persönliches Solar-Exposé {eff_ref_code} · {brand_cfg.get('company_name', raw_slug)}",
+                subject=vis_subj,
                 html_body=html_vis,
                 text_body=text_vis,
                 brand_cfg=brand_cfg,
                 reply_to=biz_target,
-                pdf_bytes=pdf_bytes,
-                pdf_filename=pdf_filename,
+                pdf_bytes=vis_pdf,
+                pdf_filename=vis_fname,
                 idem_prefix=f"fssr-vis-{eff_lead_id}",
                 sender_suffix="– Solarrechner",
                 log_fn=log_fn,
@@ -1512,7 +1593,7 @@ def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_
             _fssr_email_rate_limits[email_key] = em_list
 
         if log_fn:
-            log_fn(raw_slug, "FSSR_LEAD_OK", "OK", f"ref={eff_ref_code} kwp={calc['kwp']} safe={preview_safe_mode}")
+            log_fn(raw_slug, "FSSR_LEAD_OK", "OK", f"ref={eff_ref_code} kwp={calc['kwp']} safe={preview_safe_mode} vpdf={visitor_pdf_will_send}")
 
         return {
             "ok": True,
@@ -1522,15 +1603,21 @@ def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_
             "pdf_generated": len(pdf_bytes) > 1000,
             "email_sent": True,
             "preview_safe_mode": preview_safe_mode,
-            "fssr_calc": extra_fields["fssr_calc"],
+            "visitor_pdf_sent": visitor_pdf_will_send,
+            "fssr_calc": extra_fields["fssr_calc"] if visitor_pdf_will_send else None,
         }, 200
     except Exception as ex:
         _fssr_update_delivery_status(row_id, eff_lead_id, "failed")
         if log_fn:
             log_fn(raw_slug, "FSSR_LEAD_FAIL", "ERR", f"ref={eff_ref_code} err={ex}")
+        err_msg = (
+            "Der E-Mail-Versand Ihres Exposés ist momentan gestört. Bitte versuchen Sie es gleich erneut."
+            if send_visitor_pdf
+            else "Der Versand Ihrer Anfrage ist momentan gestört. Bitte versuchen Sie es gleich erneut."
+        )
         return {
             "ok": False,
-            "error": "Der E-Mail-Versand Ihres Exposés ist momentan gestört. Bitte versuchen Sie es gleich erneut.",
+            "error": err_msg,
             "lead_id": eff_lead_id,
             "pdf_url": None,
         }, 502

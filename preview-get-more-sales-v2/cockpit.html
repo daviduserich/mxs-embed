@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>get.more.sales · Carmen Caselli (Zeigeversion / Vorschau-Entwurf) · FastSite Studio · v4.4.14</title>
+<title>get.more.sales · Carmen Caselli (Zeigeversion / Vorschau-Entwurf) · FastSite Studio · v4.4.15</title>
 <meta name="description" content="get.more.sales · Carmen Caselli (Zeigeversion / Vorschau-Entwurf) · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="get.more.sales · Carmen Caselli (Zeigeversion / Vorschau-Entwurf) · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -4695,6 +4695,43 @@ body.acp-website-studio #acp-btn-open-modules {
   line-height: 1.5 !important;
   color: #cbd5e1 !important;
 }
+.acp-fssr-toggle-card {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  padding: 12px 14px !important;
+  margin-bottom: 14px !important;
+  border-radius: 8px !important;
+  background: rgba(15, 23, 42, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06) !important;
+}
+.acp-fssr-toggle-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  cursor: pointer !important;
+}
+.acp-fssr-toggle-checkbox {
+  width: 16px !important;
+  height: 16px !important;
+  flex: 0 0 auto !important;
+  accent-color: #f0852d !important;
+  cursor: pointer !important;
+}
+.acp-fssr-toggle-title {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #f1f5f9 !important;
+  line-height: 1.35 !important;
+}
+.acp-fssr-toggle-hint {
+  margin: 0 !important;
+  padding-left: 26px !important;
+  font-size: 11.5px !important;
+  line-height: 1.45 !important;
+  color: #94a3b8 !important;
+}
 .acp-fssr-grid {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -8235,7 +8272,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.14">v4.4.14</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.15">v4.4.15</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -10557,8 +10594,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.4.14";
-var ACP_COCKPIT_BUILD = "2026-12-16 22:18";
+var ACP_COCKPIT_VERSION = "v4.4.15";
+var ACP_COCKPIT_BUILD = "2026-12-17 11:01";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -12120,7 +12157,7 @@ var ACP_STUDIO_MODULES = [
     icon: "sun",
     title: "FastSite Solarrechner",
     category: "Lead-Gewinnung & Kalkulation",
-    description: "Berechnet für Besucher direkt auf Ihrer Website das Solarpotenzial ihres Dachs mit offiziellen Bundesdaten (sonnendach.ch & ElCom) und erzeugt automatisch ein PDF-Exposé.",
+    description: "Berechnet für Besucher direkt auf Ihrer Website das Solarpotenzial ihres Dachs mit offiziellen Bundesdaten (sonnendach.ch & ElCom) und erstellt ein 1-Seiten-Dossier (PDF-Versand an Interessenten im Cockpit steuerbar).",
     benefits: [
       "Offizielle Dachflächen- und Gemeindetarif-Daten aus der Schweiz, 100 % datenschutzkonform (CH-revDSG).",
       "Eigene Richtpreise, Margen und Pauschalen passen Sie direkt hier im Cockpit in 30 Sekunden selbst an.",
@@ -12312,7 +12349,7 @@ function acpBuildFssrEditorBlock(matchedSite, updatedDateNode) {
   var intro = acpMakeLightEl(
     "p",
     "acp-fssr-editor-intro",
-    "Passen Sie hier Ihre 10 Kalkulations-Parameter an. Änderungen wirken sofort im Solarrechner auf Ihrer Website und im Kunden-PDF."
+    "Steuern Sie hier den PDF-Versand an Interessenten sowie Ihre 10 Kalkulations-Parameter. Änderungen wirken sofort im Solarrechner auf Ihrer Website."
   );
   wrap.appendChild(intro);
 
@@ -12325,6 +12362,26 @@ function acpBuildFssrEditorBlock(matchedSite, updatedDateNode) {
     ? matchedSite.fssr_config
     : {};
   var inputsByKey = {};
+
+  var toggleCard = acpMakeLightEl("div", "acp-fssr-toggle-card");
+  var toggleRow = acpMakeLightEl("label", "acp-fssr-toggle-row");
+  toggleRow.setAttribute("for", "acp-fssr-input-send-visitor-pdf");
+  var sendPdfInput = acpMakeLightEl("input", "acp-fssr-toggle-checkbox");
+  sendPdfInput.type = "checkbox";
+  sendPdfInput.id = "acp-fssr-input-send-visitor-pdf";
+  sendPdfInput.name = "send_visitor_pdf";
+  sendPdfInput.checked = (cfg.send_visitor_pdf === true);
+  toggleRow.appendChild(sendPdfInput);
+  toggleRow.appendChild(acpMakeLightEl("span", "acp-fssr-toggle-title", "1-Seiten-PDF automatisch an Interessenten senden"));
+  toggleCard.appendChild(toggleRow);
+  toggleCard.appendChild(
+    acpMakeLightEl(
+      "p",
+      "acp-fssr-toggle-hint",
+      "Aus (Empfohlen): Interessent erhält nur eine neutrale Eingangsbestätigung ohne PDF und ohne Richtwerte. Sie als Betrieb erhalten intern immer das komplette 1-Seiten-PDF."
+    )
+  );
+  form.appendChild(toggleCard);
 
   for (var i = 0; i < ACP_FSSR_CUSTOMER_FIELDS.length; i++) {
     var f = ACP_FSSR_CUSTOMER_FIELDS[i];
@@ -12394,7 +12451,9 @@ function acpBuildFssrEditorBlock(matchedSite, updatedDateNode) {
     ev.preventDefault();
     if (saveBtn.disabled) return;
 
-    var patch = {};
+    var patch = {
+      send_visitor_pdf: Boolean(sendPdfInput.checked)
+    };
     var firstErr = null;
     for (var j = 0; j < ACP_FSSR_CUSTOMER_FIELDS.length; j++) {
       var fld = ACP_FSSR_CUSTOMER_FIELDS[j];
@@ -12443,6 +12502,7 @@ function acpBuildFssrEditorBlock(matchedSite, updatedDateNode) {
             ? result.data.fssr_config
             : patch;
           matchedSite.fssr_config = Object.assign({}, matchedSite.fssr_config || {}, savedCfg);
+          sendPdfInput.checked = (matchedSite.fssr_config.send_visitor_pdf === true);
           if (result.data.fssr_updated_at) {
             matchedSite.fssr_updated_at = result.data.fssr_updated_at;
           }

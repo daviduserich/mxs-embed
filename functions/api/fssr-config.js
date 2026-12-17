@@ -22,7 +22,8 @@ export const FSSR_DEMO_PRESET = {
     min_kwp: 4,
     start_kwp: 10,
     brand_primary: '#C81E1E',
-    brand_dark: '#111318'
+    brand_dark: '#111318',
+    send_visitor_pdf: true
   },
   fssr_allowed_embed_origins: [],
   fssr_updated_at: null,

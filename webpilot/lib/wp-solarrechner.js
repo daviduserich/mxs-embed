@@ -22,7 +22,8 @@
     min_kwp: 4,
     start_kwp: 10,
     brand_primary: "#C81E1E",
-    brand_dark: "#111318"
+    brand_dark: "#111318",
+    send_visitor_pdf: false
   };
 
   var CONST = {
@@ -315,6 +316,7 @@
     out.start_kwp = clamp(out.start_kwp, 3, 50, DEFAULT_CONFIG.start_kwp);
     if (!/^#[0-9a-fA-F]{6}$/.test(String(out.brand_primary || ""))) out.brand_primary = DEFAULT_CONFIG.brand_primary;
     if (!/^#[0-9a-fA-F]{6}$/.test(String(out.brand_dark || ""))) out.brand_dark = DEFAULT_CONFIG.brand_dark;
+    out.send_visitor_pdf = (raw && typeof raw.send_visitor_pdf === "boolean") ? raw.send_visitor_pdf : DEFAULT_CONFIG.send_visitor_pdf;
     return out;
   }
 
@@ -476,6 +478,7 @@
       honeypot: "",
       submitting: false,
       submitted: false,
+      submittedVisitorPdf: false,
       submittedRef: "",
       submittedSummary: "",
       submitError: "",
@@ -535,7 +538,8 @@
       el(
         "p",
         "fssr-subtitle",
-        "Prüfen Sie Ihr Dachpotenzial mit offiziellen Geodaten des Bundes, aktuellem ElCom-Gemeindetarif und unverbindlicher Richtofferte von " +
+        "Prüfen Sie Ihr Dachpotenzial mit offiziellen Geodaten des Bundes, aktuellem ElCom-Gemeindetarif und " +
+          (cfg.send_visitor_pdf ? "unverbindlicher Richtofferte von " : "unverbindlicher Richtwert-Einschätzung von ") +
           displayName +
           "."
       )
@@ -1012,7 +1016,13 @@
     var leadHead = el("div", "fssr-step-head");
     var leadHeadLeft = el("div");
     leadHeadLeft.appendChild(el("span", "fssr-step-num", "Schritt 4 von 4"));
-    leadHeadLeft.appendChild(el("h3", "fssr-step-title", "Richtofferte & 1-Seiten-PDF anfordern"));
+    leadHeadLeft.appendChild(
+      el(
+        "h3",
+        "fssr-step-title",
+        cfg.send_visitor_pdf ? "Richtofferte & 1-Seiten-PDF anfordern" : "Unverbindliche Beratung anfragen"
+      )
+    );
     leadHead.appendChild(leadHeadLeft);
     cardLead.appendChild(leadHead);
 
@@ -1600,10 +1610,12 @@
           document.createTextNode(
             "Referenz: " +
               (state.submittedRef || "erfasst") +
-              ". Sie erhalten Ihr persönliches 1-Seiten-Solar-Exposé per E-Mail."
+              (state.submittedVisitorPdf
+                ? ". Sie erhalten Ihr persönliches 1-Seiten-Solar-Exposé per E-Mail."
+                : ". Wir haben Ihre Anfrage erhalten, prüfen Ihr Dach und melden uns persönlich bei Ihnen.")
           )
         );
-        if (state.submittedSummary) {
+        if (state.submittedVisitorPdf && state.submittedSummary) {
           okBox.appendChild(document.createElement("br"));
           okBox.appendChild(el("span", "fssr-hint", state.submittedSummary));
         }
@@ -1614,6 +1626,9 @@
         againBtn.style.marginTop = "12px";
         againBtn.addEventListener("click", function () {
           state.submitted = false;
+          state.submittedVisitorPdf = false;
+          state.submittedRef = "";
+          state.submittedSummary = "";
           state.submitError = "";
           state.submitNotice = "";
           state.idempotencyKey = randomIdemKey();
@@ -1710,7 +1725,8 @@
         form.appendChild(errBox);
       }
 
-      var submitBtn = el("button", "fssr-btn fssr-btn-primary", state.submitting ? "Wird gesendet …" : "Richtofferte & PDF anfordern");
+      var submitLabel = cfg.send_visitor_pdf ? "Richtofferte & PDF anfordern" : "Unverbindlich anfragen";
+      var submitBtn = el("button", "fssr-btn fssr-btn-primary", state.submitting ? "Wird gesendet …" : submitLabel);
       submitBtn.type = "submit";
       submitBtn.id = "fssr-submit-btn";
       submitBtn.style.marginTop = "14px";
@@ -1852,12 +1868,14 @@
             return;
           }
           if (result.status >= 200 && result.status < 300 && result.body.ok) {
+            var visPdf = result.body.visitor_pdf_sent === true;
             state.submitted = true;
+            state.submittedVisitorPdf = visPdf;
             state.submittedRef = result.body.ref_code || "";
-            if (result.body.fssr_calc && result.body.fssr_calc.netto_spanne) {
-              state.submittedSummary =
-                "Berechnete Nettoinvestition: " + result.body.fssr_calc.netto_spanne + ".";
-            }
+            state.submittedSummary =
+              visPdf && result.body.fssr_calc && result.body.fssr_calc.netto_spanne
+                ? "Berechnete Nettoinvestition: " + result.body.fssr_calc.netto_spanne + "."
+                : "";
             renderLeadForm();
             return;
           }

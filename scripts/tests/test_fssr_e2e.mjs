@@ -77,6 +77,7 @@ async function runViewport(browser, name, viewport) {
           ref_code: '#FSSR-2026-E2E1',
           pdf_url: null,
           preview_safe_mode: true,
+          visitor_pdf_sent: true,
           fssr_calc: { netto_spanne: "CHF 25'000 – 30'500" }
         })
       });

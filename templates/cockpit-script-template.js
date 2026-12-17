@@ -1824,7 +1824,7 @@ var ACP_STUDIO_MODULES = [
     icon: "sun",
     title: "FastSite Solarrechner",
     category: "Lead-Gewinnung & Kalkulation",
-    description: "Berechnet für Besucher direkt auf Ihrer Website das Solarpotenzial ihres Dachs mit offiziellen Bundesdaten (sonnendach.ch & ElCom) und erzeugt automatisch ein PDF-Exposé.",
+    description: "Berechnet für Besucher direkt auf Ihrer Website das Solarpotenzial ihres Dachs mit offiziellen Bundesdaten (sonnendach.ch & ElCom) und erstellt ein 1-Seiten-Dossier (PDF-Versand an Interessenten im Cockpit steuerbar).",
     benefits: [
       "Offizielle Dachflächen- und Gemeindetarif-Daten aus der Schweiz, 100 % datenschutzkonform (CH-revDSG).",
       "Eigene Richtpreise, Margen und Pauschalen passen Sie direkt hier im Cockpit in 30 Sekunden selbst an.",
@@ -2016,7 +2016,7 @@ function acpBuildFssrEditorBlock(matchedSite, updatedDateNode) {
   var intro = acpMakeLightEl(
     "p",
     "acp-fssr-editor-intro",
-    "Passen Sie hier Ihre 10 Kalkulations-Parameter an. Änderungen wirken sofort im Solarrechner auf Ihrer Website und im Kunden-PDF."
+    "Steuern Sie hier den PDF-Versand an Interessenten sowie Ihre 10 Kalkulations-Parameter. Änderungen wirken sofort im Solarrechner auf Ihrer Website."
   );
   wrap.appendChild(intro);
 
@@ -2029,6 +2029,26 @@ function acpBuildFssrEditorBlock(matchedSite, updatedDateNode) {
     ? matchedSite.fssr_config
     : {};
   var inputsByKey = {};
+
+  var toggleCard = acpMakeLightEl("div", "acp-fssr-toggle-card");
+  var toggleRow = acpMakeLightEl("label", "acp-fssr-toggle-row");
+  toggleRow.setAttribute("for", "acp-fssr-input-send-visitor-pdf");
+  var sendPdfInput = acpMakeLightEl("input", "acp-fssr-toggle-checkbox");
+  sendPdfInput.type = "checkbox";
+  sendPdfInput.id = "acp-fssr-input-send-visitor-pdf";
+  sendPdfInput.name = "send_visitor_pdf";
+  sendPdfInput.checked = (cfg.send_visitor_pdf === true);
+  toggleRow.appendChild(sendPdfInput);
+  toggleRow.appendChild(acpMakeLightEl("span", "acp-fssr-toggle-title", "1-Seiten-PDF automatisch an Interessenten senden"));
+  toggleCard.appendChild(toggleRow);
+  toggleCard.appendChild(
+    acpMakeLightEl(
+      "p",
+      "acp-fssr-toggle-hint",
+      "Aus (Empfohlen): Interessent erhält nur eine neutrale Eingangsbestätigung ohne PDF und ohne Richtwerte. Sie als Betrieb erhalten intern immer das komplette 1-Seiten-PDF."
+    )
+  );
+  form.appendChild(toggleCard);
 
   for (var i = 0; i < ACP_FSSR_CUSTOMER_FIELDS.length; i++) {
     var f = ACP_FSSR_CUSTOMER_FIELDS[i];
@@ -2098,7 +2118,9 @@ function acpBuildFssrEditorBlock(matchedSite, updatedDateNode) {
     ev.preventDefault();
     if (saveBtn.disabled) return;
 
-    var patch = {};
+    var patch = {
+      send_visitor_pdf: Boolean(sendPdfInput.checked)
+    };
     var firstErr = null;
     for (var j = 0; j < ACP_FSSR_CUSTOMER_FIELDS.length; j++) {
       var fld = ACP_FSSR_CUSTOMER_FIELDS[j];
@@ -2147,6 +2169,7 @@ function acpBuildFssrEditorBlock(matchedSite, updatedDateNode) {
             ? result.data.fssr_config
             : patch;
           matchedSite.fssr_config = Object.assign({}, matchedSite.fssr_config || {}, savedCfg);
+          sendPdfInput.checked = (matchedSite.fssr_config.send_visitor_pdf === true);
           if (result.data.fssr_updated_at) {
             matchedSite.fssr_updated_at = result.data.fssr_updated_at;
           }

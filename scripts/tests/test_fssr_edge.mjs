@@ -47,6 +47,7 @@ async function run() {
     assert.equal(body.ok, true);
     assert.equal(body.slug, 'fssr-demo');
     assert.equal(body.is_demo, true);
+    assert.equal(body.fssr_config.send_visitor_pdf, true);
     assert.equal('fssr_allowed_embed_origins' in body, false);
     assert.match(body.form_token, /^\d+\.[a-f0-9]{64}$/);
   }
