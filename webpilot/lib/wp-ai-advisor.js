@@ -246,25 +246,18 @@
     inputEl.placeholder = 'Ihre Frage schreiben oder per Mikrofon sprechen...';
     inputEl.setAttribute('aria-label', 'Ihre Frage an den KI-Berater');
 
-    var micBtn = document.createElement('button');
-    micBtn.type = 'button';
-    micBtn.className = 'wp-adv-btn wp-adv-btn-mic';
-    micBtn.setAttribute('aria-label', 'Spracheingabe starten');
-    micBtn.title = 'Per Mikrofon fragen (auch Schweizerdeutsch)';
-    micBtn.appendChild(createSvgIcon('mic'));
+    var supportsVoice = Boolean(
+      navigator.mediaDevices &&
+      typeof navigator.mediaDevices.getUserMedia === 'function' &&
+      typeof window.MediaRecorder !== 'undefined'
+    );
 
-    var sendBtn = document.createElement('button');
-    sendBtn.type = 'submit';
-    sendBtn.className = 'wp-adv-btn wp-adv-btn-primary';
-    sendBtn.disabled = true;
-    var sendLabel = document.createElement('span');
-    sendLabel.textContent = 'Fragen';
-    sendBtn.appendChild(sendLabel);
-    sendBtn.appendChild(createSvgIcon('send'));
+    var actionBtn = document.createElement('button');
+    actionBtn.type = 'button';
+    actionBtn.className = 'wp-adv-btn wp-adv-btn-primary';
 
     formEl.appendChild(inputEl);
-    formEl.appendChild(micBtn);
-    formEl.appendChild(sendBtn);
+    formEl.appendChild(actionBtn);
 
     var statusEl = document.createElement('div');
     statusEl.className = 'wp-adv-status';
@@ -324,9 +317,46 @@
 
     function updateControls() {
       var hasText = inputEl.value.trim().length > 0;
-      sendBtn.disabled = state.isSending || state.isRecording || !hasText;
       inputEl.disabled = state.isSending;
-      micBtn.disabled = state.isSending;
+      actionBtn.textContent = '';
+
+      if (state.isRecording) {
+        actionBtn.className = 'wp-adv-btn is-recording';
+        actionBtn.disabled = state.isSending;
+        actionBtn.setAttribute('aria-label', 'Fertig gesprochen? Frage absenden');
+        actionBtn.title = 'Fertig gesprochen? Zum Absenden klicken';
+        actionBtn.appendChild(createSvgIcon('stop'));
+        var stopLbl = document.createElement('span');
+        stopLbl.textContent = 'Frage absenden';
+        actionBtn.appendChild(stopLbl);
+      } else if (hasText) {
+        actionBtn.className = 'wp-adv-btn wp-adv-btn-primary';
+        actionBtn.disabled = state.isSending;
+        actionBtn.setAttribute('aria-label', 'Frage absenden');
+        actionBtn.title = 'Frage absenden';
+        var askLbl = document.createElement('span');
+        askLbl.textContent = 'Fragen';
+        actionBtn.appendChild(askLbl);
+        actionBtn.appendChild(createSvgIcon('send'));
+      } else if (supportsVoice) {
+        actionBtn.className = 'wp-adv-btn wp-adv-btn-primary';
+        actionBtn.disabled = state.isSending;
+        actionBtn.setAttribute('aria-label', 'Per Mikrofon sprechen');
+        actionBtn.title = 'Per Mikrofon fragen (auch Schweizerdeutsch)';
+        actionBtn.appendChild(createSvgIcon('mic'));
+        var speakLbl = document.createElement('span');
+        speakLbl.textContent = 'Sprechen';
+        actionBtn.appendChild(speakLbl);
+      } else {
+        actionBtn.className = 'wp-adv-btn wp-adv-btn-primary';
+        actionBtn.disabled = true;
+        actionBtn.setAttribute('aria-label', 'Frage absenden');
+        actionBtn.title = 'Frage eintippen';
+        var fallbackLbl = document.createElement('span');
+        fallbackLbl.textContent = 'Fragen';
+        actionBtn.appendChild(fallbackLbl);
+        actionBtn.appendChild(createSvgIcon('send'));
+      }
     }
 
     function saveHistory() {
@@ -782,11 +812,6 @@
         state.mediaStream = null;
       }
       state.isRecording = false;
-      micBtn.classList.remove('is-recording');
-      micBtn.textContent = '';
-      micBtn.appendChild(createSvgIcon('mic'));
-      micBtn.setAttribute('aria-label', 'Spracheingabe starten');
-      micBtn.title = 'Per Mikrofon fragen (auch Schweizerdeutsch)';
       updateControls();
     }
 
@@ -823,11 +848,7 @@
         state.mediaRecorder = recorder;
         state.isRecording = true;
 
-        micBtn.classList.add('is-recording');
-        micBtn.textContent = '';
-        micBtn.appendChild(createSvgIcon('stop'));
-        micBtn.setAttribute('aria-label', 'Fertig gesprochen? Zum Absenden klicken');
-        micBtn.title = 'Fertig gesprochen? Zum Absenden klicken';
+
 
         statusEl.textContent = '';
         statusEl.className = 'wp-adv-status';
@@ -968,15 +989,26 @@
     inputEl.addEventListener('keydown', function (ev) {
       if (ev.key === 'Enter' && !ev.shiftKey) {
         ev.preventDefault();
-        if (!sendBtn.disabled) {
+        if (!state.isSending && !state.isRecording && inputEl.value.trim().length > 0) {
           sendQuestion(inputEl.value);
         }
       }
     });
-    micBtn.addEventListener('click', startOrStopRecording);
+    actionBtn.addEventListener('click', function () {
+      if (state.isSending) return;
+      if (state.isRecording) {
+        startOrStopRecording();
+      } else if (inputEl.value.trim().length > 0) {
+        sendQuestion(inputEl.value);
+      } else if (supportsVoice) {
+        startOrStopRecording();
+      }
+    });
     formEl.addEventListener('submit', function (ev) {
       ev.preventDefault();
-      sendQuestion(inputEl.value);
+      if (!state.isSending && !state.isRecording && inputEl.value.trim().length > 0) {
+        sendQuestion(inputEl.value);
+      }
     });
 
     resetBtn.addEventListener('click', function () {

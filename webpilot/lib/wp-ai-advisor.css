@@ -374,10 +374,11 @@
   100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
 }
 
+.wp-adv-btn.is-recording,
 .wp-adv-btn-mic.is-recording {
-  background: #FEE2E2;
-  border-color: #DC2626;
-  color: #B91C1C;
+  background: #DC2626;
+  border-color: #B91C1C;
+  color: #FFFFFF;
   animation: wpAdvPulseRing 1300ms ease-out infinite;
 }
 
