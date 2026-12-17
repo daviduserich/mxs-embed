@@ -566,7 +566,7 @@ async function handleSiteAssistantRequest(context) {
         message: 'Die Sprachaufnahme ist zu lang (maximal 45 Sekunden).'
       }, 413, reqOrigin, extraOrigins);
     }
-    const model = String(env?.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+    const model = String(env?.GEMINI_MODEL || 'gemini-3.6-flash').trim();
     const res = await callGeminiProvider({
       env,
       model,
@@ -622,7 +622,7 @@ async function handleSiteAssistantRequest(context) {
       return jsonResponse({ ok: false, code: 'LAST_MESSAGE_MUST_BE_USER' }, 400, reqOrigin, extraOrigins);
     }
 
-    const model = String(env?.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+    const model = String(env?.GEMINI_MODEL || 'gemini-3.6-flash').trim();
     const res = await callGeminiProvider({
       env,
       model,
