@@ -220,11 +220,20 @@
     var chipsEl = document.createElement('div');
     chipsEl.className = 'wp-adv-chips';
 
-    var leadSlotEl = document.createElement('div');
-
     bodyEl.appendChild(messagesEl);
     bodyEl.appendChild(chipsEl);
-    bodyEl.appendChild(leadSlotEl);
+
+    var contextTrayEl = document.createElement('div');
+    contextTrayEl.className = 'wp-adv-context-tray';
+    contextTrayEl.hidden = true;
+    var contextGridEl = document.createElement('div');
+    contextGridEl.className = 'wp-adv-context-grid';
+    var contextActionsEl = document.createElement('div');
+    contextActionsEl.className = 'wp-adv-context-actions';
+    var leadSlotEl = document.createElement('div');
+    contextTrayEl.appendChild(contextGridEl);
+    contextTrayEl.appendChild(contextActionsEl);
+    contextTrayEl.appendChild(leadSlotEl);
 
     var formEl = document.createElement('form');
     formEl.className = 'wp-adv-form';
@@ -265,6 +274,7 @@
     root.appendChild(bodyEl);
     root.appendChild(formEl);
     root.appendChild(statusEl);
+    root.appendChild(contextTrayEl);
     container.textContent = '';
     container.appendChild(root);
 
@@ -486,99 +496,6 @@
         bubble.textContent = m.text;
         wrap.appendChild(bubble);
 
-        if (m.role === 'model' && m.rich) {
-          var richWrap = document.createElement('div');
-          richWrap.className = 'wp-adv-rich';
-
-          if (m.rich.kontakt && m.rich.kontakt.name) {
-            var kCard = document.createElement('div');
-            kCard.className = 'wp-adv-card';
-            var kLbl = document.createElement('div');
-            kLbl.className = 'wp-adv-card-label';
-            kLbl.textContent = 'Zuständige Fachperson';
-            var kTitle = document.createElement('div');
-            kTitle.className = 'wp-adv-card-title';
-            kTitle.textContent = m.rich.kontakt.name + (m.rich.kontakt.role ? ' · ' + m.rich.kontakt.role : '');
-            var kMeta = document.createElement('div');
-            kMeta.className = 'wp-adv-card-meta';
-            kMeta.textContent = [m.rich.kontakt.phone, m.rich.kontakt.email].filter(Boolean).join(' · ');
-            kCard.appendChild(kLbl);
-            kCard.appendChild(kTitle);
-            if (kMeta.textContent) kCard.appendChild(kMeta);
-            richWrap.appendChild(kCard);
-          }
-
-          if (Array.isArray(m.rich.referenzen) && m.rich.referenzen.length > 0) {
-            for (var r = 0; r < m.rich.referenzen.length; r += 1) {
-              var ref = m.rich.referenzen[r];
-              var rCard = document.createElement('div');
-              rCard.className = 'wp-adv-card';
-              var rLbl = document.createElement('div');
-              rLbl.className = 'wp-adv-card-label';
-              rLbl.textContent = 'Passende Referenz';
-              var rTitle = document.createElement('div');
-              rTitle.className = 'wp-adv-card-title';
-              rTitle.textContent = ref.title;
-              var rDetail = document.createElement('div');
-              rDetail.className = 'wp-adv-card-meta';
-              rDetail.textContent = ref.detail || '';
-              rCard.appendChild(rLbl);
-              rCard.appendChild(rTitle);
-              if (rDetail.textContent) rCard.appendChild(rDetail);
-              richWrap.appendChild(rCard);
-            }
-          }
-
-          if (Array.isArray(m.rich.links) && m.rich.links.length > 0) {
-            var linksRow = document.createElement('div');
-            linksRow.className = 'wp-adv-links';
-            for (var l = 0; l < m.rich.links.length; l += 1) {
-              var lnk = m.rich.links[l];
-              if (!isSafeHref(lnk.url)) continue;
-              var a = document.createElement('a');
-              a.className = 'wp-adv-link';
-              a.href = lnk.url;
-              a.textContent = lnk.label;
-              if (isEmbed) {
-                a.target = '_top';
-              }
-              linksRow.appendChild(a);
-            }
-            if (linksRow.childNodes.length > 0) {
-              richWrap.appendChild(linksRow);
-            }
-          }
-
-          // Feedback row
-          var fbRow = document.createElement('div');
-          fbRow.className = 'wp-adv-feedback';
-          var fbGood = document.createElement('button');
-          fbGood.type = 'button';
-          fbGood.className = 'wp-adv-fb-btn';
-          fbGood.textContent = 'Hilfreich';
-          fbGood.addEventListener('click', function (btn) {
-            return function () {
-              btn.classList.add('is-active');
-              btn.textContent = 'Danke für Ihre Rückmeldung';
-            };
-          }(fbGood));
-
-          var fbCall = document.createElement('button');
-          fbCall.type = 'button';
-          fbCall.className = 'wp-adv-fb-btn';
-          fbCall.textContent = 'Kurz telefonieren';
-          fbCall.addEventListener('click', function () {
-            state.showLeadBox = true;
-            renderLeadBox();
-          });
-
-          fbRow.appendChild(fbGood);
-          fbRow.appendChild(fbCall);
-          richWrap.appendChild(fbRow);
-
-          wrap.appendChild(richWrap);
-        }
-
         messagesEl.appendChild(wrap);
       }
 
@@ -603,10 +520,110 @@
         chipsEl.style.display = 'none';
       }
 
-      var hasModelReply = state.messages.some(function (m) { return m.role === 'model'; });
-      inputEl.placeholder = hasModelReply
+      var lastModelMsg = null;
+      for (var lm = state.messages.length - 1; lm >= 0; lm -= 1) {
+        if (state.messages[lm].role === 'model') {
+          lastModelMsg = state.messages[lm];
+          break;
+        }
+      }
+      inputEl.placeholder = lastModelMsg
         ? 'Nachfrage stellen oder per Mikrofon sprechen…'
         : 'Ihre Frage schreiben oder per Mikrofon sprechen...';
+
+      // Zone 2: Kontext-Leiste unterhalb des Eingabefelds
+      contextGridEl.textContent = '';
+      contextActionsEl.textContent = '';
+      if (!lastModelMsg) {
+        contextTrayEl.hidden = true;
+      } else {
+        contextTrayEl.hidden = false;
+        var rich = lastModelMsg.rich || {};
+        var cardCount = 0;
+
+        if (rich.kontakt && rich.kontakt.name) {
+          var kCard = document.createElement('div');
+          kCard.className = 'wp-adv-card';
+          var kLbl = document.createElement('div');
+          kLbl.className = 'wp-adv-card-label';
+          kLbl.textContent = 'Zuständige Fachperson';
+          var kTitle = document.createElement('div');
+          kTitle.className = 'wp-adv-card-title';
+          kTitle.textContent = rich.kontakt.name + (rich.kontakt.role ? ' · ' + rich.kontakt.role : '');
+          var kMeta = document.createElement('div');
+          kMeta.className = 'wp-adv-card-meta';
+          kMeta.textContent = [rich.kontakt.phone, rich.kontakt.email].filter(Boolean).join(' · ');
+          kCard.appendChild(kLbl);
+          kCard.appendChild(kTitle);
+          if (kMeta.textContent) kCard.appendChild(kMeta);
+          contextGridEl.appendChild(kCard);
+          cardCount += 1;
+        }
+
+        if (Array.isArray(rich.referenzen) && rich.referenzen.length > 0) {
+          var ref = rich.referenzen[0];
+          var rCard = document.createElement('div');
+          rCard.className = 'wp-adv-card';
+          var rLbl = document.createElement('div');
+          rLbl.className = 'wp-adv-card-label';
+          rLbl.textContent = 'Passende Referenz';
+          var rTitle = document.createElement('div');
+          rTitle.className = 'wp-adv-card-title';
+          rTitle.textContent = ref.title;
+          var rDetail = document.createElement('div');
+          rDetail.className = 'wp-adv-card-meta';
+          rDetail.textContent = ref.detail || '';
+          rCard.appendChild(rLbl);
+          rCard.appendChild(rTitle);
+          if (rDetail.textContent) rCard.appendChild(rDetail);
+          contextGridEl.appendChild(rCard);
+          cardCount += 1;
+        }
+
+        contextGridEl.style.display = cardCount > 0 ? 'grid' : 'none';
+        contextGridEl.className = cardCount === 1 ? 'wp-adv-context-grid is-single' : 'wp-adv-context-grid';
+
+        var linksRow = document.createElement('div');
+        linksRow.className = 'wp-adv-links';
+        if (Array.isArray(rich.links)) {
+          for (var l = 0; l < rich.links.length; l += 1) {
+            var lnk = rich.links[l];
+            if (!isSafeHref(lnk.url)) continue;
+            var a = document.createElement('a');
+            a.className = 'wp-adv-link';
+            a.href = lnk.url;
+            a.textContent = lnk.label;
+            if (isEmbed) a.target = '_top';
+            linksRow.appendChild(a);
+          }
+        }
+        if (linksRow.childNodes.length > 0) {
+          contextActionsEl.appendChild(linksRow);
+        }
+
+        var fbRow = document.createElement('div');
+        fbRow.className = 'wp-adv-feedback';
+        var fbGood = document.createElement('button');
+        fbGood.type = 'button';
+        fbGood.className = 'wp-adv-fb-btn';
+        fbGood.textContent = 'Hilfreich';
+        fbGood.addEventListener('click', function () {
+          fbGood.classList.add('is-active');
+          fbGood.textContent = 'Danke für Ihre Rückmeldung';
+        });
+        var fbCall = document.createElement('button');
+        fbCall.type = 'button';
+        fbCall.className = 'wp-adv-fb-btn';
+        fbCall.textContent = 'Kurz telefonieren';
+        fbCall.addEventListener('click', function () {
+          state.showLeadBox = true;
+          renderLeadBox();
+        });
+        fbRow.appendChild(fbGood);
+        fbRow.appendChild(fbCall);
+        contextActionsEl.appendChild(fbRow);
+      }
+
       renderLeadBox();
       messagesEl.scrollTop = messagesEl.scrollHeight;
       notifyResize();

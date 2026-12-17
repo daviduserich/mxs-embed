@@ -519,3 +519,44 @@
     max-height: 420px;
   }
 }
+
+
+.wp-adv-context-tray {
+  padding: 16px 20px;
+  border-top: 1px solid var(--adv-border);
+  background: var(--adv-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wp-adv-context-tray[hidden] {
+  display: none;
+}
+
+.wp-adv-context-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.wp-adv-context-grid.is-single {
+  grid-template-columns: 1fr;
+}
+
+.wp-adv-context-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .wp-adv-context-tray {
+    padding: 14px 16px;
+  }
+  .wp-adv-context-grid {
+    grid-template-columns: 1fr;
+  }
+}
