@@ -66,6 +66,14 @@ export function isOriginAllowed(origin, extraOrigins = []) {
   return extras.includes(clean);
 }
 
+export function sanitizePhotoUrl(rawUrl) {
+  const s = String(rawUrl || '').trim();
+  if (!s || s.startsWith('//')) return null;
+  if (s.startsWith('/')) return s;
+  if (s.startsWith('https://vorschau.fastsite.ch/')) return s;
+  return null;
+}
+
 export function sanitizeLinkUrl(rawUrl) {
   const s = String(rawUrl || '').trim();
   if (!s) return null;
@@ -105,7 +113,7 @@ export function extractJsonObject(rawText) {
   return null;
 }
 
-export function normalizeAdvisorResponse(parsed, fallbackText = '') {
+export function normalizeAdvisorResponse(parsed, fallbackText = '', knowledge = null) {
   if (!parsed || typeof parsed !== 'object') {
     const cleanFallback = replaceEszett(String(fallbackText || '').trim()) ||
       'Entschuldigung, ich konnte Ihre Anfrage gerade nicht vollständig verarbeiten. Bitte versuchen Sie es noch einmal oder hinterlassen Sie uns kurz Ihre Nummer für einen Rückruf.';
@@ -125,11 +133,21 @@ export function normalizeAdvisorResponse(parsed, fallbackText = '') {
 
   let kontakt = null;
   if (parsed.kontakt && typeof parsed.kontakt === 'object' && parsed.kontakt.name) {
+    const kName = replaceEszett(String(parsed.kontakt.name || '').trim()).slice(0, 80);
+    let kPhoto = sanitizePhotoUrl(parsed.kontakt.photo);
+    if (!kPhoto && knowledge && Array.isArray(knowledge.team)) {
+      const lowerName = kName.toLowerCase();
+      const matched = knowledge.team.find((m) => String(m?.name || '').trim().toLowerCase() === lowerName);
+      if (matched && matched.photo) {
+        kPhoto = sanitizePhotoUrl(matched.photo);
+      }
+    }
     kontakt = {
-      name: replaceEszett(String(parsed.kontakt.name || '').trim()).slice(0, 80),
+      name: kName,
       role: replaceEszett(String(parsed.kontakt.role || '').trim()).slice(0, 100),
       phone: replaceEszett(String(parsed.kontakt.phone || '').trim()).slice(0, 40),
-      email: String(parsed.kontakt.email || '').trim().slice(0, 100)
+      email: String(parsed.kontakt.email || '').trim().slice(0, 100),
+      photo: kPhoto || null
     };
   }
 
@@ -645,7 +663,7 @@ async function handleSiteAssistantRequest(context) {
       return jsonResponse({ ok: false, code: res.code, upstream_status: res.upstream_status || null, message: res.message }, res.status, reqOrigin, extraOrigins);
     }
     const parsed = extractJsonObject(res.text);
-    const normalized = normalizeAdvisorResponse(parsed, res.text);
+    const normalized = normalizeAdvisorResponse(parsed, res.text, knowledge);
     return jsonResponse(normalized, 200, reqOrigin, extraOrigins);
   }
 

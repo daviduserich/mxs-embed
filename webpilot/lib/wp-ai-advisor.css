@@ -567,3 +567,27 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+.wp-adv-contact-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.wp-adv-contact-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.wp-adv-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--adv-border);
+  background: var(--adv-stone);
+}

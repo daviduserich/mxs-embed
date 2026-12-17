@@ -29,21 +29,24 @@
       "role": "Geschäftsführer & eidg. dipl. Holzbau-Meister",
       "specialty": "Gesamtprojekte, Aufstockungen, Umbauten & Erstberatung vor Ort",
       "phone": "+41 62 000 01 10 (Muster)",
-      "email": "beratung@bucher-holzbau-muster.ch"
+      "email": "beratung@bucher-holzbau-muster.ch",
+      "photo": "https://vorschau.fastsite.ch/bucher-holzbau/images/thomas-bucher.jpg"
     },
     {
       "name": "Sandra Meier",
       "role": "Projektleiterin Dach & Gebäudehülle EFZ",
       "specialty": "Dachsanierungen, Wärmedämmung, Lukarnen, Indach-Photovoltaik & Fördergelder",
       "phone": "+41 62 000 01 20 (Muster)",
-      "email": "dach@bucher-holzbau-muster.ch"
+      "email": "dach@bucher-holzbau-muster.ch",
+      "photo": "https://vorschau.fastsite.ch/bucher-holzbau/images/sandra-meier.jpg"
     },
     {
       "name": "Reto Keller",
       "role": "Werkstattleiter Elementbau & Fassaden",
       "specialty": "Holzfassaden, Carports, Terrassen, Akustikdecken & Elementbau",
       "phone": "+41 62 000 01 30 (Muster)",
-      "email": "werkstatt@bucher-holzbau-muster.ch"
+      "email": "werkstatt@bucher-holzbau-muster.ch",
+      "photo": "https://vorschau.fastsite.ch/bucher-holzbau/images/marco-keller.jpg"
     }
   ],
   "services": [
@@ -97,7 +100,13 @@
     "24h-Pikett bei Sturmschäden am Dach für Stammkunden in der Region."
   ],
   "links": [
-    { "label": "Leistungen & Referenzen", "url": "/bucher-holzbau/leistungen.html" },
-    { "label": "Kontakt & Beratungstermin", "url": "/bucher-holzbau/kontakt.html" }
+    {
+      "label": "Leistungen & Referenzen",
+      "url": "/bucher-holzbau/leistungen.html"
+    },
+    {
+      "label": "Kontakt & Beratungstermin",
+      "url": "/bucher-holzbau/kontakt.html"
+    }
   ]
 }

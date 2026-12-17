@@ -553,9 +553,29 @@
           var kMeta = document.createElement('div');
           kMeta.className = 'wp-adv-card-meta';
           kMeta.textContent = [rich.kontakt.phone, rich.kontakt.email].filter(Boolean).join(' · ');
-          kCard.appendChild(kLbl);
-          kCard.appendChild(kTitle);
-          if (kMeta.textContent) kCard.appendChild(kMeta);
+          if (rich.kontakt.photo && isSafeHref(rich.kontakt.photo)) {
+            var kRow = document.createElement('div');
+            kRow.className = 'wp-adv-contact-row';
+            var kImg = document.createElement('img');
+            kImg.className = 'wp-adv-avatar';
+            kImg.src = rich.kontakt.photo;
+            kImg.width = 52;
+            kImg.height = 52;
+            kImg.loading = 'lazy';
+            kImg.alt = 'Porträt ' + rich.kontakt.name;
+            var kTxt = document.createElement('div');
+            kTxt.className = 'wp-adv-contact-text';
+            kTxt.appendChild(kLbl);
+            kTxt.appendChild(kTitle);
+            if (kMeta.textContent) kTxt.appendChild(kMeta);
+            kRow.appendChild(kImg);
+            kRow.appendChild(kTxt);
+            kCard.appendChild(kRow);
+          } else {
+            kCard.appendChild(kLbl);
+            kCard.appendChild(kTitle);
+            if (kMeta.textContent) kCard.appendChild(kMeta);
+          }
           contextGridEl.appendChild(kCard);
           cardCount += 1;
         }

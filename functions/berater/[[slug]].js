@@ -34,7 +34,7 @@ export function buildBeraterCspHeader(allowedEmbedOrigins = []) {
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    "img-src 'self' data: https://vorschau.fastsite.ch",
     "connect-src 'self' https://vorschau.fastsite.ch",
     "font-src 'self' data:",
     "media-src 'self' blob:",
