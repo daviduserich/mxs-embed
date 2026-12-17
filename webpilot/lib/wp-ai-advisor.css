@@ -368,10 +368,17 @@
   padding: 0 12px;
 }
 
+@keyframes wpAdvPulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+  70% { box-shadow: 0 0 0 9px rgba(220, 38, 38, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+
 .wp-adv-btn-mic.is-recording {
-  background: #FEF2F2;
+  background: #FEE2E2;
   border-color: #DC2626;
   color: #B91C1C;
+  animation: wpAdvPulseRing 1300ms ease-out infinite;
 }
 
 .wp-adv-status {

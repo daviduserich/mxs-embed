@@ -766,6 +766,7 @@
       micBtn.textContent = '';
       micBtn.appendChild(createSvgIcon('mic'));
       micBtn.setAttribute('aria-label', 'Spracheingabe starten');
+      micBtn.title = 'Per Mikrofon fragen (auch Schweizerdeutsch)';
       updateControls();
     }
 
@@ -805,7 +806,8 @@
         micBtn.classList.add('is-recording');
         micBtn.textContent = '';
         micBtn.appendChild(createSvgIcon('stop'));
-        micBtn.setAttribute('aria-label', 'Aufnahme stoppen');
+        micBtn.setAttribute('aria-label', 'Fertig gesprochen? Zum Absenden klicken');
+        micBtn.title = 'Fertig gesprochen? Zum Absenden klicken';
 
         statusEl.textContent = '';
         statusEl.className = 'wp-adv-status';
@@ -820,13 +822,13 @@
           meterBars.push(bar);
         }
         var recLabel = document.createElement('span');
-        recLabel.textContent = 'Ich höre zu… 0:00';
+        recLabel.textContent = 'Ich höre zu… 0:00 – zum Absenden erneut klicken';
         statusEl.appendChild(meterEl);
         statusEl.appendChild(recLabel);
 
         state.recordClock = setInterval(function () {
           if (!state.isRecording) return;
-          recLabel.textContent = 'Ich höre zu… ' + formatElapsed(Date.now() - state.recordStartedAt);
+          recLabel.textContent = 'Ich höre zu… ' + formatElapsed(Date.now() - state.recordStartedAt) + ' – zum Absenden erneut klicken';
         }, 500);
 
         try {
@@ -881,9 +883,10 @@
             return;
           }
 
+          var autoSent = false;
           state.isSending = true;
           updateControls();
-          setStatus('Ihre Spracheingabe wird in Text umgewandelt…', false, { pulse: true });
+          setStatus('Ihre Frage wird ausgewertet…', false, { pulse: true });
 
           blobToBase64(blob).then(function (b64) {
             return ensureToken().then(function (tok) {
@@ -905,18 +908,21 @@
             return res.json().then(function (data) { return { ok: res.ok, data: data }; });
           }).then(function (out) {
             if (myGen !== state.currentGen) return;
-            if (out.ok && out.data && out.data.ok && out.data.transcript) {
-              inputEl.value = out.data.transcript;
-              autoGrowInput();
-              setStatus('Verstanden – Sie können den Text noch anpassen oder direkt auf «Fragen» klicken.', false);
+            var cleanTranscript = (out.ok && out.data && out.data.ok && out.data.transcript)
+              ? String(out.data.transcript).trim()
+              : '';
+            if (cleanTranscript) {
+              autoSent = true;
+              state.isSending = false;
+              sendQuestion(cleanTranscript);
             } else {
-              setStatus((out.data && out.data.message) || 'Spracheingabe konnte leider nicht umgewandelt werden. Bitte tippen Sie Ihre Frage kurz ein.', true);
+              setStatus('Ich konnte Sie leider nicht verstehen – bitte versuchen Sie es nochmals.', true);
             }
           }).catch(function () {
             if (myGen !== state.currentGen) return;
-            setStatus('Spracheingabe konnte nicht verarbeitet werden.', true);
+            setStatus('Ich konnte Sie leider nicht verstehen – bitte versuchen Sie es nochmals.', true);
           }).finally(function () {
-            if (myGen === state.currentGen) {
+            if (!autoSent && myGen === state.currentGen) {
               state.isSending = false;
               updateControls();
             }
