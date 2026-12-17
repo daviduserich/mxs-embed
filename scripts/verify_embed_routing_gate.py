@@ -571,6 +571,22 @@ def run_routing_audit(
                 f"Edge-Redirect-Tabellen 100 % verifiziert (0 XFO-Blocker, 0 Drift)."
             )
 
+    # FastSite KI-Berater Routing-, Perimeter- & Embed-Gate (Stufe 1A)
+    if "/api/site-assistant" not in mw_text:
+        errors.append("[AI-ADVISOR-GATE] /api/site-assistant fehlt in functions/_middleware.js!")
+    if "lowerPath === '/berater'" not in mw_text or "lowerPath.startsWith('/berater/')" not in mw_text:
+        errors.append("[AI-ADVISOR-GATE] fastsite.ch Perimeter-Sperre fuer /berater/* fehlt in functions/_middleware.js!")
+    pam_path = REPO_ROOT / "functions" / "lib" / "preview_access_map.js"
+    if pam_path.is_file():
+        pam_txt = pam_path.read_text(encoding="utf-8", errors="ignore")
+        if "site-knowledge.json" not in pam_txt:
+            errors.append("[AI-ADVISOR-GATE] 'site-knowledge.json' fehlt in BLOCKED_PREVIEW_META_FILES!")
+    embed_loader = REPO_ROOT / "webpilot" / "lib" / "wp-ai-advisor-embed.js"
+    if embed_loader.is_file():
+        el_txt = embed_loader.read_text(encoding="utf-8", errors="ignore")
+        if "setAttribute('allow', 'microphone')" not in el_txt and 'setAttribute("allow", "microphone")' not in el_txt:
+            errors.append("[AI-ADVISOR-GATE] iframe allow='microphone' fehlt in wp-ai-advisor-embed.js!")
+
     return errors
 
 

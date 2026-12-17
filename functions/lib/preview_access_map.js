@@ -23,5 +23,5 @@ export const PROTECTED_PREVIEW_FOLDERS = new Set([
 export const BLOCKED_PREVIEW_META_FILES = new Set([
   'company.json', 'config.json', 'bilder.json', 'stellen.json',
   'announcements.json', 'cockpit_log.md', 'bilder_verzeichnis.md',
-  'site.json', 'design-vibe.json', 'source_visual_dna.json', 'before.json'
+  'site.json', 'design-vibe.json', 'source_visual_dna.json', 'before.json', 'site-knowledge.json'
 ]);

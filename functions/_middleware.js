@@ -992,7 +992,7 @@ async function handleRequestCore(context) {
     url.pathname === '/api/meta-capi' ||
     url.pathname === '/api/meta-capi-gate' ||
     url.pathname === '/api/google-reviews' ||
-    (hostname !== 'fastsite.ch' && (url.pathname === '/api/fssr-config' || url.pathname === '/api/fssr-tarif'))
+    (hostname !== 'fastsite.ch' && (url.pathname === '/api/fssr-config' || url.pathname === '/api/fssr-tarif' || url.pathname === '/api/site-assistant'))
   ) {
     return context.next();
   }
@@ -1085,6 +1085,8 @@ async function handleRequestCore(context) {
       lowerPath.startsWith('/api/') ||
       lowerPath === '/fssr' ||
       lowerPath.startsWith('/fssr/') ||
+      lowerPath === '/berater' ||
+      lowerPath.startsWith('/berater/') ||
       lowerPath.startsWith('/preview-') ||
       lowerPath.startsWith('/sites/preview-') ||
       lowerPath === '/webpilot' ||
@@ -1558,6 +1560,12 @@ async function handleRequestCore(context) {
       return context.next();
     }
 
+    // FastSite KI-Berater Dual-Modus-Embed (/berater/<slug>) direkt an Pages Function delegieren
+    const lowerVorschauPath = url.pathname.toLowerCase();
+    if (lowerVorschauPath === '/berater' || lowerVorschauPath.startsWith('/berater/')) {
+      return context.next();
+    }
+
     // Direkte /preview-[slug] Aufrufe auf saubere /[slug] URL umleiten
     if (url.pathname.toLowerCase().startsWith('/preview-')) {
       const cleanPath = url.pathname.replace(/^\/preview-/i, '/');
@@ -1585,7 +1593,7 @@ async function handleRequestCore(context) {
     const DIRECT_ONLY_FOLDERS = ['zurbuchen', 'cotra', 'muster-holzbau', 'hochuli-zimmermann'];
     const DUAL_EMBED_AND_PREVIEW_FOLDERS = ['hiltbrand'];
     const match = url.pathname.match(/^\/([a-zA-Z0-9_-]+)(\/.*)?$/);
-    if (match && !['api', 'ads-review', 'fssr', 'login', 'webpilot', 'boardroom', 'brand-gallery', 'client-preview', 'partner', 'partner-jobs', 'reports', 'mxs-talent', 'images', 'css', 'js', 'fonts'].includes(match[1])) {
+    if (match && !['api', 'ads-review', 'fssr', 'berater', 'login', 'webpilot', 'boardroom', 'brand-gallery', 'client-preview', 'partner', 'partner-jobs', 'reports', 'mxs-talent', 'images', 'css', 'js', 'fonts'].includes(match[1].toLowerCase())) {
       isClientPath = true;
       activeClientSlug = match[1].toLowerCase();
       const rest = match[2];

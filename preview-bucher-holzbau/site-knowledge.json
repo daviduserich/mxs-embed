@@ -1,0 +1,103 @@
+{
+  "slug": "bucher-holzbau",
+  "display_name": "Bucher Holzbau & Dach AG",
+  "subtitle": "Zimmerei, Elementbau & Dachsanierung im Aargau",
+  "is_demo": true,
+  "preview_safe_mode": true,
+  "region": "Zofingen & Region Aargau / Mittelland (Umkreis 35 km)",
+  "address": "Werkhofstrasse 14, 4800 Zofingen (Musterbetrieb)",
+  "brand": {
+    "primary": "#9A4A1C",
+    "dark": "#1E2228",
+    "canvas": "#FAFAF8"
+  },
+  "allowed_embed_origins": [
+    "https://fastsite.ch",
+    "https://vorschau.fastsite.ch",
+    "https://vorschau.magnet-xs.ch"
+  ],
+  "welcome_text": "Grüezi! Ich bin der digitale Fachberater der Bucher Holzbau & Dach AG. Stellen Sie mir Ihre Frage zu Dachsanierung, Aufstockung, Holzbau oder Fördergeldern – gern auch per Mikrofon auf Schweizerdeutsch.",
+  "starter_chips": [
+    "Was kostet eine Dachsanierung im Aargau?",
+    "Wie läuft eine Holz-Aufstockung ab?",
+    "Wer ist zuständig für Photovoltaik & Indach?",
+    "Welche Fördergelder gibt es für Wärmedämmung?"
+  ],
+  "team": [
+    {
+      "name": "Thomas Bucher",
+      "role": "Geschäftsführer & eidg. dipl. Holzbau-Meister",
+      "specialty": "Gesamtprojekte, Aufstockungen, Umbauten & Erstberatung vor Ort",
+      "phone": "+41 62 000 01 10 (Muster)",
+      "email": "beratung@bucher-holzbau-muster.ch"
+    },
+    {
+      "name": "Sandra Meier",
+      "role": "Projektleiterin Dach & Gebäudehülle EFZ",
+      "specialty": "Dachsanierungen, Wärmedämmung, Lukarnen, Indach-Photovoltaik & Fördergelder",
+      "phone": "+41 62 000 01 20 (Muster)",
+      "email": "dach@bucher-holzbau-muster.ch"
+    },
+    {
+      "name": "Reto Keller",
+      "role": "Werkstattleiter Elementbau & Fassaden",
+      "specialty": "Holzfassaden, Carports, Terrassen, Akustikdecken & Elementbau",
+      "phone": "+41 62 000 01 30 (Muster)",
+      "email": "werkstatt@bucher-holzbau-muster.ch"
+    }
+  ],
+  "services": [
+    {
+      "id": "dachsanierung",
+      "title": "Dachsanierung & Wärmedämmung",
+      "summary": "Komplettsanierung von Steil- und Flachdächern nach SIA-Norm mit Holzfaser-Dämmung, neuen Ziegeln oder Indach-Solar. Typischer Richtwert für ein Einfamilienhaus: CHF 35'000.– bis CHF 65'000.– je nach Fläche, Dämmstärke und Lukarnen.",
+      "link": "/bucher-holzbau/leistungen.html#dachsanierung"
+    },
+    {
+      "id": "aufstockung",
+      "title": "Aufstockung & Anbau in Holz-Elementbau",
+      "summary": "Vorfabrizierte Holzelemente aus der eigenen Werkstatt in Zofingen. Kurze Bauzeit vor Ort (oft 3 bis 5 Tage bis regendicht), hohe Wohnqualität und geringes Eigengewicht für bestehende Fundamente.",
+      "link": "/bucher-holzbau/leistungen.html#aufstockung"
+    },
+    {
+      "id": "indach-solar",
+      "title": "Indach-Photovoltaik & Gebäudehülle",
+      "summary": "Dach und Solar aus einer Hand: regensichere Indach-Systeme ohne doppelte Ziegelkosten, abgestimmt mit lokalen Elektro-Partnern im Aargau.",
+      "link": "/bucher-holzbau/leistungen.html#indach-solar"
+    },
+    {
+      "id": "fassade-innenausbau",
+      "title": "Holzfassaden, Lukarnen & Innenausbau",
+      "summary": "Hinterlüftete Schweizer Weisstannen- und Lärchenfassaden, Dachfenster, Lukarnen sowie Akustikdecken und Dachstock-Ausbauten.",
+      "link": "/bucher-holzbau/leistungen.html#fassade"
+    }
+  ],
+  "references": [
+    {
+      "title": "Dachsanierung & Indach-PV Einfamilienhaus Oftringen",
+      "detail": "185 m2 Steildach, 220 mm Holzfaser-Dämmung, 14 kWp Indach-Anlage, Bauzeit 3 Wochen.",
+      "link": "/bucher-holzbau/leistungen.html#referenzen"
+    },
+    {
+      "title": "Holz-Aufstockung Zweifamilienhaus Zofingen",
+      "detail": "Zusätzliche 110 m2 Wohnfläche in Elementbauweise, innert 4 Tagen regendicht aufgerichtet.",
+      "link": "/bucher-holzbau/leistungen.html#referenzen"
+    },
+    {
+      "title": "Lärchenfassade & Lukarne Bauernhaus Rothrist",
+      "detail": "Denkmalgerechte Erneuerung mit Schweizer Lärche und zwei neuen Lukarnen.",
+      "link": "/bucher-holzbau/leistungen.html#referenzen"
+    }
+  ],
+  "facts": [
+    "Familienbetrieb (Musterbetrieb) mit 18 Mitarbeitenden, davon 3 Lernende EFZ.",
+    "Fördergelder im Kanton Aargau (Das Gebäudeprogramm): Bei einer energetischen Dachsanierung (U-Wert <= 0.20 W/m2K) sind Beiträge ab ca. CHF 40.– bis CHF 60.– pro m2 möglich; wir unterstützen beim Gesuch.",
+    "Erstbesichtigung vor Ort in der Region Zofingen, Aarau, Olten und Lenzburg kostenlos und unverbindlich.",
+    "Offerten werden nach Vor-Ort-Termin innert 5 bis 7 Arbeitstagen transparent ausgearbeitet.",
+    "24h-Pikett bei Sturmschäden am Dach für Stammkunden in der Region."
+  ],
+  "links": [
+    { "label": "Leistungen & Referenzen", "url": "/bucher-holzbau/leistungen.html" },
+    { "label": "Kontakt & Beratungstermin", "url": "/bucher-holzbau/kontakt.html" }
+  ]
+}
