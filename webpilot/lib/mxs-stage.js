@@ -212,6 +212,7 @@
           if (switcher.parentNode) {
             switcher.parentNode.removeChild(switcher);
           }
+          root.classList.remove('mxs-stage--has-switcher');
           state.switcher = null;
           state.modeButtons = [];
           try {
@@ -224,6 +225,7 @@
       );
       switcher.appendChild(closeBtn);
       root.appendChild(switcher);
+      root.classList.add('mxs-stage--has-switcher');
 
       state.switcher = switcher;
       state.modeButtons = modeButtons;
@@ -690,6 +692,7 @@
       }
     }
     if (urlSyncOwner === root) urlSyncOwner = null;
+    root.classList.remove('mxs-stage--has-switcher');
     root.removeAttribute('data-mxs-active-mode');
     delete root._mxsStage;
   }

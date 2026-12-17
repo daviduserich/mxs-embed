@@ -1781,6 +1781,29 @@
       .wp-stoerer-line3 { font-size: 0.76rem; }
     }
   </style>
+  <link rel="stylesheet" href="/webpilot/lib/mxs-stage.css">
+  <style>
+    .hero-left,
+    .hero-right {
+      min-width: 0;
+    }
+    .hero-right .mxs-stage {
+      height: 100%;
+      min-height: 460px;
+    }
+    @media (max-width: 1023px) {
+      .hero-right .mxs-stage {
+        height: auto;
+        aspect-ratio: 16 / 10;
+        min-height: 260px;
+      }
+    }
+    @media (max-width: 520px) {
+      .hero-h1 {
+        font-size: clamp(2.25rem, 11vw, 3rem);
+      }
+    }
+  </style>
 </head>
 <body>
   <a class="wp-skip-link" href="#main-content">Direkt zum Inhalt</a>
@@ -1830,15 +1853,34 @@
             </div>
           </div>
           <div class="hero-right">
-            <div class="hero-gallery-stack">
-              <div class="photo-frame">
-                <img src="images/hero-aerial-1.jpg" alt="Solaranlage Einfamilienhaus im Aargau" data-slot="hero_img_1" width="1500" height="844" fetchpriority="high" decoding="async">
-              </div>
-              <div class="photo-frame">
-                <img src="images/hero-aerial-2.jpg" alt="Photovoltaik Dachanlage Region Baden" data-slot="hero_img_2" width="1200" height="675" loading="lazy" decoding="async">
-              </div>
-              <div class="photo-frame">
-                <img src="images/hero-aerial-3.jpg" alt="JOMA Solar Referenzanlage aus der Vogelperspektive" data-slot="hero_img_3" width="1600" height="900" loading="lazy" decoding="async">
+            <div class="mxs-stage" id="jomaHeroStage" data-mxs-stage="marquee" data-mxs-switcher="false" data-mxs-interval="5000" data-mxs-pause-hover="true" data-mxs-direction="left" data-wp-gallery="joma-hero-stage" aria-label="Referenzanlagen der JOMA Solar GmbH">
+              <div class="mxs-stage__viewport">
+                <div class="mxs-stage__track">
+                  <figure class="mxs-stage__slide">
+                    <img src="images/hero-aerial-1.jpg" alt="Solaranlage Einfamilienhaus und Gewerbe in Wettingen" data-slot="hero_img_1" width="1500" height="844" fetchpriority="high" decoding="async">
+                    <figcaption class="mxs-stage__caption">Wettingen · Einfamilienhaus &amp; Gewerbe</figcaption>
+                  </figure>
+                  <figure class="mxs-stage__slide">
+                    <img src="images/ref-wettingen-indach.jpg" alt="Indach-Solaranlage in Wettingen" data-slot="hero_img_2" width="1200" height="675" loading="lazy" decoding="async">
+                    <figcaption class="mxs-stage__caption">Wettingen · Indach-Solaranlage</figcaption>
+                  </figure>
+                  <figure class="mxs-stage__slide">
+                    <img src="images/ref-fislisbach-24kwp.jpg" alt="24 kWp Dachanlage in Fislisbach" data-slot="hero_img_3" width="1400" height="788" loading="lazy" decoding="async">
+                    <figcaption class="mxs-stage__caption">Fislisbach · 24 kWp Dachanlage</figcaption>
+                  </figure>
+                  <figure class="mxs-stage__slide">
+                    <img src="images/ref-riniken-18kwp.jpg" alt="18 kWp Eigenheim-Solaranlage in Riniken" data-slot="hero_img_4" width="1400" height="788" loading="lazy" decoding="async">
+                    <figcaption class="mxs-stage__caption">Riniken · 18 kWp Eigenheim</figcaption>
+                  </figure>
+                  <figure class="mxs-stage__slide">
+                    <img src="images/ref-ruetihof-55kwp.jpg" alt="55 kWp Gewerbeanlage in Rütihof" data-slot="hero_img_5" width="1400" height="788" loading="lazy" decoding="async">
+                    <figcaption class="mxs-stage__caption">Rütihof · 55 kWp Gewerbeanlage</figcaption>
+                  </figure>
+                  <figure class="mxs-stage__slide">
+                    <img src="images/hero-aerial-3.jpg" alt="All-Black Indach-Solaranlage in der Region Baden" data-slot="hero_img_6" width="1600" height="900" loading="lazy" decoding="async">
+                    <figcaption class="mxs-stage__caption">Region Baden · All-Black Indach</figcaption>
+                  </figure>
+                </div>
               </div>
             </div>
           </div>
@@ -2366,5 +2408,6 @@
   }
 })();
 </script>
+  <script defer src="/webpilot/lib/mxs-stage.js"></script>
 </body>
 </html>
