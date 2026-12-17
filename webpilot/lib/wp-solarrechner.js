@@ -61,6 +61,7 @@
     { rate: 0.02, label: "Realistisch (+2 %/J.)" },
     { rate: 0.04, label: "Preissprung (+4 %/J.)" }
   ];
+  var TIMELINES = ["Bald (0\u20133 Mt.)", "In 3\u201312 Monaten", "Erst informieren"];
 
   var CANTON_NAMES = {
     AG: "Aargau",
@@ -141,6 +142,17 @@
     var v = Number(chf);
     if (!Number.isFinite(v)) v = 0;
     return (v * 100).toFixed(2);
+  }
+
+  function fmtRp1(chf) {
+    var v = Number(chf);
+    if (!Number.isFinite(v)) v = 0;
+    return (v * 100).toFixed(1);
+  }
+
+  function extractSwissPlz(text) {
+    var m = String(text || "").match(/\b([1-9]\d{3})\b/);
+    return m ? m[1] : "";
   }
 
   function round100(v) {
@@ -345,9 +357,11 @@
     var szenario = clamp(st.szenario !== undefined ? st.szenario : 0.02, 0, 0.08, 0.02);
     var cumSeries = [-netto];
     var cum = -netto;
+    var prod20 = 0;
     var breakEvenYear = null;
     for (var j = 0; j < CONST.jahre; j++) {
       var degFactor = Math.pow(1 - CONST.degradation, j);
+      prod20 += produktion * degFactor;
       var priceFactor = Math.pow(1 + szenario, j);
       var yearCf = (eigen * degFactor * strompreis * priceFactor + einsp * degFactor * cfg.ruecklief_chf) - betrieb;
       if (j === 14) yearCf -= CONST.wrErsatz;
@@ -361,6 +375,15 @@
     }
     var vorteil20 = cum;
     var amort = breakEvenYear !== null ? breakEvenYear : (nettoJahr > 0 ? netto / nettoJahr : null);
+    var pvNetto = Math.max(0, invPv - foerderPv);
+    var solarPreisChf = prod20 > 0 ? (pvNetto + CONST.jahre * betrieb + CONST.wrErsatz) / prod20 : 0;
+    var ratio = verbrauch > 0 ? produktion / verbrauch : 1;
+    var autBase = 0.38 * (1 - Math.exp(-1.15 * ratio));
+    var autSpBoost = st.speicher
+      ? 0.32 * (1 - Math.exp(-0.22 * speicherKwh)) * (1 - Math.exp(-0.9 * ratio))
+      : 0;
+    var autExtra = (st.wallbox ? 0.03 : 0) + (st.wp ? 0.02 : 0);
+    var autarkie = Math.min(0.85, Math.max(0.05, autBase + autSpBoost + autExtra));
 
     return {
       kwp: kwp,
@@ -376,6 +399,8 @@
       foerderPv: foerderPv,
       foerderWp: foerderWp,
       netto: netto,
+      solarPreisChf: solarPreisChf,
+      autarkie: autarkie,
       evq: evq,
       eigen: eigen,
       einsp: einsp,
@@ -446,6 +471,7 @@
       name: "",
       email: "",
       phone: "",
+      zeitrahmen: "",
       message: "",
       honeypot: "",
       submitting: false,
@@ -483,6 +509,7 @@
         state.name.trim(),
         state.email.trim().toLowerCase(),
         state.phone.trim(),
+        state.zeitrahmen,
         state.message.trim()
       ]);
     }
@@ -1256,8 +1283,55 @@
       }
       investSec.appendChild(makeLine("Nettoinvestition Mittelwert", "CHF " + fmtInt(r.netto), "fssr-line-sum"));
 
+      var resTaxBand = getCantonTaxBand(state.tarifInfo && state.tarifInfo.canton);
+      var resTaxLow = round100(r.netto * resTaxBand.low);
+      var resTaxHigh = round100(r.netto * resTaxBand.high);
+      var resEffLow = Math.max(0, round100(r.netto - resTaxHigh));
+      var taxHint = el(
+        "div",
+        "fssr-hint fssr-num",
+        (resTaxBand.name ? "Steuerabzug Kanton " + resTaxBand.name : "Steuerabzug Schweiz") +
+          " (Richtspanne " +
+          resTaxBand.label +
+          "): ca. \u2212 CHF " +
+          fmtInt(resTaxLow) +
+          " bis " +
+          fmtInt(resTaxHigh) +
+          " · effektiv ab ca. CHF " +
+          fmtInt(resEffLow)
+      );
+      taxHint.id = "fssr-tax-hint";
+      taxHint.style.marginTop = "6px";
+      investSec.appendChild(taxHint);
+
+      var plz = extractSwissPlz(state.adresse);
+      var efLink = el(
+        "a",
+        "fssr-btn-link",
+        plz
+          ? "Kantonale & Gemeinde-Förderung für PLZ " + plz + " auf energiefranken.ch prüfen"
+          : "Kantonale & Gemeinde-Förderung auf energiefranken.ch prüfen"
+      );
+      efLink.id = "fssr-ef-link";
+      efLink.href = plz
+        ? "https://www.energiefranken.ch/de/" + plz + "/building/personal"
+        : "https://www.energiefranken.ch/";
+      efLink.target = "_blank";
+      efLink.rel = "noopener noreferrer";
+      efLink.style.display = "inline-block";
+      efLink.style.marginTop = "4px";
+      investSec.appendChild(efLink);
+
       while (yieldSec.firstChild) yieldSec.removeChild(yieldSec.firstChild);
       yieldSec.appendChild(el("h4", "fssr-table-title", "Wirtschaftlichkeit"));
+      yieldSec.appendChild(
+        makeLine(
+          "Ihr Solarstrom vs. Netzstrom",
+          "ca. " + fmtRp1(r.solarPreisChf) + " Rp. statt " + fmtRp1(r.strompreis) + " Rp./kWh",
+          "fssr-line-good"
+        )
+      );
+      yieldSec.appendChild(makeLine("Unabhängigkeit vom Stromnetz", Math.round(r.autarkie * 100) + " % Autarkiegrad"));
       yieldSec.appendChild(makeLine("Eigenverbrauch", Math.round(r.evq * 100) + " % · " + fmtInt(r.eigen) + " kWh"));
       yieldSec.appendChild(makeLine("Ersparnis Strombezug", "CHF " + fmtInt(r.ersparnisEigen) + " / Jahr"));
       yieldSec.appendChild(makeLine("Einspeisevergütung", "CHF " + fmtInt(r.verguetungEinsp) + " / Jahr"));
@@ -1271,6 +1345,7 @@
         ["Spezifischer Jahresertrag", fmtInt(r.spezErtrag) + " kWh/kWp"],
         ["Eigenverbrauch ohne / mit Speicher", "30 % / 60 %"],
         ["Betrieb & Versicherung", fmtInt(CONST.betriebProKwp) + " CHF/kWp/Jahr"],
+        ["Solarstromkosten (20 J. inkl. Unterhalt)", "ca. " + fmtRp1(r.solarPreisChf) + " Rp./kWh"],
         ["Modul-Degradation / WR-Ersatz", "0.5 %/Jahr · CHF 2'000"],
         ["Betrachtungszeitraum", "20 Jahre"]
       ];
@@ -1453,7 +1528,7 @@
         {
           id: "speicher",
           q: "Lohnt sich ein Speicher bei meinen " + fmtDec1(r.kwp) + " kWp?",
-          a: "Ein " + state.speicherKwh + "-kWh-Speicher kostet rund CHF " + fmtInt(spExtraInv) + " zusätzlich und steigert Ihren Eigenverbrauch auf ca. " + Math.round(rWithSp.evq * 100) + " %. Das bringt rund CHF " + fmtInt(spExtraJahr) + " zusätzliche Ersparnis pro Jahr (rechnerische Speicher-Amortisation ca. " + spAmort + ")."
+          a: "Ein " + state.speicherKwh + "-kWh-Speicher kostet rund CHF " + fmtInt(spExtraInv) + " zusätzlich, steigert Ihren Eigenverbrauch auf ca. " + Math.round(rWithSp.evq * 100) + " % und Ihre Unabhängigkeit vom Stromnetz von ca. " + Math.round(rNoSp.autarkie * 100) + " % auf ca. " + Math.round(rWithSp.autarkie * 100) + " %. Das bringt rund CHF " + fmtInt(spExtraJahr) + " zusätzliche Ersparnis pro Jahr (rechnerische Speicher-Amortisation ca. " + spAmort + ")."
         },
         {
           id: "steuern",
@@ -1482,6 +1557,11 @@
           id: "verguetung",
           q: "Was, wenn " + operatorName + " die Vergütung senkt?",
           a: "Sinkt die Rückspeisevergütung um 2 Rp./kWh, reduziert sich Ihr Jahresertrag bei " + fmtInt(r.einsp) + " kWh Einspeisung um lediglich CHF " + fmtInt(dropImpact) + " pro Jahr. Ihr hoher Eigenverbrauch (" + Math.round(r.evq * 100) + " %) schützt die Rendite, da selbst genutzter Strom den deutlich höheren Bezugstarif von " + fmtRp(r.strompreis) + " Rp./kWh ersetzt."
+        },
+        {
+          id: "leg",
+          q: "Kann ich überschüssigen Strom mit Nachbarn teilen (LEG / vZEV)?",
+          a: "Ja. Mit dem neuen Schweizer Stromgesetz können Sie Ihre rund " + fmtInt(r.einsp) + " kWh Überschuss-Strom pro Jahr in einem virtuellen Zusammenschluss (vZEV) mit Nachbargrundstücken oder in einer Lokalen Elektrizitätsgemeinschaft (LEG, 40 % Rabatt auf die Netznutzung innerhalb der Gemeinde) teilen und so oft mehr erlösen als über die reguläre Rückliefervergütung. Wichtig bei Fördergeldern: Kantonale und kommunale Beiträge (siehe energiefranken.ch) immer vor Baubeginn beantragen."
         },
         {
           id: "offerte",
@@ -1568,6 +1648,36 @@
       var inpName = addField("fssr-f-name", "Vor- und Nachname *", "text", state.name, "Max Muster", true, false);
       var inpMail = addField("fssr-f-email", "E-Mail *", "email", state.email, "name@beispiel.ch", true, false);
       var inpPhone = addField("fssr-f-phone", "Telefon", "tel", state.phone, "079 000 00 00", false, true);
+
+      var tlWrap = el("div", "fssr-form-full");
+      tlWrap.appendChild(el("div", "fssr-label", "Wann planen Sie das Projekt? (optional)"));
+      var tlBar = el("div", "fssr-scenario-bar");
+      tlBar.id = "fssr-timeline-bar";
+      tlBar.style.marginTop = "4px";
+      tlBar.style.marginBottom = "0";
+      var tlBtns = [];
+      for (var ti = 0; ti < TIMELINES.length; ti++) {
+        (function (tLabel) {
+          var active = state.zeitrahmen === tLabel;
+          var tb = el("button", "fssr-scenario-btn" + (active ? " is-active" : ""), tLabel);
+          tb.type = "button";
+          tb.setAttribute("aria-pressed", active ? "true" : "false");
+          tb.addEventListener("click", function () {
+            state.zeitrahmen = state.zeitrahmen === tLabel ? "" : tLabel;
+            for (var bi = 0; bi < tlBtns.length; bi++) {
+              var isOn = state.zeitrahmen === tlBtns[bi].label;
+              tlBtns[bi].btn.classList.toggle("is-active", isOn);
+              tlBtns[bi].btn.setAttribute("aria-pressed", isOn ? "true" : "false");
+            }
+            markFactChanged();
+          });
+          tlBtns.push({ label: tLabel, btn: tb });
+          tlBar.appendChild(tb);
+        })(TIMELINES[ti]);
+      }
+      tlWrap.appendChild(tlBar);
+      fGrid.appendChild(tlWrap);
+
       var inpMsg = addField("fssr-f-message", "Bemerkung / Wunschtermin", "textarea", state.message, "z. B. Dachsanierung geplant im Herbst", false, true);
 
       // Honeypot
@@ -1664,6 +1774,10 @@
       }).map(function (a) {
         return a.title;
       });
+      var userMsg = state.message.trim();
+      var finalMsg = state.zeitrahmen
+        ? "[Zeitrahmen: " + state.zeitrahmen + "]" + (userMsg ? " " + userMsg : "")
+        : userMsg;
 
       var payload = {
         client_slug: state.slug,
@@ -1678,7 +1792,7 @@
         email: state.email.trim(),
         phone: state.phone.trim(),
         street: state.adresse.trim(),
-        message: state.message.trim().slice(0, 2000),
+        message: finalMsg.slice(0, 2000),
         fssr_input: {
           adresse: state.adresse.trim(),
           lat: state.lat,
@@ -1702,10 +1816,12 @@
           tarif_versorger: state.tarifInfo.operator || "",
           tarif_gemeinde: state.tarifInfo.municipality || "",
           tarif_jahr: state.tarifInfo.year || null,
-          multiple_operators: Boolean(state.tarifInfo.multiple_operators)
+          multiple_operators: Boolean(state.tarifInfo.multiple_operators),
+          zeitrahmen: state.zeitrahmen
         },
         extra_fields: {
           idempotency_key: state.idempotencyKey,
+          zeitrahmen: state.zeitrahmen,
           attribution: collectAttribution()
         }
       };
