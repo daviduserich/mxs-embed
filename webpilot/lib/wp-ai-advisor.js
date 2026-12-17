@@ -160,7 +160,10 @@
       mediaStream: null,
       recordChunks: [],
       recordTimer: null,
-      recordStartedAt: 0
+      recordClock: null,
+      recordStartedAt: 0,
+      audioCtx: null,
+      meterRaf: null
     };
 
     // Restore sessionStorage history
@@ -227,9 +230,9 @@
     formEl.className = 'wp-adv-form';
     formEl.setAttribute('novalidate', 'novalidate');
 
-    var inputEl = document.createElement('input');
-    inputEl.type = 'text';
-    inputEl.className = 'wp-adv-input';
+    var inputEl = document.createElement('textarea');
+    inputEl.rows = 1;
+    inputEl.className = 'wp-adv-textarea';
     inputEl.maxLength = MAX_TEXT_CHARS;
     inputEl.placeholder = 'Ihre Frage schreiben oder per Mikrofon sprechen...';
     inputEl.setAttribute('aria-label', 'Ihre Frage an den KI-Berater');
@@ -278,9 +281,34 @@
       }
     }
 
-    function setStatus(text, isError) {
-      statusEl.textContent = text || '';
+    function autoGrowInput() {
+      inputEl.style.height = 'auto';
+      var nextH = Math.min(140, Math.max(44, inputEl.scrollHeight));
+      inputEl.style.height = nextH + 'px';
+      notifyResize();
+    }
+
+    function formatElapsed(ms) {
+      var secs = Math.max(0, Math.floor(ms / 1000));
+      var mins = Math.floor(secs / 60);
+      var rem = secs % 60;
+      return mins + ':' + (rem < 10 ? '0' + rem : String(rem));
+    }
+
+    function setStatus(text, isError, opts) {
+      statusEl.textContent = '';
       statusEl.className = isError ? 'wp-adv-status is-error' : 'wp-adv-status';
+      if (text) {
+        if (opts && opts.pulse) {
+          var dot = document.createElement('span');
+          dot.className = 'wp-adv-pulse-dot';
+          dot.setAttribute('aria-hidden', 'true');
+          statusEl.appendChild(dot);
+        }
+        var span = document.createElement('span');
+        span.textContent = text;
+        statusEl.appendChild(span);
+      }
       notifyResize();
     }
 
@@ -610,6 +638,7 @@
       state.messages.push({ role: 'user', text: text });
       saveHistory();
       inputEl.value = '';
+      autoGrowInput();
       renderMessages();
       updateControls();
       setStatus('Fachberater prüft die Wissensbasis...', false);
@@ -673,6 +702,20 @@
         clearTimeout(state.recordTimer);
         state.recordTimer = null;
       }
+      if (state.recordClock) {
+        clearInterval(state.recordClock);
+        state.recordClock = null;
+      }
+      if (state.meterRaf) {
+        cancelAnimationFrame(state.meterRaf);
+        state.meterRaf = null;
+      }
+      if (state.audioCtx) {
+        try {
+          state.audioCtx.close().catch(function () {});
+        } catch (e) {}
+        state.audioCtx = null;
+      }
       if (state.mediaStream) {
         try {
           var tracks = state.mediaStream.getTracks();
@@ -727,8 +770,58 @@
         micBtn.textContent = '';
         micBtn.appendChild(createSvgIcon('stop'));
         micBtn.setAttribute('aria-label', 'Aufnahme stoppen');
-        setStatus('Aufnahme läuft (max. 45 Sek.) – sprechen Sie gern Schweizerdeutsch...', false);
+
+        statusEl.textContent = '';
+        statusEl.className = 'wp-adv-status';
+        var meterEl = document.createElement('span');
+        meterEl.className = 'wp-adv-meter';
+        meterEl.setAttribute('aria-hidden', 'true');
+        var meterBars = [];
+        for (var mb = 0; mb < 6; mb += 1) {
+          var bar = document.createElement('span');
+          bar.className = 'wp-adv-meter-bar';
+          meterEl.appendChild(bar);
+          meterBars.push(bar);
+        }
+        var recLabel = document.createElement('span');
+        recLabel.textContent = 'Ich höre zu… 0:00';
+        statusEl.appendChild(meterEl);
+        statusEl.appendChild(recLabel);
+
+        state.recordClock = setInterval(function () {
+          if (!state.isRecording) return;
+          recLabel.textContent = 'Ich höre zu… ' + formatElapsed(Date.now() - state.recordStartedAt);
+        }, 500);
+
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            var ctx = new AudioCtx();
+            state.audioCtx = ctx;
+            var src = ctx.createMediaStreamSource(stream);
+            var analyser = ctx.createAnalyser();
+            analyser.fftSize = 64;
+            src.connect(analyser);
+            var freqData = new Uint8Array(analyser.frequencyBinCount);
+            var tickMeter = function () {
+              if (!state.isRecording) return;
+              analyser.getByteFrequencyData(freqData);
+              for (var b = 0; b < meterBars.length; b += 1) {
+                var val = freqData[b * 2 + 1] || 0;
+                var hPx = Math.max(4, Math.min(18, Math.round(4 + (val / 255) * 14)));
+                meterBars[b].style.height = hPx + 'px';
+              }
+              state.meterRaf = requestAnimationFrame(tickMeter);
+            };
+            state.meterRaf = requestAnimationFrame(tickMeter);
+          } else {
+            meterEl.classList.add('is-fallback');
+          }
+        } catch (e) {
+          meterEl.classList.add('is-fallback');
+        }
         updateControls();
+        notifyResize();
 
         recorder.ondataavailable = function (ev) {
           if (ev.data && ev.data.size > 0) {
@@ -754,7 +847,7 @@
 
           state.isSending = true;
           updateControls();
-          setStatus('Spracheingabe wird transkribiert...', false);
+          setStatus('Ihre Spracheingabe wird in Text umgewandelt…', false, { pulse: true });
 
           blobToBase64(blob).then(function (b64) {
             return ensureToken().then(function (tok) {
@@ -778,9 +871,10 @@
             if (myGen !== state.currentGen) return;
             if (out.ok && out.data && out.data.ok && out.data.transcript) {
               inputEl.value = out.data.transcript;
-              setStatus('Transkribiert – Sie können den Text noch anpassen oder direkt auf «Fragen» klicken.', false);
+              autoGrowInput();
+              setStatus('Verstanden – Sie können den Text noch anpassen oder direkt auf «Fragen» klicken.', false);
             } else {
-              setStatus((out.data && out.data.message) || 'Transkription fehlgeschlagen. Bitte tippen Sie Ihre Frage kurz ein.', true);
+              setStatus((out.data && out.data.message) || 'Spracheingabe konnte leider nicht umgewandelt werden. Bitte tippen Sie Ihre Frage kurz ein.', true);
             }
           }).catch(function () {
             if (myGen !== state.currentGen) return;
@@ -805,7 +899,18 @@
       });
     }
 
-    inputEl.addEventListener('input', updateControls);
+    inputEl.addEventListener('input', function () {
+      autoGrowInput();
+      updateControls();
+    });
+    inputEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' && !ev.shiftKey) {
+        ev.preventDefault();
+        if (!sendBtn.disabled) {
+          sendQuestion(inputEl.value);
+        }
+      }
+    });
     micBtn.addEventListener('click', startOrStopRecording);
     formEl.addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -825,6 +930,7 @@
       state.leadSent = false;
       safeSessionRemove(storageKey);
       inputEl.value = '';
+      autoGrowInput();
       setStatus('', false);
       renderMessages();
       updateControls();

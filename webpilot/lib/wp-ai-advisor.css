@@ -310,7 +310,7 @@
 
 .wp-adv-form {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 8px;
   padding: 14px 20px;
   border-top: 1px solid var(--adv-border);
@@ -407,4 +407,81 @@
   .wp-adv-btn-primary {
     padding: 0 12px;
   }
+}
+
+
+.wp-adv-textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 140px;
+  padding: 10px 12px;
+  border: 1px solid var(--adv-border);
+  border-radius: 8px;
+  background: var(--adv-surface);
+  color: var(--adv-dark);
+  font-size: 15px;
+  line-height: 1.45;
+  font-family: inherit;
+  resize: none;
+  overflow-y: auto;
+}
+
+.wp-adv-textarea:focus-visible {
+  outline: 2px solid var(--adv-accent);
+  outline-offset: 2px;
+}
+
+.wp-adv-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wp-adv-meter {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
+  padding: 0 2px;
+}
+
+.wp-adv-meter-bar {
+  width: 3px;
+  height: 5px;
+  border-radius: 2px;
+  background: #DC2626;
+  transition: height 70ms linear;
+}
+
+@keyframes wpAdvPulse {
+  0%, 100% { opacity: 0.35; transform: scaleY(0.6); }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+
+.wp-adv-meter.is-fallback .wp-adv-meter-bar {
+  height: 14px;
+  animation: wpAdvPulse 900ms ease-in-out infinite;
+}
+
+.wp-adv-meter.is-fallback .wp-adv-meter-bar:nth-child(2) { animation-delay: 120ms; }
+.wp-adv-meter.is-fallback .wp-adv-meter-bar:nth-child(3) { animation-delay: 240ms; }
+.wp-adv-meter.is-fallback .wp-adv-meter-bar:nth-child(4) { animation-delay: 360ms; }
+.wp-adv-meter.is-fallback .wp-adv-meter-bar:nth-child(5) { animation-delay: 480ms; }
+.wp-adv-meter.is-fallback .wp-adv-meter-bar:nth-child(6) { animation-delay: 600ms; }
+
+@keyframes wpAdvDotPulse {
+  0%, 100% { opacity: 0.3; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+.wp-adv-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--adv-accent);
+  display: inline-block;
+  flex-shrink: 0;
+  animation: wpAdvDotPulse 1100ms ease-in-out infinite;
 }
