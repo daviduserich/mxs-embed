@@ -330,15 +330,28 @@
       var box = document.createElement('div');
       box.className = 'wp-adv-lead-box';
 
+      var leadHead = document.createElement('div');
+      leadHead.className = 'wp-adv-lead-head';
       var h = document.createElement('h4');
       h.className = 'wp-adv-lead-title';
       h.textContent = 'Kurzen Rückruf anfragen';
+      var closeLeadBtn = document.createElement('button');
+      closeLeadBtn.type = 'button';
+      closeLeadBtn.className = 'wp-adv-lead-close';
+      closeLeadBtn.textContent = 'Weiterfragen';
+      closeLeadBtn.addEventListener('click', function () {
+        state.showLeadBox = false;
+        renderLeadBox();
+        try { inputEl.focus(); } catch (e) {}
+      });
+      leadHead.appendChild(h);
+      leadHead.appendChild(closeLeadBtn);
 
       var p = document.createElement('p');
       p.className = 'wp-adv-lead-desc';
       p.textContent = 'Hinterlassen Sie kurz Ihren Namen und Ihre Telefonnummer oder E-Mail. Wir senden Ihre bisherigen Gesprächspunkte direkt mit, damit Sie nichts doppelt erklären müssen.';
 
-      box.appendChild(h);
+      box.appendChild(leadHead);
       box.appendChild(p);
 
       if (state.leadSent) {
@@ -590,7 +603,12 @@
         chipsEl.style.display = 'none';
       }
 
+      var hasModelReply = state.messages.some(function (m) { return m.role === 'model'; });
+      inputEl.placeholder = hasModelReply
+        ? 'Nachfrage stellen oder per Mikrofon sprechen…'
+        : 'Ihre Frage schreiben oder per Mikrofon sprechen...';
       renderLeadBox();
+      messagesEl.scrollTop = messagesEl.scrollHeight;
       notifyResize();
     }
 
@@ -675,7 +693,8 @@
               links: out.data.links || []
             }
           });
-          if (out.data.handoff_trigger) {
+          var userMsgCount = state.messages.filter(function (m) { return m.role === 'user'; }).length;
+          if (out.data.handoff_trigger && userMsgCount >= 2) {
             state.showLeadBox = true;
           }
           saveHistory();

@@ -115,6 +115,10 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  max-height: 460px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  padding-right: 4px;
 }
 
 .wp-adv-msg {
@@ -484,4 +488,34 @@
   display: inline-block;
   flex-shrink: 0;
   animation: wpAdvDotPulse 1100ms ease-in-out infinite;
+}
+
+
+.wp-adv-lead-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wp-adv-lead-close {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--adv-border);
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--adv-dark);
+  cursor: pointer;
+}
+
+.wp-adv-lead-close:hover {
+  background: var(--adv-stone);
+}
+
+@media (max-width: 640px) {
+  .wp-adv-messages {
+    max-height: 420px;
+  }
 }
