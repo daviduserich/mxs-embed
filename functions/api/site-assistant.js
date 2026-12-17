@@ -590,7 +590,8 @@ async function handleSiteAssistantRequest(context) {
         ],
         generationConfig: {
           temperature: 0.1,
-          maxOutputTokens: 300
+          maxOutputTokens: 400,
+          thinkingConfig: { thinkingBudget: 0 }
         }
       }
     });
@@ -634,8 +635,9 @@ async function handleSiteAssistantRequest(context) {
         contents,
         generationConfig: {
           temperature: 0.2,
-          maxOutputTokens: 700,
-          responseMimeType: 'application/json'
+          maxOutputTokens: 1200,
+          responseMimeType: 'application/json',
+          thinkingConfig: { thinkingBudget: 0 }
         }
       }
     });
