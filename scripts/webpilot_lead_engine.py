@@ -1445,7 +1445,7 @@ def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_
                 html_body=html_b,
                 text_body=text_b,
                 brand_cfg=brand_cfg,
-                reply_to="",
+                reply_to=email if is_canonical_demo else "",
                 pdf_bytes=pdf_bytes,
                 pdf_filename=pdf_filename,
                 idem_prefix=f"fssr-demo-{eff_lead_id}",
@@ -1454,6 +1454,23 @@ def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_
             )
             if not sent_ok:
                 raise RuntimeError(f"mail_delivery_failed:{mail_status}")
+            if is_canonical_demo and email.lower() != safe_target.lower():
+                html_vis, text_vis = _build_fssr_email_bodies(lead_record, calc, brand_cfg, is_visitor=True)
+                vis_ok, vis_st = _deliver_email(
+                    to_emails=[email],
+                    subject=f"Ihr Demo-Solar-Exposé {eff_ref_code} · FastSite Solarrechner",
+                    html_body=html_vis,
+                    text_body=text_vis,
+                    brand_cfg=brand_cfg,
+                    reply_to=safe_target,
+                    pdf_bytes=pdf_bytes,
+                    pdf_filename=pdf_filename,
+                    idem_prefix=f"fssr-demovis-{eff_lead_id}",
+                    sender_suffix="– Solarrechner",
+                    log_fn=log_fn,
+                )
+                if not vis_ok and log_fn:
+                    log_fn(raw_slug, "FSSR_DEMO_VISITOR_MAIL_WARN", "WARN", f"ref={eff_ref_code} st={vis_st}")
         else:
             biz_target = str(route_target.get("email") or brand_cfg.get("default_email") or "").strip()
             html_biz, text_biz = _build_fssr_email_bodies(lead_record, calc, brand_cfg, is_visitor=False)

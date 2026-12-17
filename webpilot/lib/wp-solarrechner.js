@@ -550,6 +550,9 @@
     grid.appendChild(colSide);
     rootEl.appendChild(grid);
 
+    var bottomGrid = el("div", "fssr-bottom-grid");
+    rootEl.appendChild(bottomGrid);
+
     // ---------------- SCHRITT 1: Adresse & Dachkarte ----------------
     var cardStep1 = el("section", "fssr-card");
     cardStep1.setAttribute("data-fssr-step", "1");
@@ -1001,7 +1004,7 @@
     var faqList = el("div", "fssr-faq-list");
     faqList.id = "fssr-faq-list";
     cardFaq.appendChild(faqList);
-    colSide.appendChild(cardFaq);
+    bottomGrid.appendChild(cardFaq);
 
     // Smart-Anfrage Form Card
     var cardLead = el("section", "fssr-card");
@@ -1016,7 +1019,7 @@
     var leadFormWrap = el("div");
     leadFormWrap.id = "fssr-lead-body";
     cardLead.appendChild(leadFormWrap);
-    colSide.appendChild(cardLead);
+    bottomGrid.appendChild(cardLead);
 
     // ---------------- Render Helpers ----------------
     function renderTarifUI() {
@@ -1212,8 +1215,8 @@
       );
       compGrid.appendChild(
         makeOptionCard(
-          "Wallbox 11 kW (E-Auto-Ladestation)",
-          "Elektroauto mit eigenem Strom laden",
+          "Wallbox 11 kW",
+          "E-Auto-Ladestation für eigenen Strom",
           "+ CHF " + fmtInt(cfg.wallbox_chf) + ".–",
           state.wallbox,
           function () {
