@@ -1606,6 +1606,12 @@ async function handleRequestCore(context) {
 
       const lowerRest = rest.toLowerCase();
       const lastSeg = (rest.split('/').filter(Boolean).pop() || '').toLowerCase();
+      if (lastSeg === 'site-knowledge.json') {
+        return new Response(context.request.method === 'HEAD' ? null : 'Not Found', {
+          status: 404,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+        });
+      }
       if (activeClientSlug === 'hiltbrand' && (lowerRest === '/zurbuchen_holzbauer_november.html' || lowerRest === '/zurbuchen_holzbauer.html')) {
         const redirectUrl = new URL(`/zurbuchen/${url.search}`, url.origin);
         return Response.redirect(redirectUrl.toString(), 302);
