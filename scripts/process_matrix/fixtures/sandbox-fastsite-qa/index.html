@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>FastSite QA Sandbox</title>
+  <style>
+    :root { --bg: #fafaf8; --surface: #ffffff; --ink: #111318; --muted: #525866; --accent: #c81e1e; --border: #e2e4ea; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.55; overflow-x: clip; }
+    img { max-width: 100%; height: auto; display: block; border-radius: 6px; }
+    .container { width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+    .top-bar { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }
+    .top-bar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; max-width: 1100px; margin: 0 auto; padding: 10px 20px; }
+    .brand-logo { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+    .main-nav { display: flex; align-items: center; gap: 18px; flex-wrap: nowrap; }
+    .main-nav a { color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; padding-bottom: 2px; border-bottom: 2px solid transparent; white-space: nowrap; }
+    .main-nav a.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .nav-toggle { display: none; background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 14px; color: var(--ink); }
+    .mobile-drawer { display: none; flex-direction: column; gap: 8px; padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .mobile-drawer a { color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .mobile-drawer a.active { color: var(--accent); }
+    @media (max-width: 720px) { .main-nav { display: none; } .nav-toggle { display: inline-flex; } }
+    .hero-section, .section-wrap { padding: 40px 20px; max-width: 1100px; margin: 0 auto; }
+    .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 28px; align-items: center; }
+    @media (max-width: 760px) { .hero-grid { grid-template-columns: 1fr; } }
+    h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.15; margin: 0 0 12px; }
+    h2 { font-size: clamp(22px, 3vw, 30px); line-height: 1.2; margin: 0 0 16px; }
+    h3 { font-size: 18px; margin: 0 0 8px; }
+    .btn-cta { display: inline-block; background: var(--accent); color: #ffffff; text-decoration: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: 14px; border: 0; cursor: pointer; }
+    .ref-project { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+    .ref-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 12px; }
+    .ref-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: var(--bg); }
+    .acp-img-placeholder { border: 2px dashed #94a3b8; border-radius: 8px; min-height: 160px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; color: var(--muted); font-size: 13px; background: #f1f5f9; }
+    .dl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .dl-card, .qa-custom-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
+    .qa-custom-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .split-editorial-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 22px; }
+    @media (max-width: 760px) { .ref-grid, .dl-grid, .qa-custom-grid, .split-editorial-grid { grid-template-columns: 1fr; } }
+    .lead-form { display: grid; gap: 12px; max-width: 520px; }
+    .lead-form input, .lead-form textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; font: inherit; }
+    .site-footer { background: var(--surface); border-top: 1px solid var(--border); padding: 24px 20px; margin-top: 32px; }
+    .site-footer-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+<header id="top-bar" class="top-bar" data-section="top-bar">
+  <div class="top-bar-inner">
+    <a href="index.html" class="brand-logo">FastSite QA Sandbox</a>
+    <nav class="main-nav" aria-label="Hauptnavigation">
+      <a href="index.html" class="active">Startseite</a>
+      <a href="ueber-uns.html">Ueber uns</a>
+      <a href="index.html#kontakt">Kontakt</a>
+    </nav>
+    <button type="button" class="nav-toggle" aria-label="Menu">Menu</button>
+  </div>
+  <div id="mobileNavDrawer" class="mobile-drawer">
+    <a href="index.html" class="active">Startseite</a>
+    <a href="ueber-uns.html">Ueber uns</a>
+    <a href="index.html#kontakt">Kontakt</a>
+  </div>
+</header>
+<main>
+<section id="hero" class="hero-section" data-section="hero">
+  <div class="hero-grid">
+    <div>
+      <h1>FastSite QA Sandbox Startseite</h1>
+      <p>Deterministische Testseite fuer die FastSite E2E-Pruefmaschine.</p>
+      <a href="index.html#kontakt" class="btn-cta">Anfrage starten</a>
+    </div>
+    <div>
+      <img src="images/hero-qa.png" width="640" height="360" alt="QA Hero Baustelle">
+    </div>
+  </div>
+</section>
+
+<section id="referenzen" class="section-wrap" data-section="referenzen">
+  <h2>Referenz-Projekte</h2>
+  <article class="ref-project" id="ref-proj-1">
+    <h3>Umbau Musterhaus Nord</h3>
+    <p class="ref-desc">Komplette Sanierung in 4 Wochen realisiert.</p>
+    <div class="ref-grid" data-wp-grid="true" data-wp-cols="2">
+      <div class="ref-card">
+        <img src="images/ref-alpha.png" data-slot="ref-1-img-1" data-acp-image="true" width="640" height="360" alt="Referenz Alpha">
+      </div>
+      <div class="ref-card">
+        <img src="images/ref-beta.png" data-slot="ref-1-img-2" data-acp-image="true" width="640" height="360" alt="Referenz Beta">
+      </div>
+    </div>
+  </article>
+  <article class="ref-project" id="ref-proj-2">
+    <h3>Dachausbau Beispiel Sued</h3>
+    <div class="ref-grid" data-wp-grid="true" data-wp-cols="2">
+      <div class="ref-card">
+        <img src="images/ref-alpha.png" data-slot="ref-2-img-1" data-acp-image="true" width="640" height="360" alt="Referenz Zwei Bild">
+      </div>
+      <div class="ref-card">
+        <div class="acp-img-placeholder" data-acp-image-placeholder="true" data-slot="ref-2-placeholder">Bildplatzhalter klicken</div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section id="leistungen" class="section-wrap" data-section="leistungen">
+  <h2>Unsere Leistungen</h2>
+  <div class="dl-grid" data-wp-cols="3">
+    <div class="dl-card" id="dl-card-1">
+      <h3>Planung</h3>
+      <p>Saubere Bestandesaufnahme und Terminplanung vor Ort.</p>
+    </div>
+    <div class="dl-card" id="dl-card-2">
+      <h3>Ausfuehrung</h3>
+      <p>Praezise Handwerksarbeit durch erfahrene Fachmonteure.</p>
+    </div>
+    <div class="dl-card" id="dl-card-3">
+      <h3>Wartung</h3>
+      <p>Regelmaessige Kontrolle und Unterhalt fuer langlebige Qualitaet.</p>
+    </div>
+  </div>
+</section>
+
+<section id="bausteine" class="section-wrap" data-section="bausteine">
+  <h2>Flexible Bausteine</h2>
+  <div class="qa-custom-grid" data-wp-cols="2">
+    <div class="qa-custom-item" data-wp-item="true" id="wp-item-1">
+      <h3>Baustein Eins</h3>
+      <p>Beschreibung Baustein Eins fuer den Direkt-Editor.</p>
+    </div>
+    <div class="qa-custom-item" data-wp-item="true" id="wp-item-2">
+      <h3>Baustein Zwei</h3>
+      <p>Beschreibung Baustein Zwei fuer den Direkt-Editor.</p>
+    </div>
+  </div>
+</section>
+
+<section id="editorial" class="section-wrap split-editorial" data-section="editorial">
+  <div class="split-editorial-grid">
+    <div>
+      <h2>Ueberblick und Vorteile</h2>
+      <p>Dieser Split-Bereich bleibt im Einheiten-Editor geschuetzt.</p>
+    </div>
+    <div>
+      <ul>
+        <li>Erster Listenpunkt ohne Unit-Marker</li>
+        <li>Zweiter Listenpunkt ohne Unit-Marker</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="kontakt" class="section-wrap" data-section="kontakt">
+  <h2>Kontakt aufnehmen</h2>
+  <form class="lead-form" data-wp-lead-form="true" action="/api/lead-submit" method="post">
+    <label>Name <input type="text" name="name" required></label>
+    <label>E-Mail <input type="email" name="email" required></label>
+    <label>Nachricht <textarea name="message" rows="3" required></textarea></label>
+    <button type="submit" class="btn-cta">Anfrage absenden</button>
+  </form>
+</section>
+</main>
+<footer id="footer" class="site-footer" data-section="footer">
+  <div class="site-footer-inner">
+    <p>FastSite QA Sandbox (Intern)</p>
+    <a href="ueber-uns.html">Ueber uns</a>
+  </div>
+</footer>
+</body>
+</html>

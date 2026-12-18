@@ -5,5 +5,5 @@ config/partner_config.json
 partner-jobs/
 leads/
 team_submissions/*.json
-sandbox-fastsite-qa/
-sandbox-fastsite-qa-other/
+/sandbox-fastsite-qa/
+/sandbox-fastsite-qa-other/
