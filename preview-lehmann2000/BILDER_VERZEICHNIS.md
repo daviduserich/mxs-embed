@@ -5,7 +5,7 @@
 > **Lokaler Ordner (VPS & Git):** `preview-lehmann2000/`  
 > **Cloudflare-Basis-URL:** [vorschau.fastsite.ch/lehmann2000/](https://vorschau.fastsite.ch/lehmann2000/)  
 > **Bestand:** **13 Assets** (3.31 MB gesamt) · **🟢 12 aktiv im HTML** · **⚪ 1 frei im Bild-Pool** · **Externe Hotlinks: 0**  
-> **Letzte Aktualisierung:** 16.12.2026 17:27 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
+> **Letzte Aktualisierung:** 18.12.2026 15:25 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
 
 ---
 

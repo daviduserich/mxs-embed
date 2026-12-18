@@ -1,0 +1,411 @@
+[
+  {
+    "nr": 1,
+    "id": "images_hero_poster_jpg",
+    "filename": "hero-poster.jpg",
+    "rel_path": "images/hero-poster.jpg",
+    "folder": "preview-hochuli-original-v2",
+    "category": "Startbühne & Header",
+    "category_code": "hero",
+    "dimensions": "1280x720",
+    "size_kb": 38.6,
+    "format": "JPG",
+    "mtime": 1793278526,
+    "mtime_str": "29.10.2026 12:55",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/hero-poster.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/hero-poster.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-original-v2/images/hero-poster.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": true
+      }
+    ],
+    "used_in_pages": [
+      "index.html"
+    ],
+    "alt": "Hochuli Schlossrued AG – Bauen im Vertrauen"
+  },
+  {
+    "nr": 2,
+    "id": "images_hochuli_gruppe_schlossrued_ag_svg",
+    "filename": "hochuli-gruppe-schlossrued-ag.svg",
+    "rel_path": "images/hochuli-gruppe-schlossrued-ag.svg",
+    "folder": "preview-hochuli-original-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "3745x816",
+    "size_kb": 190.4,
+    "format": "SVG",
+    "mtime": 1793278488,
+    "mtime_str": "29.10.2026 12:54",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/hochuli-gruppe-schlossrued-ag.svg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/hochuli-gruppe-schlossrued-ag.svg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-original-v2/images/hochuli-gruppe-schlossrued-ag.svg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "kontakt.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "index.html",
+      "kontakt.html"
+    ],
+    "alt": "Hochuli Schlossrued AG"
+  },
+  {
+    "nr": 3,
+    "id": "images_logo_png",
+    "filename": "logo.png",
+    "rel_path": "images/logo.png",
+    "folder": "preview-hochuli-original-v2",
+    "category": "Logo & Marken-Icon",
+    "category_code": "logo",
+    "dimensions": "440x96",
+    "size_kb": 23.0,
+    "format": "PNG",
+    "mtime": 1793278568,
+    "mtime_str": "29.10.2026 12:56",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/logo.png",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/logo.png",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-original-v2/images/logo.png",
+    "is_used": false,
+    "used_in": [],
+    "used_in_pages": [],
+    "alt": "Hochuli Schlossrued AG (Schlossrued) – Offizielles Marken-Logo (Logo)"
+  },
+  {
+    "nr": 4,
+    "id": "images_logo_svg",
+    "filename": "logo.svg",
+    "rel_path": "images/logo.svg",
+    "folder": "preview-hochuli-original-v2",
+    "category": "Logo & Marken-Icon",
+    "category_code": "logo",
+    "dimensions": "3745x816",
+    "size_kb": 190.4,
+    "format": "SVG",
+    "mtime": 1793278488,
+    "mtime_str": "29.10.2026 12:54",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/logo.svg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/logo.svg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-original-v2/images/logo.svg",
+    "is_used": false,
+    "used_in": [],
+    "used_in_pages": [],
+    "alt": "Hochuli Schlossrued AG (Schlossrued) – Offizielles Marken-Logo (Logo)"
+  },
+  {
+    "nr": 5,
+    "id": "images_martin_hochuli_jpg",
+    "filename": "martin-hochuli.jpg",
+    "rel_path": "images/martin-hochuli.jpg",
+    "folder": "preview-hochuli-original-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "200x200",
+    "size_kb": 6.8,
+    "format": "JPG",
+    "mtime": 1793278492,
+    "mtime_str": "29.10.2026 12:54",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/martin-hochuli.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/martin-hochuli.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-original-v2/images/martin-hochuli.jpg",
+    "is_used": false,
+    "used_in": [],
+    "used_in_pages": [],
+    "alt": "Hochuli Schlossrued AG (Schlossrued) – Einblick & Referenz: Martin Hochuli"
+  },
+  {
+    "nr": 6,
+    "id": "images_ref_heizung_waermepumpe_jpg",
+    "filename": "ref-heizung-waermepumpe.jpg",
+    "rel_path": "images/ref-heizung-waermepumpe.jpg",
+    "folder": "preview-hochuli-original-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "900x789",
+    "size_kb": 109.8,
+    "format": "JPG",
+    "mtime": 1793278498,
+    "mtime_str": "29.10.2026 12:54",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/ref-heizung-waermepumpe.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/ref-heizung-waermepumpe.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-original-v2/images/ref-heizung-waermepumpe.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "index.html"
+    ],
+    "alt": "Sanitär+Heizung"
+  },
+  {
+    "nr": 7,
+    "id": "images_ref_holzbau_hirschthal_jpg",
+    "filename": "ref-holzbau-hirschthal.jpg",
+    "rel_path": "images/ref-holzbau-hirschthal.jpg",
+    "folder": "preview-hochuli-original-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "900x506",
+    "size_kb": 116.5,
+    "format": "JPG",
+    "mtime": 1793278496,
+    "mtime_str": "29.10.2026 12:54",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/ref-holzbau-hirschthal.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/ref-holzbau-hirschthal.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-original-v2/images/ref-holzbau-hirschthal.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "index.html"
+    ],
+    "alt": "Holzbau+Bedachung"
+  },
+  {
+    "nr": 8,
+    "id": "images_ref_planung_architektur_jpg",
+    "filename": "ref-planung-architektur.jpg",
+    "rel_path": "images/ref-planung-architektur.jpg",
+    "folder": "preview-hochuli-original-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "900x599",
+    "size_kb": 75.4,
+    "format": "JPG",
+    "mtime": 1793278499,
+    "mtime_str": "29.10.2026 12:54",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/ref-planung-architektur.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/ref-planung-architektur.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-original-v2/images/ref-planung-architektur.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "index.html"
+    ],
+    "alt": "Planung"
+  },
+  {
+    "nr": 9,
+    "id": "images_ref_pv_luftaufnahme_jpg",
+    "filename": "ref-pv-luftaufnahme.jpg",
+    "rel_path": "images/ref-pv-luftaufnahme.jpg",
+    "folder": "preview-hochuli-original-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "900x674",
+    "size_kb": 117.6,
+    "format": "JPG",
+    "mtime": 1793278500,
+    "mtime_str": "29.10.2026 12:55",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/ref-pv-luftaufnahme.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/ref-pv-luftaufnahme.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-original-v2/images/ref-pv-luftaufnahme.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "index.html"
+    ],
+    "alt": "Photovoltaik"
+  },
+  {
+    "nr": 10,
+    "id": "images_ref_spengler_schoeftland_jpg",
+    "filename": "ref-spengler-schoeftland.jpg",
+    "rel_path": "images/ref-spengler-schoeftland.jpg",
+    "folder": "preview-hochuli-original-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "900x698",
+    "size_kb": 115.8,
+    "format": "JPG",
+    "mtime": 1793278497,
+    "mtime_str": "29.10.2026 12:54",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/ref-spengler-schoeftland.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/ref-spengler-schoeftland.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-original-v2/images/ref-spengler-schoeftland.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "index.html"
+    ],
+    "alt": "Spengler+Flachdach"
+  },
+  {
+    "nr": 11,
+    "id": "images_social_ausbildungstag_jpg",
+    "filename": "social-ausbildungstag.jpg",
+    "rel_path": "images/social-ausbildungstag.jpg",
+    "folder": "preview-hochuli-original-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "800x1000",
+    "size_kb": 115.5,
+    "format": "JPG",
+    "mtime": 1793278489,
+    "mtime_str": "29.10.2026 12:54",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/social-ausbildungstag.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/social-ausbildungstag.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-original-v2/images/social-ausbildungstag.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "index.html"
+    ],
+    "alt": "Ein Tag mit Holz, ein Blick in die Zukunft"
+  },
+  {
+    "nr": 12,
+    "id": "images_social_jubilaeum_mario_jpg",
+    "filename": "social-jubilaeum-mario.jpg",
+    "rel_path": "images/social-jubilaeum-mario.jpg",
+    "folder": "preview-hochuli-original-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "800x1000",
+    "size_kb": 63.8,
+    "format": "JPG",
+    "mtime": 1793278490,
+    "mtime_str": "29.10.2026 12:54",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/social-jubilaeum-mario.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/social-jubilaeum-mario.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-original-v2/images/social-jubilaeum-mario.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "index.html"
+    ],
+    "alt": "Weihnachtsferien"
+  },
+  {
+    "nr": 13,
+    "id": "images_social_lehrstellenparcours_jpg",
+    "filename": "social-lehrstellenparcours.jpg",
+    "rel_path": "images/social-lehrstellenparcours.jpg",
+    "folder": "preview-hochuli-original-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "800x1000",
+    "size_kb": 113.3,
+    "format": "JPG",
+    "mtime": 1793278490,
+    "mtime_str": "29.10.2026 12:54",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/social-lehrstellenparcours.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/social-lehrstellenparcours.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-original-v2/images/social-lehrstellenparcours.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "index.html"
+    ],
+    "alt": "Nachwuchs fürs Handwerk begeistern"
+  },
+  {
+    "nr": 14,
+    "id": "images_social_unsere_lernenden_jpg",
+    "filename": "social-unsere-lernenden.jpg",
+    "rel_path": "images/social-unsere-lernenden.jpg",
+    "folder": "preview-hochuli-original-v2",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "800x1000",
+    "size_kb": 107.7,
+    "format": "JPG",
+    "mtime": 1793278490,
+    "mtime_str": "29.10.2026 12:54",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/social-unsere-lernenden.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/social-unsere-lernenden.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-original-v2/images/social-unsere-lernenden.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "index.html"
+    ],
+    "alt": "Handwerk hautnah erleben"
+  },
+  {
+    "nr": 15,
+    "id": "images_team_hauptfoto_jpg",
+    "filename": "team-hauptfoto.jpg",
+    "rel_path": "images/team-hauptfoto.jpg",
+    "folder": "preview-hochuli-original-v2",
+    "category": "Team, Porträt & Kader",
+    "category_code": "team",
+    "dimensions": "1200x549",
+    "size_kb": 116.0,
+    "format": "JPG",
+    "mtime": 1793278491,
+    "mtime_str": "29.10.2026 12:54",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/team-hauptfoto.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-original-v2/images/team-hauptfoto.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-original-v2/images/team-hauptfoto.jpg",
+    "is_used": false,
+    "used_in": [],
+    "used_in_pages": [],
+    "alt": "Hochuli Schlossrued AG (Schlossrued) – Team & Ansprechpartner: Hauptfoto"
+  }
+]

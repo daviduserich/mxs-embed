@@ -36,41 +36,9 @@
     "cdn_url": "https://fastsite.ch/webpilot/images/hero.jpg",
     "cloudflare_url": "https://fastsite.ch/webpilot/images/hero.jpg",
     "cloudflare_short": "fastsite.ch/webpilot/images/hero.jpg",
-    "is_used": true,
-    "used_in": [
-      {
-        "datei": "angebot.html",
-        "slot": "image",
-        "is_hero": true
-      },
-      {
-        "datei": "index.html",
-        "slot": "image",
-        "is_hero": true
-      },
-      {
-        "datei": "kontakt.html",
-        "slot": "image",
-        "is_hero": true
-      },
-      {
-        "datei": "technologie.html",
-        "slot": "image",
-        "is_hero": true
-      },
-      {
-        "datei": "ueber-uns.html",
-        "slot": "image",
-        "is_hero": true
-      }
-    ],
-    "used_in_pages": [
-      "angebot.html",
-      "index.html",
-      "kontakt.html",
-      "technologie.html",
-      "ueber-uns.html"
-    ],
+    "is_used": false,
+    "used_in": [],
+    "used_in_pages": [],
     "alt": "Hero: Startbühne & Header – FastSite in Zofingen (AG) – FastSite in Zofingen (AG)"
   },
   {

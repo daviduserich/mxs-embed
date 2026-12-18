@@ -501,7 +501,7 @@
     "used_in_pages": [
       "index.html"
     ],
-    "alt": "Solaranlage Einfamilienhaus im Aargau"
+    "alt": "Solaranlage Einfamilienhaus und Gewerbe in Wettingen"
   },
   {
     "nr": 15,
@@ -530,7 +530,7 @@
     "used_in_pages": [
       "index.html"
     ],
-    "alt": "Photovoltaik Dachanlage Region Baden"
+    "alt": "Hochwertig installierte Solaranlage auf Schweizer Wohnhaus"
   },
   {
     "nr": 16,
@@ -559,7 +559,7 @@
     "used_in_pages": [
       "index.html"
     ],
-    "alt": "JOMA Solar Referenzanlage aus der Vogelperspektive"
+    "alt": "All-Black Indach-Solaranlage in der Region Baden"
   },
   {
     "nr": 17,
@@ -1316,15 +1316,21 @@
     "is_used": true,
     "used_in": [
       {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
         "datei": "referenzen.html",
         "slot": "image",
         "is_hero": false
       }
     ],
     "used_in_pages": [
+      "index.html",
       "referenzen.html"
     ],
-    "alt": "Solaranlage Fislisbach · 24.0 kWp"
+    "alt": "24 kWp Dachanlage in Fislisbach"
   },
   {
     "nr": 42,
@@ -1345,15 +1351,21 @@
     "is_used": true,
     "used_in": [
       {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
         "datei": "referenzen.html",
         "slot": "image",
         "is_hero": false
       }
     ],
     "used_in_pages": [
+      "index.html",
       "referenzen.html"
     ],
-    "alt": "Solaranlage Riniken · 18.8 kWp"
+    "alt": "18 kWp Eigenheim-Solaranlage in Riniken"
   },
   {
     "nr": 43,
@@ -1374,15 +1386,21 @@
     "is_used": true,
     "used_in": [
       {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
         "datei": "referenzen.html",
         "slot": "image",
         "is_hero": false
       }
     ],
     "used_in_pages": [
+      "index.html",
       "referenzen.html"
     ],
-    "alt": "Solaranlage Rütihof (Gewerbe) · 55.0 kWp"
+    "alt": "55 kWp Gewerbeanlage in Rütihof"
   },
   {
     "nr": 44,
@@ -1482,15 +1500,21 @@
     "is_used": true,
     "used_in": [
       {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
         "datei": "referenzen.html",
         "slot": "image",
         "is_hero": false
       }
     ],
     "used_in_pages": [
+      "index.html",
       "referenzen.html"
     ],
-    "alt": "Solaranlage Wettingen · 11.54 kWp"
+    "alt": "Indach-Solaranlage in Wettingen"
   },
   {
     "nr": 48,

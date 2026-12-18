@@ -5,7 +5,7 @@
 > **Lokaler Ordner (VPS & Git):** `preview-herzensarbeit-original/`  
 > **Cloudflare-Basis-URL:** [vorschau.fastsite.ch/herzensarbeit-original/](https://vorschau.fastsite.ch/herzensarbeit-original/)  
 > **Bestand:** **27 Assets** (4.65 MB gesamt) · **🟢 22 aktiv im HTML** · **⚪ 5 frei im Bild-Pool** · **Externe Hotlinks: 0**  
-> **Letzte Aktualisierung:** 16.12.2026 19:26 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
+> **Letzte Aktualisierung:** 16.12.2026 20:53 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
 
 ---
 

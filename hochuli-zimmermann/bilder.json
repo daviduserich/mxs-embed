@@ -12,9 +12,9 @@
     "format": "JPG",
     "mtime": 1795096958,
     "mtime_str": "19.11.2026 14:02",
-    "cdn_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/hero-poster.jpg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/hero-poster.jpg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/hochuli-zimmermann/images/hero-poster.jpg",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/hero-poster.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/hero-poster.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/hero-poster.jpg",
     "is_used": false,
     "used_in": [],
     "used_in_pages": [],
@@ -33,9 +33,9 @@
     "format": "JPG",
     "mtime": 1795096958,
     "mtime_str": "19.11.2026 14:02",
-    "cdn_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/karriere-header.jpg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/karriere-header.jpg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/hochuli-zimmermann/images/karriere-header.jpg",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/karriere-header.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/karriere-header.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/karriere-header.jpg",
     "is_used": false,
     "used_in": [],
     "used_in_pages": [],
@@ -54,9 +54,9 @@
     "format": "PNG",
     "mtime": 1795096958,
     "mtime_str": "19.11.2026 14:02",
-    "cdn_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/logo.png",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/logo.png",
-    "cloudflare_short": "vorschau.magnet-xs.ch/hochuli-zimmermann/images/logo.png",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/logo.png",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/logo.png",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/logo.png",
     "is_used": true,
     "used_in": [
       {
@@ -68,11 +68,17 @@
         "datei": "index.html",
         "slot": "image",
         "is_hero": false
+      },
+      {
+        "datei": "vorschau-v2.html",
+        "slot": "image",
+        "is_hero": false
       }
     ],
     "used_in_pages": [
       "hochuli_Zimmermann_EFZ.html",
-      "index.html"
+      "index.html",
+      "vorschau-v2.html"
     ],
     "alt": "Hochuli Schlossrued AG"
   },
@@ -89,9 +95,9 @@
     "format": "SVG",
     "mtime": 1795096958,
     "mtime_str": "19.11.2026 14:02",
-    "cdn_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/logo.svg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/logo.svg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/hochuli-zimmermann/images/logo.svg",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/logo.svg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/logo.svg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/logo.svg",
     "is_used": false,
     "used_in": [],
     "used_in_pages": [],
@@ -110,9 +116,9 @@
     "format": "JPG",
     "mtime": 1795096958,
     "mtime_str": "19.11.2026 14:02",
-    "cdn_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/martin-hochuli.jpg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/martin-hochuli.jpg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/hochuli-zimmermann/images/martin-hochuli.jpg",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/martin-hochuli.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/martin-hochuli.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/martin-hochuli.jpg",
     "is_used": true,
     "used_in": [
       {
@@ -124,16 +130,412 @@
         "datei": "index.html",
         "slot": "image",
         "is_hero": false
+      },
+      {
+        "datei": "vorschau-v2.html",
+        "slot": "image",
+        "is_hero": false
       }
     ],
     "used_in_pages": [
       "hochuli_Zimmermann_EFZ.html",
-      "index.html"
+      "index.html",
+      "vorschau-v2.html"
     ],
     "alt": "Martin Hochuli, Inhaber und Geschäftsführer"
   },
   {
     "nr": 6,
+    "id": "images_patrick_video_poster_jpg",
+    "filename": "patrick-video-poster.jpg",
+    "rel_path": "images/patrick-video-poster.jpg",
+    "folder": "hochuli-zimmermann",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "720x1280",
+    "size_kb": 195.9,
+    "format": "JPG",
+    "mtime": 1796384755,
+    "mtime_str": "04.12.2026 11:45",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/patrick-video-poster.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/patrick-video-poster.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/patrick-video-poster.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "hochuli_Zimmermann_EFZ.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "vorschau-v2.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "hochuli_Zimmermann_EFZ.html",
+      "index.html",
+      "vorschau-v2.html"
+    ],
+    "alt": "Hochuli Schlossrued AG (Schlossrued · Aarau · Sursee · Reinach · Olten) – Einblick & Referenz: Patrick Video Poster"
+  },
+  {
+    "nr": 7,
+    "id": "images_quiz_dewalt_koffer_jpg",
+    "filename": "quiz-dewalt-koffer.jpg",
+    "rel_path": "images/quiz-dewalt-koffer.jpg",
+    "folder": "hochuli-zimmermann",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "720x336",
+    "size_kb": 57.9,
+    "format": "JPG",
+    "mtime": 1797348868,
+    "mtime_str": "15.12.2026 15:34",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-dewalt-koffer.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-dewalt-koffer.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-dewalt-koffer.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "hochuli_Zimmermann_EFZ.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "vorschau-v2.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "hochuli_Zimmermann_EFZ.html",
+      "index.html",
+      "vorschau-v2.html"
+    ],
+    "alt": "Aufgeräumtes DeWalt-Werkzeugsystem bei Hochuli"
+  },
+  {
+    "nr": 8,
+    "id": "images_quiz_dewalt_schrauber_jpg",
+    "filename": "quiz-dewalt-schrauber.jpg",
+    "rel_path": "images/quiz-dewalt-schrauber.jpg",
+    "folder": "hochuli-zimmermann",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "720x336",
+    "size_kb": 59.2,
+    "format": "JPG",
+    "mtime": 1797348868,
+    "mtime_str": "15.12.2026 15:34",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-dewalt-schrauber.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-dewalt-schrauber.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-dewalt-schrauber.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "hochuli_Zimmermann_EFZ.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "vorschau-v2.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "hochuli_Zimmermann_EFZ.html",
+      "index.html",
+      "vorschau-v2.html"
+    ],
+    "alt": "Werkstatt-Werkzeug direkt griffbereit bei Hochuli"
+  },
+  {
+    "nr": 9,
+    "id": "images_quiz_hochuli_bus_jpg",
+    "filename": "quiz-hochuli-bus.jpg",
+    "rel_path": "images/quiz-hochuli-bus.jpg",
+    "folder": "hochuli-zimmermann",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "720x540",
+    "size_kb": 80.7,
+    "format": "JPG",
+    "mtime": 1797348868,
+    "mtime_str": "15.12.2026 15:34",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-hochuli-bus.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-hochuli-bus.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-hochuli-bus.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "hochuli_Zimmermann_EFZ.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "vorschau-v2.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "hochuli_Zimmermann_EFZ.html",
+      "index.html",
+      "vorschau-v2.html"
+    ],
+    "alt": "Patrick Müller vor dem Hochuli Firmenbus"
+  },
+  {
+    "nr": 10,
+    "id": "images_quiz_kappsaege_jpg",
+    "filename": "quiz-kappsaege.jpg",
+    "rel_path": "images/quiz-kappsaege.jpg",
+    "folder": "hochuli-zimmermann",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "720x336",
+    "size_kb": 60.1,
+    "format": "JPG",
+    "mtime": 1797348868,
+    "mtime_str": "15.12.2026 15:34",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-kappsaege.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-kappsaege.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-kappsaege.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "hochuli_Zimmermann_EFZ.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "vorschau-v2.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "hochuli_Zimmermann_EFZ.html",
+      "index.html",
+      "vorschau-v2.html"
+    ],
+    "alt": "Kappsäge und saubere Werkstattarbeit bei Hochuli"
+  },
+  {
+    "nr": 11,
+    "id": "images_quiz_makita_radio_jpg",
+    "filename": "quiz-makita-radio.jpg",
+    "rel_path": "images/quiz-makita-radio.jpg",
+    "folder": "hochuli-zimmermann",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "720x410",
+    "size_kb": 67.4,
+    "format": "JPG",
+    "mtime": 1797348868,
+    "mtime_str": "15.12.2026 15:34",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-makita-radio.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-makita-radio.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-makita-radio.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "hochuli_Zimmermann_EFZ.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "vorschau-v2.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "hochuli_Zimmermann_EFZ.html",
+      "index.html",
+      "vorschau-v2.html"
+    ],
+    "alt": "Werkbank mit Makita-Baustellenradio in Schlossrued"
+  },
+  {
+    "nr": 12,
+    "id": "images_quiz_patrick_daemmlager_jpg",
+    "filename": "quiz-patrick-daemmlager.jpg",
+    "rel_path": "images/quiz-patrick-daemmlager.jpg",
+    "folder": "hochuli-zimmermann",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "720x540",
+    "size_kb": 69.4,
+    "format": "JPG",
+    "mtime": 1797356766,
+    "mtime_str": "15.12.2026 17:46",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-patrick-daemmlager.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-patrick-daemmlager.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-patrick-daemmlager.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "hochuli_Zimmermann_EFZ.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "vorschau-v2.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "hochuli_Zimmermann_EFZ.html",
+      "index.html",
+      "vorschau-v2.html"
+    ],
+    "alt": "Patrick Müller im Lager der Hochuli Schlossrued AG"
+  },
+  {
+    "nr": 13,
+    "id": "images_quiz_patrick_holzlager_jpg",
+    "filename": "quiz-patrick-holzlager.jpg",
+    "rel_path": "images/quiz-patrick-holzlager.jpg",
+    "folder": "hochuli-zimmermann",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "720x540",
+    "size_kb": 75.9,
+    "format": "JPG",
+    "mtime": 1797348868,
+    "mtime_str": "15.12.2026 15:34",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-patrick-holzlager.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-patrick-holzlager.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-patrick-holzlager.jpg",
+    "is_used": false,
+    "used_in": [],
+    "used_in_pages": [],
+    "alt": "Hochuli Schlossrued AG (Schlossrued · Aarau · Sursee · Reinach · Olten) – Einblick & Referenz: Quiz Patrick Holzlager"
+  },
+  {
+    "nr": 14,
+    "id": "images_quiz_stefan_aktion_jpg",
+    "filename": "quiz-stefan-aktion.jpg",
+    "rel_path": "images/quiz-stefan-aktion.jpg",
+    "folder": "hochuli-zimmermann",
+    "category": "Team, Porträt & Kader",
+    "category_code": "team",
+    "dimensions": "720x540",
+    "size_kb": 115.0,
+    "format": "JPG",
+    "mtime": 1797360695,
+    "mtime_str": "15.12.2026 18:51",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-stefan-aktion.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-stefan-aktion.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-stefan-aktion.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "hochuli_Zimmermann_EFZ.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "vorschau-v2.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "hochuli_Zimmermann_EFZ.html",
+      "index.html",
+      "vorschau-v2.html"
+    ],
+    "alt": "Stefan Hofmann, Leiter Holzbau und Bedachung"
+  },
+  {
+    "nr": 15,
+    "id": "images_quiz_werkstatt_ordnung_jpg",
+    "filename": "quiz-werkstatt-ordnung.jpg",
+    "rel_path": "images/quiz-werkstatt-ordnung.jpg",
+    "folder": "hochuli-zimmermann",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "720x336",
+    "size_kb": 65.1,
+    "format": "JPG",
+    "mtime": 1797348868,
+    "mtime_str": "15.12.2026 15:34",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-werkstatt-ordnung.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-werkstatt-ordnung.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/quiz-werkstatt-ordnung.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "hochuli_Zimmermann_EFZ.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "vorschau-v2.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "hochuli_Zimmermann_EFZ.html",
+      "index.html",
+      "vorschau-v2.html"
+    ],
+    "alt": "Saubere Werkstatt-Organisation bei Hochuli"
+  },
+  {
+    "nr": 16,
     "id": "images_ref_holzbau_hirschthal_jpg",
     "filename": "ref-holzbau-hirschthal.jpg",
     "rel_path": "images/ref-holzbau-hirschthal.jpg",
@@ -145,16 +547,36 @@
     "format": "JPG",
     "mtime": 1795096958,
     "mtime_str": "19.11.2026 14:02",
-    "cdn_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/ref-holzbau-hirschthal.jpg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/ref-holzbau-hirschthal.jpg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/hochuli-zimmermann/images/ref-holzbau-hirschthal.jpg",
-    "is_used": false,
-    "used_in": [],
-    "used_in_pages": [],
-    "alt": "Umbau Baustelle Hochuli Holzbau"
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/ref-holzbau-hirschthal.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/ref-holzbau-hirschthal.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/ref-holzbau-hirschthal.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "hochuli_Zimmermann_EFZ.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "vorschau-v2.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "hochuli_Zimmermann_EFZ.html",
+      "index.html",
+      "vorschau-v2.html"
+    ],
+    "alt": "Eigenständiger Umbau bei Privatkunden"
   },
   {
-    "nr": 7,
+    "nr": 17,
     "id": "images_ref_holzbau_webhaeuschen_jpg",
     "filename": "ref-holzbau-webhaeuschen.jpg",
     "rel_path": "images/ref-holzbau-webhaeuschen.jpg",
@@ -166,9 +588,9 @@
     "format": "JPG",
     "mtime": 1795096958,
     "mtime_str": "19.11.2026 14:02",
-    "cdn_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/ref-holzbau-webhaeuschen.jpg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/ref-holzbau-webhaeuschen.jpg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/hochuli-zimmermann/images/ref-holzbau-webhaeuschen.jpg",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/ref-holzbau-webhaeuschen.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/ref-holzbau-webhaeuschen.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/ref-holzbau-webhaeuschen.jpg",
     "is_used": true,
     "used_in": [
       {
@@ -180,16 +602,22 @@
         "datei": "index.html",
         "slot": "image",
         "is_hero": false
+      },
+      {
+        "datei": "vorschau-v2.html",
+        "slot": "image",
+        "is_hero": false
       }
     ],
     "used_in_pages": [
       "hochuli_Zimmermann_EFZ.html",
-      "index.html"
+      "index.html",
+      "vorschau-v2.html"
     ],
     "alt": "Holzbau-Projekt der Hochuli Schlossrued AG"
   },
   {
-    "nr": 8,
+    "nr": 18,
     "id": "images_ref_planung_aufstockung_jpg",
     "filename": "ref-planung-aufstockung.jpg",
     "rel_path": "images/ref-planung-aufstockung.jpg",
@@ -201,9 +629,9 @@
     "format": "JPG",
     "mtime": 1795096958,
     "mtime_str": "19.11.2026 14:02",
-    "cdn_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/ref-planung-aufstockung.jpg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/ref-planung-aufstockung.jpg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/hochuli-zimmermann/images/ref-planung-aufstockung.jpg",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/ref-planung-aufstockung.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/ref-planung-aufstockung.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/ref-planung-aufstockung.jpg",
     "is_used": true,
     "used_in": [
       {
@@ -215,16 +643,22 @@
         "datei": "index.html",
         "slot": "image",
         "is_hero": false
+      },
+      {
+        "datei": "vorschau-v2.html",
+        "slot": "image",
+        "is_hero": false
       }
     ],
     "used_in_pages": [
       "hochuli_Zimmermann_EFZ.html",
-      "index.html"
+      "index.html",
+      "vorschau-v2.html"
     ],
-    "alt": "Holzbau Aufstockung und Umbau der Hochuli Schlossrued AG"
+    "alt": "Abwechslungsreiche Holzbau-Aufstockung"
   },
   {
-    "nr": 9,
+    "nr": 19,
     "id": "images_ref_pv_luftaufnahme_jpg",
     "filename": "ref-pv-luftaufnahme.jpg",
     "rel_path": "images/ref-pv-luftaufnahme.jpg",
@@ -236,16 +670,16 @@
     "format": "JPG",
     "mtime": 1795096958,
     "mtime_str": "19.11.2026 14:02",
-    "cdn_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/ref-pv-luftaufnahme.jpg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/ref-pv-luftaufnahme.jpg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/hochuli-zimmermann/images/ref-pv-luftaufnahme.jpg",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/ref-pv-luftaufnahme.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/ref-pv-luftaufnahme.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/ref-pv-luftaufnahme.jpg",
     "is_used": false,
     "used_in": [],
     "used_in_pages": [],
     "alt": "Hochuli Schlossrued AG (Schlossrued · Aarau · Sursee · Reinach · Olten) – Einblick & Referenz: Pv Luftaufnahme"
   },
   {
-    "nr": 10,
+    "nr": 20,
     "id": "images_ref_spengler_prefa_jpg",
     "filename": "ref-spengler-prefa.jpg",
     "rel_path": "images/ref-spengler-prefa.jpg",
@@ -257,16 +691,36 @@
     "format": "JPG",
     "mtime": 1795096958,
     "mtime_str": "19.11.2026 14:02",
-    "cdn_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/ref-spengler-prefa.jpg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/ref-spengler-prefa.jpg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/hochuli-zimmermann/images/ref-spengler-prefa.jpg",
-    "is_used": false,
-    "used_in": [],
-    "used_in_pages": [],
-    "alt": "Hochuli Schlossrued AG (Schlossrued · Aarau · Sursee · Reinach · Olten) – Einblick & Referenz: Spengler Prefa"
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/ref-spengler-prefa.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/ref-spengler-prefa.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/ref-spengler-prefa.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "hochuli_Zimmermann_EFZ.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "vorschau-v2.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "hochuli_Zimmermann_EFZ.html",
+      "index.html",
+      "vorschau-v2.html"
+    ],
+    "alt": "Sauberes Handwerk bei Holzbau, Spenglerei und Dach"
   },
   {
-    "nr": 11,
+    "nr": 21,
     "id": "images_social_ausbildungstag_jpg",
     "filename": "social-ausbildungstag.jpg",
     "rel_path": "images/social-ausbildungstag.jpg",
@@ -278,16 +732,16 @@
     "format": "JPG",
     "mtime": 1795096958,
     "mtime_str": "19.11.2026 14:02",
-    "cdn_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/social-ausbildungstag.jpg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/social-ausbildungstag.jpg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/hochuli-zimmermann/images/social-ausbildungstag.jpg",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/social-ausbildungstag.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/social-ausbildungstag.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/social-ausbildungstag.jpg",
     "is_used": false,
     "used_in": [],
     "used_in_pages": [],
     "alt": "Holzbau Einblick Hochuli"
   },
   {
-    "nr": 12,
+    "nr": 22,
     "id": "images_stefan_hofmann_jpg",
     "filename": "stefan-hofmann.jpg",
     "rel_path": "images/stefan-hofmann.jpg",
@@ -299,9 +753,9 @@
     "format": "JPG",
     "mtime": 1795096958,
     "mtime_str": "19.11.2026 14:02",
-    "cdn_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/stefan-hofmann.jpg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/stefan-hofmann.jpg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/hochuli-zimmermann/images/stefan-hofmann.jpg",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/stefan-hofmann.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/stefan-hofmann.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/stefan-hofmann.jpg",
     "is_used": true,
     "used_in": [
       {
@@ -313,16 +767,22 @@
         "datei": "index.html",
         "slot": "image",
         "is_hero": false
+      },
+      {
+        "datei": "vorschau-v2.html",
+        "slot": "image",
+        "is_hero": false
       }
     ],
     "used_in_pages": [
       "hochuli_Zimmermann_EFZ.html",
-      "index.html"
+      "index.html",
+      "vorschau-v2.html"
     ],
     "alt": "Stefan Hofmann, Leiter Holzbau und Bedachung"
   },
   {
-    "nr": 13,
+    "nr": 23,
     "id": "images_team_hauptfoto_jpg",
     "filename": "team-hauptfoto.jpg",
     "rel_path": "images/team-hauptfoto.jpg",
@@ -334,9 +794,9 @@
     "format": "JPG",
     "mtime": 1795096958,
     "mtime_str": "19.11.2026 14:02",
-    "cdn_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/team-hauptfoto.jpg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/team-hauptfoto.jpg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/hochuli-zimmermann/images/team-hauptfoto.jpg",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/team-hauptfoto.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/team-hauptfoto.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/team-hauptfoto.jpg",
     "is_used": true,
     "used_in": [
       {
@@ -348,16 +808,22 @@
         "datei": "index.html",
         "slot": "image",
         "is_hero": false
+      },
+      {
+        "datei": "vorschau-v2.html",
+        "slot": "image",
+        "is_hero": false
       }
     ],
     "used_in_pages": [
       "hochuli_Zimmermann_EFZ.html",
-      "index.html"
+      "index.html",
+      "vorschau-v2.html"
     ],
     "alt": "Gesamtes Team der Hochuli Schlossrued AG"
   },
   {
-    "nr": 14,
+    "nr": 24,
     "id": "images_team_werte_jpg",
     "filename": "team-werte.jpg",
     "rel_path": "images/team-werte.jpg",
@@ -369,9 +835,9 @@
     "format": "JPG",
     "mtime": 1795096958,
     "mtime_str": "19.11.2026 14:02",
-    "cdn_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/team-werte.jpg",
-    "cloudflare_url": "https://vorschau.magnet-xs.ch/hochuli-zimmermann/images/team-werte.jpg",
-    "cloudflare_short": "vorschau.magnet-xs.ch/hochuli-zimmermann/images/team-werte.jpg",
+    "cdn_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/team-werte.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/hochuli-zimmermann/images/team-werte.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/hochuli-zimmermann/images/team-werte.jpg",
     "is_used": false,
     "used_in": [],
     "used_in_pages": [],

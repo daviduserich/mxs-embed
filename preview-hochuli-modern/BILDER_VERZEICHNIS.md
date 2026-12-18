@@ -5,7 +5,7 @@
 > **Lokaler Ordner (VPS & Git):** `preview-hochuli-modern/`  
 > **Cloudflare-Basis-URL:** [vorschau.fastsite.ch/hochuli-modern-vollversion/](https://vorschau.fastsite.ch/hochuli-modern-vollversion/)  
 > **Bestand:** **40 Assets** (2.29 MB gesamt) · **🟢 34 aktiv im HTML** · **⚪ 6 frei im Bild-Pool** · **Externe Hotlinks: 0**  
-> **Letzte Aktualisierung:** 11.12.2026 22:22 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
+> **Letzte Aktualisierung:** 18.12.2026 15:24 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
 
 ---
 

@@ -5,7 +5,7 @@
 > **Lokaler Ordner (VPS & Git):** `preview-balance-drive-modern/`  
 > **Cloudflare-Basis-URL:** [vorschau.fastsite.ch/balance-drive-modern/](https://vorschau.fastsite.ch/balance-drive-modern/)  
 > **Bestand:** **51 Assets** (11.13 MB gesamt) · **🟢 43 aktiv im HTML** · **⚪ 8 frei im Bild-Pool** · **Externe Hotlinks: 0**  
-> **Letzte Aktualisierung:** 15.12.2026 17:58 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
+> **Letzte Aktualisierung:** 18.12.2026 15:24 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
 
 ---
 
