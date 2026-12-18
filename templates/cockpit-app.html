@@ -3962,6 +3962,84 @@ body {
   }
 }
 
+/* Sektions-Fokus-Banner oberhalb Simulator (Release 1 Einheiten- & Raster-Editor) */
+.acp-section-focus-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.96));
+  border: 1px solid rgba(240, 133, 45, 0.55);
+  border-radius: 10px;
+  color: #f8fafc;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  flex-wrap: wrap;
+}
+.acp-section-focus-banner-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 200px;
+  color: #e2e8f0;
+}
+.acp-section-focus-banner-info span {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.acp-section-focus-banner-info svg {
+  flex-shrink: 0;
+  color: #f0852d;
+}
+.acp-section-focus-banner-info strong {
+  color: #ffffff;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.acp-btn-clear-focus {
+  appearance: none;
+  background: rgba(240, 133, 45, 0.16);
+  color: #fed7aa;
+  border: 1px solid rgba(240, 133, 45, 0.55);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.acp-btn-clear-focus:hover {
+  background: rgba(240, 133, 45, 0.28);
+  border-color: #f0852d;
+  color: #ffffff;
+}
+.acp-btn-focus-sec,
+.acp-btn-duplicate-sec {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+@media (max-width: 520px) {
+  .acp-section-focus-banner {
+    padding: 9px 10px;
+    gap: 8px;
+  }
+  .acp-btn-clear-focus {
+    width: 100%;
+    text-align: center;
+  }
+}
+
 /* Filter-Pills in Bilder & Seiten-Zentrale (Strikte 8px statt 9999px) */
 .acp-filter-pill,
 .acp-job-filter-pill {
@@ -4257,7 +4335,8 @@ body {
   border-top: none !important;
   padding-top: 0 !important;
   flex-shrink: 0 !important;
-  flex-wrap: nowrap !important;
+  flex-wrap: wrap !important;
+  max-width: 100% !important;
   margin-left: auto !important;
 }
 .acp-section-card.is-list-row .acp-sec-actions .acp-btn-secondary {
@@ -7017,6 +7096,8 @@ html.acp-cockpit-light-mode .acp-btn-reorder,
 body.acp-cockpit-light-mode .acp-btn-reorder,
 html.acp-cockpit-light-mode .acp-btn-remove-sec,
 body.acp-cockpit-light-mode .acp-btn-remove-sec,
+html.acp-cockpit-light-mode .acp-btn-duplicate-sec,
+body.acp-cockpit-light-mode .acp-btn-duplicate-sec,
 html.acp-cockpit-light-mode #acp-remove-section-modal,
 body.acp-cockpit-light-mode #acp-remove-section-modal,
 html.acp-cockpit-light-mode .acp-sec-drag-handle,
@@ -8555,6 +8636,15 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
         <span class="acp-stage-client-badge" id="acp-stage-client-pill">__CLIENT_NAME__</span>
         <span class="acp-stage-device-tag">Desktop · 100% Fluid</span>
       </div>
+    </div>
+
+    <div id="acp-section-focus-banner" class="acp-section-focus-banner" style="display:none;" role="status" aria-live="polite">
+      <div class="acp-section-focus-banner-info">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Fokus-Ansicht:</span>
+        <strong id="acp-focus-banner-title"></strong>
+      </div>
+      <button type="button" class="acp-btn-clear-focus" onclick="acpClearSectionFocus()">Alle Sektionen wieder zeigen</button>
     </div>
 
     <div class="widget-viewport-wrap">
