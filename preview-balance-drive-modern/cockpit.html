@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Balance Drive AG · 1:1 Modern-Tweak · FastSite Studio · v4.4.15</title>
+<title>Balance Drive AG · 1:1 Modern-Tweak · FastSite Studio · v4.4.16</title>
 <meta name="description" content="Balance Drive AG · 1:1 Modern-Tweak · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="Balance Drive AG · 1:1 Modern-Tweak · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -8272,7 +8272,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.15">v4.4.15</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.16">v4.4.16</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -10594,8 +10594,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.4.15";
-var ACP_COCKPIT_BUILD = "2026-12-17 11:01";
+var ACP_COCKPIT_VERSION = "v4.4.16";
+var ACP_COCKPIT_BUILD = "2026-12-18 13:45";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -11165,6 +11165,85 @@ function acpAutoFixAirbagHtml(rawHtml, opts) {
   };
 }
 
+function acpInspectTopLevelHtmlRoots(htmlStr) {
+  var cleaned = String(htmlStr || "").replace(/<!--[\s\S]*?-->/g, " ");
+  var voidTags = {
+    area: true, base: true, br: true, col: true, embed: true, hr: true,
+    img: true, input: true, link: true, meta: true, param: true,
+    source: true, track: true, wbr: true
+  };
+  var roots = [];
+  var depth = 0;
+  var unbalanced = false;
+  var i = 0;
+  var len = cleaned.length;
+  while (i < len) {
+    var lt = cleaned.indexOf("<", i);
+    if (lt === -1) break;
+    var nextCh = cleaned.charAt(lt + 1);
+    if (nextCh === "!" || nextCh === "?") {
+      var gtDecl = cleaned.indexOf(">", lt + 2);
+      if (gtDecl === -1) break;
+      i = gtDecl + 1;
+      continue;
+    }
+    var j = lt + 1;
+    var quote = "";
+    while (j < len) {
+      var ch = cleaned.charAt(j);
+      if (quote) {
+        if (ch === quote) quote = "";
+      } else {
+        if (ch === '"' || ch === "'") quote = ch;
+        else if (ch === ">") break;
+      }
+      j++;
+    }
+    if (j >= len) break;
+    var rawTag = cleaned.slice(lt, j + 1);
+    var inner = cleaned.slice(lt + 1, j).trim();
+    i = j + 1;
+    if (!inner) continue;
+    var isClose = inner.charAt(0) === "/";
+    var mName = isClose ? /^\/\s*([a-zA-Z][a-zA-Z0-9:-]*)/.exec(inner) : /^([a-zA-Z][a-zA-Z0-9:-]*)/.exec(inner);
+    if (!mName) continue;
+    var tagName = mName[1].toLowerCase();
+    var isSelfClosing = !isClose && /\/\s*$/.test(inner);
+    if (isClose) {
+      if (voidTags[tagName]) continue;
+      if (depth > 0) depth--;
+      else unbalanced = true;
+    } else {
+      if (depth === 0) {
+        roots.push({ tag: tagName, rawOpen: rawTag });
+      }
+      if (!voidTags[tagName] && !isSelfClosing) {
+        depth++;
+      }
+    }
+  }
+  return { roots: roots, unbalanced: unbalanced || depth !== 0 };
+}
+
+function acpExtractLocalImgSrcsFromHtml(htmlStr) {
+  var map = {};
+  var cleaned = String(htmlStr || "").replace(/<!--[\s\S]*?-->/g, " ");
+  var imgRe = /<img\b([^>]*)>/gi;
+  var m;
+  while ((m = imgRe.exec(cleaned)) !== null) {
+    var attrs = m[1] || "";
+    var sm = /(?:^|\s)src\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i.exec(attrs);
+    if (!sm) continue;
+    var raw = acpDecodeBasicHtmlEntities(sm[1] || sm[2] || sm[3] || "");
+    var norm = String(raw).trim().replace(/^\/+/, "").split("#")[0].split("?")[0].toLowerCase();
+    if (!norm || norm.indexOf("data:") === 0 || norm.indexOf("http://") === 0 || norm.indexOf("https://") === 0 || norm.indexOf("//") === 0) {
+      continue;
+    }
+    map[norm] = true;
+  }
+  return Object.keys(map);
+}
+
 function acpBuildAirbagCorrectionPrompt(validation, opts) {
   var v = validation || {};
   var o = opts || {};
@@ -11193,9 +11272,12 @@ function acpBuildAirbagCorrectionPrompt(validation, opts) {
     return (idx + 1) + ". " + String(it);
   }).join("\n");
 
+  var isStructuralOrLoss = (v.code === "MULTI_ROOT_FRAGMENT" || v.code === "MISSING_SECTION_WRAPPER" || v.code === "MASSIVE_CONTENT_LOSS");
   var outputTargetText = (mode === "new-page")
     ? "Bitte gib mir die Sektionen JETZT korrigiert und komplett als saubere <section data-section=\"...\" id=\"...\">...</section>-Bloecke aus und halte dich STRIKT an diese Regeln:"
-    : "Bitte gib mir denselben Abschnitt JETZT korrigiert und komplett in einem einzigen <section ...>...</section>-Codeblock aus und halte dich STRIKT an diese Regeln:";
+    : (isStructuralOrLoss
+        ? "WICHTIG: Gib mir JETZT EXAKT EINEN vollständigen <section id=\"...\" data-section=\"...\">...</section>-Block aus, der ALLE bestehenden Einträge und Bilder 1:1 behält (nicht abkürzen und keine losen Einzel-<div>s!). Halte dich STRIKT an diese Regeln:"
+        : "Bitte gib mir denselben Abschnitt JETZT korrigiert und komplett in einem einzigen <section ...>...</section>-Codeblock aus und halte dich STRIKT an diese Regeln:");
 
   return (
     "ACHTUNG: Der FastSite-Airbag hat deine letzte HTML-Antwort wegen folgender Verstoessen gegen die Website-Vorgaben blockiert:\n" +
@@ -11367,6 +11449,21 @@ function acpRenderAirbagStatusMessage(statusEl, kind, titlePrefix, messageText, 
       }
     }
     btnRow.appendChild(fixBtn);
+    if (uiOpts && uiOpts.mode === "replace" && validationObj && validationObj.code === "MASSIVE_CONTENT_LOSS" && issuesList.length === 1 && typeof uiOpts.onForceContentLoss === "function") {
+      var forceLossBtn = document.createElement("button");
+      forceLossBtn.type = "button";
+      forceLossBtn.className = "acp-btn-secondary";
+      forceLossBtn.setAttribute("data-acp-airbag-force-loss", "true");
+      forceLossBtn.style.fontSize = "12px";
+      forceLossBtn.style.padding = "8px 12px";
+      forceLossBtn.textContent = "Absichtlich komplett ersetzen";
+      forceLossBtn.addEventListener("click", function() {
+        if (typeof uiOpts.isBusy === "function" && uiOpts.isBusy()) return;
+        if (typeof uiOpts.isStale === "function" && uiOpts.isStale()) return;
+        uiOpts.onForceContentLoss();
+      });
+      btnRow.appendChild(forceLossBtn);
+    }
     statusEl.appendChild(btnRow);
     statusEl.appendChild(fallbackBox);
   } else if (tipText) {
@@ -16336,6 +16433,7 @@ targetSec.outerHTML +
 "VERBINDLICHER CODE-EXPORT-VERTRAG (WENN DU DEN CODE AUSGIBST):\n" +
 "================================================================================\n" +
 "- Gib AUSSCHLIESSLICH diesen einen HTML-Block (<section ...>...</section> bzw. <header>...</header> / <footer>...</footer>) zurück.\n" +
+"- KRITISCH BEI LISTEN/GALERIEN (z. B. Referenzen, Team, Leistungen): Gib IMMER die GESAMTE Sektion inkl. ALLER bestehenden Einträge und Bilder in EINEM einzigen <section ...>...</section>-Block aus – NIEMALS nur die neuen Einzel-Karten!\n" +
 "- STRIKT VERBOTEN: <style>, <script>, <!DOCTYPE>, <html>, <head>, <body>, <iframe>, <link>, <meta> sowie <header>/<footer> in Inhalts-Sektionen – diese Tags werden vom FastSite-Airbag blockiert!\n" +
 "- Halte dich strikt an den oben genannten Website-Vertrag (keine erfundenen CSS-Klassen, Links, Formulare oder Bildpfade; keine Auslassungs-Kommentare).";
 
@@ -17086,6 +17184,39 @@ function acpRunSharedSectionChecks(clean, secId, opts) {
     }
   }
 
+  // 4b. Inhaltsverlust-Schranke (gegen abgekürzte KI-Ausgaben bei grossen Sektionen)
+  if (mode === "replace" && !(opts && opts.allowContentLoss)) {
+    var existingHtml = (opts && opts.existingHtml) ? String(opts.existingHtml) : "";
+    if (!existingHtml && secId && typeof acpScannedSections !== "undefined" && Array.isArray(acpScannedSections)) {
+      var foundExistingSec = acpScannedSections.find(function(s) { return s.id === secId; });
+      if (foundExistingSec && foundExistingSec.outerHTML) existingHtml = String(foundExistingSec.outerHTML);
+    }
+    if (!existingHtml && secId && typeof acpFindSectionElementInDoc === "function") {
+      try {
+        var vpFrame = document.getElementById("acp-widget-viewport");
+        var vpDoc = vpFrame ? (vpFrame.contentDocument || (vpFrame.contentWindow && vpFrame.contentWindow.document)) : null;
+        var vpSecEl = vpDoc ? acpFindSectionElementInDoc(vpDoc, secId) : null;
+        if (vpSecEl && vpSecEl.outerHTML) existingHtml = String(vpSecEl.outerHTML);
+      } catch (_) {}
+    }
+    if (existingHtml) {
+      var oldLocalImgs = acpExtractLocalImgSrcsFromHtml(existingHtml);
+      if (oldLocalImgs.length >= 4) {
+        var newLocalImgMap = {};
+        var newLocalImgs = acpExtractLocalImgSrcsFromHtml(clean);
+        for (var nli = 0; nli < newLocalImgs.length; nli++) newLocalImgMap[newLocalImgs[nli]] = true;
+        var keptLocalCount = 0;
+        for (var oli = 0; oli < oldLocalImgs.length; oli++) {
+          if (newLocalImgMap[oldLocalImgs[oli]]) keptLocalCount++;
+        }
+        if ((oldLocalImgs.length >= 4 && keptLocalCount === 0) ||
+            (oldLocalImgs.length >= 6 && (keptLocalCount / oldLocalImgs.length) < 0.25 && clean.length < existingHtml.length * 0.55)) {
+          addIssue("MASSIVE_CONTENT_LOSS", "Massiver Inhaltsverlust erkannt: In der bestehenden Sektion waren " + oldLocalImgs.length + " Bilder vorhanden, im eingefügten Code bleiben nur " + keptLocalCount + " davon erhalten. Sehr wahrscheinlich hat das KI-Modell die Sektion abgekürzt und nur neue Elemente statt der kompletten Sektion ausgegeben.");
+        }
+      }
+    }
+  }
+
   // 5. Tag-Balancierung
   var checkTags = ["section", "header", "footer", "div", "p", "span", "a", "h1", "h2", "h3", "h4", "ul", "ol", "li"];
   for (var i = 0; i < checkTags.length; i++) {
@@ -17159,30 +17290,88 @@ function acpNormalizeAndValidateSection(rawInput, secId, opts) {
     });
   }
 
-  // 2. Sektions-Erkennung & ggf. Auto-Wrapper für reinen Text
+  // 2. Sektions-Erkennung, Single-Root-Schranke & Auto-Wrapper für reinen Text
   var mDataSec = clean.match(/data-section=["']([^"']+)["']/i);
   var mId = clean.match(/\bid=["']([^"']+)["']/i);
   var detectedSecId = (mDataSec && mDataSec[1]) || (mId && mId[1]) || null;
 
-  var isAlreadySection = /^<(section|header|footer|div)\b[^>]*>/i.test(clean) && /<\/(section|header|footer|div)>$/i.test(clean);
-  if (!isAlreadySection) {
-    if (/<[a-z][\s\S]*>/i.test(clean)) {
-      if (!/<(?:script|style|iframe|object|embed|meta|base|link|!doctype|html|head|body)\b/i.test(clean)) {
+  var hasAnyHtmlTag = /<[a-z][\s\S]*>/i.test(clean);
+  var hasForbiddenTopTag = /<(?:script|style|iframe|object|embed|meta|base|link|!doctype|html|head|body)(?:\s|>|$)/i.test(clean);
+
+  if (!hasAnyHtmlTag) {
+    var paragraphs = clean.split(/\n\s*\n/).map(function(p) {
+      return '    <p class="section-desc">' + acpEscapeHtml(p.trim()).replace(/\n/g, '<br>') + '</p>';
+    }).join('\n');
+    clean = '<section class="section-wrap" id="' + secId + '" data-section="' + secId + '">\n  <div class="section-inner">\n' + paragraphs + '\n  </div>\n</section>';
+  } else if (!hasForbiddenTopTag) {
+    var rootInfo = acpInspectTopLevelHtmlRoots(clean);
+    var roots = rootInfo.roots || [];
+
+    if (mode === "replace" || mode === "new") {
+      if (roots.length > 1) {
+        var tagPreview = roots.slice(0, 4).map(function(r) { return "<" + r.tag + ">"; }).join(", ");
+        var secHint = secId ? (' id="' + secId + '" data-section="' + secId + '"') : "";
+        var multiMsg = "Mehrere einzelne HTML-Blöcke ohne gemeinsame Sektions-Hülle erkannt (" + roots.length + " Elemente: " + tagPreview + "). Eine Sektion muss zwingend in genau einem umschliessenden <section" + secHint + ">...</section>-Block geliefert werden.";
+        return {
+          ok: false,
+          code: "MULTI_ROOT_FRAGMENT",
+          issues: [multiMsg],
+          error: multiMsg,
+          mode: mode,
+          detectedSecId: detectedSecId
+        };
+      }
+      if (roots.length === 1) {
+        var expectedTag = (opts && opts.expectedRootTag) ? String(opts.expectedRootTag).trim().toLowerCase() : "";
+        if (!expectedTag && mode === "new") {
+          expectedTag = "section";
+        } else if (!expectedTag && mode === "replace" && secId) {
+          if (typeof acpScannedSections !== "undefined" && Array.isArray(acpScannedSections)) {
+            var scannedMatch = acpScannedSections.find(function(s) { return s.id === secId; });
+            if (scannedMatch && scannedMatch.tag) expectedTag = String(scannedMatch.tag).toLowerCase();
+          }
+          if (!expectedTag && typeof acpFindSectionElementInDoc === "function") {
+            try {
+              var vpFr = document.getElementById("acp-widget-viewport");
+              var vpDc = vpFr ? (vpFr.contentDocument || (vpFr.contentWindow && vpFr.contentWindow.document)) : null;
+              var vpEl = vpDc ? acpFindSectionElementInDoc(vpDc, secId) : null;
+              if (vpEl && vpEl.tagName) expectedTag = vpEl.tagName.toLowerCase();
+            } catch (_) {}
+          }
+        }
+        if ((expectedTag === "section" || expectedTag === "header" || expectedTag === "footer") && roots[0].tag !== expectedTag) {
+          var secHintWrap = secId ? (' id="' + secId + '" data-section="' + secId + '"') : "";
+          var wrapMsg = "Die bestehende Sektion ist ein <" + expectedTag + ">-Block, der eingefügte Code beginnt jedoch mit <" + roots[0].tag + ">. Bitte den vollständigen <" + expectedTag + secHintWrap + ">...</" + expectedTag + ">-Block inklusive aller bestehenden Inhalte zurückgeben.";
+          return {
+            ok: false,
+            code: "MISSING_SECTION_WRAPPER",
+            issues: [wrapMsg],
+            error: wrapMsg,
+            mode: mode,
+            detectedSecId: detectedSecId
+          };
+        }
+        if (!/\bdata-section\s*=/i.test(roots[0].rawOpen)) {
+          clean = clean.replace(/^<([a-zA-Z][a-zA-Z0-9:-]*)\b/i, '<$1 data-section="' + (detectedSecId || secId) + '"');
+        }
+      } else {
         clean = '<section class="section-wrap" id="' + secId + '" data-section="' + secId + '">\n  <div class="section-inner">\n' + clean + '\n  </div>\n</section>';
       }
     } else {
-      var paragraphs = clean.split(/\n\s*\n/).map(function(p) {
-        return '    <p class="section-desc">' + acpEscapeHtml(p.trim()).replace(/\n/g, '<br>') + '</p>';
-      }).join('\n');
-      clean = '<section class="section-wrap" id="' + secId + '" data-section="' + secId + '">\n  <div class="section-inner">\n' + paragraphs + '\n  </div>\n</section>';
-    }
-  } else {
-    if (!clean.includes('data-section=')) {
-      clean = clean.replace(/^<(section|header|footer|div)\b/i, '<$1 data-section="' + (detectedSecId || secId) + '"');
+      var isSingleInlineRoot = roots.length === 1 && /^(section|header|footer|div)$/i.test(roots[0].tag);
+      if (!isSingleInlineRoot) {
+        clean = '<section class="section-wrap" id="' + secId + '" data-section="' + secId + '">\n  <div class="section-inner">\n' + clean + '\n  </div>\n</section>';
+      } else if (!/\bdata-section\s*=/i.test(roots[0].rawOpen)) {
+        clean = clean.replace(/^<([a-zA-Z][a-zA-Z0-9:-]*)\b/i, '<$1 data-section="' + (detectedSecId || secId) + '"');
+      }
     }
   }
 
-  var checkRes = acpRunSharedSectionChecks(clean, secId, { mode: mode });
+  var checkRes = acpRunSharedSectionChecks(clean, secId, {
+    mode: mode,
+    existingHtml: (opts && opts.existingHtml) ? opts.existingHtml : "",
+    allowContentLoss: !!(opts && opts.allowContentLoss)
+  });
   if (!checkRes.ok) {
     checkRes.detectedSecId = detectedSecId;
     return checkRes;
@@ -17190,9 +17379,10 @@ function acpNormalizeAndValidateSection(rawInput, secId, opts) {
   return { ok: true, html: checkRes.html, detectedSecId: detectedSecId };
 }
 
-function acpSubmitReplaceSection() {
+function acpSubmitReplaceSection(submitOpts) {
   if (acpIsLightMode()) return;
   if (acpReplaceSectionInFlight) return;
+  var allowLossOverride = !!(submitOpts && submitOpts.allowContentLoss);
 
   var textarea = document.getElementById("acp-replace-code-input");
   var status = document.getElementById("acp-replace-airbag-status");
@@ -17220,9 +17410,15 @@ function acpSubmitReplaceSection() {
       acpReplaceUserEdited = true;
       if (typeof acpUpdateReplaceTextFeedback === "function") acpUpdateReplaceTextFeedback();
     },
-    validateFn: function(v) { return acpNormalizeAndValidateSection(v, acpActiveEditSectionId, { mode: "replace" }); }
+    validateFn: function(v) { return acpNormalizeAndValidateSection(v, acpActiveEditSectionId, { mode: "replace", allowContentLoss: allowLossOverride }); },
+    onForceContentLoss: function() {
+      if (typeof window.confirm === "function" && !window.confirm("Möchten Sie die bestehende Sektion wirklich fast vollständig durch diesen kürzeren Inhalt ersetzen?")) {
+        return;
+      }
+      acpSubmitReplaceSection({ allowContentLoss: true });
+    }
   });
-  var validation = acpNormalizeAndValidateSection(textarea.value, acpActiveEditSectionId, { mode: "replace" });
+  var validation = acpNormalizeAndValidateSection(textarea.value, acpActiveEditSectionId, { mode: "replace", allowContentLoss: allowLossOverride });
   if (!validation.ok) {
     acpRenderAirbagStatusMessage(status, "error", "Airbag-Schranke:", validation.error, validation, null, replaceUiOpts);
     return;
@@ -17272,6 +17468,9 @@ function acpSubmitReplaceSection() {
       expected_section_sha256: expectedSha,
       edit_source: "ai_paste"
     };
+    if (allowLossOverride) {
+      payload.allow_content_loss = true;
+    }
     return fetch("/api/publish-career/replace-section", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -17301,6 +17500,17 @@ function acpSubmitReplaceSection() {
     if (typeof acpDeselectInlineLink === "function") acpDeselectInlineLink();
     if (typeof acpDirtySections !== "undefined" && acpDirtySections) {
       acpDirtySections.delete(targetSecId);
+    }
+    if (typeof acpActiveServerDraft !== "undefined" && acpActiveServerDraft && acpActiveServerDraft.draft && acpActiveServerDraft.draft.sections) {
+      delete acpActiveServerDraft.draft.sections[targetSecId];
+      if (Object.keys(acpActiveServerDraft.draft.sections).length === 0) {
+        acpActiveServerDraft = null;
+        var draftResumeBanner = document.getElementById("acp-draft-resume-banner");
+        if (draftResumeBanner) draftResumeBanner.classList.remove("is-visible");
+      }
+    }
+    if (typeof acpCheckServerDraftForCurrentPage === "function") {
+      acpCheckServerDraftForCurrentPage();
     }
     if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
 

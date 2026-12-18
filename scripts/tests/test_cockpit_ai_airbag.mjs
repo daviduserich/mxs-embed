@@ -523,6 +523,65 @@ function makeSandbox(opts = {}) {
   sb.acpRenderAirbagStatusMessage(statusXss, 'error', 'Airbag:', xssVal.issues[0], xssVal);
   const ulNode = statusXss.children.find(c => String(c.tag || c.tagName || '').toLowerCase() === 'ul');
   assert.ok(ulNode && ulNode.children[0].textContent.includes('<b>x</b>'), 'T11: Dangerous filename stored as safe textContent');
+
+  // T12: Holz-Susi Multi-Root-Regression (3 Geschwister-DIVs ohne <section>) -> MULTI_ROOT_FRAGMENT
+  const multiDivs = [
+    '<div class="her-card"><h3>Projekt 1</h3></div>',
+    '<div class="her-card"><h3>Projekt 2</h3></div>',
+    '<div class="her-card"><h3>Projekt 3</h3></div>',
+  ].join('\n');
+  const rT12 = sb.acpNormalizeAndValidateSection(multiDivs, 'referenzen', { mode: 'replace' });
+  assert.equal(rT12.ok, false, 'T12: Multi-root divs must be blocked');
+  assert.equal(rT12.code, 'MULTI_ROOT_FRAGMENT');
+  const pT12 = sb.acpBuildAirbagCorrectionPrompt(rT12);
+  assert.ok(pT12.includes('EXAKT EINEN vollständigen <section'), 'T12: Correction prompt enforces single complete section');
+  assert.ok(pT12.includes('ALLE bestehenden'), 'T12: Correction prompt forbids truncation');
+
+  // T13: Einzelnes <div> auf bestehende <section id="referenzen"> -> MISSING_SECTION_WRAPPER
+  const singleDiv = '<div class="her-card" data-section="referenzen"><h3>Nur Div</h3></div>';
+  const rT13 = sb.acpNormalizeAndValidateSection(singleDiv, 'referenzen', { mode: 'replace', expectedRootTag: 'section' });
+  assert.equal(rT13.ok, false, 'T13: Single div replacing a section must be blocked');
+  assert.equal(rT13.code, 'MISSING_SECTION_WRAPPER');
+
+  // T14: Massiver Inhaltsverlust (existingHtml mit 6 lokalen Bildern -> 0 behalten) -> MASSIVE_CONTENT_LOSS + allowContentLoss Override
+  const sb14 = makeSandbox({
+    bilder: [1, 2, 3, 4, 5, 6].map(i => ({ rel_path: `images/ref-${i}.jpg`, filename: `ref-${i}.jpg` }))
+  });
+  const existing6 = '<section id="referenzen" data-section="referenzen" class="section-wrap">' +
+    [1, 2, 3, 4, 5, 6].map(i => `<img src="images/ref-${i}.jpg" data-slot="r_${i}">`).join('') +
+    '</section>';
+  const shortReplacement = '<section id="referenzen" data-section="referenzen" class="section-wrap"><div class="section-inner"><h2 class="section-title">Neu</h2><div data-acp-image-placeholder="true" data-slot="neu_1">Bildplatzhalter</div></div></section>';
+  const rT14blk = sb14.acpNormalizeAndValidateSection(shortReplacement, 'referenzen', {
+    mode: 'replace',
+    expectedRootTag: 'section',
+    existingHtml: existing6,
+  });
+  assert.equal(rT14blk.ok, false, 'T14: Massive content loss must be blocked');
+  assert.equal(rT14blk.code, 'MASSIVE_CONTENT_LOSS');
+  const rT14ovr = sb14.acpNormalizeAndValidateSection(shortReplacement, 'referenzen', {
+    mode: 'replace',
+    expectedRootTag: 'section',
+    existingHtml: existing6,
+    allowContentLoss: true,
+  });
+  assert.equal(rT14ovr.ok, true, `T14: Override must pass, got: ${rT14ovr.error}`);
+
+  // T15: Vollstaendige <section id="referenzen"> mit bestehenden Bildern + 3 neuen Bildplatzhaltern -> PASS
+  const fullWithPlaceholders = '<section id="referenzen" data-section="referenzen" class="section-wrap"><div class="section-inner">' +
+    [1, 2, 3, 4, 5, 6].map(i => `<img src="images/ref-${i}.jpg" data-slot="r_${i}">`).join('') +
+    [1, 2, 3].map(i => `<div data-acp-image-placeholder="true" data-slot="neu_${i}">Bildplatzhalter</div>`).join('') +
+    '</div></section>';
+  const rT15 = sb14.acpNormalizeAndValidateSection(fullWithPlaceholders, 'referenzen', {
+    mode: 'replace',
+    expectedRootTag: 'section',
+    existingHtml: existing6,
+  });
+  assert.equal(rT15.ok, true, `T15: Complete section + new placeholders must pass, got: ${rT15.error}`);
+
+  // T16: Safari-Kompatibilitaet (0 JS-Lookbehinds) & 0 Eszett in templates/cockpit-script-template.js
+  assert.ok(!/\(\?<[!<=]/.test(rawTemplate), 'T16: Zero regex lookbehinds allowed in cockpit-script-template.js');
+  assert.ok(!rawTemplate.includes('\u00df'), 'T16: Zero Eszett allowed in cockpit-script-template.js');
+
 }
 
 console.log('TEST_COCKPIT_AI_AIRBAG_ALL_PASS');
