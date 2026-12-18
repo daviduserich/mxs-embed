@@ -3695,6 +3695,8 @@
       }
     }
 
+    const META_STANDARD_EVENTS = new Set(["PageView", "ViewContent", "CustomizeProduct", "AddToWishlist", "InitiateCheckout", "Lead", "Contact"]);
+
     function emitMetaEvent(eventName, options) {
       const opts = options || {};
       if (opts.stageKey) {
@@ -3711,7 +3713,8 @@
       if (!metaTestCode && typeof window.fbq === "function") {
         try {
           const pixelParams = opts.channel ? { content_name: opts.channel } : {};
-          window.fbq("track", eventName, pixelParams, { eventID: eventId });
+          const fbqMethod = META_STANDARD_EVENTS.has(eventName) ? "track" : "trackCustom";
+          window.fbq(fbqMethod, eventName, pixelParams, { eventID: eventId });
         } catch (e) {}
       }
 
@@ -3840,6 +3843,15 @@
             p.src = img.src;
           }
         });
+      }
+
+      if (target === 3) {
+        const s3Source = (reason || "stage3").replace(/[^a-z0-9_:-]/gi, "_");
+        emitMetaEvent("Stage3_Alltag", { stageKey: "stage3", channel: "stage3_alltag:" + s3Source });
+      }
+      if (target === 4) {
+        const s4Source = (reason || "stage4").replace(/[^a-z0-9_:-]/gi, "_");
+        emitMetaEvent("Stage4_QuizOpen", { stageKey: "stage4", channel: "stage4_quiz_open:" + s4Source });
       }
 
       if (target === 4 && currentStepId !== "quiz-1" && currentStepId !== "quiz-2" && currentStepId !== "quiz-3") {
@@ -4557,6 +4569,7 @@
       });
       vid.addEventListener("playing", function () {
         triggerQualifiedViewContent("video_play");
+        emitMetaEvent("VideoPlay", { stageKey: "video_play", channel: "patrick_video_play" });
         vid.controls = true;
         overlay.classList.remove("is-loading");
         overlay.removeAttribute("aria-busy");

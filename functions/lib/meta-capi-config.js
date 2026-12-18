@@ -12,6 +12,9 @@ export const GATE_TTL_SECONDS = 14400; // 4 Stunden
 export const ALLOWED_EVENT_NAMES = new Set([
   'PageView',
   'ViewContent',
+  'VideoPlay',
+  'Stage3_Alltag',
+  'Stage4_QuizOpen',
   'CustomizeProduct',
   'AddToWishlist',
   'InitiateCheckout',

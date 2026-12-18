@@ -15,7 +15,7 @@ import {
 } from '../lib/meta-capi-config.js';
 
 const MAX_BODY_BYTES = 8192;
-const MAX_EVENTS_PER_JTI = 10;
+const MAX_EVENTS_PER_JTI = 15;
 const META_GRAPH_VERSION = 'v21.0';
 const META_TIMEOUT_MS = 8000;
 const SUPABASE_RPC_TIMEOUT_MS = 4000;
