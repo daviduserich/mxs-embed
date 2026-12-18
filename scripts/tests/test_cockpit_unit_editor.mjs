@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import http from 'node:http';
 import { createRequire } from 'node:module';
 
@@ -287,7 +288,357 @@ try {
   assert.equal(res.focusAttrAfterClear, 0);
   assert.equal(res.wpHiddenStillIntact, 'true', 'acpClearSectionFocus darf data-wp-hidden nicht anfassen');
 
-  console.log('TEST_COCKPIT_UNIT_EDITOR_ALL_PASS', JSON.stringify(res));
+
+  // =====================================================================
+  // Release 2 Tests (M7 - M11): Fresh page load on 1440, 820 & 375
+  // =====================================================================
+  const page2 = await context.newPage();
+  await page2.route('https://**/*', (route) => route.abort());
+  await page2.goto(`http://127.0.0.1:${port}/preview-holz-susi-original/cockpit.html`, { waitUntil: 'domcontentloaded' });
+  await page2.waitForSelector('#acp-widget-viewport');
+  await page2.waitForFunction(() => {
+    const f = document.getElementById('acp-widget-viewport');
+    return f && f.contentDocument && f.contentDocument.body && f.contentDocument.querySelectorAll('#referenzen .ref-project').length > 0;
+  }, { timeout: 15000 });
+
+  // M7 + M9 + M11 (logic & DOM checks in page2)
+  const r2 = await page2.evaluate(() => {
+    window.acpIsLightMode = () => false;
+    window.acpInlineEditActive = true;
+    const iframe = document.getElementById('acp-widget-viewport');
+    const doc = iframe.contentDocument;
+
+    // Add a <details class="faq-item"> section (Muster C) to verify FAQ protection
+    const faqSec = doc.createElement('section');
+    faqSec.id = 'faq-test';
+    faqSec.setAttribute('data-section', 'faq-test');
+    faqSec.innerHTML = '<h2>FAQ</h2><details class="faq-item"><summary>Frage 1?</summary><p>Antwort 1 bleibt geschuetzt.</p></details><details class="faq-item"><summary>Frage 2?</summary><p>Antwort 2.</p></details>';
+    doc.body.appendChild(faqSec);
+
+    window.acpApplyInlineEditToIframe(doc);
+
+    // M7: Inner cards +1/-1 on #referenzen (Ausbau Dachstock = 2nd .ref-project)
+    const refProjs = doc.querySelectorAll('#referenzen .ref-project');
+    const dachProj = refProjs[1];
+    window.acpSetActiveUnitForToolbar(doc, dachProj);
+    const grid = dachProj.querySelector('.ref-pair-grid');
+    const initialCards = grid.querySelectorAll('.ref-card').length;
+
+    const c3 = window.acpAddGridCard(doc, dachProj);
+    const c4 = window.acpAddGridCard(doc, dachProj);
+    const after4Cards = grid.querySelectorAll('.ref-card').length;
+    const colsAfter4 = grid.getAttribute('data-wp-cols');
+    const c3Editable = c3 ? c3.querySelectorAll('[contenteditable="true"][data-acp-editable="true"]').length : 0;
+    const c3ImgFlag = c3 && c3.querySelector('img') ? c3.querySelector('img').getAttribute('data-acp-image') : null;
+
+    const allSlotsLower = Array.from(doc.querySelectorAll('[data-slot]')).map(el => el.getAttribute('data-slot').toLowerCase());
+    const uniqueSlotsCount = new Set(allSlotsLower).size;
+
+    // Auto-shrink on remove: 4 -> 3 -> 2 -> 1, then N->1 guard
+    window.acpRemoveGridCard(doc, dachProj);
+    const colsAfterShrink3 = grid.getAttribute('data-wp-cols');
+    window.acpRemoveGridCard(doc, dachProj);
+    const colsAfterShrink2 = grid.getAttribute('data-wp-cols');
+    window.acpRemoveGridCard(doc, dachProj);
+    const colsAfterShrink1 = grid.getAttribute('data-wp-cols');
+    const cardRemDisabledAt1 = doc.getElementById('acp-active-unit-toolbar').querySelector('[data-unit-act="card-remove"]').disabled;
+    const remBlockedAt1 = !window.acpRemoveGridCard(doc, dachProj);
+
+    // Cap 12
+    while (grid.querySelectorAll('.ref-card').length < 12) {
+      if (!window.acpAddGridCard(doc, dachProj)) break;
+    }
+    const cardsAtCap = grid.querySelectorAll('.ref-card').length;
+    const overCapBlocked = (window.acpAddGridCard(doc, dachProj) === null);
+    const cardAddDisabledAt12 = doc.getElementById('acp-active-unit-toolbar').querySelector('[data-unit-act="card-add"]').disabled;
+    // Reset dachProj back to 2 cards for responsive checks
+    while (grid.querySelectorAll('.ref-card').length > 2) window.acpRemoveGridCard(doc, dachProj);
+    window.acpSetGridCols(doc, dachProj, 2);
+
+    // Muster C (<details class="faq-item">) checks
+    const faqItem = doc.querySelector('#faq-test .faq-item');
+    window.acpSetActiveUnitForToolbar(doc, faqItem);
+    const tb = doc.getElementById('acp-active-unit-toolbar');
+    const faqCardAddVisible = tb.querySelector('[data-unit-act="card-add"]').style.display !== 'none';
+    const faqColsVisible = tb.querySelector('[data-unit-cols-wrap="1"]').style.display !== 'none';
+    const faqDescVisible = tb.querySelector('[data-unit-act="desc-toggle"]').style.display !== 'none';
+    const faqSupportsDesc = window.acpSupportsUnitDescription(faqItem);
+
+    // M9: Description toggle on Ausbau Dachstock (no desc initially)
+    window.acpSetActiveUnitForToolbar(doc, dachProj);
+    const descNode = window.acpToggleUnitDescription(doc, dachProj);
+    const descAlign = descNode ? descNode.getAttribute('data-wp-desc-align') : null;
+    const pubUntouchedStrip = window.acpCleanSectionElementForExport(doc.getElementById('referenzen'), 'referenzen');
+    const placeholderLeakedOnPublish = pubUntouchedStrip.includes('Kurze Beschreibung hier eintragen ...');
+
+    // Type text, hide, verify Draft preserves vs Publish strips, then re-show restores text
+    descNode.textContent = 'Saubere Umbau-Beschreibung';
+    window.acpToggleUnitDescription(doc, dachProj); // hide
+    const isHiddenAttr = descNode.hasAttribute('hidden') && descNode.getAttribute('data-wp-desc-hidden') === 'true';
+    const draftHtml = window.acpCleanSectionElementForExport(doc.getElementById('referenzen'), 'referenzen', { keepHiddenDescriptions: true });
+    const draftPreserved = draftHtml.includes('Saubere Umbau-Beschreibung') && draftHtml.includes('data-wp-desc-hidden');
+    const publishHtml = window.acpCleanSectionElementForExport(doc.getElementById('referenzen'), 'referenzen');
+    const publishStripped = !publishHtml.includes('Saubere Umbau-Beschreibung') && !publishHtml.includes('data-wp-desc-hidden');
+    window.acpToggleUnitDescription(doc, dachProj); // re-show
+    const restoredVisible = !descNode.hasAttribute('hidden') && descNode.textContent === 'Saubere Umbau-Beschreibung' && descNode.getAttribute('contenteditable') === 'true';
+
+    // M11: Light-mode guard on all R2 mutators
+    window.acpIsLightMode = () => true;
+    const lightAddBlocked = (window.acpAddGridCard(doc, dachProj) === null);
+    const lightRemBlocked = (window.acpRemoveGridCard(doc, dachProj) === false);
+    const lightColsBlocked = (window.acpSetGridCols(doc, dachProj, 4) === false);
+    const lightDescBlocked = (window.acpToggleUnitDescription(doc, dachProj) === null);
+    const lightReorderBlocked = (window.acpReorderUnitInGroup(doc, refProjs[0], refProjs[1], true) === false);
+    window.acpIsLightMode = () => false;
+
+    // Cross-group reorder guard
+    const dlCard0 = doc.querySelector('#dienstleistungen .dl-card');
+    const crossGroupBlocked = (window.acpReorderUnitInGroup(doc, dachProj, dlCard0, true) === false);
+
+    return {
+      initialCards, after4Cards, colsAfter4, c3Editable, c3ImgFlag,
+      slotsUnique: allSlotsLower.length === uniqueSlotsCount,
+      colsAfterShrink3, colsAfterShrink2, colsAfterShrink1, cardRemDisabledAt1, remBlockedAt1,
+      cardsAtCap, overCapBlocked, cardAddDisabledAt12,
+      faqCardAddVisible, faqColsVisible, faqDescVisible, faqSupportsDesc,
+      descAlign, placeholderLeakedOnPublish, isHiddenAttr, draftPreserved, publishStripped, restoredVisible,
+      lightAddBlocked, lightRemBlocked, lightColsBlocked, lightDescBlocked, lightReorderBlocked, crossGroupBlocked,
+    };
+  });
+
+  assert.equal(r2.initialCards, 2);
+  assert.equal(r2.after4Cards, 4);
+  assert.equal(r2.colsAfter4, '4');
+  assert.ok(r2.c3Editable > 0, 'Neue Karte muss sofort editierbar sein');
+  assert.equal(r2.c3ImgFlag, 'true', 'Neues Bild muss data-acp-image=true erhalten');
+  assert.equal(r2.slotsUnique, true, 'Alle data-slot nach Karten-Klon muessen eindeutig sein');
+  assert.equal(r2.colsAfterShrink3, '3');
+  assert.equal(r2.colsAfterShrink2, '2');
+  assert.equal(r2.colsAfterShrink1, '1');
+  assert.equal(r2.cardRemDisabledAt1, true);
+  assert.equal(r2.remBlockedAt1, true);
+  assert.equal(r2.cardsAtCap, 12);
+  assert.equal(r2.overCapBlocked, true);
+  assert.equal(r2.cardAddDisabledAt12, true);
+  assert.equal(r2.faqCardAddVisible, false);
+  assert.equal(r2.faqColsVisible, false);
+  assert.equal(r2.faqDescVisible, false);
+  assert.equal(r2.faqSupportsDesc, false);
+  assert.equal(r2.descAlign, 'center');
+  assert.equal(r2.placeholderLeakedOnPublish, false, 'Uneditierter Platzhalter darf nicht publiziert werden');
+  assert.equal(r2.isHiddenAttr, true);
+  assert.equal(r2.draftPreserved, true, 'Draft muss ausgeblendete Beschreibung bewahren');
+  assert.equal(r2.publishStripped, true, 'Publish muss ausgeblendete Beschreibung entfernen');
+  assert.equal(r2.restoredVisible, true, 'Wiedereinblenden muss Text & contenteditable wiederherstellen');
+  assert.equal(r2.lightAddBlocked && r2.lightRemBlocked && r2.lightColsBlocked && r2.lightDescBlocked && r2.lightReorderBlocked, true, 'Light-Modus muss alle R2-Mutatoren blocken');
+  assert.equal(r2.crossGroupBlocked, true, 'Cross-Group-Reorder muss blockiert sein');
+
+  // M8: Responsive CSS verification across 1440x900, 820x900, 375x667 (Muster A & Muster B)
+  // Add 2 more cards to dachProj & set cols 1..4 on both .ref-pair-grid & .dl-grid
+  await page2.evaluate(() => {
+    const doc = document.getElementById('acp-widget-viewport').contentDocument;
+    const dachProj = doc.querySelectorAll('#referenzen .ref-project')[1];
+    window.acpAddGridCard(doc, dachProj);
+    window.acpAddGridCard(doc, dachProj);
+  });
+
+  const respResults = {};
+  for (const vp of [{ w: 1440, h: 900, tag: 'desktop' }, { w: 820, h: 900, tag: 'tablet' }, { w: 375, h: 667, tag: 'mobile' }]) {
+    await page2.setViewportSize({ width: vp.w, height: vp.h });
+    respResults[vp.tag] = {};
+    for (const c of [1, 2, 3, 4]) {
+      respResults[vp.tag]['cols_' + c] = await page2.evaluate((colNum) => {
+        const iframe = document.getElementById('acp-widget-viewport');
+        const doc = iframe.contentDocument;
+        const win = doc.defaultView;
+        const dachProj = doc.querySelectorAll('#referenzen .ref-project')[1];
+        const innerGrid = dachProj.querySelector('.ref-pair-grid');
+        const dlCard = doc.querySelector('#dienstleistungen .dl-card');
+        const dlGrid = doc.querySelector('#dienstleistungen .dl-grid');
+        window.acpSetGridCols(doc, dachProj, colNum);
+        window.acpSetGridCols(doc, dlCard, colNum);
+        window.acpSetActiveUnitForToolbar(doc, dachProj);
+
+        const innerCs = win.getComputedStyle(innerGrid);
+        const dlCs = win.getComputedStyle(dlGrid);
+        const innerTracks = innerCs.gridTemplateColumns.trim().split(/\s+/).filter(Boolean).length;
+        const dlTracks = dlCs.gridTemplateColumns.trim().split(/\s+/).filter(Boolean).length;
+        const tb = doc.getElementById('acp-active-unit-toolbar');
+        const tbRect = tb.getBoundingClientRect();
+        const docEl = doc.documentElement;
+        return {
+          innerTracks,
+          dlTracks,
+          innerMaxW: innerCs.maxWidth,
+          overflowX: docEl.scrollWidth - docEl.clientWidth,
+          tbRightOverflow: tbRect.right - docEl.clientWidth,
+          tbLeftUnderflow: tbRect.left,
+        };
+      }, c);
+    }
+  }
+  for (const c of [1, 2, 3, 4]) {
+    assert.equal(respResults.desktop['cols_' + c].innerTracks, c, `Desktop innerGrid cols=${c}`);
+    assert.equal(respResults.desktop['cols_' + c].dlTracks, c, `Desktop dlGrid cols=${c}`);
+    assert.equal(respResults.mobile['cols_' + c].innerTracks, 1, `Mobile innerGrid cols=${c} muss 1 Spalte sein`);
+    assert.equal(respResults.mobile['cols_' + c].dlTracks, 1, `Mobile dlGrid cols=${c} muss 1 Spalte sein`);
+    assert.ok(respResults.mobile['cols_' + c].overflowX <= 0, `Mobile overflowX <= 0 bei cols=${c}`);
+    assert.ok(respResults.mobile['cols_' + c].tbRightOverflow <= 1, `Mobile Toolbar darf nicht rechts ueberragen bei cols=${c}: ${respResults.mobile['cols_' + c].tbRightOverflow}`);
+    assert.ok(respResults.mobile['cols_' + c].tbLeftUnderflow >= -1, `Mobile Toolbar darf nicht links ueberragen bei cols=${c}`);
+  }
+  assert.equal(respResults.desktop.cols_1.innerMaxW, '760px', 'cols=1 muss max-width 760px zentriert nutzen');
+  assert.equal(respResults.tablet.cols_3.innerTracks, 2, 'Tablet 820px cols=3 muss 2 Spalten nutzen');
+  assert.equal(respResults.tablet.cols_4.innerTracks, 2, 'Tablet 820px cols=4 muss 2 Spalten nutzen');
+
+  // M10: Guided Pointer Drag-and-Drop (back on 1440x900)
+  await page2.setViewportSize({ width: 1440, height: 900 });
+  const iframeFrame = page2.frameLocator('#acp-widget-viewport');
+
+  // Helper to dispatch pointer sequence inside iframe document using real coordinates
+  async function dragUnitHandle(unitSelector, targetSelector, targetEdge = 'after') {
+    const startCoords = await page2.evaluate(({ uSel }) => {
+      const iframe = document.getElementById('acp-widget-viewport');
+      const doc = iframe.contentDocument;
+      const uEl = doc.querySelector(uSel);
+      window.acpSetActiveUnitForToolbar(doc, uEl);
+      const hb = doc.querySelector('#acp-active-unit-toolbar [data-unit-act="drag"]');
+      const hr = hb.getBoundingClientRect();
+      const ir = iframe.getBoundingClientRect();
+      window.scrollTo({ top: Math.max(0, window.scrollY + ir.top + hr.top - 120), behavior: 'instant' });
+      const ir2 = iframe.getBoundingClientRect();
+      const hr2 = hb.getBoundingClientRect();
+      return {
+        startX: ir2.left + hr2.left + hr2.width / 2,
+        startY: ir2.top + hr2.top + hr2.height / 2,
+      };
+    }, { uSel: unitSelector });
+    await page2.mouse.move(startCoords.startX, startCoords.startY);
+    await page2.mouse.down();
+    await page2.mouse.move(startCoords.startX + 12, startCoords.startY + 12, { steps: 3 });
+    const endCoords = await page2.evaluate(({ tSel, edge }) => {
+      const iframe = document.getElementById('acp-widget-viewport');
+      const doc = iframe.contentDocument;
+      const tEl = doc.querySelector(tSel);
+      const tr = tEl.getBoundingClientRect();
+      const ir = iframe.getBoundingClientRect();
+      const wantY = ir.top + (edge === 'after' ? tr.top + tr.height * 0.75 : tr.top + tr.height / 2);
+      if (wantY > window.innerHeight - 40 || wantY < 40) {
+        window.scrollTo({ top: Math.max(0, window.scrollY + wantY - window.innerHeight * 0.6), behavior: 'instant' });
+      }
+      const tr2 = tEl.getBoundingClientRect();
+      const ir2 = iframe.getBoundingClientRect();
+      return {
+        endX: ir2.left + (edge === 'right' ? tr2.left + tr2.width * 0.8 : tr2.left + tr2.width / 2),
+        endY: Math.max(10, Math.min(window.innerHeight - 10, ir2.top + (edge === 'after' ? tr2.top + tr2.height * 0.75 : tr2.top + tr2.height / 2))),
+      };
+    }, { tSel: targetSelector, edge: targetEdge });
+    await page2.mouse.move(endCoords.endX, endCoords.endY, { steps: 6 });
+    await page2.mouse.up();
+  }
+
+  // (e) < 6px click on drag handle -> no-op
+  const beforeNoopIds = await page2.evaluate(() => {
+    const iframe = document.getElementById('acp-widget-viewport');
+    const doc = iframe.contentDocument;
+    window.acpDirtySections.delete('referenzen');
+    const u0 = doc.querySelector('#referenzen .ref-project');
+    window.acpSetActiveUnitForToolbar(doc, u0);
+    const hb = doc.querySelector('#acp-active-unit-toolbar [data-unit-act="drag"]');
+    const hr = hb.getBoundingClientRect();
+    const ir = iframe.getBoundingClientRect();
+    window.scrollTo({ top: Math.max(0, window.scrollY + ir.top + hr.top - 120), behavior: 'instant' });
+    const hr2 = hb.getBoundingClientRect();
+    const ir2 = iframe.getBoundingClientRect();
+    return {
+      x: ir2.left + hr2.left + hr2.width / 2,
+      y: ir2.top + hr2.top + hr2.height / 2,
+      order: Array.from(doc.querySelectorAll('#referenzen .ref-project h3')).map(h => h.textContent.trim()),
+    };
+  });
+  await page2.mouse.move(beforeNoopIds.x, beforeNoopIds.y);
+  await page2.mouse.down();
+  await page2.mouse.move(beforeNoopIds.x + 2, beforeNoopIds.y + 2);
+  await page2.mouse.up();
+  const afterNoopState = await page2.evaluate(() => {
+    const doc = document.getElementById('acp-widget-viewport').contentDocument;
+    return {
+      dirty: window.acpDirtySections.has('referenzen'),
+      order: Array.from(doc.querySelectorAll('#referenzen .ref-project h3')).map(h => h.textContent.trim()),
+    };
+  });
+  assert.equal(afterNoopState.dirty, false, '<6px Klick auf Drag-Griff darf keinen Dirty-State setzen');
+  assert.deepEqual(afterNoopState.order, beforeNoopIds.order);
+
+  // (d) Escape abort during drag -> 0 DOM change, 0 leaked indicator/classes
+  await page2.mouse.move(beforeNoopIds.x, beforeNoopIds.y);
+  await page2.mouse.down();
+  await page2.mouse.move(beforeNoopIds.x + 20, beforeNoopIds.y + 80, { steps: 4 });
+  await page2.keyboard.press('Escape');
+  await page2.mouse.up();
+  const afterEscState = await page2.evaluate(() => {
+    const doc = document.getElementById('acp-widget-viewport').contentDocument;
+    return {
+      hasInd: !!doc.getElementById('acp-unit-drop-indicator'),
+      draggingCount: doc.querySelectorAll('.acp-unit-dragging').length,
+      bodyActive: doc.body.classList.contains('acp-unit-drag-active'),
+      order: Array.from(doc.querySelectorAll('#referenzen .ref-project h3')).map(h => h.textContent.trim()),
+    };
+  });
+  assert.equal(afterEscState.hasInd, false, 'Escape-Abbruch muss Drop-Indicator entfernen');
+  assert.equal(afterEscState.draggingCount, 0);
+  assert.equal(afterEscState.bodyActive, false);
+  assert.deepEqual(afterEscState.order, beforeNoopIds.order);
+
+  // (a) 1D Vertical pointer drag in #referenzen (project 0 -> after project 2)
+  await dragUnitHandle('#referenzen .ref-project:nth-of-type(1)', '#referenzen .ref-project:nth-of-type(2)', 'after');
+  const after1dOrder = await page2.evaluate(() => {
+    const doc = document.getElementById('acp-widget-viewport').contentDocument;
+    return {
+      dirty: window.acpDirtySections.has('referenzen'),
+      order: Array.from(doc.querySelectorAll('#referenzen .ref-project h3')).map(h => h.textContent.trim()),
+    };
+  });
+  assert.equal(after1dOrder.dirty, true);
+  assert.notEqual(after1dOrder.order[0], beforeNoopIds.order[0], '1D Drag-and-Drop muss Reihenfolge aendern');
+
+  // (b) 2D Grid pointer drag in #dienstleistungen (.dl-card 0 -> right half of .dl-card 1)
+  const dlBefore2d = await page2.evaluate(() => {
+    const doc = document.getElementById('acp-widget-viewport').contentDocument;
+    const dlCard = doc.querySelector('#dienstleistungen .dl-card');
+    window.acpSetGridCols(doc, dlCard, 2);
+    return Array.from(doc.querySelectorAll('#dienstleistungen .dl-card h3')).map(h => h.textContent.trim());
+  });
+  await dragUnitHandle('#dienstleistungen .dl-card:nth-of-type(1)', '#dienstleistungen .dl-card:nth-of-type(2)', 'right');
+  const dlAfter2d = await page2.evaluate(() => {
+    const doc = document.getElementById('acp-widget-viewport').contentDocument;
+    return Array.from(doc.querySelectorAll('#dienstleistungen .dl-card h3')).map(h => h.textContent.trim());
+  });
+  assert.equal(dlAfter2d[0], dlBefore2d[1], '2D Grid Drag muss Karte 0 und 1 tauschen');
+  assert.equal(dlAfter2d[1], dlBefore2d[0], '2D Grid Drag muss Karte 0 und 1 tauschen');
+
+  // M11b: Autopilot temp-run verifying /* wp-unit-grid-v2 */ injection & legacy wp-unit-grid-css cleanup
+  const apOut = execFileSync('python3', [
+    '-c',
+    `
+import shutil, tempfile, sys
+from pathlib import Path
+sys.path.insert(0, "/home/brainuser/workspaces/mxs-embed/scripts")
+import webpilot_seo_geo_autopilot as ap
+with tempfile.TemporaryDirectory() as tmp:
+    sd = Path(tmp) / "preview-holz-susi-original"
+    shutil.copytree("/home/brainuser/workspaces/mxs-embed/preview-holz-susi-original", sd)
+    idx = sd / "index.html"
+    idx.write_text(idx.read_text(encoding="utf-8").replace("</head>", '<style id="wp-unit-grid-css">body{}</style>\\n</head>', 1), encoding="utf-8")
+    ap.run_seo_geo_autopilot_for_site(sd, context_action="test")
+    out = idx.read_text(encoding="utf-8")
+    assert 'id="wp-unit-grid-css"' not in out
+    assert ap.WP_UNIT_GRID_CSS_MARKER in out
+    print("AUTOPILOT_M11_OK")
+`
+  ], { encoding: 'utf8' });
+  assert.ok(apOut.includes('AUTOPILOT_M11_OK'));
+
+  console.log('TEST_COCKPIT_UNIT_EDITOR_ALL_PASS', JSON.stringify({ r1: res, r2, respDesktopCols4: respResults.desktop.cols_4, respMobileCols4: respResults.mobile.cols_4 }));
 } finally {
   if (browser) await browser.close();
   server.close();
