@@ -75,6 +75,8 @@ EXCLUDED_INTERNAL_SLUGS = {
     "preview-birchmeier",
     "preview-hiltbrand",
     "preview-hochuli-zimmermann",
+    "sandbox-fastsite-qa",
+    "sandbox-fastsite-qa-other",
 }
 
 # Fuer Jennys Partner-Sheet zusaetzlich alle Nicht-Jenny-Slugs ausschliessen

@@ -80,6 +80,8 @@ def main():
     # 3. Alle Mandanten-Cockpits neu kompilieren
     clients = []
     for item in ROOT_DIR.iterdir():
+        if item.is_dir() and item.name.startswith("sandbox-"):
+            continue
         if item.is_dir() and (item / "cockpit.html").exists():
             clients.append(item.name)
 

@@ -69,6 +69,8 @@ SYSTEM_AND_RESERVED_FOLDERS = {
     "css",
     "js",
     "fonts",
+    "sandbox-fastsite-qa",
+    "sandbox-fastsite-qa-other",
 }
 
 XFO_DENY_REGEX = re.compile(
@@ -143,6 +145,7 @@ def run_routing_audit(
     redirects_js_override: str | None = None,
     meta_capi_config_override: str | None = None,
     live_domains_js_override: str | None = None,
+    sandbox_tracked_override: list[str] | None = None,
     quiet: bool = False,
 ) -> list[str]:
     errors: list[str] = []
@@ -556,6 +559,27 @@ def run_routing_audit(
     if "live_domains_map.js" not in mw_text or "CLIENT_LIVE_DOMAIN_MAP" not in mw_text:
         errors.append("[LIVE-DOMAINS-SYNC-GATE] functions/_middleware.js importiert oder nutzt LIVE_DOMAINS / CLIENT_LIVE_DOMAIN_MAP nicht!")
 
+    # 15. Lokale QA-Sandboxen duerfen niemals in Git getrackt sein (SANDBOX-GIT-TRACKED-BLOCKER)
+    if sandbox_tracked_override is not None:
+        tracked_sandbox_files = [s for s in sandbox_tracked_override if str(s).strip()]
+    else:
+        import subprocess
+        git_ls = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "ls-files", "sandbox-fastsite-qa", "sandbox-fastsite-qa-other"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        if git_ls.returncode != 0:
+            errors.append(f"[SANDBOX-GIT-TRACKED-BLOCKER] git ls-files fehlgeschlagen: {git_ls.stderr.strip()}")
+            tracked_sandbox_files = []
+        else:
+            tracked_sandbox_files = [ln.strip() for ln in git_ls.stdout.splitlines() if ln.strip()]
+    if tracked_sandbox_files:
+        errors.append(
+            f"[SANDBOX-GIT-TRACKED-BLOCKER] Lokale QA-Sandbox-Dateien duerfen nie in Git getrackt sein: {tracked_sandbox_files[:5]}"
+        )
+
     if not quiet:
         if errors:
             print("=" * 72, file=sys.stderr)
@@ -716,6 +740,10 @@ def run_selftest() -> bool:
         and any("LIVE-DOMAINS-SYNC-GATE" in e for e in errs_14c)
     )
 
+    # Test 15: Getrackte QA-Sandbox-Datei loest SANDBOX-GIT-TRACKED-BLOCKER aus
+    errs_15 = run_routing_audit(sandbox_tracked_override=["sandbox-fastsite-qa/index.html"], quiet=True)
+    cond_15 = any("SANDBOX-GIT-TRACKED-BLOCKER" in e for e in errs_15)
+
     if (
         cond_1
         and cond_2
@@ -731,9 +759,10 @@ def run_selftest() -> bool:
         and cond_12
         and cond_13
         and cond_14
+        and cond_15
     ):
         print(
-            "🧪 [verify_embed_routing_gate --self-test] PASS: Alle 14 Negativ-Proben "
+            "🧪 [verify_embed_routing_gate --self-test] PASS: Alle 15 Negativ-Proben "
             "(inkl. Host-Block vor /api/contact, CAPI vor 405-Guard, BLOCKED_INTERNAL_ROOTS & CAPI-Prefix-Isolation) "
             "wurden hart blockiert."
         )

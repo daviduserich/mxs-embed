@@ -6561,7 +6561,7 @@
             live_widgets: Array.isArray(auditLiveWidgets) ? auditLiveWidgets.slice() : []
           };
           wpLiveWidgets = window.wpAuthMe.live_widgets;
-          if (Array.isArray(auditSites)) wpSsoAllSites = auditSites.slice();
+          if (Array.isArray(auditSites)) wpSsoAllSites = wpFilterNonSandboxSites(auditSites.slice());
           if (Array.isArray(auditAgencies)) {
             wpSsoAgenciesById = {};
             auditAgencies.forEach(function (a) { wpSsoAgenciesById[a.id] = a; });
@@ -6587,7 +6587,7 @@
             live_widgets: Array.isArray(auditLiveWidgets) ? auditLiveWidgets.slice() : []
           };
           wpLiveWidgets = window.wpAuthMe.live_widgets;
-          if (Array.isArray(auditSites)) wpSsoAllSites = auditSites.slice();
+          if (Array.isArray(auditSites)) wpSsoAllSites = wpFilterNonSandboxSites(auditSites.slice());
           if (Array.isArray(auditAgencies)) {
             wpSsoAgenciesById = {};
             auditAgencies.forEach(function (a) { wpSsoAgenciesById[a.id] = a; });
@@ -6608,6 +6608,14 @@
       window.wpSsoViewModeGet = function () { return wpSsoViewMode; };
       var wpSsoOpenNotesBySlug = {};
       var wpSsoDraftNotesBySlug = {};
+      function wpFilterNonSandboxSites(list) {
+        return Array.isArray(list)
+          ? list.filter(function (s) {
+              return String((s && s.slug) || "").trim().toLowerCase().indexOf("sandbox-") !== 0;
+            })
+          : [];
+      }
+
       var wpSsoAllSites = [];
       var wpSsoAgenciesById = {};
       var wpLiveWidgets = [];
@@ -7499,7 +7507,7 @@
           var me = await res.json();
           if (seq !== wpAuthMeRefreshSeq || !me || !me.authenticated) return;
           window.wpAuthMe = me;
-          wpSsoAllSites = Array.isArray(me.sites) ? me.sites : [];
+          wpSsoAllSites = wpFilterNonSandboxSites(me.sites);
           wpLiveWidgets = Array.isArray(me.live_widgets) ? me.live_widgets : [];
           wpSsoAgenciesById = {};
           (me.agencies || []).forEach(function (a) { wpSsoAgenciesById[a.id] = a; });
@@ -7624,7 +7632,7 @@
         var scopedJobs = typeof getScopedJobsForCurrentUser === "function" ? getScopedJobsForCurrentUser() : [];
         var seenBaseSlugs = {};
         var items = [];
-        wpSsoAllSites.forEach(function (site) {
+        wpFilterNonSandboxSites(wpSsoAllSites).forEach(function (site) {
           var bSlug = wpDeriveVariantGroup(site).toLowerCase();
           if (bSlug) seenBaseSlugs[bSlug] = true;
           var job = wpFindJobForSite(site, scopedJobs);
@@ -9582,7 +9590,7 @@
           return;
         }
         var d = res.data;
-        wpTeamAgencySitesCache = Array.isArray(d.agency_sites) ? d.agency_sites : [];
+        wpTeamAgencySitesCache = wpFilterNonSandboxSites(d.agency_sites);
         var prevRoleVal = roleSel.value;
         roleSel.textContent = "";
         (d.allowed_roles || []).forEach(function (r) {
@@ -10077,7 +10085,12 @@
         }
 
         listWrap.textContent = "";
-        if (!d.members || !d.members.length) {
+        var visibleMembers = Array.isArray(d.members)
+          ? d.members.filter(function (m) {
+              return !/^qa-fastsite-(?:full|light)@magnet-xs\.ch$/i.test(String((m && m.email) || "").trim());
+            })
+          : [];
+        if (!visibleMembers.length) {
           var emp = document.createElement("p");
           emp.style.cssText = "margin:4px 0;font-size:13px;color:#94a3b8;";
           emp.textContent = "Noch keine Zugänge in diesem Bereich.";
@@ -10085,7 +10098,7 @@
           return;
         }
         var agencySitesList = Array.isArray(d.agency_sites) ? d.agency_sites : [];
-        d.members.forEach(function (m) {
+        visibleMembers.forEach(function (m) {
           var row = document.createElement("div");
           row.className = "wp-team-row";
           var rowTop = document.createElement("div");
@@ -11807,7 +11820,7 @@
             return;
           }
           window.wpAuthMe = me;
-          wpSsoAllSites = Array.isArray(me.sites) ? me.sites : [];
+          wpSsoAllSites = wpFilterNonSandboxSites(me.sites);
           wpLiveWidgets = Array.isArray(me.live_widgets) ? me.live_widgets : [];
           wpSsoAgenciesById = {};
           (me.agencies || []).forEach(function (a) { wpSsoAgenciesById[a.id] = a; });

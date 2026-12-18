@@ -141,8 +141,9 @@ def get_client_profile(slug: str, client_dir: Path, name: str) -> dict:
         ]
 
     short_name = cfg_data.get("short_name") or (name.split()[0] if name else "Unternehmen")
-    host_url = cfg_data.get("host_url") or f"https://embed.magnet-xs.ch/{slug}/cockpit"
-    host_jobs_url = cfg_data.get("host_jobs_url") or f"https://embed.magnet-xs.ch/{slug}/"
+    is_local_sandbox = slug.startswith("sandbox-") or bool(cfg_data.get("local_only_sandbox"))
+    host_url = cfg_data.get("host_url") or (f"/{slug}/cockpit.html" if is_local_sandbox else f"https://embed.magnet-xs.ch/{slug}/cockpit")
+    host_jobs_url = cfg_data.get("host_jobs_url") or (f"/{slug}/" if is_local_sandbox else f"https://embed.magnet-xs.ch/{slug}/")
     if clean_slug == "hiltbrand":
         host_jobs_url = "https://dachdecker-berneroberland.ch/jobs/"
 
@@ -173,6 +174,7 @@ def get_client_profile(slug: str, client_dir: Path, name: str) -> dict:
         "brand_title": brand_title,
         "studio_title": brand_title,
         "is_website_studio": is_website_studio,
+        "is_local_sandbox": is_local_sandbox,
         "prompt_rules": rules,
         "host_url": host_url,
         "host_jobs_url": host_jobs_url,
@@ -207,7 +209,7 @@ def scan_images(client_dir: Path, slug: str, default_category: str = "Baustelle 
         mtime_str = datetime.fromtimestamp(mtime).strftime("%d.%m.%Y %H:%M")
         
         rel_path = f"images/{p.name}"
-        cdn_url = f"https://embed.magnet-xs.ch/{slug}/{rel_path}"
+        cdn_url = f"/{slug}/{rel_path}" if (profile and profile.get("is_local_sandbox")) else f"https://embed.magnet-xs.ch/{slug}/{rel_path}"
         
         category = default_category
         if "hero" in p.name.lower():
@@ -311,7 +313,7 @@ def scan_stellen(client_dir: Path, slug: str, name: str, profile: dict = None):
         job_akzent = _html.unescape(meta_akzent_m.group(1)).strip() if meta_akzent_m else "#d97706"
         job_host = _html.unescape(meta_host_m.group(1)).strip() if meta_host_m else ""
 
-        edge_url = f"https://embed.magnet-xs.ch/{slug}/{f.name}"
+        edge_url = f"/{slug}/{f.name}" if (profile and profile.get("is_local_sandbox")) else f"https://embed.magnet-xs.ch/{slug}/{f.name}"
         widget_code = (
             f'<iframe src="{edge_url}?embed=true" '
             f'style="width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;" scrolling="no" id="acp-job-widget"></iframe>\n'
@@ -345,7 +347,7 @@ def scan_stellen(client_dir: Path, slug: str, name: str, profile: dict = None):
             "datei": f.name,
             "folder": slug,
             "edge_url": edge_url,
-            "host_webseite": embedded_url or job_host or (profile.get("host_jobs_url") if profile else f"https://embed.magnet-xs.ch/{slug}/"),
+            "host_webseite": embedded_url or job_host or (profile.get("host_jobs_url") if profile else (f"/{slug}/" if slug.startswith("sandbox-") else f"https://embed.magnet-xs.ch/{slug}/")),
             "host_label": embedded_label,
             "farb_akzent": job_akzent,
             "widget_code": widget_code,
@@ -455,8 +457,9 @@ def build_cockpit(slug: str):
     content = content.replace('Hiltbrand & Zurbuchen Karriere-Studio', f'{name} FastSite Studio')
     content = content.replace('id="picker-current-firm">Hiltbrand<', f'id="picker-current-firm">{name}<')
     content = content.replace('id="acp-stage-client-pill">Hiltbrand Gebäudehüllen AG<', f'id="acp-stage-client-pill">{name}<')
-    content = content.replace('https://embed.magnet-xs.ch/hiltbrand/cockpit', f'https://embed.magnet-xs.ch/{slug}/cockpit')
-    content = content.replace('https://dachdecker-berneroberland.ch/jobs/', host_jobs_url if clean_slug == 'hiltbrand' else f'https://embed.magnet-xs.ch/{slug}/')
+    is_sb_build = bool(profile.get("is_local_sandbox"))
+    content = content.replace('https://embed.magnet-xs.ch/hiltbrand/cockpit', f'/{slug}/cockpit.html' if is_sb_build else f'https://embed.magnet-xs.ch/{slug}/cockpit')
+    content = content.replace('https://dachdecker-berneroberland.ch/jobs/', host_jobs_url if clean_slug == 'hiltbrand' else (f'/{slug}/' if is_sb_build else f'https://embed.magnet-xs.ch/{slug}/'))
     content = content.replace('Hiltbrand-Karriere\\images\\', f'{sync_folder_name}\\images\\')
 
     if profile.get("is_website_studio", False):
@@ -494,7 +497,7 @@ def build_cockpit(slug: str):
     compiled_js = compiled_js.replace("/* __CLIENT_PROFILE_JSON__ */", profile_json_str)
     
     # Pfad-Ersetzungen im JS
-    compiled_js = compiled_js.replace("https://embed.magnet-xs.ch/hiltbrand/", f"https://embed.magnet-xs.ch/{slug}/")
+    compiled_js = compiled_js.replace("https://embed.magnet-xs.ch/hiltbrand/", f"/{slug}/" if is_sb_build else f"https://embed.magnet-xs.ch/{slug}/")
     compiled_js = compiled_js.replace("'hiltbrand'", f"'{slug}'")
     compiled_js = compiled_js.replace('"hiltbrand"', f'"{slug}"')
 
