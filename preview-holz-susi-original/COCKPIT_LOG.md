@@ -11,3 +11,5 @@
 - `2026-12-13 14:40:10` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (94.9 ms).
 - `2026-12-13 14:40:13` · **🚀 Scharfgestellt:** Live-Schaltung ausgelöst | ✅ 100% grün | 🚀 Commit `feat(publish): [preview-holz-susi-original] live update at 2026-12-13 14:40:10 [by:david.huegli@magnet-xs.com|platform_owner]`
 - `2026-12-18 11:58:43` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (293.4 ms).
+- `2026-12-18 11:58:47` · **⚡ Sektion aktualisiert:** `[referenzen]` in `index.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-holz-susi-original] update [referenzen] in index.html at 2026-12-18 11:58:43 [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-18 12:03:40` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (94.8 ms).
