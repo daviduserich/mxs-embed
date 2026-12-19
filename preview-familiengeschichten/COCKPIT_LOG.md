@@ -34,3 +34,5 @@
 - `2026-12-19 21:20:32` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (285.5 ms).
 - `2026-12-19 21:20:38` · **🖼️ Foto hochgeladen:** `10.png` (1427.9 KB) | Bereit für 1-Klick-Tausch | 🚀 Commit `feat(assets): [preview-familiengeschichten] upload image 10.png (1427.9 KB) [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-19 21:20:43` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (295.3 ms).
+- `2026-12-19 21:20:47` · **🖼️ Foto hochgeladen:** `12-1.png` (1324.7 KB) | Bereit für 1-Klick-Tausch | 🚀 Commit `feat(assets): [preview-familiengeschichten] upload image 12-1.png (1324.7 KB) [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-19 21:20:51` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (317.3 ms).
