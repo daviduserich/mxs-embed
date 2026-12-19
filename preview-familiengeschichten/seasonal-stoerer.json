@@ -1,0 +1,87 @@
+{
+  "updated_at": "2026-12-19 21:14:22",
+  "client": "preview-familiengeschichten",
+  "sections": [
+    {
+      "id": "buch-1",
+      "hidden": false,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "neuer-abschnitt",
+      "hidden": true,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "vier-teile",
+      "hidden": false,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "buch-2",
+      "hidden": false,
+      "visible_from": "",
+      "visible_until": ""
+    }
+  ],
+  "stoerer": {
+    "active": false,
+    "style": "seal",
+    "theme": "brand",
+    "host_section": "buch-1",
+    "line1": "AKTUELLER HINWEIS",
+    "line2": "Ihr Aktions-Titel",
+    "line3": "Mehr erfahren ↓",
+    "target": "#buch-1",
+    "visible_from": "",
+    "visible_until": ""
+  },
+  "pages": {
+    "leistungen.html": {
+      "updated_at": "2026-12-19 21:14:22",
+      "updated_by": "jenny@je-mi.com",
+      "request_id": "st-1797714860132-j8gzvm",
+      "sections": [
+        {
+          "id": "buch-1",
+          "hidden": false,
+          "visible_from": "",
+          "visible_until": ""
+        },
+        {
+          "id": "neuer-abschnitt",
+          "hidden": true,
+          "visible_from": "",
+          "visible_until": ""
+        },
+        {
+          "id": "vier-teile",
+          "hidden": false,
+          "visible_from": "",
+          "visible_until": ""
+        },
+        {
+          "id": "buch-2",
+          "hidden": false,
+          "visible_from": "",
+          "visible_until": ""
+        }
+      ],
+      "stoerer": {
+        "active": false,
+        "style": "seal",
+        "theme": "brand",
+        "host_section": "buch-1",
+        "line1": "AKTUELLER HINWEIS",
+        "line2": "Ihr Aktions-Titel",
+        "line3": "Mehr erfahren ↓",
+        "target": "#buch-1",
+        "visible_from": "",
+        "visible_until": ""
+      }
+    }
+  }
+}
