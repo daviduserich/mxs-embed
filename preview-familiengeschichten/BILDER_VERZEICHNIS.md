@@ -5,7 +5,7 @@
 > **Lokaler Ordner (VPS & Git):** `preview-familiengeschichten/`  
 > **Cloudflare-Basis-URL:** [vorschau.fastsite.ch/familiengeschichten-vollversion/](https://vorschau.fastsite.ch/familiengeschichten-vollversion/)  
 > **Bestand:** **17 Assets** (1.44 MB gesamt) · **🟢 12 aktiv im HTML** · **⚪ 5 frei im Bild-Pool** · **Externe Hotlinks: 0**  
-> **Letzte Aktualisierung:** 18.12.2026 15:24 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
+> **Letzte Aktualisierung:** 19.12.2026 20:49 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
 
 ---
 
