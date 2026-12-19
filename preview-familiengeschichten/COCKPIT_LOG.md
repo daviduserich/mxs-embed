@@ -23,3 +23,5 @@
 - `2026-12-19 21:13:33` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (268.2 ms).
 - `2026-12-19 21:13:33` · **Sektion entfernt:** `[neuer-abschnitt]` aus `leistungen.html` | Commit `feat(section): [preview-familiengeschichten] remove [neuer-abschnitt] from leistungen.html at 2026-12-19 21:13:33 [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-19 21:14:22` · **Sektionen & Sichtbarkeit aktualisiert (leistungen.html):** (4 Sektionen, Aktions-Highlighter `seal` aktiv=`False` host=`buch-1`).
+- `2026-12-19 21:17:02` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (315.1 ms).
+- `2026-12-19 21:17:02` · **Neue Unterseite angelegt:** `blog.html` (`Blog`, Vorlage `kontakt.html`, nav=False) | Commit `feat(page): [preview-familiengeschichten] create blog.html at 2026-12-19 21:17:02 [by:jenny@je-mi.com|agency_owner]`

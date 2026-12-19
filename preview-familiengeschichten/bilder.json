@@ -23,6 +23,11 @@
         "is_hero": false
       },
       {
+        "datei": "blog.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
         "datei": "index.html",
         "slot": "image",
         "is_hero": false
@@ -50,6 +55,7 @@
     ],
     "used_in_pages": [
       "404.html",
+      "blog.html",
       "index.html",
       "kontakt.html",
       "leistungen.html",
@@ -106,7 +112,7 @@
     "is_used": false,
     "used_in": [],
     "used_in_pages": [],
-    "alt": "Aquarell- und Himmelsfarben des Buchcovers Eintauchen in andere Lebenswelten: Referenz, Projekt & Angebot – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG)"
+    "alt": "Aquarell- und Himmelsfarben des Buchcovers Eintauchen in andere Lebenswelten: Referenz, Projekt & Angebot – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG)"
   },
   {
     "nr": 4,
@@ -127,7 +133,7 @@
     "is_used": false,
     "used_in": [],
     "used_in_pages": [],
-    "alt": "Familiengeschichten · Yvonne Theiler-Amsler (Tegerfelden) – Einblick & Referenz: Buch Ansicht Frontal: Referenz, Projekt & Angebot – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG)"
+    "alt": "Familiengeschichten · Yvonne Theiler-Amsler (Tegerfelden) – Einblick & Referenz: Buch Ansicht Frontal: Referenz, Projekt & Angebot – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG)"
   },
   {
     "nr": 5,
@@ -177,7 +183,7 @@
     "is_used": false,
     "used_in": [],
     "used_in_pages": [],
-    "alt": "Familiengeschichten · Yvonne Theiler-Amsler (Tegerfelden) – Einblick & Referenz: Buch Eintauchen Lebenswelten: Referenz, Projekt & Angebot – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG)"
+    "alt": "Familiengeschichten · Yvonne Theiler-Amsler (Tegerfelden) – Einblick & Referenz: Buch Eintauchen Lebenswelten: Referenz, Projekt & Angebot – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG)"
   },
   {
     "nr": 7,
@@ -199,6 +205,11 @@
     "used_in": [
       {
         "datei": "404.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "blog.html",
         "slot": "image",
         "is_hero": false
       },
@@ -230,6 +241,7 @@
     ],
     "used_in_pages": [
       "404.html",
+      "blog.html",
       "index.html",
       "kontakt.html",
       "leistungen.html",
@@ -257,6 +269,11 @@
     "is_used": true,
     "used_in": [
       {
+        "datei": "blog.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
         "datei": "index.html",
         "slot": "image",
         "is_hero": false
@@ -283,6 +300,7 @@
       }
     ],
     "used_in_pages": [
+      "blog.html",
       "index.html",
       "kontakt.html",
       "leistungen.html",
@@ -339,7 +357,7 @@
     "is_used": false,
     "used_in": [],
     "used_in_pages": [],
-    "alt": "Familiengeschichten · Yvonne Theiler-Amsler (Tegerfelden) – Startbühne & Hauptansicht: Schreibtisch: Startbühne & Header – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG)"
+    "alt": "Familiengeschichten · Yvonne Theiler-Amsler (Tegerfelden) – Startbühne & Hauptansicht: Schreibtisch: Startbühne & Header – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG)"
   },
   {
     "nr": 11,
@@ -452,6 +470,11 @@
         "is_hero": false
       },
       {
+        "datei": "blog.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
         "datei": "index.html",
         "slot": "image",
         "is_hero": false
@@ -479,6 +502,7 @@
     ],
     "used_in_pages": [
       "404.html",
+      "blog.html",
       "index.html",
       "kontakt.html",
       "leistungen.html",
@@ -506,7 +530,7 @@
     "is_used": false,
     "used_in": [],
     "used_in_pages": [],
-    "alt": "Familiengeschichten · Yvonne Theiler-Amsler (Tegerfelden) – Einblick & Referenz: Schreibtisch Panorama: Referenz, Projekt & Angebot – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG)"
+    "alt": "Familiengeschichten · Yvonne Theiler-Amsler (Tegerfelden) – Einblick & Referenz: Schreibtisch Panorama: Referenz, Projekt & Angebot – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG)"
   },
   {
     "nr": 16,
@@ -527,7 +551,7 @@
     "is_used": false,
     "used_in": [],
     "used_in_pages": [],
-    "alt": "Porträt von Yvonne Theiler-Amsler, Autorin von Familiengeschichten: Referenz, Projekt & Angebot – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG)"
+    "alt": "Porträt von Yvonne Theiler-Amsler, Autorin von Familiengeschichten: Referenz, Projekt & Angebot – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG)"
   },
   {
     "nr": 17,
@@ -548,7 +572,7 @@
     "is_used": false,
     "used_in": [],
     "used_in_pages": [],
-    "alt": "Familiengeschichten · Yvonne Theiler-Amsler (Tegerfelden) – Einblick & Referenz: Yvonne Theiler Nahaufnahme: Referenz, Projekt & Angebot – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG)"
+    "alt": "Familiengeschichten · Yvonne Theiler-Amsler (Tegerfelden) – Einblick & Referenz: Yvonne Theiler Nahaufnahme: Referenz, Projekt & Angebot – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG) – Familiengeschichten in Tegerfelden (AG)"
   },
   {
     "nr": 18,
@@ -569,6 +593,6 @@
     "is_used": false,
     "used_in": [],
     "used_in_pages": [],
-    "alt": "Porträt Yvonne Theiler-Amsler – Persönlicher Ansprechpartner und Fachteam bei Familiengeschichten in Tegerfelden (AG) – Persönlicher Ansprechpartner und Fachteam bei Familiengeschichten in Tegerfelden (AG) – Persönlicher Ansprechpartner und Fachteam bei Familiengeschichten in Tegerfelden (AG)"
+    "alt": "Porträt Yvonne Theiler-Amsler – Persönlicher Ansprechpartner und Fachteam bei Familiengeschichten in Tegerfelden (AG) – Persönlicher Ansprechpartner und Fachteam bei Familiengeschichten in Tegerfelden (AG) – Persönlicher Ansprechpartner und Fachteam bei Familiengeschichten in Tegerfelden (AG) – Persönlicher Ansprechpartner und Fachteam bei Familiengeschichten in Tegerfelden (AG)"
   }
 ]
