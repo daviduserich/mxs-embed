@@ -411,7 +411,7 @@ SEED_PROJECTS = [
         "source_url": "https://familiengeschichten.ch/",
         "branch_context": "Buchautorin & Sozialpädagogin BSc ZHAW («Eintauchen in andere Lebenswelten», ISBN 978-3-696-39585-8, CHF 24.— inkl. Versand, Einblicke aus 12 Jahren Familienbegleitung in den Niederlanden & Ausblick Band 2) in 5306 Tegerfelden",
         "partner": "Jenny Ettle (JE-MI)",
-        "status": "🟢 Bereit zum Zeigen (Fertig: 16.12.2026 · 0 P1/P2)",
+        "status": "🟢 Live auf familiengeschichten.ch",
     },
     {
         "slug": "praxis",
