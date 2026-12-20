@@ -54,6 +54,39 @@ export const LIVE_DOMAINS = [
     ]
   },
   {
+    "domain": "familiengeschichten.ch",
+    "label": "Familiengeschichten · Yvonne Theiler-Amsler",
+    "kind": "client",
+    "site_slug": "preview-familiengeschichten",
+    "folder": "preview-familiengeschichten",
+    "edge_hosted": true,
+    "pages_project": "mxs-embed",
+    "redirects": [
+      "www.familiengeschichten.ch"
+    ],
+    "legacy_redirects": {
+      "/meine-bucher": "/leistungen.html",
+      "/meine-bucher/": "/leistungen.html",
+      "/eintauchen-in-andere-lebenswelten": "/leistungen.html",
+      "/eintauchen-in-andere-lebenswelten/": "/leistungen.html",
+      "/uber-mich": "/ueber-uns.html",
+      "/uber-mich/": "/ueber-uns.html",
+      "/blog": "/blog.html",
+      "/blog/": "/blog.html",
+      "/datenschutz": "/kontakt.html",
+      "/datenschutz/": "/kontakt.html",
+      "/wp-sitemap.xml": "/sitemap.xml"
+    },
+    "allowed_api_paths": [
+      "/api/lead-submit"
+    ],
+    "expected_text": "Familiengeschichten",
+    "guard_404_paths": [
+      "/cockpit.html",
+      "/company.json"
+    ]
+  },
+  {
     "domain": "fastsite.ch",
     "label": "FastSite Produkt-Website",
     "kind": "product",
