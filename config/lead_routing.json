@@ -6234,9 +6234,10 @@
       }
     },
     "partner_id": "jenny",
-    "live_routing_enabled": false,
-    "preview_safe_mode": true,
-    "client_slug": "familiengeschichten"
+    "live_routing_enabled": true,
+    "preview_safe_mode": false,
+    "client_slug": "familiengeschichten",
+    "reply_to": "yvonne@familiengeschichten.ch"
   },
   "familiengeschichten-v2": {
     "company_name": "Familiengeschichten · Yvonne Theiler-Amsler (Zeigeversion)",
@@ -6392,9 +6393,10 @@
       }
     },
     "partner_id": "jenny",
-    "live_routing_enabled": false,
-    "preview_safe_mode": true,
-    "client_slug": "familiengeschichten-vollversion"
+    "live_routing_enabled": true,
+    "preview_safe_mode": false,
+    "client_slug": "familiengeschichten-vollversion",
+    "reply_to": "yvonne@familiengeschichten.ch"
   },
   "familiengeschichten-vv": {
     "company_name": "Familiengeschichten · Yvonne Theiler-Amsler",
@@ -6471,8 +6473,9 @@
       }
     },
     "partner_id": "jenny",
-    "live_routing_enabled": false,
-    "preview_safe_mode": true,
-    "client_slug": "familiengeschichten-vv"
+    "live_routing_enabled": true,
+    "preview_safe_mode": false,
+    "client_slug": "familiengeschichten-vv",
+    "reply_to": "yvonne@familiengeschichten.ch"
   }
 }
