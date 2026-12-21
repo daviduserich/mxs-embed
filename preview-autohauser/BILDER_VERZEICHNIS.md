@@ -5,7 +5,7 @@
 > **Lokaler Ordner (VPS & Git):** `preview-autohauser/`  
 > **Cloudflare-Basis-URL:** [vorschau.fastsite.ch/autohauser-vollversion/](https://vorschau.fastsite.ch/autohauser-vollversion/)  
 > **Bestand:** **68 Assets** (9.53 MB gesamt) · **🟢 41 aktiv im HTML** · **⚪ 27 frei im Bild-Pool** · **Externe Hotlinks: 0**  
-> **Letzte Aktualisierung:** 18.12.2026 15:24 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
+> **Letzte Aktualisierung:** 21.12.2026 09:15 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
 
 ---
 
