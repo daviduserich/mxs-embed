@@ -149,6 +149,11 @@ const VORSCHAU_SLUG_TO_FOLDER = {
   'lehmann2000': 'preview-lehmann2000',
   'lehmann-2000': 'preview-lehmann2000',
 
+  // FastSite Spielwiese (Intern · David & Jenny): Demo- und Blog-Werkstatt (noindex)
+  'spielwiese': 'preview-spielwiese',
+  'spielwiese-vollversion': 'preview-spielwiese',
+  'spielwiese-vv': 'preview-spielwiese',
+
   // IMP GmbH · Matthias Iseli (Schreinerei- & Holzbau-Marketing): Zeigeversion (-v2, -v1, ohne Suffix) -> preview-imp-marketing-v2 | Vollversion (-vollversion, -vv) -> preview-imp-marketing
   'imp-marketing': 'preview-imp-marketing-v2',
   'imp-marketing-v1': 'preview-imp-marketing-v2',

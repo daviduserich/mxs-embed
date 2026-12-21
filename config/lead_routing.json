@@ -6477,5 +6477,63 @@
     "preview_safe_mode": false,
     "client_slug": "familiengeschichten-vv",
     "reply_to": "yvonne@familiengeschichten.ch"
+  },
+  "spielwiese": {
+    "client_slug": "spielwiese",
+    "company_name": "FastSite Spielwiese · Demo & Blog-Werkstatt",
+    "brand_subtitle": "Interne Test- und Demo-Webseite für David & Jenny (preview_safe_mode)",
+    "primary_color": [
+      15,
+      118,
+      110
+    ],
+    "dark_color": [
+      17,
+      19,
+      24
+    ],
+    "logo_path": "",
+    "logo_white_bg": true,
+    "preview_safe_mode": true,
+    "live_routing_enabled": false,
+    "default_email": "david@magnet-xs.ch",
+    "default_phone": "+41 62 511 21 05",
+    "emergency_phone": "",
+    "service_area_label": "Schweiz (Internes Demo-System)",
+    "service_area_plz_prefixes": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "partner_id": "jenny",
+    "default_assignee": {
+      "name": "FastSite Test-Postfach (Vorschaumodus)",
+      "role": "Interne Demo- & Blog-Werkstatt",
+      "department": "Demo & Schulung",
+      "phone": "+41 62 511 21 05",
+      "email": "david@magnet-xs.ch"
+    },
+    "routes": {
+      "Blog-Beispiel testen": {
+        "name": "FastSite Test-Postfach (Vorschaumodus)",
+        "role": "Blog-Vorlage Stufe 0",
+        "department": "Demo & Schulung",
+        "phone": "+41 62 511 21 05",
+        "email": "david@magnet-xs.ch"
+      },
+      "Allgemeiner Test": {
+        "name": "FastSite Test-Postfach (Vorschaumodus)",
+        "role": "Interne Spielwiese",
+        "department": "Demo & Schulung",
+        "phone": "+41 62 511 21 05",
+        "email": "david@magnet-xs.ch"
+      }
+    }
   }
 }

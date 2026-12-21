@@ -248,6 +248,34 @@ SITE_SEO_PROFILES = {
             )
         ]
     },
+    "spielwiese": {
+        "schema_type": "Organization",
+        "company_name": "FastSite Spielwiese",
+        "legal_name": "FastSite Spielwiese (Intern)",
+        "city": "Zofingen",
+        "canton": "AG",
+        "postal_code": "4800",
+        "street_address": "",
+        "phone": "+41 62 511 21 05",
+        "email": "demo@fastsite.ch",
+        "source_url": "https://vorschau.fastsite.ch/spielwiese/",
+        "hero_image": "images/hero-spielwiese.jpg",
+        "summary_2s": (
+            "Interne FastSite Spielwiese zum gemeinsamen Testen, Vorführen und Ausprobieren "
+            "der einfachen Blog-Vorlage (Stufe 0) direkt im Website-Cockpit."
+        ),
+        "area_served": ["Schweiz"],
+        "faqs": [
+            (
+                "Wie füge ich einen neuen Blogbeitrag hinzu?",
+                "Im Website-Cockpit über eine bestehende Beitragskarte fahren und auf + Darüber klicken. Danach Text, Datum und Bild direkt anpassen."
+            ),
+            (
+                "Wie setze ich die Spielwiese zurück?",
+                "Über die Zeitreise-Funktion im Cockpit lässt sich der gespeicherte Basis-Stand mit einem Klick wiederherstellen."
+            ),
+        ],
+    },
     "lehmann2000": {
         "schema_type": "HVACBusiness",
         "company_name": "LEHMANN 2000 AG",

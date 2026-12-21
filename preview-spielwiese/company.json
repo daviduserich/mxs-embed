@@ -1,0 +1,30 @@
+{
+  "company_name": "FastSite Spielwiese",
+  "legal_name": "FastSite Spielwiese (Intern)",
+  "short_name": "Spielwiese",
+  "name": "FastSite Spielwiese · Demo & Blog-Werkstatt",
+  "slug": "preview-spielwiese",
+  "public_slug": "spielwiese",
+  "claim": "Interne Test- und Demo-Seite für FastSite",
+  "street": "",
+  "zip": "4800",
+  "city": "Zofingen",
+  "canton": "AG",
+  "country": "Schweiz",
+  "email": "demo@fastsite.ch",
+  "phone": "+41 62 511 21 05",
+  "website": "https://vorschau.fastsite.ch/spielwiese/",
+  "industry": "Demo, Schulung & Blog-Vorlage",
+  "industry_id": "dienstleistung_beratung",
+  "work_category_label": "Beiträge & Beispiele",
+  "studio_title": "FASTSITE STUDIO",
+  "is_website_studio": true,
+  "partner_id": "je-mi",
+  "design_mode": "evolution",
+  "enabled_sections": {
+    "team_page": false,
+    "career_page": false,
+    "whatsapp_button": false,
+    "emergency_pikett": false
+  }
+}

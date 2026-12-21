@@ -1,0 +1,136 @@
+[
+  {
+    "nr": 1,
+    "id": "images_blog_cockpit_workflow_jpg",
+    "filename": "blog-cockpit-workflow.jpg",
+    "rel_path": "images/blog-cockpit-workflow.jpg",
+    "folder": "preview-spielwiese",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "1200x750",
+    "size_kb": 118.3,
+    "format": "JPG",
+    "mtime": 1797865272,
+    "mtime_str": "21.12.2026 15:01",
+    "cdn_url": "https://vorschau.fastsite.ch/spielwiese/images/blog-cockpit-workflow.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/spielwiese/images/blog-cockpit-workflow.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/spielwiese/images/blog-cockpit-workflow.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "blog.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "blog.html"
+    ],
+    "alt": "Minimalistischer Schweizer Schreibtisch mit geordneten Rasterkarten, Bleistift und Lineal"
+  },
+  {
+    "nr": 2,
+    "id": "images_blog_geschichten_journal_jpg",
+    "filename": "blog-geschichten-journal.jpg",
+    "rel_path": "images/blog-geschichten-journal.jpg",
+    "folder": "preview-spielwiese",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "1200x750",
+    "size_kb": 104.1,
+    "format": "JPG",
+    "mtime": 1797865272,
+    "mtime_str": "21.12.2026 15:01",
+    "cdn_url": "https://vorschau.fastsite.ch/spielwiese/images/blog-geschichten-journal.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/spielwiese/images/blog-geschichten-journal.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/spielwiese/images/blog-geschichten-journal.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "blog.html",
+        "slot": "image",
+        "is_hero": false
+      },
+      {
+        "datei": "ueber-uns.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "blog.html",
+      "ueber-uns.html"
+    ],
+    "alt": "Offenes Journal mit Füllfederhalter auf hellem Holztisch im Morgenlicht"
+  },
+  {
+    "nr": 3,
+    "id": "images_blog_strategie_stufen_jpg",
+    "filename": "blog-strategie-stufen.jpg",
+    "rel_path": "images/blog-strategie-stufen.jpg",
+    "folder": "preview-spielwiese",
+    "category": "Referenz, Projekt & Angebot",
+    "category_code": "ref",
+    "dimensions": "1200x750",
+    "size_kb": 133.8,
+    "format": "JPG",
+    "mtime": 1797865272,
+    "mtime_str": "21.12.2026 15:01",
+    "cdn_url": "https://vorschau.fastsite.ch/spielwiese/images/blog-strategie-stufen.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/spielwiese/images/blog-strategie-stufen.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/spielwiese/images/blog-strategie-stufen.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "blog.html",
+        "slot": "image",
+        "is_hero": false
+      }
+    ],
+    "used_in_pages": [
+      "blog.html"
+    ],
+    "alt": "Ruhiger Schweizer Arbeitsplatz mit Smartphone, gestapelten Karten und kleinem Olivenzweig"
+  },
+  {
+    "nr": 4,
+    "id": "images_hero_spielwiese_jpg",
+    "filename": "hero-spielwiese.jpg",
+    "rel_path": "images/hero-spielwiese.jpg",
+    "folder": "preview-spielwiese",
+    "category": "Startbühne & Header",
+    "category_code": "hero",
+    "dimensions": "1400x875",
+    "size_kb": 131.6,
+    "format": "JPG",
+    "mtime": 1797865272,
+    "mtime_str": "21.12.2026 15:01",
+    "cdn_url": "https://vorschau.fastsite.ch/spielwiese/images/hero-spielwiese.jpg",
+    "cloudflare_url": "https://vorschau.fastsite.ch/spielwiese/images/hero-spielwiese.jpg",
+    "cloudflare_short": "vorschau.fastsite.ch/spielwiese/images/hero-spielwiese.jpg",
+    "is_used": true,
+    "used_in": [
+      {
+        "datei": "404.html",
+        "slot": "image",
+        "is_hero": true
+      },
+      {
+        "datei": "index.html",
+        "slot": "image",
+        "is_hero": true
+      },
+      {
+        "datei": "kontakt.html",
+        "slot": "image",
+        "is_hero": true
+      }
+    ],
+    "used_in_pages": [
+      "404.html",
+      "index.html",
+      "kontakt.html"
+    ],
+    "alt": "Heller Schweizer Arbeitsplatz mit offenem Notizbuch, Kaffeetasse und Keramikvase im Tageslicht"
+  }
+]
