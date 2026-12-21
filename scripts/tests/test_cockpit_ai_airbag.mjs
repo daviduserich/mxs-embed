@@ -584,4 +584,65 @@ function makeSandbox(opts = {}) {
 
 }
 
+  // === STEP 2 (v4.4.21): Target Section Lock, Auto-Sync & Safe Airbag Hints (M7-M9) ===
+  // M7: Frei erfundene KI-ID 'blog' statt 'blog-hero' -> Auto-Sync auf 'blog-hero' (kein fehlender Sicherheits-Hash)
+  const sbM = makeSandbox({ bilder: [] });
+  const rM7 = sbM.acpNormalizeAndValidateSection(
+    '<section id="blog" data-section="blog"><div class="container"><p>Neuer Blog-Text</p></div></section>',
+    'blog-hero',
+    { mode: 'replace', expectedRootTag: 'section', knownSectionIds: ['blog-hero', 'blog-details', 'blog-kontakt'], origHadMatchingId: true }
+  );
+  assert.equal(rM7.ok, true, `M7: Auto-Sync sollte ok sein, bekam: ${rM7.error}`);
+  assert.equal(rM7.autoSyncedSectionId, 'blog', 'M7: autoSyncedSectionId muss blog sein');
+  assert.equal(rM7.detectedSecId, 'blog-hero', 'M7: targetSecId muss auf blog-hero bleiben');
+  assert.ok(/data-section="blog-hero"/.test(rM7.html), 'M7: data-section muss auf blog-hero synchronisiert sein');
+  assert.ok(/id="blog-hero"/.test(rM7.html), 'M7: id muss auf blog-hero synchronisiert sein');
+
+  // M8a: Fremde existierende Sektion 'dienstleistungen' im Modal fuer 'referenzen' -> WRONG_TARGET_SECTION
+  const rM8a = sbM.acpNormalizeAndValidateSection(
+    '<section id="dienstleistungen" data-section="dienstleistungen"><div class="container"><p>Falsch</p></div></section>',
+    'referenzen',
+    { mode: 'replace', expectedRootTag: 'section', knownSectionIds: ['referenzen', 'dienstleistungen', 'kontakt'] }
+  );
+  assert.equal(rM8a.ok, false, 'M8a: Fremde Sektion muss geblockt werden');
+  assert.equal(rM8a.code, 'WRONG_TARGET_SECTION');
+
+  // M8b: Case-insensitive + Root-id Kollision (<section id="Kontakt" data-section="unbekannt"> im Modal fuer 'leistungen')
+  const rM8b = sbM.acpNormalizeAndValidateSection(
+    '<section id="Kontakt" data-section="unbekannt"><div class="container"><p>Kollision</p></div></section>',
+    'leistungen',
+    { mode: 'replace', expectedRootTag: 'section', knownSectionIds: ['leistungen', 'kontakt'] }
+  );
+  assert.equal(rM8b.ok, false, 'M8b: Root-id Kollision muss WRONG_TARGET_SECTION ausloesen');
+  assert.equal(rM8b.code, 'WRONG_TARGET_SECTION');
+
+  // M8c: In-Place Recovery mit korrektem Code direkt danach
+  const rM8c = sbM.acpNormalizeAndValidateSection(
+    '<section id="leistungen" data-section="leistungen"><div class="container"><p>Korrekt</p></div></section>',
+    'leistungen',
+    { mode: 'replace', expectedRootTag: 'section', knownSectionIds: ['leistungen', 'kontakt'] }
+  );
+  assert.equal(rM8c.ok, true, `M8c: Recovery muss klappen, bekam: ${rM8c.error}`);
+
+  // M9a: acpGetSafeHeaderDivHint gibt <div> zurueck wenn .section-header fehlt (kein Selbstwiderspruch)
+  assert.equal(sbM.acpGetSafeHeaderDivHint({ classes: ['.container', '.card-grid'] }), '<div>', 'M9a: Ohne .section-header muss neutrales <div> kommen');
+  assert.equal(sbM.acpGetSafeHeaderDivHint({ classes: ['.container', '.section-head'] }), '<div class="section-head">', 'M9a: Vorhandene .section-head nutzen');
+
+  // M9b: Paariger Auto-Fix konvertiert <header>/<footer> in Inhalts-Sektionen zu <div>
+  const afContent = sbM.acpAutoFixAirbagHtml(
+    '<section id="blog-hero" data-section="blog-hero"><header class="top-head"><h2>Titel</h2></header><p>Text</p></section>',
+    { mode: 'replace', secId: 'blog-hero', expectedRootTag: 'section' }
+  );
+  assert.equal(afContent.changed, true, 'M9b: Auto-Fix muss <header> in Inhalts-Sektion reparieren');
+  assert.equal(afContent.landmarkFixes, 1, 'M9b: genau 1 Paar konvertiert');
+  assert.ok(!/<header/i.test(afContent.html) && !/<\/header>/i.test(afContent.html), 'M9b: <header> und </header> beide ersetzt');
+
+  // M9c: Landmark-Schutz fuer globale Header-Sektion (Root-<header> darf NICHT zu <div> werden!)
+  const afGlobalHdr = sbM.acpAutoFixAirbagHtml(
+    '<header class="site-header" data-section="header"><nav><a href="index.html">Home</a></nav></header>',
+    { mode: 'replace', secId: 'header', expectedRootTag: 'header' }
+  );
+  assert.equal(afGlobalHdr.landmarkFixes, 0, 'M9c: Globaler Header muss geschuetzt bleiben');
+  assert.ok(/^<header\b/i.test(afGlobalHdr.html), 'M9c: Root-<header> muss erhalten bleiben');
+
 console.log('TEST_COCKPIT_AI_AIRBAG_ALL_PASS');
