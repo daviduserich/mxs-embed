@@ -149,6 +149,11 @@ const VORSCHAU_SLUG_TO_FOLDER = {
   'lehmann2000': 'preview-lehmann2000',
   'lehmann-2000': 'preview-lehmann2000',
 
+  // Weltmädchenfussballtag Winterthur (Sportpark Deutweg / WIN4): Vorschau für David & Jenny
+  'weltmaedchenfussballtag': 'preview-weltmaedchenfussballtag',
+  'weltmaedchenfussballtag-vollversion': 'preview-weltmaedchenfussballtag',
+  'weltmaedchenfussballtag-vv': 'preview-weltmaedchenfussballtag',
+
   // FastSite Spielwiese (Intern · David & Jenny): Demo- und Blog-Werkstatt (noindex)
   'spielwiese': 'preview-spielwiese',
   'spielwiese-vollversion': 'preview-spielwiese',
