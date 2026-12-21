@@ -631,7 +631,7 @@
           <div class="links-row">
             <button type="button" id="btnTotpSwitchPasskey" class="text-link" hidden>Mit Passkey bestätigen</button>
             <button type="button" id="btnToRecoveryInput" class="text-link">Mit Notfall-Code anmelden</button>
-            <button type="button" id="btnTotpBack" class="text-link">Anderes Konto</button>
+            <button type="button" id="btnTotpBack" class="text-link">Zurück zur Anmeldung</button>
           </div>
         </form>
       </div>
@@ -661,7 +661,7 @@
         <div class="links-row">
           <button type="button" id="btnPasskeyToRecovery" class="text-link">Mit Notfall-Code anmelden</button>
           <button type="button" id="btnPasskeyBackToTotp" class="text-link" hidden>Lieber Authenticator-Code eingeben</button>
-          <button type="button" id="btnPasskeyVerifyBack" class="text-link">Anderes Konto</button>
+          <button type="button" id="btnPasskeyVerifyBack" class="text-link">Zurück zur Anmeldung</button>
         </div>
       </div>
 
@@ -684,6 +684,9 @@
           </div>
           <button id="btnRecoveryVerify" type="submit" class="btn btn-primary">Mit Notfall-Code anmelden</button>
           <button type="button" id="btnBackToTotp" class="btn btn-ghost">Zurück zur App-Eingabe</button>
+          <div class="links-row">
+            <button type="button" id="btnRecoveryToLogin" class="text-link">Zurück zur Anmeldung</button>
+          </div>
         </form>
       </div>
 
@@ -711,7 +714,7 @@
           <button id="btnEmailOtpVerify" type="submit" class="btn btn-primary">Bestätigen &amp; öffnen</button>
           <div class="links-row">
             <button type="button" id="btnResendOtp" class="text-link">Code erneut senden</button>
-            <button type="button" id="btnEmailOtpBack" class="text-link">Anderes Konto</button>
+            <button type="button" id="btnEmailOtpBack" class="text-link">Zurück zur Anmeldung</button>
           </div>
         </form>
       </div>
@@ -773,8 +776,31 @@
         hasTotpFactors: false,
         passkeyRpIds: [],
         recoveryBackView: "totp-verify",
+        currentView: "login",
+        pendingExpiresAt: 0,
+        pendingTimerId: null,
+        requestGen: 0,
+        emailOtpSending: false,
+        totpEnrollLoading: false,
         activeAbort: null,
         webauthnAbort: null
+      };
+
+      var PENDING_VIEWS = {
+        "mfa-enroll": true,
+        "totp-enroll": true,
+        "totp-verify": true,
+        "passkey-verify": true,
+        "recovery-input": true,
+        "email-otp": true
+      };
+
+      var REAUTH_ERROR_CODES = {
+        "unauthenticated": true,
+        "pending_expired": true,
+        "session_revoked": true,
+        "relogin_required": true,
+        "inactive": true
       };
 
       var ALLOWED_PASSKEY_HOSTS = {
@@ -852,18 +878,22 @@
       }
 
       function abortInflight() {
+        state.requestGen += 1;
         if (state.activeAbort) {
-          try { state.activeAbort.abort(); } catch (_) {}
+          var aCtrl = state.activeAbort;
           state.activeAbort = null;
+          try { aCtrl.abort(); } catch (_) {}
         }
         if (state.webauthnAbort) {
-          try { state.webauthnAbort.abort(); } catch (_) {}
+          var wCtrl = state.webauthnAbort;
           state.webauthnAbort = null;
+          try { wCtrl.abort(); } catch (_) {}
         }
       }
 
       function showView(name) {
         abortInflight();
+        state.currentView = name;
         var views = document.querySelectorAll(".view");
         for (var i = 0; i < views.length; i++) {
           views[i].classList.remove("active");
@@ -872,20 +902,130 @@
         if (target) target.classList.add("active");
       }
 
+      function clearPendingTimer() {
+        if (state.pendingTimerId) {
+          clearTimeout(state.pendingTimerId);
+          state.pendingTimerId = null;
+        }
+      }
+
+      function armPendingExpiryTimer(rawTtlSec) {
+        clearPendingTimer();
+        var ttlSec = Number(rawTtlSec);
+        if (!Number.isFinite(ttlSec) || ttlSec < 60) ttlSec = 900;
+        if (ttlSec > 3600) ttlSec = 3600;
+        state.pendingExpiresAt = Date.now() + ttlSec * 1000;
+        state.pendingTimerId = setTimeout(function () {
+          state.pendingTimerId = null;
+          checkPendingExpiry(false);
+        }, ttlSec * 1000 + 250);
+      }
+
+      function clearPendingSessionState() {
+        clearPendingTimer();
+        state.pendingExpiresAt = 0;
+        state.factorId = "";
+        state.enrollSecret = "";
+        state.allowMfaEnroll = false;
+        state.passkeyEnrollAllowed = false;
+        state.passkeyHostAllowed = false;
+        state.hasPasskey = false;
+        state.hasTotpFactors = false;
+        state.passkeyRpIds = [];
+        state.recoveryBackView = "totp-verify";
+        ["totpCodeInput", "enrollCodeInput", "recoveryCodeInput", "emailOtpInput", "loginPassword"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.value = "";
+        });
+      }
+
+      function resetPendingToLogin() {
+        abortInflight();
+        clearPendingSessionState();
+        var emailEl = document.getElementById("loginEmail");
+        if (emailEl && state.email && !emailEl.value.trim()) {
+          emailEl.value = state.email;
+        }
+        hideBanner();
+        showView("login");
+      }
+
+      function returnToLoginFromExpiredPending(code, fallbackMsg) {
+        var rememberedEmail = state.email || "";
+        abortInflight();
+        clearPendingSessionState();
+        var emailEl = document.getElementById("loginEmail");
+        if (emailEl && rememberedEmail) {
+          emailEl.value = rememberedEmail;
+        }
+        showView("login");
+        var msg;
+        if (code === "inactive") {
+          msg = fallbackMsg || "Für dieses Konto ist kein aktiver FastSite-Zugang freigegeben.";
+        } else if (isPasskeyAllowedOnHost()) {
+          msg = "Deine Anmeldesitzung ist abgelaufen. Bitte melde dich erneut an – direkt mit Passkey oder mit E-Mail und Passwort.";
+        } else {
+          msg = "Deine Anmeldesitzung ist abgelaufen. Bitte melde dich erneut mit E-Mail und Passwort an.";
+        }
+        showBanner(msg, false);
+        if (code !== "inactive") {
+          var focusTarget = (emailEl && emailEl.value.trim())
+            ? document.getElementById("loginPassword")
+            : emailEl;
+          if (focusTarget && typeof focusTarget.focus === "function") {
+            try { focusTarget.focus({ preventScroll: true }); } catch (_) {}
+          }
+        }
+      }
+
+      function handlePendingReauthError(res) {
+        if (res && res.status === 401 && res.data && REAUTH_ERROR_CODES[res.data.code]) {
+          returnToLoginFromExpiredPending(res.data.code, res.data.error || "");
+          return true;
+        }
+        return false;
+      }
+
+      function checkPendingExpiry(forceBfcache) {
+        if (!PENDING_VIEWS[state.currentView]) return false;
+        if (!(state.pendingExpiresAt > 0 && Date.now() >= state.pendingExpiresAt)) return false;
+        if (!forceBfcache && (state.webauthnAbort || state.activeAbort)) {
+          clearPendingTimer();
+          state.pendingTimerId = setTimeout(function () {
+            state.pendingTimerId = null;
+            checkPendingExpiry(false);
+          }, 1000);
+          return false;
+        }
+        returnToLoginFromExpiredPending("pending_expired", "");
+        return true;
+      }
+
       async function apiPost(path, payload) {
         abortInflight();
-        state.activeAbort = new AbortController();
-        var res = await fetch(path, {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload || {}),
-          signal: state.activeAbort.signal
-        });
-        var data = await res.json().catch(function () {
-          return { ok: false, error: "Ungültige Server-Antwort." };
-        });
-        return { status: res.status, data: data };
+        var ctrl = new AbortController();
+        var gen = state.requestGen;
+        state.activeAbort = ctrl;
+        try {
+          var res = await fetch(path, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload || {}),
+            signal: ctrl.signal
+          });
+          var data = await res.json().catch(function () {
+            return { ok: false, error: "Ungültige Server-Antwort." };
+          });
+          return { status: res.status, data: data, stale: gen !== state.requestGen, aborted: false };
+        } catch (err) {
+          if ((err && err.name === "AbortError") || ctrl.signal.aborted || gen !== state.requestGen) {
+            return { status: 0, data: null, stale: true, aborted: true };
+          }
+          throw err;
+        } finally {
+          if (state.activeAbort === ctrl) state.activeAbort = null;
+        }
       }
 
       function safeNextPath() {
@@ -940,55 +1080,89 @@
       }
 
       async function startTotpEnrollment() {
-        showView("totp-enroll");
-        var pkBackBtn = document.getElementById("btnSwitchBackToPasskeyEnroll");
-        if (pkBackBtn) {
-          pkBackBtn.hidden = !(state.allowMfaEnroll && state.passkeyEnrollAllowed && isPasskeyEnrollSupported());
-        }
-        var img = document.getElementById("enrollQrImg");
-        var fallback = document.getElementById("enrollQrFallback");
-        img.style.display = "block";
-        if (fallback) fallback.style.display = "none";
-        img.removeAttribute("src");
-        document.getElementById("enrollSecretText").textContent = "Lädt...";
-        var res = await apiPost("/api/auth/totp/enroll", {});
-        if (res.status !== 200 || !res.data.ok) {
-          showBanner(res.data.error || "Authenticator konnte nicht geladen werden.", false);
-          if (img) img.style.display = "none";
-          if (fallback) fallback.style.display = "block";
-          return;
-        }
-        state.factorId = res.data.factor_id || "";
-        state.enrollSecret = res.data.secret || "";
-        document.getElementById("enrollSecretText").textContent = state.enrollSecret || "-";
-        img.onload = function () {
+        if (state.totpEnrollLoading) return;
+        if (state.currentView !== "login" && checkPendingExpiry(false)) return;
+        var switchBtn = document.getElementById("btnSwitchToTotpEnroll");
+        state.totpEnrollLoading = true;
+        if (switchBtn) switchBtn.disabled = true;
+        try {
+          showView("totp-enroll");
+          var pkBackBtn = document.getElementById("btnSwitchBackToPasskeyEnroll");
+          if (pkBackBtn) {
+            pkBackBtn.hidden = !(state.allowMfaEnroll && state.passkeyEnrollAllowed && isPasskeyEnrollSupported());
+          }
+          var img = document.getElementById("enrollQrImg");
+          var fallback = document.getElementById("enrollQrFallback");
           img.style.display = "block";
           if (fallback) fallback.style.display = "none";
-        };
-        img.onerror = function () {
-          img.style.display = "none";
-          if (fallback) fallback.style.display = "block";
-        };
-        var src = normalizeQrSrc(res.data.qr_code || "");
-        if (src) {
-          img.src = src;
-        } else {
-          img.style.display = "none";
-          if (fallback) fallback.style.display = "block";
+          img.removeAttribute("src");
+          document.getElementById("enrollSecretText").textContent = "Lädt...";
+          var res = await apiPost("/api/auth/totp/enroll", {});
+          if (!res || res.stale || !res.data) return;
+          if (res.status !== 200 || !res.data.ok) {
+            if (handlePendingReauthError(res)) return;
+            showBanner(res.data.error || "Authenticator konnte nicht geladen werden.", false);
+            if (img) img.style.display = "none";
+            if (fallback) fallback.style.display = "block";
+            return;
+          }
+          state.factorId = res.data.factor_id || "";
+          state.enrollSecret = res.data.secret || "";
+          document.getElementById("enrollSecretText").textContent = state.enrollSecret || "-";
+          img.onload = function () {
+            img.style.display = "block";
+            if (fallback) fallback.style.display = "none";
+          };
+          img.onerror = function () {
+            img.style.display = "none";
+            if (fallback) fallback.style.display = "block";
+          };
+          var src = normalizeQrSrc(res.data.qr_code || "");
+          if (src) {
+            img.src = src;
+          } else {
+            img.style.display = "none";
+            if (fallback) fallback.style.display = "block";
+          }
+          document.getElementById("enrollCodeInput").focus();
+        } catch (err) {
+          if (err && err.name !== "AbortError") {
+            showBanner("Netzwerkfehler beim Laden des Authenticators.", false);
+          }
+        } finally {
+          state.totpEnrollLoading = false;
+          if (switchBtn) switchBtn.disabled = false;
         }
-        document.getElementById("enrollCodeInput").focus();
       }
 
       async function sendEmailOtp() {
-        var res = await apiPost("/api/auth/email-otp/send", {});
-        if (res.status === 200 && res.data.ok) {
-          showBanner(res.data.message || "Sicherheitscode wurde gesendet.", true);
-        } else {
-          showBanner(res.data.error || "Code konnte nicht gesendet werden.", false);
+        if (state.emailOtpSending) return;
+        if (checkPendingExpiry(false)) return;
+        var resendBtn = document.getElementById("btnResendOtp");
+        state.emailOtpSending = true;
+        if (resendBtn) resendBtn.disabled = true;
+        try {
+          var res = await apiPost("/api/auth/email-otp/send", {});
+          if (!res || res.stale || !res.data) return;
+          if (res.status === 200 && res.data.ok) {
+            showBanner(res.data.message || "Sicherheitscode wurde gesendet.", true);
+          } else {
+            if (handlePendingReauthError(res)) return;
+            showBanner(res.data.error || "Code konnte nicht gesendet werden.", false);
+          }
+        } catch (err) {
+          if (err && err.name !== "AbortError") {
+            showBanner("Netzwerkfehler beim Senden des Sicherheitscodes.", false);
+          }
+        } finally {
+          state.emailOtpSending = false;
+          if (resendBtn) resendBtn.disabled = false;
         }
       }
 
       function renderRecoveryCodes(codes) {
+        clearPendingTimer();
+        state.pendingExpiresAt = 0;
         state.recoveryCodes = codes;
         var box = document.getElementById("recoveryList");
         box.textContent = "";
@@ -1015,11 +1189,13 @@
           return;
         }
         var btn = document.getElementById("btnLogin");
+        if (btn.disabled) return;
         var btnPk = document.getElementById("btnPasskeyLogin");
         btn.disabled = true;
         if (btnPk) btnPk.disabled = true;
         try {
           var res = await apiPost("/api/auth/login", { email: email, password: pw, session_days: state.sessionDays });
+          if (!res || res.stale || !res.data) return;
           if (res.status !== 200 || !res.data.ok) {
             showBanner(res.data.error || "Anmeldung fehlgeschlagen.", false);
             return;
@@ -1032,9 +1208,11 @@
           state.passkeyRpIds = Array.isArray(res.data.passkey_rp_ids) ? res.data.passkey_rp_ids : [];
           state.hasTotpFactors = !!(Array.isArray(res.data.factors) && res.data.factors.length);
           if (res.data.next_step === "done") {
+            clearPendingSessionState();
             completeAndRedirect(res.data);
             return;
           }
+          armPendingExpiryTimer(res.data.pending_ttl_seconds);
           if (res.data.next_step === "mfa_enroll") {
             if (state.passkeyEnrollAllowed && isPasskeyEnrollSupported()) {
               openMfaEnrollView();
@@ -1084,16 +1262,21 @@
       var btnPasskeyLoginEl = document.getElementById("btnPasskeyLogin");
       if (btnPasskeyLoginEl) {
         btnPasskeyLoginEl.addEventListener("click", async function () {
+          if (btnPasskeyLoginEl.disabled) return;
           hideBanner();
           if (!isPasskeyAllowedOnHost()) {
             showBanner("Passkeys werden in diesem Browser oder auf dieser Domain nicht unterstützt.", false);
             return;
           }
           var btnLoginEl = document.getElementById("btnLogin");
+          var pkCtrl = null;
+          var gen = state.requestGen;
           btnPasskeyLoginEl.disabled = true;
           if (btnLoginEl) btnLoginEl.disabled = true;
           try {
             var optRes = await apiPost("/api/auth/passkey/login/options", {});
+            if (!optRes || optRes.stale || !optRes.data) return;
+            gen = state.requestGen;
             if (optRes.status !== 200 || !optRes.data.ok || !optRes.data.options) {
               showBanner((optRes.data && optRes.data.error) || "Passkey-Anmeldung konnte nicht gestartet werden.", false);
               return;
@@ -1112,12 +1295,14 @@
                 return item;
               });
             }
-            state.webauthnAbort = new AbortController();
+            pkCtrl = new AbortController();
+            state.webauthnAbort = pkCtrl;
             var assertion = await navigator.credentials.get({
               publicKey: pkOpts,
-              signal: state.webauthnAbort.signal
+              signal: pkCtrl.signal
             });
-            state.webauthnAbort = null;
+            if (state.webauthnAbort === pkCtrl) state.webauthnAbort = null;
+            if (gen !== state.requestGen || pkCtrl.signal.aborted) return;
             if (!assertion || !assertion.response) {
               showBanner("Kein Passkey ausgewählt. Bitte erneut versuchen.", false);
               return;
@@ -1138,19 +1323,22 @@
               credential: credPayload,
               session_days: state.sessionDays
             });
+            if (!verRes || verRes.stale || !verRes.data) return;
             if (verRes.status !== 200 || !verRes.data.ok) {
               showBanner((verRes.data && verRes.data.error) || "Passkey-Anmeldung fehlgeschlagen.", false);
               return;
             }
+            clearPendingSessionState();
             completeAndRedirect(verRes.data);
           } catch (err) {
+            if (gen !== state.requestGen || (pkCtrl && pkCtrl.signal.aborted)) return;
             if (err && (err.name === "NotAllowedError" || err.name === "AbortError")) {
               showBanner("Passkey-Anmeldung abgebrochen. Du kannst es direkt erneut versuchen oder dich mit E-Mail und Passwort anmelden.", false);
             } else {
               showBanner("Passkey-Anmeldung fehlgeschlagen. Bitte erneut versuchen.", false);
             }
           } finally {
-            state.webauthnAbort = null;
+            if (pkCtrl && state.webauthnAbort === pkCtrl) state.webauthnAbort = null;
             btnPasskeyLoginEl.disabled = false;
             if (btnLoginEl) btnLoginEl.disabled = false;
           }
@@ -1166,10 +1354,14 @@
           return;
         }
         var btn = document.getElementById("btnEnrollVerify");
+        if (btn.disabled) return;
         btn.disabled = true;
         try {
+          if (checkPendingExpiry(false)) return;
           var res = await apiPost("/api/auth/totp/verify", { factor_id: state.factorId, code: code, session_days: state.sessionDays });
+          if (!res || res.stale || !res.data) return;
           if (res.status !== 200 || !res.data.ok) {
+            if (handlePendingReauthError(res)) return;
             showBanner(res.data.error || "Code ungültig.", false);
             return;
           }
@@ -1177,6 +1369,7 @@
             state.pendingRedirectData = res.data;
             renderRecoveryCodes(res.data.recovery_codes);
           } else {
+            clearPendingSessionState();
             completeAndRedirect(res.data);
           }
         } catch (err) {
@@ -1197,13 +1390,18 @@
           return;
         }
         var btn = document.getElementById("btnTotpVerify");
+        if (btn.disabled) return;
         btn.disabled = true;
         try {
+          if (checkPendingExpiry(false)) return;
           var res = await apiPost("/api/auth/totp/verify", { factor_id: state.factorId, code: code, session_days: state.sessionDays });
+          if (!res || res.stale || !res.data) return;
           if (res.status !== 200 || !res.data.ok) {
+            if (handlePendingReauthError(res)) return;
             showBanner(res.data.error || "Code ungültig.", false);
             return;
           }
+          clearPendingSessionState();
           completeAndRedirect(res.data);
         } catch (err) {
           if (err && err.name !== "AbortError") {
@@ -1223,13 +1421,18 @@
           return;
         }
         var btn = document.getElementById("btnRecoveryVerify");
+        if (btn.disabled) return;
         btn.disabled = true;
         try {
+          if (checkPendingExpiry(false)) return;
           var res = await apiPost("/api/auth/recovery/verify", { code: code, session_days: state.sessionDays });
+          if (!res || res.stale || !res.data) return;
           if (res.status !== 200 || !res.data.ok) {
+            if (handlePendingReauthError(res)) return;
             showBanner(res.data.error || "Notfall-Code ungültig.", false);
             return;
           }
+          clearPendingSessionState();
           completeAndRedirect(res.data);
         } catch (err) {
           if (err && err.name !== "AbortError") {
@@ -1250,13 +1453,18 @@
           return;
         }
         var btn = document.getElementById("btnEmailOtpVerify");
+        if (btn.disabled) return;
         btn.disabled = true;
         try {
+          if (checkPendingExpiry(false)) return;
           var res = await apiPost("/api/auth/email-otp/verify", { code: code, trust_device: trust, session_days: state.sessionDays });
+          if (!res || res.stale || !res.data) return;
           if (res.status !== 200 || !res.data.ok) {
+            if (handlePendingReauthError(res)) return;
             showBanner(res.data.error || "Code ungültig oder abgelaufen.", false);
             return;
           }
+          clearPendingSessionState();
           completeAndRedirect(res.data);
         } catch (err) {
           if (err && err.name !== "AbortError") {
@@ -1276,9 +1484,11 @@
           return;
         }
         var btn = document.getElementById("btnRecoverSubmit");
+        if (btn.disabled) return;
         btn.disabled = true;
         try {
           var res = await apiPost("/api/auth/recover", { email: email });
+          if (!res || res.stale || !res.data) return;
           showBanner(res.data.message || "Reset-Link gesendet.", res.status === 200);
         } catch (err) {
           if (err && err.name !== "AbortError") {
@@ -1303,6 +1513,7 @@
           return;
         }
         var btn = document.getElementById("btnSetPassword");
+        if (btn.disabled) return;
         btn.disabled = true;
         try {
           var res = await apiPost("/api/auth/set-password", {
@@ -1311,6 +1522,7 @@
             access_token: state.hashAccessToken,
             new_password: p1
           });
+          if (!res || res.stale || !res.data) return;
           if (res.status !== 200 || !res.data.ok) {
             if (res.data && res.data.code === "same_password") {
               state.hashAccessToken = "";
@@ -1378,16 +1590,16 @@
         showView("login");
       });
       document.getElementById("btnEnrollBack").addEventListener("click", function () {
-        hideBanner();
-        showView("login");
+        resetPendingToLogin();
       });
       document.getElementById("btnTotpBack").addEventListener("click", function () {
-        hideBanner();
-        showView("login");
+        resetPendingToLogin();
       });
       document.getElementById("btnEmailOtpBack").addEventListener("click", function () {
-        hideBanner();
-        showView("login");
+        resetPendingToLogin();
+      });
+      document.getElementById("btnRecoveryToLogin").addEventListener("click", function () {
+        resetPendingToLogin();
       });
       function syncRecoveryBackButton() {
         var btn = document.getElementById("btnBackToTotp");
@@ -1452,16 +1664,23 @@
             return;
           }
           var btnPk = document.getElementById("btnEnrollPasskey");
+          if (btnPk.disabled) return;
           var btnSwitchTotp = document.getElementById("btnSwitchToTotpEnroll");
           var btnBack = document.getElementById("btnMfaEnrollBack");
           var labelInput = document.getElementById("enrollPasskeyLabel");
           var pkLabel = labelInput ? labelInput.value.trim().slice(0, 80) : "";
+          var pkCtrl = null;
+          var gen = state.requestGen;
           btnPk.disabled = true;
           if (btnSwitchTotp) btnSwitchTotp.disabled = true;
           if (btnBack) btnBack.disabled = true;
           try {
+            if (checkPendingExpiry(false)) return;
             var optRes = await apiPost("/api/auth/passkey/enroll/options", { label: pkLabel });
+            if (!optRes || optRes.stale || !optRes.data) return;
+            gen = state.requestGen;
             if (optRes.status !== 200 || !optRes.data.ok || !optRes.data.options) {
+              if (handlePendingReauthError(optRes)) return;
               showBanner((optRes.data && optRes.data.error) || "Passkey-Einrichtung konnte nicht gestartet werden.", false);
               return;
             }
@@ -1490,12 +1709,14 @@
                 return item;
               });
             }
-            state.webauthnAbort = new AbortController();
+            pkCtrl = new AbortController();
+            state.webauthnAbort = pkCtrl;
             var cred = await navigator.credentials.create({
               publicKey: createOpts,
-              signal: state.webauthnAbort.signal
+              signal: pkCtrl.signal
             });
-            state.webauthnAbort = null;
+            if (state.webauthnAbort === pkCtrl) state.webauthnAbort = null;
+            if (gen !== state.requestGen || pkCtrl.signal.aborted) return;
             if (!cred || !cred.response) {
               showBanner("Kein Passkey erstellt. Bitte erneut versuchen.", false);
               return;
@@ -1523,7 +1744,9 @@
               credential: credPayload,
               session_days: state.sessionDays
             });
+            if (!verRes || verRes.stale || !verRes.data) return;
             if (verRes.status !== 200 || !verRes.data.ok) {
+              if (handlePendingReauthError(verRes)) return;
               showBanner((verRes.data && verRes.data.error) || "Passkey konnte nicht aktiviert werden.", false);
               return;
             }
@@ -1534,13 +1757,14 @@
             state.pendingRedirectData = verRes.data;
             renderRecoveryCodes(verRes.data.recovery_codes);
           } catch (err) {
+            if (gen !== state.requestGen || (pkCtrl && pkCtrl.signal.aborted)) return;
             if (err && (err.name === "NotAllowedError" || err.name === "AbortError")) {
               showBanner("Passkey-Einrichtung abgebrochen. Du kannst es direkt erneut versuchen oder stattdessen die Authenticator-App einrichten.", false);
             } else {
               showBanner("Passkey-Einrichtung fehlgeschlagen. Bitte erneut versuchen.", false);
             }
           } finally {
-            state.webauthnAbort = null;
+            if (pkCtrl && state.webauthnAbort === pkCtrl) state.webauthnAbort = null;
             btnPk.disabled = false;
             if (btnSwitchTotp) btnSwitchTotp.disabled = false;
             if (btnBack) btnBack.disabled = false;
@@ -1551,6 +1775,7 @@
       var btnVerifyPendingPasskey = document.getElementById("btnVerifyPendingPasskey");
       if (btnVerifyPendingPasskey) {
         btnVerifyPendingPasskey.addEventListener("click", async function () {
+          if (btnVerifyPendingPasskey.disabled) return;
           hideBanner();
           if (!isPasskeyAllowedOnHost()) {
             state.passkeyHostAllowed = false;
@@ -1561,13 +1786,19 @@
           var btnToRec = document.getElementById("btnPasskeyToRecovery");
           var btnBackTotp = document.getElementById("btnPasskeyBackToTotp");
           var btnBack = document.getElementById("btnPasskeyVerifyBack");
+          var pkCtrl = null;
+          var gen = state.requestGen;
           btnVerifyPendingPasskey.disabled = true;
           if (btnToRec) btnToRec.disabled = true;
           if (btnBackTotp) btnBackTotp.disabled = true;
           if (btnBack) btnBack.disabled = true;
           try {
+            if (checkPendingExpiry(false)) return;
             var optRes = await apiPost("/api/auth/passkey/login/options", { use_pending_user: true });
+            if (!optRes || optRes.stale || !optRes.data) return;
+            gen = state.requestGen;
             if (optRes.status !== 200 || !optRes.data.ok || !optRes.data.options) {
+              if (handlePendingReauthError(optRes)) return;
               if (optRes.status === 409 || (optRes.data && optRes.data.code === "no_passkey_for_host")) {
                 state.passkeyHostAllowed = false;
                 if (Array.isArray(optRes.data && optRes.data.passkey_rp_ids)) {
@@ -1592,12 +1823,14 @@
                 return item;
               });
             }
-            state.webauthnAbort = new AbortController();
+            pkCtrl = new AbortController();
+            state.webauthnAbort = pkCtrl;
             var assertion = await navigator.credentials.get({
               publicKey: pkOpts,
-              signal: state.webauthnAbort.signal
+              signal: pkCtrl.signal
             });
-            state.webauthnAbort = null;
+            if (state.webauthnAbort === pkCtrl) state.webauthnAbort = null;
+            if (gen !== state.requestGen || pkCtrl.signal.aborted) return;
             if (!assertion || !assertion.response) {
               showBanner("Kein Passkey ausgewählt. Bitte erneut versuchen.", false);
               return;
@@ -1618,19 +1851,23 @@
               credential: credPayload,
               session_days: state.sessionDays
             });
+            if (!verRes || verRes.stale || !verRes.data) return;
             if (verRes.status !== 200 || !verRes.data.ok) {
+              if (handlePendingReauthError(verRes)) return;
               showBanner((verRes.data && verRes.data.error) || "Passkey-Bestätigung fehlgeschlagen.", false);
               return;
             }
+            clearPendingSessionState();
             completeAndRedirect(verRes.data);
           } catch (err) {
+            if (gen !== state.requestGen || (pkCtrl && pkCtrl.signal.aborted)) return;
             if (err && (err.name === "NotAllowedError" || err.name === "AbortError")) {
               showBanner("Passkey-Bestätigung abgebrochen. Du kannst es direkt erneut versuchen oder einen Notfall-Code nutzen.", false);
             } else {
               showBanner("Passkey-Bestätigung fehlgeschlagen. Bitte erneut versuchen.", false);
             }
           } finally {
-            state.webauthnAbort = null;
+            if (pkCtrl && state.webauthnAbort === pkCtrl) state.webauthnAbort = null;
             btnVerifyPendingPasskey.disabled = false;
             if (btnToRec) btnToRec.disabled = false;
             if (btnBackTotp) btnBackTotp.disabled = false;
@@ -1641,12 +1878,14 @@
 
       document.getElementById("btnToRecoveryInput").addEventListener("click", function () {
         hideBanner();
+        if (checkPendingExpiry(false)) return;
         state.recoveryBackView = "totp-verify";
         syncRecoveryBackButton();
         showView("recovery-input");
       });
       document.getElementById("btnBackToTotp").addEventListener("click", function () {
         hideBanner();
+        if (checkPendingExpiry(false)) return;
         if (state.recoveryBackView === "passkey-verify") {
           openPasskeyVerifyView(state.hasTotpFactors);
         } else {
@@ -1655,37 +1894,50 @@
       });
       document.getElementById("btnSwitchToTotpEnroll").addEventListener("click", async function () {
         hideBanner();
+        if (checkPendingExpiry(false)) return;
         await startTotpEnrollment();
       });
       document.getElementById("btnMfaEnrollBack").addEventListener("click", function () {
-        hideBanner();
-        showView("login");
+        resetPendingToLogin();
       });
       document.getElementById("btnSwitchBackToPasskeyEnroll").addEventListener("click", function () {
         hideBanner();
+        if (checkPendingExpiry(false)) return;
         openMfaEnrollView();
       });
       document.getElementById("btnTotpSwitchPasskey").addEventListener("click", function () {
         hideBanner();
+        if (checkPendingExpiry(false)) return;
         openPasskeyVerifyView(true);
       });
       document.getElementById("btnPasskeyToRecovery").addEventListener("click", function () {
         hideBanner();
+        if (checkPendingExpiry(false)) return;
         state.recoveryBackView = "passkey-verify";
         syncRecoveryBackButton();
         showView("recovery-input");
       });
       document.getElementById("btnPasskeyBackToTotp").addEventListener("click", function () {
         hideBanner();
+        if (checkPendingExpiry(false)) return;
         showView("totp-verify");
       });
       document.getElementById("btnPasskeyVerifyBack").addEventListener("click", function () {
-        hideBanner();
-        showView("login");
+        resetPendingToLogin();
       });
       document.getElementById("btnResendOtp").addEventListener("click", async function () {
         hideBanner();
         await sendEmailOtp();
+      });
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") checkPendingExpiry(false);
+      });
+      window.addEventListener("focus", function () {
+        checkPendingExpiry(false);
+      });
+      window.addEventListener("pageshow", function (ev) {
+        checkPendingExpiry(!!(ev && ev.persisted));
       });
 
       // Boot: Einladungs-/Reset-Token (#token_hash oder #access_token, #UI-10 sofort bereinigen) oder aktive Session prüfen
