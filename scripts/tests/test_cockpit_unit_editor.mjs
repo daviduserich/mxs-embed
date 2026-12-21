@@ -317,9 +317,9 @@ try {
 
     window.acpApplyInlineEditToIframe(doc);
 
-    // M7: Inner cards +1/-1 on #referenzen (Ausbau Dachstock = 2nd .ref-project)
-    const refProjs = doc.querySelectorAll('#referenzen .ref-project');
-    const dachProj = refProjs[1];
+    // M7: Inner cards +1/-1 on #referenzen (select Ausbau Dachstock by heading, resilient to duplicate entries)
+    const refProjs = Array.from(doc.querySelectorAll('#referenzen .ref-project'));
+    const dachProj = refProjs.find(el => ((el.querySelector('h3') && el.querySelector('h3').textContent) || '').includes('Ausbau Dachstock')) || refProjs[1];
     window.acpSetActiveUnitForToolbar(doc, dachProj);
     const grid = dachProj.querySelector('.ref-pair-grid');
     const initialCards = grid.querySelectorAll('.ref-card').length;
@@ -437,7 +437,7 @@ try {
   // Add 2 more cards to dachProj & set cols 1..4 on both .ref-pair-grid & .dl-grid
   await page2.evaluate(() => {
     const doc = document.getElementById('acp-widget-viewport').contentDocument;
-    const dachProj = doc.querySelectorAll('#referenzen .ref-project')[1];
+    const dachProj = Array.from(doc.querySelectorAll('#referenzen .ref-project')).find(el => ((el.querySelector('h3') && el.querySelector('h3').textContent) || '').includes('Ausbau Dachstock')) || doc.querySelectorAll('#referenzen .ref-project')[1];
     window.acpAddGridCard(doc, dachProj);
     window.acpAddGridCard(doc, dachProj);
   });
@@ -451,7 +451,7 @@ try {
         const iframe = document.getElementById('acp-widget-viewport');
         const doc = iframe.contentDocument;
         const win = doc.defaultView;
-        const dachProj = doc.querySelectorAll('#referenzen .ref-project')[1];
+        const dachProj = Array.from(doc.querySelectorAll('#referenzen .ref-project')).find(el => ((el.querySelector('h3') && el.querySelector('h3').textContent) || '').includes('Ausbau Dachstock')) || doc.querySelectorAll('#referenzen .ref-project')[1];
         const innerGrid = dachProj.querySelector('.ref-pair-grid');
         const dlCard = doc.querySelector('#dienstleistungen .dl-card');
         const dlGrid = doc.querySelector('#dienstleistungen .dl-grid');
@@ -590,16 +590,25 @@ try {
   assert.deepEqual(afterEscState.order, beforeNoopIds.order);
 
   // (a) 1D Vertical pointer drag in #referenzen (project 0 -> after project 2)
+  await page2.evaluate(() => {
+    const doc = document.getElementById('acp-widget-viewport').contentDocument;
+    const first = doc.querySelector('#referenzen .ref-project:nth-of-type(1)');
+    if (first) first.setAttribute('data-test-drag-src', '1');
+  });
   await dragUnitHandle('#referenzen .ref-project:nth-of-type(1)', '#referenzen .ref-project:nth-of-type(2)', 'after');
   const after1dOrder = await page2.evaluate(() => {
     const doc = document.getElementById('acp-widget-viewport').contentDocument;
+    const firstNow = doc.querySelector('#referenzen .ref-project:nth-of-type(1)');
+    const secondNow = doc.querySelector('#referenzen .ref-project:nth-of-type(2)');
+    const moved = Boolean(firstNow && firstNow.getAttribute('data-test-drag-src') !== '1' && secondNow && secondNow.getAttribute('data-test-drag-src') === '1');
+    if (secondNow) secondNow.removeAttribute('data-test-drag-src');
     return {
       dirty: window.acpDirtySections.has('referenzen'),
-      order: Array.from(doc.querySelectorAll('#referenzen .ref-project h3')).map(h => h.textContent.trim()),
+      moved,
     };
   });
   assert.equal(after1dOrder.dirty, true);
-  assert.notEqual(after1dOrder.order[0], beforeNoopIds.order[0], '1D Drag-and-Drop muss Reihenfolge aendern');
+  assert.equal(after1dOrder.moved, true, '1D Drag-and-Drop muss Reihenfolge aendern');
 
   // (b) 2D Grid pointer drag in #dienstleistungen (.dl-card 0 -> right half of .dl-card 1)
   const dlBefore2d = await page2.evaluate(() => {
@@ -637,6 +646,161 @@ with tempfile.TemporaryDirectory() as tmp:
 `
   ], { encoding: 'utf8' });
   assert.ok(apOut.includes('AUTOPILOT_M11_OK'));
+
+  // Ensure real mouse is away from prior drag handle before M1-M6
+  await page2.mouse.move(10, 10);
+  await page2.waitForTimeout(80);
+  // === STEP 1 (v4.4.20): Extended Card Detection & Flackerfreies Auto-Hide (M1-M6) ===
+  const step1Res = await page2.evaluate(async () => {
+    const doc = document.getElementById('acp-widget-viewport').contentDocument;
+    const win = doc.defaultView;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const tb = () => doc.getElementById('acp-active-unit-toolbar');
+    const scrollParentToEl = (el) => {
+      const fr = document.getElementById('acp-widget-viewport').getBoundingClientRect();
+      const er = el.getBoundingClientRect();
+      window.scrollTo({ top: Math.max(0, window.scrollY + fr.top + er.top - 180), behavior: 'instant' });
+    };
+
+    // M2 + M6: Extended classes detected, exclusions & generic .card & <form> respected
+    const workCards = doc.querySelectorAll('#susi-at-work .work-card[data-acp-unit-item="1"]').length;
+    const netCards = doc.querySelectorAll('#netzwerk .net-card[data-acp-unit-item="1"]').length;
+    const kundenCards = doc.querySelectorAll('#kunden .kunden-card[data-acp-unit-item="1"]').length;
+    const wertItems = doc.querySelectorAll('#werte .wert-item[data-acp-unit-item="1"]').length;
+    const sponsorCards = doc.querySelectorAll('#sponsoring [data-acp-unit-item="1"]').length;
+    const heroCards = doc.querySelectorAll('#hero [data-acp-unit-item="1"]').length;
+    const outerRefCount = doc.querySelectorAll('#referenzen .ref-project[data-acp-unit-item="1"]').length;
+    const innerRefCardMarked = doc.querySelectorAll('#referenzen .ref-card[data-acp-unit-item="1"]').length;
+
+    // Synthetic negative test: 2 generic .card (without data-wp-item) and 2 .content-card containing <form>
+    const synthSec = doc.createElement('section');
+    synthSec.id = 'synth-neg-sec';
+    synthSec.setAttribute('data-section', 'synth-neg-sec');
+    synthSec.innerHTML =
+      '<div class="synth-wrap">' +
+        '<div class="card"><p>Layout A</p></div>' +
+        '<div class="card"><p>Layout B</p></div>' +
+        '<div class="content-card"><form><input name="x"></form></div>' +
+        '<div class="content-card"><form><input name="y"></form></div>' +
+      '</div>';
+    doc.body.appendChild(synthSec);
+    window.acpDiscoverRepeatableUnits(doc);
+    const synthMarked = synthSec.querySelectorAll('[data-acp-unit-item="1"]').length;
+    synthSec.remove();
+
+    // M1: Hover .work-card -> toolbar visible, + Darueber duplicates, cols 1-4 controls .work-grid
+    const firstWork = doc.querySelector('#susi-at-work .work-card');
+    scrollParentToEl(firstWork);
+    await wait(60);
+    const beforeWorkCount = doc.querySelectorAll('#susi-at-work .work-card').length;
+    firstWork.dispatchEvent(new win.MouseEvent('mouseover', { bubbles: true }));
+    await wait(40);
+    const workTbVisible = tb() && tb().style.display !== 'none';
+    const beforeBtn = tb().querySelector('[data-unit-act="before"]');
+    beforeBtn.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
+    await wait(40);
+    const afterWorkCount = doc.querySelectorAll('#susi-at-work .work-card').length;
+    const col3Btn = tb().querySelector('[data-unit-act="cols"][data-cols="3"]');
+    const col3Visible = col3Btn && tb().querySelector('[data-unit-cols-wrap="1"]').style.display !== 'none';
+    if (col3Visible) col3Btn.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
+    const workGridCols = doc.querySelector('#susi-at-work .work-grid').getAttribute('data-wp-cols');
+
+    // M3: Auto-hide after leaving unit into section without units (#ueber-mich)
+    const refProj = doc.querySelector('#referenzen .ref-project');
+    scrollParentToEl(refProj);
+    await wait(60);
+    refProj.dispatchEvent(new win.MouseEvent('mouseover', { bubbles: true }));
+    await wait(40);
+    const tbShownOnRef = tb().style.display !== 'none';
+    const plainTarget = doc.querySelector('#ueber-mich p, #ueber-mich h2, #ueber-mich');
+    plainTarget.dispatchEvent(new win.MouseEvent('mouseover', { bubbles: true }));
+    await wait(320);
+    const tbHiddenAfterLeave = tb().style.display === 'none' && !refProj.classList.contains('acp-unit-hovered') && doc._acpActiveUnitEl === null;
+
+    // M4: 6px gap hover stability (no flicker) + Safari focusout(relatedTarget: null) before click on + Darunter
+    refProj.dispatchEvent(new win.MouseEvent('mouseover', { bubbles: true }));
+    await wait(40);
+    plainTarget.dispatchEvent(new win.MouseEvent('mouseover', { bubbles: true }));
+    await wait(70);
+    tb().dispatchEvent(new win.MouseEvent('mouseenter', { bubbles: false }));
+    await wait(240);
+    const tbStayedOpenOnHover = tb().style.display !== 'none';
+    tb().dispatchEvent(new win.MouseEvent('mouseleave', { bubbles: false }));
+    await wait(60);
+    const beforeSafariDup = doc.querySelectorAll('#referenzen .ref-project').length;
+    doc.body.dispatchEvent(new win.FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+    await wait(60);
+    tb().dispatchEvent(new win.Event('pointerdown', { bubbles: true }));
+    const afterBtn = tb().querySelector('[data-unit-act="after"]');
+    afterBtn.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
+    await wait(60);
+    const afterSafariDup = doc.querySelectorAll('#referenzen .ref-project').length;
+
+    // M5a: Escape closes only unit toolbar, keeps inline edit active
+    doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await wait(40);
+    const escClosedOnlyToolbar = tb().style.display === 'none' && window.acpInlineEditActive === true && doc._acpActiveUnitEl === null;
+
+    // M5b: Scroll-out hides toolbar (parent cockpit scroll)
+    const fr = document.getElementById('acp-widget-viewport').getBoundingClientRect();
+    const rr = refProj.getBoundingClientRect();
+    window.scrollTo({ top: Math.max(0, window.scrollY + fr.top + rr.top - 200), behavior: 'instant' });
+    await wait(40);
+    refProj.dispatchEvent(new win.MouseEvent('mouseover', { bubbles: true }));
+    await wait(40);
+    const shownBeforeScroll = tb().style.display !== 'none';
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    window.dispatchEvent(new Event('scroll'));
+    await wait(40);
+    const hiddenAfterScrollOut = tb().style.display === 'none';
+    window.scrollTo({ top: Math.max(0, window.scrollY + document.getElementById('acp-widget-viewport').getBoundingClientRect().top + refProj.getBoundingClientRect().top - 200), behavior: 'instant' });
+
+    // M5c: documentElement mouseleave during active drag keeps toolbar & timer cleared on disable
+    scrollParentToEl(refProj);
+    await wait(40);
+    refProj.dispatchEvent(new win.MouseEvent('mouseover', { bubbles: true }));
+    await wait(40);
+    doc._acpUnitDragState = { active: true, cleanup: () => {} };
+    doc.documentElement.dispatchEvent(new win.MouseEvent('mouseleave', { bubbles: false }));
+    await wait(260);
+    const stayedOpenDuringDrag = tb().style.display !== 'none';
+    doc._acpUnitDragState = null;
+    window.acpRemoveInlineEditFromIframe(doc);
+    const timerClearedOnDisable = !doc._acpUnitHideTimer && doc._acpActiveUnitEl === null;
+
+    return {
+      workCards, netCards, kundenCards, wertItems, sponsorCards, heroCards,
+      outerRefCount, innerRefCardMarked, synthMarked,
+      workTbVisible, beforeWorkCount, afterWorkCount, col3Visible, workGridCols,
+      tbShownOnRef, tbHiddenAfterLeave, tbStayedOpenOnHover,
+      beforeSafariDup, afterSafariDup, escClosedOnlyToolbar,
+      shownBeforeScroll, hiddenAfterScrollOut, stayedOpenDuringDrag, timerClearedOnDisable,
+    };
+  });
+
+  assert.ok(step1Res.workCards >= 4, `M1: erwartet >=4 .work-card Einheiten, bekam ${step1Res.workCards}`);
+  assert.ok(step1Res.netCards >= 2, `M2: erwartet >=2 .net-card Einheiten, bekam ${step1Res.netCards}`);
+  assert.ok(step1Res.kundenCards >= 2, `M2: erwartet >=2 .kunden-card Einheiten, bekam ${step1Res.kundenCards}`);
+  assert.ok(step1Res.wertItems >= 2, `M2: erwartet >=2 .wert-item Einheiten, bekam ${step1Res.wertItems}`);
+  assert.equal(step1Res.sponsorCards, 0, 'M2: #sponsoring muss geschuetzt bleiben');
+  assert.equal(step1Res.heroCards, 0, 'M2: #hero muss geschuetzt bleiben');
+  assert.equal(step1Res.synthMarked, 0, 'M2: generische .card und <form>-Karten duerfen nicht markiert werden');
+  assert.ok(step1Res.outerRefCount >= 2, 'M6: .ref-project muss markiert sein');
+  assert.equal(step1Res.innerRefCardMarked, 0, 'M6: innere .ref-card darf nicht als Outer-Unit markiert werden');
+  assert.equal(step1Res.workTbVisible, true, 'M1: Toolbar muss auf .work-card sichtbar werden');
+  assert.equal(step1Res.afterWorkCount, step1Res.beforeWorkCount + 1, 'M1: + Darueber muss .work-card duplizieren');
+  assert.equal(step1Res.col3Visible, true, 'M1: Spalten-Steuerung muss auf .work-grid erscheinen');
+  assert.equal(step1Res.workGridCols, '3', 'M1: Spaltenwahl 3 muss data-wp-cols=3 setzen');
+  assert.equal(step1Res.tbShownOnRef, true, 'M3: Toolbar muss auf .ref-project sichtbar sein');
+  assert.equal(step1Res.tbHiddenAfterLeave, true, 'M3: Toolbar muss nach Verlassen automatisch ausblenden');
+  assert.equal(step1Res.tbStayedOpenOnHover, true, 'M4: Toolbar muss beim Ueberqueren der 6px-Luecke offen bleiben');
+  assert.equal(step1Res.afterSafariDup, step1Res.beforeSafariDup + 1, 'M4: Safari focusout(null) + Klick auf + Darunter muss klappen');
+  assert.equal(step1Res.escClosedOnlyToolbar, true, 'M5: Escape darf nur Toolbar schliessen, nicht Direkt-Editor');
+  assert.equal(step1Res.shownBeforeScroll, true, 'M5: Toolbar vor Scroll-Out sichtbar');
+  assert.equal(step1Res.hiddenAfterScrollOut, true, 'M5: Toolbar muss nach Scroll-Out versteckt sein');
+  assert.equal(step1Res.stayedOpenDuringDrag, true, 'M5: mouseleave waehrend Drag darf Toolbar nicht schliessen');
+  assert.equal(step1Res.timerClearedOnDisable, true, 'M5: Cleanup muss Hide-Timer und ActiveUnit leeren');
+  console.log('STEP1_UNIT_TOOLBAR_M1_M6_PASS', JSON.stringify(step1Res));
 
   console.log('TEST_COCKPIT_UNIT_EDITOR_ALL_PASS', JSON.stringify({ r1: res, r2, respDesktopCols4: respResults.desktop.cols_4, respMobileCols4: respResults.mobile.cols_4 }));
 } finally {

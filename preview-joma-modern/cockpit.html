@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JOMA Solar GmbH · 1:1 Modern-Tweak · FastSite Studio · v4.4.19</title>
+<title>JOMA Solar GmbH · 1:1 Modern-Tweak · FastSite Studio · v4.4.20</title>
 <meta name="description" content="JOMA Solar GmbH · 1:1 Modern-Tweak · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="JOMA Solar GmbH · 1:1 Modern-Tweak · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -8353,7 +8353,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.19">v4.4.19</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.20">v4.4.20</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -10684,8 +10684,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.4.19";
-var ACP_COCKPIT_BUILD = "2026-12-21 08:04";
+var ACP_COCKPIT_VERSION = "v4.4.20";
+var ACP_COCKPIT_BUILD = "2026-12-21 21:34";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -19181,11 +19181,17 @@ function acpBindImagePlaceholders(doc) {
 
 var ACP_REPEATABLE_UNIT_CLASSES = [
   "ref-project", "dl-card", "service-card", "feature-card", "pillar-card",
-  "her-card", "sponsor-card", "team-card", "testimonial-card", "faq-item"
+  "her-card", "sponsor-card", "team-card", "testimonial-card", "faq-item",
+  "work-card", "net-card", "kunden-card", "wert-item", "content-card",
+  "blog-card", "wp-blog-card", "partner-card", "project-card", "story-card",
+  "member-card", "review-card", "post-card", "value-card", "benefit-card",
+  "offer-card", "pricing-card", "step-card"
 ];
 var ACP_UNIT_EXCLUDED_CLASSES = [
   "split-editorial", "split-grid", "hero-grid", "hero-modern-mosaic",
-  "contact-layout", "footer-grid", "orig-shell", "ref-pair-grid", "ref-card"
+  "contact-layout", "footer-grid", "orig-shell", "ref-pair-grid", "ref-card",
+  "hero-badge-card", "hero-media-card", "wp-partner-vcard", "sponsor-grid",
+  "sponsor-quote-card", "form-card"
 ];
 var ACP_INNER_GRID_CLASSES = [
   "ref-pair-grid", "wp-inner-grid", "wp-photo-grid", "gallery-grid", "photo-grid", "media-grid"
@@ -19263,6 +19269,7 @@ function acpDiscoverRepeatableUnits(doc) {
       var cand = allCandidates[ci];
       if (!cand.parentElement || cand === secEl) continue;
       if (acpIsInsideExcludedUnitContext(cand)) continue;
+      if (cand.querySelector && cand.querySelector("form")) continue;
       var parentGroupKey = "";
       if (cand.getAttribute("data-wp-item") === "true") {
         parentGroupKey = "wp-item";
@@ -19281,7 +19288,21 @@ function acpDiscoverRepeatableUnits(doc) {
       mapObj[parentGroupKey].push(cand);
     }
 
+    var bucketList = [];
     groupBuckets.forEach(function(keyMap, parentNode) {
+      var depth = 0;
+      var walk = parentNode;
+      while (walk && walk !== secEl) {
+        depth++;
+        walk = walk.parentElement;
+      }
+      bucketList.push({ parentNode: parentNode, keyMap: keyMap, depth: depth });
+    });
+    bucketList.sort(function(a, b) { return a.depth - b.depth; });
+
+    for (var bi = 0; bi < bucketList.length; bi++) {
+      var parentNode = bucketList[bi].parentNode;
+      var keyMap = bucketList[bi].keyMap;
       var keys = Object.keys(keyMap);
       for (var ki = 0; ki < keys.length; ki++) {
         var gk = keys[ki];
@@ -19293,12 +19314,20 @@ function acpDiscoverRepeatableUnits(doc) {
         for (var ui = 0; ui < items.length; ui++) {
           var unit = items[ui];
           if (unit.parentElement && unit.parentElement.closest && unit.parentElement.closest('[data-acp-unit-item="1"]')) continue;
+          if (unit.querySelectorAll) {
+            var nestedMarks = unit.querySelectorAll("[data-acp-unit-item], [data-acp-unit-group]");
+            for (var nm = 0; nm < nestedMarks.length; nm++) {
+              nestedMarks[nm].removeAttribute("data-acp-unit-item");
+              nestedMarks[nm].removeAttribute("data-acp-unit-group");
+              nestedMarks[nm].classList.remove("acp-unit-hovered");
+            }
+          }
           unit.setAttribute("data-acp-unit-item", "1");
           unit.setAttribute("data-acp-unit-group", fullKey);
           found.push(unit);
         }
       }
-    });
+    }
   }
   return found;
 }
@@ -19612,12 +19641,14 @@ function acpCancelUnitDrag(doc) {
   var draggingEls = doc.querySelectorAll ? doc.querySelectorAll(".acp-unit-dragging") : [];
   for (var i = 0; i < draggingEls.length; i++) draggingEls[i].classList.remove("acp-unit-dragging");
   if (doc.body && doc.body.classList) doc.body.classList.remove("acp-unit-drag-active");
+  doc._acpUnitToolbarHovered = false;
 }
 
 function acpStartUnitDrag(doc, unitEl, downEvent) {
   if (!doc || !unitEl || !unitEl.parentElement || acpIsLightMode()) return;
   var sibs = acpGetUnitGroupSiblings(unitEl);
   if (sibs.length <= 1) return;
+  acpCancelUnitToolbarHide(doc);
   acpCancelUnitDrag(doc);
   var win = doc.defaultView || window;
 
@@ -19745,6 +19776,7 @@ function acpStartUnitDrag(doc, unitEl, downEvent) {
     if (ev && ev.key === "Escape" && doc._acpUnitDragState === state) {
       ev.preventDefault();
       ev.stopPropagation();
+      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
       acpCancelUnitDrag(doc);
     }
   }
@@ -19767,7 +19799,7 @@ function acpStartUnitDrag(doc, unitEl, downEvent) {
   try { win.addEventListener("blur", onCancel); } catch (_) {}
 }
 
-function acpRefreshUnitToolbarPosition(doc) {
+function acpRefreshUnitToolbarPosition(doc, opts) {
   if (!doc || !doc.body) return;
   var tb = doc.getElementById("acp-active-unit-toolbar");
   if (!tb) return;
@@ -19833,9 +19865,28 @@ function acpRefreshUnitToolbarPosition(doc) {
   }
   if (gridSep) gridSep.style.display = (gridInfo || descSupported) ? "inline-block" : "none";
 
-  tb.style.display = "inline-flex";
   var win = doc.defaultView || window;
   var rect = activeUnit.getBoundingClientRect();
+  var visTop = rect.top;
+  var visBottom = rect.bottom;
+  var visH = win.innerHeight || 900;
+  try {
+    if (window !== win && window.document) {
+      var frameEl = document.getElementById("acp-widget-viewport");
+      if (frameEl && frameEl.contentDocument === doc) {
+        var fRect = frameEl.getBoundingClientRect();
+        visTop = fRect.top + rect.top;
+        visBottom = fRect.top + rect.bottom;
+        visH = window.innerHeight || 900;
+      }
+    }
+  } catch (_) {}
+  var cullOffscreen = Boolean(opts && opts.cullOffscreen === true);
+  if (rect.width === 0 || rect.height === 0 || (cullOffscreen && (visBottom < 0 || visTop > visH))) {
+    tb.style.display = "none";
+    return;
+  }
+  tb.style.display = "inline-flex";
   var tbRect = tb.getBoundingClientRect();
   var tbW = Math.max(180, tbRect.width || tb.offsetWidth || 260);
   var tbH = Math.max(28, tbRect.height || tb.offsetHeight || 34);
@@ -19853,13 +19904,66 @@ function acpRefreshUnitToolbarPosition(doc) {
   tb.style.left = Math.round(Math.max(minLeft, Math.min(rawLeft, maxLeft))) + "px";
 }
 
+function acpIsInsideEditorOverlay(el) {
+  return Boolean(el && el.closest && el.closest('#acp-active-unit-toolbar, #acp-active-image-toolbar, .acp-image-handle, [id^="acp-active-image-handle"], [data-studio-ignore="true"]'));
+}
+
+function acpHasActiveEditableFocusInUnit(doc, unitEl) {
+  if (!doc || !unitEl || !doc.activeElement) return false;
+  var ae = doc.activeElement;
+  if (!unitEl.contains(ae)) return false;
+  if (ae.isContentEditable === true) return true;
+  var ceAttr = ae.getAttribute ? ae.getAttribute("contenteditable") : null;
+  if (ceAttr === "true" || ceAttr === "") return true;
+  var tag = (ae.tagName || "").toUpperCase();
+  return (tag === "INPUT" || tag === "TEXTAREA");
+}
+
+function acpCancelUnitToolbarHide(doc) {
+  if (!doc) return;
+  if (doc._acpUnitHideTimer) {
+    try { clearTimeout(doc._acpUnitHideTimer); } catch (_) {}
+    doc._acpUnitHideTimer = null;
+  }
+}
+
+function acpClearActiveUnitToolbar(doc) {
+  if (!doc) return;
+  acpCancelUnitToolbarHide(doc);
+  doc._acpUnitToolbarHovered = false;
+  if (doc._acpActiveUnitEl) {
+    try { doc._acpActiveUnitEl.classList.remove("acp-unit-hovered"); } catch (_) {}
+  }
+  doc._acpActiveUnitEl = null;
+  var tb = doc.getElementById ? doc.getElementById("acp-active-unit-toolbar") : null;
+  if (tb) tb.style.display = "none";
+}
+
+function acpScheduleUnitToolbarHide(doc, delayMs) {
+  if (!doc || doc._acpUnitDragState || doc._acpUnitToolbarHovered) return;
+  if (acpHasActiveEditableFocusInUnit(doc, doc._acpActiveUnitEl)) return;
+  acpCancelUnitToolbarHide(doc);
+  var ms = (typeof delayMs === "number" && delayMs >= 0) ? delayMs : 180;
+  doc._acpUnitHideTimer = setTimeout(function() {
+    doc._acpUnitHideTimer = null;
+    if (!doc || doc._acpUnitDragState || doc._acpUnitToolbarHovered) return;
+    if (acpHasActiveEditableFocusInUnit(doc, doc._acpActiveUnitEl)) return;
+    acpClearActiveUnitToolbar(doc);
+  }, ms);
+}
+
 function acpSetActiveUnitForToolbar(doc, unitEl) {
   if (!doc || !doc.body || acpIsLightMode()) return;
+  acpCancelUnitToolbarHide(doc);
+  if (!unitEl) {
+    acpClearActiveUnitToolbar(doc);
+    return;
+  }
   if (doc._acpActiveUnitEl && doc._acpActiveUnitEl !== unitEl) {
     try { doc._acpActiveUnitEl.classList.remove("acp-unit-hovered"); } catch (_) {}
   }
-  doc._acpActiveUnitEl = unitEl || null;
-  if (unitEl && unitEl.classList) unitEl.classList.add("acp-unit-hovered");
+  doc._acpActiveUnitEl = unitEl;
+  if (unitEl.classList) unitEl.classList.add("acp-unit-hovered");
   acpRefreshUnitToolbarPosition(doc);
 }
 
@@ -19959,21 +20063,63 @@ function acpInitUnitToolbarForIframe(doc) {
       '<button type="button" class="acp-unit-tb-btn" data-unit-act="desc-toggle" title="Optionalen Beschreibungstext einblenden">+ Beschreibung</button>';
     doc.body.appendChild(tb);
   }
+  if (!tb._acpHoverBound) {
+    tb._acpHoverBound = true;
+    tb.addEventListener("mouseenter", function() {
+      doc._acpUnitToolbarHovered = true;
+      acpCancelUnitToolbarHide(doc);
+    });
+    tb.addEventListener("mouseleave", function() {
+      doc._acpUnitToolbarHovered = false;
+      acpScheduleUnitToolbarHide(doc, 180);
+    });
+    tb.addEventListener("pointerdown", function() {
+      acpCancelUnitToolbarHide(doc);
+    }, true);
+  }
   if (!doc._acpUnitDelegated) {
     doc._acpUnitDelegated = true;
     doc.body.addEventListener("mouseover", function(e) {
       if (!acpInlineEditActive || acpIsLightMode() || doc._acpUnitDragState) return;
-      if (e.target && e.target.closest && e.target.closest("#acp-active-unit-toolbar")) return;
+      if (acpIsInsideEditorOverlay(e.target)) {
+        acpCancelUnitToolbarHide(doc);
+        return;
+      }
+      doc._acpUnitToolbarHovered = false;
       var u = e.target && e.target.closest ? e.target.closest('[data-acp-unit-item="1"]') : null;
-      if (u && doc._acpActiveUnitEl !== u) {
-        acpSetActiveUnitForToolbar(doc, u);
+      if (u) {
+        acpCancelUnitToolbarHide(doc);
+        var curUnitTb = doc.getElementById("acp-active-unit-toolbar");
+        if (doc._acpActiveUnitEl !== u || !curUnitTb || curUnitTb.style.display === "none") {
+          acpSetActiveUnitForToolbar(doc, u);
+        }
+      } else if (doc._acpActiveUnitEl) {
+        acpScheduleUnitToolbarHide(doc, 180);
       }
     });
     doc.body.addEventListener("focusin", function(e) {
       if (!acpInlineEditActive || acpIsLightMode() || doc._acpUnitDragState) return;
       var u = e.target && e.target.closest ? e.target.closest('[data-acp-unit-item="1"]') : null;
-      if (u) acpSetActiveUnitForToolbar(doc, u);
+      if (u) {
+        acpCancelUnitToolbarHide(doc);
+        acpSetActiveUnitForToolbar(doc, u);
+      }
     });
+    doc.body.addEventListener("focusout", function(e) {
+      if (!acpInlineEditActive || acpIsLightMode() || doc._acpUnitDragState) return;
+      var rel = e.relatedTarget;
+      if (rel && (acpIsInsideEditorOverlay(rel) || (doc._acpActiveUnitEl && doc._acpActiveUnitEl.contains(rel)))) {
+        return;
+      }
+      acpScheduleUnitToolbarHide(doc, 180);
+    });
+    if (doc.documentElement) {
+      doc.documentElement.addEventListener("mouseleave", function() {
+        if (!acpInlineEditActive || acpIsLightMode() || doc._acpUnitDragState) return;
+        doc._acpUnitToolbarHovered = false;
+        acpScheduleUnitToolbarHide(doc, 180);
+      });
+    }
     doc.body.addEventListener("pointerdown", function(e) {
       if (!acpInlineEditActive || acpIsLightMode()) return;
       var dragBtn = e.target && e.target.closest ? e.target.closest('#acp-active-unit-toolbar [data-unit-act="drag"]') : null;
@@ -19994,6 +20140,7 @@ function acpInitUnitToolbarForIframe(doc) {
       }
       var btn = e.target && e.target.closest ? e.target.closest("#acp-active-unit-toolbar [data-unit-act]") : null;
       if (btn) {
+        acpCancelUnitToolbarHide(doc);
         e.preventDefault();
         e.stopPropagation();
         var act = btn.getAttribute("data-unit-act");
@@ -20011,18 +20158,35 @@ function acpInitUnitToolbarForIframe(doc) {
         return;
       }
       var uTap = e.target && e.target.closest ? e.target.closest('[data-acp-unit-item="1"]') : null;
-      if (uTap) acpSetActiveUnitForToolbar(doc, uTap);
+      if (uTap) {
+        acpCancelUnitToolbarHide(doc);
+        acpSetActiveUnitForToolbar(doc, uTap);
+      } else if (!acpIsInsideEditorOverlay(e.target) && doc._acpActiveUnitEl) {
+        acpClearActiveUnitToolbar(doc);
+      }
     }, true);
     if (doc.defaultView) {
       doc.defaultView.addEventListener("scroll", function() {
-        if (doc._acpActiveUnitEl && !doc._acpUnitDragState) acpRefreshUnitToolbarPosition(doc);
+        if (doc._acpActiveUnitEl && !doc._acpUnitDragState) acpRefreshUnitToolbarPosition(doc, { cullOffscreen: true });
       }, { passive: true });
       doc.defaultView.addEventListener("resize", function() {
         if (doc._acpActiveUnitEl && !doc._acpUnitDragState) acpRefreshUnitToolbarPosition(doc);
       }, { passive: true });
       doc.defaultView.addEventListener("pagehide", function() {
         acpCancelUnitDrag(doc);
+        acpClearActiveUnitToolbar(doc);
       });
+    }
+    if (!window._acpUnitParentScrollBound) {
+      window._acpUnitParentScrollBound = true;
+      window.addEventListener("scroll", function() {
+        var f = document.getElementById("acp-widget-viewport");
+        var fDoc = null;
+        try { fDoc = f ? f.contentDocument : null; } catch (_) {}
+        if (fDoc && fDoc._acpActiveUnitEl && !fDoc._acpUnitDragState) {
+          acpRefreshUnitToolbarPosition(fDoc, { cullOffscreen: true });
+        }
+      }, { passive: true });
     }
   }
 }
@@ -21410,9 +21574,21 @@ function acpApplyInlineEditToIframe(doc) {
           acpCloseImagesModal();
           return;
         }
-        var hadSelection = Boolean(inlineState.currentSelectedImg || inlineState.currentSelectedPlaceholder || acpSelectedInlineLink);
+        if (doc._acpUnitDragState) {
+          acpCancelUnitDrag(doc);
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        var hadUnitToolbar = Boolean(doc._acpActiveUnitEl);
+        var hadSelection = Boolean(inlineState.currentSelectedImg || inlineState.currentSelectedPlaceholder || acpSelectedInlineLink || hadUnitToolbar);
         acpDeselectImage();
         acpDeselectInlineLink();
+        if (hadUnitToolbar) {
+          acpClearActiveUnitToolbar(doc);
+          e.preventDefault();
+          e.stopPropagation();
+        }
         if (hadSelection) {
           return;
         }
@@ -21439,13 +21615,13 @@ function acpRemoveInlineEditFromIframe(doc) {
     selLinks[sl].classList.remove("acp-link-selected");
   }
   acpCancelUnitDrag(doc);
+  acpClearActiveUnitToolbar(doc);
   if (!doc.querySelector('[data-wp-grid="true"], [data-wp-desc="true"]')) {
     var prevGridStyle = doc.getElementById("acp-unit-grid-preview-css");
     if (prevGridStyle) prevGridStyle.remove();
   }
   var oldUnitTb = doc.getElementById("acp-active-unit-toolbar");
   if (oldUnitTb) oldUnitTb.remove();
-  doc._acpActiveUnitEl = null;
   var unitHovered = doc.querySelectorAll(".acp-unit-hovered, [data-acp-unit-item], [data-acp-unit-group], [data-acp-unit-container]");
   for (var uh = 0; uh < unitHovered.length; uh++) {
     unitHovered[uh].classList.remove("acp-unit-hovered");
