@@ -11330,7 +11330,7 @@ function acpUpdateInlineEditStatus() {
       stateBadge.classList.add("is-draft");
     }
     if (statusText) {
-      var pubSuffix = pubText ? (" · Stand: " + pubText) : "";
+      var pubSuffix = pubText ? (" · Live-Seite vom " + pubText) : "";
       if (acpDraftSavedClean && acpActiveServerDraft && acpActiveServerDraft.draft && acpActiveServerDraft.draft.saved_at_ch) {
         statusText.textContent = "Entwurf gesichert (" + acpActiveServerDraft.draft.saved_at_ch + ")" + pubSuffix;
       } else {
@@ -11348,7 +11348,7 @@ function acpUpdateInlineEditStatus() {
     if (saveLbl) saveLbl.textContent = acpInlineSaving ? "Wird online gestellt..." : "Online stellen";
     if (saveSub) saveSub.textContent = acpInlineSaving ? "Bitte kurz warten" : "In ca. 30 Sek. öffentlich sichtbar";
     if (draftLbl) draftLbl.textContent = acpDraftSaving ? "Speichere Entwurf..." : "Als Entwurf speichern";
-    if (discardSub) discardSub.textContent = pubText ? ("Zurück zum Stand von " + pubText) : "Zurück zum öffentlichen Stand";
+    if (discardSub) discardSub.textContent = "Zurück zur aktuellen Live-Seite";
   } else {
     if (dockEl) {
       dockEl.classList.add("is-clean");
@@ -11370,7 +11370,7 @@ function acpUpdateInlineEditStatus() {
         stateBadge.classList.add("is-online");
       }
       if (statusText) {
-        var standLead = pubText ? ("Stand: " + pubText + " · ") : "";
+        var standLead = pubText ? ("Live-Seite vom " + pubText + " · ") : "";
         statusText.textContent = standLead + (acpIsLightMode()
           ? "Text zum Umschreiben anklicken"
           : "Text oder Bild anklicken");
@@ -11387,7 +11387,7 @@ function acpUpdateInlineEditStatus() {
     if (saveLbl) saveLbl.textContent = "Online stellen";
     if (saveSub) saveSub.textContent = "In ca. 30 Sek. öffentlich sichtbar";
     if (draftLbl) draftLbl.textContent = "Als Entwurf speichern";
-    if (discardSub) discardSub.textContent = pubText ? ("Zurück zum Stand von " + pubText) : "Zurück zum öffentlichen Stand";
+    if (discardSub) discardSub.textContent = "Zurück zur aktuellen Live-Seite";
   }
 }
 
@@ -14152,7 +14152,7 @@ function acpUpdateStoererHeaderStatus() {
   if (saveLbl) saveLbl.textContent = "Online stellen";
   if (saveSub) saveSub.textContent = "In ca. 30 Sek. öffentlich sichtbar";
   if (draftLbl) draftLbl.textContent = "Als Entwurf speichern";
-  if (discardSub) discardSub.textContent = pubText ? ("Zurück zum Stand von " + pubText) : "Zurück zum öffentlichen Stand";
+  if (discardSub) discardSub.textContent = "Zurück zur aktuellen Live-Seite";
 
   if (acpStoererDraftLoadError && !diffFromLive) {
     setBadgeState("is-draft", "STATUS UNKLAR");
@@ -14206,7 +14206,7 @@ function acpUpdateStoererHeaderStatus() {
       } else if (acpStoererDraftLoading) {
         statusEl.textContent = "Prüfe gespeicherten Server-Entwurf...";
       } else {
-        var standLead = pubText ? ("Stand: " + pubText + " · ") : "";
+        var standLead = pubText ? ("Live-Seite vom " + pubText + " · ") : "";
         statusEl.textContent = standLead + "Änderungen hier werden erst nach Klick auf «Online stellen» öffentlich.";
       }
     }

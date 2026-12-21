@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EWAG / E. Widmer AG · 1:1 Modern-Tweak · FastSite Studio · v4.4.18</title>
+<title>EWAG / E. Widmer AG · 1:1 Modern-Tweak · FastSite Studio · v4.4.19</title>
 <meta name="description" content="EWAG / E. Widmer AG · 1:1 Modern-Tweak · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="EWAG / E. Widmer AG · 1:1 Modern-Tweak · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -8353,7 +8353,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.18">v4.4.18</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.19">v4.4.19</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -8545,7 +8545,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
         <span class="acp-dock-btn-copy">
           <span class="acp-dock-btn-title">Änderungen verwerfen</span>
-          <span id="acp-btn-discard-inline-sub" class="acp-dock-btn-sub">Zurück zum öffentlichen Stand</span>
+          <span id="acp-btn-discard-inline-sub" class="acp-dock-btn-sub">Zurück zur aktuellen Live-Seite</span>
         </span>
       </button>
     </div>
@@ -8710,7 +8710,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
           <span class="acp-dock-btn-copy" data-acp-light-allowed="1">
             <span id="acp-btn-discard-stoerer-lbl" class="acp-dock-btn-title">Änderungen verwerfen</span>
-            <span id="acp-btn-discard-stoerer-sub" class="acp-dock-btn-sub">Zurück zum öffentlichen Stand</span>
+            <span id="acp-btn-discard-stoerer-sub" class="acp-dock-btn-sub">Zurück zur aktuellen Live-Seite</span>
           </span>
         </button>
       </div>
@@ -10684,8 +10684,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.4.18";
-var ACP_COCKPIT_BUILD = "2026-12-18 16:24";
+var ACP_COCKPIT_VERSION = "v4.4.19";
+var ACP_COCKPIT_BUILD = "2026-12-21 08:04";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -10711,6 +10711,7 @@ var ACP_CLIENT_PROFILE = {
   "brand_title": "FASTSITE STUDIO",
   "studio_title": "FASTSITE STUDIO",
   "is_website_studio": true,
+  "is_local_sandbox": false,
   "prompt_rules": [
     "- Sprache: Authentisches Schweizer Hochdeutsch (Verbot von scharfem S / Eszett, immer 'ss' verwenden).",
     "- Schweizer Geschäftsbegriffe: Verbindlich 'Leistungen', 'Fachspezialisten EFZ', 'Lernende', 'Offerte', 'Ferien', '24h-Pikett' verwenden."
@@ -21753,7 +21754,7 @@ function acpUpdateInlineEditStatus() {
       stateBadge.classList.add("is-draft");
     }
     if (statusText) {
-      var pubSuffix = pubText ? (" · Stand: " + pubText) : "";
+      var pubSuffix = pubText ? (" · Live-Seite vom " + pubText) : "";
       if (acpDraftSavedClean && acpActiveServerDraft && acpActiveServerDraft.draft && acpActiveServerDraft.draft.saved_at_ch) {
         statusText.textContent = "Entwurf gesichert (" + acpActiveServerDraft.draft.saved_at_ch + ")" + pubSuffix;
       } else {
@@ -21771,7 +21772,7 @@ function acpUpdateInlineEditStatus() {
     if (saveLbl) saveLbl.textContent = acpInlineSaving ? "Wird online gestellt..." : "Online stellen";
     if (saveSub) saveSub.textContent = acpInlineSaving ? "Bitte kurz warten" : "In ca. 30 Sek. öffentlich sichtbar";
     if (draftLbl) draftLbl.textContent = acpDraftSaving ? "Speichere Entwurf..." : "Als Entwurf speichern";
-    if (discardSub) discardSub.textContent = pubText ? ("Zurück zum Stand von " + pubText) : "Zurück zum öffentlichen Stand";
+    if (discardSub) discardSub.textContent = "Zurück zur aktuellen Live-Seite";
   } else {
     if (dockEl) {
       dockEl.classList.add("is-clean");
@@ -21793,7 +21794,7 @@ function acpUpdateInlineEditStatus() {
         stateBadge.classList.add("is-online");
       }
       if (statusText) {
-        var standLead = pubText ? ("Stand: " + pubText + " · ") : "";
+        var standLead = pubText ? ("Live-Seite vom " + pubText + " · ") : "";
         statusText.textContent = standLead + (acpIsLightMode()
           ? "Text zum Umschreiben anklicken"
           : "Text oder Bild anklicken");
@@ -21810,7 +21811,7 @@ function acpUpdateInlineEditStatus() {
     if (saveLbl) saveLbl.textContent = "Online stellen";
     if (saveSub) saveSub.textContent = "In ca. 30 Sek. öffentlich sichtbar";
     if (draftLbl) draftLbl.textContent = "Als Entwurf speichern";
-    if (discardSub) discardSub.textContent = pubText ? ("Zurück zum Stand von " + pubText) : "Zurück zum öffentlichen Stand";
+    if (discardSub) discardSub.textContent = "Zurück zur aktuellen Live-Seite";
   }
 }
 
@@ -24575,7 +24576,7 @@ function acpUpdateStoererHeaderStatus() {
   if (saveLbl) saveLbl.textContent = "Online stellen";
   if (saveSub) saveSub.textContent = "In ca. 30 Sek. öffentlich sichtbar";
   if (draftLbl) draftLbl.textContent = "Als Entwurf speichern";
-  if (discardSub) discardSub.textContent = pubText ? ("Zurück zum Stand von " + pubText) : "Zurück zum öffentlichen Stand";
+  if (discardSub) discardSub.textContent = "Zurück zur aktuellen Live-Seite";
 
   if (acpStoererDraftLoadError && !diffFromLive) {
     setBadgeState("is-draft", "STATUS UNKLAR");
@@ -24629,7 +24630,7 @@ function acpUpdateStoererHeaderStatus() {
       } else if (acpStoererDraftLoading) {
         statusEl.textContent = "Prüfe gespeicherten Server-Entwurf...";
       } else {
-        var standLead = pubText ? ("Stand: " + pubText + " · ") : "";
+        var standLead = pubText ? ("Live-Seite vom " + pubText + " · ") : "";
         statusEl.textContent = standLead + "Änderungen hier werden erst nach Klick auf «Online stellen» öffentlich.";
       }
     }
