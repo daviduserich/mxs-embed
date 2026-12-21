@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LEHMANN 2000 AG · Solarrechner-Test · FastSite Studio · v4.4.21</title>
+<title>LEHMANN 2000 AG · Solarrechner-Test · FastSite Studio · v4.4.22</title>
 <meta name="description" content="LEHMANN 2000 AG · Solarrechner-Test · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="LEHMANN 2000 AG · Solarrechner-Test · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -4453,9 +4453,85 @@ body {
   border-color: rgba(240, 133, 45, 0.50);
   color: #ffa858;
 }
+.acp-np-tpl-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+.acp-np-tpl-card {
+  text-align: left;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 8px;
+  padding: 12px;
+  color: #cbd5e1;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: all 0.15s ease;
+  min-width: 0;
+  font-family: inherit;
+}
+.acp-np-tpl-card:hover {
+  border-color: rgba(240, 133, 45, 0.35);
+  background: rgba(255, 255, 255, 0.05);
+}
+.acp-np-tpl-card.is-active {
+  background: rgba(240, 133, 45, 0.14);
+  border-color: rgba(240, 133, 45, 0.55);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.acp-np-tpl-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+.acp-np-tpl-card.is-active .acp-np-tpl-card-head {
+  color: #ffa858;
+}
+.acp-np-tpl-card-desc {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #94a3b8;
+}
+.acp-np-tpl-hint {
+  display: none;
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: rgba(240, 133, 45, 0.10);
+  border: 1px solid rgba(240, 133, 45, 0.32);
+  font-size: 12px;
+  color: #fed7aa;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.acp-np-tpl-hint-btn {
+  background: rgba(240, 133, 45, 0.22);
+  border: 1px solid rgba(240, 133, 45, 0.55);
+  color: #fff7ed;
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.acp-np-tpl-hint-btn:hover {
+  background: rgba(240, 133, 45, 0.35);
+}
 @media (max-width: 768px) {
   .acp-np-grid,
-  .acp-np-mode-tabs {
+  .acp-np-mode-tabs,
+  .acp-np-tpl-grid {
     grid-template-columns: 1fr !important;
   }
   #acp-new-page-modal .acp-modal {
@@ -8353,7 +8429,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.21">v4.4.21</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.22">v4.4.22</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -9110,7 +9186,28 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
     </div>
 
     <div id="acp-np-panel-starter" style="margin-top:14px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:14px; font-size:13px; color:#cbd5e1; line-height:1.5;">
-      <strong style="color:#ffffff;">Sofort editierbare Starter-Seite:</strong> Erstellt eine saubere Unterseite mit Einstiegs-Bühne, 3 Schwerpunkten und Kontakt-Aufruf im Design deines Betriebs. Danach kannst du jeden Abschnitt direkt im Simulator anpassen.
+      <div style="font-size:12px; font-weight:600; color:#cbd5e1;">Seitenvorlage wählen</div>
+      <div class="acp-np-tpl-grid" role="radiogroup" aria-label="Seitenvorlage wählen">
+        <button type="button" role="radio" aria-checked="true" id="acp-np-tpl-standard" class="acp-np-tpl-card is-active" onclick="acpSelectNewPageTemplate('standard', true)">
+          <span class="acp-np-tpl-card-head">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            <span>Standard-Seite</span>
+          </span>
+          <span class="acp-np-tpl-card-desc">Einstiegs-Bühne, 3 Schwerpunkte und Kontakt-Aufruf im Design deines Betriebs.</span>
+        </button>
+        <button type="button" role="radio" aria-checked="false" id="acp-np-tpl-blog" class="acp-np-tpl-card" onclick="acpSelectNewPageTemplate('blog', true)">
+          <span class="acp-np-tpl-card-head">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Blog / Journal</span>
+          </span>
+          <span class="acp-np-tpl-card-desc">3 editierbare Beitrags-Karten mit Bildplatzhalter und Aufklapp-Lesemodus.</span>
+        </button>
+      </div>
+      <div id="acp-np-tpl-hint" class="acp-np-tpl-hint">
+        <span>Tipp: Für diese Seite passt die fertige Blog-Vorlage.</span>
+        <button type="button" class="acp-np-tpl-hint-btn" onclick="acpSelectNewPageTemplate('blog', true)">Auf Blog-Vorlage wechseln</button>
+      </div>
+      <div id="acp-np-starter-desc" style="margin-top:10px; font-size:12.5px; color:#94a3b8; line-height:1.5;">Erstellt eine saubere Unterseite mit Einstiegs-Bühne, 3 Schwerpunkten und Kontakt-Aufruf im Design deines Betriebs. Danach kannst du jeden Abschnitt direkt im Simulator anpassen.</div>
     </div>
 
     <div id="acp-np-panel-ai" style="display:none; margin-top:14px;">
@@ -10685,8 +10782,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.4.21";
-var ACP_COCKPIT_BUILD = "2026-12-21 22:43";
+var ACP_COCKPIT_VERSION = "v4.4.22";
+var ACP_COCKPIT_BUILD = "2026-12-21 23:00";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -10767,6 +10864,8 @@ var acpPageBaseHashes = {};
 var acpSectionReordering = false;
 var acpNewPageInFlight = false;
 var acpNewPageMode = "starter";
+var acpNewPageTemplate = "standard";
+var acpNewPageTemplateManual = false;
 var acpNewPageSlugManual = false;
 var acpNewPageAbortCtrl = null;
 var ACP_FIXED_SECTION_IDS = {
@@ -28018,6 +28117,13 @@ function acpOpenNewPageModal() {
     statusEl.innerHTML = "";
   }
   acpNewPageSlugManual = false;
+  acpNewPageTemplateManual = false;
+  acpSelectNewPageTemplate("standard", false);
+  var openApplyBtn = document.getElementById("acp-btn-apply-new-page");
+  if (openApplyBtn) {
+    openApplyBtn.disabled = false;
+    openApplyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Seite anlegen &amp; live schalten</span>';
+  }
   acpOnNewPageTitleInput();
   acpSwitchNewPageMode(acpNewPageMode || "starter");
   if (modal) {
@@ -28037,6 +28143,11 @@ function acpCloseNewPageModal() {
     acpNewPageAbortCtrl = null;
   }
   acpNewPageInFlight = false;
+  var closeApplyBtn = document.getElementById("acp-btn-apply-new-page");
+  if (closeApplyBtn) {
+    closeApplyBtn.disabled = false;
+    closeApplyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Seite anlegen &amp; live schalten</span>';
+  }
   var modal = document.getElementById("acp-new-page-modal");
   if (modal) {
     modal.classList.remove("is-open");
@@ -28057,6 +28168,7 @@ function acpOnNewPageTitleInput() {
   if (prevEl) {
     prevEl.textContent = "Datei: " + (curSlug || "neue-seite") + ".html";
   }
+  acpUpdateNewPageTemplateHint(titleVal, curSlug);
   if (acpNewPageMode === "ai") {
     var codeTa = document.getElementById("acp-np-sections-code");
     if (codeTa && codeTa.value && codeTa.value.trim()) acpUpdateNewPageCodeFeedback();
@@ -28065,16 +28177,55 @@ function acpOnNewPageTitleInput() {
 
 function acpOnNewPageSlugInput() {
   acpNewPageSlugManual = true;
+  var titleEl = document.getElementById("acp-np-title");
   var slugEl = document.getElementById("acp-np-slug");
   var prevEl = document.getElementById("acp-np-slug-preview");
+  var titleVal = titleEl ? titleEl.value : "";
   var curSlug = slugEl ? acpSlugifyClient(slugEl.value) : "";
   if (prevEl) {
     prevEl.textContent = "Datei: " + (curSlug || "neue-seite") + ".html";
   }
+  acpUpdateNewPageTemplateHint(titleVal, curSlug);
   if (acpNewPageMode === "ai") {
     var codeTa = document.getElementById("acp-np-sections-code");
     if (codeTa && codeTa.value && codeTa.value.trim()) acpUpdateNewPageCodeFeedback();
   }
+}
+
+function acpSelectNewPageTemplate(tpl, isManual) {
+  acpNewPageTemplate = (tpl === "blog") ? "blog" : "standard";
+  if (isManual === true) {
+    acpNewPageTemplateManual = true;
+  }
+  var stdBtn = document.getElementById("acp-np-tpl-standard");
+  var blogBtn = document.getElementById("acp-np-tpl-blog");
+  var descEl = document.getElementById("acp-np-starter-desc");
+  var hintEl = document.getElementById("acp-np-tpl-hint");
+  if (stdBtn) {
+    stdBtn.classList.toggle("is-active", acpNewPageTemplate === "standard");
+    stdBtn.setAttribute("aria-checked", acpNewPageTemplate === "standard" ? "true" : "false");
+  }
+  if (blogBtn) {
+    blogBtn.classList.toggle("is-active", acpNewPageTemplate === "blog");
+    blogBtn.setAttribute("aria-checked", acpNewPageTemplate === "blog" ? "true" : "false");
+  }
+  if (descEl) {
+    descEl.textContent = (acpNewPageTemplate === "blog")
+      ? "Erstellt eine sofort einsatzbereite Blog-Seite im Design deines Betriebs mit 3 Beitrags-Karten, klickbaren Bildplatzhaltern und Aufklapp-Lesemodus. Neue Beiträge duplizierst du per Klick über '+ Darüber'."
+      : "Erstellt eine saubere Unterseite mit Einstiegs-Bühne, 3 Schwerpunkten und Kontakt-Aufruf im Design deines Betriebs. Danach kannst du jeden Abschnitt direkt im Simulator anpassen.";
+  }
+  if (hintEl && (acpNewPageTemplate === "blog" || acpNewPageTemplateManual)) {
+    hintEl.style.display = "none";
+  }
+}
+
+function acpUpdateNewPageTemplateHint(titleVal, slugVal) {
+  var hintEl = document.getElementById("acp-np-tpl-hint");
+  if (!hintEl) return;
+  var combined = String(titleVal || "") + " " + String(slugVal || "");
+  var looksLikeBlog = /\b(?:blog|journal|magazin|neuigkeiten|aktuelles|news|ratgeber|beitraege|beiträge)\b/i.test(combined);
+  var show = (acpNewPageMode === "starter") && (acpNewPageTemplate === "standard") && !acpNewPageTemplateManual && looksLikeBlog;
+  hintEl.style.display = show ? "flex" : "none";
 }
 
 function acpSwitchNewPageMode(mode) {
@@ -28087,6 +28238,9 @@ function acpSwitchNewPageMode(mode) {
   if (tabA) tabA.classList.toggle("is-active", acpNewPageMode === "ai");
   if (panS) panS.style.display = (acpNewPageMode === "starter") ? "block" : "none";
   if (panA) panA.style.display = (acpNewPageMode === "ai") ? "block" : "none";
+  var titleEl = document.getElementById("acp-np-title");
+  var slugEl = document.getElementById("acp-np-slug");
+  acpUpdateNewPageTemplateHint(titleEl ? titleEl.value : "", slugEl ? slugEl.value : "");
 }
 
 function acpExtractClientCssContextFromIframe() {
@@ -28341,19 +28495,24 @@ function acpSubmitNewPage() {
   }
   acpRenderAirbagStatusMessage(statusEl, "warn", "Erstellung läuft:", "Klone Kunden-Design und speichere " + slug + ".html...");
 
+  var npPayload = {
+    client: clientSlug,
+    title: title,
+    slug: slug,
+    kicker: kicker,
+    description: description,
+    add_to_nav: addToNav,
+    nav_label: navLabel,
+    sections_html: sectionsHtml
+  };
+  if (acpNewPageMode !== "ai") {
+    npPayload.page_template = (acpNewPageTemplate === "blog") ? "blog" : "standard";
+  }
+
   fetch("/api/publish-career/create-page", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      client: clientSlug,
-      title: title,
-      slug: slug,
-      kicker: kicker,
-      description: description,
-      add_to_nav: addToNav,
-      nav_label: navLabel,
-      sections_html: sectionsHtml
-    }),
+    body: JSON.stringify(npPayload),
     signal: localNpCtrl ? localNpCtrl.signal : undefined
   })
   .then(function(res) {
@@ -28416,11 +28575,13 @@ function acpSubmitNewPage() {
   })
   .finally(function() {
     clearTimeout(timeoutId);
-    acpNewPageInFlight = false;
-    if (acpNewPageAbortCtrl === localNpCtrl) acpNewPageAbortCtrl = null;
-    if (applyBtn) {
-      applyBtn.disabled = false;
-      applyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Seite anlegen &amp; live schalten</span>';
+    if (acpNewPageAbortCtrl === localNpCtrl) {
+      acpNewPageInFlight = false;
+      acpNewPageAbortCtrl = null;
+      if (applyBtn) {
+        applyBtn.disabled = false;
+        applyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Seite anlegen &amp; live schalten</span>';
+      }
     }
   });
 }

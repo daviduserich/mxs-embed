@@ -339,6 +339,8 @@ var acpPageBaseHashes = {};
 var acpSectionReordering = false;
 var acpNewPageInFlight = false;
 var acpNewPageMode = "starter";
+var acpNewPageTemplate = "standard";
+var acpNewPageTemplateManual = false;
 var acpNewPageSlugManual = false;
 var acpNewPageAbortCtrl = null;
 var ACP_FIXED_SECTION_IDS = {
@@ -17590,6 +17592,13 @@ function acpOpenNewPageModal() {
     statusEl.innerHTML = "";
   }
   acpNewPageSlugManual = false;
+  acpNewPageTemplateManual = false;
+  acpSelectNewPageTemplate("standard", false);
+  var openApplyBtn = document.getElementById("acp-btn-apply-new-page");
+  if (openApplyBtn) {
+    openApplyBtn.disabled = false;
+    openApplyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Seite anlegen &amp; live schalten</span>';
+  }
   acpOnNewPageTitleInput();
   acpSwitchNewPageMode(acpNewPageMode || "starter");
   if (modal) {
@@ -17609,6 +17618,11 @@ function acpCloseNewPageModal() {
     acpNewPageAbortCtrl = null;
   }
   acpNewPageInFlight = false;
+  var closeApplyBtn = document.getElementById("acp-btn-apply-new-page");
+  if (closeApplyBtn) {
+    closeApplyBtn.disabled = false;
+    closeApplyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Seite anlegen &amp; live schalten</span>';
+  }
   var modal = document.getElementById("acp-new-page-modal");
   if (modal) {
     modal.classList.remove("is-open");
@@ -17629,6 +17643,7 @@ function acpOnNewPageTitleInput() {
   if (prevEl) {
     prevEl.textContent = "Datei: " + (curSlug || "neue-seite") + ".html";
   }
+  acpUpdateNewPageTemplateHint(titleVal, curSlug);
   if (acpNewPageMode === "ai") {
     var codeTa = document.getElementById("acp-np-sections-code");
     if (codeTa && codeTa.value && codeTa.value.trim()) acpUpdateNewPageCodeFeedback();
@@ -17637,16 +17652,55 @@ function acpOnNewPageTitleInput() {
 
 function acpOnNewPageSlugInput() {
   acpNewPageSlugManual = true;
+  var titleEl = document.getElementById("acp-np-title");
   var slugEl = document.getElementById("acp-np-slug");
   var prevEl = document.getElementById("acp-np-slug-preview");
+  var titleVal = titleEl ? titleEl.value : "";
   var curSlug = slugEl ? acpSlugifyClient(slugEl.value) : "";
   if (prevEl) {
     prevEl.textContent = "Datei: " + (curSlug || "neue-seite") + ".html";
   }
+  acpUpdateNewPageTemplateHint(titleVal, curSlug);
   if (acpNewPageMode === "ai") {
     var codeTa = document.getElementById("acp-np-sections-code");
     if (codeTa && codeTa.value && codeTa.value.trim()) acpUpdateNewPageCodeFeedback();
   }
+}
+
+function acpSelectNewPageTemplate(tpl, isManual) {
+  acpNewPageTemplate = (tpl === "blog") ? "blog" : "standard";
+  if (isManual === true) {
+    acpNewPageTemplateManual = true;
+  }
+  var stdBtn = document.getElementById("acp-np-tpl-standard");
+  var blogBtn = document.getElementById("acp-np-tpl-blog");
+  var descEl = document.getElementById("acp-np-starter-desc");
+  var hintEl = document.getElementById("acp-np-tpl-hint");
+  if (stdBtn) {
+    stdBtn.classList.toggle("is-active", acpNewPageTemplate === "standard");
+    stdBtn.setAttribute("aria-checked", acpNewPageTemplate === "standard" ? "true" : "false");
+  }
+  if (blogBtn) {
+    blogBtn.classList.toggle("is-active", acpNewPageTemplate === "blog");
+    blogBtn.setAttribute("aria-checked", acpNewPageTemplate === "blog" ? "true" : "false");
+  }
+  if (descEl) {
+    descEl.textContent = (acpNewPageTemplate === "blog")
+      ? "Erstellt eine sofort einsatzbereite Blog-Seite im Design deines Betriebs mit 3 Beitrags-Karten, klickbaren Bildplatzhaltern und Aufklapp-Lesemodus. Neue Beiträge duplizierst du per Klick über '+ Darüber'."
+      : "Erstellt eine saubere Unterseite mit Einstiegs-Bühne, 3 Schwerpunkten und Kontakt-Aufruf im Design deines Betriebs. Danach kannst du jeden Abschnitt direkt im Simulator anpassen.";
+  }
+  if (hintEl && (acpNewPageTemplate === "blog" || acpNewPageTemplateManual)) {
+    hintEl.style.display = "none";
+  }
+}
+
+function acpUpdateNewPageTemplateHint(titleVal, slugVal) {
+  var hintEl = document.getElementById("acp-np-tpl-hint");
+  if (!hintEl) return;
+  var combined = String(titleVal || "") + " " + String(slugVal || "");
+  var looksLikeBlog = /\b(?:blog|journal|magazin|neuigkeiten|aktuelles|news|ratgeber|beitraege|beiträge)\b/i.test(combined);
+  var show = (acpNewPageMode === "starter") && (acpNewPageTemplate === "standard") && !acpNewPageTemplateManual && looksLikeBlog;
+  hintEl.style.display = show ? "flex" : "none";
 }
 
 function acpSwitchNewPageMode(mode) {
@@ -17659,6 +17713,9 @@ function acpSwitchNewPageMode(mode) {
   if (tabA) tabA.classList.toggle("is-active", acpNewPageMode === "ai");
   if (panS) panS.style.display = (acpNewPageMode === "starter") ? "block" : "none";
   if (panA) panA.style.display = (acpNewPageMode === "ai") ? "block" : "none";
+  var titleEl = document.getElementById("acp-np-title");
+  var slugEl = document.getElementById("acp-np-slug");
+  acpUpdateNewPageTemplateHint(titleEl ? titleEl.value : "", slugEl ? slugEl.value : "");
 }
 
 function acpExtractClientCssContextFromIframe() {
@@ -17913,19 +17970,24 @@ function acpSubmitNewPage() {
   }
   acpRenderAirbagStatusMessage(statusEl, "warn", "Erstellung läuft:", "Klone Kunden-Design und speichere " + slug + ".html...");
 
+  var npPayload = {
+    client: clientSlug,
+    title: title,
+    slug: slug,
+    kicker: kicker,
+    description: description,
+    add_to_nav: addToNav,
+    nav_label: navLabel,
+    sections_html: sectionsHtml
+  };
+  if (acpNewPageMode !== "ai") {
+    npPayload.page_template = (acpNewPageTemplate === "blog") ? "blog" : "standard";
+  }
+
   fetch("/api/publish-career/create-page", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      client: clientSlug,
-      title: title,
-      slug: slug,
-      kicker: kicker,
-      description: description,
-      add_to_nav: addToNav,
-      nav_label: navLabel,
-      sections_html: sectionsHtml
-    }),
+    body: JSON.stringify(npPayload),
     signal: localNpCtrl ? localNpCtrl.signal : undefined
   })
   .then(function(res) {
@@ -17988,11 +18050,13 @@ function acpSubmitNewPage() {
   })
   .finally(function() {
     clearTimeout(timeoutId);
-    acpNewPageInFlight = false;
-    if (acpNewPageAbortCtrl === localNpCtrl) acpNewPageAbortCtrl = null;
-    if (applyBtn) {
-      applyBtn.disabled = false;
-      applyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Seite anlegen &amp; live schalten</span>';
+    if (acpNewPageAbortCtrl === localNpCtrl) {
+      acpNewPageInFlight = false;
+      acpNewPageAbortCtrl = null;
+      if (applyBtn) {
+        applyBtn.disabled = false;
+        applyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Seite anlegen &amp; live schalten</span>';
+      }
     }
   });
 }
