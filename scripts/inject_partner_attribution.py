@@ -230,6 +230,22 @@ SHOWCASE_CONFIGS = {
         "navy_hex": "#07191D",
         "font_heading": "'Lora', Georgia, serif",
     },
+    "preview-je-mi": {
+        "routing_slug": "je-mi",
+        "site_label": "Je&Mi thinking creation · Jenny Ettle (5033 Buchs AG)",
+        "entity_hint": "Je&Mi thinking creation (Jenny Ettle, Buchs AG)",
+        "accent_hex": "#945CC3",
+        "navy_hex": "#19131F",
+        "font_heading": "'Lora', Georgia, serif",
+    },
+    "preview-je-mi-v2": {
+        "routing_slug": "je-mi-v2",
+        "site_label": "Je&Mi thinking creation · Jenny Ettle (Zeigeversion / Vorschau-Entwurf)",
+        "entity_hint": "Je&Mi thinking creation (Jenny Ettle, Buchs AG)",
+        "accent_hex": "#945CC3",
+        "navy_hex": "#19131F",
+        "font_heading": "'Lora', Georgia, serif",
+    },
     "preview-familiengeschichten": {
         "routing_slug": "familiengeschichten",
         "site_label": "Familiengeschichten · Yvonne Theiler-Amsler (5306 Tegerfelden)",

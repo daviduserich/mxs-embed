@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Holz-Susi GmbH · Frick (AG) · FastSite Studio · v4.4.22</title>
+<title>Holz-Susi GmbH · Frick (AG) · FastSite Studio · v4.4.23</title>
 <meta name="description" content="Holz-Susi GmbH · Frick (AG) · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="Holz-Susi GmbH · Frick (AG) · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -8279,6 +8279,41 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
     max-height: 52px !important;
     min-height: 44px !important;
   }
+  #acp-replace-section-modal .acp-modal.acp-modal-has-sticky {
+    margin: 4px auto !important;
+    max-height: calc(100dvh - 12px) !important;
+  }
+  #acp-replace-section-modal .acp-modal.acp-modal-has-sticky > .acp-modal-sticky-head {
+    padding: 8px 12px !important;
+  }
+  #acp-replace-section-modal .acp-modal.acp-modal-has-sticky > .acp-modal-scroll-pad {
+    padding: 8px 12px 10px !important;
+    gap: 6px !important;
+  }
+  #acp-replace-section-modal .acp-modal.acp-modal-has-sticky > .acp-modal-scroll-pad > div {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding: 6px 10px !important;
+    font-size: 11.5px !important;
+    line-height: 1.35 !important;
+  }
+  #acp-replace-section-modal #acp-replace-code-input {
+    height: 48px !important;
+    max-height: 52px !important;
+    min-height: 44px !important;
+    padding: 6px 10px !important;
+  }
+  #acp-replace-section-modal .acp-modal-scroll-pad > div:last-child {
+    padding: 8px 0 0 0 !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+  }
+  #acp-replace-section-modal .acp-modal-scroll-pad > div:last-child .acp-btn-secondary,
+  #acp-replace-section-modal .acp-modal-scroll-pad > div:last-child .acp-btn-primary {
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+    min-height: 38px !important;
+  }
 }
 
 /* Archivierte Varianten Schutz-Banner (#wp-archived-variant-banner, #UI-01/#UI-06/#UI-13) */
@@ -8429,7 +8464,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.22">v4.4.22</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.23">v4.4.23</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -10782,8 +10817,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.4.22";
-var ACP_COCKPIT_BUILD = "2026-12-21 23:00";
+var ACP_COCKPIT_VERSION = "v4.4.23";
+var ACP_COCKPIT_BUILD = "2026-12-21 23:16";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];

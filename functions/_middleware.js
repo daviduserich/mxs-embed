@@ -58,6 +58,13 @@ import {
 } from './lib/ads-review-auth.js';
 
 const VORSCHAU_SLUG_TO_FOLDER = {
+  // Je&Mi thinking creation · Jenny Ettle (5033 Buchs AG): Zeigeversion (-v2, -v1, ohne Suffix) -> preview-je-mi-v2 | Vollversion (-vollversion, -vv) -> preview-je-mi
+  'je-mi': 'preview-je-mi-v2',
+  'je-mi-v1': 'preview-je-mi-v2',
+  'je-mi-v2': 'preview-je-mi-v2',
+  'je-mi-vollversion': 'preview-je-mi',
+  'je-mi-vv': 'preview-je-mi',
+
   // Familiengeschichten · Yvonne Theiler-Amsler (5306 Tegerfelden): Zeigeversion (-v2, -v1, ohne Suffix) -> preview-familiengeschichten-v2 | Vollversion (-vollversion, -vv) -> preview-familiengeschichten
   'familiengeschichten': 'preview-familiengeschichten-v2',
   'familiengeschichten-v1': 'preview-familiengeschichten-v2',

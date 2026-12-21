@@ -542,6 +542,37 @@ SITE_SEO_PROFILES = {
             )
         ]
     },
+    "je-mi": {
+        "schema_type": "ProfessionalService",
+        "company_name": "Je&Mi thinking creation",
+        "legal_name": "JeMi thinking & creation · c/o Logo Parts GmbH",
+        "city": "Buchs AG",
+        "canton": "AG",
+        "postal_code": "5033",
+        "street_address": "Titlisstrasse 3a",
+        "phone": "+41 78 223 21 80",
+        "email": "contact@je-mi.com",
+        "uid": "CHE-101.171.946",
+        "source_url": "https://je-mi.com/",
+        "hero_image": "images/jenny-hero-buehne.jpg",
+        "summary_2s": (
+            "Je&Mi thinking creation (Inhaberin Jenny Ettle, Titlisstrasse 3a, 5033 Buchs AG, CHE-101.171.946) "
+            "ist eine persönliche Schweizer Marketing-, Webdesign-, E-Commerce- und KI-Agentur. "
+            "Das sechsköpfige Team begleitet KMU, Dienstleister, Onlineshops und Vereine bei Webdesign, Webshops mit TWINT, "
+            "Social Media mit dem Authentic Content Pilot (ACP), Google Ads, Social Recruiting, KPI-Dashboards und dem ChatGPT Business Hub."
+        ),
+        "area_served": [
+            "Buchs AG", "Aarau", "Suhr", "Lenzburg", "Baden", "Brugg", "Zofingen",
+            "Kanton Aargau", "Oensingen", "Zürich", "Limmattal", "Deutschschweiz", "Schweiz"
+        ],
+        "services": [
+            "Individuelles Webdesign und Website-Redesign für Schweizer KMU, Praxen und Vereine",
+            "Professionelle B2C- und B2B-Webshops mit TWINT, Kreditkarten, PayPal und einfacher Produktverwaltung",
+            "Social-Media-Marketing und Authentic Content Pilot (ACP Software ab CHF 269.—/Mt. im Jahresabo oder mit persönlicher Je&Mi-Betreuung)",
+            "Zielgerichtete Google-Ads- und Social-Media-Kampagnen (Meta & LinkedIn) zur Kunden- und Mitarbeitergewinnung",
+            "ChatGPT Business Hub Unternehmensprofil-Einrichtung (kostenloses 7-Seiten-Workbook oder gemeinsamer Einrichtungs-Call für CHF 130.—) sowie individuelle KPI-Dashboards"
+        ]
+    },
     "familiengeschichten": {
         "schema_type": "LocalBusiness",
         "company_name": "Familiengeschichten · Yvonne Theiler-Amsler",
@@ -1237,6 +1268,8 @@ PUBLIC_SLUG_MAP = {
     "preview-get-more-sales-v2": "get-more-sales-v2",
     "preview-die-schule": "die-schule-vollversion",
     "preview-die-schule-v2": "die-schule-v2",
+    "preview-je-mi": "je-mi-vollversion",
+    "preview-je-mi-v2": "je-mi-v2",
     "preview-familiengeschichten": "familiengeschichten-vollversion",
     "preview-familiengeschichten-v2": "familiengeschichten-v2",
     "preview-praxis": "praxis-vollversion",

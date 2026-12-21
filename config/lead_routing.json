@@ -6551,5 +6551,325 @@
       "phone": "",
       "email": "david@magnet-xs.com"
     }
+  },
+  "je-mi": {
+    "company_name": "Je&Mi thinking creation · Jenny Ettle",
+    "brand_subtitle": "Marketing, Webdesign, E-Commerce, Social Media & KI · CH-5033 Buchs AG",
+    "primary_color": [
+      148,
+      92,
+      195
+    ],
+    "dark_color": [
+      25,
+      19,
+      31
+    ],
+    "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-je-mi/images/logo-jemi.png",
+    "logo_white_bg": true,
+    "default_email": "contact@je-mi.com",
+    "default_phone": "+41 78 223 21 80",
+    "emergency_phone": "",
+    "service_area_label": "5033 Buchs AG, Aarau, Kanton Aargau, Zürich & gesamte Deutschschweiz",
+    "service_area_plz_prefixes": [
+      "5",
+      "8",
+      "4",
+      "6",
+      "3",
+      "9",
+      "7",
+      "1",
+      "2"
+    ],
+    "default_assignee": {
+      "name": "Jenny Ettle",
+      "role": "Inhaberin · Projektmanagement & Digital Marketing",
+      "department": "Beratung & Projektanfragen",
+      "phone": "+41 78 223 21 80",
+      "email": "contact@je-mi.com"
+    },
+    "default": {
+      "name": "Jenny Ettle",
+      "role": "Inhaberin · Projektmanagement & Digital Marketing",
+      "department": "Beratung & Projektanfragen",
+      "phone": "+41 78 223 21 80",
+      "email": "contact@je-mi.com"
+    },
+    "routes": {
+      "Webdesign & Redesign": {
+        "name": "Jenny Ettle",
+        "role": "Inhaberin & Projektleitung Webdesign",
+        "department": "Webdesign & Redesign",
+        "phone": "+41 78 223 21 80",
+        "email": "contact@je-mi.com"
+      },
+      "Webshop & E-Commerce": {
+        "name": "Jenny Ettle",
+        "role": "Projektleitung E-Commerce & Shops",
+        "department": "Webshop & E-Commerce",
+        "phone": "+41 78 223 21 80",
+        "email": "contact@je-mi.com"
+      },
+      "Social Media & ACP": {
+        "name": "Jenny Ettle",
+        "role": "Social Media & ACP-Partnerin",
+        "department": "Social Media & Authentic Content Pilot",
+        "phone": "+41 78 223 21 80",
+        "email": "contact@je-mi.com"
+      },
+      "Google Ads, Social Ads & KI-Hub": {
+        "name": "Jenny Ettle",
+        "role": "Performance Marketing & ChatGPT Business Hub",
+        "department": "Kampagnen, Recruiting & KI",
+        "phone": "+41 78 223 21 80",
+        "email": "contact@je-mi.com"
+      }
+    },
+    "partner_id": "jenny",
+    "live_routing_enabled": false,
+    "preview_safe_mode": true,
+    "client_slug": "je-mi",
+    "reply_to": "contact@je-mi.com"
+  },
+  "je-mi-v2": {
+    "company_name": "Je&Mi thinking creation (Zeigeversion)",
+    "brand_subtitle": "Marketing, Webdesign, E-Commerce, Social Media & KI · CH-5033 Buchs AG",
+    "primary_color": [
+      148,
+      92,
+      195
+    ],
+    "dark_color": [
+      25,
+      19,
+      31
+    ],
+    "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-je-mi/images/logo-jemi.png",
+    "logo_white_bg": true,
+    "default_email": "contact@je-mi.com",
+    "default_phone": "+41 78 223 21 80",
+    "emergency_phone": "",
+    "service_area_label": "5033 Buchs AG, Aarau, Kanton Aargau, Zürich & gesamte Deutschschweiz",
+    "service_area_plz_prefixes": [
+      "5",
+      "8",
+      "4",
+      "6",
+      "3",
+      "9",
+      "7",
+      "1",
+      "2"
+    ],
+    "default_assignee": {
+      "name": "Jenny Ettle",
+      "role": "Inhaberin · Projektmanagement & Digital Marketing",
+      "department": "Beratung & Projektanfragen",
+      "phone": "+41 78 223 21 80",
+      "email": "contact@je-mi.com"
+    },
+    "default": {
+      "name": "Jenny Ettle",
+      "role": "Inhaberin · Projektmanagement & Digital Marketing",
+      "department": "Beratung & Projektanfragen",
+      "phone": "+41 78 223 21 80",
+      "email": "contact@je-mi.com"
+    },
+    "routes": {
+      "Webdesign & Redesign": {
+        "name": "Jenny Ettle",
+        "role": "Inhaberin & Projektleitung Webdesign",
+        "department": "Webdesign & Redesign",
+        "phone": "+41 78 223 21 80",
+        "email": "contact@je-mi.com"
+      },
+      "Webshop & E-Commerce": {
+        "name": "Jenny Ettle",
+        "role": "Projektleitung E-Commerce & Shops",
+        "department": "Webshop & E-Commerce",
+        "phone": "+41 78 223 21 80",
+        "email": "contact@je-mi.com"
+      },
+      "Social Media & ACP": {
+        "name": "Jenny Ettle",
+        "role": "Social Media & ACP-Partnerin",
+        "department": "Social Media & Authentic Content Pilot",
+        "phone": "+41 78 223 21 80",
+        "email": "contact@je-mi.com"
+      },
+      "Google Ads, Social Ads & KI-Hub": {
+        "name": "Jenny Ettle",
+        "role": "Performance Marketing & ChatGPT Business Hub",
+        "department": "Kampagnen, Recruiting & KI",
+        "phone": "+41 78 223 21 80",
+        "email": "contact@je-mi.com"
+      }
+    },
+    "partner_id": "jenny",
+    "live_routing_enabled": false,
+    "preview_safe_mode": true,
+    "client_slug": "je-mi-v2",
+    "reply_to": "contact@je-mi.com"
+  },
+  "je-mi-vollversion": {
+    "company_name": "Je&Mi thinking creation · Jenny Ettle",
+    "brand_subtitle": "Marketing, Webdesign, E-Commerce, Social Media & KI · CH-5033 Buchs AG",
+    "primary_color": [
+      148,
+      92,
+      195
+    ],
+    "dark_color": [
+      25,
+      19,
+      31
+    ],
+    "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-je-mi/images/logo-jemi.png",
+    "logo_white_bg": true,
+    "default_email": "contact@je-mi.com",
+    "default_phone": "+41 78 223 21 80",
+    "emergency_phone": "",
+    "service_area_label": "5033 Buchs AG, Aarau, Kanton Aargau, Zürich & gesamte Deutschschweiz",
+    "service_area_plz_prefixes": [
+      "5",
+      "8",
+      "4",
+      "6",
+      "3",
+      "9",
+      "7",
+      "1",
+      "2"
+    ],
+    "default_assignee": {
+      "name": "Jenny Ettle",
+      "role": "Inhaberin · Projektmanagement & Digital Marketing",
+      "department": "Beratung & Projektanfragen",
+      "phone": "+41 78 223 21 80",
+      "email": "contact@je-mi.com"
+    },
+    "default": {
+      "name": "Jenny Ettle",
+      "role": "Inhaberin · Projektmanagement & Digital Marketing",
+      "department": "Beratung & Projektanfragen",
+      "phone": "+41 78 223 21 80",
+      "email": "contact@je-mi.com"
+    },
+    "routes": {
+      "Webdesign & Redesign": {
+        "name": "Jenny Ettle",
+        "role": "Inhaberin & Projektleitung Webdesign",
+        "department": "Webdesign & Redesign",
+        "phone": "+41 78 223 21 80",
+        "email": "contact@je-mi.com"
+      },
+      "Webshop & E-Commerce": {
+        "name": "Jenny Ettle",
+        "role": "Projektleitung E-Commerce & Shops",
+        "department": "Webshop & E-Commerce",
+        "phone": "+41 78 223 21 80",
+        "email": "contact@je-mi.com"
+      },
+      "Social Media & ACP": {
+        "name": "Jenny Ettle",
+        "role": "Social Media & ACP-Partnerin",
+        "department": "Social Media & Authentic Content Pilot",
+        "phone": "+41 78 223 21 80",
+        "email": "contact@je-mi.com"
+      },
+      "Google Ads, Social Ads & KI-Hub": {
+        "name": "Jenny Ettle",
+        "role": "Performance Marketing & ChatGPT Business Hub",
+        "department": "Kampagnen, Recruiting & KI",
+        "phone": "+41 78 223 21 80",
+        "email": "contact@je-mi.com"
+      }
+    },
+    "partner_id": "jenny",
+    "live_routing_enabled": false,
+    "preview_safe_mode": true,
+    "client_slug": "je-mi-vollversion",
+    "reply_to": "contact@je-mi.com"
+  },
+  "je-mi-vv": {
+    "company_name": "Je&Mi thinking creation · Jenny Ettle",
+    "brand_subtitle": "Marketing, Webdesign, E-Commerce, Social Media & KI · CH-5033 Buchs AG",
+    "primary_color": [
+      148,
+      92,
+      195
+    ],
+    "dark_color": [
+      25,
+      19,
+      31
+    ],
+    "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-je-mi/images/logo-jemi.png",
+    "logo_white_bg": true,
+    "default_email": "contact@je-mi.com",
+    "default_phone": "+41 78 223 21 80",
+    "emergency_phone": "",
+    "service_area_label": "5033 Buchs AG, Aarau, Kanton Aargau, Zürich & gesamte Deutschschweiz",
+    "service_area_plz_prefixes": [
+      "5",
+      "8",
+      "4",
+      "6",
+      "3",
+      "9",
+      "7",
+      "1",
+      "2"
+    ],
+    "default_assignee": {
+      "name": "Jenny Ettle",
+      "role": "Inhaberin · Projektmanagement & Digital Marketing",
+      "department": "Beratung & Projektanfragen",
+      "phone": "+41 78 223 21 80",
+      "email": "contact@je-mi.com"
+    },
+    "default": {
+      "name": "Jenny Ettle",
+      "role": "Inhaberin · Projektmanagement & Digital Marketing",
+      "department": "Beratung & Projektanfragen",
+      "phone": "+41 78 223 21 80",
+      "email": "contact@je-mi.com"
+    },
+    "routes": {
+      "Webdesign & Redesign": {
+        "name": "Jenny Ettle",
+        "role": "Inhaberin & Projektleitung Webdesign",
+        "department": "Webdesign & Redesign",
+        "phone": "+41 78 223 21 80",
+        "email": "contact@je-mi.com"
+      },
+      "Webshop & E-Commerce": {
+        "name": "Jenny Ettle",
+        "role": "Projektleitung E-Commerce & Shops",
+        "department": "Webshop & E-Commerce",
+        "phone": "+41 78 223 21 80",
+        "email": "contact@je-mi.com"
+      },
+      "Social Media & ACP": {
+        "name": "Jenny Ettle",
+        "role": "Social Media & ACP-Partnerin",
+        "department": "Social Media & Authentic Content Pilot",
+        "phone": "+41 78 223 21 80",
+        "email": "contact@je-mi.com"
+      },
+      "Google Ads, Social Ads & KI-Hub": {
+        "name": "Jenny Ettle",
+        "role": "Performance Marketing & ChatGPT Business Hub",
+        "department": "Kampagnen, Recruiting & KI",
+        "phone": "+41 78 223 21 80",
+        "email": "contact@je-mi.com"
+      }
+    },
+    "partner_id": "jenny",
+    "live_routing_enabled": false,
+    "preview_safe_mode": true,
+    "client_slug": "je-mi-vv",
+    "reply_to": "contact@je-mi.com"
   }
 }
