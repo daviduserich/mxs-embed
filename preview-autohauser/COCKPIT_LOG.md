@@ -51,3 +51,5 @@
 - `2026-12-08 08:28:39` · **⚡ Sektion aktualisiert:** `[hero]` in `index.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-autohauser] update [hero] in index.html at 2026-12-08 08:28:36 [by:david.huegli@magnet-xs.com|platform_owner]`
 - `2026-12-08 08:30:25` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (154.2 ms).
 - `2026-12-21 09:15:56` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (571.4 ms).
+- `2026-12-21 09:16:00` · **⚡ Sektion aktualisiert:** `[team-ansprechpersonen]` in `team-unternehmen.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-autohauser] update [team-ansprechpersonen] in team-unternehmen.html at 2026-12-21 09:15:56 [by:thomas.hauser@autohauser.ch|client_owner]`
+- `2026-12-21 09:18:13` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (267.4 ms).
