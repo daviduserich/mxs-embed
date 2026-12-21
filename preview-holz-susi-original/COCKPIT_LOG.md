@@ -21,3 +21,5 @@
 - `2026-12-18 12:11:12` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (80.5 ms).
 - `2026-12-18 12:11:15` · **⚡ Sektion aktualisiert:** `[referenzen]` in `index.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-holz-susi-original] update [referenzen] in index.html at 2026-12-18 12:11:12 [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-21 13:41:14` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (135.6 ms).
+- `2026-12-21 13:41:20` · **🖼️ Foto hochgeladen:** `umbauarbeiten-danach.png` (1903.8 KB) | Bereit für 1-Klick-Tausch | 🚀 Commit `feat(assets): [preview-holz-susi-original] upload image umbauarbeiten-danach.png (1903.8 KB) [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-21 13:41:33` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (99.5 ms).
