@@ -296,3 +296,4 @@
 - `2026-12-16 15:09:36` · **⚡ Sektion aktualisiert:** `[top-strip]` in `index.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [top-strip] in index.html at 2026-12-16 15:09:33 [by:melanie@her11.ch|client_staff]`
 - `2026-12-16 15:11:49` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (458.2 ms).
 - `2026-12-16 15:11:53` · **⚡ Sektion aktualisiert:** `[top-bar]` in `index.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [top-bar] in index.html at 2026-12-16 15:11:49 [by:melanie@her11.ch|client_staff]`
+- `2026-12-21 21:45:54` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (879.9 ms).

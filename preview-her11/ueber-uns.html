@@ -1965,6 +1965,19 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
     :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--accent,var(--primary,#e8781e));outline-offset:2px;}
     .wp-skip-link{position:absolute;top:0;left:0;width:1px;height:1px;padding:0;margin:-1px;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;z-index:99999;background:#0d0f12;color:#ffffff;font-weight:600;text-decoration:none;border-radius:4px;}
     .wp-skip-link:focus,.wp-skip-link:focus-visible{width:auto;height:auto;margin:0;padding:10px 16px;clip-path:none;overflow:visible;top:8px;left:8px;}
+    /* wp-unit-grid-v2 */
+    :where([data-wp-grid="true"]){gap:24px;align-items:stretch;}
+    [data-wp-grid="true"]{display:grid !important;width:100%;box-sizing:border-box;}
+    [data-wp-grid="true"]>*{min-width:0;max-width:100%;}
+    [data-wp-grid="true"][data-wp-cols="1"]{grid-template-columns:minmax(0,1fr) !important;max-width:760px;margin-inline:auto;}
+    [data-wp-grid="true"][data-wp-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+    [data-wp-grid="true"][data-wp-cols="3"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
+    [data-wp-grid="true"][data-wp-cols="4"]{grid-template-columns:repeat(4,minmax(0,1fr)) !important;}
+    @media (max-width:900px){[data-wp-grid="true"][data-wp-cols="3"],[data-wp-grid="true"][data-wp-cols="4"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}}
+    @media (max-width:768px){[data-wp-grid="true"][data-wp-cols="1"],[data-wp-grid="true"][data-wp-cols="2"],[data-wp-grid="true"][data-wp-cols="3"],[data-wp-grid="true"][data-wp-cols="4"]{grid-template-columns:minmax(0,1fr) !important;max-width:100%;}}
+    :where([data-wp-desc="true"]){margin:0.5rem 0 1.25rem;font-size:0.96rem;line-height:1.65;color:var(--text,inherit);}
+    [data-wp-desc="true"][data-wp-desc-align="center"]{max-width:820px;margin:-10px auto 22px;text-align:center;}
+    [data-wp-desc-hidden="true"]{display:none !important;}
   </style>
   <script type="speculationrules" id="wp-speculation-rules">
 {
@@ -2314,8 +2327,8 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
         "UNSERE VISION",
         "UNSERE WERTE",
         "GEMEINSAM FÜR DIE NÄCHSTE GENERATION IM FRAUENFUSSBALL.",
-        "Melanie Lioi",
         "Jenny Ettle",
+        "Melanie Lioi",
         "DIE SPIELERIN IM MITTELPUNKT",
         "CHANCENGLEICHHEIT",
         "VERTRAUEN"
@@ -2384,7 +2397,7 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
       "name": "Über uns · Weil jede Spielerin ihren eigenen Weg hat | HER11",
       "description": "HER11 · Dein Talent. Dein Weg. Deine Zukunft. Ausbildung und Karrierebegleitung für junge Fussballerinnen in der Schweiz.",
       "inLanguage": "de-CH",
-      "dateModified": "2026-12-14T09:10:14+00:00",
+      "dateModified": "2026-12-21T21:45:53+00:00",
       "isPartOf": {
         "@id": "https://her11.ch/#website"
       },
@@ -2582,13 +2595,12 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
 
         <div style="position:relative; width:100%; aspect-ratio:4/5; border-radius:4px; overflow:hidden;">
 
-          <img id="portrait-melanie" data-slot="portrait_melanie" src="images/portrait-her11-melanie-lioi.png" width="800" height="600" alt="Porträt Melanie Lioi – Persönlicher Ansprechpartner und Fachteam bei HER11 in Zürich (ZH)" style="width: 100%; height: 100%; object-fit: cover; display: block;" loading="lazy" decoding="async" class="">
+          <img id="portrait-melanie" data-slot="portrait_melanie" src="images/portrait-her11-jenny-ettle.png" width="800" height="600" alt="Porträt Melanie Lioi – Persönlicher Ansprechpartner und Fachteam bei HER11 in Zürich (ZH)" style="width: 100%; height: 100%; object-fit: cover; display: block;" loading="lazy" decoding="async" class="wp-lb-zoomable">
 
         </div>
 
         <h3 style="font-size:26px; font-weight:700; margin:20px 0 4px;">
-          Melanie Lioi
-        </h3>
+          Jenny Ettle</h3>
 
         <p style="font-size:15px; opacity:0.75; margin:0;">
           Co-Founder HER11
@@ -2602,13 +2614,12 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
 
         <div style="position:relative; width:100%; aspect-ratio:4/5; border-radius:4px; overflow:hidden;">
 
-          <img id="portrait-jenny" data-slot="portrait_jenny" src="images/portrait-her11-jenny-ettle.png" width="800" height="600" alt="Porträt Jenny Ettle – Persönlicher Ansprechpartner und Fachteam bei HER11 in Zürich (ZH)" style="width: 100%; height: 100%; object-fit: cover; display: block; cursor: grab;" loading="lazy" decoding="async" class="">
+          <img id="portrait-jenny" data-slot="portrait_jenny" src="images/portrait-her11-melanie-lioi.png" width="800" height="600" alt="Porträt Jenny Ettle – Persönlicher Ansprechpartner und Fachteam bei HER11 in Zürich (ZH)" style="width: 100%; height: 100%; object-fit: cover; display: block;" loading="lazy" decoding="async" class="wp-lb-zoomable">
 
         </div>
 
         <h3 style="font-size:26px; font-weight:700; margin:20px 0 4px;">
-          Jenny Ettle
-        </h3>
+          Melanie Lioi</h3>
 
         <p style="font-size:15px; opacity:0.75; margin:0;">
           Co-Founder HER11
