@@ -22,6 +22,9 @@ SVG_IMAGE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke=
 SVG_COLUMNS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>'
 SVG_LAYERS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>'
 SVG_HISTORY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>'
+SVG_ARROW_LEFT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>'
+SVG_LINK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'
+SVG_CLOSE_SM = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>'
 SVG_ARROW_RIGHT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'
 SVG_MENU = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>'
 SVG_CLOSE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>'
@@ -822,6 +825,243 @@ p {
   color: var(--ink);
 }
 
+
+.blog-media {
+  cursor: pointer;
+}
+
+.blog-media img {
+  transition: transform 0.28s ease;
+}
+
+.blog-card:hover .blog-media img {
+  transform: scale(1.02);
+}
+
+.blog-card h3 {
+  cursor: pointer;
+  transition: color 0.16s ease;
+}
+
+.blog-card:hover h3 {
+  color: var(--accent-hover);
+}
+
+/* 1-Spalten-Journal-Modus im Cockpit */
+@media (min-width: 769px) {
+  .blog-grid[data-wp-cols="1"] {
+    max-width: 860px;
+  }
+
+  .blog-grid[data-wp-cols="1"] .blog-card {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+
+  .blog-grid[data-wp-cols="1"] .blog-media {
+    height: 100%;
+    aspect-ratio: auto;
+    min-height: 220px;
+  }
+
+  .blog-grid[data-wp-cols="1"] .blog-body {
+    padding: 26px 28px;
+  }
+}
+
+/* Ruhiges 740px Magazin-Lesefenster */
+.blog-modal {
+  width: min(740px, calc(100vw - 24px));
+  max-height: min(90vh, 920px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 64px rgba(17, 19, 24, 0.24);
+  overflow: hidden;
+}
+
+.blog-modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.blog-modal::backdrop {
+  background: rgba(17, 19, 24, 0.56);
+  backdrop-filter: blur(4px);
+}
+
+.blog-modal-head {
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.blog-modal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84rem;
+  color: var(--muted);
+  min-width: 0;
+}
+
+.blog-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.modal-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.modal-btn:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--surface);
+}
+
+.modal-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.modal-btn-close {
+  background: var(--ink);
+  color: #FFFFFF;
+  border-color: var(--ink);
+}
+
+.modal-btn-close:hover:not(:disabled) {
+  background: #272B35;
+  border-color: #272B35;
+  color: #FFFFFF;
+}
+
+.modal-btn-copied {
+  background: var(--accent-soft);
+  border-color: #8BC9C2;
+  color: var(--accent-hover);
+}
+
+.blog-modal-scroll {
+  overflow-y: auto;
+  padding: 28px 32px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex: 1 1 auto;
+}
+
+.blog-modal-img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background: var(--tint);
+}
+
+.blog-modal-title {
+  font-family: var(--font-head);
+  font-size: clamp(1.5rem, 3vw, 2.05rem);
+  line-height: 1.18;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.025em;
+}
+
+.blog-modal-teaser {
+  font-size: 1.08rem;
+  line-height: 1.68;
+  color: #374151;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.blog-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  font-size: 1.02rem;
+  line-height: 1.8;
+  color: #1F2937;
+  max-width: 64ch;
+}
+
+.blog-modal-body p {
+  color: #1F2937;
+  margin: 0;
+}
+
+.blog-modal-body .blog-callout {
+  margin-top: 6px;
+  padding: 14px 16px;
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+.blog-modal-foot {
+  padding: 14px 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--canvas);
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .blog-modal {
+    width: calc(100vw - 12px);
+    max-height: 94vh;
+  }
+
+  .blog-modal-head {
+    padding: 12px 14px;
+    flex-wrap: wrap;
+  }
+
+  .blog-modal-scroll {
+    padding: 18px 18px 26px;
+    gap: 16px;
+  }
+
+  .blog-modal-foot {
+    padding: 12px 14px;
+  }
+
+  .modal-btn {
+    padding: 0 10px;
+    font-size: 0.82rem;
+  }
+}
+
 /* FAQ Grid */
 .faq-grid {
   display: grid;
@@ -1304,7 +1544,7 @@ def build_index() -> str:
     <div class="section-header">
       <span class="section-kicker">Direkt ausprobieren</span>
       <h2>Drei fertige Beispiel-Artikel zum Testen</h2>
-      <p>Klicken Sie auf einen Beitrag, um direkt in die vollständige Blog-Vorlage zu springen und die Aufklapp-Ansicht zu testen.</p>
+      <p>Klicken Sie auf einen Beitrag, um direkt das ruhige Lesefenster mit diesem Artikel zu öffnen.</p>
     </div>
     <div class="teaser-grid">
       <a href="blog.html#blog-post-1" class="teaser-card">
@@ -1312,21 +1552,21 @@ def build_index() -> str:
           <div class="teaser-meta"><span class="teaser-cat">Praxis-Anleitung</span><span class="num">21.12.2026</span></div>
           <h3 style="margin-top:8px;">Neuer Blogbeitrag in 3 Minuten: So duplizieren Sie eine Karte</h3>
         </div>
-        <span class="teaser-link">Auf Blog-Seite öffnen {SVG_ARROW_RIGHT}</span>
+        <span class="teaser-link">Im Lesefenster öffnen {SVG_ARROW_RIGHT}</span>
       </a>
       <a href="blog.html#blog-post-2" class="teaser-card">
         <div>
           <div class="teaser-meta"><span class="teaser-cat">Geschichten &amp; Alltag</span><span class="num">18.12.2026</span></div>
           <h3 style="margin-top:8px;">Wenn kleine Alltagsmomente zu bleibenden Geschichten werden</h3>
         </div>
-        <span class="teaser-link">Auf Blog-Seite öffnen {SVG_ARROW_RIGHT}</span>
+        <span class="teaser-link">Im Lesefenster öffnen {SVG_ARROW_RIGHT}</span>
       </a>
       <a href="blog.html#blog-post-3" class="teaser-card">
         <div>
           <div class="teaser-meta"><span class="teaser-cat">Konzept &amp; Strategie</span><span class="num">14.12.2026</span></div>
           <h3 style="margin-top:8px;">Journal-Seite heute, eigene Artikel-Links morgen: Wann welcher Blog passt</h3>
         </div>
-        <span class="teaser-link">Auf Blog-Seite öffnen {SVG_ARROW_RIGHT}</span>
+        <span class="teaser-link">Im Lesefenster öffnen {SVG_ARROW_RIGHT}</span>
       </a>
     </div>
   </div>
@@ -1346,10 +1586,10 @@ def build_blog() -> str:
   <div class="container">
     <span class="section-kicker">Blog-Vorlage · Stufe 0</span>
     <h1>Einfacher Blog direkt im Website-Cockpit</h1>
-    <p>Diese Seite zeigt, wie sich ein ruhiges, übersichtliches Journal ganz ohne WordPress, Datenbank oder laufende Plugin-Wartung betreiben lässt. Jeder Beitrag ist eine eigenständige Karte mit Aufklapp-Lesemodus.</p>
+    <p>Diese Seite zeigt, wie sich ein ruhiges, übersichtliches Magazin ganz ohne WordPress, Datenbank oder laufende Plugin-Wartung betreiben lässt. Jeder Beitrag öffnet sich in einem angenehmen 740-px-Lesefenster mit eigenem Direkt-Link.</p>
     <div class="hint-strip">
       <div class="hint-item">{SVG_PLUS_SQUARE}<span><strong>Neuer Artikel:</strong> Im Cockpit auf eine Karte fahren und + Darüber wählen.</span></div>
-      <div class="hint-item">{SVG_COLUMNS}<span><strong>Layout testen:</strong> Spaltenzahl oben direkt zwischen 1, 2, 3 und 4 umschalten.</span></div>
+      <div class="hint-item">{SVG_COLUMNS}<span><strong>Layout testen:</strong> 1 Spalte für Autoren-Journal, 2 oder 3 Spalten für Magazin-Raster.</span></div>
       <div class="hint-item">{SVG_HISTORY}<span><strong>Kein Risiko:</strong> Nach dem Testen einfach den gemerkten Stand zurückholen.</span></div>
     </div>
   </div>
@@ -1360,7 +1600,7 @@ def build_blog() -> str:
     <div class="section-header">
       <span class="section-kicker">Aktuelle Einträge</span>
       <h2>Journal &amp; Beiträge</h2>
-      <p data-wp-desc="true">Klicken Sie auf «Ganzen Beitrag lesen», um den vollständigen Artikel ruhig und ohne Seitenwechsel aufzuklappen. Diese drei Einträge können im Cockpit beliebig erweitert oder umgestellt werden.</p>
+      <p data-wp-desc="true">Klicken Sie auf einen Beitrag, um den Artikel im ruhigen 740-px-Lesefenster zu öffnen. Jeder Eintrag hat einen eigenen Direkt-Link zum Teilen auf WhatsApp oder Instagram.</p>
     </div>
     <div class="blog-grid" data-wp-grid="true" data-wp-cols="3">
       <article class="blog-card" data-wp-item="true" id="blog-post-1">
@@ -1375,7 +1615,7 @@ def build_blog() -> str:
           <h3>Neuer Blogbeitrag in 3 Minuten: So duplizieren Sie eine Karte</h3>
           <p class="blog-teaser">Ein neuer Eintrag braucht kein leeres Formular und keine Fachkenntnisse. Eine bestehende Karte wird einfach nach oben verdoppelt und direkt in der Ansicht angepasst.</p>
           <details class="blog-reader">
-            <summary>Ganzen Beitrag lesen {SVG_CHEVRON_DOWN}</summary>
+            <summary>Beitrag lesen {SVG_ARROW_RIGHT}</summary>
             <div class="blog-fulltext">
               <p>Sobald Sie im FastSite Cockpit auf den Direkt-Editor wechseln, erkennt das System jede Beitragskarte automatisch als verschiebbare Einheit. Fahren Sie mit der Maus über den obersten Artikel und klicken Sie in der schwebenden Werkzeugleiste auf «+ Darüber».</p>
               <p>Damit entsteht eine identisch gestaltete Kopie am Anfang Ihres Journals. Datum, Kategorie, Überschrift, Kurztext und der ausführliche Text im aufgeklappten Bereich lassen sich direkt überschreiben. Für ein neues Foto genügt ein Klick auf das Bild und die Auswahl aus Ihrem Bilder-Pool.</p>
@@ -1398,11 +1638,11 @@ def build_blog() -> str:
           <h3>Wenn kleine Alltagsmomente zu bleibenden Geschichten werden</h3>
           <p class="blog-teaser">Ein gutes Journal muss nicht laut sein und nicht jede Woche erscheinen. Oft tragen genau die ruhigen Beobachtungen vom Tisch oder aus dem Gespräch am weitesten.</p>
           <details class="blog-reader">
-            <summary>Ganzen Beitrag lesen {SVG_CHEVRON_DOWN}</summary>
+            <summary>Beitrag lesen {SVG_ARROW_RIGHT}</summary>
             <div class="blog-fulltext">
               <p>Viele Menschen schieben das Schreiben auf, weil sie an lange Fachartikel oder feste Redaktionspläne denken. Dabei erinnern sich Leserinnen und Leser fast immer an eine einzige ehrliche Szene: ein Satz aus dem Alltag, eine kleine Wendung, ein Bild im richtigen Licht.</p>
               <p>Für eine Autorin, eine Praxis oder einen Familienbetrieb reicht ein kurzer Rhythmus von ein bis zwei Einträgen pro Monat. Drei ruhige Absätze, ein klares Foto im Querformat und ein passender Titel schaffen mehr Nähe als künstlich gestreckte Texte.</p>
-              <p>Gerade im Aufklapp-Modus bleibt die Übersichtsseite angenehm leicht. Besucher scannen zuerst die Bilder und Titel, wählen gezielt eine Geschichte aus und lesen dann ohne Ablenkung oder Pop-ups direkt weiter.</p>
+              <p>Durch das ruhige Lesefenster bleibt die Übersichtsseite angenehm ordentlich. Besucher scannen zuerst die Bilder und Titel, öffnen gezielt eine Geschichte in bequemer Buchbreite und teilen sie bei Bedarf per Direkt-Link.</p>
               <div class="blog-callout"><strong>Schreib-Impuls:</strong> Notieren Sie eine echte Frage aus Ihrer letzten Woche und beantworten Sie sie so, wie Sie es bei einem Kaffee erzählen würden.</div>
             </div>
           </details>
@@ -1421,7 +1661,7 @@ def build_blog() -> str:
           <h3>Journal-Seite heute, eigene Artikel-Links morgen: Wann welcher Blog passt</h3>
           <p class="blog-teaser">Nicht jedes Projekt braucht sofort eine eigene Blog-Engine. Der Vergleich zeigt nüchtern, wann die schlanke Journal-Seite ausreicht und wann Einzel-URLs sinnvoll sind.</p>
           <details class="blog-reader">
-            <summary>Ganzen Beitrag lesen {SVG_CHEVRON_DOWN}</summary>
+            <summary>Beitrag lesen {SVG_ARROW_RIGHT}</summary>
             <div class="blog-fulltext">
               <p>Die hier gezeigte Stufe 0 ist ideal für rund neunzig Prozent aller KMU-Websites: ein bis zwei Beiträge pro Monat, schnelle Pflege im Cockpit, keine zusätzlichen Serverkosten und keinerlei Sicherheitslücken durch fremde Plugins oder Datenbanken.</p>
               <p>Sobald ein Unternehmen regelmässig Fachratgeber veröffentlicht und jeden Artikel einzeln in Google ranken oder als direkten Link in Newslettern und auf Social Media teilen möchte, lohnt sich Stufe 1: eine kompakte Blog-Engine, die aus jedem Eintrag automatisch eine eigene statische Artikel-Seite erzeugt.</p>
@@ -1463,11 +1703,229 @@ def build_blog() -> str:
   </div>
 </section>
 """
+    dialog_html = f"""
+<dialog id="wpBlogReaderDialog" class="blog-modal" aria-labelledby="wpReaderTitle" data-studio-ignore="true">
+  <div class="blog-modal-head">
+    <div class="blog-modal-meta">
+      <span id="wpReaderCat" class="blog-cat"></span>
+      <time id="wpReaderDate" class="num"></time>
+    </div>
+    <div class="blog-modal-actions">
+      <button type="button" id="wpReaderCopyBtn" class="modal-btn">{SVG_LINK}<span>Link kopieren</span></button>
+      <button type="button" id="wpReaderCloseBtn" class="modal-btn modal-btn-close" aria-label="Lesefenster schliessen">{SVG_CLOSE_SM}<span>Schliessen</span></button>
+    </div>
+  </div>
+  <div class="blog-modal-scroll" id="wpReaderScroll">
+    <img id="wpReaderImg" class="blog-modal-img" src="" alt="" width="1200" height="750">
+    <h2 id="wpReaderTitle" class="blog-modal-title"></h2>
+    <p id="wpReaderTeaser" class="blog-modal-teaser"></p>
+    <div id="wpReaderBody" class="blog-modal-body"></div>
+  </div>
+  <div class="blog-modal-foot">
+    <button type="button" id="wpReaderPrevBtn" class="modal-btn">{SVG_ARROW_LEFT}<span>Vorheriger Beitrag</span></button>
+    <button type="button" id="wpReaderNextBtn" class="modal-btn"><span>Nächster Beitrag</span>{SVG_ARROW_RIGHT}</button>
+  </div>
+</dialog>
+"""
+
+    reader_js = """
+<script>
+(function () {
+  var section = document.getElementById('blog-beitraege');
+  var dialog = document.getElementById('wpBlogReaderDialog');
+  if (!section || !dialog) return;
+
+  var elCat = document.getElementById('wpReaderCat');
+  var elDate = document.getElementById('wpReaderDate');
+  var elImg = document.getElementById('wpReaderImg');
+  var elTitle = document.getElementById('wpReaderTitle');
+  var elTeaser = document.getElementById('wpReaderTeaser');
+  var elBody = document.getElementById('wpReaderBody');
+  var elScroll = document.getElementById('wpReaderScroll');
+  var btnCopy = document.getElementById('wpReaderCopyBtn');
+  var btnClose = document.getElementById('wpReaderCloseBtn');
+  var btnPrev = document.getElementById('wpReaderPrevBtn');
+  var btnNext = document.getElementById('wpReaderNextBtn');
+
+  var activeCardId = '';
+  var copyTimer = null;
+
+  function isCockpitInlineEditing() {
+    if (document.documentElement.classList.contains('acp-inline-editing')) return true;
+    if (document.body && document.body.classList.contains('acp-inline-editing')) return true;
+    if (document.querySelector('[contenteditable="true"]')) return true;
+    if (document.getElementById('acp-active-unit-toolbar')) return true;
+    return false;
+  }
+
+  function getCards() {
+    return Array.prototype.slice.call(section.querySelectorAll('article.blog-card'));
+  }
+
+  function setCopyLabel(txt, copied) {
+    if (!btnCopy) return;
+    var span = btnCopy.querySelector('span');
+    if (span) span.textContent = txt;
+    btnCopy.classList.toggle('modal-btn-copied', !!copied);
+  }
+
+  function updateHash(hashValue) {
+    if (!window.history || typeof window.history.replaceState !== 'function') return;
+    var base = window.location.pathname + window.location.search;
+    window.history.replaceState(null, '', hashValue ? (base + '#' + hashValue) : base);
+  }
+
+  function openReader(card, shouldUpdateHash) {
+    if (!card) return;
+    if (typeof dialog.showModal !== 'function') {
+      var d = card.querySelector('details.blog-reader');
+      if (d) d.open = true;
+      return;
+    }
+
+    var cards = getCards();
+    var idx = cards.indexOf(card);
+    activeCardId = card.id || '';
+
+    var cat = card.querySelector('.blog-cat');
+    var dt = card.querySelector('time');
+    var img = card.querySelector('.blog-media img');
+    var title = card.querySelector('h3');
+    var teaser = card.querySelector('.blog-teaser');
+    var full = card.querySelector('.blog-fulltext');
+
+    if (elCat) elCat.textContent = cat ? cat.textContent.trim() : '';
+    if (elDate) {
+      elDate.textContent = dt ? dt.textContent.trim() : '';
+      if (dt && dt.getAttribute('datetime')) elDate.setAttribute('datetime', dt.getAttribute('datetime'));
+    }
+    if (elImg) {
+      if (img) {
+        elImg.src = img.getAttribute('src') || '';
+        elImg.alt = img.getAttribute('alt') || '';
+        elImg.style.display = 'block';
+      } else {
+        elImg.style.display = 'none';
+      }
+    }
+    if (elTitle) elTitle.textContent = title ? title.textContent.trim() : '';
+    if (elTeaser) elTeaser.textContent = teaser ? teaser.textContent.trim() : '';
+    if (elBody) {
+      elBody.replaceChildren();
+      if (full) {
+        var nodes = full.childNodes;
+        for (var i = 0; i < nodes.length; i++) {
+          elBody.appendChild(nodes[i].cloneNode(true));
+        }
+      }
+    }
+
+    if (btnPrev) {
+      btnPrev.disabled = (idx <= 0);
+      btnPrev.setAttribute('aria-disabled', idx <= 0 ? 'true' : 'false');
+    }
+    if (btnNext) {
+      btnNext.disabled = (idx < 0 || idx >= cards.length - 1);
+      btnNext.setAttribute('aria-disabled', (idx < 0 || idx >= cards.length - 1) ? 'true' : 'false');
+    }
+
+    if (copyTimer) clearTimeout(copyTimer);
+    setCopyLabel('Link kopieren', false);
+
+    document.documentElement.style.overflow = 'hidden';
+    if (!dialog.open) dialog.showModal();
+    if (elScroll) elScroll.scrollTop = 0;
+    if (shouldUpdateHash && activeCardId) updateHash(activeCardId);
+  }
+
+  function closeReader() {
+    if (dialog.open) dialog.close();
+  }
+
+  dialog.addEventListener('close', function () {
+    document.documentElement.style.overflow = '';
+    var curHash = (window.location.hash || '').replace(/^#/, '');
+    if (curHash && curHash === activeCardId) {
+      updateHash('');
+    }
+  });
+
+  dialog.addEventListener('click', function (e) {
+    if (e.target === dialog) closeReader();
+  });
+
+  if (btnClose) btnClose.addEventListener('click', closeReader);
+
+  if (btnPrev) {
+    btnPrev.addEventListener('click', function () {
+      var cards = getCards();
+      var idx = cards.findIndex(function (c) { return c.id === activeCardId; });
+      if (idx > 0) openReader(cards[idx - 1], true);
+    });
+  }
+
+  if (btnNext) {
+    btnNext.addEventListener('click', function () {
+      var cards = getCards();
+      var idx = cards.findIndex(function (c) { return c.id === activeCardId; });
+      if (idx >= 0 && idx < cards.length - 1) openReader(cards[idx + 1], true);
+    });
+  }
+
+  if (btnCopy) {
+    btnCopy.addEventListener('click', function () {
+      var shareUrl = window.location.origin + window.location.pathname + (activeCardId ? ('#' + activeCardId) : '');
+      function markDone() {
+        setCopyLabel('Link kopiert', true);
+        if (copyTimer) clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () { setCopyLabel('Link kopieren', false); }, 2200);
+      }
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(shareUrl).then(markDone).catch(function () {
+          window.prompt('Direkt-Link kopieren:', shareUrl);
+        });
+      } else {
+        window.prompt('Direkt-Link kopieren:', shareUrl);
+      }
+    });
+  }
+
+  section.addEventListener('click', function (e) {
+    if (isCockpitInlineEditing()) return;
+    var trigger = e.target.closest('details.blog-reader summary, .blog-media, article.blog-card h3');
+    if (!trigger) return;
+    var card = trigger.closest('article.blog-card');
+    if (!card) return;
+    e.preventDefault();
+    openReader(card, true);
+  });
+
+  function checkHashOpen() {
+    if (isCockpitInlineEditing()) return;
+    var h = (window.location.hash || '').replace(/^#/, '');
+    if (!h) return;
+    var target = document.getElementById(h);
+    if (target && target.matches && target.matches('#blog-beitraege article.blog-card')) {
+      openReader(target, false);
+    }
+  }
+
+  window.addEventListener('hashchange', checkHashOpen);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', checkHashOpen);
+  } else {
+    checkHashOpen();
+  }
+})();
+</script>
+"""
+
     return render_page(
         "Blog-Beispiel (Stufe 0) – FastSite Spielwiese",
-        "Beispielhafte Journal- und Blog-Vorlage (Stufe 0) mit drei fertigen Artikeln im Aufklapp-Lesemodus für FastSite Tests und Demonstrationen.",
+        "Beispielhafte Journal- und Blog-Vorlage (Stufe 0) mit drei Artikeln im ruhigen 740-px-Lesefenster und teilbarem Direkt-Link.",
         "blog",
-        body,
+        body + dialog_html,
+        reader_js,
     )
 
 

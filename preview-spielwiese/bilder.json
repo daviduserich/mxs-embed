@@ -111,11 +111,6 @@
     "is_used": true,
     "used_in": [
       {
-        "datei": "404.html",
-        "slot": "image",
-        "is_hero": true
-      },
-      {
         "datei": "index.html",
         "slot": "image",
         "is_hero": true
@@ -127,7 +122,6 @@
       }
     ],
     "used_in_pages": [
-      "404.html",
       "index.html",
       "kontakt.html"
     ],
