@@ -5,7 +5,7 @@
 > **Lokaler Ordner (VPS & Git):** `preview-holz-susi-original/`  
 > **Cloudflare-Basis-URL:** [vorschau.fastsite.ch/holz-susi-original/](https://vorschau.fastsite.ch/holz-susi-original/)  
 > **Bestand:** **67 Assets** (20.78 MB gesamt) · **🟢 62 aktiv im HTML** · **⚪ 5 frei im Bild-Pool** · **Externe Hotlinks: 0**  
-> **Letzte Aktualisierung:** 21.12.2026 13:41 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
+> **Letzte Aktualisierung:** 21.12.2026 13:42 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
 
 ---
 
@@ -77,9 +77,9 @@
 | 62 | `images/partner-schmid-holzbau.jpg` | Sponsor & Partner (`sponsor`) | 1024×377 px · 35.0 KB (JPG) | 🟢 Aktiv in `index.html` | SCHMID Holzbau · Umbau · Bedachungen | [vorschau.fastsite.ch/holz-susi-original/images/partner-schmid-holzbau.jpg](https://vorschau.fastsite.ch/holz-susi-original/images/partner-schmid-holzbau.jpg) |
 | 63 | `images/people.svg` | Referenz, Projekt & Angebot (`ref`) | 24×24 px · 0.5 KB (SVG) | ⚪ Frei im Pool | Holz-Susi GmbH (Frick) – Einblick & Referenz: People: Referenz, Projekt & Angebot – Holz-Susi GmbH in Frick (AG) – Holz-Susi GmbH in Frick (AG) – Holz-Susi GmbH in Frick (AG) – Holz-Susi GmbH in Frick (AG) – Holz-Susi GmbH in Frick (AG) – Holz-Susi GmbH in Frick (AG) – Holz-Susi GmbH in Frick (AG) – Holz-Susi GmbH in Frick (AG) – Holz-Susi GmbH in Frick (AG) – Holz-Susi GmbH in Frick (AG) – Holz-Susi GmbH in Frick (AG) – Holz-Susi GmbH in Frick (AG) – Holz-Susi GmbH in Frick (AG) | [vorschau.fastsite.ch/holz-susi-original/images/people.svg](https://vorschau.fastsite.ch/holz-susi-original/images/people.svg) |
 | 64 | `images/ref-anbau-oeschgen-nachher.jpg` | Referenz, Projekt & Angebot (`ref`) | 1600×1200 px · 804.0 KB (JPG) | 🟢 Aktiv in `index.html` | Anbau in Oeschgen (Nachher) | [vorschau.fastsite.ch/holz-susi-original/images/ref-anbau-oeschgen-nachher.jpg](https://vorschau.fastsite.ch/holz-susi-original/images/ref-anbau-oeschgen-nachher.jpg) |
-| 65 | `images/ref-anbau-oeschgen-vorher.jpg` | Referenz, Projekt & Angebot (`ref`) | 1600×1200 px · 261.2 KB (JPG) | 🟢 Aktiv in `index.html` | Anbau in Oeschgen (Vorher) | [vorschau.fastsite.ch/holz-susi-original/images/ref-anbau-oeschgen-vorher.jpg](https://vorschau.fastsite.ch/holz-susi-original/images/ref-anbau-oeschgen-vorher.jpg) |
+| 65 | `images/ref-anbau-oeschgen-vorher.jpg` | Referenz, Projekt & Angebot (`ref`) | 1600×1200 px · 261.2 KB (JPG) | ⚪ Frei im Pool | Anbau in Oeschgen (Vorher) | [vorschau.fastsite.ch/holz-susi-original/images/ref-anbau-oeschgen-vorher.jpg](https://vorschau.fastsite.ch/holz-susi-original/images/ref-anbau-oeschgen-vorher.jpg) |
 | 66 | `images/umbauarbeiten-danach.png` | Referenz, Projekt & Angebot (`ref`) | 1181×1181 px · 1903.8 KB (PNG) | ⚪ Frei im Pool | Holz-Susi GmbH (Frick) – Einblick & Referenz: Umbauarbeiten Danach: Referenz, Projekt & Angebot – Holz-Susi GmbH in Frick (AG) – Holz-Susi GmbH in Frick (AG) | [vorschau.fastsite.ch/holz-susi-original/images/umbauarbeiten-danach.png](https://vorschau.fastsite.ch/holz-susi-original/images/umbauarbeiten-danach.png) |
-| 67 | `images/umbauarbeiten-vorher.png` | Referenz, Projekt & Angebot (`ref`) | 1181×1181 px · 2102.9 KB (PNG) | ⚪ Frei im Pool | Holz-Susi GmbH (Frick) – Einblick & Referenz: Umbauarbeiten Vorher: Referenz, Projekt & Angebot – Holz-Susi GmbH in Frick (AG) | [vorschau.fastsite.ch/holz-susi-original/images/umbauarbeiten-vorher.png](https://vorschau.fastsite.ch/holz-susi-original/images/umbauarbeiten-vorher.png) |
+| 67 | `images/umbauarbeiten-vorher.png` | Referenz, Projekt & Angebot (`ref`) | 1181×1181 px · 2102.9 KB (PNG) | 🟢 Aktiv in `index.html` | Anbau in Oeschgen (Vorher) | [vorschau.fastsite.ch/holz-susi-original/images/umbauarbeiten-vorher.png](https://vorschau.fastsite.ch/holz-susi-original/images/umbauarbeiten-vorher.png) |
 
 ---
 
