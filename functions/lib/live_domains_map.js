@@ -87,6 +87,62 @@ export const LIVE_DOMAINS = [
     ]
   },
   {
+    "domain": "www.autohauser.ch",
+    "label": "Jakob Hauser AG · autohauser®",
+    "kind": "client",
+    "site_slug": "preview-autohauser",
+    "folder": "preview-autohauser",
+    "edge_hosted": true,
+    "pages_project": "mxs-embed",
+    "redirects": [
+      "autohauser.ch"
+    ],
+    "legacy_redirects": {
+      "/de/online-services/kontakt": "/schaden-kontakt.html",
+      "/de/online-services/kontakt/": "/schaden-kontakt.html",
+      "/de/online-services/schadenmeldung": "/schaden-kontakt.html",
+      "/de/online-services/schadenmeldung/": "/schaden-kontakt.html",
+      "/de/unternehmen/ansprechpersonen": "/team-unternehmen.html",
+      "/de/unternehmen/ansprechpersonen/": "/team-unternehmen.html",
+      "/de/unternehmen/hagelschaden-2026": "/schaden-kontakt.html?tab=hagel",
+      "/de/unternehmen/hagelschaden-2026/": "/schaden-kontakt.html?tab=hagel",
+      "/de/unternehmen/ratgeber": "/ratgeber.html",
+      "/de/unternehmen/ratgeber/": "/ratgeber.html",
+      "/de/unternehmen/ueber-uns": "/team-unternehmen.html",
+      "/de/unternehmen/ueber-uns/": "/team-unternehmen.html",
+      "/de/unternehmen/verkaeufer-mit-biss": "/stellen/verkaufsberater-telematik-yellowfox.html",
+      "/de/unternehmen/verkaeufer-mit-biss/": "/stellen/verkaufsberater-telematik-yellowfox.html",
+      "/de/unternehmen/wir-suchen-verstaerkung": "/stellen/gestalter-werbetechnik-efz.html",
+      "/de/unternehmen/wir-suchen-verstaerkung/": "/stellen/gestalter-werbetechnik-efz.html",
+      "/de/unternehmen/wir-suchen-verstaerkung/kurz-bewerbung": "/stellen/gestalter-werbetechnik-efz.html",
+      "/de/unternehmen/wir-suchen-verstaerkung/kurz-bewerbung/": "/stellen/gestalter-werbetechnik-efz.html",
+      "/de/weitere-leistungen/glasschaden": "/schaden-kontakt.html?tab=glas",
+      "/de/weitere-leistungen/glasschaden/": "/schaden-kontakt.html?tab=glas",
+      "/de/unfallschaden/richtig-reparieren": "/",
+      "/de/unfallschaden/richtig-reparieren/": "/",
+      "/de/unfallschaden/hilfe-bei-der-schadenregulierung": "/ratgeber.html",
+      "/de/unfallschaden/hilfe-bei-der-schadenregulierung/": "/ratgeber.html",
+      "/de/unfallschaden/unfall-versicherung": "/schaden-kontakt.html",
+      "/de/unfallschaden/unfall-versicherung/": "/schaden-kontakt.html",
+      "/de/unternehmen/ratgeber/kaskoschaden": "/ratgeber/rat-vollkasko.html",
+      "/de/unternehmen/ratgeber/kaskoschaden/": "/ratgeber/rat-vollkasko.html",
+      "/de/unternehmen/ratgeber/haftpflichtschaden": "/ratgeber/rat-haftpflichtschaden-ohne-schuldige-.html",
+      "/de/unternehmen/ratgeber/haftpflichtschaden/": "/ratgeber/rat-haftpflichtschaden-ohne-schuldige-.html",
+      "/de/unternehmen/ratgeber/schadensteuerung": "/ratgeber.html",
+      "/de/unternehmen/ratgeber/schadensteuerung/": "/ratgeber.html",
+      "/de/unternehmen/ratgeber/anerkannte-kompetenz": "/ratgeber.html",
+      "/de/unternehmen/ratgeber/anerkannte-kompetenz/": "/ratgeber.html"
+    },
+    "allowed_api_paths": [
+      "/api/lead-submit"
+    ],
+    "expected_text": "autohauser",
+    "guard_404_paths": [
+      "/cockpit.html",
+      "/company.json"
+    ]
+  },
+  {
     "domain": "fastsite.ch",
     "label": "FastSite Produkt-Website",
     "kind": "product",

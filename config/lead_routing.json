@@ -4663,16 +4663,18 @@
       "role": "Betriebsleitung & Schadenmanagement · Unfall, Hagel & Glas",
       "department": "Unfall & Hagel / Glasschaden",
       "phone": "+41 62 789 33 34",
-      "email": "javier.jimenez@autohauser.ch",
-      "whatsapp": "+41627893334"
+      "email": "info@autohauser.ch",
+      "whatsapp": "+41627893334",
+      "cc_email": ""
     },
     "default": {
       "name": "Javier Jimenez & Andrea Heimgartner",
       "role": "Betriebsleitung & Schadenmanagement · Unfall, Hagel & Glas",
       "department": "Unfall & Hagel / Glasschaden",
       "phone": "+41 62 789 33 34",
-      "email": "javier.jimenez@autohauser.ch",
-      "whatsapp": "+41627893334"
+      "email": "info@autohauser.ch",
+      "whatsapp": "+41627893334",
+      "cc_email": ""
     },
     "routes": {
       "Unfall & Hagel / Glasschaden": {
@@ -4680,24 +4682,27 @@
         "role": "Betriebsleiter | Schadenmanager (Koordination mit Andrea Heimgartner, +41 62 789 33 49)",
         "department": "Unfall & Hagel / Glasschaden",
         "phone": "+41 62 789 33 34",
-        "email": "javier.jimenez@autohauser.ch",
-        "whatsapp": "+41627893334"
+        "email": "schaden@autohauser.ch",
+        "whatsapp": "+41627893334",
+        "cc_email": "kundendienst@autohauser.ch"
       },
       "Hagelschaden 2026": {
         "name": "Javier Jimenez",
         "role": "Betriebsleiter | Schadenmanager · Hagelschaden & Versicherungsabklärung",
         "department": "Unfall & Hagel / Glasschaden",
         "phone": "+41 62 789 33 34",
-        "email": "javier.jimenez@autohauser.ch",
-        "whatsapp": "+41627893334"
+        "email": "schaden@autohauser.ch",
+        "whatsapp": "+41627893334",
+        "cc_email": "kundendienst@autohauser.ch"
       },
       "Glasschaden & Sofort-Rückruf": {
         "name": "Andrea Heimgartner",
         "role": "Schadenmanagerin · Frontscheibe & Direktabwicklung",
         "department": "Unfall & Hagel / Glasschaden",
         "phone": "+41 62 789 33 49",
-        "email": "andrea.heimgartner@autohauser.ch",
-        "whatsapp": "+41627893349"
+        "email": "schaden@autohauser.ch",
+        "whatsapp": "+41627893349",
+        "cc_email": "kundendienst@autohauser.ch"
       },
       "Autobeschriftung & Folierung": {
         "name": "Fabienne Zingg",
@@ -4705,7 +4710,8 @@
         "department": "Autobeschriftung & Folierung",
         "phone": "+41 62 789 33 52",
         "email": "fabienne.zingg@autohauser.ch",
-        "whatsapp": "+41627893352"
+        "whatsapp": "+41627893352",
+        "cc_email": "thomas.hauser@autohauser.ch"
       },
       "Classic Cars": {
         "name": "Thomas Hauser",
@@ -4713,7 +4719,8 @@
         "department": "Classic Cars",
         "phone": "+41 62 789 33 32",
         "email": "thomas.hauser@autohauser.ch",
-        "whatsapp": "+41627893332"
+        "whatsapp": "+41627893332",
+        "cc_email": ""
       },
       "Karriere / Bewerbung": {
         "name": "Thomas Hauser",
@@ -4721,10 +4728,15 @@
         "department": "Karriere / Bewerbung",
         "phone": "+41 62 789 33 32",
         "email": "thomas.hauser@autohauser.ch",
-        "whatsapp": "+41627893332"
+        "whatsapp": "+41627893332",
+        "cc_email": "tatjana.derose@autohauser.ch"
       }
     },
-    "partner_id": "david"
+    "partner_id": "david",
+    "send_customer_confirmation": true,
+    "sender_display_name": "Jakob Hauser AG · autohauser®",
+    "sender_email": null,
+    "reply_to": "info@autohauser.ch"
   },
   "joma-original": {
     "client_slug": "joma-original",
