@@ -219,6 +219,26 @@ async function run() {
     assert.ok(htmlN.includes('"slug":"fssr-demo"'));
     assert.equal(/lehmann/i.test(htmlN), false);
     assert.equal(htmlN.includes('FastSite Solarrechner Demo'), false);
+    assert.ok(htmlN.includes('"demo_cockpit":true'));
+    assert.ok(htmlN.includes('/webpilot/lib/wp-solarrechner-demo-cockpit.js'));
+
+    const rEmbedNeutral = await solarrechnerAliasOnRequest({
+      request: new Request('https://vorschau.fastsite.ch/fssr/solarrechner?embed=1'),
+      env: { FSSR_FORM_HMAC_SECRET: 'test_hmac_secret_0123456789abcdef' },
+      params: { slug: ['solarrechner'] }
+    });
+    const htmlEmbed = await rEmbedNeutral.text();
+    assert.equal(htmlEmbed.includes('wp-solarrechner-demo-cockpit.js'), false);
+    assert.equal(htmlEmbed.includes('"demo_cockpit":true'), false);
+
+    const rRawDemo = await embedOnRequest({
+      request: new Request('https://vorschau.fastsite.ch/fssr/fssr-demo'),
+      env: { FSSR_FORM_HMAC_SECRET: 'test_hmac_secret_0123456789abcdef' },
+      params: { slug: ['fssr-demo'] }
+    });
+    const htmlRawDemo = await rRawDemo.text();
+    assert.equal(htmlRawDemo.includes('wp-solarrechner-demo-cockpit.js'), false);
+    assert.equal(htmlRawDemo.includes('"demo_cockpit":true'), false);
 
     const rFastsiteSol404 = await solarrechnerAliasOnRequest({
       request: new Request('https://fastsite.ch/solarrechner'),

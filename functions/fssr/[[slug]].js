@@ -38,7 +38,7 @@ export function buildFssrCspHeader(allowedEmbedOrigins = []) {
   ].join('; ');
 }
 
-function renderFssrHtml({ site, formToken, isEmbed }) {
+function renderFssrHtml({ site, formToken, isEmbed, demoCockpit = false }) {
   const title = `${site.display_name} – Solarrechner`;
   const primary = /^#[0-9a-fA-F]{6}$/.test(String(site.fssr_config?.brand_primary || ''))
     ? site.fssr_config.brand_primary
@@ -54,6 +54,7 @@ function renderFssrHtml({ site, formToken, isEmbed }) {
     fssr_updated_at: site.fssr_updated_at || null,
     is_demo: Boolean(site.is_demo),
     embed: Boolean(isEmbed),
+    demo_cockpit: Boolean(demoCockpit),
     form_token: formToken
   };
 
@@ -78,7 +79,8 @@ function renderFssrHtml({ site, formToken, isEmbed }) {
   </main>
   <script id="fssr-bootstrap" type="application/json">${safeJsonForScript(bootstrap)}</script>
   <script defer src="/webpilot/lib/vendor/leaflet.min.js"></script>
-  <script defer src="/webpilot/lib/wp-solarrechner.js"></script>
+  <script defer src="/webpilot/lib/wp-solarrechner.js"></script>${demoCockpit ? '
+  <script defer src="/webpilot/lib/wp-solarrechner-demo-cockpit.js"></script>' : ''}
 </body>
 </html>`;
 }
@@ -173,6 +175,6 @@ export async function onRequest(context) {
     return new Response(null, { status: 200, headers });
   }
 
-  const html = renderFssrHtml({ site, formToken, isEmbed });
+  const html = renderFssrHtml({ site, formToken, isEmbed, demoCockpit: isNeutralAlias && !isEmbed });
   return new Response(html, { status: 200, headers });
 }

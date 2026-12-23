@@ -534,16 +534,15 @@
     header.appendChild(el("span", "fssr-kicker", "SOLARRECHNER · OFFIZIELLE BUNDESDATEN"));
     var headingTag = isStandalone && !isEmbed ? "h1" : "h2";
     header.appendChild(el(headingTag, "fssr-title", "Solaranlage für Ihr Dach berechnen"));
-    header.appendChild(
-      el(
-        "p",
-        "fssr-subtitle",
-        "Prüfen Sie Ihr Dachpotenzial mit offiziellen Geodaten des Bundes, aktuellem ElCom-Gemeindetarif und " +
-          "unverbindlicher Erst-Einschätzung von " +
-          displayName +
-          "."
-      )
+    var subtitleEl = el(
+      "p",
+      "fssr-subtitle",
+      "Prüfen Sie Ihr Dachpotenzial mit offiziellen Geodaten des Bundes, aktuellem ElCom-Gemeindetarif und " +
+        "unverbindlicher Erst-Einschätzung von " +
+        displayName +
+        "."
     );
+    header.appendChild(subtitleEl);
     rootEl.appendChild(header);
 
     // 12-Col Grid
@@ -1016,13 +1015,12 @@
     var leadHead = el("div", "fssr-step-head");
     var leadHeadLeft = el("div");
     leadHeadLeft.appendChild(el("span", "fssr-step-num", "Schritt 4 von 4"));
-    leadHeadLeft.appendChild(
-      el(
-        "h3",
-        "fssr-step-title",
-        cfg.send_visitor_pdf ? "PDF mit Ansprechpartner & allgemeinen Informationen anfordern" : "Kontaktdaten & allgemeine Informationen anfordern"
-      )
+    var leadTitleEl = el(
+      "h3",
+      "fssr-step-title",
+      cfg.send_visitor_pdf ? "PDF mit Ansprechpartner & allgemeinen Informationen anfordern" : "Kontaktdaten & allgemeine Informationen anfordern"
     );
+    leadHeadLeft.appendChild(leadTitleEl);
     leadHead.appendChild(leadHeadLeft);
     cardLead.appendChild(leadHead);
     var leadIntroNote = el(
@@ -2639,6 +2637,48 @@
     markFactChanged();
     renderAllDynamic();
     renderLeadForm();
+
+    if (bootstrap && bootstrap.demo_cockpit === true) {
+      window.__FSSR_DEMO_API__ = {
+        getConfig: function () {
+          return {
+            display_name: displayName,
+            fssr_config: Object.assign({}, cfg)
+          };
+        },
+        applyConfig: function (patchCfg, nextDisplayName) {
+          var merged = normalizeConfig(Object.assign({}, cfg, patchCfg || {}));
+          Object.keys(merged).forEach(function (k) { cfg[k] = merged[k]; });
+          if (typeof nextDisplayName === "string") {
+            var trimmedName = nextDisplayName.trim().slice(0, 60);
+            displayName = trimmedName || "FastSite Solarrechner";
+          }
+          rootEl.style.setProperty("--fssr-primary", cfg.brand_primary);
+          rootEl.style.setProperty("--fssr-dark", cfg.brand_dark);
+          document.documentElement.style.setProperty("--fssr-primary", cfg.brand_primary);
+          document.documentElement.style.setProperty("--fssr-dark", cfg.brand_dark);
+          subtitleEl.textContent =
+            "Prüfen Sie Ihr Dachpotenzial mit offiziellen Geodaten des Bundes, aktuellem ElCom-Gemeindetarif und " +
+            "unverbindlicher Erst-Einschätzung von " +
+            displayName +
+            ".";
+          leadTitleEl.textContent = cfg.send_visitor_pdf
+            ? "PDF mit Ansprechpartner & allgemeinen Informationen anfordern"
+            : "Kontaktdaten & allgemeine Informationen anfordern";
+          if (!state.tarifManualOverride && state.tarifInfo.source !== "elcom_lindas") {
+            state.strompreisChf = cfg.strompreis_fallback;
+            if (tarifInput) tarifInput.value = state.strompreisChf.toFixed(2);
+          }
+          if (typeof updateMapStyles === "function") updateMapStyles();
+          renderAllDynamic();
+          renderLeadForm();
+        }
+      };
+      try {
+        window.dispatchEvent(new CustomEvent("fssr:demo-api-ready"));
+      } catch (e) {}
+    }
+
     rootEl.setAttribute("data-fssr-ready", "1");
     notifyEmbedHeight();
   }
