@@ -2647,7 +2647,7 @@
           };
         },
         applyConfig: function (patchCfg, nextDisplayName) {
-          var merged = normalizeConfig(Object.assign({}, cfg, patchCfg || {}));
+          var merged = mergeConfig(Object.assign({}, cfg, patchCfg || {}));
           Object.keys(merged).forEach(function (k) { cfg[k] = merged[k]; });
           if (typeof nextDisplayName === "string") {
             var trimmedName = nextDisplayName.trim().slice(0, 60);
