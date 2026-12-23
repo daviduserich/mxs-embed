@@ -1023,11 +1023,13 @@
     leadHeadLeft.appendChild(leadTitleEl);
     leadHead.appendChild(leadHeadLeft);
     cardLead.appendChild(leadHead);
-    var leadIntroNote = el(
-      "p",
-      "fssr-hint",
-      "Keine verbindliche Offerte, sondern eine unverbindliche Übersicht mit direktem Ansprechpartner für das persönliche Gespräch."
-    );
+    function getLeadIntroText() {
+      return cfg.send_visitor_pdf
+        ? "Sie erhalten ein unverbindliches 1-Seiten-Informations-PDF direkt per E-Mail – mit allgemeinen Eckdaten und Ihrem direkten Ansprechpartner (keine Offerte)."
+        : "Unverbindliche Kontaktanfrage ohne automatisches PDF – wir melden uns persönlich bei Ihnen und besprechen Ihr Projekt im Detail.";
+    }
+    var leadIntroNote = el("p", "fssr-hint", getLeadIntroText());
+    leadIntroNote.id = "fssr-lead-intro";
     leadIntroNote.style.margin = "-4px 0 12px";
     cardLead.appendChild(leadIntroNote);
 
@@ -2665,6 +2667,7 @@
           leadTitleEl.textContent = cfg.send_visitor_pdf
             ? "PDF mit Ansprechpartner & allgemeinen Informationen anfordern"
             : "Kontaktdaten & allgemeine Informationen anfordern";
+          leadIntroNote.textContent = getLeadIntroText();
           if (!state.tarifManualOverride && state.tarifInfo.source !== "elcom_lindas") {
             state.strompreisChf = cfg.strompreis_fallback;
             if (tarifInput) tarifInput.value = state.strompreisChf.toFixed(2);
