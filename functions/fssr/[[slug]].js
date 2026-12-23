@@ -79,8 +79,7 @@ function renderFssrHtml({ site, formToken, isEmbed, demoCockpit = false }) {
   </main>
   <script id="fssr-bootstrap" type="application/json">${safeJsonForScript(bootstrap)}</script>
   <script defer src="/webpilot/lib/vendor/leaflet.min.js"></script>
-  <script defer src="/webpilot/lib/wp-solarrechner.js"></script>${demoCockpit ? '
-  <script defer src="/webpilot/lib/wp-solarrechner-demo-cockpit.js"></script>' : ''}
+  <script defer src="/webpilot/lib/wp-solarrechner.js"></script>${demoCockpit ? '\n  <script defer src="/webpilot/lib/wp-solarrechner-demo-cockpit.js"></script>' : ''}
 </body>
 </html>`;
 }
