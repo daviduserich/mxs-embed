@@ -1102,6 +1102,8 @@ async function handleRequestCore(context) {
       lowerPath.startsWith('/api/') ||
       lowerPath === '/fssr' ||
       lowerPath.startsWith('/fssr/') ||
+      lowerPath === '/solarrechner' ||
+      lowerPath.startsWith('/solarrechner/') ||
       lowerPath === '/berater' ||
       lowerPath.startsWith('/berater/') ||
       lowerPath.startsWith('/preview-') ||
@@ -1572,8 +1574,13 @@ async function handleRequestCore(context) {
       return Response.redirect(hostname.startsWith('vorschau.') ? 'https://fastsite.ch/' : 'https://magnet-xs.com', 302);
     }
 
-    // FastSite Solarrechner Dual-Modus-Embed (/fssr/<slug>) direkt an Pages Function delegieren
-    if (url.pathname === '/fssr' || url.pathname.startsWith('/fssr/')) {
+    // FastSite Solarrechner Dual-Modus-Embed (/fssr/<slug> & neutrales /solarrechner) direkt an Pages Function delegieren
+    if (
+      url.pathname === '/fssr' ||
+      url.pathname.startsWith('/fssr/') ||
+      url.pathname === '/solarrechner' ||
+      url.pathname === '/solarrechner/'
+    ) {
       return context.next();
     }
 
@@ -1610,7 +1617,7 @@ async function handleRequestCore(context) {
     const DIRECT_ONLY_FOLDERS = ['zurbuchen', 'cotra', 'muster-holzbau', 'hochuli-zimmermann'];
     const DUAL_EMBED_AND_PREVIEW_FOLDERS = ['hiltbrand'];
     const match = url.pathname.match(/^\/([a-zA-Z0-9_-]+)(\/.*)?$/);
-    if (match && !['api', 'ads-review', 'fssr', 'berater', 'login', 'webpilot', 'boardroom', 'brand-gallery', 'client-preview', 'partner', 'partner-jobs', 'reports', 'mxs-talent', 'images', 'css', 'js', 'fonts'].includes(match[1].toLowerCase())) {
+    if (match && !['api', 'ads-review', 'fssr', 'solarrechner', 'berater', 'login', 'webpilot', 'boardroom', 'brand-gallery', 'client-preview', 'partner', 'partner-jobs', 'reports', 'mxs-talent', 'images', 'css', 'js', 'fonts'].includes(match[1].toLowerCase())) {
       isClientPath = true;
       activeClientSlug = match[1].toLowerCase();
       const rest = match[2];

@@ -141,7 +141,9 @@ export async function onRequest(context) {
     });
   }
 
-  const result = await fetchFssrSiteConfig(env, slug);
+  const isNeutralAlias = slug === 'solarrechner';
+  const lookupSlug = isNeutralAlias ? 'fssr-demo' : slug;
+  const result = await fetchFssrSiteConfig(env, lookupSlug);
   if (!result.ok) {
     return new Response('Not Found', {
       status: result.status === 503 ? 503 : 404,
@@ -149,7 +151,9 @@ export async function onRequest(context) {
     });
   }
 
-  const { site } = result;
+  const site = isNeutralAlias
+    ? { ...result.site, display_name: 'FastSite Solarrechner' }
+    : result.site;
   const formToken = await signFssrFormToken(env?.FSSR_FORM_HMAC_SECRET, site.slug);
   const isEmbed = url.searchParams.get('embed') === '1' || url.searchParams.get('embed') === 'true';
 

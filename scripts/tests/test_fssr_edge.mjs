@@ -14,6 +14,7 @@ import {
   onRequest as embedOnRequest,
   buildFssrCspHeader
 } from '../../functions/fssr/[[slug]].js';
+import { onRequest as solarrechnerAliasOnRequest } from '../../functions/solarrechner.js';
 
 class MemoryCache {
   constructor() {
@@ -203,7 +204,31 @@ async function run() {
     assert.equal(sanitizeEmbedOrigins(['https://A.CH/', 'https://a.ch']).length, 1);
   }
 
-  console.log('FSSR_EDGE_TESTS_PASS (9/9)');
+  // 10. Neutral /solarrechner alias: 200 without redirect, neutral display_name, slug stays fssr-demo, fastsite.ch -> 404
+  {
+    const rNeutral = await solarrechnerAliasOnRequest({
+      request: new Request('https://vorschau.fastsite.ch/solarrechner'),
+      env: { FSSR_FORM_HMAC_SECRET: 'test_hmac_secret_0123456789abcdef' },
+      params: {}
+    });
+    assert.equal(rNeutral.status, 200);
+    assert.equal(rNeutral.headers.get('Cache-Control'), 'no-store, no-cache, must-revalidate, max-age=0');
+    const htmlN = await rNeutral.text();
+    assert.ok(htmlN.includes('<title>FastSite Solarrechner – Solarrechner</title>'));
+    assert.ok(htmlN.includes('"display_name":"FastSite Solarrechner"'));
+    assert.ok(htmlN.includes('"slug":"fssr-demo"'));
+    assert.equal(/lehmann/i.test(htmlN), false);
+    assert.equal(htmlN.includes('FastSite Solarrechner Demo'), false);
+
+    const rFastsiteSol404 = await solarrechnerAliasOnRequest({
+      request: new Request('https://fastsite.ch/solarrechner'),
+      env: {},
+      params: {}
+    });
+    assert.equal(rFastsiteSol404.status, 404);
+  }
+
+  console.log('FSSR_EDGE_TESTS_PASS (10/10)');
 }
 
 run().catch((err) => {
