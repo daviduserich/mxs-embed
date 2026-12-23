@@ -90,6 +90,7 @@ function parseArgs(argv) {
     selfTest: false,
     noVaultLog: false,
     keepArtifacts: false,
+    jsonOut: null,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -111,6 +112,18 @@ function parseArgs(argv) {
       opts.noVaultLog = true;
     } else if (a === '--keep-artifacts') {
       opts.keepArtifacts = true;
+    } else if (a === '--json-out') {
+      const val = (argv[++i] || '').trim();
+      if (!val || val.startsWith('--')) {
+        throw new Error('--json-out erfordert einen gueltigen Dateipfad');
+      }
+      opts.jsonOut = val;
+    } else if (a.startsWith('--json-out=')) {
+      const val = a.slice('--json-out='.length).trim();
+      if (!val || val.startsWith('--')) {
+        throw new Error('--json-out erfordert einen gueltigen Dateipfad');
+      }
+      opts.jsonOut = val;
     } else {
       throw new Error(`Unbekanntes Argument: ${a}`);
     }
@@ -121,6 +134,13 @@ function parseArgs(argv) {
     }
   }
   return opts;
+}
+
+function writeJsonReportAtomic(targetPath, payload) {
+  fs.mkdirSync(path.dirname(path.resolve(targetPath)), { recursive: true });
+  const tmpPath = `${targetPath}.tmp.${process.pid}`;
+  fs.writeFileSync(tmpPath, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+  fs.renameSync(tmpPath, targetPath);
 }
 
 function sha256File(filePath) {
@@ -409,7 +429,7 @@ function startLocalMatrixServer() {
   });
 }
 
-async function runSelfTest() {
+async function runSelfTest(opts = {}) {
   console.log('=== FastSite Process Matrix: --self-test (4 Synthetic Canary Traps) ===');
   const checks = [];
 
@@ -465,7 +485,17 @@ async function runSelfTest() {
     console.log(`  [${c.passed ? 'SELF_TEST_PASS' : 'SELF_TEST_FAIL'}] ${c.id}: ${c.detail || c.reason}`);
   }
   const allOk = checks.every((c) => c.passed);
-  console.log(`Self-Test Result: ${checks.filter((c) => c.passed).length}/${checks.length} ${allOk ? 'SELF_TEST_PASS' : 'SELF_TEST_FAIL'}`);
+  const passedCount = checks.filter((c) => c.passed).length;
+  console.log(`Self-Test Result: ${passedCount}/${checks.length} ${allOk ? 'SELF_TEST_PASS' : 'SELF_TEST_FAIL'}`);
+  if (opts && opts.jsonOut) {
+    writeJsonReportAtomic(opts.jsonOut, {
+      timestamp: new Date().toISOString(),
+      canary_triggered: allOk,
+      passed: passedCount,
+      total: checks.length,
+      checks,
+    });
+  }
   process.exit(allOk ? 0 : 1);
 }
 
@@ -496,7 +526,7 @@ function writeVaultLog(report) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.selfTest) {
-    await runSelfTest();
+    await runSelfTest(opts);
     return;
   }
 
@@ -709,6 +739,7 @@ async function main() {
     gitInvariant,
     openQaSessions: postCleanSummary.openQaSessions,
     leftoverDrafts: postCleanSummary.leftoverDrafts,
+    headSha: endHead,
   };
 
   if (!opts.noVaultLog) {
@@ -723,6 +754,10 @@ async function main() {
   console.log(`  Open QA Sessions: ${postCleanSummary.openQaSessions}`);
   console.log(`  Leftover Drafts: ${postCleanSummary.leftoverDrafts}`);
   console.log(`  Gesamtstatus: ${report.ok ? 'ALL PASS' : 'FAILED'} (${(durationMs / 1000).toFixed(2)}s)`);
+
+  if (opts.jsonOut) {
+    writeJsonReportAtomic(opts.jsonOut, report);
+  }
 
   if (opts.strict && !report.ok) {
     process.exit(1);

@@ -1,0 +1,10 @@
+[Unit]
+Description=Taeglicher Timer fuer FastSite E2E-Prozess-Matrix Nachtwaechter (05:15 UTC)
+
+[Timer]
+OnCalendar=*-*-* 05:15:00 UTC
+Persistent=true
+RandomizedDelaySec=120
+
+[Install]
+WantedBy=timers.target

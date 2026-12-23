@@ -1,0 +1,16 @@
+[Unit]
+Description=FastSite E2E-Prozess-Matrix Nachtwaechter (#BE-12)
+After=network-online.target acp-career-publisher.service
+Wants=network-online.target acp-career-publisher.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/brainuser/workspaces/mxs-embed
+Environment=PATH=/home/brainuser/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/usr/bin/python3 /home/brainuser/workspaces/mxs-embed/scripts/process_matrix/watchdog_fastsite_matrix.py
+MemoryHigh=1000M
+MemoryMax=1500M
+TasksMax=1024
+TimeoutStartSec=480
+TimeoutStopSec=30
+KillMode=control-group
