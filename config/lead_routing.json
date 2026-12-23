@@ -4641,8 +4641,8 @@
     ],
     "logo_path": "/home/brainuser/workspaces/mxs-embed/preview-autohauser/assets/autohauser_logo.png",
     "logo_white_bg": true,
-    "preview_safe_mode": true,
-    "live_routing_enabled": false,
+    "preview_safe_mode": false,
+    "live_routing_enabled": true,
     "default_email": "info@autohauser.ch",
     "default_phone": "+41 62 789 33 30",
     "emergency_phone": "0800 875 875",
@@ -4735,7 +4735,7 @@
     "partner_id": "david",
     "send_customer_confirmation": true,
     "sender_display_name": "Jakob Hauser AG · autohauser®",
-    "sender_email": null,
+    "sender_email": "anfrage@post.autohauser.ch",
     "reply_to": "info@autohauser.ch"
   },
   "joma-original": {
