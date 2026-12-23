@@ -1018,7 +1018,7 @@
     var leadTitleEl = el(
       "h3",
       "fssr-step-title",
-      cfg.send_visitor_pdf ? "PDF mit Ansprechpartner & allgemeinen Informationen anfordern" : "Kontaktdaten & allgemeine Informationen anfordern"
+      cfg.send_visitor_pdf ? "PDF mit Ansprechpartner & allgemeinen Informationen anfordern" : "Persönliche Beratung anfragen"
     );
     leadHeadLeft.appendChild(leadTitleEl);
     leadHead.appendChild(leadHeadLeft);
@@ -1026,7 +1026,7 @@
     function getLeadIntroText() {
       return cfg.send_visitor_pdf
         ? "Sie erhalten ein unverbindliches 1-Seiten-Informations-PDF direkt per E-Mail – mit allgemeinen Eckdaten und Ihrem direkten Ansprechpartner (keine Offerte)."
-        : "Unverbindliche Kontaktanfrage ohne automatisches PDF – wir melden uns persönlich bei Ihnen und besprechen Ihr Projekt im Detail.";
+        : "Hinterlassen Sie kurz Ihre Kontaktdaten – wir melden uns persönlich bei Ihnen und besprechen Ihr Dachprojekt unverbindlich im Gespräch (ohne automatisches PDF).";
     }
     var leadIntroNote = el("p", "fssr-hint", getLeadIntroText());
     leadIntroNote.id = "fssr-lead-intro";
@@ -1732,7 +1732,7 @@
         form.appendChild(errBox);
       }
 
-      var submitLabel = cfg.send_visitor_pdf ? "PDF mit Infos & Ansprechpartner anfordern" : "Kontaktdaten & Infos anfordern";
+      var submitLabel = cfg.send_visitor_pdf ? "PDF mit Infos & Ansprechpartner anfordern" : "Unverbindliche Beratung anfragen";
       var submitBtn = el("button", "fssr-btn fssr-btn-primary", state.submitting ? "Wird gesendet …" : submitLabel);
       submitBtn.type = "submit";
       submitBtn.id = "fssr-submit-btn";
@@ -2666,7 +2666,7 @@
             ".";
           leadTitleEl.textContent = cfg.send_visitor_pdf
             ? "PDF mit Ansprechpartner & allgemeinen Informationen anfordern"
-            : "Kontaktdaten & allgemeine Informationen anfordern";
+            : "Persönliche Beratung anfragen";
           leadIntroNote.textContent = getLeadIntroText();
           if (!state.tarifManualOverride && state.tarifInfo.source !== "elcom_lindas") {
             state.strompreisChf = cfg.strompreis_fallback;
