@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fcattiswil · FastSite Studio · v4.4.23</title>
+<title>Fcattiswil · FastSite Studio · v4.4.24</title>
 <meta name="description" content="Fcattiswil · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="Fcattiswil · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -8464,7 +8464,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.23">v4.4.23</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.24">v4.4.24</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -10817,8 +10817,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.4.23";
-var ACP_COCKPIT_BUILD = "2026-12-21 23:16";
+var ACP_COCKPIT_VERSION = "v4.4.24";
+var ACP_COCKPIT_BUILD = "2026-12-23 07:22";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -12798,13 +12798,13 @@ function acpBuildFssrEditorBlock(matchedSite, updatedDateNode) {
   sendPdfInput.name = "send_visitor_pdf";
   sendPdfInput.checked = (cfg.send_visitor_pdf === true);
   toggleRow.appendChild(sendPdfInput);
-  toggleRow.appendChild(acpMakeLightEl("span", "acp-fssr-toggle-title", "1-Seiten-PDF automatisch an Interessenten senden"));
+  toggleRow.appendChild(acpMakeLightEl("span", "acp-fssr-toggle-title", "Informations-PDF (mit Ansprechpartner & Eckdaten) automatisch an Interessenten senden"));
   toggleCard.appendChild(toggleRow);
   toggleCard.appendChild(
     acpMakeLightEl(
       "p",
       "acp-fssr-toggle-hint",
-      "Aus (Empfohlen): Interessent erhält nur eine neutrale Eingangsbestätigung ohne PDF und ohne Richtwerte. Sie als Betrieb erhalten intern immer das komplette 1-Seiten-PDF."
+      "Ein (Empfohlen): Interessent erhält ein unverbindliches 1-Seiten-Informations-PDF mit Ihrem Ansprechpartner (keine Offerte). Aus: Nur neutrale Bestätigung ohne PDF; Sie als Betrieb erhalten intern immer das volle Datenblatt."
     )
   );
   form.appendChild(toggleCard);

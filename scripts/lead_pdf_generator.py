@@ -729,7 +729,7 @@ def generate_fssr_expose_pdf(lead_data: dict, calc: dict, brand_cfg: dict) -> by
     pdf.set_xy(14, 7.5)
     pdf.set_text_color(210, 214, 224)
     pdf.set_font("helvetica", "B", 8)
-    kicker = "SOLAR-RICHTPREIS-EXPOSÉ · SCHWEIZER BUNDESDATEN" + (" (DEMO)" if is_demo else "")
+    kicker = "SOLAR-INFORMATIONSBLATT · SCHWEIZER BUNDESDATEN" + (" (DEMO)" if is_demo else "")
     pdf.cell(125, 4.5, kicker, align="L")
 
     pdf.set_xy(14, 13.5)
@@ -740,7 +740,7 @@ def generate_fssr_expose_pdf(lead_data: dict, calc: dict, brand_cfg: dict) -> by
     pdf.set_xy(14, 21.8)
     pdf.set_text_color(210, 214, 224)
     pdf.set_font("helvetica", "", 8.5)
-    pdf.cell(125, 5, "Unverbindliche Wirtschaftlichkeits- und Richtpreisberechnung", align="L")
+    pdf.cell(125, 5, "Unverbindliche Dach-Auswertung, allgemeine Informationen & Ihr Ansprechpartner", align="L")
 
     pdf.set_xy(142, 8.5)
     pdf.set_text_color(255, 255, 255)
@@ -893,16 +893,32 @@ def generate_fssr_expose_pdf(lead_data: dict, calc: dict, brand_cfg: dict) -> by
         _render_fssr_20y_chart_jpg(netto, netto_jahr, primary_rgb, dark_rgb, chart_path)
         pdf.image(str(chart_path), x=14, y=y + 5.8, w=182, h=51)
 
-    # 6) Legal Disclaimer & Footer (259..290 mm)
-    pdf.set_xy(14, 259.0)
+    # 6) Legal Disclaimer, Ansprechpartner & Footer (259..290 mm)
+    pdf.set_xy(14, 258.5)
     pdf.set_text_color(95, 102, 118)
-    pdf.set_font("helvetica", "", 7.2)
+    pdf.set_font("helvetica", "", 7.0)
     pdf.multi_cell(
         182,
-        3.6,
-        "Hinweis: Diese Berechnung ist eine unverbindliche Richtofferte auf Basis offizieller Schweizer Bundesdaten (swisstopo / sonnendach.ch / ElCom) und hinterlegter Betriebsparameter. Nicht enthalten sind allfällige Dachsanierungen, Gerüstsonderkosten oder Netzverstärkungen. Eine verbindliche Offerte erfolgt nach Besichtigung vor Ort.",
+        3.4,
+        "Hinweis: Dieses Informationsblatt ist keine Offerte, sondern eine unverbindliche Erst-Orientierung auf Basis offizieller Schweizer Bundesdaten (swisstopo / sonnendach.ch / ElCom) und hinterlegter Richtwerte. Ihr Ansprechpartner bespricht alle Details gerne persönlich mit Ihnen vor Ort.",
         align="L",
     )
+
+    assignee_cfg = brand_cfg.get("default_assignee") if isinstance(brand_cfg.get("default_assignee"), dict) else {}
+    contact_name = clean(assignee_cfg.get("name") or company_name, 40)
+    contact_phone = clean(assignee_cfg.get("phone") or brand_cfg.get("default_phone") or brand_cfg.get("phone") or "", 28)
+    contact_email = clean(assignee_cfg.get("email") or brand_cfg.get("default_email") or "", 44)
+    ap_parts = [p for p in (contact_name, contact_phone, contact_email) if p]
+    if ap_parts:
+        pdf.set_fill_color(246, 245, 242)
+        pdf.set_draw_color(218, 216, 209)
+        pdf.rect(14, 272.2, 182, 6.2, "DF")
+        pdf.set_xy(17, 273.1)
+        pdf.set_text_color(*dark_rgb)
+        pdf.set_font("helvetica", "B", 7.6)
+        pdf.cell(32, 4.4, "Ihr Ansprechpartner:", align="L")
+        pdf.set_font("helvetica", "", 7.6)
+        pdf.cell(144, 4.4, clean(" · ".join(ap_parts), 98), align="L")
 
     pdf.set_draw_color(218, 216, 209)
     pdf.line(14, 281.0, 196, 281.0)

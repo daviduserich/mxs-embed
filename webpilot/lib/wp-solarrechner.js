@@ -539,7 +539,7 @@
         "p",
         "fssr-subtitle",
         "Prüfen Sie Ihr Dachpotenzial mit offiziellen Geodaten des Bundes, aktuellem ElCom-Gemeindetarif und " +
-          (cfg.send_visitor_pdf ? "unverbindlicher Richtofferte von " : "unverbindlicher Richtwert-Einschätzung von ") +
+          "unverbindlicher Erst-Einschätzung von " +
           displayName +
           "."
       )
@@ -1020,11 +1020,18 @@
       el(
         "h3",
         "fssr-step-title",
-        cfg.send_visitor_pdf ? "Richtofferte & 1-Seiten-PDF anfordern" : "Unverbindliche Beratung anfragen"
+        cfg.send_visitor_pdf ? "PDF mit Ansprechpartner & allgemeinen Informationen anfordern" : "Kontaktdaten & allgemeine Informationen anfordern"
       )
     );
     leadHead.appendChild(leadHeadLeft);
     cardLead.appendChild(leadHead);
+    var leadIntroNote = el(
+      "p",
+      "fssr-hint",
+      "Keine verbindliche Offerte, sondern eine unverbindliche Übersicht mit direktem Ansprechpartner für das persönliche Gespräch."
+    );
+    leadIntroNote.style.margin = "-4px 0 12px";
+    cardLead.appendChild(leadIntroNote);
 
     var leadFormWrap = el("div");
     leadFormWrap.id = "fssr-lead-body";
@@ -1611,8 +1618,8 @@
             "Referenz: " +
               (state.submittedRef || "erfasst") +
               (state.submittedVisitorPdf
-                ? ". Sie erhalten Ihr persönliches 1-Seiten-Solar-Exposé per E-Mail."
-                : ". Wir haben Ihre Anfrage erhalten, prüfen Ihr Dach und melden uns persönlich bei Ihnen.")
+                ? ". Sie erhalten Ihr 1-Seiten-Informations-PDF mit direktem Ansprechpartner per E-Mail. Wir melden uns gerne persönlich bei Ihnen."
+                : ". Wir haben Ihre Anfrage erhalten und melden uns persönlich mit allen Informationen bei Ihnen.")
           )
         );
         if (state.submittedVisitorPdf && state.submittedSummary) {
@@ -1725,7 +1732,7 @@
         form.appendChild(errBox);
       }
 
-      var submitLabel = cfg.send_visitor_pdf ? "Richtofferte & PDF anfordern" : "Unverbindlich anfragen";
+      var submitLabel = cfg.send_visitor_pdf ? "PDF mit Infos & Ansprechpartner anfordern" : "Kontaktdaten & Infos anfordern";
       var submitBtn = el("button", "fssr-btn fssr-btn-primary", state.submitting ? "Wird gesendet …" : submitLabel);
       submitBtn.type = "submit";
       submitBtn.id = "fssr-submit-btn";
@@ -1801,7 +1808,7 @@
       var payload = {
         client_slug: state.slug,
         category_key: "fssr_solarrechner",
-        category: "Solarrechner Richtofferte",
+        category: "Solarrechner Informations-Anfrage",
         sparte: "Photovoltaik & Solar",
         source_page: window.location.pathname || "/fssr/" + state.slug,
         form_token: state.formToken,

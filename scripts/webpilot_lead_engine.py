@@ -1235,15 +1235,15 @@ def _build_fssr_email_bodies(lead_record: dict, calc: dict, brand_cfg: dict, is_
     kwp = calc.get("kwp")
     prod = f"{int(round(float(calc.get('produktion_kwh') or 0))):,}".replace(",", "'")
     intro = (
-        f"vielen Dank für Ihre Solarberechnung bei {company}. Im Anhang erhalten Sie Ihr persönliches 1-Seiten-Solar-Exposé (PDF)."
+        f"vielen Dank für Ihr Interesse an einer Solaranlage bei {company}. Im Anhang erhalten Sie Ihr unverbindliches 1-Seiten-Informationsblatt (PDF) mit allgemeinen Eckdaten und Ihrem direkten Ansprechpartner."
         if is_visitor
-        else f"über den FastSite Solarrechner ist eine neue Solar-Anfrage eingegangen. Das 1-Seiten-PDF-Exposé befindet sich direkt im Anhang."
+        else f"über den FastSite Solarrechner ist eine neue Informations-Anfrage eingegangen. Das 1-Seiten-Informationsblatt (PDF) befindet sich direkt im Anhang."
     )
     html_body = f"""<!DOCTYPE html>
 <html lang="de-CH"><body style="margin:0;padding:20px;background:#f3f2ee;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#111318;">
   <div style="max-width:620px;margin:0 auto;background:#ffffff;border:1px solid #dcdad3;border-radius:8px;overflow:hidden;">
     <div style="background:#111318;color:#ffffff;padding:18px 22px;border-bottom:4px solid #c81e1e;">
-      <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#d4d7df;">SOLARRECHNER EXPOSE · {ref_code}</div>
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#d4d7df;">SOLAR-INFORMATIONSBLATT · {ref_code}</div>
       <div style="font-size:19px;font-weight:800;margin-top:4px;">{company}</div>
     </div>
     <div style="padding:20px 22px;font-size:14px;line-height:1.55;">
@@ -1254,17 +1254,17 @@ def _build_fssr_email_bodies(lead_record: dict, calc: dict, brand_cfg: dict, is_
         <tr><td style="padding:8px 10px;font-weight:700;border-bottom:1px solid #dcdad3;">Anlagenleistung</td><td style="padding:8px 10px;border-bottom:1px solid #dcdad3;">{kwp} kWp · ca. {prod} kWh/Jahr</td></tr>
         <tr style="background:#fafaf8;"><td style="padding:8px 10px;font-weight:700;">Nettoinvestition (±10 %)</td><td style="padding:8px 10px;font-weight:800;">{netto_spanne}</td></tr>
       </table>
-      <p style="font-size:12px;color:#4b5160;">Hinweis: Unverbindliche Richtpreisberechnung nach Schweizer Bundesdaten (swisstopo / ElCom). Ihre Daten werden nach CH-revDSG vertraulich behandelt.</p>
+      <p style="font-size:12px;color:#4b5160;">Hinweis: Dies ist keine Offerte, sondern eine unverbindliche Erst-Orientierung nach Schweizer Bundesdaten (swisstopo / ElCom). Ihr Ansprechpartner meldet sich gerne persönlich für ein Gespräch. Ihre Daten werden nach CH-revDSG vertraulich behandelt.</p>
     </div>
   </div>
 </body></html>"""
     text_body = (
-        f"Solarrechner Expose {ref_code} - {company}\n\n"
+        f"Solar-Informationsblatt {ref_code} - {company}\n\n"
         f"Guten Tag {lead_record.get('name')},\n"
         f"Adresse: {(calc.get('inputs') or {}).get('adresse') or 'Manuelle Eingabe'}\n"
         f"Leistung: {kwp} kWp ({prod} kWh/Jahr)\n"
         f"Nettoinvestition (+/- 10 %): {calc.get('netto_spanne')}\n\n"
-        f"Das 1-Seiten-PDF-Expose befindet sich im Anhang dieser E-Mail."
+        f"Das unverbindliche 1-Seiten-Informationsblatt (PDF) mit Ihrem Ansprechpartner befindet sich im Anhang dieser E-Mail."
     ).replace("\u00df", "ss")
     return html_body, text_body
 
@@ -1377,7 +1377,7 @@ def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_
     # 7) Routing & serverseitiger preview_safe_mode (Client-Flag wird immer ignoriert!)
     clean_route_slug = re.sub(r"^preview-", "", raw_slug)
     brand_cfg, route_target, in_area = resolve_lead_routing_for_request(
-        clean_route_slug, "Solarrechner Richtofferte", "Photovoltaik & Solar", "Planbar / Offerte", ""
+        clean_route_slug, "Solarrechner Informations-Anfrage", "Photovoltaik & Solar", "Planbar / Beratung", ""
     )
     brand_cfg = dict(brand_cfg or {})
     if site_row.get("display_name"):
@@ -1428,7 +1428,7 @@ def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_
         "client_slug": raw_slug,
         "source_page": str(data.get("source_page") or f"/fssr/{raw_slug}")[:200],
         "category_key": "fssr_solarrechner",
-        "category_label": "Solarrechner Richtofferte",
+        "category_label": "Solarrechner Informations-Anfrage",
         "sparte_label": "Photovoltaik & Solar",
         "urgency": "Planbar / Offerte",
         "assigned_person": str(route_target.get("name") or "Projektleitung Solar"),
@@ -1496,7 +1496,7 @@ def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_
     # 9) 1-Seiten-A4-PDF im Speicher erzeugen & als Anhang versenden (pdf_url = NULL)
     try:
         pdf_bytes = generate_fssr_expose_pdf(lead_record, calc, brand_cfg)
-        pdf_filename = f"Solar_Expose_{eff_ref_code.lstrip('#')}_{raw_slug.upper()}.pdf"
+        pdf_filename = f"Solar_Informationsblatt_{eff_ref_code.lstrip('#')}_{raw_slug.upper()}.pdf"
 
         if preview_safe_mode:
             # Sicherer Vorschau-/Demo-Modus: niemals an fremde Kundenpostfaecher!
@@ -1504,7 +1504,7 @@ def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_
             html_b, text_b = _build_fssr_email_bodies(lead_record, calc, brand_cfg, is_visitor=False)
             sent_ok, mail_status = _deliver_email(
                 to_emails=[safe_target],
-                subject=f"[DEMO] Solar-Exposé {eff_ref_code} · {brand_cfg.get('company_name', raw_slug)} ({calc['kwp']} kWp)",
+                subject=f"[DEMO] Solar-Informationsblatt {eff_ref_code} · {brand_cfg.get('company_name', raw_slug)} ({calc['kwp']} kWp)",
                 html_body=html_b,
                 text_body=text_b,
                 brand_cfg=brand_cfg,
@@ -1520,7 +1520,7 @@ def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_
             if is_canonical_demo and email.lower() != safe_target.lower():
                 if send_visitor_pdf:
                     html_vis, text_vis = _build_fssr_email_bodies(lead_record, calc, brand_cfg, is_visitor=True)
-                    vis_subj = f"Ihr Demo-Solar-Exposé {eff_ref_code} · FastSite Solarrechner"
+                    vis_subj = f"Ihr Demo-Solar-Informationsblatt {eff_ref_code} · FastSite Solarrechner"
                     vis_pdf = pdf_bytes
                     vis_fname = pdf_filename
                 else:
@@ -1564,7 +1564,7 @@ def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_
 
             if send_visitor_pdf:
                 html_vis, text_vis = _build_fssr_email_bodies(lead_record, calc, brand_cfg, is_visitor=True)
-                vis_subj = f"Ihr persönliches Solar-Exposé {eff_ref_code} · {brand_cfg.get('company_name', raw_slug)}"
+                vis_subj = f"Ihr Solar-Informationsblatt {eff_ref_code} · {brand_cfg.get('company_name', raw_slug)}"
                 vis_pdf = pdf_bytes
                 vis_fname = pdf_filename
             else:
@@ -1611,7 +1611,7 @@ def _process_fssr_lead_submission(data: dict, client_ip: str, referer: str, log_
         if log_fn:
             log_fn(raw_slug, "FSSR_LEAD_FAIL", "ERR", f"ref={eff_ref_code} err={ex}")
         err_msg = (
-            "Der E-Mail-Versand Ihres Exposés ist momentan gestört. Bitte versuchen Sie es gleich erneut."
+            "Der E-Mail-Versand Ihres Informationsblatts ist momentan gestört. Bitte versuchen Sie es gleich erneut."
             if send_visitor_pdf
             else "Der Versand Ihrer Anfrage ist momentan gestört. Bitte versuchen Sie es gleich erneut."
         )

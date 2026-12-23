@@ -9784,11 +9784,11 @@
           fSendPdfChk.id = "wpFssrSendVisitorPdfInput";
           fSendPdfChk.checked = (fCfg.send_visitor_pdf === true);
           fSendPdfLabel.appendChild(fSendPdfChk);
-          fSendPdfLabel.appendChild(document.createTextNode("1-Seiten-PDF automatisch an Interessenten senden"));
+          fSendPdfLabel.appendChild(document.createTextNode("Informations-PDF (mit Ansprechpartner & Eckdaten) automatisch an Interessenten senden"));
 
           var fSendPdfHint = document.createElement("div");
           fSendPdfHint.style.cssText = "font-size:11.5px;line-height:1.45;color:#94a3b8;margin:-4px 0 2px 22px;";
-          fSendPdfHint.textContent = "Aus (Standard): Interessent erhält nur eine neutrale Eingangsbestätigung ohne PDF/Zahlen. Der Betrieb erhält intern immer das volle 1-Seiten-PDF.";
+          fSendPdfHint.textContent = "Ein (Empfohlen): Interessent erhält ein unverbindliches 1-Seiten-Informations-PDF mit Ihrem Ansprechpartner (keine Offerte). Aus: Nur neutrale Bestätigung ohne PDF; der Betrieb erhält intern immer das volle Datenblatt.";
 
           var fOrigWrap = document.createElement("div");
           fOrigWrap.className = "wp-fssr-modal-field";

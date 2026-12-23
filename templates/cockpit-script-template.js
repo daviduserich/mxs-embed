@@ -2241,13 +2241,13 @@ function acpBuildFssrEditorBlock(matchedSite, updatedDateNode) {
   sendPdfInput.name = "send_visitor_pdf";
   sendPdfInput.checked = (cfg.send_visitor_pdf === true);
   toggleRow.appendChild(sendPdfInput);
-  toggleRow.appendChild(acpMakeLightEl("span", "acp-fssr-toggle-title", "1-Seiten-PDF automatisch an Interessenten senden"));
+  toggleRow.appendChild(acpMakeLightEl("span", "acp-fssr-toggle-title", "Informations-PDF (mit Ansprechpartner & Eckdaten) automatisch an Interessenten senden"));
   toggleCard.appendChild(toggleRow);
   toggleCard.appendChild(
     acpMakeLightEl(
       "p",
       "acp-fssr-toggle-hint",
-      "Aus (Empfohlen): Interessent erhält nur eine neutrale Eingangsbestätigung ohne PDF und ohne Richtwerte. Sie als Betrieb erhalten intern immer das komplette 1-Seiten-PDF."
+      "Ein (Empfohlen): Interessent erhält ein unverbindliches 1-Seiten-Informations-PDF mit Ihrem Ansprechpartner (keine Offerte). Aus: Nur neutrale Bestätigung ohne PDF; Sie als Betrieb erhalten intern immer das volle Datenblatt."
     )
   );
   form.appendChild(toggleCard);
