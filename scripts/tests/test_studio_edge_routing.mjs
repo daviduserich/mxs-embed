@@ -17,6 +17,12 @@ globalThis.fetch = async (input, init) => {
     if ((init?.headers?.['Cookie'] || '').includes('wp_session=valid_aal2')) {
       return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
+    if ((init?.headers?.['Cookie'] || '').includes('wp_session=forbidden_aal2')) {
+      return new Response(JSON.stringify({ ok: false, email: 'test+je-mi@example.com' }), {
+        status: 403,
+        headers: { 'Content-Type': 'application/json', 'X-WebPilot-Email': 'test+je-mi@example.com', 'X-WebPilot-Role': 'agency_owner' }
+      });
+    }
     return new Response(JSON.stringify({ ok: false }), { status: 401, headers: { 'Content-Type': 'application/json' } });
   }
   return new Response('unexpected fetch ' + urlStr, { status: 500 });
@@ -111,18 +117,44 @@ try {
     assert.equal(r.headers.get('x-robots-tag'), 'noindex, nofollow');
   }
 
-  // 8. Authenticated studio request -> 200, noindex, NO Link, NO ETag
+  // 8. Authenticated studio request -> clean URL (no -vollversion redirect!), serves preview-autohauser
   const authHdr = { Cookie: 'wp_session=valid_aal2' };
-  r = await onRequest(makeCtx('https://studio.fastsite.ch/autohauser-vollversion/cockpit', { headers: authHdr }));
+  r = await onRequest(makeCtx('https://studio.fastsite.ch/autohauser/cockpit', { headers: authHdr }));
   assert.equal(r.status, 200);
+  assert.match(await r.text(), /ok:\/preview-autohauser\/cockpit\.html/);
   assert.equal(r.headers.get('x-robots-tag'), 'noindex, nofollow');
   assert.equal(r.headers.get('link'), null);
   assert.equal(r.headers.get('etag'), null);
 
-  r = await onRequest(makeCtx('https://studio.fastsite.ch/autohauser-vollversion/', { headers: authHdr }));
+  r = await onRequest(makeCtx('https://studio.fastsite.ch/autohauser/', { headers: authHdr }));
   assert.equal(r.status, 200);
+  assert.match(await r.text(), /ok:\/preview-autohauser\//);
   assert.equal(r.headers.get('x-robots-tag'), 'noindex, nofollow');
   assert.equal(r.headers.get('link'), null);
+
+  r = await onRequest(makeCtx('https://studio.fastsite.ch/autohauser-v2/cockpit', { headers: authHdr }));
+  assert.equal(r.status, 200);
+  assert.match(await r.text(), /ok:\/preview-autohauser-v2\/cockpit\.html/);
+
+  // 8b. Old -vollversion cockpit link -> 302 to clean /autohauser/cockpit (after auth!)
+  r = await onRequest(makeCtx('https://studio.fastsite.ch/autohauser-vollversion/cockpit'));
+  assert.equal(r.status, 302);
+  assert.match(r.headers.get('location') || '', /^https:\/\/studio\.fastsite\.ch\/login\?next=/);
+
+  r = await onRequest(makeCtx('https://studio.fastsite.ch/autohauser-vollversion/cockpit', { headers: authHdr }));
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get('location'), 'https://studio.fastsite.ch/autohauser/cockpit');
+  assert.equal(r.headers.get('x-robots-tag'), 'noindex, nofollow');
+
+  // 8c. 403 card shows X-WebPilot-Email, proper 'für', and ?switch=1&next=
+  r = await onRequest(makeCtx('https://studio.fastsite.ch/autohauser/cockpit', { headers: { Cookie: 'wp_session=forbidden_aal2' } }));
+  assert.equal(r.status, 403);
+  const body403 = await r.text();
+  assert.match(body403, /test\+je-mi@example\.com/);
+  assert.match(body403, /für diese Website/);
+  assert.doesNotMatch(body403, /fuer diese Website/);
+  assert.match(body403, /\/login\?switch=1&amp;next=%2Fautohauser%2Fcockpit/);
+  assert.equal(r.headers.get('x-robots-tag'), 'noindex, nofollow');
 
   // 9. Exact host match: evil-studio.fastsite.ch does NOT trigger studio.fastsite.ch Disallow block
   r = await onRequest(makeCtx('https://evil-studio.fastsite.ch/robots.txt'));
@@ -133,6 +165,13 @@ try {
   assert.equal(r.status, 404);
   r = await onRequest(makeCtx('https://vorschau.fastsite.ch/autohauser-v2/'));
   assert.equal(r.status, 200);
+  // Regression: vorschau.fastsite.ch/autohauser/ stays preview-autohauser-v2 and /cockpit redirects to -vollversion
+  r = await onRequest(makeCtx('https://vorschau.fastsite.ch/autohauser/'));
+  assert.equal(r.status, 200);
+  assert.match(await r.text(), /ok:\/preview-autohauser-v2\//);
+  r = await onRequest(makeCtx('https://vorschau.fastsite.ch/autohauser/cockpit', { headers: authHdr }));
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get('location'), 'https://vorschau.fastsite.ch/autohauser-vollversion/cockpit');
 
   console.log('TEST_STUDIO_EDGE_ROUTING_ALL_PASS');
 } finally {

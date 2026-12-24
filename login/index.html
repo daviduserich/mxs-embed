@@ -1971,6 +1971,10 @@
           showBanner("Bitte melde dich zur Sicherheit kurz neu an, um einen neuen Passkey einzurichten.", true);
           return;
         }
+        if (sp.get("switch") === "1") {
+          showBanner("Bitte melde dich hier mit dem gewünschten Konto an.", true);
+          return;
+        }
         try {
           var res = await fetch("/api/auth/me?soft=1", { credentials: "include" });
           if (res.status === 200) {

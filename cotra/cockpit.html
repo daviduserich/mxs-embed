@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>COTRA Autotransport AG · FastSite Studio · v4.4.25</title>
+<title>COTRA Autotransport AG · FastSite Studio · v4.4.26</title>
 <meta name="description" content="COTRA Autotransport AG · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="COTRA Autotransport AG · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -8464,7 +8464,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.25">v4.4.25</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.26">v4.4.26</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -10604,7 +10604,8 @@ function acpGetVorschauClientSlug(subfolder) {
     return pathSeg.replace(/^preview-/, "");
   }
   var raw = (subfolder || "").replace(/^preview-/, "");
-  if (ACP_DUAL_VARIANT_BASES.indexOf(raw) !== -1) {
+  var host = (window.location && window.location.hostname) ? window.location.hostname.toLowerCase() : "";
+  if (host !== "studio.fastsite.ch" && ACP_DUAL_VARIANT_BASES.indexOf(raw) !== -1) {
     return raw + "-vollversion";
   }
   return raw;
@@ -10660,7 +10661,8 @@ function acpSwitchSiteVariant(targetVariant) {
   var search = window.location.search || "";
   var host = window.location.hostname || "";
   if (acpIsFastSiteAppHost(host)) {
-    var targetSlug = wantV2 ? (info.baseSlug + "-v2") : (info.baseSlug + "-vollversion");
+    var isStudioHost = String(host || "").toLowerCase() === "studio.fastsite.ch";
+    var targetSlug = wantV2 ? (info.baseSlug + "-v2") : (isStudioHost ? info.baseSlug : (info.baseSlug + "-vollversion"));
     window.location.href = "/" + targetSlug + "/cockpit" + search;
   } else {
     var targetFolder = wantV2 ? ("preview-" + info.baseSlug + "-v2") : ("preview-" + info.baseSlug);
@@ -10845,8 +10847,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.4.25";
-var ACP_COCKPIT_BUILD = "2026-12-24 15:09";
+var ACP_COCKPIT_VERSION = "v4.4.26";
+var ACP_COCKPIT_BUILD = "2026-12-24 15:49";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -26420,7 +26422,7 @@ function wpResolveTargetCockpitUrl(targetSlug, allSites) {
     if (s.indexOf("preview-") === 0) {
       var rest = s.slice(8);
       var hasV2 = Array.isArray(allSites) && allSites.some(function(x) { return x.slug === s + "-v2"; });
-      if (hasV2 && s.slice(-3) !== "-v2" && s.indexOf("-original") === -1 && s.indexOf("-modern") === -1) {
+      if (hasV2 && host !== "studio.fastsite.ch" && s.slice(-3) !== "-v2" && s.indexOf("-original") === -1 && s.indexOf("-modern") === -1) {
         return "/" + rest + "-vollversion/cockpit" + lightQuery;
       }
       return "/" + rest + "/cockpit" + lightQuery;

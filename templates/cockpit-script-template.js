@@ -67,7 +67,8 @@ function acpGetVorschauClientSlug(subfolder) {
     return pathSeg.replace(/^preview-/, "");
   }
   var raw = (subfolder || "").replace(/^preview-/, "");
-  if (ACP_DUAL_VARIANT_BASES.indexOf(raw) !== -1) {
+  var host = (window.location && window.location.hostname) ? window.location.hostname.toLowerCase() : "";
+  if (host !== "studio.fastsite.ch" && ACP_DUAL_VARIANT_BASES.indexOf(raw) !== -1) {
     return raw + "-vollversion";
   }
   return raw;
@@ -123,7 +124,8 @@ function acpSwitchSiteVariant(targetVariant) {
   var search = window.location.search || "";
   var host = window.location.hostname || "";
   if (acpIsFastSiteAppHost(host)) {
-    var targetSlug = wantV2 ? (info.baseSlug + "-v2") : (info.baseSlug + "-vollversion");
+    var isStudioHost = String(host || "").toLowerCase() === "studio.fastsite.ch";
+    var targetSlug = wantV2 ? (info.baseSlug + "-v2") : (isStudioHost ? info.baseSlug : (info.baseSlug + "-vollversion"));
     window.location.href = "/" + targetSlug + "/cockpit" + search;
   } else {
     var targetFolder = wantV2 ? ("preview-" + info.baseSlug + "-v2") : ("preview-" + info.baseSlug);
@@ -15858,7 +15860,7 @@ function wpResolveTargetCockpitUrl(targetSlug, allSites) {
     if (s.indexOf("preview-") === 0) {
       var rest = s.slice(8);
       var hasV2 = Array.isArray(allSites) && allSites.some(function(x) { return x.slug === s + "-v2"; });
-      if (hasV2 && s.slice(-3) !== "-v2" && s.indexOf("-original") === -1 && s.indexOf("-modern") === -1) {
+      if (hasV2 && host !== "studio.fastsite.ch" && s.slice(-3) !== "-v2" && s.indexOf("-original") === -1 && s.indexOf("-modern") === -1) {
         return "/" + rest + "-vollversion/cockpit" + lightQuery;
       }
       return "/" + rest + "/cockpit" + lightQuery;

@@ -7034,8 +7034,11 @@
         var s = String(rawUrl || "");
         if (!s) return s;
         var curHost = String((window.location && window.location.hostname) || "").toLowerCase();
-        if (curHost === "studio.fastsite.ch" && s.indexOf("https://vorschau.fastsite.ch/") === 0) {
-          return window.location.origin + s.slice("https://vorschau.fastsite.ch".length);
+        if (curHost === "studio.fastsite.ch") {
+          if (s.indexOf("https://vorschau.fastsite.ch/") === 0) {
+            s = window.location.origin + s.slice("https://vorschau.fastsite.ch".length);
+          }
+          s = s.replace(/^(https:\/\/studio\.fastsite\.ch\/[^/?#]+)-(?:vollversion|vv)(\/cockpit(?:\.html)?)(?=[/?#]|$)/i, "$1$2");
         }
         return s;
       }
@@ -7618,10 +7621,11 @@
 
       function wpResolveCockpitUrl(slug, allSites) {
         var s = String(slug || "");
+        var curHost = String((window.location && window.location.hostname) || "").toLowerCase();
         if (s.indexOf("preview-") === 0) {
           var rest = s.slice(8);
           var hasV2 = (allSites || []).some(function (x) { return x.slug === s + "-v2"; });
-          if (hasV2 && s.slice(-3) !== "-v2" && s.indexOf("-original") === -1 && s.indexOf("-modern") === -1) {
+          if (hasV2 && curHost !== "studio.fastsite.ch" && s.slice(-3) !== "-v2" && s.indexOf("-original") === -1 && s.indexOf("-modern") === -1) {
             return "/" + rest + "-vollversion/cockpit";
           }
           return "/" + rest + "/cockpit";

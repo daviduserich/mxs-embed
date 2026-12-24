@@ -390,7 +390,14 @@ async function enforceWebPilotEdgeAuth(context, url, scope, siteSlug = '') {
       return null;
     }
     if (authRes.status === 403) {
-      const html = '<!doctype html><html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kein Zugriff</title><style>body{font-family:system-ui,sans-serif;background:#0b0f17;color:#f1f5f9;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px}.card{max-width:480px;background:#131a26;border:1px solid #263145;border-radius:12px;padding:28px}.btn{display:inline-block;margin-top:16px;margin-right:10px;padding:10px 16px;border-radius:8px;background:#f97316;color:#fff;text-decoration:none;font-weight:600}.btn-sec{background:#1e293b;color:#cbd5e1}</style></head><body><div class="card"><h2>Kein Zugriff auf diesen Bereich</h2><p>Dein Konto ist angemeldet, besitzt aber keine Berechtigung fuer diese Website oder das Partner-Portal.</p><a class="btn" href="/partner/">Zum Dashboard</a><a class="btn btn-sec" href="/login">Konto wechseln</a></div></body></html>';
+      const escHtml = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      const rawEmail = (authRes.headers.get('X-WebPilot-Email') || '').trim();
+      const safeEmail = escHtml(rawEmail);
+      const emailBadge = safeEmail
+        ? `<div class="acct">Angemeldet als: <strong>${safeEmail}</strong></div>`
+        : '';
+      const switchHref = escHtml(`/login?switch=1&next=${encodeURIComponent(`${url.pathname}${url.search}`)}`);
+      const html = `<!doctype html><html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kein Zugriff</title><style>body{font-family:system-ui,sans-serif;background:#0b0f17;color:#f1f5f9;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px}.card{max-width:480px;width:100%;background:#131a26;border:1px solid #263145;border-radius:8px;padding:28px}.acct{margin:14px 0 6px;padding:10px 12px;background:#0f172a;border:1px solid #263145;border-radius:8px;font-size:13px;color:#cbd5e1;word-break:break-all}.acct strong{color:#fff}.btn{display:inline-block;margin-top:16px;margin-right:10px;padding:10px 16px;border-radius:8px;background:#f97316;color:#fff;text-decoration:none;font-weight:600}.btn-sec{background:#1e293b;color:#cbd5e1}</style></head><body><div class="card"><h2>Kein Zugriff auf diesen Bereich</h2><p>Dein Konto ist angemeldet, besitzt aber keine Berechtigung für diese Website oder das Partner-Portal.</p>${emailBadge}<a class="btn" href="/partner/">Zum Dashboard</a><a class="btn btn-sec" href="${switchHref}">Konto wechseln</a></div></body></html>`;
       return new Response(html, {
         status: 403,
         headers: {
@@ -1724,10 +1731,10 @@ async function handleRequestCore(context) {
           });
         }
       } else {
-        // Standard-Routing für Cockpits: /<slug>/cockpit öffnet bei Dual-Varianten-Projekten
-        // automatisch die 5-Seiten-Vollversion (/<slug>-vollversion/cockpit), während Besucher auf
-        // /<slug>/ weiterhin die 2-Seiten-Zeigeversion sehen.
-        if (!isDirectEmbedHost && isCockpitRoute && activeClientSlug === baseSlugFolder && fullVersionFolder && fullVersionFolder !== defaultSlugFolder) {
+        // Standard-Routing für Cockpits: Auf vorschau.* öffnet /<slug>/cockpit bei Dual-Varianten-Projekten
+        // automatisch /<slug>-vollversion/cockpit (Besucher auf /<slug>/ sehen dort die 2-Seiten-Zeigeversion).
+        // Auf studio.fastsite.ch hingegen ist /<slug>/cockpit (ohne -vollversion) die saubere Haupt-URL.
+        if (!isDirectEmbedHost && hostname !== 'studio.fastsite.ch' && isCockpitRoute && activeClientSlug === baseSlugFolder && fullVersionFolder && fullVersionFolder !== defaultSlugFolder) {
           const redirectUrl = new URL(`/${baseSlugFolder}-vollversion/cockpit${url.search}`, url.origin);
           const redirectHeaders = new Headers({
             'Location': redirectUrl.toString(),
@@ -1735,9 +1742,19 @@ async function handleRequestCore(context) {
           });
           return new Response(null, { status: 302, headers: redirectHeaders });
         }
+        if (hostname === 'studio.fastsite.ch' && isCockpitRoute && (activeClientSlug.endsWith('-vollversion') || activeClientSlug.endsWith('-vv'))) {
+          const cleanStudioCockpitUrl = new URL(`/${baseSlugFolder}/cockpit${url.search}`, url.origin);
+          const redirectHeaders = new Headers({
+            'Location': cleanStudioCockpitUrl.toString(),
+            'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0'
+          });
+          return new Response(null, { status: 302, headers: redirectHeaders });
+        }
 
         if (DIRECT_ONLY_FOLDERS.includes(activeClientSlug) || (isDirectEmbedHost && DUAL_EMBED_AND_PREVIEW_FOLDERS.includes(activeClientSlug))) {
           targetFolder = activeClientSlug;
+        } else if (hostname === 'studio.fastsite.ch' && activeClientSlug === baseSlugFolder && fullVersionFolder && fullVersionFolder !== defaultSlugFolder) {
+          targetFolder = fullVersionFolder;
         } else {
           targetFolder = VORSCHAU_SLUG_TO_FOLDER[activeClientSlug] || ((activeClientSlug.endsWith('-vollversion') || activeClientSlug.endsWith('-vv')) ? `preview-${baseSlugFolder}` : `preview-${activeClientSlug}`);
         }
