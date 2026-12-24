@@ -37,6 +37,7 @@ export async function onRequest(context) {
 
   const forwardHeaders = new Headers(context.request.headers);
   forwardHeaders.set("X-Forwarded-Host", url.hostname);
+  forwardHeaders.set("X-FastSite-Host", url.hostname);
   forwardHeaders.set("X-Forwarded-Proto", url.protocol.replace(":", ""));
 
   const reqInit = {
