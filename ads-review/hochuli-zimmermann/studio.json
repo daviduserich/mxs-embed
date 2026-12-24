@@ -617,6 +617,38 @@
       "height": 200,
       "label": "Porträt Stefan Hofmann (zu klein)",
       "mood": "200×200 px – für Meta Ads unbrauchbar, frisches Porträt nachliefern"
+    },
+    {
+      "filename": "kran-funkfernsteuerung-haende.jpg",
+      "path": "pool/kran-funkfernsteuerung-haende.jpg",
+      "width": 1247,
+      "height": 1663,
+      "label": "Kran-Funkfernsteuerung in Handwerker-Händen",
+      "mood": "Hauptbild Anzeige 7 (1247×1663 px, 3:4 Hochformat – stärkster Daumenstopper)"
+    },
+    {
+      "filename": "werkstatt-mafell-saege-team.jpg",
+      "path": "pool/werkstatt-mafell-saege-team.jpg",
+      "width": 1247,
+      "height": 1663,
+      "label": "Zwei Zimmerleute mit Mafell-Säge & Spänen in der Holzbau-Halle",
+      "mood": "Hauptbild Anzeige 8 (1247×1663 px, 3:4 Hochformat – Teamwork & Winter-Passung)"
+    },
+    {
+      "filename": "werkhof-hochuli-kran-flotte.jpg",
+      "path": "pool/werkhof-hochuli-kran-flotte.jpg",
+      "width": 1247,
+      "height": 1663,
+      "label": "Hochuli Anhängerkran mit Logo & Fahrzeugflotte auf dem Werkhof",
+      "mood": "Hauptbild Anzeige 9 (1247×1663 px, 3:4 Hochformat – Maschinenpark & Stolz)"
+    },
+    {
+      "filename": "werkhof-baumann-seitenstapler.jpg",
+      "path": "pool/werkhof-baumann-seitenstapler.jpg",
+      "width": 1247,
+      "height": 1663,
+      "label": "Gelber Baumann-Seitenstapler EXL 50 auf dem Werkhof",
+      "mood": "Reserve-Joker Welle 3/4 (1247×1663 px, starker Farbkontrast)"
     }
   ],
   "ads": [
@@ -928,6 +960,162 @@
         "300-CHF-Maschinen-Regel",
         "Regional statt Autobahn-Stau",
         "5 Sparten unter einem Dach",
+        "Ohne Lebenslauf reinschauen",
+        "Direkt zu Stefan Hofmann"
+      ]
+    },
+    {
+      "id": "ad-7-kran-funksteuerung",
+      "hook_label": "ANZEIGE 7 · KRAN-STEUERUNG (WELLE-3-ENTWURF)",
+      "title": "Eigener Kran per Funk statt schweres Schleppen",
+      "hero_style": "swiss-bau",
+      "image": "pool/kran-funkfernsteuerung-haende.jpg",
+      "formats": [
+        "4x5",
+        "1x1",
+        "9x16"
+      ],
+      "cta": "LEARN_MORE",
+      "cta_label": "Mehr dazu",
+      "slots": {
+        "show_logo": true,
+        "kicker_ribbon": "Eigener Kran statt Schleppen",
+        "job_title": "ZIMMERMANN / ZIMMERIN",
+        "job_badge": "(EFZ)",
+        "location_line": "Werkhof Schlossrued (AG) · Region Aarau / Sursee",
+        "fact_pills": [
+          "Eigener Anhängerkran",
+          "Keine Samstagsarbeit",
+          "80–100 % Pensum"
+        ],
+        "bg_pos_x": 50,
+        "bg_pos_y": 80,
+        "bg_veil_opacity": 22,
+        "bg_veil_tone": "light",
+        "band_opacity": 96
+      },
+      "primary_texts": [
+        "Schwere Balken buckeln war gestern – bei Hochuli fährst du mit eigenem Kran und Funksteuerung auf die Baustelle.\n\nIn Schlossrued packst du als Zimmermann / Zimmerin EFZ regionale Umbauten an: 42-Stunden-Woche, Freitag 16:30 Uhr Feierabend.",
+        "Wer einmal mit eigenem Kran und sauberem Material umgebaut hat, will auf keine Chaos-Baustelle mehr zurück.\n\nBei Hochuli im Suhrental arbeitest du alle 14 Tage an einem neuen Privatkunden-Projekt – als 100 %- oder 80 %-Stelle.",
+        "Kein Elementbau-Fliessband, kein Preisdumping bei der Sicherheit und keine Samstagsarbeit.\n\nBei uns stehen fünf Sparten unter einem Dach, eigene Maschinen bereit und ein Team, das am gleichen Strick zieht.",
+        "Gutes Gerät macht den Unterschied zwischen Krampf und Freude am Holzbau.\n\nSchau dir in 60 Sekunden unverbindlich an, wie Holzbau-Leiter Stefan Hofmann tickt – ganz ohne Lebenslauf.",
+        "Zimmermann / Zimmerin EFZ in Schlossrued: eigener Kran, 42h-Woche, kein Autobahn-Stau. Jetzt kurz reinschauen."
+      ],
+      "headlines": [
+        "Eigener Kran, starkes Holzbau-Team",
+        "Keine Samstagsarbeit · 80–100 %",
+        "Zimmermann / Zimmerin EFZ (Schlossrued)",
+        "Freitag 16:30 Uhr Feierabend",
+        "In 60 Sekunden unverbindlich prüfen"
+      ],
+      "descriptions": [
+        "Kran-Funksteuerung im Alltag",
+        "Regional statt Autobahn-Stau",
+        "5 Sparten unter einem Dach",
+        "Ohne Lebenslauf reinschauen",
+        "Direkt zu Stefan Hofmann"
+      ]
+    },
+    {
+      "id": "ad-8-mafell-teamwork",
+      "hook_label": "ANZEIGE 8 · TEAMWORK & MAFELL (WELLE-3-ENTWURF)",
+      "title": "Zu zweit anpacken in einer starken Holzbau-Halle",
+      "hero_style": "swiss-bau",
+      "image": "pool/werkstatt-mafell-saege-team.jpg",
+      "formats": [
+        "4x5",
+        "1x1",
+        "9x16"
+      ],
+      "cta": "LEARN_MORE",
+      "cta_label": "Mehr dazu",
+      "slots": {
+        "show_logo": true,
+        "kicker_ribbon": "Echtes Handwerk zu zweit im Holzbau",
+        "job_title": "ZIMMERMANN / ZIMMERIN",
+        "job_badge": "(EFZ)",
+        "location_line": "Werkhof Schlossrued (AG) · Region Aarau / Sursee",
+        "fact_pills": [
+          "Moderne Holzbau-Halle",
+          "Sicherheit vor Preis",
+          "Freitag 16:30 frei"
+        ],
+        "bg_pos_x": 50,
+        "bg_pos_y": 35,
+        "bg_veil_opacity": 22,
+        "bg_veil_tone": "light",
+        "band_opacity": 96
+      },
+      "primary_texts": [
+        "Wenn Späne fliegen, das Material stimmt und neben dir ein Kollege steht, auf den Verlass ist.\n\nBei Hochuli in Schlossrued arbeitest du selbständig zu zweit an regionalen Umbauten – ohne Grossbaustellen-Stress.",
+        "Bei uns wird niemand auf ungesicherten Baustellen verheizt, nur um im Preisdumping mitzuhalten.\n\nSaubere Arbeitssicherheit, gepflegte Mafell- und DeWalt-Maschinen und eine 42-Stunden-Woche sind bei Hochuli Standard.",
+        "Du willst Verantwortung übernehmen oder dich Richtung Vorarbeiter entwickeln?\n\nWir beteiligen uns an deiner Ausbildungszeit, legen nach jedem Projekt die Nachkalkulation offen und pflegen kurze Wege im Team.",
+        "Raus aus dem anonymen Grossbetrieb, rein in eine eingespielte Holzbau-Truppe im Aargau.\n\nPrüfe in 60 Sekunden ohne Lebenslauf, ob unsere Arbeitsweise und dein Alltag zusammenpassen.",
+        "Zimmermann / Zimmerin EFZ in Schlossrued: zu zweit am Holz, 80–100 %, keine Samstagsarbeit. Kurz reinschauen."
+      ],
+      "headlines": [
+        "Zu zweit anpacken statt Fliessband",
+        "Sicherheit vor Preis · 80–100 %",
+        "Zimmermann / Zimmerin EFZ (Schlossrued)",
+        "42h-Woche ohne Samstagsarbeit",
+        "Passt es? In 60 Sek. kurz prüfen"
+      ],
+      "descriptions": [
+        "Moderne Holzbau-Halle im AG",
+        "Offene Nachkalkulation",
+        "Weiterbildung mit Beteiligung",
+        "Ohne Lebenslauf kennenlernen",
+        "Direkt zu Stefan Hofmann"
+      ]
+    },
+    {
+      "id": "ad-9-hochuli-autokran",
+      "hook_label": "ANZEIGE 9 · HOCHULI AUTOKRAN (WELLE-3-ENTWURF)",
+      "title": "Eigener Autokran, saubere Flotte & fünf Sparten unter einem Dach",
+      "hero_style": "swiss-bau",
+      "image": "pool/werkhof-hochuli-kran-flotte.jpg",
+      "formats": [
+        "4x5",
+        "1x1",
+        "9x16"
+      ],
+      "cta": "LEARN_MORE",
+      "cta_label": "Mehr dazu",
+      "slots": {
+        "show_logo": true,
+        "kicker_ribbon": "Starke Ausrüstung im Holzbau",
+        "job_title": "ZIMMERMANN / ZIMMERIN",
+        "job_badge": "(EFZ)",
+        "location_line": "Werkhof Schlossrued (AG) · Region Aarau / Sursee",
+        "fact_pills": [
+          "Eigener Kran & Flotte",
+          "5 Sparten im Haus",
+          "42-Stunden-Woche"
+        ],
+        "bg_pos_x": 50,
+        "bg_pos_y": 44,
+        "bg_veil_opacity": 22,
+        "bg_veil_tone": "light",
+        "band_opacity": 96
+      },
+      "primary_texts": [
+        "Eigener Kran auf dem Werkhof, gepflegte Flotte und kurze Wege statt stundenlangem Autobahn-Stau.\n\nBei Hochuli in Schlossrued packst du regionale Holzbau-Projekte mit sauberer Planung an – Freitag um 16:30 Uhr ist Feierabend.",
+        "Kein Warten auf fremde Handwerker: Bei Hochuli sitzen Holzbau, Bedachung, Spenglerei, Sanitär und Planung unter einem Dach.\n\nMan kennt sich persönlich, spricht kurz ab und bringt Umbauten für Privatkunden sauber ins Ziel.",
+        "Gepflegte Fahrzeuge, eigene Maschinen und 300-CHF-Regel, falls mal etwas klemmt.\n\nDazu kommen 15 Tage Vaterschaftsurlaub, keine Samstagsarbeit und auf Wunsch ein 80 %-Pensum.",
+        "Gute Zimmerleute merken am ersten Blick auf den Werkhof, wie ein Betrieb geführt wird.\n\nSchau dir in 60 Sekunden das kurze Video von Zimmermann Patrick an und melde dich direkt bei Stefan Hofmann.",
+        "Zimmermann / Zimmerin EFZ in Schlossrued: eigener Kran, 5 Sparten im Haus, 80–100 %. Jetzt unverbindlich prüfen."
+      ],
+      "headlines": [
+        "Eigener Kran, 5 Sparten unter einem Dach",
+        "Freitag 16:30 Uhr Feierabend",
+        "Zimmermann / Zimmerin EFZ (Schlossrued)",
+        "Kurze Wege im Raum Aarau / Sursee",
+        "Jetzt in 60 Sek. unverbindlich prüfen"
+      ],
+      "descriptions": [
+        "Eigener Kran & saubere Flotte",
+        "Keine Samstagsarbeit",
+        "15 Tage Vaterschaftsurlaub",
         "Ohne Lebenslauf reinschauen",
         "Direkt zu Stefan Hofmann"
       ]
