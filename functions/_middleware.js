@@ -397,7 +397,7 @@ async function enforceWebPilotEdgeAuth(context, url, scope, siteSlug = '') {
         ? `<div class="acct">Angemeldet als: <strong>${safeEmail}</strong></div>`
         : '';
       const switchHref = escHtml(`/login?switch=1&next=${encodeURIComponent(`${url.pathname}${url.search}`)}`);
-      const html = `<!doctype html><html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kein Zugriff</title><style>body{font-family:system-ui,sans-serif;background:#0b0f17;color:#f1f5f9;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px}.card{max-width:480px;width:100%;background:#131a26;border:1px solid #263145;border-radius:8px;padding:28px}.acct{margin:14px 0 6px;padding:10px 12px;background:#0f172a;border:1px solid #263145;border-radius:8px;font-size:13px;color:#cbd5e1;word-break:break-all}.acct strong{color:#fff}.btn{display:inline-block;margin-top:16px;margin-right:10px;padding:10px 16px;border-radius:8px;background:#f97316;color:#fff;text-decoration:none;font-weight:600}.btn-sec{background:#1e293b;color:#cbd5e1}</style></head><body><div class="card"><h2>Kein Zugriff auf diesen Bereich</h2><p>Dein Konto ist angemeldet, besitzt aber keine Berechtigung für diese Website oder das Partner-Portal.</p>${emailBadge}<a class="btn" href="/partner/">Zum Dashboard</a><a class="btn btn-sec" href="${switchHref}">Konto wechseln</a></div></body></html>`;
+      const html = `<!doctype html><html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kein Zugriff</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2040%2040%27%20shape-rendering%3D%27geometricPrecision%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27fav-m5-fill%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%270%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%23111318%27%20stop-opacity%3D%270.22%27%2F%3E%3Cstop%20offset%3D%2750%25%27%20stop-color%3D%27%23111318%27%20stop-opacity%3D%270.06%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%23111318%27%20stop-opacity%3D%270%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27fav-m5-stroke%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%270%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%23111318%27%20stop-opacity%3D%270.95%27%2F%3E%3Cstop%20offset%3D%2755%25%27%20stop-color%3D%27%23111318%27%20stop-opacity%3D%270.45%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%23111318%27%20stop-opacity%3D%270.10%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%271%27%20y%3D%271%27%20width%3D%2738%27%20height%3D%2738%27%20rx%3D%278.5%27%20fill%3D%27%23FFFFFF%27%2F%3E%3Crect%20x%3D%271%27%20y%3D%271%27%20width%3D%2738%27%20height%3D%2738%27%20rx%3D%278.5%27%20fill%3D%27url%28%23fav-m5-fill%29%27%20stroke%3D%27url%28%23fav-m5-stroke%29%27%20stroke-width%3D%272.1%27%2F%3E%3Cg%20transform%3D%27translate%286.52%2C%207.04%29%20scale%280.72%29%27%3E%3Cpath%20d%3D%27M%203.8%202%20L%209.2%202%20Q%2011%202%2012.08%203.44%20L%2021.92%2016.56%20Q%2023%2018%2021.92%2019.44%20L%2012.08%2032.56%20Q%2011%2034%209.2%2034%20L%203.8%2034%20Q%202%2034%203.08%2032.56%20L%2012.92%2019.44%20Q%2014%2018%2012.92%2016.56%20L%203.08%203.44%20Q%202%202%203.8%202%20Z%27%20fill%3D%27%23111318%27%2F%3E%3Cpath%20d%3D%27M%2017.8%202%20L%2022.2%202%20Q%2024%202%2025.08%203.44%20L%2034.92%2016.56%20Q%2036%2018%2034.92%2019.44%20L%2025.08%2032.56%20Q%2024%2034%2022.2%2034%20L%2017.8%2034%20Q%2016%2034%2017.08%2032.56%20L%2026.92%2019.44%20Q%2028%2018%2026.92%2016.56%20L%2017.08%203.44%20Q%2016%202%2017.8%202%20Z%27%20fill%3D%27%23C81E1E%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style>body{font-family:system-ui,sans-serif;background:#0b0f17;color:#f1f5f9;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px}.card{max-width:480px;width:100%;background:#131a26;border:1px solid #263145;border-radius:8px;padding:28px}.acct{margin:14px 0 6px;padding:10px 12px;background:#0f172a;border:1px solid #263145;border-radius:8px;font-size:13px;color:#cbd5e1;word-break:break-all}.acct strong{color:#fff}.btn{display:inline-block;margin-top:16px;margin-right:10px;padding:10px 16px;border-radius:8px;background:#f97316;color:#fff;text-decoration:none;font-weight:600}.btn-sec{background:#1e293b;color:#cbd5e1}</style></head><body><div class="card"><h2>Kein Zugriff auf diesen Bereich</h2><p>Dein Konto ist angemeldet, besitzt aber keine Berechtigung für diese Website oder das Partner-Portal.</p>${emailBadge}<a class="btn" href="/partner/">Zum Dashboard</a><a class="btn btn-sec" href="${switchHref}">Konto wechseln</a></div></body></html>`;
       return new Response(html, {
         status: 403,
         headers: {
@@ -483,8 +483,23 @@ function finalizeStudioResponse(isStudioReqHost, res) {
   });
 }
 
+const FASTSITE_FAVICON_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' shape-rendering='geometricPrecision'><defs><linearGradient id='fav-m5-fill' x1='0' y1='0' x2='1' y2='0'><stop offset='0%' stop-color='#111318' stop-opacity='0.22'/><stop offset='50%' stop-color='#111318' stop-opacity='0.06'/><stop offset='100%' stop-color='#111318' stop-opacity='0'/></linearGradient><linearGradient id='fav-m5-stroke' x1='0' y1='0' x2='1' y2='0'><stop offset='0%' stop-color='#111318' stop-opacity='0.95'/><stop offset='55%' stop-color='#111318' stop-opacity='0.45'/><stop offset='100%' stop-color='#111318' stop-opacity='0.10'/></linearGradient></defs><rect x='1' y='1' width='38' height='38' rx='8.5' fill='#FFFFFF'/><rect x='1' y='1' width='38' height='38' rx='8.5' fill='url(#fav-m5-fill)' stroke='url(#fav-m5-stroke)' stroke-width='2.1'/><g transform='translate(6.52, 7.04) scale(0.72)'><path d='M 3.8 2 L 9.2 2 Q 11 2 12.08 3.44 L 21.92 16.56 Q 23 18 21.92 19.44 L 12.08 32.56 Q 11 34 9.2 34 L 3.8 34 Q 2 34 3.08 32.56 L 12.92 19.44 Q 14 18 12.92 16.56 L 3.08 3.44 Q 2 2 3.8 2 Z' fill='#111318'/><path d='M 17.8 2 L 22.2 2 Q 24 2 25.08 3.44 L 34.92 16.56 Q 36 18 34.92 19.44 L 25.08 32.56 Q 24 34 22.2 34 L 17.8 34 Q 16 34 17.08 32.56 L 26.92 19.44 Q 28 18 26.92 16.56 L 17.08 3.44 Q 16 2 17.8 2 Z' fill='#C81E1E'/></g></svg>";
+
+function serveFastSiteFavicon(context) {
+  return new Response(context.request.method === 'HEAD' ? null : FASTSITE_FAVICON_SVG, {
+    status: 200,
+    headers: {
+      'Content-Type': 'image/svg+xml; charset=utf-8',
+      'Cache-Control': 'public, max-age=86400'
+    }
+  });
+}
+
 function handleStudioEarlyPerimeter(context, reqUrl) {
   const reqPath = reqUrl.pathname.toLowerCase();
+  if (reqPath === '/favicon.ico' && (context.request.method === 'GET' || context.request.method === 'HEAD')) {
+    return serveFastSiteFavicon(context);
+  }
   if (reqPath === '/robots.txt') {
     return new Response(
       context.request.method === 'HEAD' ? null : 'User-agent: *\nDisallow: /\n',
@@ -1155,6 +1170,10 @@ async function handleRequestCore(context) {
     const normPath = decodedPath.replace(/\/{2,}/g, '/') || '/';
     const lowerPath = normPath.toLowerCase();
 
+    if (lowerPath === '/favicon.ico' && (context.request.method === 'GET' || context.request.method === 'HEAD')) {
+      return serveFastSiteFavicon(context);
+    }
+
     if (
       lowerPath === '/api' ||
       lowerPath.startsWith('/api/') ||
@@ -1635,6 +1654,9 @@ async function handleRequestCore(context) {
 
   // 3. Hostname: vorschau.magnet-xs.ch (Dynamisches & Rate-sicheres Mandanten-Routing)
   if (hostname.startsWith('vorschau.') || hostname === 'studio.fastsite.ch' || hostname.startsWith('embed.') || hostname.endsWith('.pages.dev')) {
+    if (hostname === 'vorschau.fastsite.ch' && url.pathname.toLowerCase() === '/favicon.ico' && (context.request.method === 'GET' || context.request.method === 'HEAD')) {
+      return serveFastSiteFavicon(context);
+    }
     if (url.pathname === '/' || url.pathname === '') {
       return Response.redirect(hostname.startsWith('vorschau.') ? 'https://fastsite.ch/' : 'https://magnet-xs.com', 302);
     }

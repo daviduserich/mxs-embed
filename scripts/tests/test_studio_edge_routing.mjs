@@ -173,6 +173,29 @@ try {
   assert.equal(r.status, 302);
   assert.equal(r.headers.get('location'), 'https://vorschau.fastsite.ch/autohauser-vollversion/cockpit');
 
+  // 11. FastSite /favicon.ico returns 200 SVG on studio/vorschau/fastsite.ch (HEAD empty)
+  r = await onRequest(makeCtx('https://studio.fastsite.ch/favicon.ico'));
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('content-type') || '', /image\/svg\+xml/);
+  assert.equal(r.headers.get('x-robots-tag'), 'noindex, nofollow');
+  assert.match(await r.text(), /^<svg/);
+
+  r = await onRequest(makeCtx('https://studio.fastsite.ch/favicon.ico', { method: 'HEAD' }));
+  assert.equal(r.status, 200);
+  assert.equal(await r.text(), '');
+
+  r = await onRequest(makeCtx('https://vorschau.fastsite.ch/favicon.ico'));
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('content-type') || '', /image\/svg\+xml/);
+
+  r = await onRequest(makeCtx('https://fastsite.ch/favicon.ico'));
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('content-type') || '', /image\/svg\+xml/);
+
+  // 403 HTML includes inline FastSite favicon
+  r = await onRequest(makeCtx('https://studio.fastsite.ch/autohauser/cockpit', { headers: { Cookie: 'wp_session=forbidden_aal2' } }));
+  assert.match(await r.text(), /<link rel="icon" type="image\/svg\+xml"/);
+
   console.log('TEST_STUDIO_EDGE_ROUTING_ALL_PASS');
 } finally {
   globalThis.fetch = origFetch;
