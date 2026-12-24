@@ -167,7 +167,7 @@ function acpGetActivePreviewUrl() {
   var cleanPage = targetFile.replace(/\.html$/, "");
   if (cleanPage === "index") cleanPage = "";
 
-  var matchedJob = job;
+  var matchedJob = (job && job.datei === targetFile) ? job : null;
   if (typeof ACP_STELLEN !== "undefined" && Array.isArray(ACP_STELLEN) && targetFile) {
     for (var si = 0; si < ACP_STELLEN.length; si++) {
       if (ACP_STELLEN[si] && ACP_STELLEN[si].datei === targetFile) {

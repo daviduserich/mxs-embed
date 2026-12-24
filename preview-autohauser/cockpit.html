@@ -10704,7 +10704,7 @@ function acpGetActivePreviewUrl() {
   var cleanPage = targetFile.replace(/\.html$/, "");
   if (cleanPage === "index") cleanPage = "";
 
-  var matchedJob = job;
+  var matchedJob = (job && job.datei === targetFile) ? job : null;
   if (typeof ACP_STELLEN !== "undefined" && Array.isArray(ACP_STELLEN) && targetFile) {
     for (var si = 0; si < ACP_STELLEN.length; si++) {
       if (ACP_STELLEN[si] && ACP_STELLEN[si].datei === targetFile) {
@@ -10837,7 +10837,7 @@ function acpFetchServerLog() {
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
 var ACP_COCKPIT_VERSION = "v4.4.24";
-var ACP_COCKPIT_BUILD = "2026-12-24 12:06";
+var ACP_COCKPIT_BUILD = "2026-12-24 12:07";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
