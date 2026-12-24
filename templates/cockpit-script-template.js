@@ -167,6 +167,25 @@ function acpGetActivePreviewUrl() {
   var cleanPage = targetFile.replace(/\.html$/, "");
   if (cleanPage === "index") cleanPage = "";
 
+  var matchedJob = job;
+  if (typeof ACP_STELLEN !== "undefined" && Array.isArray(ACP_STELLEN) && targetFile) {
+    for (var si = 0; si < ACP_STELLEN.length; si++) {
+      if (ACP_STELLEN[si] && ACP_STELLEN[si].datei === targetFile) {
+        matchedJob = ACP_STELLEN[si];
+        break;
+      }
+    }
+  }
+  if (matchedJob && (matchedJob.embedded_page_url || (matchedJob.is_live && matchedJob.live_url))) {
+    return matchedJob.embedded_page_url || matchedJob.live_url;
+  }
+  if (typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.host_jobs_url) {
+    var hj = String(ACP_CLIENT_PROFILE.host_jobs_url);
+    if (/^https?:\/\//i.test(hj) && hj.indexOf("vorschau.") === -1 && hj.indexOf("embed.magnet-xs.ch") === -1) {
+      return hj.replace(/\/+$/, "") + "/" + (cleanPage ? cleanPage : "");
+    }
+  }
+
   var isDirectHost = (window.location.hostname.indexOf("vorschau.") === 0);
   var url = "";
 

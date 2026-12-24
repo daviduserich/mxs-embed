@@ -11,5 +11,36 @@
   "website": "https://www.autohauser.ch/",
   "partner_id": "david",
   "design_mode": "evolution",
-  "industry": "Carrosserie & Fahrzeugtechnik"
+  "industry": "Carrosserie & Fahrzeugtechnik",
+  "host_jobs_url": "https://www.autohauser.ch/",
+  "live_embeds": {
+    "index.html": {
+      "url": "https://www.autohauser.ch/",
+      "label": "www.autohauser.ch"
+    },
+    "beschriftung.html": {
+      "url": "https://www.autohauser.ch/beschriftung",
+      "label": "www.autohauser.ch/beschriftung"
+    },
+    "classics.html": {
+      "url": "https://www.autohauser.ch/classics",
+      "label": "www.autohauser.ch/classics"
+    },
+    "schaden-kontakt.html": {
+      "url": "https://www.autohauser.ch/schaden-kontakt",
+      "label": "www.autohauser.ch/schaden-kontakt"
+    },
+    "ratgeber.html": {
+      "url": "https://www.autohauser.ch/ratgeber",
+      "label": "www.autohauser.ch/ratgeber"
+    },
+    "karriere.html": {
+      "url": "https://www.autohauser.ch/karriere",
+      "label": "www.autohauser.ch/karriere"
+    },
+    "team-unternehmen.html": {
+      "url": "https://www.autohauser.ch/team-unternehmen",
+      "label": "www.autohauser.ch/team-unternehmen"
+    }
+  }
 }
