@@ -5822,11 +5822,11 @@
           const isAct = job.is_active !== false;
           const baseSlug = String(job.slug || "mandant").replace(/^preview-/, "").replace(/-(?:vollversion|vv|v1|v2)$/, "");
           const tokenStr = job.access_token || (baseSlug.replace(/-/g, "") + "2026");
-          const v2Href = job.v2_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-v2/");
-          const vollHref = job.vollversion_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-vollversion/");
-          const cockpitHref = String(job.cockpit_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-vollversion/cockpit")).split("?")[0];
-          const cockpitLightHref = String(job.cockpit_light_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-vollversion/cockpit.html")).split("?")[0] + "?mode=light";
-          const auditPdfHref = job.audit_report_url || ("https://vorschau.fastsite.ch/reports/" + baseSlug + "-vorher-nachher-report.pdf");
+          const v2Href = wpNormalizeStudioOrigin(job.v2_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-v2/"));
+          const vollHref = wpNormalizeStudioOrigin(job.vollversion_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-vollversion/"));
+          const cockpitHref = wpNormalizeStudioOrigin(String(job.cockpit_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-vollversion/cockpit")).split("?")[0]);
+          const cockpitLightHref = wpNormalizeStudioOrigin(String(job.cockpit_light_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-vollversion/cockpit.html")).split("?")[0] + "?mode=light");
+          const auditPdfHref = wpNormalizeStudioOrigin(job.audit_report_url || ("https://vorschau.fastsite.ch/reports/" + baseSlug + "-vorher-nachher-report.pdf"));
           const origHref = job.source_url || v2Href;
 
           const rowCard = document.createElement("article");
@@ -6197,11 +6197,11 @@
 
           const baseSlug = String(job.slug || "mandant").replace(/^preview-/, "").replace(/-(?:vollversion|vv|v1|v2)$/, "");
           const tokenStr = job.access_token || (baseSlug.replace(/-/g, "") + "2026");
-          const v2Href = job.v2_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-v2/");
-          const vollHref = job.vollversion_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-vollversion/");
-          const cockpitHref = String(job.cockpit_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-vollversion/cockpit")).split("?")[0];
-          const cockpitLightHref = String(job.cockpit_light_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-vollversion/cockpit.html")).split("?")[0] + "?mode=light";
-          const auditPdfHref = job.audit_report_url || ("https://vorschau.fastsite.ch/reports/" + baseSlug + "-vorher-nachher-report.pdf");
+          const v2Href = wpNormalizeStudioOrigin(job.v2_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-v2/"));
+          const vollHref = wpNormalizeStudioOrigin(job.vollversion_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-vollversion/"));
+          const cockpitHref = wpNormalizeStudioOrigin(String(job.cockpit_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-vollversion/cockpit")).split("?")[0]);
+          const cockpitLightHref = wpNormalizeStudioOrigin(String(job.cockpit_light_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-vollversion/cockpit.html")).split("?")[0] + "?mode=light");
+          const auditPdfHref = wpNormalizeStudioOrigin(job.audit_report_url || ("https://vorschau.fastsite.ch/reports/" + baseSlug + "-vorher-nachher-report.pdf"));
           const origHref = job.source_url || v2Href;
 
           const actions = document.createElement("div");
@@ -7030,10 +7030,21 @@
         return b;
       }
 
+      function wpNormalizeStudioOrigin(rawUrl) {
+        var s = String(rawUrl || "");
+        if (!s) return s;
+        var curHost = String((window.location && window.location.hostname) || "").toLowerCase();
+        if (curHost === "studio.fastsite.ch" && s.indexOf("https://vorschau.fastsite.ch/") === 0) {
+          return window.location.origin + s.slice("https://vorschau.fastsite.ch".length);
+        }
+        return s;
+      }
+
       function wpBuildFssrEmbedSnippet(slug) {
         var cleanSlug = String(slug || "").trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
         var iframeId = "fssr-frame-" + cleanSlug;
-        var baseUrl = "https://vorschau.fastsite.ch/fssr/" + cleanSlug + "?embed=1";
+        var fsOrigin = (String((window.location && window.location.hostname) || "").toLowerCase() === "studio.fastsite.ch" || String((window.location && window.location.hostname) || "").toLowerCase() === "vorschau.fastsite.ch") ? window.location.origin : "https://vorschau.fastsite.ch";
+        var baseUrl = fsOrigin + "/fssr/" + cleanSlug + "?embed=1";
         return [
           '<!-- FastSite Solarrechner (FSSR) Stand-alone Embed -->',
           '<iframe id="' + iframeId + '" src="' + baseUrl + '" title="Solarrechner" style="width:100%;min-height:760px;border:0;display:block;overflow:hidden;" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>',
@@ -7051,7 +7062,7 @@
           '    if (srcUrl.toString() !== frame.src) frame.src = srcUrl.toString();',
           '  } catch (_) {}',
           '  window.addEventListener("message", function (e) {',
-          "    if (e.origin !== 'https://vorschau.fastsite.ch' || !e.data || e.data.type !== 'fastsite:fssr:resize') return;",
+          "    if (e.origin !== '" + fsOrigin + "' || !e.data || e.data.type !== 'fastsite:fssr:resize') return;",
           '    var h = Number(e.data.height);',
           '    if (Number.isFinite(h) && h >= 400 && h <= 4500) {',
           '      frame.style.height = Math.ceil(h) + "px";',
@@ -7740,12 +7751,12 @@
         var linksGrid = document.createElement("div");
         linksGrid.className = "wp-focus-links-grid";
 
-        var rawV2 = job.v2_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-v2/");
-        var rawVoll = job.vollversion_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-vollversion/");
-        var rawCockpit = String(job.cockpit_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-vollversion/cockpit")).split("?")[0];
-        var baseLightSafe = wpSafeExternalUrl(String(job.cockpit_light_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-vollversion/cockpit.html")).split("?")[0]);
+        var rawV2 = wpNormalizeStudioOrigin(job.v2_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-v2/"));
+        var rawVoll = wpNormalizeStudioOrigin(job.vollversion_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-vollversion/"));
+        var rawCockpit = wpNormalizeStudioOrigin(String(job.cockpit_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-vollversion/cockpit")).split("?")[0]);
+        var baseLightSafe = wpSafeExternalUrl(wpNormalizeStudioOrigin(String(job.cockpit_light_url || ("https://vorschau.fastsite.ch/" + baseSlug + "-vollversion/cockpit.html")).split("?")[0]));
         var rawCockpitLight = baseLightSafe === "about:blank" ? "about:blank" : (baseLightSafe + "?mode=light");
-        var rawPdf = job.audit_report_url || ("https://vorschau.fastsite.ch/reports/" + baseSlug + "-vorher-nachher-report.pdf");
+        var rawPdf = wpNormalizeStudioOrigin(job.audit_report_url || ("https://vorschau.fastsite.ch/reports/" + baseSlug + "-vorher-nachher-report.pdf"));
         var rawOrig = String(job.source_url || "").trim();
 
         var linkSpecs = [
@@ -11159,6 +11170,7 @@
       var SEC_ALLOWED_PASSKEY_HOSTS = {
         "fastsite.ch": true,
         "vorschau.fastsite.ch": true,
+        "studio.fastsite.ch": true,
         "magnet-xs.ch": true,
         "vorschau.magnet-xs.ch": true,
         "embed.magnet-xs.ch": true

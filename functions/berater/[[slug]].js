@@ -28,14 +28,14 @@ function safeJsonForScript(obj) {
 
 export function buildBeraterCspHeader(allowedEmbedOrigins = []) {
   const validOrigins = sanitizeOriginList(allowedEmbedOrigins);
-  const frameAncestors = ["'self'", 'https://vorschau.fastsite.ch', 'https://fastsite.ch', ...validOrigins];
+  const frameAncestors = ["'self'", 'https://vorschau.fastsite.ch', 'https://studio.fastsite.ch', 'https://fastsite.ch', ...validOrigins];
   const uniqueAncestors = Array.from(new Set(frameAncestors)).join(' ');
   return [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: https://vorschau.fastsite.ch",
-    "connect-src 'self' https://vorschau.fastsite.ch",
+    "img-src 'self' data: https://vorschau.fastsite.ch https://studio.fastsite.ch",
+    "connect-src 'self' https://vorschau.fastsite.ch https://studio.fastsite.ch",
     "font-src 'self' data:",
     "media-src 'self' blob:",
     `frame-ancestors ${uniqueAncestors}`,

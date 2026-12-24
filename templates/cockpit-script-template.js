@@ -122,7 +122,7 @@ function acpSwitchSiteVariant(targetVariant) {
   if (wantV2 === info.isV2) return;
   var search = window.location.search || "";
   var host = window.location.hostname || "";
-  if (host.indexOf("vorschau.") !== -1) {
+  if (acpIsFastSiteAppHost(host)) {
     var targetSlug = wantV2 ? (info.baseSlug + "-v2") : (info.baseSlug + "-vollversion");
     window.location.href = "/" + targetSlug + "/cockpit" + search;
   } else {
@@ -150,11 +150,16 @@ function acpSetSimulatorDevice(mode) {
 }
 
 
+function acpIsFastSiteAppHost(h) {
+  var host = String(h !== undefined ? h : ((typeof window !== "undefined" && window.location && window.location.hostname) || "")).toLowerCase();
+  return host.indexOf("vorschau.") === 0 || host === "studio.fastsite.ch";
+}
+
 function acpGetActivePreviewUrl() {
   var iframe = document.getElementById("acp-widget-viewport");
   var profileSlug = (typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.slug) ? ACP_CLIENT_PROFILE.slug : "";
   var clientSlug = acpResolveActiveClientSlug() || profileSlug;
-  var cleanClient = (window.location.hostname.indexOf("vorschau.") === 0) ? acpGetVorschauClientSlug(clientSlug) : clientSlug.replace("preview-", "");
+  var cleanClient = acpIsFastSiteAppHost() ? acpGetVorschauClientSlug(clientSlug) : clientSlug.replace("preview-", "");
 
   var targetFile = "index.html";
   var job = (typeof getActiveJob === "function") ? getActiveJob() : null;
@@ -181,12 +186,16 @@ function acpGetActivePreviewUrl() {
   }
   if (typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.host_jobs_url) {
     var hj = String(ACP_CLIENT_PROFILE.host_jobs_url);
-    if (/^https?:\/\//i.test(hj) && hj.indexOf("vorschau.") === -1 && hj.indexOf("embed.magnet-xs.ch") === -1) {
-      return hj.replace(/\/+$/, "") + "/" + (cleanPage ? cleanPage : "");
+    if (/^https?:\/\//i.test(hj)) {
+      var hjHost = "";
+      try { hjHost = new URL(hj).hostname.toLowerCase(); } catch (eHj) {}
+      if (hjHost && hjHost.indexOf("vorschau.") !== 0 && hjHost !== "studio.fastsite.ch" && hjHost !== "embed.magnet-xs.ch") {
+        return hj.replace(/\/+$/, "") + "/" + (cleanPage ? cleanPage : "");
+      }
     }
   }
 
-  var isDirectHost = (window.location.hostname.indexOf("vorschau.") === 0);
+  var isDirectHost = acpIsFastSiteAppHost();
   var url = "";
 
   if (isDirectHost) {
@@ -1670,10 +1679,10 @@ function acpUpdateStageForJob(job) {
   var stagePill = document.getElementById("acp-stage-client-pill");
   var profileSlug = (typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.slug) ? ACP_CLIENT_PROFILE.slug : "";
   var subfolder = job.folder || profileSlug || ((job.firma && job.firma.indexOf("Zurbuchen") !== -1) ? "zurbuchen" : "hiltbrand");
-  var cleanClient = (window.location.hostname.indexOf("vorschau.") === 0) ? acpGetVorschauClientSlug(subfolder) : (profileSlug.replace("preview-", "") || subfolder.replace("preview-", ""));
+  var cleanClient = acpIsFastSiteAppHost() ? acpGetVorschauClientSlug(subfolder) : (profileSlug.replace("preview-", "") || subfolder.replace("preview-", ""));
   var edgePreviewUrl = job.edge_url || ("https://embed.magnet-xs.ch/" + subfolder + "/" + job.datei);
 
-  var isDirectHost = (window.location.hostname.indexOf("vorschau.") === 0);
+  var isDirectHost = acpIsFastSiteAppHost();
   var cleanPage = (job.datei || "index.html").replace(/\.html$/, "");
   if (cleanPage === "index") cleanPage = "";
 
@@ -1841,7 +1850,7 @@ function acpSwitchJob(jobId, forceReload) {
         targetSrc = job.datei + "?embed=true";
       } else {
         var base = edgePreviewUrl;
-        if (window.location.hostname.indexOf("vorschau.") !== -1) {
+        if (acpIsFastSiteAppHost()) {
           var cleanClient = acpGetVorschauClientSlug(subfolder);
           var cleanPage = job.datei.replace(/\.html$/, "");
           base = window.location.origin + "/" + cleanClient + "/" + cleanPage;
@@ -2158,7 +2167,7 @@ function acpResolvePartnerStudioUrl() {
     var host = String(window.location.hostname || "").toLowerCase();
     var proto = String(window.location.protocol || "").toLowerCase();
     if ((proto === "https:" || proto === "http:") &&
-        (host === "vorschau.fastsite.ch" || host === "fastsite.ch" || host.slice(-14) === ".pages.dev")) {
+        (host === "vorschau.fastsite.ch" || host === "studio.fastsite.ch" || host === "fastsite.ch" || host.slice(-14) === ".pages.dev")) {
       return window.location.origin + "/partner/";
     }
   }
@@ -15842,7 +15851,7 @@ function wpResolveTargetCockpitUrl(targetSlug, allSites) {
   var isLight = (typeof acpIsLightMode === "function") ? acpIsLightMode() : false;
   var lightQuery = isLight ? "?mode=light" : "";
   var host = (window.location && window.location.hostname) ? window.location.hostname.toLowerCase() : "";
-  if (host.indexOf("vorschau.") !== -1) {
+  if (acpIsFastSiteAppHost(host)) {
     if (s === "preview-hiltbrand") {
       return "/preview-hiltbrand/cockpit" + lightQuery;
     }

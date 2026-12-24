@@ -1,4 +1,4 @@
-const ALLOWED_ORIGIN_RE = /^https:\/\/(?:(?:[a-z0-9-]+\.)?(?:magnet-xs\.ch|magnet-xs\.com|pages\.dev|acp-authentic-content-pilot\.com)|(?:vorschau\.)?fastsite\.ch)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
+const ALLOWED_ORIGIN_RE = /^https:\/\/(?:(?:[a-z0-9-]+\.)?(?:magnet-xs\.ch|magnet-xs\.com|pages\.dev|acp-authentic-content-pilot\.com)|(?:(?:vorschau|studio)\.)?fastsite\.ch)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
 
 function applyCorsHeaders(headers, reqOrigin) {
   if (reqOrigin && ALLOWED_ORIGIN_RE.test(reqOrigin)) {

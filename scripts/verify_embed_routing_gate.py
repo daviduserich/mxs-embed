@@ -580,6 +580,19 @@ def run_routing_audit(
             f"[SANDBOX-GIT-TRACKED-BLOCKER] Lokale QA-Sandbox-Dateien duerfen nie in Git getrackt sein: {tracked_sandbox_files[:5]}"
         )
 
+    # Studio-Subdomain-Gate (studio.fastsite.ch)
+    if "reqHost === 'studio.fastsite.ch'" not in mw_text:
+        errors.append("[STUDIO-GATE] Exakter studio.fastsite.ch Perimeter fehlt in functions/_middleware.js!")
+    if "finalizeStudioResponse" not in mw_text or "X-Robots-Tag', 'noindex, nofollow'" not in mw_text:
+        errors.append("[STUDIO-GATE] Zentrales finalizeStudio / X-Robots-Tag fehlt in functions/_middleware.js!")
+    if "Disallow: /" not in mw_text:
+        errors.append("[STUDIO-GATE] robots.txt Disallow: / fuer studio.fastsite.ch fehlt in functions/_middleware.js!")
+    catchall_path = REPO_ROOT / "functions" / "api" / "[[catchall]].js"
+    if catchall_path.is_file():
+        ca_txt = catchall_path.read_text(encoding="utf-8")
+        if "vorschau|studio" not in ca_txt:
+            errors.append("[STUDIO-GATE] studio.fastsite.ch fehlt in CORS-Regex von functions/api/[[catchall]].js!")
+
     if not quiet:
         if errors:
             print("=" * 72, file=sys.stderr)
@@ -673,8 +686,8 @@ def run_selftest() -> bool:
 
     # Test 8: Guard-First in onRequest() (fruehes return vor enforceAdsReviewGuard)
     early_ret_mw = mw_text.replace(
-        "export async function onRequest(context) {\n  const adsGuardResponse = await enforceAdsReviewGuard(context);",
-        "export async function onRequest(context) {\n  return handleRequestCore(context);\n  const adsGuardResponse = await enforceAdsReviewGuard(context);",
+        "export async function onRequest(context) {",
+        "export async function onRequest(context) {\n  return handleRequestCore(context);",
         1,
     )
     errs_8 = run_routing_audit(middleware_override=early_ret_mw, quiet=True)

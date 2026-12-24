@@ -25,13 +25,13 @@ function safeJsonForScript(obj) {
 
 export function buildFssrCspHeader(allowedEmbedOrigins = []) {
   const validOrigins = sanitizeEmbedOrigins(allowedEmbedOrigins);
-  const frameAncestors = ["'self'", 'https://vorschau.fastsite.ch', ...validOrigins].join(' ');
+  const frameAncestors = ["'self'", 'https://vorschau.fastsite.ch', 'https://studio.fastsite.ch', ...validOrigins].join(' ');
   return [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: https://wmts.geo.admin.ch https://wmts0.geo.admin.ch https://wmts1.geo.admin.ch https://wmts2.geo.admin.ch https://wmts3.geo.admin.ch https://wmts4.geo.admin.ch https://api3.geo.admin.ch",
-    "connect-src 'self' https://api3.geo.admin.ch https://vorschau.fastsite.ch",
+    "connect-src 'self' https://api3.geo.admin.ch https://vorschau.fastsite.ch https://studio.fastsite.ch",
     "font-src 'self' data:",
     `frame-ancestors ${frameAncestors}`,
     'upgrade-insecure-requests'

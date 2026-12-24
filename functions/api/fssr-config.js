@@ -1,7 +1,7 @@
 const SUPABASE_RPC_TIMEOUT_MS = 4000;
 export const FSSR_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,79}$/;
 export const FSSR_EMBED_ORIGIN_RE = /^https:\/\/[a-z0-9.-]+(?::\d{1,5})?$/;
-const DEFAULT_ALLOWED_ORIGIN_RE = /^https:\/\/(?:(?:[a-z0-9-]+\.)?(?:magnet-xs\.ch|magnet-xs\.com|pages\.dev|acp-authentic-content-pilot\.com)|(?:vorschau\.)?fastsite\.ch)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
+const DEFAULT_ALLOWED_ORIGIN_RE = /^https:\/\/(?:(?:[a-z0-9-]+\.)?(?:magnet-xs\.ch|magnet-xs\.com|pages\.dev|acp-authentic-content-pilot\.com)|(?:(?:vorschau|studio)\.)?fastsite\.ch)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
 
 export const FSSR_DEMO_PRESET = {
   slug: 'fssr-demo',

@@ -806,6 +806,7 @@
       var ALLOWED_PASSKEY_HOSTS = {
         "fastsite.ch": true,
         "vorschau.fastsite.ch": true,
+        "studio.fastsite.ch": true,
         "magnet-xs.ch": true,
         "vorschau.magnet-xs.ch": true,
         "embed.magnet-xs.ch": true
@@ -1624,7 +1625,7 @@
         var list = Array.isArray(rpIds) ? rpIds : [];
         for (var i = 0; i < list.length; i++) {
           var rp = String(list[i] || "").trim().toLowerCase();
-          var targetUrl = PASSKEY_LOGIN_URL_BY_RP[rp];
+          var targetUrl = (rp === "fastsite.ch" && String(window.location.hostname || "").toLowerCase() === "studio.fastsite.ch") ? "https://studio.fastsite.ch/login/" : PASSKEY_LOGIN_URL_BY_RP[rp];
           if (!targetUrl) continue;
           var a = document.createElement("a");
           a.className = "btn btn-passkey rp-host-link";

@@ -11,6 +11,7 @@ export const ALLOWED_SLUGS = Object.freeze({
 export const BASE_ALLOWED_ORIGINS = Object.freeze([
   'https://fastsite.ch',
   'https://vorschau.fastsite.ch',
+  'https://studio.fastsite.ch',
   'https://vorschau.magnet-xs.ch'
 ]);
 
@@ -70,7 +71,7 @@ export function sanitizePhotoUrl(rawUrl) {
   const s = String(rawUrl || '').trim();
   if (!s || s.startsWith('//')) return null;
   if (s.startsWith('/')) return s;
-  if (s.startsWith('https://vorschau.fastsite.ch/')) return s;
+  if (s.startsWith('https://vorschau.fastsite.ch/') || s.startsWith('https://studio.fastsite.ch/')) return s;
   return null;
 }
 

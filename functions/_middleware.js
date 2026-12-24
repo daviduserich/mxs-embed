@@ -458,6 +458,52 @@ async function maybeAttachMetaGateCookie(context, response) {
   });
 }
 
+function finalizeStudioResponse(isStudioReqHost, res) {
+  if (!isStudioReqHost || !res) return res;
+  const h = new Headers(res.headers);
+  h.set('X-Robots-Tag', 'noindex, nofollow');
+  h.delete('Link');
+  const ct = (h.get('content-type') || '').toLowerCase();
+  if (ct.includes('text/html') || [301, 302, 307, 308].includes(res.status)) {
+    h.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    h.set('CDN-Cache-Control', 'no-store');
+    h.delete('ETag');
+  }
+  return new Response(res.body, {
+    status: res.status,
+    statusText: res.statusText,
+    headers: h
+  });
+}
+
+function handleStudioEarlyPerimeter(context, reqUrl) {
+  const reqPath = reqUrl.pathname.toLowerCase();
+  if (reqPath === '/robots.txt') {
+    return new Response(
+      context.request.method === 'HEAD' ? null : 'User-agent: *\nDisallow: /\n',
+      { status: 200, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }
+    );
+  }
+  if (reqPath === '/' || reqPath === '') {
+    return new Response(null, {
+      status: 302,
+      headers: { 'Location': 'https://studio.fastsite.ch/login/' }
+    });
+  }
+  if (
+    reqPath === '/ads-review' || reqPath.startsWith('/ads-review/') ||
+    reqPath === '/webpilot' || reqPath.startsWith('/webpilot/') ||
+    reqPath === '/mxs-talent' || reqPath.startsWith('/mxs-talent/') ||
+    reqPath === '/partner-jobs' || reqPath.startsWith('/partner-jobs/')
+  ) {
+    return new Response(
+      context.request.method === 'HEAD' ? null : 'Not Found',
+      { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }
+    );
+  }
+  return null;
+}
+
 async function enforceAdsReviewGuard(context) {
   try {
     const url = new URL(context.request.url);
@@ -660,13 +706,18 @@ async function enforceAdsReviewGuard(context) {
 }
 
 export async function onRequest(context) {
-  const adsGuardResponse = await enforceAdsReviewGuard(context);
+  const reqUrl = new URL(context.request.url);
+  const reqHost = reqUrl.hostname.toLowerCase();
+  const isStudioReqHost = reqHost === 'studio.fastsite.ch';
+  const earlyStudio = isStudioReqHost ? handleStudioEarlyPerimeter(context, reqUrl) : null;
+  const adsGuardResponse = earlyStudio || (await enforceAdsReviewGuard(context));
   if (adsGuardResponse) {
-    return applyEnterpriseSecurityHeaders(withAdsSecurityHeaders(adsGuardResponse));
+    const wrapped = earlyStudio ? adsGuardResponse : withAdsSecurityHeaders(adsGuardResponse);
+    return finalizeStudioResponse(isStudioReqHost, applyEnterpriseSecurityHeaders(wrapped));
   }
   const rawResponse = await handleRequestCore(context);
   const gatedResponse = await maybeAttachMetaGateCookie(context, rawResponse);
-  return applyEnterpriseSecurityHeaders(gatedResponse);
+  return finalizeStudioResponse(isStudioReqHost, applyEnterpriseSecurityHeaders(gatedResponse));
 }
 
 const UNSERE_STELLEN_ROUTES = {
@@ -1560,16 +1611,23 @@ async function handleRequestCore(context) {
       if (hashEntryEarly) {
         return serveTenant404(context, hashEntryEarly.folder, url, `/${lowerRootSeg}/`);
       }
-      const edgeSite = (rootSegment === 'webpilot')
+      let edgeSite = (rootSegment === 'webpilot')
         ? (url.searchParams.get('site') || url.searchParams.get('client') || 'webpilot').trim()
         : rootSegment;
+      if (rootSegment !== 'webpilot' && !(hostname.startsWith('embed.') || hostname.endsWith('.pages.dev'))) {
+        const fullFolderEarly = VORSCHAU_SLUG_TO_FOLDER[`${lowerRootSeg}-vollversion`];
+        const defFolderEarly = VORSCHAU_SLUG_TO_FOLDER[lowerRootSeg];
+        if (fullFolderEarly && fullFolderEarly !== defFolderEarly) {
+          edgeSite = fullFolderEarly;
+        }
+      }
       const denyCockpit = await enforceWebPilotEdgeAuth(context, url, 'cockpit', edgeSite);
       if (denyCockpit) return denyCockpit;
     }
   }
 
   // 3. Hostname: vorschau.magnet-xs.ch (Dynamisches & Rate-sicheres Mandanten-Routing)
-  if (hostname.startsWith('vorschau.') || hostname.startsWith('embed.') || hostname.endsWith('.pages.dev')) {
+  if (hostname.startsWith('vorschau.') || hostname === 'studio.fastsite.ch' || hostname.startsWith('embed.') || hostname.endsWith('.pages.dev')) {
     if (url.pathname === '/' || url.pathname === '') {
       return Response.redirect(hostname.startsWith('vorschau.') ? 'https://fastsite.ch/' : 'https://magnet-xs.com', 302);
     }
@@ -1696,6 +1754,25 @@ async function handleRequestCore(context) {
             const denyProtected = await enforceWebPilotEdgeAuth(context, url, 'cockpit', targetFolder);
             if (denyProtected) return denyProtected;
           }
+        }
+      }
+
+      if (hostname === 'studio.fastsite.ch') {
+        if (
+          BLOCKED_PREVIEW_META_FILES.has(lastSeg) ||
+          lastSeg.endsWith('.json') ||
+          lowerRest === '/sitemap.xml' ||
+          lowerRest === '/llms.txt' ||
+          lowerRest === '/robots.txt'
+        ) {
+          return new Response(context.request.method === 'HEAD' ? null : 'Not Found', {
+            status: 404,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+          });
+        }
+        if (!isCockpitRoute) {
+          const denyStudioAsset = await enforceWebPilotEdgeAuth(context, url, 'cockpit', targetFolder);
+          if (denyStudioAsset) return denyStudioAsset;
         }
       }
 

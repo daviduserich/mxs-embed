@@ -6,7 +6,7 @@ const CH_LON_MIN = 5.9;
 const CH_LON_MAX = 10.6;
 const CH_LAT_MIN = 45.8;
 const CH_LAT_MAX = 47.9;
-const ALLOWED_ORIGIN_RE = /^https:\/\/(?:(?:[a-z0-9-]+\.)?(?:magnet-xs\.ch|magnet-xs\.com|pages\.dev|acp-authentic-content-pilot\.com)|(?:vorschau\.)?fastsite\.ch)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
+const ALLOWED_ORIGIN_RE = /^https:\/\/(?:(?:[a-z0-9-]+\.)?(?:magnet-xs\.ch|magnet-xs\.com|pages\.dev|acp-authentic-content-pilot\.com)|(?:(?:vorschau|studio)\.)?fastsite\.ch)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
 
 function applyCors(headers, reqOrigin) {
   if (reqOrigin && ALLOWED_ORIGIN_RE.test(reqOrigin)) {
