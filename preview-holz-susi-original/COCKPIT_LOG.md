@@ -42,3 +42,5 @@
 - `2026-12-26 07:06:39` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (77.9 ms).
 - `2026-12-26 07:06:42` · **⚡ Sektion aktualisiert:** `[susi-at-work]` in `index.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-holz-susi-original] update [susi-at-work] in index.html at 2026-12-26 07:06:39 [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-26 07:08:08` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (77.3 ms).
+- `2026-12-26 07:08:14` · **🖼️ Foto hochgeladen:** `balkon-sanierung-vorher.png` (2473.8 KB) | Bereit für 1-Klick-Tausch | 🚀 Commit `feat(assets): [preview-holz-susi-original] upload image balkon-sanierung-vorher.png (2473.8 KB) [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-26 07:08:21` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (98.8 ms).
