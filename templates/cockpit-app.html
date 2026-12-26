@@ -2796,11 +2796,42 @@ a.badge-live:hover {
   display: none !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 12px !important;
+  flex-wrap: wrap !important;
+  gap: 8px 10px !important;
+  padding: 10px 14px !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
   color: #f59e0b !important;
   font-weight: 600 !important;
   font-size: 13px !important;
   z-index: 10 !important;
+}
+#acp-upload-status-text {
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.acp-upload-cancel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  padding: 4px 10px;
+  min-height: 28px;
+  margin-left: auto;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.acp-upload-cancel-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.28);
 }
 .acp-upload-status.is-active {
   display: flex !important;
@@ -9332,28 +9363,29 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           </div>
         </div>
 
-        <div class="acp-upload-zone" id="acp-upload-zone" onclick="document.getElementById('acp-image-file-input').click()" style="margin-top:16px;">
-          <input type="file" id="acp-image-file-input" accept="image/jpeg,image/png,image/webp,image/svg+xml,image/gif" style="display:none;" onchange="acpHandleFileInput(event)">
+        <div class="acp-upload-zone" id="acp-upload-zone" onclick="acpTriggerImageFilePicker(event)" style="margin-top:16px;">
+          <input type="file" id="acp-image-file-input" accept="image/jpeg,image/png,image/webp,image/svg+xml,image/gif" multiple style="display:none;" onchange="acpHandleFileInput(event)">
           <div class="acp-upload-box">
             <div class="acp-upload-icon" style="color:#ffa858; display:inline-flex; align-items:center;">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             </div>
             <div class="acp-upload-content">
               <div class="acp-upload-title">
-                <strong>Foto hierher ziehen</strong> oder <span class="acp-upload-browse">durchsuchen</span>
-                <span class="acp-upload-badge">JPG, PNG, WebP bis 15 MB</span>
+                <strong>Fotos hierher ziehen</strong> oder <span class="acp-upload-browse">durchsuchen</span>
+                <span class="acp-upload-badge">JPG, PNG, WebP · bis 15 MB/Foto · Mehrfachauswahl</span>
               </div>
               <div class="acp-upload-desc">
-                <em>Lade hier gezielt Fotos, Logos und Porträts für deine Webseite hoch. Alle Bilder werden automatisch optimiert und blitzschnell ausgeliefert.</em>
+                <em>Lade hier ein oder mehrere Fotos, Logos und Porträts gleichzeitig für deine Webseite hoch. Alle Bilder werden automatisch optimiert und blitzschnell ausgeliefert.</em>
               </div>
               <div class="acp-upload-local-hint">
-                <em>Alternativ: Foto einfach direkt in deinen Ordner <code>__SYNC_FOLDER_NAME__\images\</code> ablegen.</em>
+                <em>Alternativ: Fotos einfach direkt in deinen Ordner <code>__SYNC_FOLDER_NAME__\images\</code> ablegen.</em>
               </div>
             </div>
           </div>
           <div id="acp-upload-status" class="acp-upload-status">
             <div class="acp-upload-spinner"></div>
-            <span id="acp-upload-status-text">Foto wird hochgeladen &amp; bereitgestellt...</span>
+            <span id="acp-upload-status-text">Fotos werden hochgeladen &amp; bereitgestellt...</span>
+            <button type="button" id="acp-upload-cancel-btn" class="acp-upload-cancel-btn" onclick="acpAbortImageUpload(event)">Abbrechen</button>
           </div>
         </div>
 

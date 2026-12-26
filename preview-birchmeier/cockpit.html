@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Birchmeier-Hohler GmbH · FastSite Studio · v4.4.26</title>
+<title>Birchmeier-Hohler GmbH · FastSite Studio · v4.4.27</title>
 <meta name="description" content="Birchmeier-Hohler GmbH · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="Birchmeier-Hohler GmbH · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -2796,11 +2796,42 @@ a.badge-live:hover {
   display: none !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 12px !important;
+  flex-wrap: wrap !important;
+  gap: 8px 10px !important;
+  padding: 10px 14px !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
   color: #f59e0b !important;
   font-weight: 600 !important;
   font-size: 13px !important;
   z-index: 10 !important;
+}
+#acp-upload-status-text {
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.acp-upload-cancel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  padding: 4px 10px;
+  min-height: 28px;
+  margin-left: auto;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.acp-upload-cancel-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.28);
 }
 .acp-upload-status.is-active {
   display: flex !important;
@@ -8464,7 +8495,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.26">v4.4.26</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.27">v4.4.27</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -9332,28 +9363,29 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           </div>
         </div>
 
-        <div class="acp-upload-zone" id="acp-upload-zone" onclick="document.getElementById('acp-image-file-input').click()" style="margin-top:16px;">
-          <input type="file" id="acp-image-file-input" accept="image/jpeg,image/png,image/webp,image/svg+xml,image/gif" style="display:none;" onchange="acpHandleFileInput(event)">
+        <div class="acp-upload-zone" id="acp-upload-zone" onclick="acpTriggerImageFilePicker(event)" style="margin-top:16px;">
+          <input type="file" id="acp-image-file-input" accept="image/jpeg,image/png,image/webp,image/svg+xml,image/gif" multiple style="display:none;" onchange="acpHandleFileInput(event)">
           <div class="acp-upload-box">
             <div class="acp-upload-icon" style="color:#ffa858; display:inline-flex; align-items:center;">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             </div>
             <div class="acp-upload-content">
               <div class="acp-upload-title">
-                <strong>Foto hierher ziehen</strong> oder <span class="acp-upload-browse">durchsuchen</span>
-                <span class="acp-upload-badge">JPG, PNG, WebP bis 15 MB</span>
+                <strong>Fotos hierher ziehen</strong> oder <span class="acp-upload-browse">durchsuchen</span>
+                <span class="acp-upload-badge">JPG, PNG, WebP · bis 15 MB/Foto · Mehrfachauswahl</span>
               </div>
               <div class="acp-upload-desc">
-                <em>Lade hier gezielt Fotos, Logos und Porträts für deine Webseite hoch. Alle Bilder werden automatisch optimiert und blitzschnell ausgeliefert.</em>
+                <em>Lade hier ein oder mehrere Fotos, Logos und Porträts gleichzeitig für deine Webseite hoch. Alle Bilder werden automatisch optimiert und blitzschnell ausgeliefert.</em>
               </div>
               <div class="acp-upload-local-hint">
-                <em>Alternativ: Foto einfach direkt in deinen Ordner <code>birchmeier-web\images\</code> ablegen.</em>
+                <em>Alternativ: Fotos einfach direkt in deinen Ordner <code>birchmeier-web\images\</code> ablegen.</em>
               </div>
             </div>
           </div>
           <div id="acp-upload-status" class="acp-upload-status">
             <div class="acp-upload-spinner"></div>
-            <span id="acp-upload-status-text">Foto wird hochgeladen &amp; bereitgestellt...</span>
+            <span id="acp-upload-status-text">Fotos werden hochgeladen &amp; bereitgestellt...</span>
+            <button type="button" id="acp-upload-cancel-btn" class="acp-upload-cancel-btn" onclick="acpAbortImageUpload(event)">Abbrechen</button>
           </div>
         </div>
 
@@ -10847,8 +10879,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.4.26";
-var ACP_COCKPIT_BUILD = "2026-12-24 15:49";
+var ACP_COCKPIT_VERSION = "v4.4.27";
+var ACP_COCKPIT_BUILD = "2026-12-26 10:51";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -10905,6 +10937,9 @@ var acpCurrentImageFilter = 'alle';
 var acpCurrentJobFilter = 'alle';
 var acpCurrentImageSort = 'newest';
 var acpJustUploadedRelPath = '';
+var acpJustUploadedRelPaths = {};
+var acpImageUploadAbortController = null;
+var acpImageUploadSeq = 0;
 var acpLocalBlobPreviews = {}; // Map: rel_path / filename -> blob: URL (0ms Sofort-Preview aus Browser-RAM)
 var acpCurrentMediaTab = "images";
 var acpMediaPdfs = [];
@@ -13234,6 +13269,9 @@ function acpCloseImagesModal() {
   var statusBox = document.getElementById("acp-upload-status");
   if (statusBox) statusBox.classList.remove("is-active");
   acpCloseVideoPreview();
+  if (acpImageUploadInFlight) {
+    acpAbortImageUpload();
+  }
   if (acpMediaUploadInFlight || acpActiveVideoUid) {
     acpAbortVideoUpload(true);
   }
@@ -13419,7 +13457,7 @@ function acpRenderImagesGrid() {
     var escFile = acpEscapeHtml(img.filename || '');
     var escDims = acpEscapeHtml(img.dimensions || '');
     var escSize = acpEscapeHtml(img.size_kb || 0);
-    var isNewlyUploaded = acpJustUploadedRelPath && (img.rel_path === acpJustUploadedRelPath || img.filename === acpJustUploadedRelPath);
+    var isNewlyUploaded = !!((acpJustUploadedRelPaths && (acpJustUploadedRelPaths[img.rel_path] || acpJustUploadedRelPaths[img.filename])) || (acpJustUploadedRelPath && (img.rel_path === acpJustUploadedRelPath || img.filename === acpJustUploadedRelPath)));
     var cardClasses = 'acp-image-card' + (isNewlyUploaded ? ' is-just-uploaded' : '');
     var newBadge = isNewlyUploaded ? '<div class="acp-card-new-badge">NEU HOCHGELADEN</div>' : '';
     var dateMeta = img.mtime_str ? ' · ' + acpEscapeHtml(img.mtime_str) : '';
@@ -13509,13 +13547,72 @@ function acpRefreshImages(highlightRelPath, showToast) {
   }
 }
 
+function acpTriggerImageFilePicker(event) {
+  if (acpIsLightMode()) return;
+  if (event && event.target && event.target.closest && event.target.closest("#acp-upload-status")) {
+    return;
+  }
+  if (acpImageUploadInFlight) {
+    acpShowToast("Es läuft bereits ein Foto-Upload. Bitte kurz warten.");
+    return;
+  }
+  var input = document.getElementById("acp-image-file-input");
+  if (input) input.click();
+}
+
+function acpAbortImageUpload(event) {
+  if (event && event.stopPropagation) event.stopPropagation();
+  acpImageUploadSeq++;
+  if (acpImageUploadAbortController) {
+    try { acpImageUploadAbortController.abort(); } catch (_) {}
+  }
+}
+
+function acpRevokeBlobUrls(urls) {
+  if (!Array.isArray(urls) || !(window.URL && window.URL.revokeObjectURL)) return;
+  for (var i = 0; i < urls.length; i++) {
+    if (urls[i]) {
+      try { URL.revokeObjectURL(urls[i]); } catch (_) {}
+    }
+  }
+}
+
+function acpBuildImageUploadBatches(validFiles, maxFilesPerBatch, maxBytesPerBatch) {
+  var opts = window.__ACP_IMAGE_BATCH_OPTS || {};
+  var maxFiles = (typeof maxFilesPerBatch === "number" && maxFilesPerBatch > 0)
+    ? maxFilesPerBatch
+    : (typeof opts.maxFiles === "number" && opts.maxFiles > 0 ? opts.maxFiles : 10);
+  var maxBytes = (typeof maxBytesPerBatch === "number" && maxBytesPerBatch > 0)
+    ? maxBytesPerBatch
+    : (typeof opts.maxBytes === "number" && opts.maxBytes > 0 ? opts.maxBytes : 16 * 1024 * 1024);
+
+  var batches = [];
+  var current = [];
+  var currentBytes = 0;
+  for (var i = 0; i < validFiles.length; i++) {
+    var f = validFiles[i];
+    var fSize = f && typeof f.size === "number" ? f.size : 0;
+    if (current.length > 0 && (current.length >= maxFiles || (currentBytes + fSize) > maxBytes)) {
+      batches.push(current);
+      current = [];
+      currentBytes = 0;
+    }
+    current.push(f);
+    currentBytes += fSize;
+  }
+  if (current.length > 0) {
+    batches.push(current);
+  }
+  return batches;
+}
+
 function acpHandleFileInput(event) {
   if (!event || !event.target || !event.target.files) return;
-  var file = event.target.files[0];
-  if (file) {
-    acpUploadImageFile(file);
-  }
+  var files = Array.prototype.slice.call(event.target.files);
   event.target.value = "";
+  if (files.length > 0) {
+    acpUploadImageFiles(files);
+  }
 }
 
 function acpInitUploadDropzone() {
@@ -13541,122 +13638,299 @@ function acpInitUploadDropzone() {
   zone.addEventListener("drop", function(e) {
     var dt = e.dataTransfer;
     if (dt && dt.files && dt.files.length > 0) {
-      acpUploadImageFile(dt.files[0]);
+      var files = Array.prototype.slice.call(dt.files);
+      acpUploadImageFiles(files);
     }
   }, false);
 }
 
 function acpUploadImageFile(file) {
-  if (!file) return;
+  return acpUploadImageFiles(file ? [file] : []);
+}
+
+function acpUploadImageFiles(fileList) {
+  if (acpIsLightMode()) return;
+  var files = fileList ? Array.prototype.slice.call(fileList) : [];
+  if (files.length === 0) return;
+
   if (acpImageUploadInFlight) {
     acpShowToast("Es läuft bereits ein Foto-Upload. Bitte kurz warten.");
     return;
   }
 
   if (window.location.protocol === "file:") {
-    acpShowToast(" Im lokalen Dateimodus: Bitte lege Fotos direkt in deinen Ordner <code>images/</code> ab.");
+    acpShowToast("Im lokalen Dateimodus: Bitte lege Fotos direkt in deinen Ordner <code>images/</code> ab.");
+    return;
+  }
+
+  var MAX_TOTAL_SELECT = 30;
+  if (files.length > MAX_TOTAL_SELECT) {
+    acpShowToast("Maximal " + MAX_TOTAL_SELECT + " Fotos pro Durchgang möglich. Bitte wähle eine kleinere Gruppe.");
     return;
   }
 
   var validExts = [".jpg", ".jpeg", ".png", ".webp", ".svg", ".gif"];
-  var fileName = file.name.toLowerCase();
-  var isValidExt = validExts.some(function(ext) { return fileName.endsWith(ext); });
-  if (!isValidExt) {
-    acpShowToast("Dateiformat wird nicht unterstützt. Erlaubt sind JPG, PNG, WebP, SVG, GIF.");
+  var validFiles = [];
+  var clientRejected = [];
+
+  for (var i = 0; i < files.length; i++) {
+    var f = files[i];
+    if (!f || !f.name) continue;
+    var fNameLower = f.name.toLowerCase();
+    var extMatch = validExts.some(function(ext) { return fNameLower.endsWith(ext); });
+    if (!extMatch) {
+      clientRejected.push({ original_name: f.name, error: "Dateiformat nicht unterstützt (erlaubt: JPG, PNG, WebP, SVG, GIF)." });
+      continue;
+    }
+    var isSvg = fNameLower.endsWith(".svg");
+    var maxBytesForFile = isSvg ? (1 * 1024 * 1024) : (15 * 1024 * 1024);
+    if (f.size === 0) {
+      clientRejected.push({ original_name: f.name, error: "Datei ist leer (0 Bytes)." });
+      continue;
+    }
+    if (f.size > maxBytesForFile) {
+      clientRejected.push({ original_name: f.name, error: isSvg ? "SVG grösser als 1 MB." : "Foto grösser als 15 MB." });
+      continue;
+    }
+    validFiles.push(f);
+  }
+
+  if (validFiles.length === 0) {
+    var rejMsg = clientRejected.length === 1
+      ? ("<code>" + acpEscapeHtml(clientRejected[0].original_name) + "</code>: " + acpEscapeHtml(clientRejected[0].error))
+      : (clientRejected.length + " Dateien übersprungen (Format, 0 Bytes oder Dateigrösse ungültig).");
+    acpShowToast("Upload abgelehnt: " + rejMsg, 5000);
     return;
   }
 
-  if (file.size > 15 * 1024 * 1024) {
-    acpShowToast("Das Foto ist grösser als 15 MB. Bitte wähle eine kleinere Datei.");
+  var clientSlug = acpResolveActiveClientSlug();
+  if (!clientSlug) {
+    acpShowToast("Mandanten-Kennung ungültig – Upload blockiert.");
     return;
   }
 
   var statusBox = document.getElementById("acp-upload-status");
   var statusText = document.getElementById("acp-upload-status-text");
   if (statusBox) statusBox.classList.add("is-active");
-  if (statusText) statusText.textContent = "Foto '" + file.name + "' wird hochgeladen & bereitgestellt...";
 
-  // 0ms Sofort-Vorschau: Erstelle lokalen Blob-URL direkt aus dem File-Objekt im Browser-RAM
-  var localBlobUrl = "";
-  try {
-    if (window.URL && window.URL.createObjectURL) {
-      localBlobUrl = URL.createObjectURL(file);
-      acpLocalBlobPreviews[file.name] = localBlobUrl;
-      acpLocalBlobPreviews["images/" + file.name] = localBlobUrl;
-      var safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      acpLocalBlobPreviews[safeName] = localBlobUrl;
-      acpLocalBlobPreviews["images/" + safeName] = localBlobUrl;
-    }
-  } catch (blobErr) {
-    console.warn("Konnte Blob-Preview nicht erstellen:", blobErr);
+  // Offenes bilder.json-Fetch abbrechen, damit keine veraltete Antwort ACP_BILDER ueberschreibt
+  acpImagesReqGen++;
+  if (acpImagesAbortCtrl) {
+    try { acpImagesAbortCtrl.abort(); } catch (_) {}
   }
 
-  var clientSlug = acpResolveActiveClientSlug();
-  if (!clientSlug) { if (statusBox) statusBox.classList.remove("is-active"); acpShowToast("Mandanten-Kennung ungültig – Upload blockiert."); return; }
-
-  var fd = new FormData();
-  fd.append("file", file);
-  fd.append("client", clientSlug);
+  var batches = acpBuildImageUploadBatches(validFiles);
+  var mySeq = ++acpImageUploadSeq; // Genau EINMAL vor der Paket-Schleife setzen!
+  var allUploaded = [];
+  var allRejected = clientRejected.slice();
+  var totalUploadedKb = 0;
+  var startedBatches = 0;
+  var aborted = false;
 
   acpImageUploadInFlight = true;
-  fetch("/api/publish-career/upload-image", {
-    method: "POST",
-    body: fd
-  })
-    .then(function(res) {
-      return res.json().then(function(json) {
-        if (!res.ok) throw new Error(json.error || ("HTTP " + res.status));
-        return json;
-      });
-    })
-    .then(function(data) {
-      if (statusBox) statusBox.classList.remove("is-active");
-      if (data.ok) {
-        if (localBlobUrl) {
-          if (data.rel_path) acpLocalBlobPreviews[data.rel_path] = localBlobUrl;
-          if (data.filename) acpLocalBlobPreviews[data.filename] = localBlobUrl;
+
+  function runBatch(batchIdx) {
+    if (mySeq !== acpImageUploadSeq) {
+      aborted = true;
+      return Promise.resolve();
+    }
+    if (batchIdx >= batches.length) {
+      return Promise.resolve();
+    }
+
+    var batch = batches[batchIdx];
+    var uploadedSoFar = allUploaded.length;
+    if (statusText) {
+      if (batches.length === 1 && batch.length === 1) {
+        statusText.textContent = "Foto '" + batch[0].name + "' wird hochgeladen & bereitgestellt...";
+      } else if (batches.length === 1) {
+        statusText.textContent = batch.length + " Fotos werden hochgeladen & bereitgestellt...";
+      } else {
+        statusText.textContent = "Paket " + (batchIdx + 1) + " von " + batches.length +
+          " (" + uploadedSoFar + " von " + validFiles.length + " Fotos) wird hochgeladen & bereitgestellt...";
+      }
+    }
+
+    // Lokale Blob-URLs strikt pro Paket (kein globaler file.name Pre-Pop!)
+    var batchBlobUrls = [];
+    for (var b = 0; b < batch.length; b++) {
+      var bUrl = "";
+      try {
+        if (window.URL && window.URL.createObjectURL) {
+          bUrl = URL.createObjectURL(batch[b]);
+        }
+      } catch (_) {
+        bUrl = "";
+      }
+      batchBlobUrls.push(bUrl);
+    }
+
+    var fd = new FormData();
+    for (var j = 0; j < batch.length; j++) {
+      fd.append("files", batch[j]);
+    }
+    fd.append("client", clientSlug);
+
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    acpImageUploadAbortController = ctrl;
+    startedBatches++;
+
+    var fetchOpts = { method: "POST", body: fd };
+    if (ctrl) fetchOpts.signal = ctrl.signal;
+
+    return fetch("/api/publish-career/upload-image", fetchOpts)
+      .then(function(res) {
+        return res.json().then(function(json) {
+          if (!res.ok) {
+            var errObj = new Error((json && json.error) || ("HTTP " + res.status));
+            errObj.rejected = (json && Array.isArray(json.rejected)) ? json.rejected : [];
+            throw errObj;
+          }
+          return json;
+        });
+      })
+      .then(function(data) {
+        if (mySeq !== acpImageUploadSeq) {
+          acpRevokeBlobUrls(batchBlobUrls);
+          aborted = true;
+          return;
+        }
+        if (!data || !data.ok) {
+          acpRevokeBlobUrls(batchBlobUrls);
+          throw new Error((data && data.error) || "Upload fehlgeschlagen");
+        }
+
+        var usedIndices = {};
+        var upList = Array.isArray(data.uploaded) && data.uploaded.length > 0
+          ? data.uploaded
+          : (data.filename ? [{ filename: data.filename, rel_path: data.rel_path, size_kb: data.size_kb, client_index: 0 }] : []);
+
+        for (var u = 0; u < upList.length; u++) {
+          var item = upList[u];
+          var cIdx = (typeof item.client_index === "number") ? item.client_index : -1;
+          if (cIdx >= 0 && batchBlobUrls[cIdx]) {
+            if (item.rel_path) acpLocalBlobPreviews[item.rel_path] = batchBlobUrls[cIdx];
+            if (item.filename) acpLocalBlobPreviews[item.filename] = batchBlobUrls[cIdx];
+            usedIndices[cIdx] = true;
+          }
+          if (item.rel_path) {
+            acpJustUploadedRelPaths[item.rel_path] = true;
+          }
+          if (item.filename) {
+            acpJustUploadedRelPaths[item.filename] = true;
+          }
+          allUploaded.push(item);
+          totalUploadedKb += (typeof item.size_kb === "number" ? item.size_kb : 0);
+        }
+
+        // Alle nicht verwendeten Blob-URLs (z. B. abgelehnte Dateien) sofort freigeben
+        for (var rIdx = 0; rIdx < batchBlobUrls.length; rIdx++) {
+          if (!usedIndices[rIdx] && batchBlobUrls[rIdx]) {
+            try { URL.revokeObjectURL(batchBlobUrls[rIdx]); } catch (_) {}
+          }
+        }
+
+        if (Array.isArray(data.rejected) && data.rejected.length > 0) {
+          for (var rj = 0; rj < data.rejected.length; rj++) {
+            allRejected.push(data.rejected[rj]);
+          }
+        }
+
+        if (upList.length > 0 && upList[0].rel_path) {
+          acpJustUploadedRelPath = upList[0].rel_path;
         }
         if (Array.isArray(data.bilder) && data.bilder.length > 0) {
           ACP_BILDER = data.bilder;
         }
-        acpJustUploadedRelPath = data.rel_path;
+
         acpCurrentImageSort = "newest";
         var sortEl = document.getElementById("acp-images-sort");
         if (sortEl) sortEl.value = "newest";
-
         acpRenderImagesGrid();
 
-        // Automatisch nach oben scrollen, damit das neue Bild sofort im Blickfeld ist
         var modal = document.getElementById("acp-images-modal");
         if (modal) {
           var modalBody = modal.querySelector(".acp-modal-body");
           if (modalBody) modalBody.scrollTop = 0;
         }
 
-        acpShowToast("Foto <code>" + data.filename + "</code> (" + data.size_kb + " KB) erfolgreich im Bilder-Pool bereitgestellt!");
+        return runBatch(batchIdx + 1);
+      })
+      .catch(function(err) {
+        acpRevokeBlobUrls(batchBlobUrls);
+        if (err && err.name === "AbortError") {
+          aborted = true;
+          return;
+        }
+        if (mySeq !== acpImageUploadSeq) {
+          aborted = true;
+          return;
+        }
+        if (err && Array.isArray(err.rejected) && err.rejected.length > 0 && batches.length > 1) {
+          for (var ej = 0; ej < err.rejected.length; ej++) {
+            allRejected.push(err.rejected[ej]);
+          }
+          return runBatch(batchIdx + 1);
+        }
+        throw err;
+      });
+  }
+
+  return runBatch(0)
+    .then(function() {
+      if (aborted || mySeq !== acpImageUploadSeq) {
+        if (startedBatches > 0) {
+          var abortMsg = allUploaded.length > 0
+            ? ("Upload abgebrochen. " + allUploaded.length + " Foto(s) wurden bereits gespeichert; ein laufendes Paket wird serverseitig ggf. noch fertiggestellt.")
+            : "Upload abgebrochen. Ein bereits gesendetes Paket wird serverseitig ggf. noch fertiggestellt.";
+          acpShowToast(abortMsg, 5000);
+          if (acpImagesModalOpen) acpRefreshImages(null, false);
+        }
+        return;
+      }
+
+      var roundedKb = Math.round(totalUploadedKb * 10) / 10;
+      var skipSuffix = "";
+      if (allRejected.length > 0) {
+        var firstRejName = acpEscapeHtml((allRejected[0] && (allRejected[0].original_name || allRejected[0].filename)) || "Datei");
+        var firstRejErr = acpEscapeHtml((allRejected[0] && allRejected[0].error) || "ungültig");
+        skipSuffix = allRejected.length === 1
+          ? (" (1 Datei übersprungen: <code>" + firstRejName + "</code> – " + firstRejErr + ")")
+          : (" (" + allRejected.length + " Dateien übersprungen, u. a. <code>" + firstRejName + "</code>)");
+      }
+
+      if (allUploaded.length === 1) {
+        acpShowToast("Foto <code>" + acpEscapeHtml(allUploaded[0].filename) + "</code> (" + acpEscapeHtml(allUploaded[0].size_kb) + " KB) erfolgreich im Bilder-Pool bereitgestellt!" + skipSuffix, allRejected.length > 0 ? 5500 : 3500);
+      } else if (allUploaded.length > 1) {
+        acpShowToast(allUploaded.length + " Fotos (" + roundedKb + " KB) erfolgreich im Bilder-Pool bereitgestellt!" + skipSuffix, allRejected.length > 0 ? 5500 : 4000);
       } else {
-        throw new Error(data.error || "Upload fehlgeschlagen");
+        acpShowToast("Keine gültigen Fotos hochgeladen." + skipSuffix, 5000);
       }
     })
     .catch(function(err) {
-      if (statusBox) statusBox.classList.remove("is-active");
       console.error("Upload-Fehler:", err);
-      acpShowToast("Upload fehlgeschlagen: " + err.message);
-      acpReportClientEvent("error", "Foto-Upload im Cockpit fehlgeschlagen", err.message);
+      var safeErr = acpEscapeHtml((err && err.message) || "Unbekannter Fehler");
+      acpShowToast("Upload fehlgeschlagen: " + safeErr, 5000);
+      acpReportClientEvent("error", "Foto-Upload im Cockpit fehlgeschlagen", (err && err.message) || "unknown");
     })
     .finally(function() {
       acpImageUploadInFlight = false;
+      acpImageUploadAbortController = null;
+      if (statusBox) statusBox.classList.remove("is-active");
+      var fileInput = document.getElementById("acp-image-file-input");
+      if (fileInput) fileInput.value = "";
     });
 }
 
 function acpDeleteImage(relPath, filename, isUsed) {
+  var safeName = acpEscapeHtml(filename);
   if (isUsed) {
-    acpShowToast("Das Foto <code>" + filename + "</code> wird aktuell in einer Stelle verwendet und kann nicht gelöscht werden. Tausche es zuerst aus.");
+    acpShowToast("Das Foto <code>" + safeName + "</code> wird aktuell in einer Stelle verwendet und kann nicht gelöscht werden. Tausche es zuerst aus.");
     return;
   }
 
   if (window.location.protocol === "file:") {
-    acpShowToast(" Im lokalen Dateimodus: Bitte lösche die Datei direkt aus deinem Ordner <code>images/</code>.");
+    acpShowToast("Im lokalen Dateimodus: Bitte lösche die Datei direkt aus deinem Ordner <code>images/</code>.");
     return;
   }
 
@@ -13693,10 +13967,18 @@ function acpDeleteImage(relPath, filename, isUsed) {
         if (acpJustUploadedRelPath === relPath) {
           acpJustUploadedRelPath = null;
         }
+        if (acpJustUploadedRelPaths) {
+          delete acpJustUploadedRelPaths[relPath];
+          delete acpJustUploadedRelPaths[filename];
+        }
+        var oldBlob = acpLocalBlobPreviews[relPath] || acpLocalBlobPreviews[filename];
+        if (oldBlob && window.URL && window.URL.revokeObjectURL && String(oldBlob).indexOf("blob:") === 0) {
+          try { URL.revokeObjectURL(oldBlob); } catch (_) {}
+        }
         delete acpLocalBlobPreviews[relPath];
         delete acpLocalBlobPreviews[filename];
         acpRenderImagesGrid();
-        acpShowToast("Foto <code>" + filename + "</code> erfolgreich gelöscht.");
+        acpShowToast("Foto <code>" + safeName + "</code> erfolgreich gelöscht.");
       } else {
         throw new Error(data.error || "Löschen fehlgeschlagen");
       }
@@ -13704,11 +13986,10 @@ function acpDeleteImage(relPath, filename, isUsed) {
     .catch(function(err) {
       if (statusBox) statusBox.classList.remove("is-active");
       console.error("Lösch-Fehler:", err);
-      acpShowToast("Löschen fehlgeschlagen: " + err.message);
-      acpReportClientEvent("error", "Foto-Löschen im Cockpit fehlgeschlagen", err.message);
+      acpShowToast("Löschen fehlgeschlagen: " + acpEscapeHtml((err && err.message) || "Unbekannter Fehler"));
+      acpReportClientEvent("error", "Foto-Löschen im Cockpit fehlgeschlagen", (err && err.message) || "unknown");
     });
 }
-
 
 // -------------------------------------------------------
 // [2b] 3-TYPEN-MEDIATHEK: PDF-DOKUMENTE & STREAM-VIDEOS
@@ -13744,6 +14025,11 @@ function acpSwitchMediaTab(tab) {
   if (acpMediaPickerContext) {
     var allowedTab = acpMediaPickerContext.type === "pdf" ? "pdfs" : "images";
     if (nextTab !== allowedTab) return;
+  }
+  if (acpCurrentMediaTab === "images" && nextTab !== "images") {
+    if (acpImageUploadInFlight) {
+      acpAbortImageUpload();
+    }
   }
   if (acpCurrentMediaTab === "videos" && nextTab !== "videos") {
     if (acpMediaUploadInFlight || acpActiveVideoUid) {
