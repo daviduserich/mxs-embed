@@ -1195,6 +1195,30 @@
       .wp-stoerer-line2 { font-size: 0.94rem; }
       .wp-stoerer-line3 { font-size: 0.76rem; }
     }
+  
+/* #UI-26 Tablet 820x1180 Guard */
+@media (min-width: 641px) and (max-width: 1023px) {
+  html, body { overflow-x: clip; }
+  .header-inner { gap: 12px !important; }
+  .brand-logo { min-width: 0; max-width: 60%; }
+  .brand-tagline { display: none !important; }
+  .btn-header-cta { padding: 8px 14px !important; font-size: 0.85rem !important; white-space: nowrap; }
+  .main-nav:not(.open) { display: none !important; }
+  .mobile-menu-btn { display: inline-flex !important; }
+  .main-nav.open {
+    display: flex !important;
+    flex-direction: column;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    padding: 16px 24px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    z-index: 90;
+  }
+}
+
   </style>
 </head>
 <body>

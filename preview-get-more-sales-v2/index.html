@@ -2450,6 +2450,16 @@
       .wp-stoerer-line2 { font-size: 0.94rem; }
       .wp-stoerer-line3 { font-size: 0.76rem; }
     }
+  
+/* #UI-26 Tablet 820x1180 Guard */
+@media (min-width: 641px) and (max-width: 960px) {
+  .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .grid-3 > *, .pillar-card, .content-card, .preview-module-card, .pillar-body { min-width: 0; }
+  .card-badge-row { flex-wrap: wrap !important; gap: 6px 8px; }
+  .btn-cta, #susiCalcCta, #jomaCalcCta { max-width: 100% !important; white-space: normal !important; text-align: center; box-sizing: border-box; }
+  .calc-layout, .calc-grid, .calc-shell, .calc-split, .susi-calc-grid, .joma-calc-grid, .grid-2 { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
   </style>
 </head>
 <body>

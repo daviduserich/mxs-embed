@@ -1920,6 +1920,16 @@
     .wp-lb-thumb:hover,.wp-lb-thumb.active{opacity:1;border-color:#ffffff;}
     .wp-lb-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
     @media (max-width:640px){#wpLightboxOverlay{padding:12px;gap:10px;}.wp-lb-stage{position:relative;gap:0;}#wpLbImg{width:94vw;max-height:calc(100% - 32px);}.wp-lb-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:40px;height:40px;min-width:40px;}.wp-lb-prev{left:4px;}.wp-lb-next{right:4px;}}
+  
+/* #UI-26 Tablet 820x1180 Guard */
+@media (min-width: 641px) and (max-width: 960px) {
+  .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .grid-3 > *, .pillar-card, .content-card, .preview-module-card, .pillar-body { min-width: 0; }
+  .card-badge-row { flex-wrap: wrap !important; gap: 6px 8px; }
+  .btn-cta, #susiCalcCta, #jomaCalcCta { max-width: 100% !important; white-space: normal !important; text-align: center; box-sizing: border-box; }
+  .calc-layout, .calc-grid, .calc-shell, .calc-split, .susi-calc-grid, .joma-calc-grid, .grid-2 { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
   </style>
   <script id="wp-lightbox-js">
     (function(){

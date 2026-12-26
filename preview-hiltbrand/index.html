@@ -1689,6 +1689,21 @@
       .wp-stoerer-line2 { font-size: 0.94rem; }
       .wp-stoerer-line3 { font-size: 0.76rem; }
     }
+  
+/* #UI-26 Tablet 820x1180 Guard */
+@media (min-width: 641px) and (max-width: 960px) {
+  .stories-wrap { margin-left: 0 !important; margin-right: 0 !important; width: 100% !important; }
+  .stories-scroll {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    overflow-x: visible !important;
+    padding: 0 !important;
+    gap: 16px !important;
+  }
+  .story-card { flex: none !important; min-width: 0 !important; max-width: none !important; width: 100% !important; }
+  .story-card:nth-child(n+3) { display: none !important; }
+}
+
   </style>
 </head>
 <body>
