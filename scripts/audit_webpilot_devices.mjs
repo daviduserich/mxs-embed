@@ -30,6 +30,8 @@ const { chromium } = require('playwright-core');
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
+const TABLET_ZONE = { name: 'tablet_820x1180', width: 820, height: 1180, label: 'Zone 1.5 Tablet (820×1180)' };
+const ENABLE_TABLET_ZONE = process.argv.includes('--tablet');
 
 const CHROMIUM_PATHS = [
   '/home/brainuser/.cache/ms-playwright/chromium-1217/chrome-linux64/chrome',
@@ -584,7 +586,7 @@ async function auditPageZone(page, relPage, zone, screenshotDir, options = {}) {
   const sourceVisualDna = options.sourceVisualDna !== undefined ? options.sourceVisualDna : loadSourceVisualDnaForPage(relPage);
   const mergedOptions = { ...options, sourceVisualDna };
 
-  if (screenshotDir && !mergedOptions.activeScopeSelector && (zone.width === 375 || zone.width === 1440)) {
+  if (screenshotDir && !mergedOptions.activeScopeSelector && (zone.width === 375 || zone.width === 820 || zone.width === 1440)) {
     fs.mkdirSync(screenshotDir, { recursive: true });
     const slug = relPage.replace(/\//g, '_').replace('.html', '') + '_' + zone.name + '.png';
     await page.screenshot({ path: path.join(screenshotDir, slug), fullPage: false });
@@ -1100,8 +1102,9 @@ async function main() {
     }
     await page.goto(`${baseUrl}/${relPage}`, { waitUntil: 'networkidle' });
 
-    // 1. Standard 3-Zone Audit
-    for (const zone of SYSTEM_EYES_ZONES) {
+    // 1. Standard 3-Zone Audit (+ optional Tablet 820x1180 via --tablet, #UI-26)
+    const activeZones = ENABLE_TABLET_ZONE ? [SYSTEM_EYES_ZONES[0], TABLET_ZONE, SYSTEM_EYES_ZONES[1], SYSTEM_EYES_ZONES[2]] : SYSTEM_EYES_ZONES;
+    for (const zone of activeZones) {
       const f = await auditPageZone(page, relPage, zone, screenshotDir);
       allFindings.push(...f);
       totalViewsAudited++;
