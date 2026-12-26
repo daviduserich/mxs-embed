@@ -36,3 +36,5 @@
 - `2026-12-21 18:47:44` · **⚡ Sektion aktualisiert:** `[referenzen]` in `index.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-holz-susi-original] update [referenzen] in index.html at 2026-12-21 18:47:40 [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-26 07:03:56` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (145.6 ms).
 - `2026-12-26 07:04:02` · **🖼️ Foto hochgeladen:** `holz-susi-am-arbeiten.png` (1237.8 KB) | Bereit für 1-Klick-Tausch | 🚀 Commit `feat(assets): [preview-holz-susi-original] upload image holz-susi-am-arbeiten.png (1237.8 KB) [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-26 07:05:59` · **🗑️ Bild gelöscht:** `holz-susi-am-arbeiten.png` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-holz-susi-original] delete unused image holz-susi-am-arbeiten.png [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-26 07:06:12` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (87.6 ms).
