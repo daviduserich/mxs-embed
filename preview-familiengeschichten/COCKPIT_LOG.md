@@ -92,3 +92,5 @@
 - `2026-12-26 13:30:48` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (317.6 ms).
 - `2026-12-26 13:30:51` · **⚡ Sektion aktualisiert:** `[faqs]` in `index.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-familiengeschichten] update [faqs] in index.html at 2026-12-26 13:30:48 [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-26 13:30:57` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (307.7 ms).
+- `2026-12-26 13:31:00` · **⚡ Sektion aktualisiert:** `[blog-hero]` in `blog.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-familiengeschichten] update [blog-hero] in blog.html at 2026-12-26 13:30:57 [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-27 14:31:53` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`LocalBusiness`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (375.7 ms).
