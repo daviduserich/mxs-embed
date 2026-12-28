@@ -602,16 +602,16 @@ SEED_PROJECTS = [
         "pricing_recommended_chf": "CHF 2'200.—",
         "complexity_score": "4.8 / 10.0",
         "pricing_formula_chf": "CHF 2'150.—",
-        "pricing_rationale": "Umfangreiche Solar- & Speicher-Plattform (Privatkunden, Gewerbekunden, Batteriespeicher, Grossanlagen, Contracting, 7 Referenzprojekte inkl. Video-Fallstudie & 5er-Team) inkl. interaktivem Solar-Rechner.",
-        "v2_url": "https://vorschau.fastsite.ch/joma-v2/",
-        "vollversion_url": "https://vorschau.fastsite.ch/joma-vollversion/",
+        "pricing_rationale": "Umfangreiche 1:1 Solar- & Speicher-Plattform (14 Seiten: Privatkunden, Batteriespeicher, Vorgehen, Serviceversprechen, Gewerbe, Gewerbe-Speicher, Grossanlagen, Contracting, 6 Referenzprojekte inkl. Video-Fallstudie & Google-Reviews, 5er-Team, Jobs-Bewerbungsformular & CH-revDSG-Datenschutz).",
+        "v2_url": "https://vorschau.fastsite.ch/joma-original/",
+        "vollversion_url": "https://vorschau.fastsite.ch/joma-original/",
         "full_share_url": "",
         "special_demos": (
             "Hero-Slider (?demo=slider):\n"
             "https://vorschau.fastsite.ch/joma-original/?demo=slider"
         ),
-        "cockpit_url": "https://vorschau.fastsite.ch/joma-vollversion/cockpit.html?token=joma2026",
-        "cockpit_light_url": "https://vorschau.fastsite.ch/joma-vollversion/cockpit.html?token=joma2026&mode=light",
+        "cockpit_url": "https://studio.fastsite.ch/joma-original/cockpit",
+        "cockpit_light_url": "https://studio.fastsite.ch/joma-original/cockpit?mode=light",
         "audit_report_url": "https://vorschau.fastsite.ch/reports/joma-vorher-nachher-report.pdf",
         "source_url": "https://www.joma-solar.ch/",
         "branch_context": "Photovoltaik, Batteriespeicher, Solar Manager, ZEV & Contracting in Wettingen AG",
