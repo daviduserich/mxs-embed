@@ -5,7 +5,7 @@
 > **Lokaler Ordner (VPS & Git):** `preview-joma-original/`  
 > **Cloudflare-Basis-URL:** [vorschau.fastsite.ch/joma-original/](https://vorschau.fastsite.ch/joma-original/)  
 > **Bestand:** **55 Assets** (6.04 MB gesamt) · **🟢 47 aktiv im HTML** · **⚪ 8 frei im Bild-Pool** · **Externe Hotlinks: 0**  
-> **Letzte Aktualisierung:** 28.12.2026 17:16 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
+> **Letzte Aktualisierung:** 28.12.2026 18:33 Uhr (automatisch generiert via `webpilot_asset_catalog.py`)
 
 ---
 

@@ -8,3 +8,5 @@
 ### Laufende Ereignisse (Chronologisch)
 
 - `2026-12-16 07:35:26` · **Sektionen & Sichtbarkeit aktualisiert (index.html):** (1 Sektionen, Aktions-Highlighter `seal` aktiv=`False` host=`kontakt`).
+- `2026-12-28 18:33:25` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`Electrician`), OpenGraph, Local-SEO Alt-Tags (+28), `llms.txt` & `sitemap.xml` automatisch aktualisiert (950.2 ms).
+- `2026-12-28 18:33:25` · **Farben, Menü & KI-Design gespeichert:** `Individuelle Konfiguration` + 14 Menüpunkte (underline) auf allen Unterseiten (14 Dateien) aktiviert.
