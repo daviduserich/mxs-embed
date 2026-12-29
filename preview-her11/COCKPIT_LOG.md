@@ -312,3 +312,4 @@
 - `2026-12-29 16:58:16` · **🗑️ Bild gelöscht:** `logo.png` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-her11] delete unused image logo.png [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-29 16:58:21` · **🗑️ Bild gelöscht:** `social-authentisch-stollen.jpg` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-her11] delete unused image social-authentisch-stollen.jpg [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-29 16:58:26` · **🗑️ Bild gelöscht:** `social-authentisch-stollen.webp` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-her11] delete unused image social-authentisch-stollen.webp [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-29 16:58:31` · **🗑️ Bild gelöscht:** `social-gemeinsam-team11.webp` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-her11] delete unused image social-gemeinsam-team11.webp [by:jenny@je-mi.com|agency_owner]`
