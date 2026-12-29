@@ -319,3 +319,4 @@
 - `2026-12-29 16:58:48` · **🗑️ Bild gelöscht:** `fokus-flutlicht-closeup.webp` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-her11] delete unused image fokus-flutlicht-closeup.webp [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-29 16:58:53` · **🗑️ Bild gelöscht:** `logo-her11.png` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-her11] delete unused image logo-her11.png [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-29 16:58:59` · **🗑️ Bild gelöscht:** `nachwuchs-spielfeldrand.jpg` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-her11] delete unused image nachwuchs-spielfeldrand.jpg [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-29 16:59:04` · **🗑️ Bild gelöscht:** `nachwuchs-spielfeldrand.webp` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-her11] delete unused image nachwuchs-spielfeldrand.webp [by:jenny@je-mi.com|agency_owner]`
