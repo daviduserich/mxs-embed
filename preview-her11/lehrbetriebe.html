@@ -2439,6 +2439,7 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
       .wp-stoerer-line3 { font-size: 0.76rem; }
     }
   </style>
+<style id="wp-hidden-pages-style">[data-wp-page-hidden-el="1"]{display:none!important;}.nav-mega-panel:has(> [data-wp-page-hidden-col="1"]){grid-template-columns:1fr!important;}</style>
   <!-- WP-SEO-AUTOPILOT-START -->
   <style id="wp-modern-web-css">
     @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
@@ -2880,7 +2881,7 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
       "name": "Für Lehrbetriebe · Perspektiven schaffen | HER11",
       "description": "Sportfreundliche Lehrstellen im Schweizer Frauenfussball: Gemeinsam mit HER11 schaffen Lehrbetriebe Ausbildungsmöglichkeiten für junge Fussballerinnen.",
       "inLanguage": "de-CH",
-      "dateModified": "2026-12-29T16:59:26+00:00",
+      "dateModified": "2026-12-29T18:08:19+00:00",
       "isPartOf": {
         "@id": "https://her11.ch/#website"
       },
@@ -2989,46 +2990,44 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
   </div>
 
   <!-- HAUPTNAVIGATION -->
-  <header class="top-bar" id="top-bar" data-section-id="top-bar" data-section="top-bar" data-section-label="Kopfzeile &amp; Navigation">
-    <div class="top-bar-inner">
-      <a href="index.html" class="brand-logo-wrap" aria-label="HER11 Startseite">
-        <img src="images/her11-logo-master-fresch-mint-letzte.png" alt="HER11 Offizielles Emblem" class="brand-emblem-img" data-slot="brand_logo" width="500" height="500" decoding="async" style="">
-        <div class="brand-wordmark-box">
-          <div class="brand-wordmark" data-slot="brand_wordmark">HER<span>11</span></div>
-          <div class="brand-subclaim" data-slot="brand_subclaim">dein talent. deine zukunft. dein weg</div>
-        </div>
-      </a>
-
-      <nav class="desktop-nav" aria-label="Hauptnavigation">
-        <a href="index.html" class="desk-nav-link" data-slot="nav_startseite">Startseite</a>
-          <a href="ueber-uns.html" class="desk-nav-link" data-slot="nav_ueber-uns">Über uns</a>
-          <a href="ausbildung.html" class="desk-nav-link" data-slot="nav_ausbildung" data-wp-href-locked="true">Für Spielerinnen</a>
-          <a href="lehrbetriebe.html" class="desk-nav-link active" data-slot="nav_begleitung" aria-current="page">Für Lehrbetriebe</a>
-          <a href="mach-mit.html" class="desk-nav-link" data-slot="nav_mach-mit" data-wp-href-locked="true">Partnerschaft</a>
-          <a href="kontakt.html" class="desk-nav-link" data-slot="nav_kontakt">Kontakt</a>
-        <a href="mach-mit.html" class="btn-desk-cta" data-slot="nav_cta_btn" data-wp-href-locked="true">
-          <span>starte mit uns</span>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-        </a>
-      </nav>
-
-      <button type="button" class="nav-burger" id="navBurgerBtn" aria-label="Menü öffnen" onclick="document.getElementById('mobileNavDrawer').classList.toggle('open')">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-      </button>
-    </div>
-  </header>
+  <header class="top-bar" data-section="top-bar" data-section-id="top-bar" data-section-label="Kopfzeile &amp; Navigation" id="top-bar">
+<div class="top-bar-inner">
+<a aria-label="HER11 Startseite" class="brand-logo-wrap" href="index.html">
+<img alt="HER11 Offizielles Emblem" class="brand-emblem-img" data-slot="brand_logo" decoding="async" height="500" src="images/her11-logo-master-fresch-mint-letzte.png" style="" width="500"/>
+<div class="brand-wordmark-box">
+<div class="brand-wordmark" data-slot="brand_wordmark">HER<span>11</span></div>
+<div class="brand-subclaim" data-slot="brand_subclaim">dein talent. deine zukunft. dein weg</div>
+</div>
+</a>
+<nav aria-label="Hauptnavigation" class="desktop-nav">
+<a class="desk-nav-link" data-slot="nav_startseite" href="index.html">Startseite</a>
+<a class="desk-nav-link" data-slot="nav_ueber-uns" href="ueber-uns.html">Über uns</a>
+<a class="desk-nav-link" data-slot="nav_ausbildung" data-wp-href-locked="true" href="ausbildung.html">Für Spielerinnen</a>
+<a aria-current="page" class="desk-nav-link active" data-slot="nav_begleitung" href="lehrbetriebe.html">Für Lehrbetriebe</a>
+<a aria-hidden="true" class="desk-nav-link" data-slot="nav_mach-mit" data-wp-href-locked="true" data-wp-orig-tabindex="__NONE__" data-wp-page-hidden-el="1" data-wp-vis-aria="1" href="mach-mit.html" tabindex="-1">Partnerschaft</a>
+<a class="desk-nav-link" data-slot="nav_kontakt" href="kontakt.html">Kontakt</a>
+<a aria-hidden="true" class="btn-desk-cta" data-slot="nav_cta_btn" data-wp-href-locked="true" data-wp-orig-tabindex="__NONE__" data-wp-page-hidden-el="1" data-wp-vis-aria="1" href="mach-mit.html" tabindex="-1">
+<span>starte mit uns</span>
+<svg fill="none" height="15" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="15"><line x1="5" x2="19" y1="12" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+</a>
+</nav>
+<button aria-label="Menü öffnen" class="nav-burger" id="navBurgerBtn" onclick="document.getElementById('mobileNavDrawer').classList.toggle('open')" type="button">
+<svg fill="none" height="22" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="22"><line x1="3" x2="21" y1="6" y2="6"></line><line x1="3" x2="21" y1="12" y2="12"></line><line x1="3" x2="21" y1="18" y2="18"></line></svg>
+</button>
+</div>
+</header>
 
   <div class="nav-drawer" id="mobileNavDrawer">
-    <a href="index.html" class="drawer-nav-link" data-slot="drawer_startseite"><span>Startseite</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
-      <a href="ueber-uns.html" class="drawer-nav-link" data-slot="drawer_ueber-uns"><span>Über uns</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
-      <a href="ausbildung.html" class="drawer-nav-link" data-slot="drawer_ausbildung"><span>Für Spielerinnen</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
-      <a href="lehrbetriebe.html" class="drawer-nav-link active" data-slot="drawer_begleitung" aria-current="page"><span>Für Lehrbetriebe</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
-      <a href="mach-mit.html" class="drawer-nav-link" data-slot="drawer_mach-mit"><span>Partnerschaft</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
-      <a href="kontakt.html" class="drawer-nav-link" data-slot="drawer_kontakt"><span>Kontakt</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
-    <a href="kontakt.html" class="btn-cta btn-cta-pink" style="margin-top: 8px;" data-slot="drawer_cta">
-      <span>Jetzt Kontakt aufnehmen</span>
-    </a>
-  </div>
+<a class="drawer-nav-link" data-slot="drawer_startseite" href="index.html"><span>Startseite</span><svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><polyline points="9 18 15 12 9 6"></polyline></svg></a>
+<a class="drawer-nav-link" data-slot="drawer_ueber-uns" href="ueber-uns.html"><span>Über uns</span><svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><polyline points="9 18 15 12 9 6"></polyline></svg></a>
+<a class="drawer-nav-link" data-slot="drawer_ausbildung" href="ausbildung.html"><span>Für Spielerinnen</span><svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><polyline points="9 18 15 12 9 6"></polyline></svg></a>
+<a aria-current="page" class="drawer-nav-link active" data-slot="drawer_begleitung" href="lehrbetriebe.html"><span>Für Lehrbetriebe</span><svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><polyline points="9 18 15 12 9 6"></polyline></svg></a>
+<a aria-hidden="true" class="drawer-nav-link" data-slot="drawer_mach-mit" data-wp-orig-tabindex="__NONE__" data-wp-page-hidden-el="1" data-wp-vis-aria="1" href="mach-mit.html" tabindex="-1"><span>Partnerschaft</span><svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><polyline points="9 18 15 12 9 6"></polyline></svg></a>
+<a class="drawer-nav-link" data-slot="drawer_kontakt" href="kontakt.html"><span>Kontakt</span><svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><polyline points="9 18 15 12 9 6"></polyline></svg></a>
+<a class="btn-cta btn-cta-pink" data-slot="drawer_cta" href="kontakt.html" style="margin-top: 8px;">
+<span>Jetzt Kontakt aufnehmen</span>
+</a>
+</div>
 
 
   
@@ -3611,91 +3610,87 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
   </section>
 
 <!-- FUSSZEILE (SEITE 9 REDAKTIONSKONZEPT) -->
-  <footer class="footer-wrap" id="footer" data-section-id="footer" data-section="footer" data-section-label="Fusszeile &amp; Direktkontakt">
-    <div class="footer-inner">
-      <div class="footer-col">
-        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-          <img src="images/her11-logo-master-fresch-mint-letzte-1.png" alt="HER11 Zürich (ZH) – Offizielles Logo (Duale Karriereplanung (Verbindung von Spitzenfussball,)" style="width: 42px; height: 42px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2);" data-slot="footer_logo" width="500" height="500" loading="lazy" decoding="async" class="">
-          <div>
-            <div style="font-size: 1.25rem; font-weight: 900; font-style: italic; color: #FFFFFF;" data-slot="footer_brand">HER11</div>
-            <div style="font-size: 0.72rem; color: #CBD5E1; font-weight: 600;" data-slot="footer_claim">Dein Talent. Dein Weg. Deine Zukunft.</div>
-          </div>
-        </div>
-        <p style="font-size: 0.86rem; line-height: 1.6; color: #CBD5E1; margin-bottom: 12px;" data-slot="footer_subline">
+  <footer class="footer-wrap" data-section="footer" data-section-id="footer" data-section-label="Fusszeile &amp; Direktkontakt" id="footer">
+<div class="footer-inner">
+<div class="footer-col">
+<div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+<img alt="HER11 Zürich (ZH) – Offizielles Logo (Duale Karriereplanung (Verbindung von Spitzenfussball,)" class="" data-slot="footer_logo" decoding="async" height="500" loading="lazy" src="images/her11-logo-master-fresch-mint-letzte-1.png" style="width: 42px; height: 42px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2);" width="500"/>
+<div>
+<div data-slot="footer_brand" style="font-size: 1.25rem; font-weight: 900; font-style: italic; color: #FFFFFF;">HER11</div>
+<div data-slot="footer_claim" style="font-size: 0.72rem; color: #CBD5E1; font-weight: 600;">Dein Talent. Dein Weg. Deine Zukunft.</div>
+</div>
+</div>
+<p data-slot="footer_subline" style="font-size: 0.86rem; line-height: 1.6; color: #CBD5E1; margin-bottom: 12px;">
           Ausbildung &amp; Karrierebegleitung für junge Fussballerinnen. Unabhängige Anlaufstelle für Talente, Familien, Ausbildungsbetriebe und Partner.
         </p>
-      </div>
-
-      <div class="footer-col">
-        <h4 data-slot="footer_nav_heading">Seiten &amp; Überblick</h4>
-        <ul class="footer-links">
-          <li><a href="index.html" class="footer-link-a" data-slot="footer_nav_1">Startseite</a></li>
-          <li><a href="ueber-uns.html" class="footer-link-a" data-slot="footer_nav_2">Über uns</a></li>
-          <li><a href="ausbildung.html" class="footer-link-a" data-slot="footer_nav_3">Für Spielerinnen</a></li>
-          <li><a href="lehrbetriebe.html" class="footer-link-a" data-slot="footer_nav_4">Für Lehrbetriebe</a></li>
-          <li><a href="mach-mit.html" class="footer-link-a" data-slot="footer_nav_5" data-wp-href-locked="true">Partnerschaft</a></li>
-          <li><a href="kontakt.html" class="footer-link-a" data-slot="footer_nav_6">Kontakt</a></li>
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <h4 data-slot="footer_wege_heading">Einstiege</h4>
-        <ul class="footer-links">
-          <li><a href="kontakt.html?thema=ausbildung" class="footer-link-a" data-slot="footer_weg_1">Ausbildung als Spielerin suchen</a></li>
-          <li><a href="kontakt.html?thema=beratung" class="footer-link-a" data-slot="footer_weg_2">Beratung &amp; Begleitung anfragen</a></li>
-          <li><a href="kontakt.html?thema=betrieb" class="footer-link-a" data-slot="footer_weg_3">Ausbildungsbetrieb werden</a></li>
-          <li><a href="kontakt.html?thema=sponsor" class="footer-link-a" data-slot="footer_weg_4">Sponsoring / Partnerschaft</a></li>
-          <li><a href="kontakt.html?thema=netzwerk" class="footer-link-a" data-slot="footer_weg_5">Netzwerkpartner werden</a></li>
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <h4 data-slot="footer_contact_heading">Kontakt</h4>
-        <ul class="footer-links">
-          <li>
-            <a href="mailto:team@her11.ch" class="footer-link-a" data-slot="footer_email_link">
+</div>
+<div class="footer-col">
+<h4 data-slot="footer_nav_heading">Seiten &amp; Überblick</h4>
+<ul class="footer-links">
+<li><a class="footer-link-a" data-slot="footer_nav_1" href="index.html">Startseite</a></li>
+<li><a class="footer-link-a" data-slot="footer_nav_2" href="ueber-uns.html">Über uns</a></li>
+<li><a class="footer-link-a" data-slot="footer_nav_3" href="ausbildung.html">Für Spielerinnen</a></li>
+<li><a class="footer-link-a" data-slot="footer_nav_4" href="lehrbetriebe.html">Für Lehrbetriebe</a></li>
+<li aria-hidden="true" data-wp-page-hidden-el="1" data-wp-vis-aria="1"><a class="footer-link-a" data-slot="footer_nav_5" data-wp-href-locked="true" data-wp-orig-tabindex="__NONE__" href="mach-mit.html" tabindex="-1">Partnerschaft</a></li>
+<li><a class="footer-link-a" data-slot="footer_nav_6" href="kontakt.html">Kontakt</a></li>
+</ul>
+</div>
+<div class="footer-col">
+<h4 data-slot="footer_wege_heading">Einstiege</h4>
+<ul class="footer-links">
+<li><a class="footer-link-a" data-slot="footer_weg_1" href="kontakt.html?thema=ausbildung">Ausbildung als Spielerin suchen</a></li>
+<li><a class="footer-link-a" data-slot="footer_weg_2" href="kontakt.html?thema=beratung">Beratung &amp; Begleitung anfragen</a></li>
+<li><a class="footer-link-a" data-slot="footer_weg_3" href="kontakt.html?thema=betrieb">Ausbildungsbetrieb werden</a></li>
+<li><a class="footer-link-a" data-slot="footer_weg_4" href="kontakt.html?thema=sponsor">Sponsoring / Partnerschaft</a></li>
+<li><a class="footer-link-a" data-slot="footer_weg_5" href="kontakt.html?thema=netzwerk">Netzwerkpartner werden</a></li>
+</ul>
+</div>
+<div class="footer-col">
+<h4 data-slot="footer_contact_heading">Kontakt</h4>
+<ul class="footer-links">
+<li>
+<a class="footer-link-a" data-slot="footer_email_link" href="mailto:team@her11.ch">
               E-Mail: team@her11.ch
             </a>
-          </li>
-          <li>
-            <a href="https://www.her11.ch" target="_blank" rel="noopener" class="footer-link-a" data-slot="footer_web_link">
+</li>
+<li>
+<a class="footer-link-a" data-slot="footer_web_link" href="https://www.her11.ch" rel="noopener" target="_blank">
               Webseite: www.her11.ch
             </a>
-          </li>
-          <li>
-            <a href="kontakt.html#impressum-datenschutz" class="footer-link-a" data-slot="footer_impressum_link">
+</li>
+<li>
+<a class="footer-link-a" data-slot="footer_impressum_link" href="kontakt.html#impressum-datenschutz">
               Impressum &amp; Datenschutz
             </a>
-          </li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <div data-slot="copyright">© 2026 HER11 · Dein Talent. Dein Weg. Deine Zukunft. Alle Rechte vorbehalten.</div>
-      <!-- === WEBPILOT-PARTNER-FOOTER-START === -->
-      <button type="button" class="wp-partner-footer-btn" data-studio-ignore="true" onclick="wpOpenPartnerModal('footer')">
-        <span>Powered by FastSite · Möchten Sie auch so eine Webseite?</span>
-      </button>
-      <!-- === WEBPILOT-PARTNER-FOOTER-END === -->
-      </div>
-  </footer>
+</li>
+</ul>
+</div>
+</div>
+<div class="footer-bottom">
+<div data-slot="copyright">© 2026 HER11 · Dein Talent. Dein Weg. Deine Zukunft. Alle Rechte vorbehalten.</div>
+<!-- === WEBPILOT-PARTNER-FOOTER-START === -->
+<button class="wp-partner-footer-btn" data-studio-ignore="true" onclick="wpOpenPartnerModal('footer')" type="button">
+<span>Powered by FastSite · Möchten Sie auch so eine Webseite?</span>
+</button>
+<!-- === WEBPILOT-PARTNER-FOOTER-END === -->
+</div>
+</footer>
 
   <!-- MOBILE DAUMENZONE (#UI-13) -->
   <div class="mobile-thumb-bar" id="mobileThumbBar">
-    <a href="ausbildung.html" class="thumb-btn thumb-btn-navy" aria-label="Sportfreundliche Lehrstellen">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-      <span data-slot="thumb_ausbildung">Ausbildung</span>
-    </a>
-    <a href="mach-mit.html" class="thumb-btn thumb-btn-navy" aria-label="Partner oder Sponsor werden">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      <span data-slot="thumb_machmit">Mach mit</span>
-    </a>
-    <a href="kontakt.html" class="thumb-btn thumb-btn-pink" aria-label="Jetzt Kontakt aufnehmen">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-      <span data-slot="thumb_kontakt">Kontakt</span>
-    </a>
-  </div>
+<a aria-label="Sportfreundliche Lehrstellen" class="thumb-btn thumb-btn-navy" href="ausbildung.html">
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="14"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+<span data-slot="thumb_ausbildung">Ausbildung</span>
+</a>
+<a aria-hidden="true" aria-label="Partner oder Sponsor werden" class="thumb-btn thumb-btn-navy" data-wp-orig-tabindex="__NONE__" data-wp-page-hidden-el="1" data-wp-vis-aria="1" href="mach-mit.html" tabindex="-1">
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="14"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+<span data-slot="thumb_machmit">Mach mit</span>
+</a>
+<a aria-label="Jetzt Kontakt aufnehmen" class="thumb-btn thumb-btn-pink" href="kontakt.html">
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="14"><rect height="16" rx="2" width="20" x="2" y="4"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+<span data-slot="thumb_kontakt">Kontakt</span>
+</a>
+</div>
 
   <script>
     (function() {

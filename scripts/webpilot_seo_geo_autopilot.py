@@ -2949,6 +2949,7 @@ def inject_head_seo_geo(
     has_step3_wizard: bool = False,
     site_dir: Path | None = None,
     index_hero_rel: str = "",
+    is_hidden_page: bool = False,
 ) -> str:
     """
     Injiziert bzw. aktualisiert idempotent im <head>:
@@ -3185,7 +3186,7 @@ def inject_head_seo_geo(
     if apple_icon_href and not is_internal_tool_page:
         early_meta_lines.append(f'  <link rel="apple-touch-icon" href="{html_lib.escape(apple_icon_href, quote=True)}">')
     early_meta_lines.extend([
-        '  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">',
+        ('  <meta name="robots" content="noindex, nofollow" data-wp-page-hidden-meta="1">' if is_hidden_page else '  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">'),
         f'  <meta name="geo.region" content="{region_code}">',
         f'  <meta name="geo.placename" content="{safe_city}">',
         f'  <link rel="canonical" href="{page_url}">',
@@ -3458,7 +3459,8 @@ def inject_head_seo_geo(
     for sid, style_html in preserved_seasonal_styles:
         if not re.search(rf"<style\b[^>]*\bid=([\"\']){re.escape(sid)}\1", head_inner_early, flags=re.I):
             preserved_tail += f"  {style_html}\n"
-    new_head = head_open + head_inner_early.rstrip() + injected_block + preserved_tail + head_close
+    hidden_meta_line = '  <meta name="wp-page-hidden" content="true">\n' if (is_hidden_page and 'name="wp-page-hidden"' not in (head_inner_early + preserved_tail).lower()) else ""
+    new_head = head_open + head_inner_early.rstrip() + injected_block + hidden_meta_line + preserved_tail + head_close
     return html_text[:head_m.start()] + new_head + html_text[head_m.end():]
 
 
@@ -4160,9 +4162,22 @@ def run_seo_geo_autopilot_for_site(site_dir: Path, context_action: str = "cli") 
         p for p in site_dir.glob("*.html")
         if not p.name.lower().startswith("cockpit") and p.name.lower() != "404.html"
     )
+    hidden_pages_set = set()
+    _hp_path = site_dir / "hidden-pages.json"
+    if _hp_path.is_file() and not _hp_path.is_symlink():
+        try:
+            _hp_json = json.loads(_hp_path.read_text(encoding="utf-8"))
+            if isinstance(_hp_json, list):
+                hidden_pages_set = {str(x).strip().lower() for x in _hp_json if x}
+            elif isinstance(_hp_json, dict):
+                hidden_pages_set = {str(x).strip().lower() for x in (_hp_json.get("hidden_pages") or []) if x}
+        except Exception:
+            pass
+
     public_page_count = sum(
         1 for p in html_files
         if not p.name.lower().startswith(("cockpit", "team-update", "onboarding", "404"))
+        and p.name.lower() not in hidden_pages_set
     )
 
     idx_html_path = site_dir / "index.html"
@@ -4188,9 +4203,11 @@ def run_seo_geo_autopilot_for_site(site_dir: Path, context_action: str = "cli") 
         raw_html = hf.read_text(encoding="utf-8", errors="ignore")
         working_html = _ss(raw_html)
 
-        # 1. Seiten-Intelligenz extrahieren
+        # 1. Seiten-Intelligenz extrahieren (ausgeblendete Seiten bleiben aus sitemap.xml & llms.txt ausgeschlossen)
         p_info = extract_page_intelligence(working_html, hf.name, profile)
-        pages_intel.append(p_info)
+        is_hidden_cur = hf.name.lower() in hidden_pages_set
+        if not is_hidden_cur:
+            pages_intel.append(p_info)
 
         # 2. Local-SEO & GEO Alt-Tags auf allen <img>-Elementen aufrüsten
         working_html, img_upd, page_alt_map = enrich_html_images_alt(working_html, hf.name, profile)
@@ -4232,6 +4249,7 @@ def run_seo_geo_autopilot_for_site(site_dir: Path, context_action: str = "cli") 
                 has_step3_wizard=has_step3_wizard,
                 site_dir=site_dir,
                 index_hero_rel=index_hero_rel,
+                is_hidden_page=is_hidden_cur,
             )
         )
 
@@ -4246,6 +4264,7 @@ def run_seo_geo_autopilot_for_site(site_dir: Path, context_action: str = "cli") 
                     has_step3_wizard=has_step3_wizard,
                     site_dir=site_dir,
                     index_hero_rel=index_hero_rel,
+                    is_hidden_page=is_hidden_cur,
                 )
             )
             hf.write_text(final_html, encoding="utf-8")

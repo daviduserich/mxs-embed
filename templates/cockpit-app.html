@@ -5044,6 +5044,90 @@ body.acp-website-studio #acp-btn-open-modules {
 /* VISUELLES KORREKTUR- & FEEDBACK-SYSTEM (STUFE 1)        */
 /* ======================================================= */
 
+
+  /* SEITEN-SICHTBARKEIT (AUGE-BUTTON, BANNER & REDIRECT-DIALOG) */
+  tr.is-hidden-page { opacity: 0.76; }
+  tr.is-hidden-page .job-title-text { text-decoration: line-through; text-decoration-color: rgba(240,133,45,0.55); }
+  .badge-hidden {
+    background: rgba(240,133,45,0.16) !important;
+    border: 1px solid rgba(240,133,45,0.45) !important;
+    color: #ffa858 !important;
+  }
+  .badge-dot-hidden { color: #f0852d; margin-right: 4px; }
+  .btn-job-visibility {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #cbd5e1;
+  }
+  .btn-job-visibility:hover {
+    background: rgba(240,133,45,0.14);
+    border-color: rgba(240,133,45,0.45);
+    color: #ffa858;
+  }
+  .btn-job-visibility.is-hidden {
+    background: rgba(240,133,45,0.18);
+    border-color: rgba(240,133,45,0.55);
+    color: #ffa858;
+  }
+  .acp-hidden-page-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 16px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    background: rgba(240,133,45,0.12);
+    border: 1px solid rgba(240,133,45,0.38);
+    color: #fed7aa;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .acp-hidden-page-banner[hidden] { display: none !important; }
+  .acp-hidden-page-banner-left { display: inline-flex; align-items: center; gap: 8px; }
+  .acp-btn-unhide-banner {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(240,133,45,0.6);
+    background: rgba(240,133,45,0.22);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .acp-btn-unhide-banner:hover { background: rgba(240,133,45,0.36); }
+  #acp-hide-page-modal {
+    z-index: 10050;
+  }
+  #acp-hide-page-modal.is-open {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #acp-hide-page-modal .acp-modal {
+    position: relative !important;
+    margin: auto !important;
+    max-width: 520px !important;
+    width: 92vw !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: 90vh !important;
+    border-radius: 8px !important;
+    overflow: hidden !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72) !important;
+  }
+  .acp-hide-page-select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #0d1320;
+    border: 1px solid rgba(255,255,255,0.16);
+    color: #f8fafc;
+    font-size: 13px;
+    margin: 8px 0 10px;
+  }
+
   /* FEEDBACK-MODUS STUFE 2 (VOICE-PINS, THREADS, ARCHIV) */
   .acp-review-archive-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -8905,6 +8989,14 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
       <button type="button" class="acp-btn-clear-focus" onclick="acpClearSectionFocus()">Alle Sektionen wieder zeigen</button>
     </div>
 
+    <div id="acp-hidden-page-banner" class="acp-hidden-page-banner" hidden>
+      <div class="acp-hidden-page-banner-left">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        <span id="acp-hidden-page-banner-text">Diese Seite ist für Besucher ausgeblendet (im Cockpit weiter bearbeitbar).</span>
+      </div>
+      <button type="button" id="acp-btn-unhide-banner" class="acp-btn-unhide-banner" onclick="acpUnhideCurrentPage()">Wieder einblenden</button>
+    </div>
+
     <div class="widget-viewport-wrap">
       <iframe id="acp-widget-viewport" src="__DEFAULT_VIEWPORT_SRC__" scrolling="auto" title="FastSite Live-Simulator"></iframe>
     </div>
@@ -10695,6 +10787,31 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
   <div class="acp-review-composer-actions" data-acp-light-allowed="1">
     <button type="button" id="acp-btn-review-cancel" class="acp-btn-secondary" data-acp-light-allowed="1" onclick="acpCancelReviewComposer()">Abbrechen</button>
     <button type="button" id="acp-btn-review-save" class="acp-btn-primary" data-acp-light-allowed="1" onclick="acpSubmitReviewPin()">Pin speichern</button>
+  </div>
+</div>
+
+
+<div id="acp-hide-page-modal" class="acp-modal-backdrop" onclick="if(event.target===this)acpCloseHidePageModal()">
+  <div class="acp-modal">
+    <div class="acp-modal-head">
+      <div>
+        <div class="acp-modal-kicker">SEITE AUSBLENDEN · LINK-SCHUTZ</div>
+        <h3 class="acp-modal-heading" id="acp-hide-page-modal-title">Seite ausblenden</h3>
+      </div>
+      <button type="button" class="acp-btn-close" onclick="acpCloseHidePageModal()" aria-label="Schliessen">×</button>
+    </div>
+    <div style="padding:18px 22px;">
+      <p id="acp-hide-page-modal-desc" style="margin:0 0 12px;font-size:13.5px;color:#e2e8f0;line-height:1.5;"></p>
+      <label for="acp-hide-page-redirect-select" style="display:block;font-size:12px;font-weight:600;color:#cbd5e1;">Wohin sollen diese Buttons/Links stattdessen führen?</label>
+      <select id="acp-hide-page-redirect-select" class="acp-hide-page-select"></select>
+      <p style="margin:0 0 16px;font-size:12px;color:#94a3b8;line-height:1.45;">
+        Die Navigation wird überall automatisch angepasst. Beim späteren Wiedereinblenden springen alle Buttons und Links automatisch wieder zurück.
+      </p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="acp-btn-secondary" onclick="acpCloseHidePageModal()">Abbrechen</button>
+        <button type="button" id="acp-btn-confirm-hide-page" class="acp-btn-primary" onclick="acpConfirmHidePageModal()">Ausblenden &amp; umleiten</button>
+      </div>
+    </div>
   </div>
 </div>
 

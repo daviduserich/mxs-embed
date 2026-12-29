@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JOMA Solar GmbH · Wettingen (AG) · FastSite Studio · v4.5.0</title>
+<title>JOMA Solar GmbH · Wettingen (AG) · FastSite Studio · v4.5.1</title>
 <meta name="description" content="JOMA Solar GmbH · Wettingen (AG) · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="JOMA Solar GmbH · Wettingen (AG) · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -5044,6 +5044,90 @@ body.acp-website-studio #acp-btn-open-modules {
 /* VISUELLES KORREKTUR- & FEEDBACK-SYSTEM (STUFE 1)        */
 /* ======================================================= */
 
+
+  /* SEITEN-SICHTBARKEIT (AUGE-BUTTON, BANNER & REDIRECT-DIALOG) */
+  tr.is-hidden-page { opacity: 0.76; }
+  tr.is-hidden-page .job-title-text { text-decoration: line-through; text-decoration-color: rgba(240,133,45,0.55); }
+  .badge-hidden {
+    background: rgba(240,133,45,0.16) !important;
+    border: 1px solid rgba(240,133,45,0.45) !important;
+    color: #ffa858 !important;
+  }
+  .badge-dot-hidden { color: #f0852d; margin-right: 4px; }
+  .btn-job-visibility {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #cbd5e1;
+  }
+  .btn-job-visibility:hover {
+    background: rgba(240,133,45,0.14);
+    border-color: rgba(240,133,45,0.45);
+    color: #ffa858;
+  }
+  .btn-job-visibility.is-hidden {
+    background: rgba(240,133,45,0.18);
+    border-color: rgba(240,133,45,0.55);
+    color: #ffa858;
+  }
+  .acp-hidden-page-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 16px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    background: rgba(240,133,45,0.12);
+    border: 1px solid rgba(240,133,45,0.38);
+    color: #fed7aa;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .acp-hidden-page-banner[hidden] { display: none !important; }
+  .acp-hidden-page-banner-left { display: inline-flex; align-items: center; gap: 8px; }
+  .acp-btn-unhide-banner {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(240,133,45,0.6);
+    background: rgba(240,133,45,0.22);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .acp-btn-unhide-banner:hover { background: rgba(240,133,45,0.36); }
+  #acp-hide-page-modal {
+    z-index: 10050;
+  }
+  #acp-hide-page-modal.is-open {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #acp-hide-page-modal .acp-modal {
+    position: relative !important;
+    margin: auto !important;
+    max-width: 520px !important;
+    width: 92vw !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: 90vh !important;
+    border-radius: 8px !important;
+    overflow: hidden !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72) !important;
+  }
+  .acp-hide-page-select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #0d1320;
+    border: 1px solid rgba(255,255,255,0.16);
+    color: #f8fafc;
+    font-size: 13px;
+    margin: 8px 0 10px;
+  }
+
   /* FEEDBACK-MODUS STUFE 2 (VOICE-PINS, THREADS, ARCHIV) */
   .acp-review-archive-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -8610,7 +8694,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.5.0">v4.5.0</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.5.1">v4.5.1</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -8903,6 +8987,14 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
         <strong id="acp-focus-banner-title"></strong>
       </div>
       <button type="button" class="acp-btn-clear-focus" onclick="acpClearSectionFocus()">Alle Sektionen wieder zeigen</button>
+    </div>
+
+    <div id="acp-hidden-page-banner" class="acp-hidden-page-banner" hidden>
+      <div class="acp-hidden-page-banner-left">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        <span id="acp-hidden-page-banner-text">Diese Seite ist für Besucher ausgeblendet (im Cockpit weiter bearbeitbar).</span>
+      </div>
+      <button type="button" id="acp-btn-unhide-banner" class="acp-btn-unhide-banner" onclick="acpUnhideCurrentPage()">Wieder einblenden</button>
     </div>
 
     <div class="widget-viewport-wrap">
@@ -10698,6 +10790,31 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
   </div>
 </div>
 
+
+<div id="acp-hide-page-modal" class="acp-modal-backdrop" onclick="if(event.target===this)acpCloseHidePageModal()">
+  <div class="acp-modal">
+    <div class="acp-modal-head">
+      <div>
+        <div class="acp-modal-kicker">SEITE AUSBLENDEN · LINK-SCHUTZ</div>
+        <h3 class="acp-modal-heading" id="acp-hide-page-modal-title">Seite ausblenden</h3>
+      </div>
+      <button type="button" class="acp-btn-close" onclick="acpCloseHidePageModal()" aria-label="Schliessen">×</button>
+    </div>
+    <div style="padding:18px 22px;">
+      <p id="acp-hide-page-modal-desc" style="margin:0 0 12px;font-size:13.5px;color:#e2e8f0;line-height:1.5;"></p>
+      <label for="acp-hide-page-redirect-select" style="display:block;font-size:12px;font-weight:600;color:#cbd5e1;">Wohin sollen diese Buttons/Links stattdessen führen?</label>
+      <select id="acp-hide-page-redirect-select" class="acp-hide-page-select"></select>
+      <p style="margin:0 0 16px;font-size:12px;color:#94a3b8;line-height:1.45;">
+        Die Navigation wird überall automatisch angepasst. Beim späteren Wiedereinblenden springen alle Buttons und Links automatisch wieder zurück.
+      </p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="acp-btn-secondary" onclick="acpCloseHidePageModal()">Abbrechen</button>
+        <button type="button" id="acp-btn-confirm-hide-page" class="acp-btn-primary" onclick="acpConfirmHidePageModal()">Ausblenden &amp; umleiten</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="acp-toast"></div>
 
 <!-- ======================================================= -->
@@ -11016,8 +11133,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.5.0";
-var ACP_COCKPIT_BUILD = "2026-12-29 18:31";
+var ACP_COCKPIT_VERSION = "v4.5.1";
+var ACP_COCKPIT_BUILD = "2026-12-29 19:11";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -11027,6 +11144,13 @@ function sanitizeStellen(list) {
     var id = (j.id || "").toLowerCase();
     var t = (j.titel || "").toLowerCase();
     return f.indexOf("cockpit") === -1 && id.indexOf("cockpit") === -1 && t.indexOf("cockpit") === -1;
+  }).map(function(j) {
+    j.is_hidden = Boolean(j.is_hidden);
+    j.redirect_target = j.redirect_target ? String(j.redirect_target) : "";
+    j.inbound_body_links = (j.inbound_body_links && typeof j.inbound_body_links === "object")
+      ? j.inbound_body_links
+      : { count: 0, files: [] };
+    return j;
   });
 }
 
@@ -11058,7 +11182,7 @@ var ACP_CLIENT_PROFILE = {
 
 // Manifest-Daten mit robusten Fallbacks
 var ACP_BILDER = [{"nr": 1, "id": "images_apple_touch_icon_png", "filename": "apple-touch-icon.png", "rel_path": "images/apple-touch-icon.png", "folder": "preview-joma", "category": "Favicon & App-Icon", "category_code": "icon", "dimensions": "256x256", "size_kb": 4.6, "format": "PNG", "mtime": 1793914130, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/apple-touch-icon.png", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/apple-touch-icon.png", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/apple-touch-icon.png", "is_used": true, "used_in": [{"datei": "404.html", "slot": "image", "is_hero": false}, {"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "kontakt.html", "slot": "image", "is_hero": false}, {"datei": "leistungen.html", "slot": "image", "is_hero": false}, {"datei": "referenzen.html", "slot": "image", "is_hero": false}, {"datei": "ueber-uns.html", "slot": "image", "is_hero": false}], "used_in_pages": ["404.html", "index.html", "kontakt.html", "leistungen.html", "referenzen.html", "ueber-uns.html"], "alt": "JOMA Solar GmbH Wettingen (AG) – Offizielles Logo (Photovoltaikanlagen für Einfamilienhäuser und)"}, {"nr": 2, "id": "images_batteriespeicher_heim_jpg", "filename": "batteriespeicher-heim.jpg", "rel_path": "images/batteriespeicher-heim.jpg", "folder": "preview-joma", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1400x788", "size_kb": 124.3, "format": "JPG", "mtime": 1793914130, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/batteriespeicher-heim.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/batteriespeicher-heim.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/batteriespeicher-heim.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "leistungen.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html", "leistungen.html"], "alt": "Batteriespeicher für Eigenverbrauch und Notstrom"}, {"nr": 3, "id": "images_beratung_kundengespraech_jpg", "filename": "beratung-kundengespraech.jpg", "rel_path": "images/beratung-kundengespraech.jpg", "folder": "preview-joma", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "500x625", "size_kb": 91.8, "format": "JPG", "mtime": 1793914130, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/beratung-kundengespraech.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/beratung-kundengespraech.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/beratung-kundengespraech.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "Persönliches Beratungsgespräch bei JOMA Solar in Wettingen"}, {"nr": 4, "id": "images_dachmontage_handwerk_jpg", "filename": "dachmontage-handwerk.jpg", "rel_path": "images/dachmontage-handwerk.jpg", "folder": "preview-joma", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "800x533", "size_kb": 69.8, "format": "JPG", "mtime": 1793914131, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/dachmontage-handwerk.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/dachmontage-handwerk.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/dachmontage-handwerk.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "Präzise Dachmontage und Schweizer Qualitätsversprechen"}, {"nr": 5, "id": "images_efh_luftbild_quartier_jpg", "filename": "efh-luftbild-quartier.jpg", "rel_path": "images/efh-luftbild-quartier.jpg", "folder": "preview-joma", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1400x788", "size_kb": 379.2, "format": "JPG", "mtime": 1793914134, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/efh-luftbild-quartier.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/efh-luftbild-quartier.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/efh-luftbild-quartier.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "kontakt.html", "slot": "image", "is_hero": false}, {"datei": "leistungen.html", "slot": "image", "is_hero": false}, {"datei": "referenzen.html", "slot": "image", "is_hero": false}, {"datei": "ueber-uns.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html", "kontakt.html", "leistungen.html", "referenzen.html", "ueber-uns.html"], "alt": "Photovoltaikanlagen für Privat- und Geschäftskunden im Kanton Aargau"}, {"nr": 6, "id": "images_elektrotechnik_planung_jpg", "filename": "elektrotechnik-planung.jpg", "rel_path": "images/elektrotechnik-planung.jpg", "folder": "preview-joma", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "800x533", "size_kb": 67.0, "format": "JPG", "mtime": 1793914132, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/elektrotechnik-planung.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/elektrotechnik-planung.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/elektrotechnik-planung.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "Saubere Elektrotechnik und Speicher-Integration durch JOMA Solar"}, {"nr": 7, "id": "images_favicon_32x32_png", "filename": "favicon-32x32.png", "rel_path": "images/favicon-32x32.png", "folder": "preview-joma", "category": "Favicon & App-Icon", "category_code": "icon", "dimensions": "32x32", "size_kb": 1.7, "format": "PNG", "mtime": 1793914130, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/favicon-32x32.png", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/favicon-32x32.png", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/favicon-32x32.png", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "kontakt.html", "slot": "image", "is_hero": false}, {"datei": "leistungen.html", "slot": "image", "is_hero": false}, {"datei": "referenzen.html", "slot": "image", "is_hero": false}, {"datei": "ueber-uns.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html", "kontakt.html", "leistungen.html", "referenzen.html", "ueber-uns.html"], "alt": "JOMA Solar GmbH Wettingen (AG) – Offizielles Logo (Photovoltaikanlagen für Einfamilienhäuser und)"}, {"nr": 8, "id": "images_gewerbe_solar_abend_jpg", "filename": "gewerbe-solar-abend.jpg", "rel_path": "images/gewerbe-solar-abend.jpg", "folder": "preview-joma", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1400x800", "size_kb": 107.0, "format": "JPG", "mtime": 1793914133, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/gewerbe-solar-abend.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/gewerbe-solar-abend.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/gewerbe-solar-abend.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "Solar-Contracting für Unternehmen ohne eigene Investition"}, {"nr": 9, "id": "images_gewerbe_speicher_technik_jpg", "filename": "gewerbe-speicher-technik.jpg", "rel_path": "images/gewerbe-speicher-technik.jpg", "folder": "preview-joma", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "800x533", "size_kb": 87.3, "format": "JPG", "mtime": 1793914131, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/gewerbe-speicher-technik.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/gewerbe-speicher-technik.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/gewerbe-speicher-technik.jpg", "is_used": true, "used_in": [{"datei": "leistungen.html", "slot": "image", "is_hero": false}], "used_in_pages": ["leistungen.html"], "alt": "Gewerbespeicher und Lastmanagement Technikraum"}, {"nr": 10, "id": "images_grossanlage_gewerbe_jpg", "filename": "grossanlage-gewerbe.jpg", "rel_path": "images/grossanlage-gewerbe.jpg", "folder": "preview-joma", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1200x800", "size_kb": 258.1, "format": "JPG", "mtime": 1793914132, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/grossanlage-gewerbe.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/grossanlage-gewerbe.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/grossanlage-gewerbe.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "Photovoltaik Grossanlagen für Gewerbe und Industrie"}, {"nr": 11, "id": "images_logo_png", "filename": "logo.png", "rel_path": "images/logo.png", "folder": "preview-joma", "category": "Logo & Marken-Icon", "category_code": "logo", "dimensions": "256x256", "size_kb": 4.6, "format": "PNG", "mtime": 1793914130, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/logo.png", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/logo.png", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/logo.png", "is_used": false, "used_in": [], "used_in_pages": [], "alt": "JOMA Solar GmbH Wettingen (AG) – Offizielles Logo (Photovoltaikanlagen für Einfamilienhäuser und)"}, {"nr": 12, "id": "images_logo_svg", "filename": "logo.svg", "rel_path": "images/logo.svg", "folder": "preview-joma", "category": "Logo & Marken-Icon", "category_code": "logo", "dimensions": "2249x424", "size_kb": 4.7, "format": "SVG", "mtime": 1793914129, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/logo.svg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/logo.svg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/logo.svg", "is_used": true, "used_in": [{"datei": "404.html", "slot": "image", "is_hero": false}, {"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "kontakt.html", "slot": "image", "is_hero": false}, {"datei": "leistungen.html", "slot": "image", "is_hero": false}, {"datei": "referenzen.html", "slot": "image", "is_hero": false}, {"datei": "ueber-uns.html", "slot": "image", "is_hero": false}], "used_in_pages": ["404.html", "index.html", "kontakt.html", "leistungen.html", "referenzen.html", "ueber-uns.html"], "alt": "JOMA Solar GmbH"}, {"nr": 13, "id": "images_portrait_jonathan_muggli_jpg", "filename": "portrait-jonathan-muggli.jpg", "rel_path": "images/portrait-jonathan-muggli.jpg", "folder": "preview-joma", "category": "Team, Porträt & Kader", "category_code": "team", "dimensions": "450x450", "size_kb": 22.3, "format": "JPG", "mtime": 1793914134, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/portrait-jonathan-muggli.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/portrait-jonathan-muggli.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/portrait-jonathan-muggli.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "ueber-uns.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html", "ueber-uns.html"], "alt": "Jonathan Muggli – Gründer und Geschäftsführer JOMA Solar GmbH Wettingen"}, {"nr": 14, "id": "images_portrait_marco_keller_jpg", "filename": "portrait-marco-keller.jpg", "rel_path": "images/portrait-marco-keller.jpg", "folder": "preview-joma", "category": "Team, Porträt & Kader", "category_code": "team", "dimensions": "450x450", "size_kb": 23.1, "format": "JPG", "mtime": 1793914134, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/portrait-marco-keller.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/portrait-marco-keller.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/portrait-marco-keller.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "ueber-uns.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html", "ueber-uns.html"], "alt": "Marco Keller – Gründer und Geschäftsführer JOMA Solar GmbH Wettingen"}, {"nr": 15, "id": "images_portrait_mario_grab_jpg", "filename": "portrait-mario-grab.jpg", "rel_path": "images/portrait-mario-grab.jpg", "folder": "preview-joma", "category": "Team, Porträt & Kader", "category_code": "team", "dimensions": "450x450", "size_kb": 20.4, "format": "JPG", "mtime": 1793914134, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/portrait-mario-grab.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/portrait-mario-grab.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/portrait-mario-grab.jpg", "is_used": true, "used_in": [{"datei": "ueber-uns.html", "slot": "image", "is_hero": false}], "used_in_pages": ["ueber-uns.html"], "alt": "Mario Grab – Solarmonteur und gelernter Dachdecker JOMA Solar"}, {"nr": 16, "id": "images_portrait_sascha_tsap_jpg", "filename": "portrait-sascha-tsap.jpg", "rel_path": "images/portrait-sascha-tsap.jpg", "folder": "preview-joma", "category": "Team, Porträt & Kader", "category_code": "team", "dimensions": "450x450", "size_kb": 20.4, "format": "JPG", "mtime": 1793914134, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/portrait-sascha-tsap.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/portrait-sascha-tsap.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/portrait-sascha-tsap.jpg", "is_used": true, "used_in": [{"datei": "ueber-uns.html", "slot": "image", "is_hero": false}], "used_in_pages": ["ueber-uns.html"], "alt": "Sascha Tsap – Solarmonteur und Dachdecker JOMA Solar"}, {"nr": 17, "id": "images_portrait_tino_seiler_jpg", "filename": "portrait-tino-seiler.jpg", "rel_path": "images/portrait-tino-seiler.jpg", "folder": "preview-joma", "category": "Team, Porträt & Kader", "category_code": "team", "dimensions": "450x450", "size_kb": 20.9, "format": "JPG", "mtime": 1793914134, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/portrait-tino-seiler.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/portrait-tino-seiler.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/portrait-tino-seiler.jpg", "is_used": true, "used_in": [{"datei": "ueber-uns.html", "slot": "image", "is_hero": false}], "used_in_pages": ["ueber-uns.html"], "alt": "Tino Seiler – Leiter Montage und Ausführung JOMA Solar"}, {"nr": 18, "id": "images_ref_fislisbach_24kwp_jpg", "filename": "ref-fislisbach-24kwp.jpg", "rel_path": "images/ref-fislisbach-24kwp.jpg", "folder": "preview-joma", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1400x788", "size_kb": 385.4, "format": "JPG", "mtime": 1793914136, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/ref-fislisbach-24kwp.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/ref-fislisbach-24kwp.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/ref-fislisbach-24kwp.jpg", "is_used": true, "used_in": [{"datei": "referenzen.html", "slot": "image", "is_hero": false}], "used_in_pages": ["referenzen.html"], "alt": "JOMA Solar Referenzprojekt Fislisbach (AG) (24.03 kWp)"}, {"nr": 19, "id": "images_ref_riniken_18kwp_jpg", "filename": "ref-riniken-18kwp.jpg", "rel_path": "images/ref-riniken-18kwp.jpg", "folder": "preview-joma", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1400x788", "size_kb": 358.8, "format": "JPG", "mtime": 1793914135, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/ref-riniken-18kwp.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/ref-riniken-18kwp.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/ref-riniken-18kwp.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "referenzen.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html", "referenzen.html"], "alt": "JOMA Solar Referenzprojekt Riniken (AG) (18.80 kWp)"}, {"nr": 20, "id": "images_ref_ruetihof_55kwp_jpg", "filename": "ref-ruetihof-55kwp.jpg", "rel_path": "images/ref-ruetihof-55kwp.jpg", "folder": "preview-joma", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1400x788", "size_kb": 348.8, "format": "JPG", "mtime": 1793914135, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/ref-ruetihof-55kwp.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/ref-ruetihof-55kwp.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/ref-ruetihof-55kwp.jpg", "is_used": true, "used_in": [{"datei": "referenzen.html", "slot": "image", "is_hero": false}], "used_in_pages": ["referenzen.html"], "alt": "Grossanlage 55.47 kWp in Baden-Rütihof mit Megasol Full Black Modulen"}, {"nr": 21, "id": "images_ref_ruetihof_zev_30kwp_jpg", "filename": "ref-ruetihof-zev-30kwp.jpg", "rel_path": "images/ref-ruetihof-zev-30kwp.jpg", "folder": "preview-joma", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1200x675", "size_kb": 264.5, "format": "JPG", "mtime": 1793914135, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/ref-ruetihof-zev-30kwp.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/ref-ruetihof-zev-30kwp.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/ref-ruetihof-zev-30kwp.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "referenzen.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html", "referenzen.html"], "alt": "JOMA Solar Referenzprojekt Baden-Rütihof (MFH ZEV) (30.60 kWp)"}, {"nr": 22, "id": "images_ref_schoefflisdorf_14kwp_jpg", "filename": "ref-schoefflisdorf-14kwp.jpg", "rel_path": "images/ref-schoefflisdorf-14kwp.jpg", "folder": "preview-joma", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1400x788", "size_kb": 216.5, "format": "JPG", "mtime": 1793914137, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/ref-schoefflisdorf-14kwp.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/ref-schoefflisdorf-14kwp.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/ref-schoefflisdorf-14kwp.jpg", "is_used": true, "used_in": [{"datei": "referenzen.html", "slot": "image", "is_hero": false}], "used_in_pages": ["referenzen.html"], "alt": "JOMA Solar Referenzprojekt Schöfflisdorf (ZH) (13.95 kWp)"}, {"nr": 23, "id": "images_ref_umbricht_untersiggenthal_jpg", "filename": "ref-umbricht-untersiggenthal.jpg", "rel_path": "images/ref-umbricht-untersiggenthal.jpg", "folder": "preview-joma", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1280x720", "size_kb": 73.2, "format": "JPG", "mtime": 1793914196, "mtime_str": "05.11.2026 21:29", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/ref-umbricht-untersiggenthal.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/ref-umbricht-untersiggenthal.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/ref-umbricht-untersiggenthal.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "referenzen.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html", "referenzen.html"], "alt": "Referenzprojekt Wein und Gemüse Umbricht in Untersiggenthal"}, {"nr": 24, "id": "images_ref_wettingen_indach_jpg", "filename": "ref-wettingen-indach.jpg", "rel_path": "images/ref-wettingen-indach.jpg", "folder": "preview-joma", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1200x675", "size_kb": 247.9, "format": "JPG", "mtime": 1793914135, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/ref-wettingen-indach.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/ref-wettingen-indach.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/ref-wettingen-indach.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "referenzen.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html", "referenzen.html"], "alt": "Solaranlage für Einfamilienhaus und Mehrfamilienhaus in Wettingen"}, {"nr": 25, "id": "images_solarmanager_app_jpg", "filename": "solarmanager-app.jpg", "rel_path": "images/solarmanager-app.jpg", "folder": "preview-joma", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1216x832", "size_kb": 40.6, "format": "JPG", "mtime": 1793914132, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/solarmanager-app.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/solarmanager-app.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/solarmanager-app.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "Solar Manager App und Smart-Me ZEV Abrechnung"}, {"nr": 26, "id": "images_team_gruppe_hero_jpg", "filename": "team-gruppe-hero.jpg", "rel_path": "images/team-gruppe-hero.jpg", "folder": "preview-joma", "category": "Startbühne & Header", "category_code": "hero", "dimensions": "1400x933", "size_kb": 187.9, "format": "JPG", "mtime": 1793914130, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/team-gruppe-hero.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/team-gruppe-hero.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/team-gruppe-hero.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": true}, {"datei": "kontakt.html", "slot": "image", "is_hero": true}, {"datei": "ueber-uns.html", "slot": "image", "is_hero": true}], "used_in_pages": ["index.html", "kontakt.html", "ueber-uns.html"], "alt": "Das Team der JOMA Solar GmbH aus Wettingen"}, {"nr": 27, "id": "images_team_jonathan_marco_pv_jpg", "filename": "team-jonathan-marco-pv.jpg", "rel_path": "images/team-jonathan-marco-pv.jpg", "folder": "preview-joma", "category": "Team, Porträt & Kader", "category_code": "team", "dimensions": "533x800", "size_kb": 152.0, "format": "JPG", "mtime": 1793914130, "mtime_str": "05.11.2026 21:28", "cdn_url": "https://vorschau.fastsite.ch/joma-vollversion/images/team-jonathan-marco-pv.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/joma-vollversion/images/team-jonathan-marco-pv.jpg", "cloudflare_short": "vorschau.fastsite.ch/joma-vollversion/images/team-jonathan-marco-pv.jpg", "is_used": true, "used_in": [{"datei": "ueber-uns.html", "slot": "image", "is_hero": false}], "used_in_pages": ["ueber-uns.html"], "alt": "Jonathan Muggli und Marco Keller auf dem Solardach"}];
-var ACP_STELLEN = sanitizeStellen([{"id": "index", "titel": "JOMA Solar GmbH", "firma": "JOMA Solar GmbH · Wettingen (AG)", "icon": "", "datei": "index.html", "folder": "preview-joma", "edge_url": "https://embed.magnet-xs.ch/preview-joma/index.html", "host_webseite": "https://embed.magnet-xs.ch/preview-joma/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-joma/index.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-joma/index.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF"}, {"id": "leistungen", "titel": "Leistungen: Privatkunden, Gewerbe, Batteriespeicher & Contracting", "firma": "JOMA Solar GmbH · Wettingen (AG)", "icon": "", "datei": "leistungen.html", "folder": "preview-joma", "edge_url": "https://embed.magnet-xs.ch/preview-joma/leistungen.html", "host_webseite": "https://embed.magnet-xs.ch/preview-joma/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-joma/leistungen.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-joma/leistungen.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF"}, {"id": "referenzen", "titel": "Referenzprojekte aus Wettingen, Baden, Rütihof & Untersiggenthal", "firma": "JOMA Solar GmbH · Wettingen (AG)", "icon": "", "datei": "referenzen.html", "folder": "preview-joma", "edge_url": "https://embed.magnet-xs.ch/preview-joma/referenzen.html", "host_webseite": "https://embed.magnet-xs.ch/preview-joma/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-joma/referenzen.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-joma/referenzen.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF"}, {"id": "ueber-uns", "titel": "Über JOMA Solar GmbH, 5er-Team & Karriere in Wettingen", "firma": "JOMA Solar GmbH · Wettingen (AG)", "icon": "", "datei": "ueber-uns.html", "folder": "preview-joma", "edge_url": "https://embed.magnet-xs.ch/preview-joma/ueber-uns.html", "host_webseite": "https://embed.magnet-xs.ch/preview-joma/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-joma/ueber-uns.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-joma/ueber-uns.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF"}, {"id": "kontakt", "titel": "Kontakt & 3-Schritte Smart-Anfrage", "firma": "JOMA Solar GmbH · Wettingen (AG)", "icon": "", "datei": "kontakt.html", "folder": "preview-joma", "edge_url": "https://embed.magnet-xs.ch/preview-joma/kontakt.html", "host_webseite": "https://embed.magnet-xs.ch/preview-joma/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-joma/kontakt.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-joma/kontakt.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF"}]);
+var ACP_STELLEN = sanitizeStellen([{"id": "index", "titel": "JOMA Solar GmbH", "firma": "JOMA Solar GmbH · Wettingen (AG)", "icon": "", "datei": "index.html", "folder": "preview-joma", "edge_url": "https://embed.magnet-xs.ch/preview-joma/index.html", "host_webseite": "https://embed.magnet-xs.ch/preview-joma/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-joma/index.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-joma/index.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF", "is_hidden": false, "redirect_target": "", "inbound_body_links": {"count": 0, "files": []}}, {"id": "leistungen", "titel": "Leistungen: Privatkunden, Gewerbe, Batteriespeicher & Contracting", "firma": "JOMA Solar GmbH · Wettingen (AG)", "icon": "", "datei": "leistungen.html", "folder": "preview-joma", "edge_url": "https://embed.magnet-xs.ch/preview-joma/leistungen.html", "host_webseite": "https://embed.magnet-xs.ch/preview-joma/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-joma/leistungen.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-joma/leistungen.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF", "is_hidden": false, "redirect_target": "", "inbound_body_links": {"count": 9, "files": [{"file": "index.html", "count": 9}]}}, {"id": "referenzen", "titel": "Referenzprojekte aus Wettingen, Baden, Rütihof & Untersiggenthal", "firma": "JOMA Solar GmbH · Wettingen (AG)", "icon": "", "datei": "referenzen.html", "folder": "preview-joma", "edge_url": "https://embed.magnet-xs.ch/preview-joma/referenzen.html", "host_webseite": "https://embed.magnet-xs.ch/preview-joma/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-joma/referenzen.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-joma/referenzen.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF", "is_hidden": false, "redirect_target": "", "inbound_body_links": {"count": 3, "files": [{"file": "index.html", "count": 3}]}}, {"id": "ueber-uns", "titel": "Über JOMA Solar GmbH, 5er-Team & Karriere in Wettingen", "firma": "JOMA Solar GmbH · Wettingen (AG)", "icon": "", "datei": "ueber-uns.html", "folder": "preview-joma", "edge_url": "https://embed.magnet-xs.ch/preview-joma/ueber-uns.html", "host_webseite": "https://embed.magnet-xs.ch/preview-joma/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-joma/ueber-uns.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-joma/ueber-uns.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF", "is_hidden": false, "redirect_target": "", "inbound_body_links": {"count": 2, "files": [{"file": "index.html", "count": 2}]}}, {"id": "kontakt", "titel": "Kontakt & 3-Schritte Smart-Anfrage", "firma": "JOMA Solar GmbH · Wettingen (AG)", "icon": "", "datei": "kontakt.html", "folder": "preview-joma", "edge_url": "https://embed.magnet-xs.ch/preview-joma/kontakt.html", "host_webseite": "https://embed.magnet-xs.ch/preview-joma/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-joma/kontakt.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-joma/kontakt.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF", "is_hidden": false, "redirect_target": "", "inbound_body_links": {"count": 29, "files": [{"file": "index.html", "count": 6}, {"file": "leistungen.html", "count": 8}, {"file": "referenzen.html", "count": 14}, {"file": "ueber-uns.html", "count": 1}]}}]);
 
 // Globaler State
 var activeJobId = "";
@@ -11072,6 +11196,9 @@ var acpTargetSwapSlot = null;    // { slot, isImg, isHero, currentSrc, datei }
 var acpClickedTargetElement = null; // Direktes iFrame-DOM-Element für chirurgischen Bildtausch
 var acpCurrentImageFilter = 'alle';
 var acpCurrentJobFilter = 'alle';
+var acpPageVisPending = {};
+var acpPageVisSeq = {};
+var acpHideModalTargetFile = '';
 var acpCurrentImageSort = 'newest';
 var acpJustUploadedRelPath = '';
 var acpJustUploadedRelPaths = {};
@@ -12275,7 +12402,10 @@ function renderJobPicker() {
     
     var badgeHtml = "";
     var targetLineHtml = "";
-    if (j.is_live) {
+    if (j.is_hidden) {
+      badgeHtml = '<span class="acp-badge-mini badge-hidden">AUSGEBLENDET</span>';
+      targetLineHtml = '<div class="dropdown-item-target is-draft"><span class="target-bullet">○</span> <span>Für Besucher ausgeblendet</span></div>';
+    } else if (j.is_live) {
       badgeHtml = '<span class="acp-badge-mini live">LIVE WIDGET</span>';
       var tgt = j.embedded_page_label || (j.embedded_page_url ? acpCleanUrlLabel(j.embedded_page_url) : 'Eingebaut');
       targetLineHtml = '<div class="dropdown-item-target is-live" title="' + (j.embedded_page_url || '') + '"><span class="target-bullet">↗</span> <span>Eingebaut: ' + tgt + '</span></div>';
@@ -12537,6 +12667,7 @@ function acpSwitchJob(jobId, forceReload) {
   if (!job || !job.id) return;
   
   renderJobPicker();
+  if (typeof acpUpdateHiddenPageBanner === "function") acpUpdateHiddenPageBanner(job);
 
   var stageInfo = acpUpdateStageForJob(job) || {};
   var hostDomain = stageInfo.hostDomain || job.host_label || "dachdecker-berneroberland.ch";
@@ -15586,6 +15717,169 @@ function acpFilterJobs() {
   renderDirectoryTable();
 }
 
+
+function acpFindJobByFile(file) {
+  var fl = String(file || "").toLowerCase();
+  for (var i = 0; i < ACP_STELLEN.length; i++) {
+    if (ACP_STELLEN[i] && String(ACP_STELLEN[i].datei || "").toLowerCase() === fl) {
+      return ACP_STELLEN[i];
+    }
+  }
+  return null;
+}
+
+function acpUpdateHiddenPageBanner(jobObj) {
+  var banner = document.getElementById("acp-hidden-page-banner");
+  var txt = document.getElementById("acp-hidden-page-banner-text");
+  if (!banner) return;
+  var j = jobObj || getActiveJob();
+  if (j && j.is_hidden) {
+    banner.hidden = false;
+    if (txt) {
+      var extra = j.redirect_target ? (" Inhalts-Links zeigen aktuell auf " + j.redirect_target + ".") : "";
+      txt.textContent = "Diese Seite (" + j.datei + ") ist für Besucher ausgeblendet (im Cockpit weiter bearbeitbar)." + extra;
+    }
+  } else {
+    banner.hidden = true;
+  }
+}
+
+function acpUnhideCurrentPage() {
+  var j = getActiveJob();
+  if (!j || !j.datei) return;
+  acpRequestTogglePageVisibility(j.datei, false);
+}
+
+function acpCloseHidePageModal() {
+  var modal = document.getElementById("acp-hide-page-modal");
+  if (modal) modal.classList.remove("is-open");
+  acpHideModalTargetFile = "";
+}
+
+function acpConfirmHidePageModal() {
+  var file = acpHideModalTargetFile;
+  var sel = document.getElementById("acp-hide-page-redirect-select");
+  var redir = sel ? String(sel.value || "").trim() : "";
+  acpCloseHidePageModal();
+  if (file) acpExecuteTogglePageVisibility(file, true, redir);
+}
+
+function acpRequestTogglePageVisibility(file, nextHidden) {
+  var j = acpFindJobByFile(file);
+  if (!j || acpPageVisPending[file]) return;
+  if (nextHidden && j.inbound_body_links && j.inbound_body_links.count > 0) {
+    acpHideModalTargetFile = j.datei;
+    var modal = document.getElementById("acp-hide-page-modal");
+    var titleEl = document.getElementById("acp-hide-page-modal-title");
+    var descEl = document.getElementById("acp-hide-page-modal-desc");
+    var sel = document.getElementById("acp-hide-page-redirect-select");
+    if (titleEl) titleEl.textContent = "«" + (j.titel || j.datei) + "» ausblenden";
+    var fileSummary = (j.inbound_body_links.files || []).map(function(f) {
+      return f.file + " (" + f.count + "×)";
+    }).join(", ");
+    if (descEl) {
+      descEl.textContent = "Auf deiner Website zeigen noch " + j.inbound_body_links.count + " Buttons/Links im Seiteninhalt auf diese Seite" + (fileSummary ? (" [" + fileSummary + "]") : "") + ". Damit niemand auf eine Fehlerseite klickt, kannst du sie direkt umleiten.";
+    }
+    if (sel) {
+      sel.innerHTML = "";
+      var hasKontakt = false;
+      var hasIndex = false;
+      var opts = [];
+      for (var i = 0; i < ACP_STELLEN.length; i++) {
+        var cand = ACP_STELLEN[i];
+        if (!cand || cand.is_hidden) continue;
+        var cf = String(cand.datei || "").toLowerCase();
+        if (cf === String(j.datei || "").toLowerCase()) continue;
+        if (cf === "kontakt.html") hasKontakt = true;
+        if (cf === "index.html") hasIndex = true;
+        opts.push({ value: cand.datei, label: (cand.titel || cand.datei) + " (" + cand.datei + ")" });
+      }
+      var defaultVal = hasKontakt ? "kontakt.html" : (hasIndex ? "index.html" : "");
+      for (var k = 0; k < opts.length; k++) {
+        var opt = document.createElement("option");
+        opt.value = opts[k].value;
+        opt.textContent = opts[k].label;
+        if (opts[k].value.toLowerCase() === defaultVal) opt.selected = true;
+        sel.appendChild(opt);
+      }
+      var noneOpt = document.createElement("option");
+      noneOpt.value = "";
+      noneOpt.textContent = "Nicht umleiten (Links manuell anpassen)";
+      if (!defaultVal) noneOpt.selected = true;
+      sel.appendChild(noneOpt);
+    }
+    if (modal) modal.classList.add("is-open");
+    return;
+  }
+  acpExecuteTogglePageVisibility(j.datei, nextHidden, "");
+}
+
+function acpExecuteTogglePageVisibility(file, nextHidden, redirectTarget) {
+  var slug = (typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.slug) ? ACP_CLIENT_PROFILE.slug : "";
+  if (!slug || acpPageVisPending[file]) return;
+  acpPageVisPending[file] = true;
+  var seq = (acpPageVisSeq[file] = (acpPageVisSeq[file] || 0) + 1);
+  renderDirectoryTable();
+
+  fetch("/api/publish-career/toggle-page-visibility", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      client: slug,
+      file: file,
+      hidden: Boolean(nextHidden),
+      redirect_target: redirectTarget || ""
+    })
+  })
+    .then(function(res) {
+      return res.json().catch(function() { return {}; }).then(function(body) {
+        return { status: res.status, body: body };
+      });
+    })
+    .then(function(out) {
+      if (seq !== acpPageVisSeq[file]) return;
+      if (out.status < 200 || out.status >= 300 || !out.body || !out.body.ok) {
+        acpShowToast((out.body && out.body.error) || "Sichtbarkeit konnte nicht geändert werden.", 5000);
+        return;
+      }
+      var j = acpFindJobByFile(file);
+      if (j) {
+        j.is_hidden = Boolean(out.body.is_hidden);
+        j.redirect_target = out.body.redirect_target || "";
+      }
+      renderJobPicker();
+      acpUpdateHiddenPageBanner();
+      var frame = document.getElementById("acp-widget-viewport");
+      if (frame) {
+        var curSrc = (frame.getAttribute("src") || frame.src || "").split(/[?&]t=/)[0];
+        if (curSrc) frame.src = curSrc + (curSrc.indexOf("?") === -1 ? "?" : "&") + "t=" + Date.now();
+      }
+      if (nextHidden) {
+        var redirCnt = out.body.body_links_redirected || 0;
+        var warnCnt = (out.body.body_links_warning || []).length;
+        var msg = "<strong>Seite ausgeblendet:</strong> " + acpEscapeHtml(file);
+        if (redirCnt > 0 && out.body.redirect_target) {
+          msg += "<br><small>" + redirCnt + " Inhalts-Button(s) vorübergehend auf " + acpEscapeHtml(out.body.redirect_target) + " umgeleitet.</small>";
+        } else if (warnCnt > 0) {
+          msg += "<br><small>Hinweis: " + warnCnt + " Inhalts-Button(s) zeigen noch auf diese Seite.</small>";
+        }
+        acpShowToast(msg, 5500);
+      } else {
+        acpShowToast("<strong>Seite wieder eingeblendet:</strong> " + acpEscapeHtml(file) + "<br><small>Navigation & Links wurden wiederhergestellt.</small>", 4500);
+      }
+    })
+    .catch(function() {
+      if (seq === acpPageVisSeq[file]) {
+        acpShowToast("Netzwerkfehler beim Ändern der Seiten-Sichtbarkeit.", 5000);
+      }
+    })
+    .finally(function() {
+      delete acpPageVisPending[file];
+      renderDirectoryTable();
+    });
+}
+
 function renderDirectoryTable() {
   var tbody = document.getElementById("acp-directory-tbody");
   if (!tbody) return;
@@ -15594,8 +15888,9 @@ function renderDirectoryTable() {
   var query = (searchInput ? searchInput.value : "").toLowerCase().trim();
 
   var countAll = ACP_STELLEN.length;
-  var countLive = ACP_STELLEN.filter(function(j) { return !!j.is_live; }).length;
-  var countDraft = countAll - countLive;
+  var countLive = ACP_STELLEN.filter(function(j) { return !!j.is_live && !j.is_hidden; }).length;
+  var countHidden = ACP_STELLEN.filter(function(j) { return !!j.is_hidden; }).length;
+  var countDraft = ACP_STELLEN.filter(function(j) { return !j.is_live && !j.is_hidden; }).length;
 
   // Firmen-Zählung dynamisch ermitteln
   var companyCounts = {};
@@ -15618,6 +15913,9 @@ function renderDirectoryTable() {
     pillsHtml += ' <button type="button" class="acp-job-filter-pill' + (acpCurrentJobFilter === 'live' ? ' active' : '') + '" data-filter="live" onclick="acpSetJobFilter(\'live\')">' + liveLabel + ' (<span id="count-jobs-live">' + countLive + '</span>)</button>';
     
     pillsHtml += ' <button type="button" class="acp-job-filter-pill' + (acpCurrentJobFilter === 'draft' ? ' active' : '') + '" data-filter="draft" onclick="acpSetJobFilter(\'draft\')"> Entwürfe (<span id="count-jobs-draft">' + countDraft + '</span>)</button>';
+    if (isWebsite && countHidden > 0) {
+      pillsHtml += ' <button type="button" class="acp-job-filter-pill' + (acpCurrentJobFilter === 'hidden' ? ' active' : '') + '" data-filter="hidden" onclick="acpSetJobFilter(\'hidden\')">Ausgeblendet (<span id="count-jobs-hidden">' + countHidden + '</span>)</button>';
+    }
 
     if (companyNames.length > 1) {
       companyNames.forEach(function(cName) {
@@ -15635,8 +15933,9 @@ function renderDirectoryTable() {
   }
 
   var filtered = ACP_STELLEN.filter(function(j) {
-    if (acpCurrentJobFilter === 'live' && !j.is_live) return false;
-    if (acpCurrentJobFilter === 'draft' && j.is_live) return false;
+    if (acpCurrentJobFilter === 'live' && (!j.is_live || j.is_hidden)) return false;
+    if (acpCurrentJobFilter === 'draft' && (j.is_live || j.is_hidden)) return false;
+    if (acpCurrentJobFilter === 'hidden' && !j.is_hidden) return false;
     if (acpCurrentJobFilter.indexOf('firma:') === 0) {
       var targetFirma = acpCurrentJobFilter.substring(6);
       if ((j.firma || '').indexOf(targetFirma) === -1) return false;
@@ -15672,10 +15971,18 @@ function renderDirectoryTable() {
     var cleanEdgeDomain = 'embed.magnet-xs.ch/' + subfolder + '/' + j.datei;
 
     var isCurrent = (j.id === activeJobId);
-    var rowClass = isCurrent ? "is-active-job" : "";
+    var rowClass = (isCurrent ? "is-active-job" : "") + (j.is_hidden ? " is-hidden-page" : "");
     
     var statusBadge = "";
-    if (j.is_live) {
+    if (j.is_hidden) {
+      var redirSub = j.redirect_target ? ('Links → ' + acpEscapeHtml(j.redirect_target)) : 'Für Besucher ausgeblendet';
+      statusBadge = '<div class="job-status-cell">' +
+        '<span class="acp-table-badge badge-hidden">' +
+          '<span class="badge-dot-hidden">●</span> AUSGEBLENDET' +
+        '</span>' +
+        '<div class="job-embedded-subline text-muted">' + redirSub + '</div>' +
+      '</div>';
+    } else if (j.is_live) {
       var liveTgtUrl = j.embedded_page_url || j.live_url;
       var liveTgtLbl = j.embedded_page_label || (liveTgtUrl ? acpCleanUrlLabel(liveTgtUrl) : 'Live');
       statusBadge = '<div class="job-status-cell">' +
@@ -15706,6 +16013,9 @@ function renderDirectoryTable() {
     var svgCopy = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
     var svgLink = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
     var svgCode = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>';
+    var svgEye = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    var svgEyeOff = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+    var isWebsiteRow = (typeof ACP_CLIENT_PROFILE !== "undefined" && (ACP_CLIENT_PROFILE.is_website_studio || (ACP_CLIENT_PROFILE.studio_title && (ACP_CLIENT_PROFILE.studio_title.indexOf("FASTSITE") !== -1 || ACP_CLIENT_PROFILE.studio_title.indexOf("WEBPILOT") !== -1))));
 
     var actionBtn = isCurrent ?
       '<button type="button" class="btn-job-action btn-job-selected" disabled><span class="action-icon" style="display:inline-flex;align-items:center;">' + svgCheck + '</span><span>Aktiv</span></button>' :
@@ -15742,6 +16052,7 @@ function renderDirectoryTable() {
       '<td style="text-align:right; white-space:nowrap;">' +
         '<div class="job-actions-cluster">' +
           actionBtn +
+          (isWebsiteRow && String(j.datei || '').toLowerCase() !== 'index.html' ? ('<button type="button" class="btn-job-tool btn-job-visibility' + (j.is_hidden ? ' is-hidden' : '') + '" data-page-vis-file="' + acpEscapeHtml(j.datei) + '"' + (acpPageVisPending[j.datei] ? ' disabled' : '') + ' onclick="acpRequestTogglePageVisibility(\'' + acpEscapeHtml(j.datei) + '\', ' + (j.is_hidden ? 'false' : 'true') + ')" title="' + (j.is_hidden ? 'Seite wieder einblenden' : 'Seite vorübergehend ausblenden') + '" aria-label="' + (j.is_hidden ? 'Seite wieder einblenden' : 'Seite ausblenden') + '">' + (j.is_hidden ? svgEyeOff : svgEye) + '</button>') : '') +
           '<button type="button" class="btn-job-tool" onclick="acpCopyPreviewUrl(\'' + edgePreviewUrl + '\', \'' + j.titel + '\')" title="Vorschau-Link teilen (WhatsApp / Mail)" aria-label="Vorschau-Link kopieren">' + svgLink + '</button>' +
           '<button type="button" class="btn-job-tool" onclick="acpCopyJobCode(\'' + j.id + '\')" title="Einbettungs-Code für Webmaster kopieren" aria-label="Einbettungs-Code kopieren">' + svgCode + '</button>' +
         '</div>' +

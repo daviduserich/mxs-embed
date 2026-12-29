@@ -17,7 +17,13 @@
     "embedded_page_url": null,
     "embedded_page_label": "Nicht eingebaut",
     "status": "Entwurf im Studio",
-    "status_badge": "ENTWURF"
+    "status_badge": "ENTWURF",
+    "is_hidden": false,
+    "redirect_target": "",
+    "inbound_body_links": {
+      "count": 0,
+      "files": []
+    }
   },
   {
     "id": "ueber-uns",
@@ -37,7 +43,18 @@
     "embedded_page_url": null,
     "embedded_page_label": "Nicht eingebaut",
     "status": "Entwurf im Studio",
-    "status_badge": "ENTWURF"
+    "status_badge": "ENTWURF",
+    "is_hidden": false,
+    "redirect_target": "",
+    "inbound_body_links": {
+      "count": 1,
+      "files": [
+        {
+          "file": "index.html",
+          "count": 1
+        }
+      ]
+    }
   },
   {
     "id": "ausbildung",
@@ -57,7 +74,34 @@
     "embedded_page_url": null,
     "embedded_page_label": "Nicht eingebaut",
     "status": "Entwurf im Studio",
-    "status_badge": "ENTWURF"
+    "status_badge": "ENTWURF",
+    "is_hidden": false,
+    "redirect_target": "",
+    "inbound_body_links": {
+      "count": 11,
+      "files": [
+        {
+          "file": "index.html",
+          "count": 6
+        },
+        {
+          "file": "kontakt.html",
+          "count": 1
+        },
+        {
+          "file": "lehrbetriebe.html",
+          "count": 1
+        },
+        {
+          "file": "mach-mit.html",
+          "count": 1
+        },
+        {
+          "file": "ueber-uns.html",
+          "count": 2
+        }
+      ]
+    }
   },
   {
     "id": "mach-mit",
@@ -77,7 +121,18 @@
     "embedded_page_url": null,
     "embedded_page_label": "Nicht eingebaut",
     "status": "Entwurf im Studio",
-    "status_badge": "ENTWURF"
+    "status_badge": "ENTWURF",
+    "is_hidden": true,
+    "redirect_target": "kontakt.html",
+    "inbound_body_links": {
+      "count": 4,
+      "files": [
+        {
+          "file": "index.html",
+          "count": 4
+        }
+      ]
+    }
   },
   {
     "id": "kontakt",
@@ -97,7 +152,30 @@
     "embedded_page_url": null,
     "embedded_page_label": "Nicht eingebaut",
     "status": "Entwurf im Studio",
-    "status_badge": "ENTWURF"
+    "status_badge": "ENTWURF",
+    "is_hidden": false,
+    "redirect_target": "",
+    "inbound_body_links": {
+      "count": 20,
+      "files": [
+        {
+          "file": "ausbildung.html",
+          "count": 3
+        },
+        {
+          "file": "index.html",
+          "count": 3
+        },
+        {
+          "file": "mach-mit.html",
+          "count": 10
+        },
+        {
+          "file": "ueber-uns.html",
+          "count": 4
+        }
+      ]
+    }
   },
   {
     "id": "lehrbetriebe",
@@ -117,6 +195,21 @@
     "embedded_page_url": null,
     "embedded_page_label": "Nicht eingebaut",
     "status": "Entwurf im Studio",
-    "status_badge": "ENTWURF"
+    "status_badge": "ENTWURF",
+    "is_hidden": false,
+    "redirect_target": "",
+    "inbound_body_links": {
+      "count": 4,
+      "files": [
+        {
+          "file": "index.html",
+          "count": 3
+        },
+        {
+          "file": "ueber-uns.html",
+          "count": 1
+        }
+      ]
+    }
   }
 ]

@@ -374,6 +374,110 @@ async function serveTenant404(context, folder, url, baseHref = '/') {
   });
 }
 
+
+function normalizeHiddenPageFilename(pathname, folder) {
+  if (!pathname) return '';
+  let p = String(pathname).split('?')[0].split('#')[0].trim();
+  const folderPrefix = folder ? `/${folder.toLowerCase()}/` : '';
+  if (folderPrefix && p.toLowerCase().startsWith(folderPrefix)) {
+    p = p.slice(folderPrefix.length);
+  }
+  p = p.replace(/^\/+/, '').replace(/\/+$/, '').toLowerCase();
+  if (!p || p === 'index.html' || p === 'index') return 'index.html';
+  if (p.includes('/')) return '';
+  if (!p.endsWith('.html') && !p.includes('.')) p = `${p}.html`;
+  return p;
+}
+
+async function resolveHiddenPageGate(context, response, targetFolder, resolvedAssetPath, url, baseHref, allowStudioAuth, isHead) {
+  if (!response || response.status !== 200 || !targetFolder) {
+    return response;
+  }
+  const ct = (response.headers.get('content-type') || '').toLowerCase();
+  if (!ct.includes('text/html')) {
+    return response;
+  }
+  const pageFile = normalizeHiddenPageFilename(resolvedAssetPath, targetFolder);
+  if (!pageFile || pageFile === 'index.html' || pageFile === 'cockpit.html' || pageFile === '404.html') {
+    if (isHead) {
+      return new Response(null, { status: response.status, statusText: response.statusText, headers: response.headers });
+    }
+    return response;
+  }
+
+  let hiddenByJson = false;
+  try {
+    const hpUrl = new URL(`/${targetFolder}/hidden-pages.json`, url.origin);
+    const hpRes = await context.env.ASSETS.fetch(new Request(hpUrl, { method: 'GET' }));
+    if (hpRes && hpRes.status === 200) {
+      const hpRaw = await hpRes.text();
+      let hpData = null;
+      try {
+        hpData = JSON.parse(hpRaw);
+      } catch {
+        // Fail-closed: corrupt hidden-pages.json blocks non-index pages
+        hiddenByJson = true;
+      }
+      if (!hiddenByJson && hpData) {
+        const list = Array.isArray(hpData)
+          ? hpData
+          : (Array.isArray(hpData.hidden_pages) ? hpData.hidden_pages : []);
+        const hiddenSet = new Set(list.map(x => String(x || '').trim().toLowerCase()).filter(Boolean));
+        if (hiddenSet.has(pageFile)) {
+          hiddenByJson = true;
+        }
+      }
+    }
+  } catch {
+    // Asset fetch unavailable -> keep meta check active
+  }
+
+  const bodyText = await response.text();
+  const headSlice = bodyText.slice(0, 8192);
+  const hiddenByMeta = /<meta\b[^>]*\bname\s*=\s*["']wp-page-hidden["'][^>]*\bcontent\s*=\s*["']true["'][^>]*>/i.test(headSlice)
+    || /<meta\b[^>]*\bcontent\s*=\s*["']true["'][^>]*\bname\s*=\s*["']wp-page-hidden["'][^>]*>/i.test(headSlice);
+
+  const isHidden = hiddenByJson || hiddenByMeta;
+  if (!isHidden) {
+    const outHeaders = new Headers(response.headers);
+    return new Response(isHead ? null : bodyText, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: outHeaders
+    });
+  }
+
+  if (!allowStudioAuth) {
+    const denied = await serveTenant404(context, targetFolder, url, '/');
+    const dHdrs = new Headers(denied.headers);
+    dHdrs.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    dHdrs.set('CDN-Cache-Control', 'no-store');
+    dHdrs.set('X-Robots-Tag', 'noindex, nofollow');
+    return new Response(isHead ? null : denied.body, { status: 404, headers: dHdrs });
+  }
+
+  const denyAuth = await enforceWebPilotEdgeAuth(context, url, 'cockpit', targetFolder);
+  if (denyAuth !== null) {
+    const denied = await serveTenant404(context, targetFolder, url, baseHref || `/${targetFolder}/`);
+    const dHdrs = new Headers(denied.headers);
+    dHdrs.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    dHdrs.set('CDN-Cache-Control', 'no-store');
+    dHdrs.set('X-Robots-Tag', 'noindex, nofollow');
+    return new Response(isHead ? null : denied.body, { status: 404, headers: dHdrs });
+  }
+
+  const okHeaders = new Headers(response.headers);
+  okHeaders.set('X-Robots-Tag', 'noindex, nofollow');
+  okHeaders.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+  okHeaders.set('CDN-Cache-Control', 'no-store');
+  okHeaders.delete('ETag');
+  return new Response(isHead ? null : bodyText, {
+    status: 200,
+    statusText: 'OK',
+    headers: okHeaders
+  });
+}
+
 const WEBPILOT_EDGE_CHECK_URL = 'https://acp-plausible-tracking.acp-authentic-content-pilot.com/api/publish-career/auth/edge-check';
 
 async function enforceWebPilotEdgeAuth(context, url, scope, siteSlug = '') {
@@ -1226,6 +1330,21 @@ async function handleRequestCore(context) {
     if ([301, 302, 307, 308].includes(response.status)) {
       const loc = response.headers.get('location');
       if (loc) {
+        try {
+          const innerTarget = new URL(loc, url.origin);
+          if (innerTarget.origin === url.origin && innerTarget.pathname.startsWith(folderPrefix)) {
+            const innerRes = await context.env.ASSETS.fetch(new Request(innerTarget, {
+              method: clientIsHead ? 'GET' : context.request.method,
+              headers: clientFetchHeaders
+            }));
+            if (innerRes.status === 200) {
+              const gatedInner = await resolveHiddenPageGate(
+                context, innerRes, folder, innerTarget.pathname, url, '/', false, clientIsHead
+              );
+              if (gatedInner.status === 404) return gatedInner;
+            }
+          }
+        } catch {}
         let cleanLoc = loc;
         if (cleanLoc.startsWith('/webpilot')) {
           cleanLoc = cleanLoc.replace(/^\/webpilot/, '') || '/';
@@ -1328,7 +1447,14 @@ async function handleRequestCore(context) {
       return serveTenant404(context, folder, url, '/');
     }
 
-    const response = await context.env.ASSETS.fetch(new Request(rewriteUrl, context.request));
+    const clientIsHead = context.request.method === 'HEAD';
+    const clientFetchHeaders = new Headers(context.request.headers);
+    clientFetchHeaders.delete('if-none-match');
+    clientFetchHeaders.delete('if-modified-since');
+    let response = await context.env.ASSETS.fetch(new Request(rewriteUrl, {
+      method: clientIsHead ? 'GET' : context.request.method,
+      headers: clientFetchHeaders
+    }));
     if (response.status === 404) {
       return serveTenant404(context, folder, url, '/');
     }
@@ -1360,12 +1486,18 @@ async function handleRequestCore(context) {
     if (response.status === 200 && url.pathname !== '/404.html' && !url.pathname.endsWith('/404.html')) {
       const ct = (response.headers.get('content-type') || '').toLowerCase();
       if (ct.includes('text/html')) {
+        response = await resolveHiddenPageGate(
+          context, response, folder, resolvedAssetPath, url, '/', false, clientIsHead
+        );
+        if (response.status === 404) return response;
         const newHeaders = new Headers(response.headers);
+        newHeaders.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+        newHeaders.delete('ETag');
         appendDiscoveryLinkHeader(newHeaders, '');
-        return new Response(response.body, { status: response.status, headers: newHeaders });
+        return new Response(clientIsHead ? null : response.body, { status: response.status, headers: newHeaders });
       }
     }
-    return response;
+    return clientIsHead ? new Response(null, { status: response.status, headers: response.headers }) : response;
   }
 
   const BLOCKED_INTERNAL_ROOTS = new Set([
@@ -1376,7 +1508,7 @@ async function handleRequestCore(context) {
   const BLOCKED_INTERNAL_EXT_RE = /\.(?:md|log|py|sh|bak|sql|env|toml|yaml|yml|pem|key)$/i;
   const BLOCKED_TENANT_META_FILES = new Set([
     'company.json', 'config.json', 'bilder.json', 'stellen.json',
-    'announcements.json', 'cockpit_log.md', 'bilder_verzeichnis.md'
+    'announcements.json', 'cockpit_log.md', 'bilder_verzeichnis.md', 'hidden-pages.json'
   ]);
 
   // 1b. Hostname: webpilot.magnet-xs.ch
@@ -1501,9 +1633,17 @@ async function handleRequestCore(context) {
         }
       }
 
+      const wpIsHead = context.request.method === 'HEAD';
+      const wpFetchHeaders = new Headers(context.request.headers);
+      wpFetchHeaders.delete('if-none-match');
+      wpFetchHeaders.delete('if-modified-since');
+      let wpResolvedPath = targetPath;
       const fetchAssetFollowClean = async (assetPath, allowedSlug) => {
         const curUrl = new URL(assetPath, url.origin);
-        let res = await context.env.ASSETS.fetch(new Request(curUrl, context.request));
+        let res = await context.env.ASSETS.fetch(new Request(curUrl, {
+          method: wpIsHead ? 'GET' : context.request.method,
+          headers: wpFetchHeaders
+        }));
         if ([301, 302, 307, 308].includes(res.status)) {
           const loc = res.headers.get('location');
           if (loc) {
@@ -1517,9 +1657,14 @@ async function handleRequestCore(context) {
                 allowedSlug &&
                 nextLowerPath.startsWith(`/${allowedSlug}/`) &&
                 !BLOCKED_INTERNAL_EXT_RE.test(nextLowerPath) &&
-                !BLOCKED_TENANT_META_FILES.has(nextLastSeg)
+                !BLOCKED_TENANT_META_FILES.has(nextLastSeg) &&
+                !BLOCKED_PREVIEW_META_FILES.has(nextLastSeg)
               ) {
-                res = await context.env.ASSETS.fetch(new Request(nextUrl, context.request));
+                wpResolvedPath = nextUrl.pathname;
+                res = await context.env.ASSETS.fetch(new Request(nextUrl, {
+                  method: wpIsHead ? 'GET' : context.request.method,
+                  headers: wpFetchHeaders
+                }));
               }
             } catch {}
           }
@@ -1527,7 +1672,7 @@ async function handleRequestCore(context) {
         return res;
       };
 
-      const response = await fetchAssetFollowClean(targetPath, boundSlug);
+      let response = await fetchAssetFollowClean(targetPath, boundSlug);
       if (response.status === 404) {
         if (targetPath.toLowerCase().startsWith('/preview-')) {
           const pFolder = targetPath.split('/').filter(Boolean)[0] || '';
@@ -1535,19 +1680,25 @@ async function handleRequestCore(context) {
         }
         return serveTenant404(context, 'webpilot', url, '/');
       }
+      if (!isCockpitSpecial && boundSlug && response.status === 200) {
+        response = await resolveHiddenPageGate(
+          context, response, boundSlug, wpResolvedPath, url, `/${boundSlug}/`, true, wpIsHead
+        );
+        if (response.status === 404) return response;
+      }
       if (isCockpitSpecial || PROTECTED_PREVIEW_FOLDERS.has(boundSlug)) {
         const cHdrs = new Headers(response.headers);
         cHdrs.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
         cHdrs.set('CDN-Cache-Control', 'no-store');
         cHdrs.set('X-Robots-Tag', 'noindex, nofollow');
         cHdrs.delete('ETag');
-        return new Response(response.body, {
+        return new Response(wpIsHead ? null : response.body, {
           status: response.status,
           statusText: response.statusText,
           headers: cHdrs
         });
       }
-      return response;
+      return wpIsHead ? new Response(null, { status: response.status, headers: response.headers }) : response;
     }
 
     // 6. Alle Marketing-Pfade kanonisch per 301 -> https://fastsite.ch/ (Boundary-sicherer /webpilot-Strip)
@@ -1796,6 +1947,13 @@ async function handleRequestCore(context) {
         }
       }
 
+      if (BLOCKED_PREVIEW_META_FILES.has(lastSeg) || BLOCKED_TENANT_META_FILES.has(lastSeg)) {
+        return new Response(context.request.method === 'HEAD' ? null : 'Not Found', {
+          status: 404,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+        });
+      }
+
       if (hostname === 'studio.fastsite.ch') {
         if (
           BLOCKED_PREVIEW_META_FILES.has(lastSeg) ||
@@ -1901,8 +2059,10 @@ async function handleRequestCore(context) {
       cleanReqHeaders.delete('if-none-match');
       cleanReqHeaders.delete('if-modified-since');
     }
+    const h3IsHead = context.request.method === 'HEAD';
+    let h3ResolvedPath = rewriteUrl.pathname;
     let response = preFetchedDemoResponse || await context.env.ASSETS.fetch(new Request(rewriteUrl, {
-      method: context.request.method,
+      method: (isClientPath && h3IsHead) ? 'GET' : context.request.method,
       headers: cleanReqHeaders
     }));
 
@@ -1913,8 +2073,9 @@ async function handleRequestCore(context) {
       if (loc) {
         const directUrl = new URL(loc, url.origin);
         directUrl.search = url.search;
+        h3ResolvedPath = directUrl.pathname;
         response = await context.env.ASSETS.fetch(new Request(directUrl, {
-          method: context.request.method,
+          method: h3IsHead ? 'GET' : context.request.method,
           headers: cleanReqHeaders
         }));
       }
@@ -1931,6 +2092,13 @@ async function handleRequestCore(context) {
         return serveTenant404(context, 'mxs-talent', url, '/mxs-talent/');
       }
       return serveTenant404(context, '', url, '/');
+    }
+
+    if (isClientPath && targetFolder && response.status === 200 && !String(h3ResolvedPath || '').toLowerCase().endsWith('/cockpit.html')) {
+      response = await resolveHiddenPageGate(
+        context, response, targetFolder, h3ResolvedPath, url, `/${activeClientSlug}/`, true, h3IsHead
+      );
+      if (response.status === 404) return response;
     }
 
     let newHeaders = new Headers(response.headers);
@@ -1967,7 +2135,7 @@ async function handleRequestCore(context) {
       }
     }
 
-    return new Response(response.body, {
+    return new Response(h3IsHead ? null : response.body, {
       status: response.status,
       headers: newHeaders
     });

@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FC Schlieren (V2 Bauplan) · FastSite Studio · v4.5.0</title>
+<title>FC Schlieren (V2 Bauplan) · FastSite Studio · v4.5.1</title>
 <meta name="description" content="FC Schlieren (V2 Bauplan) · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="FC Schlieren (V2 Bauplan) · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -5044,6 +5044,90 @@ body.acp-website-studio #acp-btn-open-modules {
 /* VISUELLES KORREKTUR- & FEEDBACK-SYSTEM (STUFE 1)        */
 /* ======================================================= */
 
+
+  /* SEITEN-SICHTBARKEIT (AUGE-BUTTON, BANNER & REDIRECT-DIALOG) */
+  tr.is-hidden-page { opacity: 0.76; }
+  tr.is-hidden-page .job-title-text { text-decoration: line-through; text-decoration-color: rgba(240,133,45,0.55); }
+  .badge-hidden {
+    background: rgba(240,133,45,0.16) !important;
+    border: 1px solid rgba(240,133,45,0.45) !important;
+    color: #ffa858 !important;
+  }
+  .badge-dot-hidden { color: #f0852d; margin-right: 4px; }
+  .btn-job-visibility {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #cbd5e1;
+  }
+  .btn-job-visibility:hover {
+    background: rgba(240,133,45,0.14);
+    border-color: rgba(240,133,45,0.45);
+    color: #ffa858;
+  }
+  .btn-job-visibility.is-hidden {
+    background: rgba(240,133,45,0.18);
+    border-color: rgba(240,133,45,0.55);
+    color: #ffa858;
+  }
+  .acp-hidden-page-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 16px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    background: rgba(240,133,45,0.12);
+    border: 1px solid rgba(240,133,45,0.38);
+    color: #fed7aa;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .acp-hidden-page-banner[hidden] { display: none !important; }
+  .acp-hidden-page-banner-left { display: inline-flex; align-items: center; gap: 8px; }
+  .acp-btn-unhide-banner {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(240,133,45,0.6);
+    background: rgba(240,133,45,0.22);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .acp-btn-unhide-banner:hover { background: rgba(240,133,45,0.36); }
+  #acp-hide-page-modal {
+    z-index: 10050;
+  }
+  #acp-hide-page-modal.is-open {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #acp-hide-page-modal .acp-modal {
+    position: relative !important;
+    margin: auto !important;
+    max-width: 520px !important;
+    width: 92vw !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: 90vh !important;
+    border-radius: 8px !important;
+    overflow: hidden !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72) !important;
+  }
+  .acp-hide-page-select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #0d1320;
+    border: 1px solid rgba(255,255,255,0.16);
+    color: #f8fafc;
+    font-size: 13px;
+    margin: 8px 0 10px;
+  }
+
   /* FEEDBACK-MODUS STUFE 2 (VOICE-PINS, THREADS, ARCHIV) */
   .acp-review-archive-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -8610,7 +8694,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.5.0">v4.5.0</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.5.1">v4.5.1</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -8903,6 +8987,14 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
         <strong id="acp-focus-banner-title"></strong>
       </div>
       <button type="button" class="acp-btn-clear-focus" onclick="acpClearSectionFocus()">Alle Sektionen wieder zeigen</button>
+    </div>
+
+    <div id="acp-hidden-page-banner" class="acp-hidden-page-banner" hidden>
+      <div class="acp-hidden-page-banner-left">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        <span id="acp-hidden-page-banner-text">Diese Seite ist für Besucher ausgeblendet (im Cockpit weiter bearbeitbar).</span>
+      </div>
+      <button type="button" id="acp-btn-unhide-banner" class="acp-btn-unhide-banner" onclick="acpUnhideCurrentPage()">Wieder einblenden</button>
     </div>
 
     <div class="widget-viewport-wrap">
@@ -10698,6 +10790,31 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
   </div>
 </div>
 
+
+<div id="acp-hide-page-modal" class="acp-modal-backdrop" onclick="if(event.target===this)acpCloseHidePageModal()">
+  <div class="acp-modal">
+    <div class="acp-modal-head">
+      <div>
+        <div class="acp-modal-kicker">SEITE AUSBLENDEN · LINK-SCHUTZ</div>
+        <h3 class="acp-modal-heading" id="acp-hide-page-modal-title">Seite ausblenden</h3>
+      </div>
+      <button type="button" class="acp-btn-close" onclick="acpCloseHidePageModal()" aria-label="Schliessen">×</button>
+    </div>
+    <div style="padding:18px 22px;">
+      <p id="acp-hide-page-modal-desc" style="margin:0 0 12px;font-size:13.5px;color:#e2e8f0;line-height:1.5;"></p>
+      <label for="acp-hide-page-redirect-select" style="display:block;font-size:12px;font-weight:600;color:#cbd5e1;">Wohin sollen diese Buttons/Links stattdessen führen?</label>
+      <select id="acp-hide-page-redirect-select" class="acp-hide-page-select"></select>
+      <p style="margin:0 0 16px;font-size:12px;color:#94a3b8;line-height:1.45;">
+        Die Navigation wird überall automatisch angepasst. Beim späteren Wiedereinblenden springen alle Buttons und Links automatisch wieder zurück.
+      </p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="acp-btn-secondary" onclick="acpCloseHidePageModal()">Abbrechen</button>
+        <button type="button" id="acp-btn-confirm-hide-page" class="acp-btn-primary" onclick="acpConfirmHidePageModal()">Ausblenden &amp; umleiten</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="acp-toast"></div>
 
 <!-- ======================================================= -->
@@ -11016,8 +11133,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.5.0";
-var ACP_COCKPIT_BUILD = "2026-12-29 18:31";
+var ACP_COCKPIT_VERSION = "v4.5.1";
+var ACP_COCKPIT_BUILD = "2026-12-29 19:11";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -11027,6 +11144,13 @@ function sanitizeStellen(list) {
     var id = (j.id || "").toLowerCase();
     var t = (j.titel || "").toLowerCase();
     return f.indexOf("cockpit") === -1 && id.indexOf("cockpit") === -1 && t.indexOf("cockpit") === -1;
+  }).map(function(j) {
+    j.is_hidden = Boolean(j.is_hidden);
+    j.redirect_target = j.redirect_target ? String(j.redirect_target) : "";
+    j.inbound_body_links = (j.inbound_body_links && typeof j.inbound_body_links === "object")
+      ? j.inbound_body_links
+      : { count: 0, files: [] };
+    return j;
   });
 }
 
@@ -11055,7 +11179,7 @@ var ACP_CLIENT_PROFILE = {
 
 // Manifest-Daten mit robusten Fallbacks
 var ACP_BILDER = [{"nr": 1, "id": "images_apple_touch_icon_png", "filename": "apple-touch-icon.png", "rel_path": "images/apple-touch-icon.png", "folder": "preview-fcschlieren-v2", "category": "Favicon & App-Icon", "category_code": "icon", "dimensions": "180x180", "size_kb": 19.5, "format": "PNG", "mtime": 1793475188, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/apple-touch-icon.png", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/apple-touch-icon.png", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/apple-touch-icon.png", "is_used": true, "used_in": [{"datei": "404.html", "slot": "image", "is_hero": false}, {"datei": "herren-1.html", "slot": "image", "is_hero": false}, {"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "kontakt.html", "slot": "image", "is_hero": false}, {"datei": "team-update.html", "slot": "image", "is_hero": false}], "used_in_pages": ["404.html", "herren-1.html", "index.html", "kontakt.html", "team-update.html"], "alt": "FC Schlieren Schlieren (ZH) – Offizielles Logo (Spielbetrieb für 33 Fussballmannschaften (Herren, Frauen,)"}, {"nr": 2, "id": "images_camp_trailer_thumb_webp", "filename": "camp-trailer-thumb.webp", "rel_path": "images/camp-trailer-thumb.webp", "folder": "preview-fcschlieren-v2", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "480x360", "size_kb": 20.8, "format": "WEBP", "mtime": 1793475192, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/camp-trailer-thumb.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/camp-trailer-thumb.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/camp-trailer-thumb.webp", "is_used": false, "used_in": [], "used_in_pages": [], "alt": "Camp Trailer Thumb: Projekte & Einblicke – FC Schlieren in Schlieren (ZH): Referenz, Projekt & Angebot – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH)"}, {"nr": 3, "id": "images_clubhaus_beizli_1_webp", "filename": "clubhaus-beizli-1.webp", "rel_path": "images/clubhaus-beizli-1.webp", "folder": "preview-fcschlieren-v2", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "275x183", "size_kb": 16.7, "format": "WEBP", "mtime": 1793475194, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/clubhaus-beizli-1.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/clubhaus-beizli-1.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/clubhaus-beizli-1.webp", "is_used": false, "used_in": [], "used_in_pages": [], "alt": "Clubhaus Beizli 1: Projekte & Einblicke – FC Schlieren in Schlieren (ZH): Referenz, Projekt & Angebot – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH)"}, {"nr": 4, "id": "images_clubhaus_beizli_2_webp", "filename": "clubhaus-beizli-2.webp", "rel_path": "images/clubhaus-beizli-2.webp", "folder": "preview-fcschlieren-v2", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "275x183", "size_kb": 11.6, "format": "WEBP", "mtime": 1793475194, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/clubhaus-beizli-2.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/clubhaus-beizli-2.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/clubhaus-beizli-2.webp", "is_used": false, "used_in": [], "used_in_pages": [], "alt": "Clubhaus Beizli 2: Projekte & Einblicke – FC Schlieren in Schlieren (ZH): Referenz, Projekt & Angebot – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH)"}, {"nr": 5, "id": "images_favicon_32x32_png", "filename": "favicon-32x32.png", "rel_path": "images/favicon-32x32.png", "folder": "preview-fcschlieren-v2", "category": "Favicon & App-Icon", "category_code": "icon", "dimensions": "27x32", "size_kb": 2.2, "format": "PNG", "mtime": 1793475188, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/favicon-32x32.png", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/favicon-32x32.png", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/favicon-32x32.png", "is_used": true, "used_in": [{"datei": "herren-1.html", "slot": "image", "is_hero": false}, {"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "kontakt.html", "slot": "image", "is_hero": false}, {"datei": "team-update.html", "slot": "image", "is_hero": false}], "used_in_pages": ["herren-1.html", "index.html", "kontakt.html", "team-update.html"], "alt": "FC Schlieren Schlieren (ZH) – Offizielles Logo (Spielbetrieb für 33 Fussballmannschaften (Herren, Frauen,)"}, {"nr": 6, "id": "images_fcs_100_jahre_webp", "filename": "fcs-100-jahre.webp", "rel_path": "images/fcs-100-jahre.webp", "folder": "preview-fcschlieren-v2", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "900x1007", "size_kb": 59.2, "format": "WEBP", "mtime": 1793475193, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/fcs-100-jahre.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/fcs-100-jahre.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/fcs-100-jahre.webp", "is_used": true, "used_in": [{"datei": "herren-1.html", "slot": "image", "is_hero": false}, {"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "kontakt.html", "slot": "image", "is_hero": false}, {"datei": "team-update.html", "slot": "image", "is_hero": false}], "used_in_pages": ["herren-1.html", "index.html", "kontakt.html", "team-update.html"], "alt": "100 Jahre FC Schlieren Jubiläumslogo"}, {"nr": 7, "id": "images_fussballcamp_kohler_webp", "filename": "fussballcamp-kohler.webp", "rel_path": "images/fussballcamp-kohler.webp", "folder": "preview-fcschlieren-v2", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1000x699", "size_kb": 112.1, "format": "WEBP", "mtime": 1793475192, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/fussballcamp-kohler.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/fussballcamp-kohler.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/fussballcamp-kohler.webp", "is_used": true, "used_in": [{"datei": "team-update.html", "slot": "image", "is_hero": false}], "used_in_pages": ["team-update.html"], "alt": "Fussballcamp Kohler: Projekte & Einblicke – FC Schlieren in Schlieren (ZH): Referenz, Projekt & Angebot – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH)"}, {"nr": 8, "id": "images_geschichte_chronik_webp", "filename": "geschichte-chronik.webp", "rel_path": "images/geschichte-chronik.webp", "folder": "preview-fcschlieren-v2", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1000x280", "size_kb": 58.9, "format": "WEBP", "mtime": 1793475193, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/geschichte-chronik.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/geschichte-chronik.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/geschichte-chronik.webp", "is_used": false, "used_in": [], "used_in_pages": [], "alt": "Geschichte Chronik: Projekte & Einblicke – FC Schlieren in Schlieren (ZH): Referenz, Projekt & Angebot – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH)"}, {"nr": 9, "id": "images_hallenplan_webp", "filename": "hallenplan.webp", "rel_path": "images/hallenplan.webp", "folder": "preview-fcschlieren-v2", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1200x1690", "size_kb": 131.9, "format": "WEBP", "mtime": 1793475195, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/hallenplan.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/hallenplan.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/hallenplan.webp", "is_used": false, "used_in": [], "used_in_pages": [], "alt": "Hallenplan: Projekte & Einblicke – FC Schlieren in Schlieren (ZH): Referenz, Projekt & Angebot – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH)"}, {"nr": 10, "id": "images_hero_frauen_1_webp", "filename": "hero-frauen-1.webp", "rel_path": "images/hero-frauen-1.webp", "folder": "preview-fcschlieren-v2", "category": "Startbühne & Header", "category_code": "hero", "dimensions": "1400x787", "size_kb": 187.8, "format": "WEBP", "mtime": 1793475190, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/hero-frauen-1.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/hero-frauen-1.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/hero-frauen-1.webp", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": true}], "used_in_pages": ["index.html"], "alt": "FC Schlieren Frauen 1 Mannschaft"}, {"nr": 11, "id": "images_hero_herren_1_webp", "filename": "hero-herren-1.webp", "rel_path": "images/hero-herren-1.webp", "folder": "preview-fcschlieren-v2", "category": "Startbühne & Header", "category_code": "hero", "dimensions": "1400x933", "size_kb": 223.5, "format": "WEBP", "mtime": 1793475191, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/hero-herren-1.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/hero-herren-1.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/hero-herren-1.webp", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": true}], "used_in_pages": ["index.html"], "alt": "FC Schlieren 1. Mannschaft Herren 1 auf dem Sportplatz Zelgli"}, {"nr": 12, "id": "images_logo_businessclub_webp", "filename": "logo-businessclub.webp", "rel_path": "images/logo-businessclub.webp", "folder": "preview-fcschlieren-v2", "category": "Logo & Marken-Icon", "category_code": "logo", "dimensions": "438x282", "size_kb": 6.6, "format": "WEBP", "mtime": 1793475194, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/logo-businessclub.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/logo-businessclub.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/logo-businessclub.webp", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "Business-Club FC Schlieren"}, {"nr": 13, "id": "images_logo_fcschlieren_png", "filename": "logo-fcschlieren.png", "rel_path": "images/logo-fcschlieren.png", "folder": "preview-fcschlieren-v2", "category": "Logo & Marken-Icon", "category_code": "logo", "dimensions": "1196x1409", "size_kb": 113.7, "format": "PNG", "mtime": 1793475188, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/logo-fcschlieren.png", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/logo-fcschlieren.png", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/logo-fcschlieren.png", "is_used": false, "used_in": [], "used_in_pages": [], "alt": "FC Schlieren Schlieren (ZH) – Offizielles Logo (Spielbetrieb für 33 Fussballmannschaften (Herren, Frauen,)"}, {"nr": 14, "id": "images_logo_fcschlieren_webp", "filename": "logo-fcschlieren.webp", "rel_path": "images/logo-fcschlieren.webp", "folder": "preview-fcschlieren-v2", "category": "Logo & Marken-Icon", "category_code": "logo", "dimensions": "1196x1409", "size_kb": 80.1, "format": "WEBP", "mtime": 1793475189, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/logo-fcschlieren.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/logo-fcschlieren.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/logo-fcschlieren.webp", "is_used": true, "used_in": [{"datei": "404.html", "slot": "image", "is_hero": false}, {"datei": "herren-1.html", "slot": "image", "is_hero": false}, {"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "kontakt.html", "slot": "image", "is_hero": false}, {"datei": "team-update.html", "slot": "image", "is_hero": false}], "used_in_pages": ["404.html", "herren-1.html", "index.html", "kontakt.html", "team-update.html"], "alt": "FC Schlieren"}, {"nr": 15, "id": "images_logo_supporter_webp", "filename": "logo-supporter.webp", "rel_path": "images/logo-supporter.webp", "folder": "preview-fcschlieren-v2", "category": "Logo & Marken-Icon", "category_code": "logo", "dimensions": "447x559", "size_kb": 15.8, "format": "WEBP", "mtime": 1793475194, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/logo-supporter.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/logo-supporter.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/logo-supporter.webp", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "Supporter-Vereinigung FC Schlieren"}, {"nr": 16, "id": "images_sponsors_bronze_01_corona_gastro_ag_jpg", "filename": "bronze-01-corona-gastro-ag.jpg", "rel_path": "images/sponsors/bronze-01-corona-gastro-ag.jpg", "folder": "preview-fcschlieren-v2", "category": "Sponsor & Partner", "category_code": "sponsor", "dimensions": "301x301", "size_kb": 8.1, "format": "JPG", "mtime": 1793475189, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/bronze-01-corona-gastro-ag.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/bronze-01-corona-gastro-ag.jpg", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/bronze-01-corona-gastro-ag.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "Corona Gastro AG Pizzeria Corona Schlieren"}, {"nr": 17, "id": "images_sponsors_bronze_02_physio_welt_png", "filename": "bronze-02-physio-welt.png", "rel_path": "images/sponsors/bronze-02-physio-welt.png", "folder": "preview-fcschlieren-v2", "category": "Sponsor & Partner", "category_code": "sponsor", "dimensions": "291x173", "size_kb": 5.1, "format": "PNG", "mtime": 1793475190, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/bronze-02-physio-welt.png", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/bronze-02-physio-welt.png", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/bronze-02-physio-welt.png", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "Physio Welt Schlieren"}, {"nr": 18, "id": "images_sponsors_bronze_03_seifriz_ag_jpg", "filename": "bronze-03-seifriz-ag.jpg", "rel_path": "images/sponsors/bronze-03-seifriz-ag.jpg", "folder": "preview-fcschlieren-v2", "category": "Sponsor & Partner", "category_code": "sponsor", "dimensions": "1601x640", "size_kb": 98.0, "format": "JPG", "mtime": 1793475190, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/bronze-03-seifriz-ag.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/bronze-03-seifriz-ag.jpg", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/bronze-03-seifriz-ag.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "Seifriz AG Schlieren"}, {"nr": 19, "id": "images_sponsors_bronze_04_stadt_schlieren_png", "filename": "bronze-04-stadt-schlieren.png", "rel_path": "images/sponsors/bronze-04-stadt-schlieren.png", "folder": "preview-fcschlieren-v2", "category": "Sponsor & Partner", "category_code": "sponsor", "dimensions": "377x134", "size_kb": 14.1, "format": "PNG", "mtime": 1793475190, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/bronze-04-stadt-schlieren.png", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/bronze-04-stadt-schlieren.png", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/bronze-04-stadt-schlieren.png", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "Stadt Schlieren"}, {"nr": 20, "id": "images_sponsors_bronze_05_syna_die_gewerkschaft_jpg", "filename": "bronze-05-syna-die-gewerkschaft.jpg", "rel_path": "images/sponsors/bronze-05-syna-die-gewerkschaft.jpg", "folder": "preview-fcschlieren-v2", "category": "Sponsor & Partner", "category_code": "sponsor", "dimensions": "330x191", "size_kb": 4.9, "format": "JPG", "mtime": 1793475190, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/bronze-05-syna-die-gewerkschaft.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/bronze-05-syna-die-gewerkschaft.jpg", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/bronze-05-syna-die-gewerkschaft.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "Syna Die Gewerkschaft Zürich Schaffhausen"}, {"nr": 21, "id": "images_sponsors_bronze_06_zuercher_kantonalbank_filiale_schlieren_jpg", "filename": "bronze-06-zuercher-kantonalbank-filiale-schlieren.jpg", "rel_path": "images/sponsors/bronze-06-zuercher-kantonalbank-filiale-schlieren.jpg", "folder": "preview-fcschlieren-v2", "category": "Sponsor & Partner", "category_code": "sponsor", "dimensions": "580x280", "size_kb": 12.6, "format": "JPG", "mtime": 1793475190, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/bronze-06-zuercher-kantonalbank-filiale-schlieren.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/bronze-06-zuercher-kantonalbank-filiale-schlieren.jpg", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/bronze-06-zuercher-kantonalbank-filiale-schlieren.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "Zürcher Kantonalbank Filiale Schlieren"}, {"nr": 22, "id": "images_sponsors_gold_01_emil_frey_ag_jpg", "filename": "gold-01-emil-frey-ag.jpg", "rel_path": "images/sponsors/gold-01-emil-frey-ag.jpg", "folder": "preview-fcschlieren-v2", "category": "Sponsor & Partner", "category_code": "sponsor", "dimensions": "580x280", "size_kb": 31.7, "format": "JPG", "mtime": 1793475189, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/gold-01-emil-frey-ag.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/gold-01-emil-frey-ag.jpg", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/gold-01-emil-frey-ag.jpg", "is_used": true, "used_in": [{"datei": "herren-1.html", "slot": "image", "is_hero": false}, {"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["herren-1.html", "index.html"], "alt": "Emil Frey AG Schlieren Hauptsponsor Herren 1"}, {"nr": 23, "id": "images_sponsors_gold_02_j_f_jost_co_jpg", "filename": "gold-02-j-f-jost-co.jpg", "rel_path": "images/sponsors/gold-02-j-f-jost-co.jpg", "folder": "preview-fcschlieren-v2", "category": "Sponsor & Partner", "category_code": "sponsor", "dimensions": "111x110", "size_kb": 2.6, "format": "JPG", "mtime": 1793475189, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/gold-02-j-f-jost-co.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/gold-02-j-f-jost-co.jpg", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/gold-02-j-f-jost-co.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "J.F. Jost und Co. – Gold Sponsor FC Schlieren"}, {"nr": 24, "id": "images_sponsors_silver_01_sopex_jpg", "filename": "silver-01-sopex.jpg", "rel_path": "images/sponsors/silver-01-sopex.jpg", "folder": "preview-fcschlieren-v2", "category": "Sponsor & Partner", "category_code": "sponsor", "dimensions": "528x246", "size_kb": 13.2, "format": "JPG", "mtime": 1793475189, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/silver-01-sopex.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/silver-01-sopex.jpg", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/silver-01-sopex.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "SOPEX – Silber Sponsor FC Schlieren"}, {"nr": 25, "id": "images_sponsors_silver_02_vr_ag_jpg", "filename": "silver-02-vr-ag.jpg", "rel_path": "images/sponsors/silver-02-vr-ag.jpg", "folder": "preview-fcschlieren-v2", "category": "Sponsor & Partner", "category_code": "sponsor", "dimensions": "637x261", "size_kb": 28.2, "format": "JPG", "mtime": 1793475189, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/silver-02-vr-ag.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/silver-02-vr-ag.jpg", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/silver-02-vr-ag.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "VR AG – Silber Sponsor FC Schlieren"}, {"nr": 26, "id": "images_sponsors_silver_03_waser_facility_managment_png", "filename": "silver-03-waser-facility-managment.png", "rel_path": "images/sponsors/silver-03-waser-facility-managment.png", "folder": "preview-fcschlieren-v2", "category": "Sponsor & Partner", "category_code": "sponsor", "dimensions": "225x225", "size_kb": 2.3, "format": "PNG", "mtime": 1793475189, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/silver-03-waser-facility-managment.png", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/silver-03-waser-facility-managment.png", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/sponsors/silver-03-waser-facility-managment.png", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "Waser Facility Management – Silber Sponsor FC Schlieren"}, {"nr": 27, "id": "images_staff_daniel_konrad_webp", "filename": "staff-daniel-konrad.webp", "rel_path": "images/staff-daniel-konrad.webp", "folder": "preview-fcschlieren-v2", "category": "Team, Porträt & Kader", "category_code": "team", "dimensions": "150x150", "size_kb": 3.0, "format": "WEBP", "mtime": 1793475195, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/staff-daniel-konrad.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/staff-daniel-konrad.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/staff-daniel-konrad.webp", "is_used": true, "used_in": [{"datei": "team-update.html", "slot": "image", "is_hero": false}], "used_in_pages": ["team-update.html"], "alt": "Staff Daniel Konrad – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH)"}, {"nr": 28, "id": "images_staff_diego_buerger_webp", "filename": "staff-diego-buerger.webp", "rel_path": "images/staff-diego-buerger.webp", "folder": "preview-fcschlieren-v2", "category": "Team, Porträt & Kader", "category_code": "team", "dimensions": "138x183", "size_kb": 4.1, "format": "WEBP", "mtime": 1793475195, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/staff-diego-buerger.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/staff-diego-buerger.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/staff-diego-buerger.webp", "is_used": true, "used_in": [{"datei": "herren-1.html", "slot": "image", "is_hero": false}, {"datei": "team-update.html", "slot": "image", "is_hero": false}], "used_in_pages": ["herren-1.html", "team-update.html"], "alt": "Diego Bürger Trainer Herren 1 FC Schlieren"}, {"nr": 29, "id": "images_staff_konstantinos_vettas_webp", "filename": "staff-konstantinos-vettas.webp", "rel_path": "images/staff-konstantinos-vettas.webp", "folder": "preview-fcschlieren-v2", "category": "Team, Porträt & Kader", "category_code": "team", "dimensions": "150x200", "size_kb": 3.3, "format": "WEBP", "mtime": 1793475195, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/staff-konstantinos-vettas.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/staff-konstantinos-vettas.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/staff-konstantinos-vettas.webp", "is_used": true, "used_in": [{"datei": "team-update.html", "slot": "image", "is_hero": false}], "used_in_pages": ["team-update.html"], "alt": "Staff Konstantinos Vettas – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH)"}, {"nr": 30, "id": "images_staff_livio_sanseverino_webp", "filename": "staff-livio-sanseverino.webp", "rel_path": "images/staff-livio-sanseverino.webp", "folder": "preview-fcschlieren-v2", "category": "Team, Porträt & Kader", "category_code": "team", "dimensions": "140x187", "size_kb": 3.5, "format": "WEBP", "mtime": 1793475195, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/staff-livio-sanseverino.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/staff-livio-sanseverino.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/staff-livio-sanseverino.webp", "is_used": true, "used_in": [{"datei": "herren-1.html", "slot": "image", "is_hero": false}, {"datei": "team-update.html", "slot": "image", "is_hero": false}], "used_in_pages": ["herren-1.html", "team-update.html"], "alt": "Livio Sanseverino Co-Trainer Herren 1 FC Schlieren"}, {"nr": 31, "id": "images_staff_rahel_gaechter_webp", "filename": "staff-rahel-gaechter.webp", "rel_path": "images/staff-rahel-gaechter.webp", "folder": "preview-fcschlieren-v2", "category": "Team, Porträt & Kader", "category_code": "team", "dimensions": "150x200", "size_kb": 3.2, "format": "WEBP", "mtime": 1793475196, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/staff-rahel-gaechter.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/staff-rahel-gaechter.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/staff-rahel-gaechter.webp", "is_used": true, "used_in": [{"datei": "team-update.html", "slot": "image", "is_hero": false}], "used_in_pages": ["team-update.html"], "alt": "Staff Rahel Gaechter – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH)"}, {"nr": 32, "id": "images_staff_zoran_perak_webp", "filename": "staff-zoran-perak.webp", "rel_path": "images/staff-zoran-perak.webp", "folder": "preview-fcschlieren-v2", "category": "Team, Porträt & Kader", "category_code": "team", "dimensions": "150x200", "size_kb": 2.7, "format": "WEBP", "mtime": 1793475195, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/staff-zoran-perak.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/staff-zoran-perak.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/staff-zoran-perak.webp", "is_used": true, "used_in": [{"datei": "herren-1.html", "slot": "image", "is_hero": false}, {"datei": "team-update.html", "slot": "image", "is_hero": false}], "used_in_pages": ["herren-1.html", "team-update.html"], "alt": "Zoran Perak Sportchef Aktive FC Schlieren"}, {"nr": 33, "id": "images_team_frauen_1_webp", "filename": "team-frauen-1.webp", "rel_path": "images/team-frauen-1.webp", "folder": "preview-fcschlieren-v2", "category": "Team, Porträt & Kader", "category_code": "team", "dimensions": "1400x787", "size_kb": 187.8, "format": "WEBP", "mtime": 1793475192, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/team-frauen-1.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/team-frauen-1.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/team-frauen-1.webp", "is_used": true, "used_in": [{"datei": "team-update.html", "slot": "image", "is_hero": false}], "used_in_pages": ["team-update.html"], "alt": "Team Frauen 1 – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH) – Persönlicher Ansprechpartner und Fachteam bei FC Schlieren in Schlieren (ZH)"}, {"nr": 34, "id": "images_team_herren_1_webp", "filename": "team-herren-1.webp", "rel_path": "images/team-herren-1.webp", "folder": "preview-fcschlieren-v2", "category": "Team, Porträt & Kader", "category_code": "team", "dimensions": "1400x933", "size_kb": 223.5, "format": "WEBP", "mtime": 1793475191, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/team-herren-1.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/team-herren-1.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/team-herren-1.webp", "is_used": true, "used_in": [{"datei": "herren-1.html", "slot": "image", "is_hero": false}, {"datei": "team-update.html", "slot": "image", "is_hero": false}], "used_in_pages": ["herren-1.html", "team-update.html"], "alt": "FC Schlieren Herren 1 Mannschaftsfoto"}, {"nr": 35, "id": "images_wintertrainingsplan_webp", "filename": "wintertrainingsplan.webp", "rel_path": "images/wintertrainingsplan.webp", "folder": "preview-fcschlieren-v2", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1200x438", "size_kb": 23.2, "format": "WEBP", "mtime": 1793475194, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/wintertrainingsplan.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/wintertrainingsplan.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/wintertrainingsplan.webp", "is_used": false, "used_in": [], "used_in_pages": [], "alt": "Wintertrainingsplan: Projekte & Einblicke – FC Schlieren in Schlieren (ZH): Referenz, Projekt & Angebot – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH)"}, {"nr": 36, "id": "images_zelgli_anlage_1_webp", "filename": "zelgli-anlage-1.webp", "rel_path": "images/zelgli-anlage-1.webp", "folder": "preview-fcschlieren-v2", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "800x533", "size_kb": 88.1, "format": "WEBP", "mtime": 1793475193, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/zelgli-anlage-1.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/zelgli-anlage-1.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/zelgli-anlage-1.webp", "is_used": true, "used_in": [{"datei": "team-update.html", "slot": "image", "is_hero": false}], "used_in_pages": ["team-update.html"], "alt": "Zelgli Anlage 1: Projekte & Einblicke – FC Schlieren in Schlieren (ZH): Referenz, Projekt & Angebot – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH)"}, {"nr": 37, "id": "images_zelgli_anlage_2_webp", "filename": "zelgli-anlage-2.webp", "rel_path": "images/zelgli-anlage-2.webp", "folder": "preview-fcschlieren-v2", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "800x533", "size_kb": 65.1, "format": "WEBP", "mtime": 1793475193, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/zelgli-anlage-2.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/zelgli-anlage-2.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/zelgli-anlage-2.webp", "is_used": false, "used_in": [], "used_in_pages": [], "alt": "Zelgli Anlage 2: Projekte & Einblicke – FC Schlieren in Schlieren (ZH): Referenz, Projekt & Angebot – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH)"}, {"nr": 38, "id": "images_zelgli_hauptplatz_webp", "filename": "zelgli-hauptplatz.webp", "rel_path": "images/zelgli-hauptplatz.webp", "folder": "preview-fcschlieren-v2", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "550x366", "size_kb": 52.1, "format": "WEBP", "mtime": 1793475193, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/zelgli-hauptplatz.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/zelgli-hauptplatz.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/zelgli-hauptplatz.webp", "is_used": true, "used_in": [{"datei": "team-update.html", "slot": "image", "is_hero": false}], "used_in_pages": ["team-update.html"], "alt": "Zelgli Hauptplatz: Projekte & Einblicke – FC Schlieren in Schlieren (ZH): Referenz, Projekt & Angebot – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH)"}, {"nr": 39, "id": "images_zelgli_luftbild_webp", "filename": "zelgli-luftbild.webp", "rel_path": "images/zelgli-luftbild.webp", "folder": "preview-fcschlieren-v2", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "800x533", "size_kb": 97.9, "format": "WEBP", "mtime": 1793475194, "mtime_str": "31.10.2026 19:33", "cdn_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/zelgli-luftbild.webp", "cloudflare_url": "https://vorschau.fastsite.ch/fcschlieren-v2/images/zelgli-luftbild.webp", "cloudflare_short": "vorschau.fastsite.ch/fcschlieren-v2/images/zelgli-luftbild.webp", "is_used": false, "used_in": [], "used_in_pages": [], "alt": "Zelgli Luftbild: Projekte & Einblicke – FC Schlieren in Schlieren (ZH): Referenz, Projekt & Angebot – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH) – FC Schlieren in Schlieren (ZH)"}];
-var ACP_STELLEN = sanitizeStellen([{"id": "index", "titel": "FC Schlieren (V2 Bauplan-Modus: 6 % Prototyp / 94 % Rohbau)", "firma": "FC Schlieren (V2 Bauplan)", "icon": "", "datei": "index.html", "folder": "preview-fcschlieren-v2", "edge_url": "https://embed.magnet-xs.ch/preview-fcschlieren-v2/index.html", "host_webseite": "https://embed.magnet-xs.ch/preview-fcschlieren-v2/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-fcschlieren-v2/index.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-fcschlieren-v2/index.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF"}, {"id": "herren-1", "titel": "Beispiel-Team Herren 1 (1/33 fertig) & 32 Rohbau-Teams", "firma": "FC Schlieren (V2 Bauplan)", "icon": "", "datei": "herren-1.html", "folder": "preview-fcschlieren-v2", "edge_url": "https://embed.magnet-xs.ch/preview-fcschlieren-v2/herren-1.html", "host_webseite": "https://embed.magnet-xs.ch/preview-fcschlieren-v2/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-fcschlieren-v2/herren-1.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-fcschlieren-v2/herren-1.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF"}, {"id": "kontakt", "titel": "Smart-Anfrage Live-Demo (Ausbaustufe 6 % Prototyp)", "firma": "FC Schlieren (V2 Bauplan)", "icon": "", "datei": "kontakt.html", "folder": "preview-fcschlieren-v2", "edge_url": "https://embed.magnet-xs.ch/preview-fcschlieren-v2/kontakt.html", "host_webseite": "https://embed.magnet-xs.ch/preview-fcschlieren-v2/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-fcschlieren-v2/kontakt.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-fcschlieren-v2/kontakt.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF"}]);
+var ACP_STELLEN = sanitizeStellen([{"id": "index", "titel": "FC Schlieren (V2 Bauplan-Modus: 6 % Prototyp / 94 % Rohbau)", "firma": "FC Schlieren (V2 Bauplan)", "icon": "", "datei": "index.html", "folder": "preview-fcschlieren-v2", "edge_url": "https://embed.magnet-xs.ch/preview-fcschlieren-v2/index.html", "host_webseite": "https://embed.magnet-xs.ch/preview-fcschlieren-v2/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-fcschlieren-v2/index.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-fcschlieren-v2/index.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF", "is_hidden": false, "redirect_target": "", "inbound_body_links": {"count": 0, "files": []}}, {"id": "herren-1", "titel": "Beispiel-Team Herren 1 (1/33 fertig) & 32 Rohbau-Teams", "firma": "FC Schlieren (V2 Bauplan)", "icon": "", "datei": "herren-1.html", "folder": "preview-fcschlieren-v2", "edge_url": "https://embed.magnet-xs.ch/preview-fcschlieren-v2/herren-1.html", "host_webseite": "https://embed.magnet-xs.ch/preview-fcschlieren-v2/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-fcschlieren-v2/herren-1.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-fcschlieren-v2/herren-1.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF", "is_hidden": false, "redirect_target": "", "inbound_body_links": {"count": 4, "files": [{"file": "index.html", "count": 3}, {"file": "kontakt.html", "count": 1}]}}, {"id": "kontakt", "titel": "Smart-Anfrage Live-Demo (Ausbaustufe 6 % Prototyp)", "firma": "FC Schlieren (V2 Bauplan)", "icon": "", "datei": "kontakt.html", "folder": "preview-fcschlieren-v2", "edge_url": "https://embed.magnet-xs.ch/preview-fcschlieren-v2/kontakt.html", "host_webseite": "https://embed.magnet-xs.ch/preview-fcschlieren-v2/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-fcschlieren-v2/kontakt.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-fcschlieren-v2/kontakt.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF", "is_hidden": false, "redirect_target": "", "inbound_body_links": {"count": 9, "files": [{"file": "herren-1.html", "count": 3}, {"file": "index.html", "count": 6}]}}]);
 
 // Globaler State
 var activeJobId = "";
@@ -11069,6 +11193,9 @@ var acpTargetSwapSlot = null;    // { slot, isImg, isHero, currentSrc, datei }
 var acpClickedTargetElement = null; // Direktes iFrame-DOM-Element für chirurgischen Bildtausch
 var acpCurrentImageFilter = 'alle';
 var acpCurrentJobFilter = 'alle';
+var acpPageVisPending = {};
+var acpPageVisSeq = {};
+var acpHideModalTargetFile = '';
 var acpCurrentImageSort = 'newest';
 var acpJustUploadedRelPath = '';
 var acpJustUploadedRelPaths = {};
@@ -12272,7 +12399,10 @@ function renderJobPicker() {
     
     var badgeHtml = "";
     var targetLineHtml = "";
-    if (j.is_live) {
+    if (j.is_hidden) {
+      badgeHtml = '<span class="acp-badge-mini badge-hidden">AUSGEBLENDET</span>';
+      targetLineHtml = '<div class="dropdown-item-target is-draft"><span class="target-bullet">○</span> <span>Für Besucher ausgeblendet</span></div>';
+    } else if (j.is_live) {
       badgeHtml = '<span class="acp-badge-mini live">LIVE WIDGET</span>';
       var tgt = j.embedded_page_label || (j.embedded_page_url ? acpCleanUrlLabel(j.embedded_page_url) : 'Eingebaut');
       targetLineHtml = '<div class="dropdown-item-target is-live" title="' + (j.embedded_page_url || '') + '"><span class="target-bullet">↗</span> <span>Eingebaut: ' + tgt + '</span></div>';
@@ -12534,6 +12664,7 @@ function acpSwitchJob(jobId, forceReload) {
   if (!job || !job.id) return;
   
   renderJobPicker();
+  if (typeof acpUpdateHiddenPageBanner === "function") acpUpdateHiddenPageBanner(job);
 
   var stageInfo = acpUpdateStageForJob(job) || {};
   var hostDomain = stageInfo.hostDomain || job.host_label || "dachdecker-berneroberland.ch";
@@ -15583,6 +15714,169 @@ function acpFilterJobs() {
   renderDirectoryTable();
 }
 
+
+function acpFindJobByFile(file) {
+  var fl = String(file || "").toLowerCase();
+  for (var i = 0; i < ACP_STELLEN.length; i++) {
+    if (ACP_STELLEN[i] && String(ACP_STELLEN[i].datei || "").toLowerCase() === fl) {
+      return ACP_STELLEN[i];
+    }
+  }
+  return null;
+}
+
+function acpUpdateHiddenPageBanner(jobObj) {
+  var banner = document.getElementById("acp-hidden-page-banner");
+  var txt = document.getElementById("acp-hidden-page-banner-text");
+  if (!banner) return;
+  var j = jobObj || getActiveJob();
+  if (j && j.is_hidden) {
+    banner.hidden = false;
+    if (txt) {
+      var extra = j.redirect_target ? (" Inhalts-Links zeigen aktuell auf " + j.redirect_target + ".") : "";
+      txt.textContent = "Diese Seite (" + j.datei + ") ist für Besucher ausgeblendet (im Cockpit weiter bearbeitbar)." + extra;
+    }
+  } else {
+    banner.hidden = true;
+  }
+}
+
+function acpUnhideCurrentPage() {
+  var j = getActiveJob();
+  if (!j || !j.datei) return;
+  acpRequestTogglePageVisibility(j.datei, false);
+}
+
+function acpCloseHidePageModal() {
+  var modal = document.getElementById("acp-hide-page-modal");
+  if (modal) modal.classList.remove("is-open");
+  acpHideModalTargetFile = "";
+}
+
+function acpConfirmHidePageModal() {
+  var file = acpHideModalTargetFile;
+  var sel = document.getElementById("acp-hide-page-redirect-select");
+  var redir = sel ? String(sel.value || "").trim() : "";
+  acpCloseHidePageModal();
+  if (file) acpExecuteTogglePageVisibility(file, true, redir);
+}
+
+function acpRequestTogglePageVisibility(file, nextHidden) {
+  var j = acpFindJobByFile(file);
+  if (!j || acpPageVisPending[file]) return;
+  if (nextHidden && j.inbound_body_links && j.inbound_body_links.count > 0) {
+    acpHideModalTargetFile = j.datei;
+    var modal = document.getElementById("acp-hide-page-modal");
+    var titleEl = document.getElementById("acp-hide-page-modal-title");
+    var descEl = document.getElementById("acp-hide-page-modal-desc");
+    var sel = document.getElementById("acp-hide-page-redirect-select");
+    if (titleEl) titleEl.textContent = "«" + (j.titel || j.datei) + "» ausblenden";
+    var fileSummary = (j.inbound_body_links.files || []).map(function(f) {
+      return f.file + " (" + f.count + "×)";
+    }).join(", ");
+    if (descEl) {
+      descEl.textContent = "Auf deiner Website zeigen noch " + j.inbound_body_links.count + " Buttons/Links im Seiteninhalt auf diese Seite" + (fileSummary ? (" [" + fileSummary + "]") : "") + ". Damit niemand auf eine Fehlerseite klickt, kannst du sie direkt umleiten.";
+    }
+    if (sel) {
+      sel.innerHTML = "";
+      var hasKontakt = false;
+      var hasIndex = false;
+      var opts = [];
+      for (var i = 0; i < ACP_STELLEN.length; i++) {
+        var cand = ACP_STELLEN[i];
+        if (!cand || cand.is_hidden) continue;
+        var cf = String(cand.datei || "").toLowerCase();
+        if (cf === String(j.datei || "").toLowerCase()) continue;
+        if (cf === "kontakt.html") hasKontakt = true;
+        if (cf === "index.html") hasIndex = true;
+        opts.push({ value: cand.datei, label: (cand.titel || cand.datei) + " (" + cand.datei + ")" });
+      }
+      var defaultVal = hasKontakt ? "kontakt.html" : (hasIndex ? "index.html" : "");
+      for (var k = 0; k < opts.length; k++) {
+        var opt = document.createElement("option");
+        opt.value = opts[k].value;
+        opt.textContent = opts[k].label;
+        if (opts[k].value.toLowerCase() === defaultVal) opt.selected = true;
+        sel.appendChild(opt);
+      }
+      var noneOpt = document.createElement("option");
+      noneOpt.value = "";
+      noneOpt.textContent = "Nicht umleiten (Links manuell anpassen)";
+      if (!defaultVal) noneOpt.selected = true;
+      sel.appendChild(noneOpt);
+    }
+    if (modal) modal.classList.add("is-open");
+    return;
+  }
+  acpExecuteTogglePageVisibility(j.datei, nextHidden, "");
+}
+
+function acpExecuteTogglePageVisibility(file, nextHidden, redirectTarget) {
+  var slug = (typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.slug) ? ACP_CLIENT_PROFILE.slug : "";
+  if (!slug || acpPageVisPending[file]) return;
+  acpPageVisPending[file] = true;
+  var seq = (acpPageVisSeq[file] = (acpPageVisSeq[file] || 0) + 1);
+  renderDirectoryTable();
+
+  fetch("/api/publish-career/toggle-page-visibility", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      client: slug,
+      file: file,
+      hidden: Boolean(nextHidden),
+      redirect_target: redirectTarget || ""
+    })
+  })
+    .then(function(res) {
+      return res.json().catch(function() { return {}; }).then(function(body) {
+        return { status: res.status, body: body };
+      });
+    })
+    .then(function(out) {
+      if (seq !== acpPageVisSeq[file]) return;
+      if (out.status < 200 || out.status >= 300 || !out.body || !out.body.ok) {
+        acpShowToast((out.body && out.body.error) || "Sichtbarkeit konnte nicht geändert werden.", 5000);
+        return;
+      }
+      var j = acpFindJobByFile(file);
+      if (j) {
+        j.is_hidden = Boolean(out.body.is_hidden);
+        j.redirect_target = out.body.redirect_target || "";
+      }
+      renderJobPicker();
+      acpUpdateHiddenPageBanner();
+      var frame = document.getElementById("acp-widget-viewport");
+      if (frame) {
+        var curSrc = (frame.getAttribute("src") || frame.src || "").split(/[?&]t=/)[0];
+        if (curSrc) frame.src = curSrc + (curSrc.indexOf("?") === -1 ? "?" : "&") + "t=" + Date.now();
+      }
+      if (nextHidden) {
+        var redirCnt = out.body.body_links_redirected || 0;
+        var warnCnt = (out.body.body_links_warning || []).length;
+        var msg = "<strong>Seite ausgeblendet:</strong> " + acpEscapeHtml(file);
+        if (redirCnt > 0 && out.body.redirect_target) {
+          msg += "<br><small>" + redirCnt + " Inhalts-Button(s) vorübergehend auf " + acpEscapeHtml(out.body.redirect_target) + " umgeleitet.</small>";
+        } else if (warnCnt > 0) {
+          msg += "<br><small>Hinweis: " + warnCnt + " Inhalts-Button(s) zeigen noch auf diese Seite.</small>";
+        }
+        acpShowToast(msg, 5500);
+      } else {
+        acpShowToast("<strong>Seite wieder eingeblendet:</strong> " + acpEscapeHtml(file) + "<br><small>Navigation & Links wurden wiederhergestellt.</small>", 4500);
+      }
+    })
+    .catch(function() {
+      if (seq === acpPageVisSeq[file]) {
+        acpShowToast("Netzwerkfehler beim Ändern der Seiten-Sichtbarkeit.", 5000);
+      }
+    })
+    .finally(function() {
+      delete acpPageVisPending[file];
+      renderDirectoryTable();
+    });
+}
+
 function renderDirectoryTable() {
   var tbody = document.getElementById("acp-directory-tbody");
   if (!tbody) return;
@@ -15591,8 +15885,9 @@ function renderDirectoryTable() {
   var query = (searchInput ? searchInput.value : "").toLowerCase().trim();
 
   var countAll = ACP_STELLEN.length;
-  var countLive = ACP_STELLEN.filter(function(j) { return !!j.is_live; }).length;
-  var countDraft = countAll - countLive;
+  var countLive = ACP_STELLEN.filter(function(j) { return !!j.is_live && !j.is_hidden; }).length;
+  var countHidden = ACP_STELLEN.filter(function(j) { return !!j.is_hidden; }).length;
+  var countDraft = ACP_STELLEN.filter(function(j) { return !j.is_live && !j.is_hidden; }).length;
 
   // Firmen-Zählung dynamisch ermitteln
   var companyCounts = {};
@@ -15615,6 +15910,9 @@ function renderDirectoryTable() {
     pillsHtml += ' <button type="button" class="acp-job-filter-pill' + (acpCurrentJobFilter === 'live' ? ' active' : '') + '" data-filter="live" onclick="acpSetJobFilter(\'live\')">' + liveLabel + ' (<span id="count-jobs-live">' + countLive + '</span>)</button>';
     
     pillsHtml += ' <button type="button" class="acp-job-filter-pill' + (acpCurrentJobFilter === 'draft' ? ' active' : '') + '" data-filter="draft" onclick="acpSetJobFilter(\'draft\')"> Entwürfe (<span id="count-jobs-draft">' + countDraft + '</span>)</button>';
+    if (isWebsite && countHidden > 0) {
+      pillsHtml += ' <button type="button" class="acp-job-filter-pill' + (acpCurrentJobFilter === 'hidden' ? ' active' : '') + '" data-filter="hidden" onclick="acpSetJobFilter(\'hidden\')">Ausgeblendet (<span id="count-jobs-hidden">' + countHidden + '</span>)</button>';
+    }
 
     if (companyNames.length > 1) {
       companyNames.forEach(function(cName) {
@@ -15632,8 +15930,9 @@ function renderDirectoryTable() {
   }
 
   var filtered = ACP_STELLEN.filter(function(j) {
-    if (acpCurrentJobFilter === 'live' && !j.is_live) return false;
-    if (acpCurrentJobFilter === 'draft' && j.is_live) return false;
+    if (acpCurrentJobFilter === 'live' && (!j.is_live || j.is_hidden)) return false;
+    if (acpCurrentJobFilter === 'draft' && (j.is_live || j.is_hidden)) return false;
+    if (acpCurrentJobFilter === 'hidden' && !j.is_hidden) return false;
     if (acpCurrentJobFilter.indexOf('firma:') === 0) {
       var targetFirma = acpCurrentJobFilter.substring(6);
       if ((j.firma || '').indexOf(targetFirma) === -1) return false;
@@ -15669,10 +15968,18 @@ function renderDirectoryTable() {
     var cleanEdgeDomain = 'embed.magnet-xs.ch/' + subfolder + '/' + j.datei;
 
     var isCurrent = (j.id === activeJobId);
-    var rowClass = isCurrent ? "is-active-job" : "";
+    var rowClass = (isCurrent ? "is-active-job" : "") + (j.is_hidden ? " is-hidden-page" : "");
     
     var statusBadge = "";
-    if (j.is_live) {
+    if (j.is_hidden) {
+      var redirSub = j.redirect_target ? ('Links → ' + acpEscapeHtml(j.redirect_target)) : 'Für Besucher ausgeblendet';
+      statusBadge = '<div class="job-status-cell">' +
+        '<span class="acp-table-badge badge-hidden">' +
+          '<span class="badge-dot-hidden">●</span> AUSGEBLENDET' +
+        '</span>' +
+        '<div class="job-embedded-subline text-muted">' + redirSub + '</div>' +
+      '</div>';
+    } else if (j.is_live) {
       var liveTgtUrl = j.embedded_page_url || j.live_url;
       var liveTgtLbl = j.embedded_page_label || (liveTgtUrl ? acpCleanUrlLabel(liveTgtUrl) : 'Live');
       statusBadge = '<div class="job-status-cell">' +
@@ -15703,6 +16010,9 @@ function renderDirectoryTable() {
     var svgCopy = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
     var svgLink = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
     var svgCode = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>';
+    var svgEye = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    var svgEyeOff = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+    var isWebsiteRow = (typeof ACP_CLIENT_PROFILE !== "undefined" && (ACP_CLIENT_PROFILE.is_website_studio || (ACP_CLIENT_PROFILE.studio_title && (ACP_CLIENT_PROFILE.studio_title.indexOf("FASTSITE") !== -1 || ACP_CLIENT_PROFILE.studio_title.indexOf("WEBPILOT") !== -1))));
 
     var actionBtn = isCurrent ?
       '<button type="button" class="btn-job-action btn-job-selected" disabled><span class="action-icon" style="display:inline-flex;align-items:center;">' + svgCheck + '</span><span>Aktiv</span></button>' :
@@ -15739,6 +16049,7 @@ function renderDirectoryTable() {
       '<td style="text-align:right; white-space:nowrap;">' +
         '<div class="job-actions-cluster">' +
           actionBtn +
+          (isWebsiteRow && String(j.datei || '').toLowerCase() !== 'index.html' ? ('<button type="button" class="btn-job-tool btn-job-visibility' + (j.is_hidden ? ' is-hidden' : '') + '" data-page-vis-file="' + acpEscapeHtml(j.datei) + '"' + (acpPageVisPending[j.datei] ? ' disabled' : '') + ' onclick="acpRequestTogglePageVisibility(\'' + acpEscapeHtml(j.datei) + '\', ' + (j.is_hidden ? 'false' : 'true') + ')" title="' + (j.is_hidden ? 'Seite wieder einblenden' : 'Seite vorübergehend ausblenden') + '" aria-label="' + (j.is_hidden ? 'Seite wieder einblenden' : 'Seite ausblenden') + '">' + (j.is_hidden ? svgEyeOff : svgEye) + '</button>') : '') +
           '<button type="button" class="btn-job-tool" onclick="acpCopyPreviewUrl(\'' + edgePreviewUrl + '\', \'' + j.titel + '\')" title="Vorschau-Link teilen (WhatsApp / Mail)" aria-label="Vorschau-Link kopieren">' + svgLink + '</button>' +
           '<button type="button" class="btn-job-tool" onclick="acpCopyJobCode(\'' + j.id + '\')" title="Einbettungs-Code für Webmaster kopieren" aria-label="Einbettungs-Code kopieren">' + svgCode + '</button>' +
         '</div>' +

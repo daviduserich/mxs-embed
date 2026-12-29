@@ -288,6 +288,33 @@ def scan_stellen(client_dir: Path, slug: str, name: str, profile: dict = None):
             "datenschutz.html": 9,
         }
         return (order_map.get(n, 6), n)
+    # Load hidden-pages.json & count inbound body links (for Cockpit Eye-Button & redirect modal)
+    hidden_pages_set = set()
+    page_redirects = {}
+    hp_file = client_dir / "hidden-pages.json"
+    if hp_file.is_file() and not hp_file.is_symlink():
+        try:
+            hp_data = json.loads(hp_file.read_text(encoding="utf-8"))
+            if isinstance(hp_data, list):
+                hidden_pages_set = {str(x).strip().lower() for x in hp_data if x}
+            elif isinstance(hp_data, dict):
+                hidden_pages_set = {str(x).strip().lower() for x in (hp_data.get("hidden_pages") or []) if x}
+                raw_r = hp_data.get("redirects") if isinstance(hp_data.get("redirects"), dict) else {}
+                page_redirects = {str(k).strip().lower(): str(v).strip().lower() for k, v in raw_r.items() if k and v}
+        except Exception:
+            pass
+
+    inbound_body_map = {}
+    try:
+        _pv_dir = str(Path("/home/brainuser/workspaces/Marketing-Hiltbrand-Pro0409/scripts"))
+        import sys as _sys
+        if _pv_dir not in _sys.path:
+            _sys.path.insert(0, _pv_dir)
+        import fastsite_page_visibility as _pv_mod
+        inbound_body_map = _pv_mod.count_inbound_body_links_for_site(client_dir, slug)
+    except Exception:
+        inbound_body_map = {}
+
     html_files = sorted([f for f in client_dir.glob("*.html") if f.name not in ("cockpit.html", "onboarding.html", "404.html", "team-update.html")], key=_page_sort_key)
     stellen = []
     
@@ -357,7 +384,10 @@ def scan_stellen(client_dir: Path, slug: str, name: str, profile: dict = None):
             "embedded_page_url": embedded_url,
             "embedded_page_label": embedded_label,
             "status": status,
-            "status_badge": status_badge
+            "status_badge": status_badge,
+            "is_hidden": (f.name.lower() in hidden_pages_set),
+            "redirect_target": page_redirects.get(f.name.lower(), ""),
+            "inbound_body_links": inbound_body_map.get(f.name.lower(), {"count": 0, "files": []})
         })
 
     with open(client_dir / "stellen.json", "w", encoding="utf-8") as f:

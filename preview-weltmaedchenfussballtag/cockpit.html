@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Weltmädchenfussballtag Winterthur · FastSite Studio · v4.5.0</title>
+<title>Weltmädchenfussballtag Winterthur · FastSite Studio · v4.5.1</title>
 <meta name="description" content="Weltmädchenfussballtag Winterthur · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="Weltmädchenfussballtag Winterthur · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -5044,6 +5044,90 @@ body.acp-website-studio #acp-btn-open-modules {
 /* VISUELLES KORREKTUR- & FEEDBACK-SYSTEM (STUFE 1)        */
 /* ======================================================= */
 
+
+  /* SEITEN-SICHTBARKEIT (AUGE-BUTTON, BANNER & REDIRECT-DIALOG) */
+  tr.is-hidden-page { opacity: 0.76; }
+  tr.is-hidden-page .job-title-text { text-decoration: line-through; text-decoration-color: rgba(240,133,45,0.55); }
+  .badge-hidden {
+    background: rgba(240,133,45,0.16) !important;
+    border: 1px solid rgba(240,133,45,0.45) !important;
+    color: #ffa858 !important;
+  }
+  .badge-dot-hidden { color: #f0852d; margin-right: 4px; }
+  .btn-job-visibility {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #cbd5e1;
+  }
+  .btn-job-visibility:hover {
+    background: rgba(240,133,45,0.14);
+    border-color: rgba(240,133,45,0.45);
+    color: #ffa858;
+  }
+  .btn-job-visibility.is-hidden {
+    background: rgba(240,133,45,0.18);
+    border-color: rgba(240,133,45,0.55);
+    color: #ffa858;
+  }
+  .acp-hidden-page-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 16px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    background: rgba(240,133,45,0.12);
+    border: 1px solid rgba(240,133,45,0.38);
+    color: #fed7aa;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .acp-hidden-page-banner[hidden] { display: none !important; }
+  .acp-hidden-page-banner-left { display: inline-flex; align-items: center; gap: 8px; }
+  .acp-btn-unhide-banner {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(240,133,45,0.6);
+    background: rgba(240,133,45,0.22);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .acp-btn-unhide-banner:hover { background: rgba(240,133,45,0.36); }
+  #acp-hide-page-modal {
+    z-index: 10050;
+  }
+  #acp-hide-page-modal.is-open {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #acp-hide-page-modal .acp-modal {
+    position: relative !important;
+    margin: auto !important;
+    max-width: 520px !important;
+    width: 92vw !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: 90vh !important;
+    border-radius: 8px !important;
+    overflow: hidden !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72) !important;
+  }
+  .acp-hide-page-select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #0d1320;
+    border: 1px solid rgba(255,255,255,0.16);
+    color: #f8fafc;
+    font-size: 13px;
+    margin: 8px 0 10px;
+  }
+
   /* FEEDBACK-MODUS STUFE 2 (VOICE-PINS, THREADS, ARCHIV) */
   .acp-review-archive-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -8610,7 +8694,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.5.0">v4.5.0</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.5.1">v4.5.1</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -8903,6 +8987,14 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
         <strong id="acp-focus-banner-title"></strong>
       </div>
       <button type="button" class="acp-btn-clear-focus" onclick="acpClearSectionFocus()">Alle Sektionen wieder zeigen</button>
+    </div>
+
+    <div id="acp-hidden-page-banner" class="acp-hidden-page-banner" hidden>
+      <div class="acp-hidden-page-banner-left">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        <span id="acp-hidden-page-banner-text">Diese Seite ist für Besucher ausgeblendet (im Cockpit weiter bearbeitbar).</span>
+      </div>
+      <button type="button" id="acp-btn-unhide-banner" class="acp-btn-unhide-banner" onclick="acpUnhideCurrentPage()">Wieder einblenden</button>
     </div>
 
     <div class="widget-viewport-wrap">
@@ -10698,6 +10790,31 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
   </div>
 </div>
 
+
+<div id="acp-hide-page-modal" class="acp-modal-backdrop" onclick="if(event.target===this)acpCloseHidePageModal()">
+  <div class="acp-modal">
+    <div class="acp-modal-head">
+      <div>
+        <div class="acp-modal-kicker">SEITE AUSBLENDEN · LINK-SCHUTZ</div>
+        <h3 class="acp-modal-heading" id="acp-hide-page-modal-title">Seite ausblenden</h3>
+      </div>
+      <button type="button" class="acp-btn-close" onclick="acpCloseHidePageModal()" aria-label="Schliessen">×</button>
+    </div>
+    <div style="padding:18px 22px;">
+      <p id="acp-hide-page-modal-desc" style="margin:0 0 12px;font-size:13.5px;color:#e2e8f0;line-height:1.5;"></p>
+      <label for="acp-hide-page-redirect-select" style="display:block;font-size:12px;font-weight:600;color:#cbd5e1;">Wohin sollen diese Buttons/Links stattdessen führen?</label>
+      <select id="acp-hide-page-redirect-select" class="acp-hide-page-select"></select>
+      <p style="margin:0 0 16px;font-size:12px;color:#94a3b8;line-height:1.45;">
+        Die Navigation wird überall automatisch angepasst. Beim späteren Wiedereinblenden springen alle Buttons und Links automatisch wieder zurück.
+      </p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="acp-btn-secondary" onclick="acpCloseHidePageModal()">Abbrechen</button>
+        <button type="button" id="acp-btn-confirm-hide-page" class="acp-btn-primary" onclick="acpConfirmHidePageModal()">Ausblenden &amp; umleiten</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="acp-toast"></div>
 
 <!-- ======================================================= -->
@@ -11016,8 +11133,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.5.0";
-var ACP_COCKPIT_BUILD = "2026-12-29 18:31";
+var ACP_COCKPIT_VERSION = "v4.5.1";
+var ACP_COCKPIT_BUILD = "2026-12-29 19:11";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -11027,6 +11144,13 @@ function sanitizeStellen(list) {
     var id = (j.id || "").toLowerCase();
     var t = (j.titel || "").toLowerCase();
     return f.indexOf("cockpit") === -1 && id.indexOf("cockpit") === -1 && t.indexOf("cockpit") === -1;
+  }).map(function(j) {
+    j.is_hidden = Boolean(j.is_hidden);
+    j.redirect_target = j.redirect_target ? String(j.redirect_target) : "";
+    j.inbound_body_links = (j.inbound_body_links && typeof j.inbound_body_links === "object")
+      ? j.inbound_body_links
+      : { count: 0, files: [] };
+    return j;
   });
 }
 
@@ -11055,7 +11179,7 @@ var ACP_CLIENT_PROFILE = {
 
 // Manifest-Daten mit robusten Fallbacks
 var ACP_BILDER = [{"nr": 1, "id": "images_autogrammstunde_jpg", "filename": "autogrammstunde.jpg", "rel_path": "images/autogrammstunde.jpg", "folder": "preview-weltmaedchenfussballtag", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "500x500", "size_kb": 125.7, "format": "JPG", "mtime": 1797880162, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/autogrammstunde.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/autogrammstunde.jpg", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/autogrammstunde.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "kontakt.html", "slot": "image", "is_hero": false}, {"datei": "partner.html", "slot": "image", "is_hero": false}, {"datei": "programm.html", "slot": "image", "is_hero": false}, {"datei": "turnier.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html", "kontakt.html", "partner.html", "programm.html", "turnier.html"], "alt": "Autogrammstunde – Weltmädchenfussballtag Winterthur in Winterthur"}, {"nr": 2, "id": "images_food_drinks_png", "filename": "food-drinks.png", "rel_path": "images/food-drinks.png", "folder": "preview-weltmaedchenfussballtag", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1254x1254", "size_kb": 2088.9, "format": "PNG", "mtime": 1797880162, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/food-drinks.png", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/food-drinks.png", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/food-drinks.png", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "Food &amp; Drinks – Weltmädchenfussballtag Winterthur in Winterthur"}, {"nr": 3, "id": "images_forum_png", "filename": "forum.png", "rel_path": "images/forum.png", "folder": "preview-weltmaedchenfussballtag", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1254x1254", "size_kb": 1778.3, "format": "PNG", "mtime": 1797880163, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/forum.png", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/forum.png", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/forum.png", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "Forum Gleichstellung – Weltmädchenfussballtag Winterthur in Winterthur"}, {"nr": 4, "id": "images_fun_village_png", "filename": "fun-village.png", "rel_path": "images/fun-village.png", "folder": "preview-weltmaedchenfussballtag", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1254x1254", "size_kb": 2197.1, "format": "PNG", "mtime": 1797880162, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/fun-village.png", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/fun-village.png", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/fun-village.png", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "sessions.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html", "sessions.html"], "alt": "Fun Village – Weltmädchenfussballtag Winterthur in Winterthur"}, {"nr": 5, "id": "images_goalitraining_png", "filename": "goalitraining.png", "rel_path": "images/goalitraining.png", "folder": "preview-weltmaedchenfussballtag", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1254x1254", "size_kb": 2381.9, "format": "PNG", "mtime": 1797880162, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/goalitraining.png", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/goalitraining.png", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/goalitraining.png", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "sessions.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html", "sessions.html"], "alt": "Goali-Trainings – Weltmädchenfussballtag Winterthur in Winterthur"}, {"nr": 6, "id": "images_krone_icon_png", "filename": "krone-icon.png", "rel_path": "images/krone-icon.png", "folder": "preview-weltmaedchenfussballtag", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "192x192", "size_kb": 29.5, "format": "PNG", "mtime": 1797880161, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/krone-icon.png", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/krone-icon.png", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/krone-icon.png", "is_used": true, "used_in": [{"datei": "404.html", "slot": "image", "is_hero": false}, {"datei": "anreise.html", "slot": "image", "is_hero": false}, {"datei": "fotos.html", "slot": "image", "is_hero": false}, {"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "kontakt.html", "slot": "image", "is_hero": false}, {"datei": "partner.html", "slot": "image", "is_hero": false}, {"datei": "programm.html", "slot": "image", "is_hero": false}, {"datei": "sessions.html", "slot": "image", "is_hero": false}, {"datei": "turnier.html", "slot": "image", "is_hero": false}], "used_in_pages": ["404.html", "anreise.html", "fotos.html", "index.html", "kontakt.html", "partner.html", "programm.html", "sessions.html", "turnier.html"], "alt": "Weltmädchenfussballtag Winterthur"}, {"nr": 7, "id": "images_krone_logo_png", "filename": "krone-logo.png", "rel_path": "images/krone-logo.png", "folder": "preview-weltmaedchenfussballtag", "category": "Logo & Marken-Icon", "category_code": "logo", "dimensions": "288x300", "size_kb": 65.9, "format": "PNG", "mtime": 1797880161, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/krone-logo.png", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/krone-logo.png", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/krone-logo.png", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html"], "alt": "Weltmädchenfussballtag Winterthur Winterthur – Offizielles Logo (Fachbetrieb in der Schweiz)"}, {"nr": 8, "id": "images_moment_01_jpg", "filename": "moment-01.jpg", "rel_path": "images/moment-01.jpg", "folder": "preview-weltmaedchenfussballtag", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "217x300", "size_kb": 44.0, "format": "JPG", "mtime": 1797880164, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-01.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-01.jpg", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-01.jpg", "is_used": true, "used_in": [{"datei": "fotos.html", "slot": "image", "is_hero": false}], "used_in_pages": ["fotos.html"], "alt": "Impression Weltmädchenfussballtag Winterthur 1"}, {"nr": 9, "id": "images_moment_02_jpg", "filename": "moment-02.jpg", "rel_path": "images/moment-02.jpg", "folder": "preview-weltmaedchenfussballtag", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "217x300", "size_kb": 44.5, "format": "JPG", "mtime": 1797880164, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-02.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-02.jpg", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-02.jpg", "is_used": true, "used_in": [{"datei": "fotos.html", "slot": "image", "is_hero": false}], "used_in_pages": ["fotos.html"], "alt": "Impression Weltmädchenfussballtag Winterthur 2"}, {"nr": 10, "id": "images_moment_03_jpg", "filename": "moment-03.jpg", "rel_path": "images/moment-03.jpg", "folder": "preview-weltmaedchenfussballtag", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "217x300", "size_kb": 43.5, "format": "JPG", "mtime": 1797880164, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-03.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-03.jpg", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-03.jpg", "is_used": true, "used_in": [{"datei": "fotos.html", "slot": "image", "is_hero": false}], "used_in_pages": ["fotos.html"], "alt": "Impression Weltmädchenfussballtag Winterthur 3"}, {"nr": 11, "id": "images_moment_04_jpg", "filename": "moment-04.jpg", "rel_path": "images/moment-04.jpg", "folder": "preview-weltmaedchenfussballtag", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "217x300", "size_kb": 44.8, "format": "JPG", "mtime": 1797880164, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-04.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-04.jpg", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-04.jpg", "is_used": true, "used_in": [{"datei": "fotos.html", "slot": "image", "is_hero": false}], "used_in_pages": ["fotos.html"], "alt": "Impression Weltmädchenfussballtag Winterthur 4"}, {"nr": 12, "id": "images_moment_05_jpg", "filename": "moment-05.jpg", "rel_path": "images/moment-05.jpg", "folder": "preview-weltmaedchenfussballtag", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "200x300", "size_kb": 114.7, "format": "JPG", "mtime": 1797880164, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-05.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-05.jpg", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-05.jpg", "is_used": true, "used_in": [{"datei": "fotos.html", "slot": "image", "is_hero": false}], "used_in_pages": ["fotos.html"], "alt": "Impression Weltmädchenfussballtag Winterthur 5"}, {"nr": 13, "id": "images_moment_06_jpg", "filename": "moment-06.jpg", "rel_path": "images/moment-06.jpg", "folder": "preview-weltmaedchenfussballtag", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "200x300", "size_kb": 115.2, "format": "JPG", "mtime": 1797880165, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-06.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-06.jpg", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-06.jpg", "is_used": true, "used_in": [{"datei": "fotos.html", "slot": "image", "is_hero": false}], "used_in_pages": ["fotos.html"], "alt": "Impression Weltmädchenfussballtag Winterthur 6"}, {"nr": 14, "id": "images_moment_07_jpg", "filename": "moment-07.jpg", "rel_path": "images/moment-07.jpg", "folder": "preview-weltmaedchenfussballtag", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "200x300", "size_kb": 115.2, "format": "JPG", "mtime": 1797880165, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-07.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-07.jpg", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-07.jpg", "is_used": true, "used_in": [{"datei": "fotos.html", "slot": "image", "is_hero": false}], "used_in_pages": ["fotos.html"], "alt": "Impression Weltmädchenfussballtag Winterthur 7"}, {"nr": 15, "id": "images_moment_08_jpg", "filename": "moment-08.jpg", "rel_path": "images/moment-08.jpg", "folder": "preview-weltmaedchenfussballtag", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "200x300", "size_kb": 122.1, "format": "JPG", "mtime": 1797880165, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-08.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-08.jpg", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-08.jpg", "is_used": true, "used_in": [{"datei": "fotos.html", "slot": "image", "is_hero": false}], "used_in_pages": ["fotos.html"], "alt": "Impression Weltmädchenfussballtag Winterthur 8"}, {"nr": 16, "id": "images_moment_09_jpg", "filename": "moment-09.jpg", "rel_path": "images/moment-09.jpg", "folder": "preview-weltmaedchenfussballtag", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "200x300", "size_kb": 117.6, "format": "JPG", "mtime": 1797880165, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-09.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-09.jpg", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/moment-09.jpg", "is_used": true, "used_in": [{"datei": "fotos.html", "slot": "image", "is_hero": false}], "used_in_pages": ["fotos.html"], "alt": "Impression Weltmädchenfussballtag Winterthur 9"}, {"nr": 17, "id": "images_partner_1_png", "filename": "partner-1.png", "rel_path": "images/partner-1.png", "folder": "preview-weltmaedchenfussballtag", "category": "Sponsor & Partner", "category_code": "sponsor", "dimensions": "500x500", "size_kb": 52.1, "format": "PNG", "mtime": 1797880164, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/partner-1.png", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/partner-1.png", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/partner-1.png", "is_used": true, "used_in": [{"datei": "partner.html", "slot": "image", "is_hero": false}], "used_in_pages": ["partner.html"], "alt": "Weltmädchenfussballtag Winterthur Winterthur – Offizielles Logo (Fachbetrieb in der Schweiz)"}, {"nr": 18, "id": "images_partner_11_png", "filename": "partner-11.png", "rel_path": "images/partner-11.png", "folder": "preview-weltmaedchenfussballtag", "category": "Sponsor & Partner", "category_code": "sponsor", "dimensions": "500x500", "size_kb": 27.7, "format": "PNG", "mtime": 1797880164, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/partner-11.png", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/partner-11.png", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/partner-11.png", "is_used": true, "used_in": [{"datei": "partner.html", "slot": "image", "is_hero": false}], "used_in_pages": ["partner.html"], "alt": "Weltmädchenfussballtag Winterthur Winterthur – Offizielles Logo (Fachbetrieb in der Schweiz)"}, {"nr": 19, "id": "images_partner_5_png", "filename": "partner-5.png", "rel_path": "images/partner-5.png", "folder": "preview-weltmaedchenfussballtag", "category": "Sponsor & Partner", "category_code": "sponsor", "dimensions": "500x500", "size_kb": 36.1, "format": "PNG", "mtime": 1797880164, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/partner-5.png", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/partner-5.png", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/partner-5.png", "is_used": true, "used_in": [{"datei": "partner.html", "slot": "image", "is_hero": false}], "used_in_pages": ["partner.html"], "alt": "Weltmädchenfussballtag Winterthur Winterthur – Offizielles Logo (Fachbetrieb in der Schweiz)"}, {"nr": 20, "id": "images_partner_fvrz_png", "filename": "partner-fvrz.png", "rel_path": "images/partner-fvrz.png", "folder": "preview-weltmaedchenfussballtag", "category": "Sponsor & Partner", "category_code": "sponsor", "dimensions": "500x500", "size_kb": 66.0, "format": "PNG", "mtime": 1797880163, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/partner-fvrz.png", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/partner-fvrz.png", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/partner-fvrz.png", "is_used": true, "used_in": [{"datei": "partner.html", "slot": "image", "is_hero": false}], "used_in_pages": ["partner.html"], "alt": "Weltmädchenfussballtag Winterthur Winterthur – Offizielles Logo (Fachbetrieb in der Schweiz)"}, {"nr": 21, "id": "images_partner_zks_png", "filename": "partner-zks.png", "rel_path": "images/partner-zks.png", "folder": "preview-weltmaedchenfussballtag", "category": "Sponsor & Partner", "category_code": "sponsor", "dimensions": "500x500", "size_kb": 33.8, "format": "PNG", "mtime": 1797880164, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/partner-zks.png", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/partner-zks.png", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/partner-zks.png", "is_used": true, "used_in": [{"datei": "partner.html", "slot": "image", "is_hero": false}], "used_in_pages": ["partner.html"], "alt": "Weltmädchenfussballtag Winterthur Winterthur – Offizielles Logo (Fachbetrieb in der Schweiz)"}, {"nr": 22, "id": "images_player_card_png", "filename": "player-card.png", "rel_path": "images/player-card.png", "folder": "preview-weltmaedchenfussballtag", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1254x1254", "size_kb": 1831.7, "format": "PNG", "mtime": 1797880163, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/player-card.png", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/player-card.png", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/player-card.png", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "sessions.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html", "sessions.html"], "alt": "Player Card – Weltmädchenfussballtag Winterthur in Winterthur"}, {"nr": 23, "id": "images_projektteam_png", "filename": "projektteam.png", "rel_path": "images/projektteam.png", "folder": "preview-weltmaedchenfussballtag", "category": "Team, Porträt & Kader", "category_code": "team", "dimensions": "1024x768", "size_kb": 645.6, "format": "PNG", "mtime": 1797880163, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/projektteam.png", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/projektteam.png", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/projektteam.png", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "partner.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html", "partner.html"], "alt": "Projektteam Weltmädchenfussballtag"}, {"nr": 24, "id": "images_sessions_jpg", "filename": "sessions.jpg", "rel_path": "images/sessions.jpg", "folder": "preview-weltmaedchenfussballtag", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "500x500", "size_kb": 110.6, "format": "JPG", "mtime": 1797880161, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/sessions.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/sessions.jpg", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/sessions.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "sessions.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html", "sessions.html"], "alt": "Sessions &amp; Workshops – Weltmädchenfussballtag Winterthur in Winterthur"}, {"nr": 25, "id": "images_situationsplan_png", "filename": "situationsplan.png", "rel_path": "images/situationsplan.png", "folder": "preview-weltmaedchenfussballtag", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1024x683", "size_kb": 792.0, "format": "PNG", "mtime": 1797880163, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/situationsplan.png", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/situationsplan.png", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/situationsplan.png", "is_used": true, "used_in": [{"datei": "anreise.html", "slot": "image", "is_hero": false}], "used_in_pages": ["anreise.html"], "alt": "Situationsplan WIN4 und Sportpark Deutweg Winterthur"}, {"nr": 26, "id": "images_speed_stacking_png", "filename": "speed-stacking.png", "rel_path": "images/speed-stacking.png", "folder": "preview-weltmaedchenfussballtag", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "1254x1254", "size_kb": 2059.4, "format": "PNG", "mtime": 1797880162, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/speed-stacking.png", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/speed-stacking.png", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/speed-stacking.png", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "sessions.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html", "sessions.html"], "alt": "Speed-Stacking Challenge"}, {"nr": 27, "id": "images_turnier_jpg", "filename": "turnier.jpg", "rel_path": "images/turnier.jpg", "folder": "preview-weltmaedchenfussballtag", "category": "Referenz, Projekt & Angebot", "category_code": "ref", "dimensions": "500x500", "size_kb": 117.0, "format": "JPG", "mtime": 1797880161, "mtime_str": "21.12.2026 19:09", "cdn_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/turnier.jpg", "cloudflare_url": "https://vorschau.fastsite.ch/weltmaedchenfussballtag/images/turnier.jpg", "cloudflare_short": "vorschau.fastsite.ch/weltmaedchenfussballtag/images/turnier.jpg", "is_used": true, "used_in": [{"datei": "index.html", "slot": "image", "is_hero": false}, {"datei": "sessions.html", "slot": "image", "is_hero": false}], "used_in_pages": ["index.html", "sessions.html"], "alt": "Turniere – Weltmädchenfussballtag Winterthur in Winterthur"}];
-var ACP_STELLEN = sanitizeStellen([{"id": "index", "titel": "Weltmädchenfussballtag Winterthur (Hauptseite)", "firma": "Weltmädchenfussballtag Winterthur", "icon": "", "datei": "index.html", "folder": "preview-weltmaedchenfussballtag", "edge_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/index.html", "host_webseite": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/index.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/index.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF"}, {"id": "kontakt", "titel": "Kontakt & Impressum", "firma": "Weltmädchenfussballtag Winterthur", "icon": "", "datei": "kontakt.html", "folder": "preview-weltmaedchenfussballtag", "edge_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/kontakt.html", "host_webseite": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/kontakt.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/kontakt.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF"}, {"id": "anreise", "titel": "Anreise & Situationsplan", "firma": "Weltmädchenfussballtag Winterthur", "icon": "", "datei": "anreise.html", "folder": "preview-weltmaedchenfussballtag", "edge_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/anreise.html", "host_webseite": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/anreise.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/anreise.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF"}, {"id": "fotos", "titel": "Fotogalerie", "firma": "Weltmädchenfussballtag Winterthur", "icon": "", "datei": "fotos.html", "folder": "preview-weltmaedchenfussballtag", "edge_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/fotos.html", "host_webseite": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/fotos.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/fotos.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF"}, {"id": "partner", "titel": "Unsere Partner:innen & Team", "firma": "Weltmädchenfussballtag Winterthur", "icon": "", "datei": "partner.html", "folder": "preview-weltmaedchenfussballtag", "edge_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/partner.html", "host_webseite": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/partner.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/partner.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF"}, {"id": "programm", "titel": "Programm & Zeitplan", "firma": "Weltmädchenfussballtag Winterthur", "icon": "", "datei": "programm.html", "folder": "preview-weltmaedchenfussballtag", "edge_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/programm.html", "host_webseite": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/programm.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/programm.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF"}, {"id": "sessions", "titel": "Sessions & Workshops", "firma": "Weltmädchenfussballtag Winterthur", "icon": "", "datei": "sessions.html", "folder": "preview-weltmaedchenfussballtag", "edge_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/sessions.html", "host_webseite": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/sessions.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/sessions.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF"}, {"id": "turnier", "titel": "Turnier & Teams", "firma": "Weltmädchenfussballtag Winterthur", "icon": "", "datei": "turnier.html", "folder": "preview-weltmaedchenfussballtag", "edge_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/turnier.html", "host_webseite": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/turnier.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/turnier.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF"}]);
+var ACP_STELLEN = sanitizeStellen([{"id": "index", "titel": "Weltmädchenfussballtag Winterthur (Hauptseite)", "firma": "Weltmädchenfussballtag Winterthur", "icon": "", "datei": "index.html", "folder": "preview-weltmaedchenfussballtag", "edge_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/index.html", "host_webseite": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/index.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/index.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF", "is_hidden": false, "redirect_target": "", "inbound_body_links": {"count": 0, "files": []}}, {"id": "kontakt", "titel": "Kontakt & Impressum", "firma": "Weltmädchenfussballtag Winterthur", "icon": "", "datei": "kontakt.html", "folder": "preview-weltmaedchenfussballtag", "edge_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/kontakt.html", "host_webseite": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/kontakt.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/kontakt.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF", "is_hidden": false, "redirect_target": "", "inbound_body_links": {"count": 0, "files": []}}, {"id": "anreise", "titel": "Anreise & Situationsplan", "firma": "Weltmädchenfussballtag Winterthur", "icon": "", "datei": "anreise.html", "folder": "preview-weltmaedchenfussballtag", "edge_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/anreise.html", "host_webseite": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/anreise.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/anreise.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF", "is_hidden": false, "redirect_target": "", "inbound_body_links": {"count": 1, "files": [{"file": "index.html", "count": 1}]}}, {"id": "fotos", "titel": "Fotogalerie", "firma": "Weltmädchenfussballtag Winterthur", "icon": "", "datei": "fotos.html", "folder": "preview-weltmaedchenfussballtag", "edge_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/fotos.html", "host_webseite": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/fotos.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/fotos.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF", "is_hidden": false, "redirect_target": "", "inbound_body_links": {"count": 1, "files": [{"file": "index.html", "count": 1}]}}, {"id": "partner", "titel": "Unsere Partner:innen & Team", "firma": "Weltmädchenfussballtag Winterthur", "icon": "", "datei": "partner.html", "folder": "preview-weltmaedchenfussballtag", "edge_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/partner.html", "host_webseite": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/partner.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/partner.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF", "is_hidden": false, "redirect_target": "", "inbound_body_links": {"count": 1, "files": [{"file": "index.html", "count": 1}]}}, {"id": "programm", "titel": "Programm & Zeitplan", "firma": "Weltmädchenfussballtag Winterthur", "icon": "", "datei": "programm.html", "folder": "preview-weltmaedchenfussballtag", "edge_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/programm.html", "host_webseite": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/programm.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/programm.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF", "is_hidden": false, "redirect_target": "", "inbound_body_links": {"count": 7, "files": [{"file": "index.html", "count": 7}]}}, {"id": "sessions", "titel": "Sessions & Workshops", "firma": "Weltmädchenfussballtag Winterthur", "icon": "", "datei": "sessions.html", "folder": "preview-weltmaedchenfussballtag", "edge_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/sessions.html", "host_webseite": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/sessions.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/sessions.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF", "is_hidden": false, "redirect_target": "", "inbound_body_links": {"count": 2, "files": [{"file": "index.html", "count": 2}]}}, {"id": "turnier", "titel": "Turnier & Teams", "firma": "Weltmädchenfussballtag Winterthur", "icon": "", "datei": "turnier.html", "folder": "preview-weltmaedchenfussballtag", "edge_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/turnier.html", "host_webseite": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/", "host_label": "Nicht eingebaut", "farb_akzent": "#d97706", "widget_code": "<iframe src=\"https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/turnier.html?embed=true\" style=\"width:1px; min-width:100%; max-width:100%; display:block; border:none; min-height:600px;\" scrolling=\"no\" id=\"acp-job-widget\"></iframe>\n<script>window.addEventListener(\"message\",function(e){if(e.data&&e.data.type===\"acp-embed-resize\"){var el=document.getElementById(\"acp-job-widget\");if(el)el.style.height=e.data.height+\"px\";}});<\\/script>", "is_live": false, "is_live_embedded": false, "live_url": "https://embed.magnet-xs.ch/preview-weltmaedchenfussballtag/turnier.html", "embedded_page_url": null, "embedded_page_label": "Nicht eingebaut", "status": "Entwurf im Studio", "status_badge": "ENTWURF", "is_hidden": false, "redirect_target": "", "inbound_body_links": {"count": 1, "files": [{"file": "index.html", "count": 1}]}}]);
 
 // Globaler State
 var activeJobId = "";
@@ -11069,6 +11193,9 @@ var acpTargetSwapSlot = null;    // { slot, isImg, isHero, currentSrc, datei }
 var acpClickedTargetElement = null; // Direktes iFrame-DOM-Element für chirurgischen Bildtausch
 var acpCurrentImageFilter = 'alle';
 var acpCurrentJobFilter = 'alle';
+var acpPageVisPending = {};
+var acpPageVisSeq = {};
+var acpHideModalTargetFile = '';
 var acpCurrentImageSort = 'newest';
 var acpJustUploadedRelPath = '';
 var acpJustUploadedRelPaths = {};
@@ -12272,7 +12399,10 @@ function renderJobPicker() {
     
     var badgeHtml = "";
     var targetLineHtml = "";
-    if (j.is_live) {
+    if (j.is_hidden) {
+      badgeHtml = '<span class="acp-badge-mini badge-hidden">AUSGEBLENDET</span>';
+      targetLineHtml = '<div class="dropdown-item-target is-draft"><span class="target-bullet">○</span> <span>Für Besucher ausgeblendet</span></div>';
+    } else if (j.is_live) {
       badgeHtml = '<span class="acp-badge-mini live">LIVE WIDGET</span>';
       var tgt = j.embedded_page_label || (j.embedded_page_url ? acpCleanUrlLabel(j.embedded_page_url) : 'Eingebaut');
       targetLineHtml = '<div class="dropdown-item-target is-live" title="' + (j.embedded_page_url || '') + '"><span class="target-bullet">↗</span> <span>Eingebaut: ' + tgt + '</span></div>';
@@ -12534,6 +12664,7 @@ function acpSwitchJob(jobId, forceReload) {
   if (!job || !job.id) return;
   
   renderJobPicker();
+  if (typeof acpUpdateHiddenPageBanner === "function") acpUpdateHiddenPageBanner(job);
 
   var stageInfo = acpUpdateStageForJob(job) || {};
   var hostDomain = stageInfo.hostDomain || job.host_label || "dachdecker-berneroberland.ch";
@@ -15583,6 +15714,169 @@ function acpFilterJobs() {
   renderDirectoryTable();
 }
 
+
+function acpFindJobByFile(file) {
+  var fl = String(file || "").toLowerCase();
+  for (var i = 0; i < ACP_STELLEN.length; i++) {
+    if (ACP_STELLEN[i] && String(ACP_STELLEN[i].datei || "").toLowerCase() === fl) {
+      return ACP_STELLEN[i];
+    }
+  }
+  return null;
+}
+
+function acpUpdateHiddenPageBanner(jobObj) {
+  var banner = document.getElementById("acp-hidden-page-banner");
+  var txt = document.getElementById("acp-hidden-page-banner-text");
+  if (!banner) return;
+  var j = jobObj || getActiveJob();
+  if (j && j.is_hidden) {
+    banner.hidden = false;
+    if (txt) {
+      var extra = j.redirect_target ? (" Inhalts-Links zeigen aktuell auf " + j.redirect_target + ".") : "";
+      txt.textContent = "Diese Seite (" + j.datei + ") ist für Besucher ausgeblendet (im Cockpit weiter bearbeitbar)." + extra;
+    }
+  } else {
+    banner.hidden = true;
+  }
+}
+
+function acpUnhideCurrentPage() {
+  var j = getActiveJob();
+  if (!j || !j.datei) return;
+  acpRequestTogglePageVisibility(j.datei, false);
+}
+
+function acpCloseHidePageModal() {
+  var modal = document.getElementById("acp-hide-page-modal");
+  if (modal) modal.classList.remove("is-open");
+  acpHideModalTargetFile = "";
+}
+
+function acpConfirmHidePageModal() {
+  var file = acpHideModalTargetFile;
+  var sel = document.getElementById("acp-hide-page-redirect-select");
+  var redir = sel ? String(sel.value || "").trim() : "";
+  acpCloseHidePageModal();
+  if (file) acpExecuteTogglePageVisibility(file, true, redir);
+}
+
+function acpRequestTogglePageVisibility(file, nextHidden) {
+  var j = acpFindJobByFile(file);
+  if (!j || acpPageVisPending[file]) return;
+  if (nextHidden && j.inbound_body_links && j.inbound_body_links.count > 0) {
+    acpHideModalTargetFile = j.datei;
+    var modal = document.getElementById("acp-hide-page-modal");
+    var titleEl = document.getElementById("acp-hide-page-modal-title");
+    var descEl = document.getElementById("acp-hide-page-modal-desc");
+    var sel = document.getElementById("acp-hide-page-redirect-select");
+    if (titleEl) titleEl.textContent = "«" + (j.titel || j.datei) + "» ausblenden";
+    var fileSummary = (j.inbound_body_links.files || []).map(function(f) {
+      return f.file + " (" + f.count + "×)";
+    }).join(", ");
+    if (descEl) {
+      descEl.textContent = "Auf deiner Website zeigen noch " + j.inbound_body_links.count + " Buttons/Links im Seiteninhalt auf diese Seite" + (fileSummary ? (" [" + fileSummary + "]") : "") + ". Damit niemand auf eine Fehlerseite klickt, kannst du sie direkt umleiten.";
+    }
+    if (sel) {
+      sel.innerHTML = "";
+      var hasKontakt = false;
+      var hasIndex = false;
+      var opts = [];
+      for (var i = 0; i < ACP_STELLEN.length; i++) {
+        var cand = ACP_STELLEN[i];
+        if (!cand || cand.is_hidden) continue;
+        var cf = String(cand.datei || "").toLowerCase();
+        if (cf === String(j.datei || "").toLowerCase()) continue;
+        if (cf === "kontakt.html") hasKontakt = true;
+        if (cf === "index.html") hasIndex = true;
+        opts.push({ value: cand.datei, label: (cand.titel || cand.datei) + " (" + cand.datei + ")" });
+      }
+      var defaultVal = hasKontakt ? "kontakt.html" : (hasIndex ? "index.html" : "");
+      for (var k = 0; k < opts.length; k++) {
+        var opt = document.createElement("option");
+        opt.value = opts[k].value;
+        opt.textContent = opts[k].label;
+        if (opts[k].value.toLowerCase() === defaultVal) opt.selected = true;
+        sel.appendChild(opt);
+      }
+      var noneOpt = document.createElement("option");
+      noneOpt.value = "";
+      noneOpt.textContent = "Nicht umleiten (Links manuell anpassen)";
+      if (!defaultVal) noneOpt.selected = true;
+      sel.appendChild(noneOpt);
+    }
+    if (modal) modal.classList.add("is-open");
+    return;
+  }
+  acpExecuteTogglePageVisibility(j.datei, nextHidden, "");
+}
+
+function acpExecuteTogglePageVisibility(file, nextHidden, redirectTarget) {
+  var slug = (typeof ACP_CLIENT_PROFILE !== "undefined" && ACP_CLIENT_PROFILE.slug) ? ACP_CLIENT_PROFILE.slug : "";
+  if (!slug || acpPageVisPending[file]) return;
+  acpPageVisPending[file] = true;
+  var seq = (acpPageVisSeq[file] = (acpPageVisSeq[file] || 0) + 1);
+  renderDirectoryTable();
+
+  fetch("/api/publish-career/toggle-page-visibility", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      client: slug,
+      file: file,
+      hidden: Boolean(nextHidden),
+      redirect_target: redirectTarget || ""
+    })
+  })
+    .then(function(res) {
+      return res.json().catch(function() { return {}; }).then(function(body) {
+        return { status: res.status, body: body };
+      });
+    })
+    .then(function(out) {
+      if (seq !== acpPageVisSeq[file]) return;
+      if (out.status < 200 || out.status >= 300 || !out.body || !out.body.ok) {
+        acpShowToast((out.body && out.body.error) || "Sichtbarkeit konnte nicht geändert werden.", 5000);
+        return;
+      }
+      var j = acpFindJobByFile(file);
+      if (j) {
+        j.is_hidden = Boolean(out.body.is_hidden);
+        j.redirect_target = out.body.redirect_target || "";
+      }
+      renderJobPicker();
+      acpUpdateHiddenPageBanner();
+      var frame = document.getElementById("acp-widget-viewport");
+      if (frame) {
+        var curSrc = (frame.getAttribute("src") || frame.src || "").split(/[?&]t=/)[0];
+        if (curSrc) frame.src = curSrc + (curSrc.indexOf("?") === -1 ? "?" : "&") + "t=" + Date.now();
+      }
+      if (nextHidden) {
+        var redirCnt = out.body.body_links_redirected || 0;
+        var warnCnt = (out.body.body_links_warning || []).length;
+        var msg = "<strong>Seite ausgeblendet:</strong> " + acpEscapeHtml(file);
+        if (redirCnt > 0 && out.body.redirect_target) {
+          msg += "<br><small>" + redirCnt + " Inhalts-Button(s) vorübergehend auf " + acpEscapeHtml(out.body.redirect_target) + " umgeleitet.</small>";
+        } else if (warnCnt > 0) {
+          msg += "<br><small>Hinweis: " + warnCnt + " Inhalts-Button(s) zeigen noch auf diese Seite.</small>";
+        }
+        acpShowToast(msg, 5500);
+      } else {
+        acpShowToast("<strong>Seite wieder eingeblendet:</strong> " + acpEscapeHtml(file) + "<br><small>Navigation & Links wurden wiederhergestellt.</small>", 4500);
+      }
+    })
+    .catch(function() {
+      if (seq === acpPageVisSeq[file]) {
+        acpShowToast("Netzwerkfehler beim Ändern der Seiten-Sichtbarkeit.", 5000);
+      }
+    })
+    .finally(function() {
+      delete acpPageVisPending[file];
+      renderDirectoryTable();
+    });
+}
+
 function renderDirectoryTable() {
   var tbody = document.getElementById("acp-directory-tbody");
   if (!tbody) return;
@@ -15591,8 +15885,9 @@ function renderDirectoryTable() {
   var query = (searchInput ? searchInput.value : "").toLowerCase().trim();
 
   var countAll = ACP_STELLEN.length;
-  var countLive = ACP_STELLEN.filter(function(j) { return !!j.is_live; }).length;
-  var countDraft = countAll - countLive;
+  var countLive = ACP_STELLEN.filter(function(j) { return !!j.is_live && !j.is_hidden; }).length;
+  var countHidden = ACP_STELLEN.filter(function(j) { return !!j.is_hidden; }).length;
+  var countDraft = ACP_STELLEN.filter(function(j) { return !j.is_live && !j.is_hidden; }).length;
 
   // Firmen-Zählung dynamisch ermitteln
   var companyCounts = {};
@@ -15615,6 +15910,9 @@ function renderDirectoryTable() {
     pillsHtml += ' <button type="button" class="acp-job-filter-pill' + (acpCurrentJobFilter === 'live' ? ' active' : '') + '" data-filter="live" onclick="acpSetJobFilter(\'live\')">' + liveLabel + ' (<span id="count-jobs-live">' + countLive + '</span>)</button>';
     
     pillsHtml += ' <button type="button" class="acp-job-filter-pill' + (acpCurrentJobFilter === 'draft' ? ' active' : '') + '" data-filter="draft" onclick="acpSetJobFilter(\'draft\')"> Entwürfe (<span id="count-jobs-draft">' + countDraft + '</span>)</button>';
+    if (isWebsite && countHidden > 0) {
+      pillsHtml += ' <button type="button" class="acp-job-filter-pill' + (acpCurrentJobFilter === 'hidden' ? ' active' : '') + '" data-filter="hidden" onclick="acpSetJobFilter(\'hidden\')">Ausgeblendet (<span id="count-jobs-hidden">' + countHidden + '</span>)</button>';
+    }
 
     if (companyNames.length > 1) {
       companyNames.forEach(function(cName) {
@@ -15632,8 +15930,9 @@ function renderDirectoryTable() {
   }
 
   var filtered = ACP_STELLEN.filter(function(j) {
-    if (acpCurrentJobFilter === 'live' && !j.is_live) return false;
-    if (acpCurrentJobFilter === 'draft' && j.is_live) return false;
+    if (acpCurrentJobFilter === 'live' && (!j.is_live || j.is_hidden)) return false;
+    if (acpCurrentJobFilter === 'draft' && (j.is_live || j.is_hidden)) return false;
+    if (acpCurrentJobFilter === 'hidden' && !j.is_hidden) return false;
     if (acpCurrentJobFilter.indexOf('firma:') === 0) {
       var targetFirma = acpCurrentJobFilter.substring(6);
       if ((j.firma || '').indexOf(targetFirma) === -1) return false;
@@ -15669,10 +15968,18 @@ function renderDirectoryTable() {
     var cleanEdgeDomain = 'embed.magnet-xs.ch/' + subfolder + '/' + j.datei;
 
     var isCurrent = (j.id === activeJobId);
-    var rowClass = isCurrent ? "is-active-job" : "";
+    var rowClass = (isCurrent ? "is-active-job" : "") + (j.is_hidden ? " is-hidden-page" : "");
     
     var statusBadge = "";
-    if (j.is_live) {
+    if (j.is_hidden) {
+      var redirSub = j.redirect_target ? ('Links → ' + acpEscapeHtml(j.redirect_target)) : 'Für Besucher ausgeblendet';
+      statusBadge = '<div class="job-status-cell">' +
+        '<span class="acp-table-badge badge-hidden">' +
+          '<span class="badge-dot-hidden">●</span> AUSGEBLENDET' +
+        '</span>' +
+        '<div class="job-embedded-subline text-muted">' + redirSub + '</div>' +
+      '</div>';
+    } else if (j.is_live) {
       var liveTgtUrl = j.embedded_page_url || j.live_url;
       var liveTgtLbl = j.embedded_page_label || (liveTgtUrl ? acpCleanUrlLabel(liveTgtUrl) : 'Live');
       statusBadge = '<div class="job-status-cell">' +
@@ -15703,6 +16010,9 @@ function renderDirectoryTable() {
     var svgCopy = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
     var svgLink = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
     var svgCode = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>';
+    var svgEye = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    var svgEyeOff = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+    var isWebsiteRow = (typeof ACP_CLIENT_PROFILE !== "undefined" && (ACP_CLIENT_PROFILE.is_website_studio || (ACP_CLIENT_PROFILE.studio_title && (ACP_CLIENT_PROFILE.studio_title.indexOf("FASTSITE") !== -1 || ACP_CLIENT_PROFILE.studio_title.indexOf("WEBPILOT") !== -1))));
 
     var actionBtn = isCurrent ?
       '<button type="button" class="btn-job-action btn-job-selected" disabled><span class="action-icon" style="display:inline-flex;align-items:center;">' + svgCheck + '</span><span>Aktiv</span></button>' :
@@ -15739,6 +16049,7 @@ function renderDirectoryTable() {
       '<td style="text-align:right; white-space:nowrap;">' +
         '<div class="job-actions-cluster">' +
           actionBtn +
+          (isWebsiteRow && String(j.datei || '').toLowerCase() !== 'index.html' ? ('<button type="button" class="btn-job-tool btn-job-visibility' + (j.is_hidden ? ' is-hidden' : '') + '" data-page-vis-file="' + acpEscapeHtml(j.datei) + '"' + (acpPageVisPending[j.datei] ? ' disabled' : '') + ' onclick="acpRequestTogglePageVisibility(\'' + acpEscapeHtml(j.datei) + '\', ' + (j.is_hidden ? 'false' : 'true') + ')" title="' + (j.is_hidden ? 'Seite wieder einblenden' : 'Seite vorübergehend ausblenden') + '" aria-label="' + (j.is_hidden ? 'Seite wieder einblenden' : 'Seite ausblenden') + '">' + (j.is_hidden ? svgEyeOff : svgEye) + '</button>') : '') +
           '<button type="button" class="btn-job-tool" onclick="acpCopyPreviewUrl(\'' + edgePreviewUrl + '\', \'' + j.titel + '\')" title="Vorschau-Link teilen (WhatsApp / Mail)" aria-label="Vorschau-Link kopieren">' + svgLink + '</button>' +
           '<button type="button" class="btn-job-tool" onclick="acpCopyJobCode(\'' + j.id + '\')" title="Einbettungs-Code für Webmaster kopieren" aria-label="Einbettungs-Code kopieren">' + svgCode + '</button>' +
         '</div>' +
