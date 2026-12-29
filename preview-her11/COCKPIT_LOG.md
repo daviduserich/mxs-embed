@@ -325,3 +325,8 @@
 - `2026-12-29 16:59:15` · **🗑️ Bild gelöscht:** `perspektive-alpen-see.jpg` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-her11] delete unused image perspektive-alpen-see.jpg [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-29 16:59:21` · **🗑️ Bild gelöscht:** `hero-stadion-11.jpg` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-her11] delete unused image hero-stadion-11.jpg [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-29 16:59:22` · **[ERROR] Client-Event:** Foto-Löschen im Cockpit fehlgeschlagen (Datei 'images/nachwuchs-spielfeldrand.webp' existiert nicht mehr)
+- `2026-12-29 16:59:26` · **🗑️ Bild gelöscht:** `perspektive-alpen-see.webp` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-her11] delete unused image perspektive-alpen-see.webp [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-29 16:59:26` · **[ERROR] Client-Event:** Foto-Löschen im Cockpit fehlgeschlagen (Datei 'images/perspektive-alpen-see.jpg' existiert nicht mehr)
+- `2026-12-29 16:59:26` · **[ERROR] Client-Event:** Foto-Löschen im Cockpit fehlgeschlagen (Datei 'images/perspektive-alpen-see.webp' existiert nicht mehr)
+- `2026-12-29 16:59:27` · **[ERROR] Client-Event:** Foto-Löschen im Cockpit fehlgeschlagen (Datei 'images/perspektive-alpen-see.jpg' existiert nicht mehr)
+- `2026-12-29 16:59:27` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (935.4 ms).
