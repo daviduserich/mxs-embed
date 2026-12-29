@@ -2567,290 +2567,263 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
   </section>
 
   <!-- KONTAKTFORMULAR & DIREKTER KONTAKT (SEITE 9 – 3-SCHRITTE SMART-ANFRAGE) -->
-  <section class="section-wrap" id="kontaktformular" data-section-id="kontaktformular" data-section="kontaktformular" data-section-label="Kontaktformular &amp; Direkter Kontakt">
-    <div class="section-inner">
-      <div class="split-grid">
-        <div class="her-card" style="padding: 24px 20px; overflow-x: hidden; box-sizing: border-box;">
-          <div class="wp-wizard-top">
-            <span class="wp-step-indicator" id="wpStepLabel" data-slot="form_kicker">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-              <span>Schritt 1/3: Rolle &amp; Thema</span>
-            </span>
-            <div class="wp-nav-mini-group">
-              <button type="button" class="wp-btn-mini" id="wpBtnBackTop" onclick="wpPrevStep()" style="display:none;">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                <span>Zurück</span>
-              </button>
-              <button type="button" class="wp-btn-mini" id="wpBtnResetTop" onclick="wpResetWizard()">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
-                <span>Neu starten</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="wp-progress-track" aria-hidden="true">
-            <div class="wp-progress-seg active" id="wpProg1"></div>
-            <div class="wp-progress-seg" id="wpProg2"></div>
-            <div class="wp-progress-seg" id="wpProg3"></div>
-          </div>
-
-          <h2 class="section-title" style="font-size: 1.38rem;" data-slot="form_title">WIE KÖNNEN WIR HELFEN?</h2>
-          <p class="section-desc" style="margin-bottom: 16px;" data-slot="form_desc">Wähle deine Rolle:</p>
-
-          <form id="her11ContactForm" class="form-grid" onsubmit="return wpSubmitHer11Lead(event)" novalidate="" toolname="kontakt_anfrage_vorbereiten" tooldescription="Bereitet eine unverbindliche Anfrage bei HER11 · Dein Talent. Dein Weg. Deine Zukunft. (Zürich) zur Prüfung durch die Besucherin oder den Besucher vor.">
-            <input type="text" name="website_url" id="wpHoneypot" value="" style="display:none !important;" tabindex="-1" autocomplete="off" form="wpTrapDetached">
-
-            <!-- SCHRITT 1: 2x3 ROLLEN-KACHELN -->
-            <div class="wp-step-pane active" id="wpStep1">
-              <div class="wp-role-grid" id="wpRoleGrid" role="group" aria-label="Themenauswahl">
-                <button type="button" class="wp-role-tile selected" data-topic="Ausbildung als Spielerin" onclick="wpSelectHer11Topic('Ausbildung als Spielerin')">
-                  <div class="wp-role-head">
-                    <span class="wp-role-icon">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
-                    </span>
-                    <span class="wp-role-title" data-slot="topic_opt_1">Ausbildung als Spielerin</span>
-                  </div>
-                  <span class="wp-role-desc">Sportfreundliche Lehre, KV oder Schule passend zum Trainingsalltag finden</span>
-                </button>
-
-                <button type="button" class="wp-role-tile" data-topic="Beratung und Begleitung" onclick="wpSelectHer11Topic('Beratung und Begleitung')">
-                  <div class="wp-role-head">
-                    <span class="wp-role-icon">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                    </span>
-                    <span class="wp-role-title" data-slot="topic_opt_2">Beratung und Begleitung</span>
-                  </div>
-                  <span class="wp-role-desc">360°-Mentoring: Karriereplanung, Athletik, Mentaltraining &amp; Vorsorge</span>
-                </button>
-
-                <button type="button" class="wp-role-tile" data-topic="Ausbildungsbetrieb werden" onclick="wpSelectHer11Topic('Ausbildungsbetrieb werden')">
-                  <div class="wp-role-head">
-                    <span class="wp-role-icon">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
-                    </span>
-                    <span class="wp-role-title" data-slot="topic_opt_3">Ausbildungsbetrieb werden</span>
-                  </div>
-                  <span class="wp-role-desc">Als KMU oder Unternehmen motivierte Nachwuchs-Fussballerinnen ausbilden</span>
-                </button>
-
-                <button type="button" class="wp-role-tile" data-topic="Sponsoring / Partnerschaft" onclick="wpSelectHer11Topic('Sponsoring / Partnerschaft')">
-                  <div class="wp-role-head">
-                    <span class="wp-role-icon">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-                    </span>
-                    <span class="wp-role-title" data-slot="topic_opt_4">Sponsoring / Partnerschaft</span>
-                  </div>
-                  <span class="wp-role-desc">Sichtbares Engagement für Chancengleichheit im Schweizer Frauenfussball</span>
-                </button>
-
-                <button type="button" class="wp-role-tile" data-topic="Netzwerkpartner werden" onclick="wpSelectHer11Topic('Netzwerkpartner werden')">
-                  <div class="wp-role-head">
-                    <span class="wp-role-icon">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
-                    </span>
-                    <span class="wp-role-title" data-slot="topic_opt_5">Netzwerkpartner werden</span>
-                  </div>
-                  <span class="wp-role-desc">Kooperation für Schulen, Vereine, Verbände &amp; Fachexpertinnen</span>
-                </button>
-
-                <button type="button" class="wp-role-tile" data-topic="Allgemeine Anfrage" onclick="wpSelectHer11Topic('Allgemeine Anfrage')">
-                  <div class="wp-role-head">
-                    <span class="wp-role-icon">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                    </span>
-                    <span class="wp-role-title" data-slot="topic_opt_6">Allgemeine Anfrage</span>
-                  </div>
-                  <span class="wp-role-desc">Medien, Keynotes, Events oder persönlicher Austausch mit HER11</span>
-                </button>
-              </div>
-
-              <button type="button" class="btn-cta btn-cta-pink" style="width: 100%;" onclick="wpNextStep(2)">
-                <span>Weiter zu Schritt 2: Details &amp; Unterlagen</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-              </button>
-            </div>
-
-            <!-- SCHRITT 2: DYNAMISCHE ROLLEN-DETAILS & FOTO-UPLOAD -->
-            <div class="wp-step-pane" id="wpStep2">
-              <div class="form-grid-2" style="margin-bottom: 14px;">
-                <div class="form-field">
-                  <label for="wpDetail1" class="form-label" id="wpDetail1Label">Jahrgang &amp; Aktueller Verein</label>
-                  <input type="text" id="wpDetail1" class="form-input" placeholder="z. B. Jg. 2009 · FC Luzern Frauen U17" name="detail_1">
-                </div>
-                <div class="form-field">
-                  <label for="wpDetail2" class="form-label" id="wpDetail2Label">Wunsch-Ausbildung / Profil</label>
-                  <input type="text" id="wpDetail2" class="form-input" placeholder="z. B. Kauffrau EFZ / Sportgymnasium" name="detail_2">
-                </div>
-              </div>
-
-              <div class="form-field" style="margin-bottom: 14px;">
-                <label class="form-label">Gewünschter Zeithorizont / Dringlichkeit</label>
-                <div class="wp-role-grid" id="wpUrgencyGrid" style="margin-bottom: 0;">
-                  <button type="button" class="wp-role-tile" data-urg="Diese Woche" onclick="wpSelectHer11Urgency('Diese Woche')">
-                    <span class="wp-role-title">Diese Woche</span>
-                    <span class="wp-role-desc">Zeitnahes Kennenlerngespräch</span>
-                  </button>
-                  <button type="button" class="wp-role-tile selected" data-urg="Planbar / Nach Absprache" onclick="wpSelectHer11Urgency('Planbar / Nach Absprache')">
-                    <span class="wp-role-title">Planbar / Nach Absprache</span>
-                    <span class="wp-role-desc">Reguläre Terminabstimmung</span>
-                  </button>
-                  <button type="button" class="wp-role-tile" data-urg="Kommendes Lehrjahr / Saison" onclick="wpSelectHer11Urgency('Kommendes Lehrjahr / Saison')">
-                    <span class="wp-role-title">Kommendes Lehrjahr / Saison</span>
-                    <span class="wp-role-desc">Frühzeitige Planung &amp; Aufbau</span>
-                  </button>
-                  <button type="button" class="wp-role-tile" data-urg="Heute (Dringend)" onclick="wpSelectHer11Urgency('Heute (Dringend)')">
-                    <span class="wp-role-title">Dringende Rückfrage</span>
-                    <span class="wp-role-desc">Rasche Rückmeldung erwünscht</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="form-field" style="margin-bottom: 14px;">
-                <label for="contactMessage" class="form-label" data-slot="lbl_message">Persönliche Nachricht / Anliegen *</label>
-                <textarea id="contactMessage" name="message" class="form-textarea" placeholder="Wie können wir dich oder Ihr Unternehmen unterstützen?" required=""></textarea>
-              </div>
-
-              <div class="form-field" style="margin-bottom: 18px;">
-                <label class="form-label">Fotos oder Unterlagen beifügen (optional, max. 3 Bilder)</label>
-                <div class="wp-upload-zone">
-                  <input type="file" id="wpPhotoInput" accept="image/*" multiple="" style="display:none;" onchange="wpHandlePhotoFiles(this.files)">
-                  <button type="button" class="wp-upload-btn" onclick="wpTriggerPhotoUpload()">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-                    <span>Bild auswählen (Spielerinnen-Porträt, Verein oder Ausbildungsbetrieb)</span>
-                  </button>
-                  <div style="font-size:0.74rem;color:var(--text-muted);margin-top:6px;" id="wpPhotoCounter">0 / 3 Bilder ausgewählt</div>
-                  <div class="wp-photo-thumbs" id="wpPhotoThumbs"></div>
-                </div>
-              </div>
-
-              <div class="form-grid-2">
-                <button type="button" class="btn-cta btn-cta-navy" style="width: 100%;" onclick="wpPrevStep()">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                  <span>Zurück zu Schritt 1</span>
-                </button>
-                <button type="button" class="btn-cta btn-cta-pink" style="width: 100%;" onclick="wpNextStep(3)">
-                  <span>Weiter zu Schritt 3: Kontakt</span>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                </button>
-              </div>
-            </div>
-
-            <!-- SCHRITT 3: KONTAKT, PLZ & LIVE-DEMO SELBSTTEST -->
-            <div class="wp-step-pane" id="wpStep3">
-              <div class="form-grid-2" style="margin-bottom: 12px;">
-                <div class="form-field">
-                  <label for="contactName" class="form-label" data-slot="lbl_name">Vorname / Nachname *</label>
-                  <input type="text" id="contactName" name="name" class="form-input" placeholder="Dein Vor- und Nachname" required="" autocomplete="name">
-                </div>
-                <div class="form-field">
-                  <label for="contactCompany" class="form-label" data-slot="lbl_company">Unternehmen / Verein (optional)</label>
-                  <input type="text" id="contactCompany" name="company" class="form-input" placeholder="Firma, Organisation oder Verein" autocomplete="organization">
-                </div>
-              </div>
-
-              <div class="form-grid-2" style="margin-bottom: 8px;">
-                <div class="form-field">
-                  <label for="contactLoc" class="form-label">PLZ &amp; Ort / Region *</label>
-                  <input type="text" id="contactLoc" name="plz" class="form-input" placeholder="z. B. 6003 Luzern oder 8001 Zürich" required="" autocomplete="postal-code">
-                </div>
-                <div class="form-field">
-                  <label for="contactStreet" class="form-label">Strasse &amp; Nr. (optional)</label>
-                  <input type="text" id="contactStreet" name="street" class="form-input" placeholder="Strasse und Hausnummer" autocomplete="street-address">
-                </div>
-              </div>
-
-              <div class="form-grid-2" style="margin-bottom: 12px;">
-                <div class="form-field">
-                  <label for="contactEmail" class="form-label" data-slot="lbl_email">E-Mail-Adresse *</label>
-                  <input type="email" id="contactEmail" name="email" class="form-input" placeholder="name@beispiel.ch" required="" autocomplete="email">
-                </div>
-                <div class="form-field">
-                  <label for="contactPhone" class="form-label" data-slot="lbl_phone">Telefonnummer (optional)</label>
-                  <input type="tel" id="contactPhone" name="phone" class="form-input" placeholder="+41 79 000 00 00" autocomplete="tel">
-                </div>
-              </div>
-
-              <div class="consent-row" style="margin-bottom: 12px;">
-                <input type="checkbox" id="contactConsent" name="consent" class="consent-checkbox" checked="" required="" aria-label="Einwilligung zur Datenbearbeitung">
-                <label for="contactConsent" style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; cursor: pointer;" data-slot="lbl_consent">
-                  <strong>Einwilligung zur Datenbearbeitung (nDSG):</strong> Ich bin damit einverstanden, dass meine Angaben zur persönlichen Beantwortung meiner Anfrage durch HER11 bearbeitet werden.
-                </label>
-              </div>
-
-              <div id="wpFormError" style="display:none;padding:10px 12px;border-radius:8px;background:#FEF2F2;border:1px solid #EF4444;color:#991B1B;font-size:0.82rem;font-weight:700;margin-bottom:12px;"></div>
-
-              <div class="form-grid-2">
-                <button type="button" class="btn-cta btn-cta-navy" style="width: 100%;" onclick="wpPrevStep()">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                  <span>Zurück zu Schritt 2</span>
-                </button>
-                <button type="submit" class="btn-cta btn-cta-pink" id="wpSubmitBtn" style="width: 100%;" data-slot="form_submit_btn">
-                  <span id="wpSubmitBtnText">Anfrage absenden</span>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-                </button>
-              </div>
-            </div>
-          </form>
-
-          <!-- ERFOLGS-COCKPIT NACH ABSENDEN -->
-          <div class="wp-success-box" id="wpSuccessBox">
-            <div style="display:flex;align-items:center;gap:8px;color:var(--navy);font-weight:800;font-size:1.02rem;margin-bottom:8px;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B1A3B" stroke-width="2.4"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-              <span>Vielen Dank für deine Anfrage!</span>
-            </div>
-            <p style="font-size:0.85rem;color:var(--text-dark);line-height:1.5;margin-bottom:14px;">
-              Deine Nachricht wurde erfolgreich an das HER11-Team übermittelt. Wir melden uns zeitnah und persönlich bei dir zurück.
-            </p>
-            <div style="background:var(--white);border:1px solid var(--border-light);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:0.84rem;line-height:1.65;">
-              <div><strong>Referenz-Nummer:</strong> <span id="wpResRef" style="color:var(--pink);font-weight:800;">#WP-2026-0000</span></div>
-              <div><strong>Zuständig bei HER11:</strong> <span id="wpResAssigned" style="font-weight:700;">Melanie Lioi &amp; Jenny Ettle</span></div>
-              <div><strong>Rückmeldung:</strong> <span id="wpResCallback" style="color:#047857;font-weight:700;">Zeitnah &amp; persönlich</span></div>
-            </div>
-
-            <a href="#" target="_blank" rel="noopener" id="wpResPdfBtn" class="btn-cta btn-cta-pink" style="display:none;width:100%;margin-bottom:14px;text-decoration:none;">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
-              <span>Zusammenfassung als PDF öffnen</span>
-            </a>
-
-            <button type="button" class="wp-btn-mini" style="margin-top:14px;" onclick="wpResetWizard()">
+  <section class="section-wrap" id="kontaktformular" data-section-id="kontaktformular" data-section="kontaktformular" data-section-label="Kontaktformular &amp; Direkter Kontakt" data-wp-hidden="false">
+  <div class="section-inner">
+    <div class="split-grid">
+      <div class="her-card" style="padding: 24px 20px; overflow-x: hidden; box-sizing: border-box;">
+        <div class="wp-wizard-top">
+          <span class="wp-step-indicator" id="wpStepLabel" data-slot="form_kicker">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+            <span>Schritt 1/3: Rolle &amp; Thema</span>
+          </span>
+          <div class="wp-nav-mini-group">
+            <button type="button" class="wp-btn-mini" id="wpBtnBackTop" onclick="wpPrevStep()" style="display:none;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              <span>Zurück</span>
+            </button>
+            <button type="button" class="wp-btn-mini" id="wpBtnResetTop" onclick="wpResetWizard()">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
-              <span>Weitere Anfrage erfassen</span>
+              <span>Neu starten</span>
             </button>
           </div>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 20px;">
-          <div class="her-card-dark" style="height: auto;">
-            <span class="section-kicker" data-slot="dir_kicker">DIREKTER KONTAKT</span>
-            <h3 class="card-title" style="font-size: 1.3rem;" data-slot="dir_title">PERSÖNLICH ERREICHBAR</h3>
-            <p class="card-text" data-slot="dir_desc">
-              Du kannst uns jederzeit auch direkt per E-Mail kontaktieren. Wir melden uns zeitnah und persönlich bei dir zurück.
-            </p>
-            <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">
-              <a href="mailto:team@her11.ch" class="btn-cta btn-cta-pink" style="justify-content: flex-start;" data-slot="dir_email_btn">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
-                <span>E-Mail: team@her11.ch</span>
-              </a>
-              <a href="https://www.her11.ch" target="_blank" rel="noopener" class="btn-cta btn-cta-outline-light" style="justify-content: flex-start;" data-slot="dir_web_btn">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-                <span>Webseite: www.her11.ch</span>
-              </a>
+        <div class="wp-progress-track" aria-hidden="true">
+          <div class="wp-progress-seg active" id="wpProg1"></div>
+          <div class="wp-progress-seg" id="wpProg2"></div>
+          <div class="wp-progress-seg" id="wpProg3"></div>
+        </div>
+
+        <h2 class="section-title" style="font-size: 1.38rem;" data-slot="form_title">WIE KÖNNEN WIR HELFEN?</h2>
+        <p class="section-desc" style="margin-bottom: 16px;" data-slot="form_desc">Wähle deine Rolle:</p>
+
+        <form id="her11ContactForm" class="form-grid" onsubmit="return wpSubmitHer11Lead(event)" novalidate="" toolname="kontakt_anfrage_vorbereiten" tooldescription="Bereitet eine unverbindliche Anfrage bei HER11 · Dein Talent. Dein Weg. Deine Zukunft. (Zürich) zur Prüfung durch die Besucherin oder den Besucher vor.">
+          <input type="text" name="website_url" id="wpHoneypot" value="" style="display:none !important;" tabindex="-1" autocomplete="off" form="wpTrapDetached">
+
+          <!-- SCHRITT 1: 3 ROLLEN-KACHELN -->
+          <div class="wp-step-pane active" id="wpStep1">
+            <div class="wp-role-grid" id="wpRoleGrid" role="group" aria-label="Themenauswahl">
+
+              <button type="button" class="wp-role-tile selected" data-topic="Ausbildung als Spielerin" onclick="wpSelectHer11Topic('Ausbildung als Spielerin')">
+                <div class="wp-role-head">
+                  <span class="wp-role-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+                  </span>
+                  <span class="wp-role-title" data-slot="topic_opt_1">Ausbildung als Spielerin</span>
+                </div>
+                <span class="wp-role-desc">Sportfreundliche Lehre, KV oder Schule passend zum Trainingsalltag finden</span>
+              </button>
+
+              <button type="button" class="wp-role-tile" data-topic="Ausbildungsbetrieb werden" onclick="wpSelectHer11Topic('Ausbildungsbetrieb werden')">
+                <div class="wp-role-head">
+                  <span class="wp-role-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                  </span>
+                  <span class="wp-role-title" data-slot="topic_opt_3">Lehrbetrieb werden</span>
+                </div>
+                <span class="wp-role-desc">Als KMU oder Unternehmen motivierte Nachwuchs-Fussballerinnen ausbilden</span>
+              </button>
+
+              <button type="button" class="wp-role-tile" data-topic="Allgemeine Anfrage" onclick="wpSelectHer11Topic('Allgemeine Anfrage')" style="grid-column: 1 / -1;">
+                <div class="wp-role-head">
+                  <span class="wp-role-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                  </span>
+                  <span class="wp-role-title" data-slot="topic_opt_6">Allgemeine Anfragen</span>
+                </div>
+                <span class="wp-role-desc">Beratung, Sponsoring, Partnerschaften, Medien, Keynotes, Events oder persönlicher Austausch mit HER11</span>
+              </button>
+
+            </div>
+
+            <button type="button" class="btn-cta btn-cta-pink" style="width: 100%;" onclick="wpNextStep(2)">
+              <span>Weiter zu Schritt 2: Details &amp; Unterlagen</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+
+          <!-- SCHRITT 2: DYNAMISCHE ROLLEN-DETAILS & FOTO-UPLOAD -->
+          <div class="wp-step-pane" id="wpStep2">
+            <div class="form-grid-2" style="margin-bottom: 14px;">
+              <div class="form-field">
+                <label for="wpDetail1" class="form-label" id="wpDetail1Label">Jahrgang &amp; Aktueller Verein</label>
+                <input type="text" id="wpDetail1" class="form-input" placeholder="z. B. Jg. 2009 · FC Luzern Frauen U17" name="detail_1">
+              </div>
+              <div class="form-field">
+                <label for="wpDetail2" class="form-label" id="wpDetail2Label">Wunsch-Ausbildung / Profil</label>
+                <input type="text" id="wpDetail2" class="form-input" placeholder="z. B. Kauffrau EFZ / Sportgymnasium" name="detail_2">
+              </div>
+            </div>
+
+            <div class="form-field" style="margin-bottom: 14px;">
+              <label class="form-label">Gewünschter Zeithorizont / Dringlichkeit</label>
+              <div class="wp-role-grid" id="wpUrgencyGrid" style="margin-bottom: 0;">
+                <button type="button" class="wp-role-tile" data-urg="Diese Woche" onclick="wpSelectHer11Urgency('Diese Woche')">
+                  <span class="wp-role-title">Diese Woche</span>
+                  <span class="wp-role-desc">Zeitnahes Kennenlerngespräch</span>
+                </button>
+                <button type="button" class="wp-role-tile selected" data-urg="Planbar / Nach Absprache" onclick="wpSelectHer11Urgency('Planbar / Nach Absprache')">
+                  <span class="wp-role-title">Planbar / Nach Absprache</span>
+                  <span class="wp-role-desc">Reguläre Terminabstimmung</span>
+                </button>
+                <button type="button" class="wp-role-tile" data-urg="Kommendes Lehrjahr / Saison" onclick="wpSelectHer11Urgency('Kommendes Lehrjahr / Saison')">
+                  <span class="wp-role-title">Kommendes Lehrjahr / Saison</span>
+                  <span class="wp-role-desc">Frühzeitige Planung &amp; Aufbau</span>
+                </button>
+                <button type="button" class="wp-role-tile" data-urg="Heute (Dringend)" onclick="wpSelectHer11Urgency('Heute (Dringend)')">
+                  <span class="wp-role-title">Dringende Rückfrage</span>
+                  <span class="wp-role-desc">Rasche Rückmeldung erwünscht</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-field" style="margin-bottom: 14px;">
+              <label for="contactMessage" class="form-label" data-slot="lbl_message">Persönliche Nachricht / Anliegen *</label>
+              <textarea id="contactMessage" name="message" class="form-textarea" placeholder="Wie können wir dich oder Ihr Unternehmen unterstützen?" required=""></textarea>
+            </div>
+
+            <div class="form-field" style="margin-bottom: 18px;">
+              <label class="form-label">Fotos oder Unterlagen beifügen (optional, max. 3 Bilder)</label>
+              <div class="wp-upload-zone">
+                <input type="file" id="wpPhotoInput" accept="image/*" multiple="" style="display:none;" onchange="wpHandlePhotoFiles(this.files)">
+                <button type="button" class="wp-upload-btn" onclick="wpTriggerPhotoUpload()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                  <span>Bild auswählen (Spielerinnen-Porträt, Verein oder Ausbildungsbetrieb)</span>
+                </button>
+                <div style="font-size:0.74rem;color:var(--text-muted);margin-top:6px;" id="wpPhotoCounter">0 / 3 Bilder ausgewählt</div>
+                <div class="wp-photo-thumbs" id="wpPhotoThumbs"></div>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <button type="button" class="btn-cta btn-cta-navy" style="width: 100%;" onclick="wpPrevStep()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                <span>Zurück zu Schritt 1</span>
+              </button>
+              <button type="button" class="btn-cta btn-cta-pink" style="width: 100%;" onclick="wpNextStep(3)">
+                <span>Weiter zu Schritt 3: Kontakt</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
             </div>
           </div>
 
-          <div class="her-card" style="height: auto;">
-            <span class="section-kicker" data-slot="orient_kicker">ORIENTIERUNG</span>
-            <h3 class="card-title" data-slot="orient_title">FÜR WEN IST HER11 DA?</h3>
-            <p class="card-text" data-slot="orient_text">
-              <strong>Spielerinnen &amp; Eltern:</strong> Unabhängige Begleitung bei Ausbildungswahl, Sportschulen und Karriereplanung.<br><br>
-              <strong>Ausbildungsbetriebe &amp; KMU:</strong> Unterstützung bei der Einrichtung sportfreundlicher Lehrstellen und Vermittlung motivierter Talente.<br><br>
-              <strong>Sponsoren &amp; Fachpartner:</strong> Sinnstiftende Partnerschaften für Chancengleichheit im Frauenfussball.
-            </p>
+          <!-- SCHRITT 3: KONTAKT, PLZ & LIVE-DEMO SELBSTTEST -->
+          <div class="wp-step-pane" id="wpStep3">
+            <div class="form-grid-2" style="margin-bottom: 12px;">
+              <div class="form-field">
+                <label for="contactName" class="form-label" data-slot="lbl_name">Vorname / Nachname *</label>
+                <input type="text" id="contactName" name="name" class="form-input" placeholder="Dein Vor- und Nachname" required="" autocomplete="name">
+              </div>
+              <div class="form-field">
+                <label for="contactCompany" class="form-label" data-slot="lbl_company">Unternehmen / Verein (optional)</label>
+                <input type="text" id="contactCompany" name="company" class="form-input" placeholder="Firma, Organisation oder Verein" autocomplete="organization">
+              </div>
+            </div>
+
+            <div class="form-grid-2" style="margin-bottom: 8px;">
+              <div class="form-field">
+                <label for="contactLoc" class="form-label">PLZ &amp; Ort / Region *</label>
+                <input type="text" id="contactLoc" name="plz" class="form-input" placeholder="z. B. 6003 Luzern oder 8001 Zürich" required="" autocomplete="postal-code">
+              </div>
+              <div class="form-field">
+                <label for="contactStreet" class="form-label">Strasse &amp; Nr. (optional)</label>
+                <input type="text" id="contactStreet" name="street" class="form-input" placeholder="Strasse und Hausnummer" autocomplete="street-address">
+              </div>
+            </div>
+
+            <div class="form-grid-2" style="margin-bottom: 12px;">
+              <div class="form-field">
+                <label for="contactEmail" class="form-label" data-slot="lbl_email">E-Mail-Adresse *</label>
+                <input type="email" id="contactEmail" name="email" class="form-input" placeholder="Deine E-Mail-Adresse" required="" autocomplete="email">
+              </div>
+              <div class="form-field">
+                <label for="contactPhone" class="form-label" data-slot="lbl_phone">Telefonnummer (optional)</label>
+                <input type="tel" id="contactPhone" name="phone" class="form-input" placeholder="+41 79 000 00 00" autocomplete="tel">
+              </div>
+            </div>
+
+            <div class="consent-row" style="margin-bottom: 12px;">
+              <input type="checkbox" id="contactConsent" name="consent" class="consent-checkbox" checked="" required="" aria-label="Einwilligung zur Datenbearbeitung">
+              <label for="contactConsent" style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; cursor: pointer;" data-slot="lbl_consent">
+                <strong>Einwilligung zur Datenbearbeitung (nDSG):</strong> Ich bin damit einverstanden, dass meine Angaben zur persönlichen Beantwortung meiner Anfrage durch HER11 bearbeitet werden.
+              </label>
+            </div>
+
+            <div id="wpFormError" style="display:none;padding:10px 12px;border-radius:8px;background:#FEF2F2;border:1px solid #EF4444;color:#991B1B;font-size:0.82rem;font-weight:700;margin-bottom:12px;"></div>
+
+            <div class="form-grid-2">
+              <button type="button" class="btn-cta btn-cta-navy" style="width: 100%;" onclick="wpPrevStep()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                <span>Zurück zu Schritt 2</span>
+              </button>
+              <button type="submit" class="btn-cta btn-cta-pink" id="wpSubmitBtn" style="width: 100%;" data-slot="form_submit_btn">
+                <span id="wpSubmitBtnText">Anfrage absenden</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+              </button>
+            </div>
           </div>
+        </form>
+
+        <!-- ERFOLGS-COCKPIT NACH ABSENDEN -->
+        <div class="wp-success-box" id="wpSuccessBox">
+          <div style="display:flex;align-items:center;gap:8px;color:var(--navy);font-weight:800;font-size:1.02rem;margin-bottom:8px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B1A3B" stroke-width="2.4"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <span>Vielen Dank für deine Anfrage!</span>
+          </div>
+          <p style="font-size:0.85rem;color:var(--text-dark);line-height:1.5;margin-bottom:14px;">
+            Deine Nachricht wurde erfolgreich an das HER11-Team übermittelt. Wir melden uns zeitnah und persönlich bei dir zurück.
+          </p>
+          <div style="background:var(--white);border:1px solid var(--border-light);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:0.84rem;line-height:1.65;">
+            <div><strong>Referenz-Nummer:</strong> <span id="wpResRef" style="color:var(--pink);font-weight:800;">#WP-2026-0000</span></div>
+            <div><strong>Zuständig bei HER11:</strong> <span id="wpResAssigned" style="font-weight:700;">Melanie Lioi &amp; Jenny Ettle</span></div>
+            <div><strong>Rückmeldung:</strong> <span id="wpResCallback" style="color:#047857;font-weight:700;">Zeitnah &amp; persönlich</span></div>
+          </div>
+
+          <a target="_blank" rel="noopener" id="wpResPdfBtn" class="btn-cta btn-cta-pink" style="display:none;width:100%;margin-bottom:14px;text-decoration:none;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            <span>Zusammenfassung als PDF öffnen</span>
+          </a>
+
+          <button type="button" class="wp-btn-mini" style="margin-top:14px;" onclick="wpResetWizard()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+            <span>Weitere Anfrage erfassen</span>
+          </button>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        <div class="her-card-dark" style="height: auto;">
+          <span class="section-kicker" data-slot="dir_kicker">DIREKTER KONTAKT</span>
+          <h3 class="card-title" style="font-size: 1.3rem;" data-slot="dir_title">PERSÖNLICH ERREICHBAR</h3>
+          <p class="card-text" data-slot="dir_desc">
+            Du kannst uns jederzeit auch direkt per E-Mail kontaktieren. Wir melden uns zeitnah und persönlich bei dir zurück.
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">
+            <a href="mailto:team@her11.ch" class="btn-cta btn-cta-pink" style="justify-content: flex-start;" data-slot="dir_email_btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+              <span>E-Mail: team@her11.ch</span>
+            </a>
+            <a href="index.html" class="btn-cta btn-cta-outline-light" style="justify-content: flex-start;" data-slot="dir_web_btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+              <span>Webseite: www.her11.ch</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="her-card" style="height: auto;">
+          <span class="section-kicker" data-slot="orient_kicker">ORIENTIERUNG</span>
+          <h3 class="card-title" data-slot="orient_title">FÜR WEN IST HER11 DA?</h3>
+          <p class="card-text" data-slot="orient_text">
+            <strong>Spielerinnen &amp; Eltern:</strong> Unabhängige Begleitung bei Ausbildungswahl, Sportschulen und Karriereplanung.<br><br>
+            <strong>Ausbildungsbetriebe &amp; KMU:</strong> Unterstützung bei der Einrichtung sportfreundlicher Lehrstellen und Vermittlung motivierter Talente.<br><br>
+            <strong>Sponsoren &amp; Fachpartner:</strong> Sinnstiftende Partnerschaften für Chancengleichheit im Frauenfussball.
+          </p>
         </div>
       </div>
     </div>
-  </section>
+  </div>
+  <!-- Bestehende CSS-Klassen, Formular-IDs, data-slot-Kennungen und interne Themenwerte wurden zur Kompatibilität mit der vorhandenen Wizard-Logik beibehalten. Keine neuen CSS-Klassen oder Bildpfade eingeführt. Der Webseiten-Link verweist auf index.html. Der PDF-Link erhält seine Zieladresse weiterhin dynamisch. Die vorhandenen JavaScript-Funktionen und die serverseitige Formularübermittlung konnten ohne den zugehörigen JavaScript- und Backend-Code nicht geprüft werden. -->
+</section>
 
   <!-- IMPRESSUM & DATENSCHUTZ -->
   <section class="section-wrap section-surface" id="impressum-datenschutz" data-section-id="impressum-datenschutz" data-section="impressum-datenschutz" data-section-label="Impressum &amp; Datenschutz">
