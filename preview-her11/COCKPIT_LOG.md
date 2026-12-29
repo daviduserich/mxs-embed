@@ -317,3 +317,4 @@
 - `2026-12-29 16:58:42` · **🗑️ Bild gelöscht:** `social-zukunft-stadion.jpg` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-her11] delete unused image social-zukunft-stadion.jpg [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-29 16:58:43` · **[ERROR] Client-Event:** Foto-Löschen im Cockpit fehlgeschlagen (Datei 'images/social-zukunft-stadion.webp' existiert nicht mehr)
 - `2026-12-29 16:58:48` · **🗑️ Bild gelöscht:** `fokus-flutlicht-closeup.webp` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-her11] delete unused image fokus-flutlicht-closeup.webp [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-29 16:58:53` · **🗑️ Bild gelöscht:** `logo-her11.png` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-her11] delete unused image logo-her11.png [by:jenny@je-mi.com|agency_owner]`
