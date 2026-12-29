@@ -1,14 +1,111 @@
 {
-  "updated_at": "2026-12-15 21:56:00",
+  "updated_at": "2026-12-29 16:57:24",
   "client": "preview-her11",
-  "sections": [],
+  "sections": [
+    {
+      "id": "hero",
+      "hidden": false,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "ausbildung-intro",
+      "hidden": false,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "mach-mit-intro",
+      "hidden": true,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "stimmen",
+      "hidden": false,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "social-media",
+      "hidden": true,
+      "visible_from": "",
+      "visible_until": ""
+    },
+    {
+      "id": "blog",
+      "hidden": true,
+      "visible_from": "",
+      "visible_until": ""
+    }
+  ],
   "stoerer": {
     "active": false,
     "style": "seal",
     "theme": "brand",
-    "line1": "",
-    "line2": "",
-    "line3": "",
-    "target": ""
+    "host_section": "hero",
+    "line1": "AKTUELLER HINWEIS",
+    "line2": "Ihr Aktions-Titel",
+    "line3": "Mehr erfahren ↓",
+    "target": "#hero",
+    "visible_from": "",
+    "visible_until": ""
+  },
+  "pages": {
+    "index.html": {
+      "updated_at": "2026-12-29 16:57:24",
+      "updated_by": "jenny@je-mi.com",
+      "request_id": "st-1798563442018-tj220d",
+      "sections": [
+        {
+          "id": "hero",
+          "hidden": false,
+          "visible_from": "",
+          "visible_until": ""
+        },
+        {
+          "id": "ausbildung-intro",
+          "hidden": false,
+          "visible_from": "",
+          "visible_until": ""
+        },
+        {
+          "id": "mach-mit-intro",
+          "hidden": true,
+          "visible_from": "",
+          "visible_until": ""
+        },
+        {
+          "id": "stimmen",
+          "hidden": false,
+          "visible_from": "",
+          "visible_until": ""
+        },
+        {
+          "id": "social-media",
+          "hidden": true,
+          "visible_from": "",
+          "visible_until": ""
+        },
+        {
+          "id": "blog",
+          "hidden": true,
+          "visible_from": "",
+          "visible_until": ""
+        }
+      ],
+      "stoerer": {
+        "active": false,
+        "style": "seal",
+        "theme": "brand",
+        "host_section": "hero",
+        "line1": "AKTUELLER HINWEIS",
+        "line2": "Ihr Aktions-Titel",
+        "line3": "Mehr erfahren ↓",
+        "target": "#hero",
+        "visible_from": "",
+        "visible_until": ""
+      }
+    }
   }
 }
