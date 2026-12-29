@@ -373,7 +373,7 @@
     .split-content {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 20px;
     }
     .split-h2 {
@@ -1442,17 +1442,19 @@
   .split-content {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
   }
   .split-media {
     height: 100%;
-    display: flex;
-    flex-direction: column;
+    min-height: 260px;
+    position: relative;
   }
   .split-media > img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
-    flex: 1 1 auto;
+    max-height: none !important;
     object-fit: cover;
   }
   .sub-bullet-list {
@@ -2406,7 +2408,7 @@ body { background-color: #ffffff !important; }
             <p style="color:#4B5563;font-size:15px;line-height:1.65;margin-top:12px;">Gleichzeitig stärkt nachhaltige Energieproduktion die ökologische Verantwortung Ihres Unternehmens und unterstützt Ihre Nachhaltigkeitsstrategie.</p>
           </div>
           <div class="split-media">
-            <img src="images/gewerbe-pv-himmel.webp" alt="Gewerbliche Photovoltaikanlage unter blauem Himmel" width="1120" height="1600" fetchpriority="high" decoding="async" style="max-height:520px;object-fit:cover;">
+            <img src="images/gewerbe-pv-himmel.webp" alt="Gewerbliche Photovoltaikanlage unter blauem Himmel" width="1120" height="1600" fetchpriority="high" decoding="async" style="max-height:420px;object-fit:cover;">
           </div>
         </div>
         <div style="margin-top:34px;">

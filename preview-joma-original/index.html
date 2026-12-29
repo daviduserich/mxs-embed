@@ -503,6 +503,7 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
       background: #141414;
     }
+    .bento-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
     .bento-media img {
       width: 100%;
       height: 100%;
@@ -2740,8 +2741,8 @@ body { background-color: #ffffff !important; }
             </div>
             <p data-slot="bento_1_text">Eigenverbrauch optimieren und Energieflüsse jederzeit nachvollziehen. Mit unserem Partner Solar Manager haben Sie stets volle Kontrolle.</p>
             <a href="privatkunden.html" class="bento-link">weitere Infos <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
-            <div class="bento-media">
-              <img src="images/solarmanager-app.jpg" alt="Solar Manager App zur Eigenverbrauchssteuerung" data-slot="bento_1_img" width="1216" height="832" loading="lazy" decoding="async">
+            <div class="bento-media" style="background:linear-gradient(90deg,#fde7cf 0%,#f2d2bd 100%);">
+              <img src="images/solarmanager-app.jpg" alt="Solar Manager App zur Eigenverbrauchssteuerung" data-slot="bento_1_img" width="1216" height="832" loading="lazy" decoding="async" style="object-fit:contain;object-position:center;">
             </div>
           </article>
 
@@ -2753,7 +2754,9 @@ body { background-color: #ffffff !important; }
             <p data-slot="bento_2_text">Alle Komponenten perfekt aufeinander abgestimmt – für maximale Effizienz und Langlebigkeit.</p>
             <a href="serviceversprechen.html" class="bento-link">weitere Infos <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
             <div class="bento-media">
-              <img src="images/hero-aerial-2.jpg" alt="Hochwertig installierte Solaranlage auf Schweizer Wohnhaus" data-slot="bento_2_img" width="1200" height="675" loading="lazy" decoding="async">
+              <video class="bento-video" autoplay muted loop playsinline preload="metadata" poster="images/joma-bento-service-poster.jpg" aria-label="Qualität und Serviceversprechen bei JOMA Solar">
+                <source src="images/joma-bento-service.mp4" type="video/mp4">
+              </video>
             </div>
           </article>
 
@@ -3356,5 +3359,6 @@ body { background-color: #ffffff !important; }
 })();
 </script>
   <script defer src="/webpilot/lib/mxs-stage.js"></script>
+  <script>if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.querySelectorAll('video.bento-video').forEach(function(v){v.removeAttribute('autoplay');v.pause();});}</script>
 </body>
 </html>
