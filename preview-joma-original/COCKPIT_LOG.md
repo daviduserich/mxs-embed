@@ -24,3 +24,4 @@
 - `2026-12-29 12:45:58` · **Farben, Menü & KI-Design gespeichert:** `Individuelle Konfiguration` + 6 Menüpunkte (underline) auf allen Unterseiten (14 Dateien) aktiviert.
 - `2026-12-29 12:48:31` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`Electrician`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (985.0 ms).
 - `2026-12-29 12:48:31` · **Farben, Menü & KI-Design gespeichert:** `Individuelle Konfiguration` + 6 Menüpunkte (underline) auf allen Unterseiten (14 Dateien) aktiviert.
+- `2026-12-29 12:49:01` · **Sektionen & Sichtbarkeit aktualisiert (team.html):** (1 Sektionen, Aktions-Highlighter `seal` aktiv=`False` host=`kontakt`).
