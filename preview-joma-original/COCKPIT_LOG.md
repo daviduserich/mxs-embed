@@ -15,3 +15,4 @@
 - `2026-12-29 12:28:16` · **Sektionen & Sichtbarkeit aktualisiert (batteriespeicher.html):** (1 Sektionen, Aktions-Highlighter `seal` aktiv=`False` host=`kontakt`).
 - `2026-12-29 12:30:33` · **Sektionen & Sichtbarkeit aktualisiert (gewerbe-speicher.html):** (1 Sektionen, Aktions-Highlighter `seal` aktiv=`False` host=`kontakt`).
 - `2026-12-29 12:32:18` · **Sektionen & Sichtbarkeit aktualisiert (grossanlagen.html):** (1 Sektionen, Aktions-Highlighter `seal` aktiv=`False` host=`kontakt`).
+- `2026-12-29 12:33:35` · **Sektionen & Sichtbarkeit aktualisiert (contracting.html):** (1 Sektionen, Aktions-Highlighter `seal` aktiv=`False` host=`kontakt`).
