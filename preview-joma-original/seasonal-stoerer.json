@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 12:27:59",
+  "updated_at": "2026-12-29 12:28:15",
   "client": "preview-joma-original",
   "sections": [
     {
@@ -76,6 +76,31 @@
       "updated_at": "2026-12-29 12:27:59",
       "updated_by": "jenny@je-mi.com",
       "request_id": "st-1798547277217-zrb5t6",
+      "sections": [
+        {
+          "id": "kontakt",
+          "hidden": true,
+          "visible_from": "",
+          "visible_until": ""
+        }
+      ],
+      "stoerer": {
+        "active": false,
+        "style": "seal",
+        "theme": "brand",
+        "host_section": "kontakt",
+        "line1": "AKTUELLER HINWEIS",
+        "line2": "Ihr Aktions-Titel",
+        "line3": "Mehr erfahren ↓",
+        "target": "#kontakt",
+        "visible_from": "",
+        "visible_until": ""
+      }
+    },
+    "batteriespeicher.html": {
+      "updated_at": "2026-12-29 12:28:15",
+      "updated_by": "jenny@je-mi.com",
+      "request_id": "st-1798547293539-d42rze",
       "sections": [
         {
           "id": "kontakt",
