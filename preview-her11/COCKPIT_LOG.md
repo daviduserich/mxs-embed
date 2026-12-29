@@ -322,3 +322,4 @@
 - `2026-12-29 16:59:04` · **🗑️ Bild gelöscht:** `nachwuchs-spielfeldrand.webp` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-her11] delete unused image nachwuchs-spielfeldrand.webp [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-29 16:59:10` · **🗑️ Bild gelöscht:** `hero-stadion-11.webp` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-her11] delete unused image hero-stadion-11.webp [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-29 16:59:10` · **[ERROR] Client-Event:** Foto-Löschen im Cockpit fehlgeschlagen (Datei 'images/nachwuchs-spielfeldrand.webp' existiert nicht mehr)
+- `2026-12-29 16:59:15` · **🗑️ Bild gelöscht:** `perspektive-alpen-see.jpg` dauerhaft aus Bilder-Pool entfernt | 🚀 Commit `feat(assets): [preview-her11] delete unused image perspektive-alpen-see.jpg [by:jenny@je-mi.com|agency_owner]`
