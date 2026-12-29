@@ -16,3 +16,4 @@
 - `2026-12-29 12:30:33` · **Sektionen & Sichtbarkeit aktualisiert (gewerbe-speicher.html):** (1 Sektionen, Aktions-Highlighter `seal` aktiv=`False` host=`kontakt`).
 - `2026-12-29 12:32:18` · **Sektionen & Sichtbarkeit aktualisiert (grossanlagen.html):** (1 Sektionen, Aktions-Highlighter `seal` aktiv=`False` host=`kontakt`).
 - `2026-12-29 12:33:35` · **Sektionen & Sichtbarkeit aktualisiert (contracting.html):** (1 Sektionen, Aktions-Highlighter `seal` aktiv=`False` host=`kontakt`).
+- `2026-12-29 12:36:28` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`Electrician`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (730.0 ms).
