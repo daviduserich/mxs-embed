@@ -3835,9 +3835,13 @@
         hdrLabel.textContent = target < 4 ? "Kurz-Check" : (target === 4 ? "Zum Kontakt" : "Kontakt");
       }
 
+      if (target >= 2) {
+        const vcSource = (reason || ("stage" + target)).replace(/[^a-z0-9_:-]/gi, "_");
+        const vcStageTag = target === 2 ? "stage2_einblick" : ("stage" + target);
+        triggerQualifiedViewContent(vcStageTag + ":" + vcSource);
+      }
+
       if (target === 2) {
-        const vcSource = (reason || "stage2").replace(/[^a-z0-9_:-]/gi, "_");
-        triggerQualifiedViewContent("stage2_einblick:" + vcSource);
         document.querySelectorAll("#stage-4 .quiz-tile-media img").forEach(function (img) {
           if (img.src) {
             const p = new Image();
@@ -4609,7 +4613,7 @@
     }
 
     function checkDwellAndScroll() {
-      if (currentFunnelStage < 2) return;
+      if (document.visibilityState === "hidden") return;
       const docEl = document.documentElement;
       const scrollTop = window.pageYOffset || (docEl ? docEl.scrollTop : 0) || 0;
       const docH = Math.max(1, (docEl ? docEl.scrollHeight : 0) - (window.innerHeight || 0));
