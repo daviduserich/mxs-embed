@@ -38,16 +38,16 @@
 
     :root {
       --bg-dark: #121212;
-      --bg-dark-card: #1B1B1B;
+      --bg-dark-card: #2A2A26;
       --bg-light: #FFFFFF;
-      --bg-alt: #FFFFFF;
+      --bg-alt: #F5F4F0;
       --text-main: #121212;
       --text-muted: #4B5563;
       --text-on-dark: #FFFFFF;
       --text-on-dark-muted: #D4D4D8;
-      --accent: #FF4D00;
-      --accent-hover: #E04300;
-      --accent-link: #E04300;
+      --accent: #F5793B;
+      --accent-hover: #E06224;
+      --accent-link: #E06224;
       --border-light: #E5E7EB;
       --border-dark: rgba(255, 255, 255, 0.14);
       --radius-sm: 4px;
@@ -245,7 +245,7 @@
       display: block;
     }
     .section-dark .section-kicker {
-      color: #FF783D;
+      color: #FF945E;
     }
     h1, h2, h3, h4 {
       font-family: var(--font-head);
@@ -275,7 +275,7 @@
       text-transform: uppercase;
       line-height: 1.02;
       color: #FFFFFF;
-      text-shadow: 3px 3px 0 #FF4D00;
+      text-shadow: 3px 3px 0 #F5793B;
     }
     .hero-sub {
       font-size: 18px;
@@ -469,7 +469,7 @@
       height: 36px;
       border-radius: var(--radius-sm);
       background: rgba(255, 77, 0, 0.14);
-      color: #FF783D;
+      color: #FF945E;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -489,7 +489,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      color: #FF783D;
+      color: #FF945E;
       font-weight: 600;
       font-size: 14.5px;
       min-height: 36px;
@@ -895,7 +895,7 @@
       display: inline-flex;
       align-items: center;
     }
-    .footer-links a:hover { color: #FF783D; }
+    .footer-links a:hover { color: #FF945E; }
     .footer-brand-box {
       display: flex;
       flex-direction: column;
@@ -947,7 +947,7 @@
       justify-content: center;
       color: #FFFFFF;
     }
-    .social-btn:hover { border-color: var(--accent); color: #FF783D; }
+    .social-btn:hover { border-color: var(--accent); color: #FF945E; }
 
     /* Mobile Sticky Bar (modern only, hidden on desktop and ?embed=true) */
     .mobile-sticky-bar { display: none; }
@@ -1094,15 +1094,16 @@
   right: 0;
 }
 .nav-mega-panel {
-  background: #FFFFFF;
-  color: #121212;
-  border: 1px solid #E5E7EB;
+  background: #242420;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 8px;
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.45);
   padding: 24px 26px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
+  white-space: normal;
 }
 .nav-item:hover .nav-mega,
 .nav-item:focus-within .nav-mega,
@@ -1116,7 +1117,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #A8A8A0;
   margin-bottom: 14px;
 }
 .nav-mega-link {
@@ -1124,6 +1125,7 @@
   padding: 10px 10px;
   margin: 0 -10px 6px -10px;
   border-radius: 4px;
+  white-space: normal;
   transition: background-color 0.14s ease;
 }
 .nav-mega-link:last-child {
@@ -1131,24 +1133,24 @@
 }
 .nav-mega-link:hover,
 .nav-mega-link.active {
-  background: #F4F4F5;
+  background: rgba(245, 121, 59, 0.14);
 }
 .nav-mega-link strong {
   display: block;
   font-size: 14px;
   font-weight: 700;
-  color: #121212;
+  color: #FFFFFF;
   line-height: 1.3;
   margin-bottom: 3px;
 }
 .nav-mega-link span {
   display: block;
   font-size: 13px;
-  color: #4B5563;
+  color: #D4D4CE;
   line-height: 1.4;
 }
 .nav-mega-link.active strong {
-  color: #C83A00;
+  color: #FF945E;
 }
 .mobile-drawer {
   max-height: calc(100dvh - 68px);
@@ -1216,7 +1218,7 @@
   height: 68px;
   border-radius: 8px;
   background: var(--accent);
-  color: #FFFFFF;
+  color: #121212;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1334,7 +1336,7 @@
 .more-solutions-cta {
   font-size: 14px;
   font-weight: 700;
-  color: #C83A00;
+  color: #B84910;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1374,7 +1376,7 @@
   color: #374151;
 }
 .jobs-upload-note a {
-  color: #C83A00;
+  color: #B84910;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1502,78 +1504,156 @@
     padding: 22px;
   }
 }
-/* joma-1to1-ext-css-end */
-  </style>
-<style id="wp-custom-design-vibe">
-/* === 1. FARBTABELLE (HEX & COLOR-PICKER) === */
-/* WP_AUTO_INK:0 WP_AUTO_ONLIGHT:0 */
+/* === JOMA Neue Farbwelt (Jenny: #121212 / #3B3B36 / #F5793B / #FFFFFF) === */
 :root {
-  --primary: #f5793b !important;
-  --primary-ink: #121212 !important;
-  --primary-on-light: #f5793b !important;
-  --rot: #f5793b !important;
-  --rot-dunkel: #f5793b !important;
-  --accent: #f5793b !important;
-  --brand: #f5793b !important;
-  --gold: #f5793b !important;
-  --gold-dark: #f5793b !important;
-  --crimson: #f5793b !important;
-  --crimson-bright: #f5793b !important;
-  --pink: #f5793b !important;
-  --pink-hover: #f5793b !important;
-  --pink-soft: rgba(245, 121, 59, 0.08) !important;
-  --pink-border: rgba(245, 121, 59, 0.22) !important;
-  --bg-page: #ffffff !important;
-  --holz-hell: #ffffff !important;
-  --bg-Warm: #3b3b36 !important;
-  --bg-alt: #3b3b36 !important;
+  --bg-dark: #121212;
+  --bg-dark-card: #2A2A26;
+  --surface-card: #3B3B36;
+  --bg-light: #FFFFFF;
+  --bg-alt: #F5F4F0;
+  --accent: #F5793B;
+  --accent-hover: #E06224;
+  --accent-ink: #121212;
+  --accent-link: #B84910;
+  --accent-on-dark: #FF945E;
 }
-body { background-color: #ffffff !important; }
-.btn-cta-gold, .btn-cta-primary, .btn-cta-pink, .btn-desk-cta, .btn-primary, .btn-haupt, .nav-cta, .header-cta, .sticky-cta a, .form-submit, .thumb-btn-pink { background-color: #f5793b !important; border-color: #f5793b !important; color: var(--primary-ink, #121212) !important; }
-.btn-cta-gold:hover, .btn-cta-gold:focus-visible, .btn-cta-primary:hover, .btn-cta-primary:focus-visible, .btn-cta-pink:hover, .btn-cta-pink:focus-visible, .btn-desk-cta:hover, .btn-desk-cta:focus-visible, .btn-primary:hover, .btn-primary:focus-visible, .btn-haupt:hover, .btn-haupt:focus-visible, .nav-cta:hover, .nav-cta:focus-visible, .header-cta:hover, .header-cta:focus-visible, .sticky-cta a:hover, .sticky-cta a:focus-visible, .form-submit:hover, .form-submit:focus-visible, .thumb-btn-pink:hover, .thumb-btn-pink:focus-visible { color: var(--primary-ink, #121212) !important; }
-.btn-cta-gold > span, .btn-cta-gold > svg, .btn-cta-primary > span, .btn-cta-primary > svg, .btn-cta-pink > span, .btn-cta-pink > svg, .btn-desk-cta > span, .btn-desk-cta > svg, .btn-primary > span, .btn-primary > svg, .btn-haupt > span, .btn-haupt > svg, .nav-cta > span, .nav-cta > svg, .header-cta > span, .header-cta > svg, .sticky-cta a > span, .sticky-cta a > svg, .form-submit > span, .form-submit > svg, .thumb-btn-pink > span, .thumb-btn-pink > svg { color: var(--primary-ink, #121212) !important; }
-.section-kicker, .section-eyebrow, .hero-eyebrow, .kicker, .sektion-label, .hero-badge-val, .section-subtitle, .card-tag-badge, .blog-tag-badge, .icon-box-pink, .card-link, .text-link, .read-more-link, .wp-step-indicator { color: var(--primary-on-light, #f5793b) !important; }
-.icon-box-pink { background-color: rgba(245, 121, 59, 0.08) !important; border-color: rgba(245, 121, 59, 0.22) !important; color: var(--primary-on-light, #f5793b) !important; }
-.section-dark .section-kicker, .section-dark .section-eyebrow, .section-dark .hero-eyebrow, .section-dark .kicker, .section-dark .sektion-label, .section-dark .hero-badge-val, .section-dark .section-subtitle, .section-dark .card-tag-badge, .section-dark .blog-tag-badge, .section-dark .icon-box-pink, .section-dark .card-link, .section-dark .text-link, .section-dark .read-more-link, .section-dark .wp-step-indicator, .dark-section .section-kicker, .dark-section .section-eyebrow, .dark-section .hero-eyebrow, .dark-section .kicker, .dark-section .sektion-label, .dark-section .hero-badge-val, .dark-section .section-subtitle, .dark-section .card-tag-badge, .dark-section .blog-tag-badge, .dark-section .icon-box-pink, .dark-section .card-link, .dark-section .text-link, .dark-section .read-more-link, .dark-section .wp-step-indicator, .cta-band .section-kicker, .cta-band .section-eyebrow, .cta-band .hero-eyebrow, .cta-band .kicker, .cta-band .sektion-label, .cta-band .hero-badge-val, .cta-band .section-subtitle, .cta-band .card-tag-badge, .cta-band .blog-tag-badge, .cta-band .icon-box-pink, .cta-band .card-link, .cta-band .text-link, .cta-band .read-more-link, .cta-band .wp-step-indicator, .blitz .section-kicker, .blitz .section-eyebrow, .blitz .hero-eyebrow, .blitz .kicker, .blitz .sektion-label, .blitz .hero-badge-val, .blitz .section-subtitle, .blitz .card-tag-badge, .blitz .blog-tag-badge, .blitz .icon-box-pink, .blitz .card-link, .blitz .text-link, .blitz .read-more-link, .blitz .wp-step-indicator, .her-card-dark .section-kicker, .her-card-dark .section-eyebrow, .her-card-dark .hero-eyebrow, .her-card-dark .kicker, .her-card-dark .sektion-label, .her-card-dark .hero-badge-val, .her-card-dark .section-subtitle, .her-card-dark .card-tag-badge, .her-card-dark .blog-tag-badge, .her-card-dark .icon-box-pink, .her-card-dark .card-link, .her-card-dark .text-link, .her-card-dark .read-more-link, .her-card-dark .wp-step-indicator, .her-card-pink-callout .section-kicker, .her-card-pink-callout .section-eyebrow, .her-card-pink-callout .hero-eyebrow, .her-card-pink-callout .kicker, .her-card-pink-callout .sektion-label, .her-card-pink-callout .hero-badge-val, .her-card-pink-callout .section-subtitle, .her-card-pink-callout .card-tag-badge, .her-card-pink-callout .blog-tag-badge, .her-card-pink-callout .icon-box-pink, .her-card-pink-callout .card-link, .her-card-pink-callout .text-link, .her-card-pink-callout .read-more-link, .her-card-pink-callout .wp-step-indicator, .cta-banner-box .section-kicker, .cta-banner-box .section-eyebrow, .cta-banner-box .hero-eyebrow, .cta-banner-box .kicker, .cta-banner-box .sektion-label, .cta-banner-box .hero-badge-val, .cta-banner-box .section-subtitle, .cta-banner-box .card-tag-badge, .cta-banner-box .blog-tag-badge, .cta-banner-box .icon-box-pink, .cta-banner-box .card-link, .cta-banner-box .text-link, .cta-banner-box .read-more-link, .cta-banner-box .wp-step-indicator, .site-footer .section-kicker, .site-footer .section-eyebrow, .site-footer .hero-eyebrow, .site-footer .kicker, .site-footer .sektion-label, .site-footer .hero-badge-val, .site-footer .section-subtitle, .site-footer .card-tag-badge, .site-footer .blog-tag-badge, .site-footer .icon-box-pink, .site-footer .card-link, .site-footer .text-link, .site-footer .read-more-link, .site-footer .wp-step-indicator, footer .section-kicker, footer .section-eyebrow, footer .hero-eyebrow, footer .kicker, footer .sektion-label, footer .hero-badge-val, footer .section-subtitle, footer .card-tag-badge, footer .blog-tag-badge, footer .icon-box-pink, footer .card-link, footer .text-link, footer .read-more-link, footer .wp-step-indicator { color: var(--primary, #f5793b) !important; }
-.section-dark, .dark-section, .cta-band, .blitz, .her-card-dark, .her-card-pink-callout, .cta-banner-box, .site-footer, footer { --pink-soft: rgba(245, 121, 59, 0.14) !important; --pink-border: rgba(245, 121, 59, 0.32) !important; }
-.section-dark .icon-box-pink, .dark-section .icon-box-pink, .cta-band .icon-box-pink, .blitz .icon-box-pink, .her-card-dark .icon-box-pink, .her-card-pink-callout .icon-box-pink, .cta-banner-box .icon-box-pink, .site-footer .icon-box-pink, footer .icon-box-pink { background-color: rgba(255, 255, 255, 0.08) !important; border-color: rgba(255, 255, 255, 0.22) !important; color: var(--primary, #f5793b) !important; }
-.section-kicker::before { background-color: var(--primary-on-light, #f5793b) !important; }
-.hero-section .hero-kicker, .hero-wrap .hero-kicker, .page-hero .hero-kicker, .hero-section .section-kicker, .hero-wrap .section-kicker, .page-hero .section-kicker, .hero-title span, .hero h1 em, .hero h1 span { color: var(--primary, #f5793b) !important; }
-.hero-tag { background-color: #f5793b !important; color: var(--primary-ink, #121212) !important; }
-.card-tag-badge, .blog-tag-badge { background-color: rgba(15, 23, 42, 0.03) !important; border-color: rgba(15, 23, 42, 0.14) !important; }
-.section-dark .card-tag-badge, .section-dark .blog-tag-badge, .dark-section .card-tag-badge, .dark-section .blog-tag-badge, .cta-band .card-tag-badge, .cta-band .blog-tag-badge, .blitz .card-tag-badge, .blitz .blog-tag-badge, .her-card-dark .card-tag-badge, .her-card-dark .blog-tag-badge, .her-card-pink-callout .card-tag-badge, .her-card-pink-callout .blog-tag-badge, .cta-banner-box .card-tag-badge, .cta-banner-box .blog-tag-badge, .site-footer .card-tag-badge, .site-footer .blog-tag-badge, footer .card-tag-badge, footer .blog-tag-badge { background-color: rgba(255, 255, 255, 0.08) !important; border-color: rgba(255, 255, 255, 0.18) !important; }
-.hero-badge-card, .contact-direct-item { border-left-color: #f5793b !important; }
-.hero-section, .hero, .page-hero, .hero-wrap, [data-section='hero'] { background: #121212 !important; background-color: #121212 !important; color: #ffffff !important; }
-.hero-section h1, .hero-section .hero-title, .hero-section .hero-lead, .page-hero h1, .page-hero p, .hero-trust-item, .hero-badge-lbl, .hero h1, .hero .hero-sub, .hero p, .hero-wrap h1 { color: #ffffff !important; }
-.hero-media-caption, .hero-quickbar { background-color: #121212 !important; color: #ffffff !important; }
-.hero-media-caption * { color: #ffffff !important; }
-.content-card, .pillar-card, .testimonial-card, .card, .hero-badge-card, .vorteil-karte, .stimme-karte, .bento-card, .her-card, .grund { background-color: #3b3b36 !important; }
-.site-footer, footer { background-color: #121212 !important; color: #ffffff !important; }
-.site-footer .footer-title, .site-footer a, .site-footer p, .site-footer .footer-bottom, .site-footer div, footer p, footer a { color: #ffffff !important; }
-
-/* === HAUPTMENUE & NAVIGATION (GLOBAL EINZEILIG AUF DESKTOP) === */
-@media (min-width: 1024px) {
-  header .main-nav, header .nav-links, .site-header nav {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    white-space: nowrap !important;
-    align-items: center !important;
-    gap: 24px !important;
-  }
-  header .nav-link, header .nav-links a {
-    white-space: nowrap !important;
-    padding: 6px 2px !important;
-    border: none !important;
-    border-bottom: 2px solid transparent !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-  }
-  header .nav-link:hover, header .nav-link.active, header .nav-links a:hover, header .nav-links a.active {
-    color: #f5793b !important;
-    background: transparent !important;
-    border-bottom-color: #f5793b !important;
-  }
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-primary:hover {
+  background: var(--accent-hover);
+  color: #FFFFFF;
+}
+.hero-h1 {
+  text-shadow: 3px 3px 0 #F5793B;
+}
+.section-dark .section-kicker,
+.page-hero .section-kicker,
+.hero-section .section-kicker,
+.footer-links a:hover,
+.social-btn:hover {
+  color: #FF945E;
+}
+.nav-mega {
+  white-space: normal;
+}
+/* Harmonized #3B3B36 content/reference/feature/solution cards */
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item),
+.feature-card-box:not(.feature-card-box--dark),
+.more-solutions-card {
+  background: var(--surface-card);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) h3,
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) h4,
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) .card-meta-val,
+.feature-card-box h3,
+.more-solutions-card h3 {
+  color: #FFFFFF;
+}
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) p,
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) li,
+.feature-card-box p,
+.more-solutions-card p {
+  color: #E4E4DF;
+}
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) .card-meta-grid {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) .card-meta-lbl {
+  color: #C8C8C0;
+}
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) .section-kicker,
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) a:not(.btn):not(.btn-primary):not(.btn-outline-light),
+.feature-card-box .section-kicker,
+.feature-card-box a:not(.btn):not(.btn-primary):not(.btn-outline-light),
+.more-solutions-card .section-kicker,
+.bento-card .section-kicker,
+.card-dark .section-kicker,
+.jobs-info-card .section-kicker,
+.ref-video-showcase .section-kicker,
+.more-solutions-cta {
+  color: #FF945E;
+}
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) .btn-outline-light,
+.feature-card-box .btn-outline-light,
+.page-hero .btn-outline-light,
+.hero-section .btn-outline-light,
+.section-dark .btn-outline-light {
+  background: transparent;
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.36);
+}
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) .btn-outline-light:hover,
+.feature-card-box .btn-outline-light:hover,
+.page-hero .btn-outline-light:hover,
+.hero-section .btn-outline-light:hover,
+.section-dark .btn-outline-light:hover {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: #FFFFFF;
+}
+.more-solutions-card:hover {
+  border-color: #F5793B;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+/* Dark-section cards harmonized to #2A2A26 */
+.bento-card,
+.card-dark,
+.feature-card-box--dark,
+.ref-video-showcase,
+.jobs-info-card {
+  background: var(--bg-dark-card);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.bento-card h3,
+.bento-card h4,
+.card-dark h3,
+.card-dark h4,
+.feature-card-box--dark h3,
+.ref-video-showcase h3,
+.jobs-info-card h3 {
+  color: #FFFFFF;
+}
+.bento-card p,
+.bento-card li,
+.card-dark p,
+.feature-card-box--dark p,
+.ref-video-showcase p,
+.jobs-info-card p {
+  color: #E4E4DF;
+}
+/* Keep bright functional surfaces clean */
+.logo-tile,
+.contact-panel,
+.faq-item {
+  background: #FFFFFF;
+  color: #121212;
+  border-color: #E5E7EB;
+}
+.contact-panel h2,
+.contact-panel h3,
+.contact-panel label,
+.faq-item summary {
+  color: #121212;
+}
+.contact-panel p,
+.faq-item p {
+  color: #4B5563;
+}
+/* Google Reviews widget token harmony (referenzen.html) */
+.wp-gr-column {
+  --wp-gr-accent-on-light: #B84910;
+  --wp-gr-accent-on-light-hover: #96390A;
+  --wp-gr-star-on-dark: #F5793B;
+}
+/* joma-1to1-ext-css-end */
   </style>
   <!-- WP-SEO-AUTOPILOT-START -->
   <style id="wp-modern-web-css">
@@ -2044,7 +2124,7 @@ body { background-color: #ffffff !important; }
       "name": "Batteriespeicher & Eigenverbrauch für Gewerbe | JOMA Solar GmbH",
       "description": "Gewerbliche Batteriespeicher, Lastspitzenkappung und Regelenergie ab 500 kWh für Unternehmen im Aargau und Umgebung.",
       "inLanguage": "de-CH",
-      "dateModified": "2026-12-28T18:33:24+00:00",
+      "dateModified": "2026-12-29T09:32:09+00:00",
       "isPartOf": {
         "@id": "https://vorschau.fastsite.ch/joma-original/#website"
       },
@@ -2119,13 +2199,25 @@ body { background-color: #ffffff !important; }
             <div class="nav-mega-panel">
               <div>
                 <span class="nav-mega-col-title">Lösungen</span>
-                <a href="privatkunden.html" class="nav-mega-link">Individuell geplant. Hochwertig umgesetzt.</a>
-                <a href="batteriespeicher.html" class="nav-mega-link">Mehr Eigenverbrauch. Mehr Unabhängigkeit.</a>
+                <a href="privatkunden.html" class="nav-mega-link">
+                  <strong>Solaranlage für EFH / MFH</strong>
+                  <span>Individuell geplant. Hochwertig umgesetzt.</span>
+                </a>
+                <a href="batteriespeicher.html" class="nav-mega-link">
+                  <strong>Batteriespeicher</strong>
+                  <span>Mehr Eigenverbrauch. Mehr Unabhängigkeit.</span>
+                </a>
               </div>
               <div>
                 <span class="nav-mega-col-title">Ablauf &amp; Qualität</span>
-                <a href="vorgehen.html" class="nav-mega-link">So begleiten wir Ihr Projekt.</a>
-                <a href="serviceversprechen.html" class="nav-mega-link">Qualität, auf die Sie zählen können.</a>
+                <a href="vorgehen.html" class="nav-mega-link">
+                  <strong>Unser Vorgehen</strong>
+                  <span>So begleiten wir Ihr Projekt.</span>
+                </a>
+                <a href="serviceversprechen.html" class="nav-mega-link">
+                  <strong>Qualität &amp; Serviceversprechen</strong>
+                  <span>Qualität, auf die Sie zählen können.</span>
+                </a>
               </div>
             </div>
           </div>
@@ -2138,13 +2230,25 @@ body { background-color: #ffffff !important; }
             <div class="nav-mega-panel">
               <div>
                 <span class="nav-mega-col-title">Gewerbelösungen</span>
-                <a href="gewerbekunden.html" class="nav-mega-link">Effiziente Lösungen für Unternehmen.</a>
-                <a href="gewerbe-speicher.html" class="nav-mega-link active">Strom optimal selbst nutzen.</a>
-                <a href="grossanlagen.html" class="nav-mega-link">Strukturiert geplant. Zuverlässig umgesetzt.</a>
+                <a href="gewerbekunden.html" class="nav-mega-link">
+                  <strong>Solarlösungen für Gewerbe</strong>
+                  <span>Effiziente Lösungen für Unternehmen.</span>
+                </a>
+                <a href="gewerbe-speicher.html" class="nav-mega-link active">
+                  <strong>Batteriespeicher &amp; Eigenverbrauch</strong>
+                  <span>Strom optimal selbst nutzen.</span>
+                </a>
+                <a href="grossanlagen.html" class="nav-mega-link">
+                  <strong>Grossanlagen</strong>
+                  <span>Strukturiert geplant. Zuverlässig umgesetzt.</span>
+                </a>
               </div>
               <div>
                 <span class="nav-mega-col-title">Energielösungen</span>
-                <a href="contracting.html" class="nav-mega-link">Individuelle Modelle für Ihr Unternehmen</a>
+                <a href="contracting.html" class="nav-mega-link">
+                  <strong>Contracting Modell</strong>
+                  <span>Individuelle Modelle für Ihr Unternehmen</span>
+                </a>
               </div>
             </div>
           </div>
@@ -2164,15 +2268,15 @@ body { background-color: #ffffff !important; }
   </header>
   <div class="mobile-drawer" id="mobileDrawer">
     <span class="mob-group-label">Privatkunden</span>
-    <a href="privatkunden.html" class="mob-link mob-sublink">Individuell geplant. Hochwertig umgesetzt.</a>
-    <a href="batteriespeicher.html" class="mob-link mob-sublink">Mehr Eigenverbrauch. Mehr Unabhängigkeit.</a>
-    <a href="vorgehen.html" class="mob-link mob-sublink">So begleiten wir Ihr Projekt.</a>
-    <a href="serviceversprechen.html" class="mob-link mob-sublink">Qualität, auf die Sie zählen können.</a>
+    <a href="privatkunden.html" class="mob-link mob-sublink">Solaranlage für EFH / MFH</a>
+    <a href="batteriespeicher.html" class="mob-link mob-sublink">Batteriespeicher</a>
+    <a href="vorgehen.html" class="mob-link mob-sublink">Unser Vorgehen</a>
+    <a href="serviceversprechen.html" class="mob-link mob-sublink">Qualität &amp; Serviceversprechen</a>
     <span class="mob-group-label">Geschäftskunden</span>
-    <a href="gewerbekunden.html" class="mob-link mob-sublink">Effiziente Lösungen für Unternehmen.</a>
-    <a href="gewerbe-speicher.html" class="mob-link mob-sublink">Strom optimal selbst nutzen.</a>
-    <a href="grossanlagen.html" class="mob-link mob-sublink">Strukturiert geplant. Zuverlässig umgesetzt.</a>
-    <a href="contracting.html" class="mob-link mob-sublink">Individuelle Modelle für Ihr Unternehmen</a>
+    <a href="gewerbekunden.html" class="mob-link mob-sublink">Solarlösungen für Gewerbe</a>
+    <a href="gewerbe-speicher.html" class="mob-link mob-sublink">Batteriespeicher &amp; Eigenverbrauch</a>
+    <a href="grossanlagen.html" class="mob-link mob-sublink">Grossanlagen</a>
+    <a href="contracting.html" class="mob-link mob-sublink">Contracting Modell</a>
     <a href="referenzen.html" class="mob-link">Referenzen</a>
     <a href="team.html" class="mob-link">Team</a>
     <a href="jobs.html" class="mob-link">Jobs</a>

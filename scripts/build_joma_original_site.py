@@ -83,15 +83,16 @@ EXTRA_CSS = """/* joma-1to1-ext-css-start */
   right: 0;
 }
 .nav-mega-panel {
-  background: #FFFFFF;
-  color: #121212;
-  border: 1px solid #E5E7EB;
+  background: #242420;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 8px;
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.45);
   padding: 24px 26px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
+  white-space: normal;
 }
 .nav-item:hover .nav-mega,
 .nav-item:focus-within .nav-mega,
@@ -105,7 +106,7 @@ EXTRA_CSS = """/* joma-1to1-ext-css-start */
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #6B7280;
+  color: #A8A8A0;
   margin-bottom: 14px;
 }
 .nav-mega-link {
@@ -113,6 +114,7 @@ EXTRA_CSS = """/* joma-1to1-ext-css-start */
   padding: 10px 10px;
   margin: 0 -10px 6px -10px;
   border-radius: 4px;
+  white-space: normal;
   transition: background-color 0.14s ease;
 }
 .nav-mega-link:last-child {
@@ -120,24 +122,24 @@ EXTRA_CSS = """/* joma-1to1-ext-css-start */
 }
 .nav-mega-link:hover,
 .nav-mega-link.active {
-  background: #F4F4F5;
+  background: rgba(245, 121, 59, 0.14);
 }
 .nav-mega-link strong {
   display: block;
   font-size: 14px;
   font-weight: 700;
-  color: #121212;
+  color: #FFFFFF;
   line-height: 1.3;
   margin-bottom: 3px;
 }
 .nav-mega-link span {
   display: block;
   font-size: 13px;
-  color: #4B5563;
+  color: #D4D4CE;
   line-height: 1.4;
 }
 .nav-mega-link.active strong {
-  color: #C83A00;
+  color: #FF945E;
 }
 .mobile-drawer {
   max-height: calc(100dvh - 68px);
@@ -205,7 +207,7 @@ EXTRA_CSS = """/* joma-1to1-ext-css-start */
   height: 68px;
   border-radius: 8px;
   background: var(--accent);
-  color: #FFFFFF;
+  color: #121212;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -323,7 +325,7 @@ EXTRA_CSS = """/* joma-1to1-ext-css-start */
 .more-solutions-cta {
   font-size: 14px;
   font-weight: 700;
-  color: #C83A00;
+  color: #B84910;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -363,7 +365,7 @@ EXTRA_CSS = """/* joma-1to1-ext-css-start */
   color: #374151;
 }
 .jobs-upload-note a {
-  color: #C83A00;
+  color: #B84910;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -490,6 +492,155 @@ EXTRA_CSS = """/* joma-1to1-ext-css-start */
   .jobs-info-card {
     padding: 22px;
   }
+}
+/* === JOMA Neue Farbwelt (Jenny: #121212 / #3B3B36 / #F5793B / #FFFFFF) === */
+:root {
+  --bg-dark: #121212;
+  --bg-dark-card: #2A2A26;
+  --surface-card: #3B3B36;
+  --bg-light: #FFFFFF;
+  --bg-alt: #F5F4F0;
+  --accent: #F5793B;
+  --accent-hover: #E06224;
+  --accent-ink: #121212;
+  --accent-link: #B84910;
+  --accent-on-dark: #FF945E;
+}
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-primary:hover {
+  background: var(--accent-hover);
+  color: #FFFFFF;
+}
+.hero-h1 {
+  text-shadow: 3px 3px 0 #F5793B;
+}
+.section-dark .section-kicker,
+.page-hero .section-kicker,
+.hero-section .section-kicker,
+.footer-links a:hover,
+.social-btn:hover {
+  color: #FF945E;
+}
+.nav-mega {
+  white-space: normal;
+}
+/* Harmonized #3B3B36 content/reference/feature/solution cards */
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item),
+.feature-card-box:not(.feature-card-box--dark),
+.more-solutions-card {
+  background: var(--surface-card);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) h3,
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) h4,
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) .card-meta-val,
+.feature-card-box h3,
+.more-solutions-card h3 {
+  color: #FFFFFF;
+}
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) p,
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) li,
+.feature-card-box p,
+.more-solutions-card p {
+  color: #E4E4DF;
+}
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) .card-meta-grid {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) .card-meta-lbl {
+  color: #C8C8C0;
+}
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) .section-kicker,
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) a:not(.btn):not(.btn-primary):not(.btn-outline-light),
+.feature-card-box .section-kicker,
+.feature-card-box a:not(.btn):not(.btn-primary):not(.btn-outline-light),
+.more-solutions-card .section-kicker,
+.bento-card .section-kicker,
+.card-dark .section-kicker,
+.jobs-info-card .section-kicker,
+.ref-video-showcase .section-kicker,
+.more-solutions-cta {
+  color: #FF945E;
+}
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) .btn-outline-light,
+.feature-card-box .btn-outline-light,
+.page-hero .btn-outline-light,
+.hero-section .btn-outline-light,
+.section-dark .btn-outline-light {
+  background: transparent;
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.36);
+}
+.card:not(.logo-tile):not(.contact-panel):not(.faq-item) .btn-outline-light:hover,
+.feature-card-box .btn-outline-light:hover,
+.page-hero .btn-outline-light:hover,
+.hero-section .btn-outline-light:hover,
+.section-dark .btn-outline-light:hover {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: #FFFFFF;
+}
+.more-solutions-card:hover {
+  border-color: #F5793B;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+/* Dark-section cards harmonized to #2A2A26 */
+.bento-card,
+.card-dark,
+.feature-card-box--dark,
+.ref-video-showcase,
+.jobs-info-card {
+  background: var(--bg-dark-card);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.bento-card h3,
+.bento-card h4,
+.card-dark h3,
+.card-dark h4,
+.feature-card-box--dark h3,
+.ref-video-showcase h3,
+.jobs-info-card h3 {
+  color: #FFFFFF;
+}
+.bento-card p,
+.bento-card li,
+.card-dark p,
+.feature-card-box--dark p,
+.ref-video-showcase p,
+.jobs-info-card p {
+  color: #E4E4DF;
+}
+/* Keep bright functional surfaces clean */
+.logo-tile,
+.contact-panel,
+.faq-item {
+  background: #FFFFFF;
+  color: #121212;
+  border-color: #E5E7EB;
+}
+.contact-panel h2,
+.contact-panel h3,
+.contact-panel label,
+.faq-item summary {
+  color: #121212;
+}
+.contact-panel p,
+.faq-item p {
+  color: #4B5563;
+}
+/* Google Reviews widget token harmony (referenzen.html) */
+.wp-gr-column {
+  --wp-gr-accent-on-light: #B84910;
+  --wp-gr-accent-on-light-hover: #96390A;
+  --wp-gr-star-on-dark: #F5793B;
 }
 /* joma-1to1-ext-css-end */"""
 
@@ -964,6 +1115,26 @@ SHARED_JS = """<script id="joma-site-js">
   </script>"""
 
 
+def apply_joma_palette(html: str) -> str:
+    """Entfernt alte wp-custom-design-vibe Bloecke & harmonisiert Alt-Orange auf Jennys neue Farbwelt."""
+    html = re.sub(
+        r'\s*<style[^>]*id=["\']wp-custom-design-vibe["\'][^>]*>.*?</style>\s*',
+        '\n',
+        html,
+        flags=re.S | re.I,
+    )
+    for old_h, new_h in (
+        ("#FF4D00", "#F5793B"),
+        ("#E04300", "#E06224"),
+        ("#C83A00", "#B84910"),
+        ("#FF783D", "#FF945E"),
+    ):
+        html = re.sub(re.escape(old_h), new_h, html, flags=re.I)
+    html = html.replace("--bg-dark-card: #1B1B1B;", "--bg-dark-card: #2A2A26;")
+    html = html.replace("--bg-alt: #FFFFFF;", "--bg-alt: #F5F4F0;")
+    return html
+
+
 def inject_ext_css(html: str) -> str:
     # Remove previous ext css block if present (idempotent)
     html = re.sub(r'\s*/\* joma-1to1-ext-css-start \*/.*?/\* joma-1to1-ext-css-end \*/', '', html, flags=re.S)
@@ -972,6 +1143,7 @@ def inject_ext_css(html: str) -> str:
 
 
 def replace_chrome(html: str, filename: str) -> str:
+    html = apply_joma_palette(html)
     html = inject_ext_css(html)
     html = re.sub(r'<header class="site-header">.*?</header>', lambda _: build_header(filename), html, count=1, flags=re.S)
     html = re.sub(r'<div class="mobile-drawer" id="mobileDrawer">.*?</div>', lambda _: build_drawer(), html, count=1, flags=re.S)
@@ -1059,6 +1231,8 @@ def build_page_shell(
     main_html: str,
     include_lightbox_script: str = "",
 ) -> str:
+    base_css_h = apply_joma_palette(base_css)
+    main_html_h = apply_joma_palette(main_html)
     return f"""<!DOCTYPE html>
 <html lang="de-CH" data-design-mode="evolution" data-expected-hero-polarity="dark">
 <head>
@@ -1074,7 +1248,7 @@ def build_page_shell(
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Lexend:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-  <style>{base_css}
+  <style>{base_css_h}
 {EXTRA_CSS}
   </style>
 </head>
@@ -1083,7 +1257,7 @@ def build_page_shell(
   {build_header(filename)}
   {build_drawer()}
   <main id="main">
-{main_html}
+{main_html_h}
   </main>
   {build_footer()}
   {SHARED_JS}
@@ -1922,7 +2096,7 @@ def main() -> None:
               </div>
               <label class="check-row" for="jobConsent">
                 <input type="checkbox" id="jobConsent" required>
-                <span>Ich bin damit einverstanden, dass meine Angaben für den Bewerbungsprozess gemäss <a href="datenschutz.html" style="text-decoration:underline;color:#C83A00;">Datenschutzerklärung</a> bearbeitet und gespeichert werden.</span>
+                <span>Ich bin damit einverstanden, dass meine Angaben für den Bewerbungsprozess gemäss <a href="datenschutz.html" style="text-decoration:underline;color:#B84910;">Datenschutzerklärung</a> bearbeitet und gespeichert werden.</span>
               </label>
               <button type="submit" id="jobSubmitBtn" class="btn btn-primary" style="justify-self:start;">Bewerbung senden</button>
               <div id="jobFormErr" class="form-feedback" role="alert"></div>
@@ -1968,7 +2142,7 @@ def main() -> None:
             Tägerhardstrasse 90<br>
             5430 Wettingen<br>
             Schweiz<br>
-            E-Mail: <a href="mailto:info@joma-solar.ch" style="color:#C83A00;text-decoration:underline;">info@joma-solar.ch</a><br>
+            E-Mail: <a href="mailto:info@joma-solar.ch" style="color:#B84910;text-decoration:underline;">info@joma-solar.ch</a><br>
             Website: www.joma-solar.ch</p>
           </div>
           <div>
@@ -2021,7 +2195,7 @@ def main() -> None:
               <li>Einschränkung der Verarbeitung</li>
               <li>Widerspruch gegen die Datenverarbeitung</li>
             </ul>
-            <p style="margin-top:8px;">Für entsprechende Anfragen wenden Sie sich jederzeit an <a href="mailto:info@joma-solar.ch" style="color:#C83A00;text-decoration:underline;">info@joma-solar.ch</a>.</p>
+            <p style="margin-top:8px;">Für entsprechende Anfragen wenden Sie sich jederzeit an <a href="mailto:info@joma-solar.ch" style="color:#B84910;text-decoration:underline;">info@joma-solar.ch</a>.</p>
           </div>
           <div>
             <h2>12. Änderungen der Datenschutzerklärung</h2>
@@ -2063,7 +2237,7 @@ def main() -> None:
     ]
     site_json_path = SITE_DIR / "site.json"
     site_data = json.loads(site_json_path.read_text(encoding="utf-8"))
-    site_data["Updated"] = "2026-12-28"
+    site_data["Updated"] = "2026-12-29"
     site_data["PagesCount"] = len(all_pages)
     site_json_path.write_text(json.dumps(site_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -2071,6 +2245,45 @@ def main() -> None:
     cfg_data = json.loads(cfg_path.read_text(encoding="utf-8"))
     cfg_data["pages"] = all_pages
     cfg_path.write_text(json.dumps(cfg_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    design_vibe_clean = {
+        "updated_at": "2026-12-29 09:30:00",
+        "client": "preview-joma-original",
+        "preset": "",
+        "vibe_prompt": "",
+        "colors": {
+            "primary": "#f5793b",
+            "primaryInk": "#121212",
+            "primaryOnLight": "#b84910",
+            "heroBg": "#121212",
+            "heroText": "#ffffff",
+            "bodyBg": "#ffffff",
+            "cardBg": "#3b3b36",
+            "footerBg": "#121212",
+            "footerText": "#ffffff",
+        },
+        "nav_style": "underline",
+        "nav_items": [
+            {"index": 0, "href": "punkt-1", "label": "Privatkunden"},
+            {"index": 1, "href": "punkt-2", "label": "Geschäftskunden"},
+            {"index": 2, "href": "referenzen.html", "label": "Referenzen"},
+            {"index": 3, "href": "team.html", "label": "Team"},
+            {"index": 4, "href": "jobs.html", "label": "Jobs"},
+            {"index": 5, "href": "index.html#kontakt", "label": "Kontakt"},
+        ],
+        "style_matrix": {
+            "archetype": "original",
+            "surface": "original",
+            "rhythm": "original",
+            "heroLayout": "original",
+            "typo": "original",
+        },
+        "css": "",
+    }
+    (SITE_DIR / "design-vibe.json").write_text(
+        json.dumps(design_vibe_clean, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
     print(f"BUILD_JOMA_ORIGINAL_OK: {len(all_pages)} pages written/patched.")
 
