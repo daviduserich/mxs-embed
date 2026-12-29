@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Birchmeier-Hohler GmbH · FastSite Studio · v4.4.28</title>
+<title>Birchmeier-Hohler GmbH · FastSite Studio · v4.4.29</title>
 <meta name="description" content="Birchmeier-Hohler GmbH · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="Birchmeier-Hohler GmbH · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -5043,7 +5043,40 @@ body.acp-website-studio #acp-btn-open-modules {
 /* ======================================================= */
 /* VISUELLES KORREKTUR- & FEEDBACK-SYSTEM (STUFE 1)        */
 /* ======================================================= */
-#acp-btn-toggle-review-pins[hidden],
+#acp-btn-review-video-help[hidden] { display: none !important; }
+  #acp-btn-review-video-help {
+    padding: 0 9px;
+    min-width: 32px;
+    justify-content: center;
+    background: rgba(249, 115, 22, 0.10);
+    border-color: rgba(249, 115, 22, 0.28);
+    color: #fdba74;
+  }
+  #acp-btn-review-video-help:hover {
+    background: rgba(249, 115, 22, 0.22);
+    border-color: rgba(249, 115, 22, 0.55);
+    color: #ffffff;
+  }
+  .acp-review-video-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(249, 115, 22, 0.35);
+    background: rgba(249, 115, 22, 0.12);
+    color: #fdba74;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .acp-review-video-btn:hover {
+    background: rgba(249, 115, 22, 0.24);
+    border-color: rgba(249, 115, 22, 0.65);
+    color: #ffffff;
+  }
+  #acp-btn-toggle-review-pins[hidden],
 #acp-review-btn-badge[hidden],
 #acp-review-drawer[hidden],
 #acp-review-composer[hidden],
@@ -8495,7 +8528,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.28">v4.4.28</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.4.29">v4.4.29</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -8530,6 +8563,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
         <span class="nav-label" data-acp-light-allowed="1">Korrektur</span>
         <span class="acp-review-btn-badge" id="acp-review-btn-badge" data-acp-light-allowed="1" hidden>0</span>
       </button>
+      <button type="button" class="acp-nav-btn acp-nav-btn-review-help" id="acp-btn-review-video-help" data-acp-light-allowed="1" hidden onclick="acpOpenReviewVideoHelp()" title="Video-Anleitung: Korrektur-Modus (80 Sek.)" aria-label="Video-Anleitung zum Korrektur-Modus abspielen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-acp-light-allowed="1"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button>
 
       <div class="acp-live-badge-wrap" id="acp-live-badge-wrap"></div>
       <div class="acp-light-mode-hint-badge" id="acp-light-mode-hint-badge">
@@ -9568,16 +9602,16 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
 </div>
 
 <!-- INLINE VIDEO PREVIEW OVERLAY -->
-<div id="acp-video-preview-overlay" class="acp-video-preview-overlay" onclick="if(event.target===this)acpCloseVideoPreview()">
-  <div class="acp-video-preview-box">
-    <div class="acp-video-preview-head">
-      <strong id="acp-video-preview-title" style="color:#f8fafc; font-size:13.5px;">Video-Vorschau</strong>
+<div id="acp-video-preview-overlay" class="acp-video-preview-overlay" data-acp-light-allowed="1" onclick="if(event.target===this)acpCloseVideoPreview()">
+  <div class="acp-video-preview-box" data-acp-light-allowed="1">
+    <div class="acp-video-preview-head" data-acp-light-allowed="1">
+      <strong id="acp-video-preview-title" data-acp-light-allowed="1" style="color:#f8fafc; font-size:13.5px;">Video-Vorschau</strong>
       <button type="button" class="acp-btn-close" onclick="acpCloseVideoPreview()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         <span>Schliessen</span>
       </button>
     </div>
-    <div id="acp-video-preview-stage" style="position:relative; padding-top:56.25%; background:#000;"></div>
+    <div id="acp-video-preview-stage" data-acp-light-allowed="1" style="position:relative; padding-top:56.25%; background:#000;"></div>
   </div>
 </div>
 
@@ -10507,7 +10541,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-acp-light-allowed="1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
       <span id="acp-review-guide-label" data-acp-light-allowed="1">Kurzanleitung (PDF)</span>
     </a>
-    <span style="font-size:11px;color:#94a3b8;" data-acp-light-allowed="1">Anleitung &amp; Tipps</span>
+    <button type="button" id="acp-review-video-btn" class="acp-review-video-btn" data-acp-light-allowed="1" onclick="acpOpenReviewVideoHelp()" title="Kurzes Erklärvideo zum Korrektur-Modus abspielen"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-acp-light-allowed="1"><polygon points="6 3 20 12 6 21 6 3"/></svg><span data-acp-light-allowed="1">Video-Anleitung</span></button>
   </div>
 
   <div class="acp-review-hint-strip" data-acp-light-allowed="1">
@@ -10879,8 +10913,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.4.28";
-var ACP_COCKPIT_BUILD = "2026-12-29 10:33";
+var ACP_COCKPIT_VERSION = "v4.4.29";
+var ACP_COCKPIT_BUILD = "2026-12-29 15:38";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -14551,6 +14585,26 @@ function acpOpenVideoPreview(uid) {
     ifr.allowFullscreen = true;
     ifr.style.cssText = "border:none;position:absolute;top:0;left:0;width:100%;height:100%;";
     stage.appendChild(ifr);
+  }
+  if (overlay) overlay.classList.add("is-open");
+}
+
+function acpOpenReviewVideoHelp() {
+  var overlay = document.getElementById("acp-video-preview-overlay");
+  var titleEl = document.getElementById("acp-video-preview-title");
+  var stage = document.getElementById("acp-video-preview-stage");
+  if (titleEl) titleEl.textContent = "Video-Anleitung: Korrektur-Modus (Feedback & Pins)";
+  if (stage) {
+    stage.innerHTML = "";
+    var vid = document.createElement("video");
+    vid.src = "https://vorschau.fastsite.ch/reports/fastsite-korrektur-modus-erklaervideo.mp4";
+    vid.controls = true;
+    vid.autoplay = true;
+    vid.playsInline = true;
+    vid.preload = "metadata";
+    vid.setAttribute("data-acp-light-allowed", "1");
+    vid.style.cssText = "position:absolute;top:0;left:0;width:100%;height:100%;background:#000;outline:none;";
+    stage.appendChild(vid);
   }
   if (overlay) overlay.classList.add("is-open");
 }
@@ -29232,6 +29286,8 @@ function acpInitReviewPinsFromAuth(me, matchedSite) {
     acpReviewState.canShow = false;
     acpReviewState.siteSlug = "";
     if (btn) btn.hidden = true;
+    var helpBtn0 = document.getElementById("acp-btn-review-video-help");
+    if (helpBtn0) helpBtn0.hidden = true;
     if (badge) badge.hidden = true;
     return;
   }
@@ -29278,6 +29334,8 @@ function acpInitReviewPinsFromAuth(me, matchedSite) {
   }
 
   if (btn) btn.hidden = false;
+  var helpBtn1 = document.getElementById("acp-btn-review-video-help");
+  if (helpBtn1) helpBtn1.hidden = !acpReviewState.canShow;
   var initOpen = (typeof matchedSite.review_pins_open_count === "number" && matchedSite.review_pins_open_count > 0)
     ? matchedSite.review_pins_open_count
     : 0;
@@ -30006,6 +30064,8 @@ function acpHandleReviewDisabledMidSession() {
     acpReviewState.canShow = false;
     var btn = document.getElementById("acp-btn-toggle-review-pins");
     if (btn) btn.hidden = true;
+    var helpBtn2 = document.getElementById("acp-btn-review-video-help");
+    if (helpBtn2) helpBtn2.hidden = true;
     acpSetReviewMode(false);
     acpShowToast("Der Korrektur-Modus wurde für diese Website geschlossen.");
   }

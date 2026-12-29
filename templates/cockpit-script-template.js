@@ -3963,6 +3963,26 @@ function acpOpenVideoPreview(uid) {
   if (overlay) overlay.classList.add("is-open");
 }
 
+function acpOpenReviewVideoHelp() {
+  var overlay = document.getElementById("acp-video-preview-overlay");
+  var titleEl = document.getElementById("acp-video-preview-title");
+  var stage = document.getElementById("acp-video-preview-stage");
+  if (titleEl) titleEl.textContent = "Video-Anleitung: Korrektur-Modus (Feedback & Pins)";
+  if (stage) {
+    stage.innerHTML = "";
+    var vid = document.createElement("video");
+    vid.src = "https://vorschau.fastsite.ch/reports/fastsite-korrektur-modus-erklaervideo.mp4";
+    vid.controls = true;
+    vid.autoplay = true;
+    vid.playsInline = true;
+    vid.preload = "metadata";
+    vid.setAttribute("data-acp-light-allowed", "1");
+    vid.style.cssText = "position:absolute;top:0;left:0;width:100%;height:100%;background:#000;outline:none;";
+    stage.appendChild(vid);
+  }
+  if (overlay) overlay.classList.add("is-open");
+}
+
 function acpCloseVideoPreview() {
   var overlay = document.getElementById("acp-video-preview-overlay");
   var stage = document.getElementById("acp-video-preview-stage");
@@ -18640,6 +18660,8 @@ function acpInitReviewPinsFromAuth(me, matchedSite) {
     acpReviewState.canShow = false;
     acpReviewState.siteSlug = "";
     if (btn) btn.hidden = true;
+    var helpBtn0 = document.getElementById("acp-btn-review-video-help");
+    if (helpBtn0) helpBtn0.hidden = true;
     if (badge) badge.hidden = true;
     return;
   }
@@ -18686,6 +18708,8 @@ function acpInitReviewPinsFromAuth(me, matchedSite) {
   }
 
   if (btn) btn.hidden = false;
+  var helpBtn1 = document.getElementById("acp-btn-review-video-help");
+  if (helpBtn1) helpBtn1.hidden = !acpReviewState.canShow;
   var initOpen = (typeof matchedSite.review_pins_open_count === "number" && matchedSite.review_pins_open_count > 0)
     ? matchedSite.review_pins_open_count
     : 0;
@@ -19414,6 +19438,8 @@ function acpHandleReviewDisabledMidSession() {
     acpReviewState.canShow = false;
     var btn = document.getElementById("acp-btn-toggle-review-pins");
     if (btn) btn.hidden = true;
+    var helpBtn2 = document.getElementById("acp-btn-review-video-help");
+    if (helpBtn2) helpBtn2.hidden = true;
     acpSetReviewMode(false);
     acpShowToast("Der Korrektur-Modus wurde für diese Website geschlossen.");
   }
