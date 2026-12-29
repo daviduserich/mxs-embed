@@ -18543,6 +18543,24 @@ var acpReviewState = {
   savingDraft: false,
   composerOpen: false,
   composerVisibility: "internal",
+  composerKind: "correction",
+  draftAudio: null,
+  replyDraftAudio: null,
+  recordingActive: false,
+  recordingTarget: null,
+  mediaRecorder: null,
+  mediaStream: null,
+  recordingChunks: [],
+  recordingStartedAt: 0,
+  recordingTimerId: null,
+  transcribingTarget: null,
+  transcribeAbortCtrl: null,
+  transcribeSeq: 0,
+  expandedPinIds: {},
+  replyOpenPinId: null,
+  replyPendingPinIds: {},
+  archivedLoaded: false,
+  archivingResolved: false,
   draft: null,
   dragSession: null,
   touchRectArmed: false,
@@ -18630,26 +18648,31 @@ function acpNormalizeReviewPageCmp(val) {
 function acpUpdateReviewCountsUi() {
   var openCount = 0;
   var resolvedCount = 0;
+  var archivedCount = 0;
   for (var i = 0; i < acpReviewState.pins.length; i++) {
     var p = acpReviewState.pins[i];
     if (!p) continue;
     if (p.status === "resolved") resolvedCount++;
+    else if (p.status === "archived") archivedCount++;
     else openCount++;
   }
   var openEl = document.getElementById("acp-review-count-open");
   var resEl = document.getElementById("acp-review-count-resolved");
+  var archEl = document.getElementById("acp-review-count-archived");
   if (openEl) openEl.textContent = String(openCount);
   if (resEl) resEl.textContent = String(resolvedCount);
+  if (archEl) archEl.textContent = String(archivedCount);
+
+  var archBar = document.getElementById("acp-review-archive-bar");
+  if (archBar) {
+    var canArch = acpReviewState.isInternal || (acpReviewState.effectiveRole === "client_owner");
+    archBar.hidden = !(acpReviewState.statusTab === "resolved" && resolvedCount > 0 && canArch);
+  }
 
   var badgeEl = document.getElementById("acp-review-btn-badge");
   if (badgeEl) {
-    if (openCount > 0) {
-      badgeEl.hidden = false;
-      badgeEl.textContent = String(openCount);
-    } else {
-      badgeEl.hidden = true;
-      badgeEl.textContent = "0";
-    }
+    badgeEl.textContent = String(openCount);
+    badgeEl.hidden = openCount <= 0;
   }
 }
 
@@ -18678,6 +18701,7 @@ function acpInitReviewPinsFromAuth(me, matchedSite) {
   var canShow = acpIsLightMode() ? siteEnabled : (isInternal || siteEnabled);
 
   acpReviewState.isInternal = isInternal;
+  acpReviewState.effectiveRole = effRole;
   acpReviewState.siteEnabled = siteEnabled;
   acpReviewState.siteSlug = String(matchedSite.slug || "").trim();
   acpReviewState.canShow = Boolean(canShow);
@@ -18751,16 +18775,23 @@ function acpToggleReviewTouchRectMode() {
 }
 
 function acpSetReviewStatusTab(status) {
-  acpReviewState.statusTab = (status === "resolved") ? "resolved" : "open";
-  var tOpen = document.getElementById("acp-review-tab-open");
-  var tRes = document.getElementById("acp-review-tab-resolved");
-  if (tOpen) {
-    tOpen.classList.toggle("is-active", acpReviewState.statusTab === "open");
-    tOpen.setAttribute("aria-selected", acpReviewState.statusTab === "open" ? "true" : "false");
+  acpReviewState.statusTab = (status === "resolved" || status === "archived") ? status : "open";
+  var tabs = [
+    ["open", "acp-review-tab-open"],
+    ["resolved", "acp-review-tab-resolved"],
+    ["archived", "acp-review-tab-archived"]
+  ];
+  for (var i = 0; i < tabs.length; i++) {
+    var el = document.getElementById(tabs[i][1]);
+    if (el) {
+      var act = (acpReviewState.statusTab === tabs[i][0]);
+      el.classList.toggle("is-active", act);
+      el.setAttribute("aria-selected", act ? "true" : "false");
+    }
   }
-  if (tRes) {
-    tRes.classList.toggle("is-active", acpReviewState.statusTab === "resolved");
-    tRes.setAttribute("aria-selected", acpReviewState.statusTab === "resolved" ? "true" : "false");
+  acpUpdateReviewCountsUi();
+  if (acpReviewState.statusTab === "archived" && !acpReviewState.archivedLoaded) {
+    acpFetchArchivedReviewPins();
   }
   acpRenderReviewDrawer();
   acpSyncReviewOverlaySizeAndPins();
@@ -18810,6 +18841,7 @@ function acpSetReviewMode(active) {
   var nextActive = Boolean(active && acpReviewState.canShow);
   if (nextActive === acpReviewState.active) return;
 
+  if (!nextActive && typeof acpStopAllReviewMedia === "function") acpStopAllReviewMedia();
   acpReviewState.active = nextActive;
   acpReviewState.drawerOpen = nextActive;
   acpReviewState.touchRectArmed = false;
@@ -19089,7 +19121,9 @@ function acpEnsureReviewOverlayInDoc(doc) {
       if (e.key === "Escape") {
         if (acpReviewState.composerOpen) {
           e.preventDefault();
-          acpCancelReviewComposer();
+          acpReviewState.draftAudio = null;
+      acpUpdateAudioChipUi("composer");
+      acpCancelReviewComposer();
         } else if (acpReviewState.active) {
           e.preventDefault();
           acpSetReviewMode(false);
@@ -19325,6 +19359,10 @@ function acpSetComposerVisibility(vis) {
 }
 
 function acpCancelReviewComposer() {
+  if (typeof acpStopAllReviewMedia === "function") acpStopAllReviewMedia();
+  if (acpReviewState.draftAudio && acpReviewState.draftAudio.draft_audio_path) {
+    acpRemoveReviewDraftAudio("composer");
+  }
   acpReviewState.composerOpen = false;
   acpReviewState.draft = null;
   var comp = document.getElementById("acp-review-composer");
@@ -19383,6 +19421,10 @@ function acpSubmitReviewPin() {
     page_x_pct: d.page_x_pct,
     page_y_pct: d.page_y_pct,
     comment: comment,
+    pin_kind: acpReviewState.composerKind || "correction",
+    draft_audio_path: (acpReviewState.draftAudio && acpReviewState.draftAudio.draft_audio_path) || null,
+    audio_mime: (acpReviewState.draftAudio && acpReviewState.draftAudio.audio_mime) || null,
+    audio_duration_sec: (acpReviewState.draftAudio && acpReviewState.draftAudio.audio_duration_sec) || null,
     visibility: acpReviewState.isInternal ? acpReviewState.composerVisibility : "client",
     idempotency_key: d.idempotency_key
   };
@@ -19454,7 +19496,7 @@ function acpFetchReviewPins(appendAfterPin) {
   acpReviewState.abortCtrl = ctrl;
   var seq = ++acpReviewState.fetchSeq;
 
-  var url = "/api/auth/review-pins?site=" + encodeURIComponent(acpReviewState.siteSlug) + "&status=all";
+  var url = "/api/auth/review-pins?site=" + encodeURIComponent(acpReviewState.siteSlug) + "&status=active";
   if (appendAfterPin) {
     url += "&after_pin=" + encodeURIComponent(String(appendAfterPin));
   }
@@ -19603,13 +19645,345 @@ function acpDeleteReviewPin(pin) {
 function acpGetFilteredDrawerPins() {
   return acpReviewState.pins.filter(function(p) {
     if (!p) return false;
-    var stMatch = (acpReviewState.statusTab === "resolved") ? (p.status === "resolved") : (p.status !== "resolved");
-    if (!stMatch) return false;
+    var st = p.status || "open";
+    if (acpReviewState.statusTab === "resolved" && st !== "resolved") return false;
+    if (acpReviewState.statusTab === "archived" && st !== "archived") return false;
+    if (acpReviewState.statusTab === "open" && st !== "open") return false;
     if (acpReviewState.isInternal && acpReviewState.visFilter !== "all") {
       if (p.visibility !== acpReviewState.visFilter) return false;
     }
     return true;
   });
+}
+
+
+function acpSetComposerKind(kind) {
+  acpReviewState.composerKind = (kind === "update") ? "update" : "correction";
+  var bCorr = document.getElementById("acp-review-kind-correction");
+  var bUpd = document.getElementById("acp-review-kind-update");
+  if (bCorr) bCorr.classList.toggle("is-active", acpReviewState.composerKind === "correction");
+  if (bUpd) bUpd.classList.toggle("is-active", acpReviewState.composerKind === "update");
+}
+
+function acpStopAllReviewMedia() {
+  if (acpReviewState.recordingTimerId) {
+    clearInterval(acpReviewState.recordingTimerId);
+    acpReviewState.recordingTimerId = null;
+  }
+  if (acpReviewState.mediaRecorder && acpReviewState.mediaRecorder.state !== "inactive") {
+    try { acpReviewState.mediaRecorder.onstop = null; acpReviewState.mediaRecorder.stop(); } catch (_) {}
+  }
+  acpReviewState.mediaRecorder = null;
+  if (acpReviewState.mediaStream) {
+    try { acpReviewState.mediaStream.getTracks().forEach(function(t) { t.stop(); }); } catch (_) {}
+  }
+  acpReviewState.mediaStream = null;
+  acpReviewState.recordingActive = false;
+  acpReviewState.recordingTarget = null;
+  if (acpReviewState.transcribeAbortCtrl) {
+    try { acpReviewState.transcribeAbortCtrl.abort(); } catch (_) {}
+    acpReviewState.transcribeAbortCtrl = null;
+  }
+  acpReviewState.transcribingTarget = null;
+  acpUpdateRecordBtnUi("composer");
+  var audios = document.querySelectorAll("#acp-review-drawer audio");
+  for (var i = 0; i < audios.length; i++) {
+    try { audios[i].pause(); } catch (_) {}
+  }
+}
+
+function acpUpdateRecordBtnUi(targetMode) {
+  var isComp = (targetMode === "composer");
+  var btn = document.getElementById(isComp ? "acp-btn-review-record" : "acp-btn-reply-record");
+  var lbl = document.getElementById(isComp ? "acp-btn-review-record-label" : "acp-btn-reply-record-label");
+  if (!btn || !lbl) return;
+  var isRec = (acpReviewState.recordingActive && acpReviewState.recordingTarget === targetMode);
+  var isTr = (acpReviewState.transcribingTarget === targetMode);
+  btn.classList.toggle("is-recording", isRec);
+  btn.disabled = isTr;
+  if (isTr) {
+    lbl.textContent = "Transkribiert ...";
+  } else if (isRec) {
+    var sec = Math.max(0, Math.floor((Date.now() - acpReviewState.recordingStartedAt) / 1000));
+    lbl.textContent = "Stopp (" + sec + "s / 90s)";
+  } else {
+    lbl.textContent = "Einsprechen";
+  }
+}
+
+function acpUpdateAudioChipUi(targetMode) {
+  var isComp = (targetMode === "composer");
+  var chip = document.getElementById(isComp ? "acp-review-audio-chip" : "acp-reply-audio-chip");
+  var lbl = document.getElementById(isComp ? "acp-review-audio-chip-label" : "acp-reply-audio-chip-label");
+  var info = isComp ? acpReviewState.draftAudio : acpReviewState.replyDraftAudio;
+  if (!chip) return;
+  if (info && info.draft_audio_path) {
+    chip.hidden = false;
+    if (lbl) lbl.textContent = "Sprachnotiz (" + String(info.audio_duration_sec || 1) + "s)";
+  } else {
+    chip.hidden = true;
+  }
+}
+
+function acpRemoveReviewDraftAudio(targetMode) {
+  var isComp = (targetMode === "composer");
+  var info = isComp ? acpReviewState.draftAudio : acpReviewState.replyDraftAudio;
+  if (isComp) acpReviewState.draftAudio = null;
+  else acpReviewState.replyDraftAudio = null;
+  acpUpdateAudioChipUi(targetMode);
+  if (info && info.draft_audio_path && acpReviewState.siteSlug) {
+    fetch("/api/auth/review-pins/audio-draft", {
+      method: "DELETE",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ site_slug: acpReviewState.siteSlug, draft_audio_path: info.draft_audio_path })
+    }).catch(function() {});
+  }
+}
+
+function acpPickSupportedAudioMime() {
+  if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") return "";
+  var cands = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+  for (var i = 0; i < cands.length; i++) {
+    try { if (MediaRecorder.isTypeSupported(cands[i])) return cands[i]; } catch (_) {}
+  }
+  return "";
+}
+
+function acpToggleReviewVoiceRecord(targetMode) {
+  if (acpReviewState.transcribingTarget) return;
+  if (acpReviewState.recordingActive) {
+    if (acpReviewState.mediaRecorder && acpReviewState.mediaRecorder.state !== "inactive") {
+      try { acpReviewState.mediaRecorder.stop(); } catch (_) {}
+    }
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+    acpShowToast("Sprachaufnahme wird in diesem Browser leider nicht unterstützt.");
+    return;
+  }
+  acpReviewState.recordingTarget = targetMode;
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
+    acpReviewState.mediaStream = stream;
+    acpReviewState.recordingChunks = [];
+    var mime = acpPickSupportedAudioMime();
+    var rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    acpReviewState.mediaRecorder = rec;
+    acpReviewState.recordingActive = true;
+    acpReviewState.recordingStartedAt = Date.now();
+    rec.ondataavailable = function(ev) {
+      if (ev && ev.data && ev.data.size > 0) acpReviewState.recordingChunks.push(ev.data);
+    };
+    rec.onstop = function() {
+      var durSec = Math.max(1, Math.min(90, Math.round((Date.now() - acpReviewState.recordingStartedAt) / 1000)));
+      var usedMime = rec.mimeType || mime || "audio/webm";
+      var chunks = acpReviewState.recordingChunks.slice();
+      if (acpReviewState.recordingTimerId) { clearInterval(acpReviewState.recordingTimerId); acpReviewState.recordingTimerId = null; }
+      try { stream.getTracks().forEach(function(t) { t.stop(); }); } catch (_) {}
+      acpReviewState.mediaStream = null;
+      acpReviewState.mediaRecorder = null;
+      acpReviewState.recordingActive = false;
+      acpReviewState.recordingTarget = null;
+      if (!chunks.length) { acpUpdateRecordBtnUi(targetMode); return; }
+      var blob = new Blob(chunks, { type: usedMime });
+      acpUploadAndTranscribeVoice(targetMode, blob, usedMime, durSec);
+    };
+    rec.start(250);
+    acpUpdateRecordBtnUi(targetMode);
+    acpReviewState.recordingTimerId = setInterval(function() {
+      var sec = Math.floor((Date.now() - acpReviewState.recordingStartedAt) / 1000);
+      acpUpdateRecordBtnUi(targetMode);
+      if (sec >= 90 && rec.state !== "inactive") {
+        try { rec.stop(); } catch (_) {}
+      }
+    }, 500);
+  }).catch(function() {
+    acpReviewState.recordingActive = false;
+    acpReviewState.recordingTarget = null;
+    acpUpdateRecordBtnUi(targetMode);
+    acpShowToast("Mikrofon-Zugriff wurde abgelehnt. Du kannst deinen Wunsch einfach eintippen.");
+  });
+}
+
+function acpUploadAndTranscribeVoice(targetMode, blob, mimeType, durSec) {
+  if (!acpReviewState.siteSlug) return;
+  if (blob.size > 2 * 1024 * 1024) {
+    acpShowToast("Die Aufnahme ist leider zu gross (max. 2 MB).");
+    acpUpdateRecordBtnUi(targetMode);
+    return;
+  }
+  if (acpReviewState.transcribeAbortCtrl) {
+    try { acpReviewState.transcribeAbortCtrl.abort(); } catch (_) {}
+  }
+  var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  acpReviewState.transcribeAbortCtrl = ctrl;
+  var seq = ++acpReviewState.transcribeSeq;
+  acpReviewState.transcribingTarget = targetMode;
+  acpUpdateRecordBtnUi(targetMode);
+
+  var url = "/api/auth/review-pins/audio-transcribe?site=" + encodeURIComponent(acpReviewState.siteSlug) + "&duration_sec=" + encodeURIComponent(String(durSec));
+  fetch(url, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": mimeType || "audio/webm" },
+    body: blob,
+    signal: ctrl ? ctrl.signal : undefined
+  }).then(function(res) {
+    return res.json().catch(function() { return {}; }).then(function(body) { return { status: res.status, body: body }; });
+  }).then(function(out) {
+    if (seq !== acpReviewState.transcribeSeq) return;
+    if (out.status < 200 || out.status >= 300 || !out.body || !out.body.ok) {
+      acpShowToast((out.body && out.body.error) ? out.body.error : "Sprachnotiz konnte nicht verarbeitet werden.");
+      return;
+    }
+    var audioInfo = {
+      draft_audio_path: out.body.draft_audio_path,
+      audio_mime: out.body.audio_mime,
+      audio_duration_sec: out.body.audio_duration_sec || durSec
+    };
+    var taId = (targetMode === "composer") ? "acp-review-comment-input" : "acp-reply-comment-input";
+    var ta = document.getElementById(taId);
+    if (targetMode === "composer") acpReviewState.draftAudio = audioInfo;
+    else acpReviewState.replyDraftAudio = audioInfo;
+    acpUpdateAudioChipUi(targetMode);
+    if (ta && out.body.transcript) {
+      ta.value = ta.value ? (ta.value.trim() + " " + out.body.transcript) : out.body.transcript;
+      ta.focus();
+    }
+  }).catch(function(err) {
+    if (err && err.name === "AbortError") return;
+    acpShowToast("Netzwerkfehler bei der Sprachaufnahme.");
+  }).finally(function() {
+    if (seq === acpReviewState.transcribeSeq) {
+      acpReviewState.transcribingTarget = null;
+      acpReviewState.transcribeAbortCtrl = null;
+      acpUpdateRecordBtnUi(targetMode);
+    }
+  });
+}
+
+function acpFetchArchivedReviewPins() {
+  if (!acpReviewState.siteSlug) return;
+  var url = "/api/auth/review-pins?site=" + encodeURIComponent(acpReviewState.siteSlug) + "&status=archived";
+  fetch(url, { method: "GET", credentials: "include" })
+    .then(function(r) { return r.json().catch(function() { return {}; }); })
+    .then(function(body) {
+      if (!body || !body.ok || !Array.isArray(body.pins)) return;
+      acpReviewState.archivedLoaded = true;
+      var existingIds = {};
+      for (var i = 0; i < acpReviewState.pins.length; i++) existingIds[acpReviewState.pins[i].id] = true;
+      for (var j = 0; j < body.pins.length; j++) {
+        if (!existingIds[body.pins[j].id]) acpReviewState.pins.push(body.pins[j]);
+      }
+      acpUpdateReviewCountsUi();
+      acpRenderReviewDrawer();
+    }).catch(function() {});
+}
+
+function acpArchiveAllResolvedPins() {
+  if (acpReviewState.archivingResolved || !acpReviewState.siteSlug) return;
+  acpReviewState.archivingResolved = true;
+  var btn = document.getElementById("acp-btn-review-archive-all");
+  if (btn) { btn.disabled = true; btn.textContent = "Archiviert ..."; }
+  fetch("/api/auth/review-pins/archive-resolved", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ site_slug: acpReviewState.siteSlug })
+  }).then(function(r) { return r.json().catch(function() { return {}; }).then(function(b) { return { status: r.status, body: b }; }); })
+    .then(function(out) {
+      if (out.status < 200 || out.status >= 300 || !out.body || !out.body.ok) {
+        acpShowToast((out.body && out.body.error) || "Archivierung fehlgeschlagen.");
+        return;
+      }
+      for (var i = 0; i < acpReviewState.pins.length; i++) {
+        if (acpReviewState.pins[i] && acpReviewState.pins[i].status === "resolved") {
+          acpReviewState.pins[i].status = "archived";
+        }
+      }
+      acpUpdateReviewCountsUi();
+      acpRenderReviewDrawer();
+      acpSyncReviewOverlaySizeAndPins();
+      acpShowToast(String(out.body.archived_count || 0) + " erledigte Pins archiviert.");
+    }).catch(function() {
+      acpShowToast("Netzwerkfehler beim Archivieren.");
+    }).finally(function() {
+      acpReviewState.archivingResolved = false;
+      if (btn) { btn.disabled = false; btn.textContent = "Alle archivieren"; }
+    });
+}
+
+function acpSubmitReviewReply(pin) {
+  if (!pin || !pin.id || acpReviewState.replyPendingPinIds[pin.id]) return;
+  var ta = document.getElementById("acp-reply-comment-input");
+  var comment = ta ? String(ta.value || "").trim() : "";
+  if (!comment) {
+    acpShowToast("Bitte eine Antwort eingeben oder einsprechen.");
+    if (ta) ta.focus();
+    return;
+  }
+  acpReviewState.replyPendingPinIds[pin.id] = true;
+  var sendBtn = document.getElementById("acp-btn-reply-send");
+  if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = "Sendet ..."; }
+  var payload = {
+    comment: comment,
+    idempotency_key: acpGenerateReviewIdemKey(),
+    draft_audio_path: (acpReviewState.replyDraftAudio && acpReviewState.replyDraftAudio.draft_audio_path) || null,
+    audio_mime: (acpReviewState.replyDraftAudio && acpReviewState.replyDraftAudio.audio_mime) || null,
+    audio_duration_sec: (acpReviewState.replyDraftAudio && acpReviewState.replyDraftAudio.audio_duration_sec) || null
+  };
+  fetch("/api/auth/review-pins/" + encodeURIComponent(pin.id) + "/replies", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).then(function(r) { return r.json().catch(function() { return {}; }).then(function(b) { return { status: r.status, body: b }; }); })
+    .then(function(out) {
+      if (out.status < 200 || out.status >= 300 || !out.body || !out.body.ok) {
+        acpShowToast((out.body && out.body.error) || "Antwort konnte nicht gespeichert werden.");
+        return;
+      }
+      if (!Array.isArray(pin.replies)) pin.replies = [];
+      if (out.body.reply && out.body.reply.id) {
+        var exists = pin.replies.some(function(x) { return x && x.id === out.body.reply.id; });
+        if (!exists) pin.replies.push(out.body.reply);
+      }
+      acpReviewState.replyDraftAudio = null;
+      acpReviewState.replyOpenPinId = null;
+      acpRenderReviewDrawer();
+      acpShowToast("Antwort gespeichert.");
+    }).catch(function() {
+      acpShowToast("Netzwerkfehler beim Senden der Antwort.");
+    }).finally(function() {
+      delete acpReviewState.replyPendingPinIds[pin.id];
+      if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = "Senden"; }
+    });
+}
+
+function acpBuildReviewMsgNode(authorEmail, text, audioUrl, isLatest) {
+  var box = document.createElement("div");
+  box.className = "acp-review-msg-item" + (isLatest ? " is-latest" : "");
+  box.setAttribute("data-acp-light-allowed", "1");
+  var auth = document.createElement("div");
+  auth.className = "acp-review-msg-author";
+  auth.setAttribute("data-acp-light-allowed", "1");
+  auth.textContent = String(authorEmail || "");
+  box.appendChild(auth);
+  var body = document.createElement("div");
+  body.className = "acp-review-msg-text";
+  body.setAttribute("data-acp-light-allowed", "1");
+  body.textContent = String(text || "");
+  box.appendChild(body);
+  if (audioUrl) {
+    var aud = document.createElement("audio");
+    aud.className = "acp-review-audio-player";
+    aud.controls = true;
+    aud.preload = "none";
+    aud.src = audioUrl;
+    aud.setAttribute("data-acp-light-allowed", "1");
+    box.appendChild(aud);
+  }
+  return box;
 }
 
 function acpRenderReviewDrawer() {
@@ -19685,14 +20059,69 @@ function acpRenderReviewDrawer() {
       head.appendChild(numRow);
       card.appendChild(head);
 
-      var jumpBtn = document.createElement("button");
-      jumpBtn.type = "button";
-      jumpBtn.className = "acp-review-jump-btn";
-      jumpBtn.setAttribute("data-acp-light-allowed", "1");
-      jumpBtn.title = "Im Simulator zu diesem Pin springen";
-      jumpBtn.textContent = String(pin.comment || "");
-      jumpBtn.addEventListener("click", function() { acpJumpToReviewPin(pin); });
-      card.appendChild(jumpBtn);
+      if (pin.pin_kind === "update") {
+        var kindTag = document.createElement("span");
+        kindTag.className = "acp-review-tag is-update";
+        kindTag.setAttribute("data-acp-light-allowed", "1");
+        kindTag.textContent = "Geändert";
+        numRow.appendChild(kindTag);
+      }
+
+      var replies = Array.isArray(pin.replies) ? pin.replies : [];
+      var pinAudioUrl = pin.audio_gcs_path ? ("/api/auth/review-pins/" + encodeURIComponent(pin.id) + "/audio") : "";
+      var isExpanded = Boolean(acpReviewState.expandedPinIds[pin.id]);
+
+      if (replies.length === 0) {
+        var jumpBtn = document.createElement("button");
+        jumpBtn.type = "button";
+        jumpBtn.className = "acp-review-jump-btn";
+        jumpBtn.setAttribute("data-acp-light-allowed", "1");
+        jumpBtn.title = "Im Simulator zu diesem Pin springen";
+        jumpBtn.textContent = String(pin.comment || "");
+        jumpBtn.addEventListener("click", function() { acpJumpToReviewPin(pin); });
+        card.appendChild(jumpBtn);
+        if (pinAudioUrl) {
+          var pAud = document.createElement("audio");
+          pAud.className = "acp-review-audio-player";
+          pAud.controls = true;
+          pAud.preload = "none";
+          pAud.src = pinAudioUrl;
+          pAud.setAttribute("data-acp-light-allowed", "1");
+          card.appendChild(pAud);
+        }
+      } else {
+        var earlierCount = replies.length;
+        var toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "acp-review-thread-toggle";
+        toggleBtn.setAttribute("data-acp-light-allowed", "1");
+        toggleBtn.setAttribute("aria-expanded", isExpanded ? "true" : "false");
+        toggleBtn.textContent = isExpanded
+          ? "Verlauf einklappen"
+          : (earlierCount === 1 ? "1 frühere Nachricht anzeigen" : (String(earlierCount) + " frühere Nachrichten anzeigen"));
+        toggleBtn.addEventListener("click", function() {
+          acpReviewState.expandedPinIds[pin.id] = !acpReviewState.expandedPinIds[pin.id];
+          acpRenderReviewDrawer();
+        });
+        card.appendChild(toggleBtn);
+
+        if (isExpanded) {
+          var tList = document.createElement("div");
+          tList.className = "acp-review-thread-list";
+          tList.setAttribute("data-acp-light-allowed", "1");
+          tList.appendChild(acpBuildReviewMsgNode(pin.author_email, pin.comment, pinAudioUrl, false));
+          for (var ri = 0; ri < replies.length; ri++) {
+            var rep = replies[ri];
+            var repAud = rep.audio_gcs_path ? ("/api/auth/review-pins/replies/" + encodeURIComponent(rep.id) + "/audio") : "";
+            tList.appendChild(acpBuildReviewMsgNode(rep.author_email, rep.comment, repAud, ri === replies.length - 1));
+          }
+          card.appendChild(tList);
+        } else {
+          var latest = replies[replies.length - 1];
+          var latAud = latest.audio_gcs_path ? ("/api/auth/review-pins/replies/" + encodeURIComponent(latest.id) + "/audio") : "";
+          card.appendChild(acpBuildReviewMsgNode(latest.author_email, latest.comment, latAud, true));
+        }
+      }
 
       var meta = document.createElement("div");
       meta.className = "acp-review-card-meta";
@@ -19737,7 +20166,92 @@ function acpRenderReviewDrawer() {
       delBtn.addEventListener("click", function() { acpDeleteReviewPin(pin); });
       actions.appendChild(delBtn);
 
+      if (pin.status !== "archived") {
+        var repBtn = document.createElement("button");
+        repBtn.type = "button";
+        repBtn.className = "acp-review-card-btn";
+        repBtn.setAttribute("data-acp-light-allowed", "1");
+        repBtn.textContent = (acpReviewState.replyOpenPinId === pin.id) ? "Abbrechen" : "Antworten";
+        repBtn.addEventListener("click", function() {
+          if (acpReviewState.replyOpenPinId === pin.id) {
+            acpStopAllReviewMedia();
+            if (acpReviewState.replyDraftAudio) acpRemoveReviewDraftAudio("reply");
+            acpReviewState.replyOpenPinId = null;
+          } else {
+            acpReviewState.replyOpenPinId = pin.id;
+          }
+          acpRenderReviewDrawer();
+        });
+        actions.appendChild(repBtn);
+      }
+      if (pin.status === "resolved") {
+        var archBtn = document.createElement("button");
+        archBtn.type = "button";
+        archBtn.className = "acp-review-card-btn";
+        archBtn.setAttribute("data-acp-light-allowed", "1");
+        archBtn.textContent = "Archiv";
+        archBtn.addEventListener("click", function() { acpUpdateReviewPinStatus(pin.id, "archived"); });
+        actions.appendChild(archBtn);
+      }
       card.appendChild(actions);
+
+      if (acpReviewState.replyOpenPinId === pin.id && pin.status !== "archived") {
+        var rBox = document.createElement("div");
+        rBox.className = "acp-review-reply-box";
+        rBox.setAttribute("data-acp-light-allowed", "1");
+        var rTa = document.createElement("textarea");
+        rTa.id = "acp-reply-comment-input";
+        rTa.className = "acp-review-textarea";
+        rTa.rows = 2;
+        rTa.maxLength = 4000;
+        rTa.placeholder = "Antwort eintippen oder einsprechen ...";
+        rTa.setAttribute("data-acp-light-allowed", "1");
+        rBox.appendChild(rTa);
+
+        var rBar = document.createElement("div");
+        rBar.className = "acp-review-voice-bar";
+        rBar.setAttribute("data-acp-light-allowed", "1");
+
+        var rMic = document.createElement("button");
+        rMic.type = "button";
+        rMic.id = "acp-btn-reply-record";
+        rMic.className = "acp-review-voice-btn";
+        rMic.setAttribute("data-acp-light-allowed", "1");
+        rMic.addEventListener("click", function() { acpToggleReviewVoiceRecord("reply"); });
+        var rMicLbl = document.createElement("span");
+        rMicLbl.id = "acp-btn-reply-record-label";
+        rMicLbl.setAttribute("data-acp-light-allowed", "1");
+        rMicLbl.textContent = "Einsprechen";
+        rMic.appendChild(rMicLbl);
+        rBar.appendChild(rMic);
+
+        var rChip = document.createElement("span");
+        rChip.id = "acp-reply-audio-chip";
+        rChip.className = "acp-review-audio-chip";
+        rChip.setAttribute("data-acp-light-allowed", "1");
+        rChip.hidden = !(acpReviewState.replyDraftAudio && acpReviewState.replyDraftAudio.draft_audio_path);
+        var rChipLbl = document.createElement("span");
+        rChipLbl.id = "acp-reply-audio-chip-label";
+        rChipLbl.setAttribute("data-acp-light-allowed", "1");
+        rChipLbl.textContent = "Sprachnotiz";
+        rChip.appendChild(rChipLbl);
+        rBar.appendChild(rChip);
+
+        var rSend = document.createElement("button");
+        rSend.type = "button";
+        rSend.id = "acp-btn-reply-send";
+        rSend.className = "acp-btn-primary";
+        rSend.style.padding = "5px 12px";
+        rSend.style.fontSize = "11.5px";
+        rSend.setAttribute("data-acp-light-allowed", "1");
+        rSend.textContent = "Senden";
+        rSend.addEventListener("click", function() { acpSubmitReviewReply(pin); });
+        rBar.appendChild(rSend);
+
+        rBox.appendChild(rBar);
+        card.appendChild(rBox);
+      }
+
       listEl.appendChild(card);
     })(items[i]);
   }
