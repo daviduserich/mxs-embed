@@ -307,3 +307,4 @@
 - `2026-12-28 12:13:06` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (544.7 ms).
 - `2026-12-28 12:13:09` · **⚡ Sektion aktualisiert:** `[ausbildung-intro]` in `index.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [ausbildung-intro] in index.html at 2026-12-28 12:13:06 [by:melanie@her11.ch|client_staff]`
 - `2026-12-29 16:57:24` · **Sektionen & Sichtbarkeit aktualisiert (index.html):** (6 Sektionen, Aktions-Highlighter `seal` aktiv=`False` host=`hero`).
+- `2026-12-29 16:57:59` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (482.2 ms).
