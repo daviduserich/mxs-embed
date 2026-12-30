@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-29 12:49:01",
+  "updated_at": "2026-12-30 08:04:09",
   "client": "preview-joma-original",
   "sections": [
     {
       "id": "kontakt",
-      "hidden": true,
+      "hidden": false,
       "visible_from": "",
       "visible_until": ""
     }
@@ -23,13 +23,13 @@
   },
   "pages": {
     "index.html": {
-      "updated_at": "2026-12-16 07:35:26",
+      "updated_at": "2026-12-30 08:04:09",
       "updated_by": "jenny@je-mi.com",
       "request_id": "st-1797406525322-24x81z",
       "sections": [
         {
           "id": "kontakt",
-          "hidden": true,
+          "hidden": false,
           "visible_from": "",
           "visible_until": ""
         }
