@@ -80,6 +80,10 @@
       box-sizing: border-box;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     html {
       scroll-behavior: auto;
       overflow-x: clip;
@@ -917,6 +921,12 @@
       gap: 4px;
     }
 
+    .quiz-opt-content {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
     .quiz-opt-title {
       font-family: var(--font-head);
       font-size: 16px;
@@ -1073,16 +1083,15 @@
       padding-top: 16px;
       border-top: 1px solid var(--border);
       font-size: 14px;
+      line-height: 1.5;
       color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
     }
 
     .phone-direct-line svg {
       color: var(--gruen);
-      flex: 0 0 auto;
+      display: inline-block;
+      vertical-align: -3px;
+      margin-right: 4px;
     }
 
     .phone-number {
@@ -1185,7 +1194,7 @@
       }
 
       .portrait-frame {
-        aspect-ratio: 3 / 2;
+        aspect-ratio: 4 / 4.2;
       }
 
       .team-grid,
