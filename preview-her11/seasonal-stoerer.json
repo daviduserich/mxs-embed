@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 16:57:24",
+  "updated_at": "2026-12-31 07:32:11",
   "client": "preview-her11",
   "sections": [
     {
@@ -103,6 +103,85 @@
         "line2": "Ihr Aktions-Titel",
         "line3": "Mehr erfahren ↓",
         "target": "#hero",
+        "visible_from": "",
+        "visible_until": ""
+      }
+    },
+    "lehrbetriebe.html": {
+      "updated_at": "2026-12-31 07:32:11",
+      "updated_by": "jenny@je-mi.com",
+      "request_id": "st-1798702327425-mxo118",
+      "sections": [
+        {
+          "id": "lehrbetriebe-hero",
+          "hidden": false,
+          "visible_from": "",
+          "visible_until": ""
+        },
+        {
+          "id": "warum-fussballerinnen",
+          "hidden": false,
+          "visible_from": "",
+          "visible_until": ""
+        },
+        {
+          "id": "zwei-wege",
+          "hidden": false,
+          "visible_from": "",
+          "visible_until": ""
+        },
+        {
+          "id": "vereinbarkeit-alltag",
+          "hidden": false,
+          "visible_from": "",
+          "visible_until": ""
+        },
+        {
+          "id": "leistungen-lehrbetriebe",
+          "hidden": true,
+          "visible_from": "",
+          "visible_until": ""
+        },
+        {
+          "id": "ausbildungsberufe",
+          "hidden": false,
+          "visible_from": "",
+          "visible_until": ""
+        },
+        {
+          "id": "weg-zusammenarbeit",
+          "hidden": false,
+          "visible_from": "",
+          "visible_until": ""
+        },
+        {
+          "id": "haeufige-fragen",
+          "hidden": false,
+          "visible_from": "",
+          "visible_until": ""
+        },
+        {
+          "id": "abschluss-kontakt",
+          "hidden": false,
+          "visible_from": "",
+          "visible_until": ""
+        },
+        {
+          "id": "lehrbetriebe-kontaktformular",
+          "hidden": false,
+          "visible_from": "",
+          "visible_until": ""
+        }
+      ],
+      "stoerer": {
+        "active": false,
+        "style": "seal",
+        "theme": "brand",
+        "host_section": "lehrbetriebe-hero",
+        "line1": "AKTUELLER HINWEIS",
+        "line2": "Ihr Aktions-Titel",
+        "line3": "Mehr erfahren ↓",
+        "target": "#lehrbetriebe-hero",
         "visible_from": "",
         "visible_until": ""
       }
