@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>get.more.sales · Carmen Caselli · Zofingen / Aargau · FastSite Studio · v4.5.2</title>
+<title>get.more.sales · Carmen Caselli · Zofingen / Aargau · FastSite Studio · v4.6.0</title>
 <meta name="description" content="get.more.sales · Carmen Caselli · Zofingen / Aargau · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="get.more.sales · Carmen Caselli · Zofingen / Aargau · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -5008,6 +5008,69 @@ body.acp-website-studio #acp-btn-open-modules {
   border: 1px solid rgba(239, 68, 68, 0.35) !important;
   color: #fca5a5 !important;
 }
+/* TRACKING, SEARCH CONSOLE & COOKIE-HINWEIS (#UI-01, #UI-13, #LANG-01) */
+.acp-tracking-form {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  width: 100% !important;
+}
+.acp-tracking-preview {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+  color: #34d399 !important;
+  min-height: 15px !important;
+}
+.acp-tracking-preview.is-warn {
+  color: #fbbf24 !important;
+}
+.acp-tracking-preview.is-error {
+  color: #fca5a5 !important;
+}
+.acp-tracking-notice {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding: 12px 14px !important;
+  border-radius: 8px !important;
+  background: rgba(245, 158, 11, 0.1) !important;
+  border: 1px solid rgba(245, 158, 11, 0.32) !important;
+  color: #fde68a !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+.acp-tracking-notice p {
+  margin: 0 !important;
+}
+.acp-tracking-select {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 8px 10px !important;
+  border-radius: 8px !important;
+  background: rgba(15, 23, 42, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  outline: none !important;
+}
+.acp-tracking-select:focus {
+  border-color: #f0852d !important;
+  box-shadow: 0 0 0 2px rgba(240, 133, 45, 0.22) !important;
+}
+.acp-tracking-toggles {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+.acp-tracking-toggles .acp-fssr-toggle-card {
+  margin-bottom: 0 !important;
+}
+.acp-tracking-status-warn {
+  background: rgba(245, 158, 11, 0.12) !important;
+  border: 1px solid rgba(245, 158, 11, 0.32) !important;
+  color: #fde68a !important;
+}
 @media (max-width: 640px) {
   .acp-fssr-grid {
     grid-template-columns: 1fr !important;
@@ -8694,7 +8757,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.5.2">v4.5.2</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.6.0">v4.6.0</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -11133,8 +11196,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.5.2";
-var ACP_COCKPIT_BUILD = "2026-12-31 10:11";
+var ACP_COCKPIT_VERSION = "v4.6.0";
+var ACP_COCKPIT_BUILD = "2026-12-31 14:04";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -13290,6 +13353,511 @@ function acpBuildFssrEditorBlock(matchedSite, updatedDateNode) {
   return wrap;
 }
 
+var _acpTrackingAbortCtrl = null;
+var _acpTrackingReqSeq = 0;
+
+function acpAbortTrackingLoad() {
+  if (_acpTrackingAbortCtrl) {
+    try { _acpTrackingAbortCtrl.abort(); } catch (_) {}
+    _acpTrackingAbortCtrl = null;
+  }
+}
+
+function acpMakeModuleAnalyticsSvg() {
+  var ns = "http://www.w3.org/2000/svg";
+  var svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "18");
+  svg.setAttribute("height", "18");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("data-acp-light-allowed", "1");
+  var lines = [
+    ["18", "20", "18", "10"],
+    ["12", "20", "12", "4"],
+    ["6", "20", "6", "14"]
+  ];
+  for (var i = 0; i < lines.length; i++) {
+    var ln = document.createElementNS(ns, "line");
+    ln.setAttribute("x1", lines[i][0]);
+    ln.setAttribute("y1", lines[i][1]);
+    ln.setAttribute("x2", lines[i][2]);
+    ln.setAttribute("y2", lines[i][3]);
+    ln.setAttribute("data-acp-light-allowed", "1");
+    svg.appendChild(ln);
+  }
+  return svg;
+}
+
+function acpExtractTrackingPreview(field, rawValue) {
+  var raw = String(rawValue || "").trim();
+  if (!raw) return { ok: true, value: "", warn: "", label: "" };
+  if (/<script[\s\S]*alert\s*\(/i.test(raw) || /onerror\s*=|onclick\s*=|javascript:/i.test(raw)) {
+    return { ok: false, value: "", warn: "", label: "Unerlaubter Code erkannt." };
+  }
+  if (field === "gsc_token") {
+    var metaM = raw.match(/name\s*=\s*["']google-site-verification["'][^>]*content\s*=\s*["']([A-Za-z0-9_-]{20,120})["']/i)
+      || raw.match(/content\s*=\s*["']([A-Za-z0-9_-]{20,120})["'][^>]*name\s*=\s*["']google-site-verification["']/i);
+    var tok = metaM ? metaM[1] : raw;
+    if (/^[A-Za-z0-9_-]{20,120}$/.test(tok)) {
+      return { ok: true, value: tok, warn: "", label: "Erkannt: " + tok.slice(0, 12) + "..." + tok.slice(-6) };
+    }
+    return { ok: false, value: "", warn: "", label: "Ungültiger Search-Console-Token (20-120 Zeichen oder komplettes meta-Tag einfügen)." };
+  }
+  if (field === "gtm_id") {
+    var gtmM = raw.toUpperCase().match(/\b(GTM-[A-Z0-9]{4,12})\b/);
+    if (gtmM) {
+      var hasGtag = /gtag\s*\(/i.test(raw);
+      return {
+        ok: true,
+        value: gtmM[1],
+        warn: hasGtag ? "Hinweis: Misch-Snippet mit gtag() erkannt. Es wird sauber nur " + gtmM[1] + " gespeichert." : "",
+        label: hasGtag ? "" : ("Erkannt: " + gtmM[1])
+      };
+    }
+    return { ok: false, value: "", warn: "", label: "Format erwartet: GTM-XXXXXXX" };
+  }
+  if (field === "ga4_id") {
+    var gaM = raw.toUpperCase().match(/\b(G-[A-Z0-9]{6,14})\b/);
+    if (gaM) {
+      return { ok: true, value: gaM[1], warn: "", label: "Erkannt: " + gaM[1] };
+    }
+    return { ok: false, value: "", warn: "", label: "Format erwartet: G-XXXXXXXXXX" };
+  }
+  if (field === "meta_pixel_id") {
+    var fbM = raw.match(/fbq\s*\(\s*["']init["']\s*,\s*["']([0-9]{10,20})["']/i) || raw.match(/^\s*([0-9]{10,20})\s*$/);
+    if (fbM) {
+      return { ok: true, value: fbM[1], warn: "", label: "Erkannt: " + fbM[1] };
+    }
+    return { ok: false, value: "", warn: "", label: "Nur 10 bis 20 Ziffern oder fbq('init', '...') erlaubt." };
+  }
+  return { ok: true, value: raw, warn: "", label: "" };
+}
+
+var ACP_TRACKING_PRIVACY_SNIPPET =
+  "Analyse- & Marketing-Dienste (Google & Meta)\n" +
+  "Soweit Sie über unseren Cookie-Hinweis ausdrücklich einwilligen, setzen wir Google Tag Manager, Google Analytics 4 und/oder Meta Pixel ein, um die Nutzung dieser Website auszuwerten und unsere Kommunikation zu verbessern. Ohne Ihre Einwilligung werden keine dieser Dienste geladen und keine Analyse- oder Marketing-Cookies gesetzt. Ihre Auswahl können Sie jederzeit über die Schaltfläche «Cookie-Einstellungen» am unteren Seitenrand ändern oder widerrufen. Anbieter können Daten in die USA oder andere Drittstaaten übermitteln; Rechtsgrundlagen sind das Schweizer Datenschutzgesetz (revDSG) sowie, soweit anwendbar, die DSGVO.";
+
+function acpBuildTrackingModuleCard(matchedSite) {
+  var card = acpMakeLightEl("div", "acp-module-card");
+  card.id = "acp-tracking-module-card";
+
+  var head = acpMakeLightEl("div", "acp-module-card-head");
+  var titleRow = acpMakeLightEl("div", "acp-module-title-row");
+  var iconBox = acpMakeLightEl("div", "acp-module-icon");
+  iconBox.appendChild(acpMakeModuleAnalyticsSvg());
+  var titleWrap = acpMakeLightEl("div");
+  titleWrap.appendChild(acpMakeLightEl("div", "acp-module-category", "PARTNER-VERWALTUNG"));
+  titleWrap.appendChild(acpMakeLightEl("h4", "acp-module-title", "Tracking, Google & Cookie-Hinweis"));
+  titleRow.appendChild(iconBox);
+  titleRow.appendChild(titleWrap);
+  head.appendChild(titleRow);
+
+  var badge = acpMakeLightEl("span", "acp-module-badge is-muted", "Wird geladen");
+  badge.id = "acp-tracking-badge";
+  head.appendChild(badge);
+  card.appendChild(head);
+
+  card.appendChild(acpMakeLightEl(
+    "p",
+    "acp-module-desc",
+    "Verwalten Sie Google Search Console, Google Tag Manager (GTM), Google Analytics 4 (GA4) und Meta Pixel direkt über geprüfte ID-Felder inklusive kostenlosem Cookie-Consent-Banner (CH revDSG & EU Consent Mode v2)."
+  ));
+
+  var wrap = acpMakeLightEl("div", "acp-fssr-editor-wrap");
+  wrap.id = "acp-tracking-editor-wrap";
+
+  var actionsRow = acpMakeLightEl("div", "acp-module-actions-row");
+  var toggleBtn = acpMakeLightEl("button", "acp-module-cta", "Tracking einrichten");
+  toggleBtn.type = "button";
+  toggleBtn.id = "acp-btn-tracking-toggle-editor";
+  toggleBtn.setAttribute("aria-expanded", "false");
+  toggleBtn.setAttribute("aria-controls", "acp-tracking-editor-wrap");
+  toggleBtn.addEventListener("click", function() {
+    var nowOpen = wrap.classList.toggle("is-open");
+    toggleBtn.textContent = nowOpen ? "Editor schliessen" : "Tracking einrichten";
+    toggleBtn.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+  });
+  actionsRow.appendChild(toggleBtn);
+  card.appendChild(actionsRow);
+
+  var form = document.createElement("form");
+  form.className = "acp-tracking-form";
+  form.noValidate = true;
+
+  var grid = acpMakeLightEl("div", "acp-fssr-grid");
+
+  function makeField(idKey, labelText, unitText, placeholderText, hintText) {
+    var fWrap = acpMakeLightEl("div", "acp-fssr-field");
+    var fHead = acpMakeLightEl("div", "acp-fssr-field-head");
+    var lbl = acpMakeLightEl("label", "acp-fssr-label", labelText);
+    lbl.setAttribute("for", "acp-trk-" + idKey);
+    fHead.appendChild(lbl);
+    fHead.appendChild(acpMakeLightEl("span", "acp-fssr-unit", unitText));
+    fWrap.appendChild(fHead);
+
+    var inp = document.createElement("input");
+    inp.type = "text";
+    inp.id = "acp-trk-" + idKey;
+    inp.className = "acp-fssr-input";
+    inp.placeholder = placeholderText;
+    inp.autocomplete = "off";
+    inp.spellcheck = false;
+    fWrap.appendChild(inp);
+
+    var prev = acpMakeLightEl("div", "acp-tracking-preview", hintText);
+    prev.id = "acp-trk-prev-" + idKey;
+    fWrap.appendChild(prev);
+
+    grid.appendChild(fWrap);
+    return { input: inp, preview: prev, defaultHint: hintText };
+  }
+
+  var fields = {
+    gsc_token: makeField("gsc_token", "Google Search Console", "meta / Token", "gFP3xC2... oder <meta ...>", "Kein Cookie-Banner nötig."),
+    gtm_id: makeField("gtm_id", "Google Tag Manager", "GTM-XXXXXXX", "GTM-TLC867RB oder Snippet", "Erkennt ID auch aus Misch-Snippet."),
+    ga4_id: makeField("ga4_id", "Google Analytics 4", "G-XXXXXXXXXX", "G-AB12CD34EF", "Leer lassen, falls über GTM gesteuert."),
+    meta_pixel_id: makeField("meta_pixel_id", "Meta Pixel", "10-20 Ziffern", "123456789012345 oder fbq(...)", "Lädt strikt erst nach Einwilligung.")
+  };
+
+  form.appendChild(grid);
+
+  // Toggles
+  var togglesWrap = acpMakeLightEl("div", "acp-tracking-toggles");
+
+  var consentCard = acpMakeLightEl("div", "acp-fssr-toggle-card");
+  var consentRow = acpMakeLightEl("label", "acp-fssr-toggle-row");
+  var consentInput = document.createElement("input");
+  consentInput.type = "checkbox";
+  consentInput.id = "acp-trk-consent-optin";
+  consentInput.className = "acp-fssr-toggle-checkbox";
+  consentRow.appendChild(consentInput);
+  consentRow.appendChild(acpMakeLightEl("span", "acp-fssr-toggle-title", "Cookie-Banner aktiv (CH revDSG + EU Consent Mode v2)"));
+  consentCard.appendChild(consentRow);
+  var consentHint = acpMakeLightEl("p", "acp-fssr-toggle-hint", "Bei Google/Meta werden Skripte erst nach Klick auf «Alle akzeptieren» geladen. Für Search Console allein bleibt der Banner automatisch aus.");
+  consentCard.appendChild(consentHint);
+  togglesWrap.appendChild(consentCard);
+
+  var previewCard = acpMakeLightEl("div", "acp-fssr-toggle-card");
+  var previewRow = acpMakeLightEl("label", "acp-fssr-toggle-row");
+  var previewInput = document.createElement("input");
+  previewInput.type = "checkbox";
+  previewInput.id = "acp-trk-allow-preview";
+  previewInput.className = "acp-fssr-toggle-checkbox";
+  previewRow.appendChild(previewInput);
+  previewRow.appendChild(acpMakeLightEl("span", "acp-fssr-toggle-title", "Auch auf Vorschau testen"));
+  previewCard.appendChild(previewRow);
+  previewCard.appendChild(acpMakeLightEl("p", "acp-fssr-toggle-hint", "Standard: aus, damit Aufrufe auf vorschau.fastsite.ch die Kundenstatistik nicht verfälschen."));
+  togglesWrap.appendChild(previewCard);
+
+  form.appendChild(togglesWrap);
+
+  // Privacy link dropdown
+  var privField = acpMakeLightEl("div", "acp-fssr-field");
+  var privHead = acpMakeLightEl("div", "acp-fssr-field-head");
+  var privLbl = acpMakeLightEl("label", "acp-fssr-label", "Datenschutz-Link im Cookie-Banner");
+  privLbl.setAttribute("for", "acp-trk-privacy-url");
+  privHead.appendChild(privLbl);
+  privHead.appendChild(acpMakeLightEl("span", "acp-fssr-unit", "Lokale Seite"));
+  privField.appendChild(privHead);
+  var privSelect = document.createElement("select");
+  privSelect.id = "acp-trk-privacy-url";
+  privSelect.className = "acp-tracking-select";
+  var emptyOpt = document.createElement("option");
+  emptyOpt.value = "";
+  emptyOpt.textContent = "Kein Link anzeigen";
+  privSelect.appendChild(emptyOpt);
+  privField.appendChild(privSelect);
+  form.appendChild(privField);
+
+  // Yellow CH revDSG Notice + 1-Click Copy Button
+  var noticeBox = acpMakeLightEl("div", "acp-tracking-notice");
+  noticeBox.appendChild(acpMakeLightEl(
+    "p",
+    "",
+    "Hinweis (CH revDSG / DSGVO): Sobald Google Analytics, Tag Manager oder Meta Pixel aktiv sind, sollte die Datenschutzerklärung einen entsprechenden Abschnitt enthalten. Den Widerruf («Cookie-Einstellungen») blendet FastSite automatisch ein."
+  ));
+  var copyBtn = acpMakeLightEl("button", "acp-module-btn-secondary", "Datenschutz-Textbaustein kopieren");
+  copyBtn.type = "button";
+  copyBtn.id = "acp-trk-copy-privacy";
+  copyBtn.style.alignSelf = "flex-start";
+  noticeBox.appendChild(copyBtn);
+  form.appendChild(noticeBox);
+
+  var statusBox = acpMakeLightEl("div", "acp-fssr-status");
+  statusBox.id = "acp-trk-status";
+  form.appendChild(statusBox);
+
+  var footer = acpMakeLightEl("div", "acp-fssr-footer");
+  footer.appendChild(acpMakeLightEl("span", "acp-fssr-hint", "Alle 4 Felder leeren & speichern entfernt Tracking und Banner rückstandslos."));
+  var fBtns = acpMakeLightEl("div", "acp-fssr-footer-btns");
+  var saveBtn = acpMakeLightEl("button", "acp-module-cta", "Speichern");
+  saveBtn.type = "submit";
+  saveBtn.id = "acp-trk-save-btn";
+  fBtns.appendChild(saveBtn);
+  footer.appendChild(fBtns);
+  form.appendChild(footer);
+
+  wrap.appendChild(form);
+  card.appendChild(wrap);
+
+  var lastHadTracker = false;
+  var inFlight = false;
+  var initialLoadDone = false;
+
+  function setStatus(msg, kind) {
+    statusBox.textContent = msg || "";
+    statusBox.className = "acp-fssr-status";
+    if (!msg) return;
+    statusBox.classList.add("is-visible");
+    if (kind === "ok") statusBox.classList.add("is-ok");
+    else if (kind === "warn") statusBox.classList.add("acp-tracking-status-warn");
+    else statusBox.classList.add("is-error");
+  }
+
+  function hasAnyTrackerInput() {
+    var g = acpExtractTrackingPreview("gtm_id", fields.gtm_id.input.value);
+    var a = acpExtractTrackingPreview("ga4_id", fields.ga4_id.input.value);
+    var m = acpExtractTrackingPreview("meta_pixel_id", fields.meta_pixel_id.input.value);
+    return !!(g.value || a.value || m.value);
+  }
+
+  function refreshLiveState(autoEnableConsent) {
+    var keys = ["gsc_token", "gtm_id", "ga4_id", "meta_pixel_id"];
+    var allValid = true;
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var f = fields[k];
+      var res = acpExtractTrackingPreview(k, f.input.value);
+      f.input.classList.toggle("is-invalid", !res.ok);
+      f.preview.className = "acp-tracking-preview";
+      if (!String(f.input.value || "").trim()) {
+        f.preview.textContent = f.defaultHint;
+      } else if (!res.ok) {
+        allValid = false;
+        f.preview.classList.add("is-error");
+        f.preview.textContent = res.label;
+      } else if (res.warn) {
+        f.preview.classList.add("is-warn");
+        f.preview.textContent = res.warn;
+      } else {
+        f.preview.textContent = res.label;
+      }
+    }
+    var hasTrk = hasAnyTrackerInput();
+    if (!hasTrk) {
+      consentInput.checked = false;
+      consentInput.disabled = true;
+      consentHint.textContent = "Für Search Console allein nicht nötig – es werden keine Analyse- oder Marketing-Cookies gesetzt.";
+    } else {
+      consentInput.disabled = false;
+      if (autoEnableConsent && !lastHadTracker) {
+        consentInput.checked = true;
+      }
+      consentHint.textContent = "Empfohlen: aktiv lassen, damit Google/Meta erst nach Klick auf «Alle akzeptieren» geladen werden.";
+    }
+    lastHadTracker = hasTrk;
+    return allValid;
+  }
+
+  function updateBadgeFromCfg(cfg) {
+    var hasAny = !!(cfg && (cfg.gsc_token || cfg.gtm_id || cfg.ga4_id || cfg.meta_pixel_id));
+    if (hasAny) {
+      var parts = [];
+      if (cfg.gsc_token) parts.push("GSC");
+      if (cfg.gtm_id) parts.push("GTM");
+      if (cfg.ga4_id) parts.push("GA4");
+      if (cfg.meta_pixel_id) parts.push("Meta");
+      badge.className = "acp-module-badge is-active";
+      badge.textContent = "Aktiv (" + parts.join(", ") + ")";
+    } else {
+      badge.className = "acp-module-badge is-muted";
+      badge.textContent = "Inaktiv";
+    }
+  }
+
+  ["gsc_token", "gtm_id", "ga4_id", "meta_pixel_id"].forEach(function(k) {
+    fields[k].input.addEventListener("input", function() {
+      refreshLiveState(initialLoadDone);
+    });
+  });
+
+  copyBtn.addEventListener("click", function() {
+    var orig = copyBtn.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ACP_TRACKING_PRIVACY_SNIPPET).then(function() {
+        copyBtn.textContent = "Textbaustein kopiert";
+        setTimeout(function() { copyBtn.textContent = orig; }, 2200);
+      }).catch(function() {
+        setStatus("Kopieren fehlgeschlagen – bitte Browser-Berechtigung prüfen.", "error");
+      });
+    } else {
+      setStatus("Zwischenablage wird in diesem Browser nicht unterstützt.", "error");
+    }
+  });
+
+  form.addEventListener("submit", function(ev) {
+    ev.preventDefault();
+    if (inFlight) return;
+    if (!refreshLiveState(false)) {
+      setStatus("Bitte korrigieren Sie die rot markierten Felder vor dem Speichern.", "error");
+      return;
+    }
+    var gscVal = fields.gsc_token.input.value.trim();
+    var gtmVal = fields.gtm_id.input.value.trim();
+    var ga4Val = fields.ga4_id.input.value.trim();
+    var metaVal = fields.meta_pixel_id.input.value.trim();
+    var hasTrk = hasAnyTrackerInput();
+    var payload = {
+      client: matchedSite.slug,
+      gsc_token: gscVal,
+      gtm_id: gtmVal,
+      ga4_id: ga4Val,
+      meta_pixel_id: metaVal,
+      consent_mode: (hasTrk && consentInput.checked) ? "opt_in" : "off",
+      allow_on_preview: previewInput.checked === true,
+      privacy_url: privSelect.value || ""
+    };
+
+    inFlight = true;
+    saveBtn.disabled = true;
+    var origLabel = saveBtn.textContent;
+    saveBtn.textContent = "Speichere ...";
+    setStatus("", "");
+
+    fetch("/api/publish-career/tracking-config", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+      .then(function(res) {
+        return res.json().catch(function() { return {}; }).then(function(data) {
+          return { ok: res.ok, status: res.status, data: data || {} };
+        });
+      })
+      .then(function(result) {
+        if (result.ok && result.data && result.data.ok) {
+          var saved = result.data.config || {};
+          fields.gsc_token.input.value = saved.gsc_token || "";
+          fields.gtm_id.input.value = saved.gtm_id || "";
+          fields.ga4_id.input.value = saved.ga4_id || "";
+          fields.meta_pixel_id.input.value = saved.meta_pixel_id || "";
+          consentInput.checked = (saved.consent_mode === "opt_in");
+          previewInput.checked = (saved.allow_on_preview === true);
+          privSelect.value = saved.privacy_url || "";
+          lastHadTracker = !!(saved.gtm_id || saved.ga4_id || saved.meta_pixel_id);
+          refreshLiveState(false);
+          updateBadgeFromCfg(saved);
+          var warns = Array.isArray(result.data.warnings) ? result.data.warnings : [];
+          if (warns.length > 0) {
+            setStatus("Gespeichert. Hinweis: " + warns.join(" | "), "warn");
+          } else {
+            var count = Array.isArray(result.data.changed_files) ? result.data.changed_files.length : 0;
+            setStatus(
+              count > 0
+                ? ("Tracking-Konfiguration gespeichert (" + count + " Dateien aktualisiert).")
+                : "Tracking-Konfiguration gespeichert (keine Änderung nötig).",
+              "ok"
+            );
+          }
+        } else {
+          var errMsg = (result.data && result.data.error)
+            ? String(result.data.error)
+            : ("Speichern fehlgeschlagen (Status " + result.status + ").");
+          setStatus(errMsg, "error");
+        }
+      })
+      .catch(function() {
+        setStatus("Verbindungsfehler beim Speichern. Ihre Eingaben bleiben erhalten.", "error");
+      })
+      .then(function() {
+        inFlight = false;
+        saveBtn.disabled = false;
+        saveBtn.textContent = origLabel;
+      });
+  });
+
+  // Load current config with AbortController + sequence guard (R-05)
+  acpAbortTrackingLoad();
+  var reqSeq = ++_acpTrackingReqSeq;
+  var ctrl = (typeof AbortController === "function") ? new AbortController() : null;
+  _acpTrackingAbortCtrl = ctrl;
+  var fetchOpts = { method: "GET", credentials: "include" };
+  if (ctrl) fetchOpts.signal = ctrl.signal;
+
+  fetch("/api/publish-career/tracking-config?client=" + encodeURIComponent(matchedSite.slug), fetchOpts)
+    .then(function(res) {
+      return res.json().catch(function() { return {}; }).then(function(data) {
+        return { ok: res.ok, status: res.status, data: data || {} };
+      });
+    })
+    .then(function(result) {
+      if (reqSeq !== _acpTrackingReqSeq) return;
+      if (!result.ok || !result.data || !result.data.ok) {
+        badge.className = "acp-module-badge is-muted";
+        badge.textContent = "Nicht geladen";
+        setStatus(
+          (result.data && result.data.error) ? String(result.data.error) : "Tracking-Status konnte nicht geladen werden.",
+          "error"
+        );
+        return;
+      }
+      var cfg = result.data.config || {};
+      var pages = Array.isArray(result.data.pages) ? result.data.pages : [];
+      while (privSelect.options.length > 1) privSelect.remove(1);
+      for (var pi = 0; pi < pages.length; pi++) {
+        var opt = document.createElement("option");
+        opt.value = pages[pi];
+        opt.textContent = pages[pi];
+        privSelect.appendChild(opt);
+      }
+      fields.gsc_token.input.value = cfg.gsc_token || "";
+      fields.gtm_id.input.value = cfg.gtm_id || "";
+      fields.ga4_id.input.value = cfg.ga4_id || "";
+      fields.meta_pixel_id.input.value = cfg.meta_pixel_id || "";
+      lastHadTracker = !!(cfg.gtm_id || cfg.ga4_id || cfg.meta_pixel_id);
+      consentInput.checked = (cfg.consent_mode === "opt_in");
+      previewInput.checked = (cfg.allow_on_preview === true);
+      if (cfg.privacy_url) {
+        var foundOpt = false;
+        for (var oi = 0; oi < privSelect.options.length; oi++) {
+          if (privSelect.options[oi].value === cfg.privacy_url) { foundOpt = true; break; }
+        }
+        if (!foundOpt) {
+          var customOpt = document.createElement("option");
+          customOpt.value = cfg.privacy_url;
+          customOpt.textContent = cfg.privacy_url;
+          privSelect.appendChild(customOpt);
+        }
+        privSelect.value = cfg.privacy_url;
+      } else if (pages.indexOf("datenschutz.html") !== -1) {
+        privSelect.value = "datenschutz.html";
+      } else if (pages.indexOf("kontakt.html") !== -1) {
+        privSelect.value = "kontakt.html";
+      }
+      refreshLiveState(false);
+      updateBadgeFromCfg(cfg);
+      initialLoadDone = true;
+    })
+    .catch(function(err) {
+      if (err && err.name === "AbortError") return;
+      if (reqSeq !== _acpTrackingReqSeq) return;
+      badge.className = "acp-module-badge is-muted";
+      badge.textContent = "Offline";
+      setStatus("Verbindungsfehler beim Laden der Tracking-Konfiguration.", "error");
+    })
+    .then(function() {
+      if (reqSeq === _acpTrackingReqSeq) _acpTrackingAbortCtrl = null;
+    });
+
+  return card;
+}
+
 function acpRenderModulesModal() {
   var btn = document.getElementById("acp-btn-open-modules");
   var pill = document.getElementById("acp-modules-btn-pill");
@@ -13475,6 +14043,10 @@ function acpRenderModulesModal() {
 
     list.appendChild(card);
   }
+
+  if (isPartnerManager && !acpIsLightMode()) {
+    list.appendChild(acpBuildTrackingModuleCard(matchedSite));
+  }
 }
 
 function acpOpenModulesModal() {
@@ -13487,6 +14059,7 @@ function acpOpenModulesModal() {
 }
 
 function acpCloseModulesModal() {
+  acpAbortTrackingLoad();
   var modal = document.getElementById("acp-modules-modal");
   if (!modal) return;
   modal.classList.remove("is-open");

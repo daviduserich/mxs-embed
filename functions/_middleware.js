@@ -1508,7 +1508,7 @@ async function handleRequestCore(context) {
   const BLOCKED_INTERNAL_EXT_RE = /\.(?:md|log|py|sh|bak|sql|env|toml|yaml|yml|pem|key)$/i;
   const BLOCKED_TENANT_META_FILES = new Set([
     'company.json', 'config.json', 'bilder.json', 'stellen.json',
-    'announcements.json', 'cockpit_log.md', 'bilder_verzeichnis.md', 'hidden-pages.json'
+    'announcements.json', 'cockpit_log.md', 'bilder_verzeichnis.md', 'hidden-pages.json', 'tracking-config.json'
   ]);
 
   // 1b. Hostname: webpilot.magnet-xs.ch

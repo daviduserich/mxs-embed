@@ -3006,6 +3006,16 @@ def inject_head_seo_geo(
                 seen_seasonal_ids.add(sid)
                 preserved_seasonal_styles.append((sid, st_m.group(0).strip()))
 
+    # Tracking-Head-Block (GSC/GTM/GA4/Meta) sicher bewahren, auch wenn er je im Autopilot-Block lag
+    tracking_head_re = re.compile(
+        r"<!-- WP-TRACKING-HEAD-START -->[\s\S]*?<!-- WP-TRACKING-HEAD-END -->",
+        flags=re.I,
+    )
+    preserved_tracking_head = ""
+    trk_m = tracking_head_re.search(head_inner)
+    if trk_m:
+        preserved_tracking_head = trk_m.group(0).strip()
+
     seo_meta_block_re = re.compile(
         r"[ \t]*\n?[ \t]*<!-- WP-SEO-META-START -->[\s\S]*?<!-- WP-SEO-META-END -->[ \t]*",
         flags=re.I,
@@ -3460,6 +3470,8 @@ def inject_head_seo_geo(
         if not re.search(rf"<style\b[^>]*\bid=([\"\']){re.escape(sid)}\1", head_inner_early, flags=re.I):
             preserved_tail += f"  {style_html}\n"
     hidden_meta_line = '  <meta name="wp-page-hidden" content="true">\n' if (is_hidden_page and 'name="wp-page-hidden"' not in (head_inner_early + preserved_tail).lower()) else ""
+    if preserved_tracking_head and "WP-TRACKING-HEAD-START" not in (head_inner_early + preserved_tail):
+        preserved_tail += f"  {preserved_tracking_head}\n"
     new_head = head_open + head_inner_early.rstrip() + injected_block + hidden_meta_line + preserved_tail + head_close
     return html_text[:head_m.start()] + new_head + html_text[head_m.end():]
 
