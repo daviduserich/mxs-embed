@@ -2577,6 +2577,13 @@ function acpBuildTrackingModuleCard(matchedSite) {
     toggleBtn.setAttribute("aria-expanded", nowOpen ? "true" : "false");
   });
   actionsRow.appendChild(toggleBtn);
+  var videoHelpBtn = acpMakeLightEl("button", "acp-module-btn-secondary", "Video-Anleitung");
+  videoHelpBtn.type = "button";
+  videoHelpBtn.id = "acp-btn-tracking-video-help";
+  videoHelpBtn.addEventListener("click", function() {
+    acpOpenTrackingVideoHelp();
+  });
+  actionsRow.appendChild(videoHelpBtn);
   card.appendChild(actionsRow);
 
   var form = document.createElement("form");
@@ -4496,6 +4503,26 @@ function acpOpenReviewVideoHelp() {
     stage.innerHTML = "";
     var vid = document.createElement("video");
     vid.src = "https://vorschau.fastsite.ch/reports/fastsite-korrektur-modus-erklaervideo.mp4";
+    vid.controls = true;
+    vid.autoplay = true;
+    vid.playsInline = true;
+    vid.preload = "metadata";
+    vid.setAttribute("data-acp-light-allowed", "1");
+    vid.style.cssText = "position:absolute;top:0;left:0;width:100%;height:100%;background:#000;outline:none;";
+    stage.appendChild(vid);
+  }
+  if (overlay) overlay.classList.add("is-open");
+}
+
+function acpOpenTrackingVideoHelp() {
+  var overlay = document.getElementById("acp-video-preview-overlay");
+  var titleEl = document.getElementById("acp-video-preview-title");
+  var stage = document.getElementById("acp-video-preview-stage");
+  if (titleEl) titleEl.textContent = "Video-Anleitung: Tracking, Google & Cookie-Hinweis";
+  if (stage) {
+    stage.innerHTML = "";
+    var vid = document.createElement("video");
+    vid.src = "https://vorschau.fastsite.ch/reports/fastsite-tracking-cookie-erklaervideo.mp4";
     vid.controls = true;
     vid.autoplay = true;
     vid.playsInline = true;

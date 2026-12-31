@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Clean Equipe GmbH · Gebäudereinigung & Unterhaltsreinigung Oberkulm · FastSite Studio · v4.6.0</title>
+<title>Clean Equipe GmbH · Gebäudereinigung & Unterhaltsreinigung Oberkulm · FastSite Studio · v4.6.1</title>
 <meta name="description" content="Clean Equipe GmbH · Gebäudereinigung & Unterhaltsreinigung Oberkulm · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="Clean Equipe GmbH · Gebäudereinigung & Unterhaltsreinigung Oberkulm · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -8757,7 +8757,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.6.0">v4.6.0</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.6.1">v4.6.1</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -11196,8 +11196,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.6.0";
-var ACP_COCKPIT_BUILD = "2026-12-31 14:04";
+var ACP_COCKPIT_VERSION = "v4.6.1";
+var ACP_COCKPIT_BUILD = "2026-12-31 14:28";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -13483,6 +13483,13 @@ function acpBuildTrackingModuleCard(matchedSite) {
     toggleBtn.setAttribute("aria-expanded", nowOpen ? "true" : "false");
   });
   actionsRow.appendChild(toggleBtn);
+  var videoHelpBtn = acpMakeLightEl("button", "acp-module-btn-secondary", "Video-Anleitung");
+  videoHelpBtn.type = "button";
+  videoHelpBtn.id = "acp-btn-tracking-video-help";
+  videoHelpBtn.addEventListener("click", function() {
+    acpOpenTrackingVideoHelp();
+  });
+  actionsRow.appendChild(videoHelpBtn);
   card.appendChild(actionsRow);
 
   var form = document.createElement("form");
@@ -15402,6 +15409,26 @@ function acpOpenReviewVideoHelp() {
     stage.innerHTML = "";
     var vid = document.createElement("video");
     vid.src = "https://vorschau.fastsite.ch/reports/fastsite-korrektur-modus-erklaervideo.mp4";
+    vid.controls = true;
+    vid.autoplay = true;
+    vid.playsInline = true;
+    vid.preload = "metadata";
+    vid.setAttribute("data-acp-light-allowed", "1");
+    vid.style.cssText = "position:absolute;top:0;left:0;width:100%;height:100%;background:#000;outline:none;";
+    stage.appendChild(vid);
+  }
+  if (overlay) overlay.classList.add("is-open");
+}
+
+function acpOpenTrackingVideoHelp() {
+  var overlay = document.getElementById("acp-video-preview-overlay");
+  var titleEl = document.getElementById("acp-video-preview-title");
+  var stage = document.getElementById("acp-video-preview-stage");
+  if (titleEl) titleEl.textContent = "Video-Anleitung: Tracking, Google & Cookie-Hinweis";
+  if (stage) {
+    stage.innerHTML = "";
+    var vid = document.createElement("video");
+    vid.src = "https://vorschau.fastsite.ch/reports/fastsite-tracking-cookie-erklaervideo.mp4";
     vid.controls = true;
     vid.autoplay = true;
     vid.playsInline = true;
