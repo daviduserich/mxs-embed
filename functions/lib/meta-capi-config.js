@@ -28,6 +28,13 @@ export const TENANT_REGISTRY = {
     pixelId: '1140761922131157',
     tokenEnvKey: 'META_CAPI_TOKEN_HOCHULI',
     pathPrefixes: ['/hochuli-zimmermann/', '/hochuli/zimmermann/']
+  },
+  'raba-immobilienbewirtschaftung': {
+    tenant: 'raba-immobilienbewirtschaftung',
+    pixelId: '',
+    tokenEnvKey: '',
+    trackingEnabled: false,
+    pathPrefixes: ['/raba-immobilienbewirtschaftung/', '/raba/immobilienbewirtschaftung/']
   }
 };
 
@@ -43,6 +50,7 @@ export function resolveTenantFromPathname(pathname) {
   if (!raw) return null;
   const normalized = raw.startsWith('/') ? raw : `/${raw}`;
   for (const cfg of Object.values(TENANT_REGISTRY)) {
+    if (cfg.trackingEnabled === false || !cfg.pixelId || !cfg.tokenEnvKey) continue;
     for (const prefix of cfg.pathPrefixes) {
       if (normalized.startsWith(prefix)) {
         return cfg;

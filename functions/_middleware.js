@@ -847,8 +847,10 @@ export async function onRequest(context) {
 }
 
 const UNSERE_STELLEN_ROUTES = {
-  '/hochuli/zimmermann': 'hochuli-zimmermann'
+  '/hochuli/zimmermann': 'hochuli-zimmermann',
+  '/raba/immobilienbewirtschaftung': 'raba-immobilienbewirtschaftung'
 };
+const UNSERE_STELLEN_NOINDEX_FOLDERS = new Set(['raba-immobilienbewirtschaftung']);
 const UNSERE_STELLEN_ALLOWED_IMAGES_RE = /^\/images\/[a-zA-Z0-9._-]+\.(?:jpg|jpeg|png|webp)$/;
 
 const UNSERE_STELLEN_PLATFORM_HTML_MAP = {
@@ -870,6 +872,12 @@ const UNSERE_STELLEN_PLATFORM_ROOT_FILES = new Set([
 const UNSERE_STELLEN_PLATFORM_BRAND_ASSETS = new Set([
   '/brand/mjs-logo-120.png',
   '/brand/unsere-stelle-deine-story-hero.webp'
+]);
+const UNSERE_STELLEN_PLATFORM_FONTS = new Set([
+  '/fonts/inter-v5.3.1-latin-wght.woff2',
+  '/fonts/inter-v5.3.1-latin-ext-wght.woff2',
+  '/fonts/plus-jakarta-sans-v5.3.1-latin-wght.woff2',
+  '/fonts/plus-jakarta-sans-v5.3.1-latin-ext-wght.woff2'
 ]);
 
 function plain404NoStore(isHead) {
@@ -1022,6 +1030,19 @@ async function handleUnsereStellenRequest(context, url, hostname) {
   if (UNSERE_STELLEN_PLATFORM_ROOT_FILES.has(lowerPath) || UNSERE_STELLEN_PLATFORM_BRAND_ASSETS.has(lowerPath)) {
     return fetchUnsereStellenAsset(context, url, `/unsere-stellen${lowerPath}`, isHead, { frameDeny: false });
   }
+  if (UNSERE_STELLEN_PLATFORM_FONTS.has(lowerPath)) {
+    const fontRes = await fetchUnsereStellenAsset(context, url, `/webpilot${lowerPath}`, isHead, { frameDeny: false });
+    if (fontRes.status === 200) {
+      const fontHdrs = new Headers(fontRes.headers);
+      fontHdrs.set('Cache-Control', 'public, max-age=31536000, immutable');
+      return new Response(isHead ? null : fontRes.body, {
+        status: fontRes.status,
+        statusText: fontRes.statusText,
+        headers: fontHdrs
+      });
+    }
+    return fontRes;
+  }
 
   let matchedPrefix = '';
   let targetFolder = '';
@@ -1040,7 +1061,13 @@ async function handleUnsereStellenRequest(context, url, hostname) {
   const lowerRest = rest.toLowerCase();
 
   if (lowerRest === '' || lowerRest === '/index.html') {
-    return Response.redirect(`${url.origin}${matchedPrefix}/${url.search}`, 302);
+    const redirHdrs = new Headers({ Location: `${url.origin}${matchedPrefix}/${url.search}` });
+    if (UNSERE_STELLEN_NOINDEX_FOLDERS.has(targetFolder)) {
+      redirHdrs.set('X-Frame-Options', 'DENY');
+      redirHdrs.set('X-Robots-Tag', 'noindex, nofollow');
+      redirHdrs.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    }
+    return new Response(null, { status: 302, headers: redirHdrs });
   }
 
   const cleanReqHeaders = new Headers(context.request.headers);
@@ -1065,10 +1092,18 @@ async function handleUnsereStellenRequest(context, url, hostname) {
     if (assetRes.status === 404) {
       return serveUnsereStellen404(context, url, isHead);
     }
+    const outHdrs = new Headers(assetRes.headers);
+    if (UNSERE_STELLEN_NOINDEX_FOLDERS.has(targetFolder)) {
+      outHdrs.set('X-Frame-Options', 'DENY');
+      outHdrs.set('X-Robots-Tag', 'noindex, nofollow');
+      outHdrs.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+      outHdrs.set('CDN-Cache-Control', 'no-store');
+      outHdrs.delete('ETag');
+    }
     return new Response(isHead ? null : assetRes.body, {
       status: assetRes.status,
       statusText: assetRes.statusText,
-      headers: assetRes.headers
+      headers: outHdrs
     });
   }
 
@@ -1852,7 +1887,7 @@ async function handleRequestCore(context) {
       'utm_content', 'utm_term', 'fbclid', 'gclid', 'thema'
     ]);
 
-    const DIRECT_ONLY_FOLDERS = ['zurbuchen', 'cotra', 'muster-holzbau', 'hochuli-zimmermann'];
+    const DIRECT_ONLY_FOLDERS = ['zurbuchen', 'cotra', 'muster-holzbau', 'hochuli-zimmermann', 'raba-immobilienbewirtschaftung'];
     const DUAL_EMBED_AND_PREVIEW_FOLDERS = ['hiltbrand'];
     const match = url.pathname.match(/^\/([a-zA-Z0-9_-]+)(\/.*)?$/);
     if (match && !['api', 'ads-review', 'fssr', 'solarrechner', 'berater', 'login', 'webpilot', 'boardroom', 'brand-gallery', 'client-preview', 'partner', 'partner-jobs', 'reports', 'mxs-talent', 'images', 'css', 'js', 'fonts'].includes(match[1].toLowerCase())) {
@@ -1863,7 +1898,13 @@ async function handleRequestCore(context) {
       // Erzwinge Trailing Slash auf dem Root-Pfad eines Mandanten, damit relative Links (images/..., kontakt.html) immer stimmen
       if (!rest) {
         const slashUrl = new URL(`/${activeClientSlug}/${url.search}`, url.origin);
-        return Response.redirect(slashUrl.toString(), 302);
+        const slashHdrs = new Headers({ Location: slashUrl.toString() });
+        if (UNSERE_STELLEN_NOINDEX_FOLDERS.has(activeClientSlug)) {
+          slashHdrs.set('X-Frame-Options', 'DENY');
+          slashHdrs.set('X-Robots-Tag', 'noindex, nofollow');
+          slashHdrs.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+        }
+        return new Response(null, { status: 302, headers: slashHdrs });
       }
 
       const lowerRest = rest.toLowerCase();
@@ -2113,6 +2154,13 @@ async function handleRequestCore(context) {
       }
       if (activeClientSlug === 'joma-original-slider' || isDemoVariant) {
         newHeaders.set('X-Robots-Tag', 'noindex, nofollow');
+      }
+      if (UNSERE_STELLEN_NOINDEX_FOLDERS.has(targetFolder)) {
+        newHeaders.set('X-Frame-Options', 'DENY');
+        newHeaders.set('X-Robots-Tag', 'noindex, nofollow');
+        newHeaders.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+        newHeaders.set('CDN-Cache-Control', 'no-store');
+        newHeaders.delete('ETag');
       }
       if (activeHashRoute) {
         newHeaders.set('X-Robots-Tag', 'noindex, nofollow');
