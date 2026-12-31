@@ -338,3 +338,5 @@
 - `2026-12-31 06:55:42` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (484.4 ms).
 - `2026-12-31 06:55:45` · **⚡ Sektion aktualisiert:** `[ueber-hero]` in `ueber-uns.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [ueber-hero] in ueber-uns.html at 2026-12-31 06:55:42 [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-31 06:55:46` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (485.3 ms).
+- `2026-12-31 06:55:50` · **⚡ Sektion aktualisiert:** `[ber-uns]` in `ueber-uns.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [ber-uns] in ueber-uns.html at 2026-12-31 06:55:46 [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-31 07:00:29` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (437.7 ms).
