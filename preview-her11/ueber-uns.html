@@ -2456,6 +2456,13 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
 }
   </script>
   <!-- WP-SEO-AUTOPILOT-END -->
+<style id="her11-anchor-and-grid-fixes">
+section[id] { scroll-margin-top: 88px; }
+@media (min-width: 768px) {
+  .team-dept-grid .card-top-row { min-height: 46px; align-items: flex-start; }
+  .team-dept-grid .card-title { min-height: 2.75em; line-height: 1.25; }
+}
+</style>
 </head>
 <body data-wp-archetype="custom" data-wp-surface="tonal" data-wp-rhythm="original" data-wp-hero="original" data-wp-typo="spartan_inter">
 
@@ -2494,10 +2501,10 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
 </a>
 <nav aria-label="Hauptnavigation" class="desktop-nav">
 <a class="desk-nav-link" data-slot="nav_startseite" href="index.html">Startseite</a>
-<a aria-current="page" class="desk-nav-link active" data-slot="nav_ueber-uns" href="ueber-uns.html">Über uns</a>
 <a class="desk-nav-link" data-slot="nav_ausbildung" data-wp-href-locked="true" href="ausbildung.html">Für Spielerinnen</a>
 <a class="desk-nav-link" data-slot="nav_begleitung" href="lehrbetriebe.html">Für Lehrbetriebe</a>
 <a aria-hidden="true" class="desk-nav-link" data-slot="nav_mach-mit" data-wp-href-locked="true" data-wp-orig-tabindex="__NONE__" data-wp-page-hidden-el="1" data-wp-vis-aria="1" href="mach-mit.html" tabindex="-1">Partnerschaft</a>
+<a aria-current="page" class="desk-nav-link active" data-slot="nav_ueber-uns" href="ueber-uns.html">Über uns</a>
 <a class="desk-nav-link" data-slot="nav_kontakt" href="kontakt.html">Kontakt</a>
 <a aria-hidden="true" class="btn-desk-cta" data-slot="nav_cta_btn" data-wp-href-locked="true" data-wp-orig-tabindex="__NONE__" data-wp-page-hidden-el="1" data-wp-vis-aria="1" href="mach-mit.html" tabindex="-1">
 <span>starte mit uns</span>
@@ -2512,10 +2519,10 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
 
   <div class="nav-drawer" id="mobileNavDrawer">
 <a class="drawer-nav-link" data-slot="drawer_startseite" href="index.html"><span>Startseite</span><svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><polyline points="9 18 15 12 9 6"></polyline></svg></a>
-<a aria-current="page" class="drawer-nav-link active" data-slot="drawer_ueber-uns" href="ueber-uns.html"><span>Über uns</span><svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><polyline points="9 18 15 12 9 6"></polyline></svg></a>
 <a class="drawer-nav-link" data-slot="drawer_ausbildung" href="ausbildung.html"><span>Für Spielerinnen</span><svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><polyline points="9 18 15 12 9 6"></polyline></svg></a>
 <a class="drawer-nav-link" data-slot="drawer_begleitung" href="lehrbetriebe.html"><span>Für Lehrbetriebe</span><svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><polyline points="9 18 15 12 9 6"></polyline></svg></a>
 <a aria-hidden="true" class="drawer-nav-link" data-slot="drawer_mach-mit" data-wp-orig-tabindex="__NONE__" data-wp-page-hidden-el="1" data-wp-vis-aria="1" href="mach-mit.html" tabindex="-1"><span>Partnerschaft</span><svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><polyline points="9 18 15 12 9 6"></polyline></svg></a>
+<a aria-current="page" class="drawer-nav-link active" data-slot="drawer_ueber-uns" href="ueber-uns.html"><span>Über uns</span><svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><polyline points="9 18 15 12 9 6"></polyline></svg></a>
 <a class="drawer-nav-link" data-slot="drawer_kontakt" href="kontakt.html"><span>Kontakt</span><svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><polyline points="9 18 15 12 9 6"></polyline></svg></a>
 <a class="btn-cta btn-cta-pink" data-slot="drawer_cta" href="kontakt.html" style="margin-top: 8px;">
 <span>Jetzt Kontakt aufnehmen</span>
@@ -2536,11 +2543,11 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
         <p class="hero-lead" data-slot="ueber_hero_p2">
           HER11 ist eine unabhängige Beratungsstelle für ambitionierte junge Fussballerinnen und ihre Familien.&nbsp;</p>
         <div class="hero-actions">
-          <a href="kontakt.html?thema=beratung" class="btn-cta btn-cta-pink" data-slot="ueber_hero_cta1">
+          <a href="#ber-uns" class="btn-cta btn-cta-pink" data-slot="ueber_hero_cta1">
             <span>über uns</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
           </a>
-          <a href="lehrbetriebe.html" class="btn-cta btn-cta-outline-light" data-slot="ueber_hero_cta2">
+          <a href="#vision" class="btn-cta btn-cta-outline-light" data-slot="ueber_hero_cta2">
             <span>unsere vision</span>
           </a>
         </div>
@@ -2587,17 +2594,17 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
 
     <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:32px; max-width:750px; margin:40px auto 0;">
 
-      <!-- PORTRÄT MELANIE LIOI -->
+      <!-- PORTRÄT JENNY ETTLE -->
 
       <article>
 
-        <div style="position:relative; width:100%; aspect-ratio:4/5; border-radius:4px; overflow:hidden;">
+        <div style="position:relative; width:100%; aspect-ratio:1/1; border-radius:4px; overflow:hidden;">
 
-          <img id="portrait-melanie" data-slot="portrait_melanie" src="images/portrait-her11-jenny-ettle.png" width="800" height="600" alt="Porträt Melanie Lioi – Persönlicher Ansprechpartner und Fachteam bei HER11 in Zürich (ZH)" style="width: 100%; height: auto; object-fit: cover; display: block; aspect-ratio: 1 / 1; flex: 0 0 auto; min-height: 0px; max-height: 900px;" loading="lazy" decoding="async" class="wp-lb-zoomable">
+          <img id="portrait-jenny" data-slot="portrait_jenny" src="images/portrait-her11-jenny-ettle.png" width="800" height="800" alt="Porträt Jenny Ettle – Co-Founder bei HER11 in Zürich (ZH)" style="width: 100%; height: 100%; object-fit: cover; display: block; aspect-ratio: 1 / 1;" loading="lazy" decoding="async" class="wp-lb-zoomable">
 
         </div>
 
-        <h3 style="font-size:26px; font-weight:700; margin:20px 0 4px;">
+        <h3 style="font-size:26px; font-weight:700; margin:14px 0 4px;">
           Jenny Ettle</h3>
 
         <p style="font-size:15px; opacity:0.75; margin:0;">
@@ -2605,17 +2612,17 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
 
       </article>
 
-      <!-- PORTRÄT JENNY ETTLE -->
+      <!-- PORTRÄT MELANIE LIOI -->
 
       <article>
 
-        <div style="position:relative; width:100%; aspect-ratio:4/5; border-radius:4px; overflow:hidden;">
+        <div style="position:relative; width:100%; aspect-ratio:1/1; border-radius:4px; overflow:hidden;">
 
-          <img id="portrait-jenny" data-slot="portrait_jenny" src="images/portrait-her11-melanie-lioi.png" width="800" height="600" alt="Porträt Jenny Ettle – Persönlicher Ansprechpartner und Fachteam bei HER11 in Zürich (ZH)" style="width: 100%; height: auto; object-fit: cover; display: block; aspect-ratio: 1 / 1; flex: 0 0 auto; min-height: 0px; max-height: 900px;" loading="lazy" decoding="async" class="wp-lb-zoomable">
+          <img id="portrait-melanie" data-slot="portrait_melanie" src="images/portrait-her11-melanie-lioi.png" width="800" height="800" alt="Porträt Melanie Lioi – Co-Founder bei HER11 in Zürich (ZH)" style="width: 100%; height: 100%; object-fit: cover; display: block; aspect-ratio: 1 / 1;" loading="lazy" decoding="async" class="wp-lb-zoomable">
 
         </div>
 
-        <h3 style="font-size:26px; font-weight:700; margin:20px 0 4px;">
+        <h3 style="font-size:26px; font-weight:700; margin:14px 0 4px;">
           Melanie Lioi</h3>
 
         <p style="font-size:15px; opacity:0.75; margin:0;">
@@ -2623,12 +2630,6 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
         </p>
 
       </article>
-
-    </div>
-
-    <div style="font-size:clamp(18px,2.5vw,28px); font-weight:700; text-align:center; margin:48px 0 0; padding-top:32px; border-top:1px solid rgba(128,128,128,0.25);">
-
-      DEIN TALENT. DEINE ZUKUNFT. DEIN WEG.
 
     </div>
 
@@ -2795,10 +2796,10 @@ h1, h2, h3, h4, .section-title, .hero-title, .brand-name { font-family: 'League 
 <h4 data-slot="footer_nav_heading">Seiten &amp; Überblick</h4>
 <ul class="footer-links">
 <li><a class="footer-link-a" data-slot="footer_nav_1" href="index.html">Startseite</a></li>
-<li><a class="footer-link-a" data-slot="footer_nav_2" href="ueber-uns.html">Über uns</a></li>
 <li><a class="footer-link-a" data-slot="footer_nav_3" href="ausbildung.html">Für Spielerinnen</a></li>
 <li><a class="footer-link-a" data-slot="footer_nav_4" href="lehrbetriebe.html">Für Lehrbetriebe</a></li>
 <li aria-hidden="true" data-wp-page-hidden-el="1" data-wp-vis-aria="1"><a class="footer-link-a" data-slot="footer_nav_5" data-wp-href-locked="true" data-wp-orig-tabindex="__NONE__" href="mach-mit.html" tabindex="-1">Partnerschaft</a></li>
+<li><a class="footer-link-a" data-slot="footer_nav_2" href="ueber-uns.html">Über uns</a></li>
 <li><a class="footer-link-a" data-slot="footer_nav_6" href="kontakt.html">Kontakt</a></li>
 </ul>
 </div>
