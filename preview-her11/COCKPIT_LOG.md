@@ -356,3 +356,5 @@
 - `2026-12-31 07:24:48` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (541.0 ms).
 - `2026-12-31 07:24:51` · **⚡ Sektion aktualisiert:** `[sportfreundliche-lehrstellen]` in `ausbildung.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [sportfreundliche-lehrstellen] in ausbildung.html at 2026-12-31 07:24:48 [by:jenny@je-mi.com|agency_owner]`
 - `2026-12-31 07:24:53` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (538.4 ms).
+- `2026-12-31 07:24:56` · **⚡ Sektion aktualisiert:** `[zielgruppen-split]` in `ausbildung.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [zielgruppen-split] in ausbildung.html at 2026-12-31 07:24:53 [by:jenny@je-mi.com|agency_owner]`
+- `2026-12-31 07:25:55` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (533.0 ms).
