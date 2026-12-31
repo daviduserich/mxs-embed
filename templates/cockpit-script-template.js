@@ -11190,7 +11190,65 @@ function acpApplyInlineEditToIframe(doc) {
         '<span class="acp-tb-quality-badge" title="Live-Qualitätsprüfung anhand der echten Original-Auflösung" style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:4px;border:1px solid rgba(16,185,129,0.38);background:rgba(16,185,129,0.16);color:#6ee7b7;white-space:nowrap;">Scharf</span>' +
       '</div>';
 
-    var isManagedParent = !!(img.parentElement && (img.parentElement.classList.contains("hero-media") || img.parentElement.classList.contains("job-image-wrap") || img.parentElement.classList.contains("team-media")));
+    function acpResolveImageAspectWrapper(elImg) {
+      var pEl = elImg && elImg.parentElement;
+      if (!pEl) return null;
+      var pTag = (pEl.tagName || "").toLowerCase();
+      if (pTag === "body" || pTag === "html" || pTag === "section" || pTag === "article" || pTag === "main" || pTag === "header" || pTag === "footer") {
+        return null;
+      }
+      if (pEl.classList.contains("hero-media") || pEl.classList.contains("job-image-wrap") || pEl.classList.contains("team-media")) {
+        return { el: pEl, kind: "managed" };
+      }
+      if (pTag !== "div" && pTag !== "figure" && pTag !== "span" && pTag !== "picture") {
+        return null;
+      }
+      if (!pEl.children || pEl.children.length !== 1 || pEl.children[0] !== elImg) {
+        return null;
+      }
+      for (var ni = 0; ni < pEl.childNodes.length; ni++) {
+        var cNode = pEl.childNodes[ni];
+        if (cNode && cNode.nodeType === 3 && String(cNode.nodeValue || "").trim().length > 0) {
+          return null;
+        }
+      }
+      var iframeWin = (elImg.ownerDocument && elImg.ownerDocument.defaultView) || window;
+      var pCs = null;
+      var iCs = null;
+      try {
+        pCs = iframeWin.getComputedStyle(pEl);
+        iCs = iframeWin.getComputedStyle(elImg);
+      } catch (_) {}
+      if (pCs && (pCs.display === "grid" || pCs.display === "inline-grid")) {
+        return null;
+      }
+      if (iCs && iCs.position === "absolute") {
+        return null;
+      }
+      var hasInlineRatio = Boolean(pEl.style && pEl.style.aspectRatio);
+      var hasComputedRatio = Boolean(pCs && pCs.aspectRatio && pCs.aspectRatio !== "auto");
+      if (hasInlineRatio || hasComputedRatio) {
+        return { el: pEl, kind: "aspect" };
+      }
+      return null;
+    }
+
+    function syncWrapperOnWidthChange(wrapper, curH) {
+      if (!wrapper || !wrapper.el) return;
+      wrapper.el.style.aspectRatio = "";
+      var hadExplicitPxH = /^\d+(\.\d+)?px$/i.test(String(wrapper.el.style.height || "").trim());
+      wrapper.el.style.height = hadExplicitPxH ? (curH + "px") : "auto";
+    }
+
+    var imgWrapperInit = acpResolveImageAspectWrapper(img);
+    function acpGetActiveImageWrapper() {
+      if (imgWrapperInit && imgWrapperInit.el && imgWrapperInit.el.isConnected) {
+        return imgWrapperInit;
+      }
+      var resolved = acpResolveImageAspectWrapper(img);
+      if (resolved) imgWrapperInit = resolved;
+      return resolved;
+    }
     var imgInitialSnap = {
       height: img.style.height || "",
       maxHeight: img.style.maxHeight || "",
@@ -11205,9 +11263,11 @@ function acpApplyInlineEditToIframe(doc) {
       transformOrigin: img.style.transformOrigin || "",
       clipPath: img.style.clipPath || "",
       backgroundColor: img.style.backgroundColor || "",
-      parentHeight: isManagedParent ? (img.parentElement.style.height || "") : null,
-      parentMaxHeight: isManagedParent ? (img.parentElement.style.maxHeight || "") : null,
-      parentMinHeight: isManagedParent ? (img.parentElement.style.minHeight || "") : null
+      parentEl: imgWrapperInit ? imgWrapperInit.el : null,
+      parentHeight: imgWrapperInit ? (imgWrapperInit.el.style.height || "") : null,
+      parentMaxHeight: imgWrapperInit ? (imgWrapperInit.el.style.maxHeight || "") : null,
+      parentMinHeight: imgWrapperInit ? (imgWrapperInit.el.style.minHeight || "") : null,
+      parentAspectRatio: imgWrapperInit ? (imgWrapperInit.el.style.aspectRatio || "") : null
     };
 
     function showPerImageResetBtn(show) {
@@ -11236,9 +11296,11 @@ function acpApplyInlineEditToIframe(doc) {
       img.style.height = h;
       img.style.maxHeight = "none";
       img.style.objectFit = "cover";
-      if (img.parentElement && (img.parentElement.classList.contains("hero-media") || img.parentElement.classList.contains("job-image-wrap") || img.parentElement.classList.contains("team-media"))) {
-        img.parentElement.style.height = h;
-        img.parentElement.style.maxHeight = "none";
+      var hWrapper = acpGetActiveImageWrapper();
+      if (hWrapper && hWrapper.el) {
+        hWrapper.el.style.aspectRatio = "";
+        hWrapper.el.style.height = h;
+        hWrapper.el.style.maxHeight = "none";
       }
       acpUpdateImageToolbarActiveStates(tb, img);
       markImgSectionDirty();
@@ -11294,10 +11356,12 @@ function acpApplyInlineEditToIframe(doc) {
       img.style.objectFit = "cover";
       img.style.backgroundColor = "";
 
-      if (img.parentElement && (img.parentElement.classList.contains("hero-media") || img.parentElement.classList.contains("job-image-wrap") || img.parentElement.classList.contains("team-media"))) {
-        img.parentElement.style.height = "auto";
-        img.parentElement.style.minHeight = "0";
-        img.parentElement.style.maxHeight = "none";
+      var arWrapper = acpGetActiveImageWrapper();
+      if (arWrapper && arWrapper.el) {
+        arWrapper.el.style.aspectRatio = ratioCss;
+        arWrapper.el.style.height = "auto";
+        arWrapper.el.style.minHeight = "0";
+        arWrapper.el.style.maxHeight = (arWrapper.kind === "managed") ? "none" : "";
       }
 
       acpUpdateImageToolbarActiveStates(tb, img);
@@ -11335,11 +11399,13 @@ function acpApplyInlineEditToIframe(doc) {
       var numW = parseInt(rawW, 10);
       if (isNaN(numW)) return;
       numW = Math.max(48, Math.min(1120, numW));
-      if (img.style.height === "auto" || img.style.aspectRatio) {
-        var curH = Math.round(img.offsetHeight || 200);
+      var wWrapper = acpGetActiveImageWrapper();
+      var curH = Math.round(img.offsetHeight || 200);
+      if (img.style.height === "auto" || img.style.aspectRatio || (wWrapper && (wWrapper.el.style.aspectRatio || wWrapper.kind === "aspect"))) {
         img.style.height = curH + "px";
         img.style.aspectRatio = "";
       }
+      syncWrapperOnWidthChange(wWrapper, curH);
       img.style.width = numW + "px";
       img.style.maxWidth = "100%";
       img.style.objectFit = (img.style.objectFit || "").toLowerCase() === "contain" ? "contain" : "cover";
@@ -11427,10 +11493,11 @@ function acpApplyInlineEditToIframe(doc) {
         img.style.transformOrigin = imgInitialSnap.transformOrigin;
         img.style.clipPath = imgInitialSnap.clipPath;
         img.style.backgroundColor = imgInitialSnap.backgroundColor;
-        if (img.parentElement && imgInitialSnap.parentHeight !== null) {
-          img.parentElement.style.height = imgInitialSnap.parentHeight;
-          img.parentElement.style.maxHeight = imgInitialSnap.parentMaxHeight;
-          img.parentElement.style.minHeight = imgInitialSnap.parentMinHeight;
+        if (imgInitialSnap.parentEl && imgInitialSnap.parentEl.isConnected) {
+          if (imgInitialSnap.parentHeight !== null) imgInitialSnap.parentEl.style.height = imgInitialSnap.parentHeight;
+          if (imgInitialSnap.parentMaxHeight !== null) imgInitialSnap.parentEl.style.maxHeight = imgInitialSnap.parentMaxHeight;
+          if (imgInitialSnap.parentMinHeight !== null) imgInitialSnap.parentEl.style.minHeight = imgInitialSnap.parentMinHeight;
+          if (imgInitialSnap.parentAspectRatio !== null) imgInitialSnap.parentEl.style.aspectRatio = imgInitialSnap.parentAspectRatio;
         }
         showPerImageResetBtn(false);
         acpUpdateImageToolbarActiveStates(tb, img);
@@ -11575,9 +11642,11 @@ function acpApplyInlineEditToIframe(doc) {
         img.style.height = newH + "px";
         img.style.maxHeight = "none";
         img.style.objectFit = "cover";
-        if (img.parentElement && (img.parentElement.classList.contains("hero-media") || img.parentElement.classList.contains("job-image-wrap") || img.parentElement.classList.contains("team-media"))) {
-          img.parentElement.style.height = newH + "px";
-          img.parentElement.style.maxHeight = "none";
+        var bdWrapper = acpGetActiveImageWrapper();
+        if (bdWrapper && bdWrapper.el) {
+          bdWrapper.el.style.aspectRatio = "";
+          bdWrapper.el.style.height = newH + "px";
+          bdWrapper.el.style.maxHeight = "none";
         }
         handle.innerHTML = acpResizeSvg + ' <span>Höhe: ' + newH + 'px</span>';
         acpPositionImageControls(img);
@@ -11630,8 +11699,10 @@ function acpApplyInlineEditToIframe(doc) {
         var rDragging = true;
         var sX = e.clientX;
         var sW = img.offsetWidth || 120;
-        if (img.style.aspectRatio || img.style.height === "auto") {
-          img.style.height = Math.round(img.offsetHeight || 200) + "px";
+        var rhWrapper = acpGetActiveImageWrapper();
+        var rhCurH = Math.round(img.offsetHeight || 200);
+        if (img.style.aspectRatio || img.style.height === "auto" || (rhWrapper && (rhWrapper.el.style.aspectRatio || rhWrapper.kind === "aspect"))) {
+          img.style.height = rhCurH + "px";
           img.style.aspectRatio = "";
         }
         var maxParentW = (img.parentElement && img.parentElement.clientWidth) ? Math.max(240, img.parentElement.clientWidth) : 960;
@@ -11639,6 +11710,7 @@ function acpApplyInlineEditToIframe(doc) {
         function onRMove(mv) {
           if (!rDragging) return;
           var newW = Math.max(48, Math.min(maxParentW, Math.round(sW + (mv.clientX - sX))));
+          syncWrapperOnWidthChange(rhWrapper, rhCurH);
           img.style.width = newW + "px";
           img.style.maxWidth = "100%";
           img.style.objectFit = (img.style.objectFit || "").toLowerCase() === "contain" ? "contain" : "cover";
@@ -11690,6 +11762,12 @@ function acpApplyInlineEditToIframe(doc) {
           img.style.maxWidth = "100%";
           img.style.height = newH + "px";
           img.style.maxHeight = "none";
+          var chWrapper = acpGetActiveImageWrapper();
+          if (chWrapper && chWrapper.el) {
+            chWrapper.el.style.aspectRatio = "";
+            chWrapper.el.style.height = newH + "px";
+            chWrapper.el.style.maxHeight = "none";
+          }
           img.style.objectFit = (img.style.objectFit || "").toLowerCase() === "contain" ? "contain" : "cover";
           handle.innerHTML = acpResizeSvg + ' <span>' + newW + ' × ' + newH + ' px</span>';
           acpUpdateImageToolbarActiveStates(tb, img);
