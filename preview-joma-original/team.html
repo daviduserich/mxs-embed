@@ -616,8 +616,33 @@
       object-fit: cover;
       object-position: top center;
       border-radius: var(--radius-md);
-  flex-shrink: 0;
-}
+      flex-shrink: 0;
+    }
+    .team-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: stretch;
+      gap: 24px;
+    }
+    .team-grid + .team-grid {
+      margin-top: 24px;
+    }
+    .team-grid--founders {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: calc((200% - 24px) / 3);
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .team-grid--founders .card {
+      height: 100%;
+    }
+    .team-grid .card {
+      height: auto;
+      flex: 0 0 calc((100% - 48px) / 3);
+      min-width: 0;
+    }
     .card-meta-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -994,6 +1019,12 @@
       .hero-grid, .split-grid, .bento-grid, .grid-2, .grid-3, .footer-grid {
         grid-template-columns: 1fr;
       }
+      .team-grid .card {
+        flex: 0 0 calc((100% - 24px) / 2);
+      }
+      .team-grid--founders {
+        max-width: 100%;
+      }
       .hero-gallery-stack {
         grid-template-rows: auto;
         grid-template-columns: 1fr;
@@ -1013,6 +1044,12 @@
       .section-dark, .section-light, .section-alt { padding: 48px 0; }
       .hero-section { padding: 36px 0 48px; }
       .form-grid-2, .wp-step-bar, .topic-grid { grid-template-columns: 1fr; }
+      .team-grid .card {
+        flex: 0 0 100%;
+      }
+      .team-grid--founders {
+        grid-template-columns: 1fr;
+      }
       .contact-panel { padding: 20px; }
       .partner-panel-dark, .partner-panel-light { padding: 22px; }
       body.has-sticky-bar .site-footer { padding-bottom: 104px; }
@@ -2606,7 +2643,7 @@ body { background-color: #ffffff !important; }
 
     <section class="section-light">
       <div class="wrap">
-        <div class="grid-2" style="margin-bottom:28px;">
+        <div class="team-grid team-grid--founders">
           <article class="card">
             <img src="images/portrait-jonathan-muggli.jpg" alt="Jonathan Muggli – Gründer &amp; Geschäftsführer" class="team-portrait" data-slot="team_1_img" width="450" height="450" fetchpriority="high" decoding="async">
             <div>
@@ -2633,8 +2670,8 @@ body { background-color: #ffffff !important; }
               <a href="https://www.linkedin.com/in/marco-keller-82209694/" target="_blank" rel="noopener noreferrer" class="direct-row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg><span>LinkedIn</span></a>
             </div>
           </article>
-          </div>
-        <div class="grid-3">
+        </div>
+        <div class="team-grid">
           <article class="card">
             <img src="images/portrait-tino-seiler.jpg" alt="Tino Seiler – Leiter Montage und Ausführung" class="team-portrait" data-slot="team_3_img" width="450" height="450" loading="lazy" decoding="async">
             <div>
