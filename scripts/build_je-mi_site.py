@@ -2106,7 +2106,7 @@ def render_advisor_section() -> str:
   <section data-section="projektberater" id="wegweiser" style="background-color:var(--bg-soft);border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker" data-slot="advisor_kicker">ORIENTIERUNG IN 15 SEKUNDEN · WAS IST IHR AKTUELLES ZIEL?</div>
+        <div class="section-kicker" data-slot="advisor_kicker">ORIENTIERUNG IN 15 SEKUNDEN · WAS IST DEIN AKTUELLES ZIEL?</div>
         <h2 class="section-title" data-slot="advisor_title">Wähle deinen Schwerpunkt für die passende Lösung</h2>
         <p class="section-desc" data-wp-desc="true" data-slot="advisor_desc">
           Ob überzeugender Webauftritt, regelmässige Social-Media-Sichtbarkeit ohne Zeitverlust oder messbare Kampagnen für Kunden und Mitarbeitende: Wähle deine Ausgangslage.
@@ -2887,7 +2887,7 @@ def render_home_body(is_v2: bool = False) -> str:
   <section data-section="kernangebote" id="leistungen-uebersicht" style="background-color:var(--bg-page);">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker" data-slot="pillars_kicker">UNSERE LEISTUNGEN · IHRE IDEEN, UNSERE LÖSUNGEN</div>
+        <div class="section-kicker" data-slot="pillars_kicker">UNSERE LEISTUNGEN · DEINE IDEEN, UNSERE LÖSUNGEN</div>
         <h2 class="section-title" data-slot="pillars_title">Von der ersten Idee bis zum messbaren digitalen Auftritt</h2>
         <p class="section-desc" data-wp-desc="true" data-slot="pillars_desc">
           Wir kennen die Herausforderungen von kleinen und mittelgrossen Unternehmen aus eigener Praxis und bündeln Gestaltung, Technik, Inhalte und Kampagnen aus einer Hand.
@@ -3157,7 +3157,7 @@ V1_LEISTUNGEN_BODY = f"""
   <section data-section="web-und-shop" id="web-und-shop" style="background-color:var(--bg-page);">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">WEBDESIGN &amp; E-COMMERCE · IHR DIGITALES FUNDAMENT</div>
+        <div class="section-kicker">WEBDESIGN &amp; E-COMMERCE · DEIN DIGITALES FUNDAMENT</div>
         <h2 class="section-title">Websites und Webshops, die Besucher in Kunden verwandeln</h2>
         <p class="section-desc" data-wp-desc="true">
           Ein schöner erster Eindruck allein reicht nicht. Entscheidend ist, dass Besucher sofort verstehen, wofür dein Unternehmen steht, und ohne Hürden anfragen oder bestellen können.

@@ -227,7 +227,7 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
   <section data-section="herausforderungen" style="background-color:var(--bg-page);">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">KENNEN SIE DAS?</div>
+        <div class="section-kicker">KENNST DU DAS?</div>
         <h2 class="section-title">Eine schöne Website allein reicht nicht.</h2>
         <p class="section-desc" data-wp-desc="true">
           Eine Website muss verständlich, benutzerfreundlich und klar auf deine Ziele ausgerichtet sein.
@@ -291,7 +291,7 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
   <section data-section="vorteile-vergleich" style="background-color:var(--bg-soft);border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">IHRE VORTEILE</div>
+        <div class="section-kicker">DEINE VORTEILE</div>
         <h2 class="section-title">Mehr als einfach eine neue Website.</h2>
         <p class="section-desc" data-wp-desc="true">
           Wir verbinden Gestaltung, Inhalte und Marketing zu einem stimmigen Gesamtauftritt.
@@ -454,7 +454,7 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
   <section data-section="vorteile-webshop" style="background-color:var(--bg-soft);border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">IHRE VORTEILE</div>
+        <div class="section-kicker">DEINE VORTEILE</div>
         <h2 class="section-title">Warum ein eigener Webshop?</h2>
         <p class="section-desc" data-wp-desc="true">
           Nutze die Möglichkeiten des digitalen Handels und erschliesse neue Verkaufskanäle für dein Unternehmen.
@@ -572,7 +572,7 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
     ("Referenzen", "Unsere Projekte", "Erfahre, wie wir Schweizer KMU bei Webauftritten und E-Commerce begleiten.", "referenzen.html"),
 ], SVG_ARROW, bg="var(--bg-page)")}
 {_render_cta_band(
-    "LASSEN SIE UNS GEMEINSAM STARTEN",
+    "LASS UNS GEMEINSAM STARTEN",
     "Bereit für deinen eigenen Webshop?",
     "Ob neuer Webshop oder die Weiterentwicklung deines bestehenden Onlineshops: Gemeinsam finden wir die passende Lösung für dein Unternehmen.",
     "kontakt.html?thema=webshop",
@@ -681,7 +681,7 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
   <section data-section="herausforderungen-social" style="background-color:var(--bg-soft);border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">KENNEN SIE DAS?</div>
+        <div class="section-kicker">KENNST DU DAS?</div>
         <h2 class="section-title">Social Media bleibt im Arbeitsalltag oft liegen.</h2>
       </div>
       <div class="grid-3" data-wp-grid="true" data-wp-cols="3">
@@ -937,7 +937,7 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
   <section data-section="herausforderungen-social-ads" style="background-color:var(--bg-page);">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">KENNEN SIE DAS?</div>
+        <div class="section-kicker">KENNST DU DAS?</div>
         <h2 class="section-title">Beitrag beworben. Budget ausgegeben. Keine Anfragen?</h2>
         <p class="section-desc" data-wp-desc="true">
           Reichweite allein reicht nicht. Entscheidend ist, ob deine Werbung die richtigen Menschen erreicht und sie zu einer Handlung bewegt.
@@ -1199,7 +1199,7 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
   <section data-section="herausforderungen-google-ads" style="background-color:var(--bg-soft);border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">KENNEN SIE DAS?</div>
+        <div class="section-kicker">KENNST DU DAS?</div>
         <h2 class="section-title">Werbebudget eingesetzt. Aber wo bleiben die Anfragen?</h2>
       </div>
       <div class="grid-3" data-wp-grid="true" data-wp-cols="3">
@@ -1235,7 +1235,7 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
       <div class="content-card" style="margin-top:24px;">
         <div class="grid-2" style="align-items:center;">
           <div>
-            <div class="section-kicker">DAS BEKOMMEN SIE</div>
+            <div class="section-kicker">DAS BEKOMMST DU</div>
             <h3 class="card-title-1" style="margin-top:6px;">Keine Werbung auf gut Glück.</h3>
             <p class="card-body-text">Wir verbinden deine Unternehmensziele mit einer durchdachten Kampagnenstruktur und einer nachvollziehbaren Auswertung.</p>
           </div>
