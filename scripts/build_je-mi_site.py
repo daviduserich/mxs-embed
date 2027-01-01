@@ -105,12 +105,15 @@ BEFORE_INVENTORY = {
 }
 
 (V1_DIR / "before.json").write_text(json.dumps(BEFORE_INVENTORY, indent=2, ensure_ascii=False), encoding="utf-8")
-(V2_DIR / "before.json").write_text(json.dumps(BEFORE_INVENTORY, indent=2, ensure_ascii=False), encoding="utf-8")
+import sys as _sys_v1
+if "--only-v1" not in _sys_v1.argv:
+    (V2_DIR / "before.json").write_text(json.dumps(BEFORE_INVENTORY, indent=2, ensure_ascii=False), encoding="utf-8")
 
-for target_dir, slug_val, pub_slug, is_v2 in [
-    (V1_DIR, "preview-je-mi", "je-mi-vollversion", False),
-    (V2_DIR, "preview-je-mi-v2", "je-mi-v2", True),
-]:
+for target_dir, slug_val, pub_slug, is_v2 in (
+    [(V1_DIR, "preview-je-mi", "je-mi-vollversion", False)]
+    if "--only-v1" in _sys_v1.argv
+    else [(V1_DIR, "preview-je-mi", "je-mi-vollversion", False), (V2_DIR, "preview-je-mi-v2", "je-mi-v2", True)]
+):
     (target_dir / "company.json").write_text(
         json.dumps(
             {
@@ -141,7 +144,11 @@ v1_config = {
     "cockpit_token": "je-mi2026",
     "template": "warm-humanist-editorial-v1",
     "partner_id": "jenny",
-    "pages": ["index.html", "leistungen.html", "referenzen.html", "ueber-uns.html", "kontakt.html"],
+    "pages": [
+        "index.html", "leistungen.html", "webdesign.html", "webshop.html",
+        "social-media.html", "social-ads.html", "google-ads.html", "chatgpt-business-hub.html",
+        "referenzen.html", "ueber-uns.html", "kontakt.html",
+    ],
 }
 (V1_DIR / "config.json").write_text(json.dumps(v1_config, indent=2, ensure_ascii=False), encoding="utf-8")
 (V1_DIR / "site.json").write_text(
@@ -151,8 +158,8 @@ v1_config = {
             "public_slug": "je-mi-vollversion",
             "token": "je-mi2026",
             "name": "Je&Mi thinking creation · Buchs AG (Vollversion)",
-            "Updated": "2026-12-21",
-            "PagesCount": 5,
+            "Updated": "2027-01-01",
+            "PagesCount": 11,
             "ReferencesCount": 16,
             "TeamCount": 6,
         },
@@ -173,24 +180,25 @@ v2_config.update(
         "pages": ["index.html", "kontakt.html"],
     }
 )
-(V2_DIR / "config.json").write_text(json.dumps(v2_config, indent=2, ensure_ascii=False), encoding="utf-8")
-(V2_DIR / "site.json").write_text(
-    json.dumps(
-        {
-            "slug": "preview-je-mi-v2",
-            "public_slug": "je-mi-v2",
-            "token": "je-mi2026",
-            "name": "Je&Mi thinking creation · Buchs AG (Zeigeversion)",
-            "Updated": "2026-12-21",
-            "PagesCount": 2,
-            "ReferencesCount": 16,
-            "TeamCount": 6,
-        },
-        indent=2,
-        ensure_ascii=False,
-    ),
-    encoding="utf-8",
-)
+if "--only-v1" not in _sys_v1.argv:
+    (V2_DIR / "config.json").write_text(json.dumps(v2_config, indent=2, ensure_ascii=False), encoding="utf-8")
+    (V2_DIR / "site.json").write_text(
+        json.dumps(
+            {
+                "slug": "preview-je-mi-v2",
+                "public_slug": "je-mi-v2",
+                "token": "je-mi2026",
+                "name": "Je&Mi thinking creation · Buchs AG (Zeigeversion)",
+                "Updated": "2026-12-21",
+                "PagesCount": 2,
+                "ReferencesCount": 16,
+                "TeamCount": 6,
+            },
+            indent=2,
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
 
 # === LUCIDE VECTOR SVGS (0 UNICODE EMOJIS, #UI-01 & S-11) ===
 SVG_CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
@@ -1050,7 +1058,13 @@ SHARED_CSS = """
       font-family: var(--font-sans);
       font-size: 0.88rem;
       font-weight: 700;
+      line-height: 1.3;
       color: var(--text-main);
+    }
+    @media (min-width: 769px) and (max-width: 1023px) {
+      .calc-opt-title {
+        min-height: 2.65em;
+      }
     }
     .calc-opt-sub {
       font-size: 0.79rem;
@@ -1586,6 +1600,211 @@ SHARED_CSS = """
       margin-top: 2px;
     }
 
+    /* Dropdown-Navigation (kompatibel mit Cockpit v4.4.28 & v4.5.1 Page-Visibility) */
+    .nav-item {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .nav-trigger {
+      gap: 5px;
+    }
+    .nav-chevron {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      transition: transform 0.18s ease;
+    }
+    .nav-item:hover .nav-chevron,
+    .nav-item:focus-within .nav-chevron,
+    .nav-item.is-open .nav-chevron {
+      transform: rotate(180deg);
+    }
+    .nav-mega {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      z-index: 950;
+      width: 328px;
+      padding-top: 10px;
+    }
+    .nav-item:hover .nav-mega,
+    .nav-item:focus-within .nav-mega,
+    .nav-item.is-open .nav-mega {
+      display: block;
+    }
+    .nav-mega-panel {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      border-top: 2px solid var(--primary);
+      border-radius: var(--radius-card);
+      box-shadow: 0 18px 40px rgba(30, 22, 46, 0.14);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      white-space: normal;
+    }
+    .nav-mega-link {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 10px 12px;
+      border-radius: var(--radius-badge);
+      text-decoration: none;
+      color: var(--text-main);
+      white-space: normal;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .nav-mega-link strong {
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+    .nav-mega-link span {
+      font-size: 0.77rem;
+      color: var(--text-body);
+      line-height: 1.35;
+    }
+    .nav-mega-link:hover,
+    .nav-mega-link.active {
+      background-color: var(--bg-soft);
+    }
+    .nav-mega-link:hover strong,
+    .nav-mega-link.active strong {
+      color: var(--primary-text);
+    }
+
+    /* Mobile Dropdown-Unterpunkte im Drawer */
+    .mobile-dropdown {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-left: 14px;
+      border-left: 2px solid var(--border-strong);
+      margin-left: 8px;
+    }
+    .mobile-dropdown a {
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 10px 12px;
+      min-height: 44px;
+      background-color: var(--bg-soft);
+    }
+
+    /* Unterseiten-Komponenten (Vergleichstabelle, Tags, Preiswert, CTA-Band) */
+    .card-body-text {
+      font-size: 0.90rem;
+      color: var(--text-body);
+      line-height: 1.6;
+    }
+    .card-section-title {
+      font-size: 1.48rem;
+      margin-top: 6px;
+      margin-bottom: 6px;
+    }
+    .caption-kicker {
+      font-family: var(--font-sans);
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary-text);
+    }
+    .caption-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .compare-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-sm);
+    }
+    .compare-table {
+      width: 100%;
+      min-width: 600px;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.90rem;
+    }
+    .compare-table th,
+    .compare-table td {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+      line-height: 1.5;
+    }
+    .compare-table th {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary-text);
+      background-color: var(--bg-soft);
+    }
+    .compare-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .compare-table td:last-child {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+    .feature-tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .feature-tag-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: var(--radius-badge);
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.80rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .price-card-val {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 600;
+      color: var(--primary-text);
+      margin: 6px 0 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .sub-cta-section {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FBF9FE 55%, #F3EDF9 100%);
+      background-color: var(--bg-soft);
+      border-top: 1px solid var(--border-subtle);
+    }
+    .sub-cta-title {
+      font-size: 1.62rem;
+      margin-top: 6px;
+    }
+    .sub-cta-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .card-link-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
     @media (max-width: 1023px) {
       .hero-grid,
       .split-2-1,
@@ -1625,7 +1844,8 @@ SHARED_CSS = """
       .hero-actions {
         flex-wrap: wrap;
       }
-      .hero-actions .btn-cta {
+      .hero-actions .btn-cta,
+      .sub-cta-actions .btn-cta {
         width: 100%;
       }
       .header-actions .btn-cta {
@@ -1687,11 +1907,25 @@ COMMON_UI_JS = """
       var m = document.getElementById('wpBlueprintModal');
       if (m) m.classList.remove('open');
     }
+    function wpCloseDesktopDropdowns() {
+      var openItems = document.querySelectorAll('.nav-item.is-open');
+      for (var i = 0; i < openItems.length; i++) {
+        openItems[i].classList.remove('is-open');
+        var tr = openItems[i].querySelector('.nav-trigger');
+        if (tr) tr.setAttribute('aria-expanded', 'false');
+      }
+    }
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.nav-item')) {
+        wpCloseDesktopDropdowns();
+      }
+    });
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
         wpCloseImpressumModal();
         wpCloseBlueprintModal();
         wpCloseMobileMenu();
+        wpCloseDesktopDropdowns();
       }
     });
 
@@ -1877,7 +2111,7 @@ def render_acp_bridge_sections(is_v2: bool = False) -> str:
     social_cta = (
         f'<button type="button" class="btn-cta btn-cta-outline btn-sm" style="width:100%;" onclick="wpOpenBlueprintModal(\'Social Media &amp; Authentic Content Pilot (ACP)\', \'Wie aus Smartphone-Fotos und Kurzvideos professionelle Beiträge und Reels entstehen (ACP ab CHF 269.—/Mt. oder persönlich betreut durch Je&amp;Mi)\', \'Jenny Ettle &amp; Team\')"><span>Praxisbeispiel ansehen</span>{SVG_ARROW}</button>'
         if is_v2
-        else f'<a href="leistungen.html#social-media-acp" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>ACP &amp; Betreuung entdecken</span>{SVG_ARROW}</a>'
+        else f'<a href="social-media.html" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>ACP &amp; Betreuung entdecken</span>{SVG_ARROW}</a>'
     )
     blog1_cta = (
         '<a href="downloads/jemi-chatgpt-business-hub-workbook.pdf" target="_blank" rel="noopener" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Workbook (7 S. PDF) laden</span>' + SVG_FILE + "</a>"
@@ -1885,7 +2119,7 @@ def render_acp_bridge_sections(is_v2: bool = False) -> str:
     blog_other_cta = (
         f'<button type="button" class="btn-cta btn-cta-outline btn-sm" style="width:100%;" onclick="wpOpenBlueprintModal(\'Marketing- &amp; KI-Praxiswissen\', \'Alle Leistungsdetails zu Google Ads, Social Ads, KPI-Dashboards und dem ChatGPT Business Hub\', \'Je&amp;Mi thinking creation\')"><span>Mehr erfahren</span>{SVG_ARROW}</button>'
         if is_v2
-        else f'<a href="leistungen.html#ads-und-ki" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Mehr erfahren</span>{SVG_ARROW}</a>'
+        else f'<a href="google-ads.html" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Mehr erfahren</span>{SVG_ARROW}</a>'
     )
     return f"""
   <!-- ACP BRUECKE 1: ECHTE SOCIAL-MEDIA- & MARKEN-EINBLICKE -->
@@ -2098,9 +2332,34 @@ def render_faqs_section() -> str:
 """
 
 
+LEISTUNGEN_SUBPAGES = [
+    ("webdesign", "webdesign.html", "Webdesign", "Moderne Websites &amp; Redesigns"),
+    ("webshop", "webshop.html", "Webshop", "E-Commerce mit TWINT, B2C &amp; B2B"),
+    ("social-media", "social-media.html", "Social Media", "Authentic Content Pilot (ACP) &amp; Betreuung"),
+    ("social-ads", "social-ads.html", "Social Ads", "Meta &amp; LinkedIn für Kunden &amp; Recruiting"),
+    ("google-ads", "google-ads.html", "Google Ads", "Suche, Shopping &amp; regionale Kampagnen"),
+    ("chatgpt-business-hub", "chatgpt-business-hub.html", "ChatGPT Business Hub", "Unternehmensprofil, Workbook &amp; Einrichtung"),
+]
+LEISTUNGEN_SLUGS = {s[0] for s in LEISTUNGEN_SUBPAGES} | {"leistungen"}
+
+
 def render_v1_shell(filename: str, page_title: str, meta_desc: str, active_nav: str, body_html: str) -> str:
     def act(key: str) -> str:
+        if key == "leistungen":
+            return "active" if active_nav in LEISTUNGEN_SLUGS else ""
         return "active" if active_nav == key else ""
+
+    def sub_act(key: str) -> str:
+        return "active" if active_nav == key else ""
+
+    mega_links_html = "\n".join(
+        f'              <a href="{href}" class="nav-mega-link {sub_act(slug)}"><strong>{title}</strong><span>{desc}</span></a>'
+        for slug, href, title, desc in LEISTUNGEN_SUBPAGES
+    )
+    mobile_sub_html = "\n".join(
+        f'      <a href="{href}" onclick="wpCloseMobileMenu()"><span>{title}</span>{SVG_ARROW}</a>'
+        for slug, href, title, desc in LEISTUNGEN_SUBPAGES
+    )
 
     return f"""<!DOCTYPE html>
 <html lang="de-CH">
@@ -2139,7 +2398,7 @@ def render_v1_shell(filename: str, page_title: str, meta_desc: str, active_nav: 
   <header class="site-header" data-section="header">
     <div class="container header-inner">
       <a href="index.html" class="brand-link" aria-label="Je&Mi thinking creation Startseite">
-        <img src="images/logo-jemi.png" alt="Logo Je&Mi thinking creation" class="brand-logo-mark" width="44" height="44" data-slot="brand_logo">
+        <img src="images/logo-jemi.png" alt="Je&Mi thinking creation · Markenlogo" class="brand-logo-mark" width="44" height="44" data-slot="brand_logo">
         <div class="brand-text">
           <span class="brand-name" data-slot="brand_name">Je&amp;Mi</span>
           <span class="brand-sub" data-slot="brand_sub">thinking creation</span>
@@ -2148,7 +2407,17 @@ def render_v1_shell(filename: str, page_title: str, meta_desc: str, active_nav: 
 
       <nav class="main-nav" aria-label="Hauptnavigation">
         <a href="index.html" class="nav-link {act('startseite')}" data-nav-href="index.html">Startseite</a>
-        <a href="leistungen.html" class="nav-link {act('leistungen')}" data-nav-href="leistungen.html">Leistungen</a>
+        <div class="nav-item has-dropdown" data-mega-item="leistungen">
+          <a href="leistungen.html" class="nav-link nav-trigger {act('leistungen')}" data-nav-href="leistungen.html" aria-haspopup="true" aria-expanded="false" aria-controls="megaLeistungen">
+            <span>Leistungen</span>
+            <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </a>
+          <div class="nav-mega" id="megaLeistungen" role="region" aria-label="Unterseiten Leistungen">
+            <div class="nav-mega-panel">
+{mega_links_html}
+            </div>
+          </div>
+        </div>
         <a href="referenzen.html" class="nav-link {act('referenzen')}" data-nav-href="referenzen.html">Projekte</a>
         <a href="ueber-uns.html" class="nav-link {act('ueber-uns')}" data-nav-href="ueber-uns.html">Über uns</a>
         <a href="kontakt.html" class="nav-link {act('kontakt')}" data-nav-href="kontakt.html">Kontakt</a>
@@ -2168,7 +2437,10 @@ def render_v1_shell(filename: str, page_title: str, meta_desc: str, active_nav: 
 
   <div class="mobile-drawer" id="mobileDrawer">
     <a href="index.html" onclick="wpCloseMobileMenu()"><span>Startseite</span>{SVG_ARROW}</a>
-    <a href="leistungen.html" onclick="wpCloseMobileMenu()"><span>Leistungen, ACP &amp; KI</span>{SVG_ARROW}</a>
+    <a href="leistungen.html" onclick="wpCloseMobileMenu()"><span>Leistungen (Übersicht)</span>{SVG_ARROW}</a>
+    <div class="mobile-dropdown" aria-label="Leistungen Unterseiten">
+{mobile_sub_html}
+    </div>
     <a href="referenzen.html" onclick="wpCloseMobileMenu()"><span>Projekte &amp; Kundenstimmen</span>{SVG_ARROW}</a>
     <a href="ueber-uns.html" onclick="wpCloseMobileMenu()"><span>Über uns &amp; Team</span>{SVG_ARROW}</a>
     <a href="kontakt.html" onclick="wpCloseMobileMenu()"><span>Kontakt &amp; Erstgespräch</span>{SVG_ARROW}</a>
@@ -2184,7 +2456,7 @@ def render_v1_shell(filename: str, page_title: str, meta_desc: str, active_nav: 
       <div class="footer-grid">
         <div>
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-            <img src="images/logo-jemi.png" alt="Logo Je&Mi thinking creation" width="44" height="44" class="brand-logo-mark" loading="lazy" decoding="async">
+            <img src="images/logo-jemi.png" alt="Je&Mi thinking creation · Markenlogo" width="44" height="44" class="brand-logo-mark" loading="lazy" decoding="async">
             <div>
               <div style="font-family:var(--font-display);font-weight:600;font-size:1.02rem;color:var(--text-main);">Je&amp;Mi thinking creation</div>
               <div style="font-size:0.73rem;font-weight:700;color:var(--primary-text);text-transform:uppercase;letter-spacing:0.04em;">Marketing mit Persönlichkeit</div>
@@ -2202,11 +2474,12 @@ def render_v1_shell(filename: str, page_title: str, meta_desc: str, active_nav: 
         <div>
           <div class="footer-title">Leistungen</div>
           <ul class="footer-list">
-            <li><a href="leistungen.html#web-und-shop">Webdesign &amp; Redesign</a></li>
-            <li><a href="leistungen.html#web-und-shop">Webshop &amp; E-Commerce</a></li>
-            <li><a href="leistungen.html#social-media-acp">Social Media &amp; ACP</a></li>
-            <li><a href="leistungen.html#ads-und-ki">Google Ads &amp; Social Ads</a></li>
-            <li><a href="leistungen.html#chatgpt-hub">ChatGPT Business Hub &amp; Dashboards</a></li>
+            <li><a href="webdesign.html">Webdesign &amp; Redesign</a></li>
+            <li><a href="webshop.html">Webshop &amp; E-Commerce</a></li>
+            <li><a href="social-media.html">Social Media &amp; ACP</a></li>
+            <li><a href="social-ads.html">Social Ads &amp; Recruiting</a></li>
+            <li><a href="google-ads.html">Google Ads &amp; Shopping</a></li>
+            <li><a href="chatgpt-business-hub.html">ChatGPT Business Hub</a></li>
           </ul>
         </div>
 
@@ -2291,7 +2564,7 @@ def render_v2_shell(filename: str, page_title: str, meta_desc: str, active_nav: 
   <header class="site-header" data-section="header">
     <div class="container header-inner">
       <a href="index.html" class="brand-link" aria-label="Je&Mi thinking creation Startseite">
-        <img src="images/logo-jemi.png" alt="Logo Je&Mi thinking creation" class="brand-logo-mark" width="44" height="44" data-slot="brand_logo">
+        <img src="images/logo-jemi.png" alt="Je&Mi thinking creation · Markenlogo" class="brand-logo-mark" width="44" height="44" data-slot="brand_logo">
         <div class="brand-text">
           <span class="brand-name" data-slot="brand_name">Je&amp;Mi</span>
           <span class="brand-sub" data-slot="brand_sub">thinking creation</span>
@@ -2357,7 +2630,7 @@ def render_v2_shell(filename: str, page_title: str, meta_desc: str, active_nav: 
       <div class="footer-grid">
         <div>
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-            <img src="images/logo-jemi.png" alt="Logo Je&Mi thinking creation" width="44" height="44" class="brand-logo-mark" loading="lazy" decoding="async">
+            <img src="images/logo-jemi.png" alt="Je&Mi thinking creation · Markenlogo" width="44" height="44" class="brand-logo-mark" loading="lazy" decoding="async">
             <div>
               <div style="font-family:var(--font-display);font-weight:600;font-size:1.02rem;color:var(--text-main);">Je&amp;Mi thinking creation</div>
               <div style="font-size:0.73rem;font-weight:700;color:var(--primary-text);text-transform:uppercase;letter-spacing:0.04em;">Marketing mit Persönlichkeit</div>
@@ -2421,7 +2694,7 @@ def render_home_body(is_v2: bool = False) -> str:
     def service_cta(label: str, anchor: str, bp_title: str, bp_desc: str) -> str:
         if is_v2:
             return f'<button type="button" class="btn-cta btn-cta-outline btn-sm" style="width:100%;" onclick="wpOpenBlueprintModal(\'{bp_title}\', \'{bp_desc}\', \'Jenny Ettle &amp; Team\')"><span>{label}</span>{SVG_ARROW}</button>'
-        return f'<a href="leistungen.html#{anchor}" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>{label}</span>{SVG_ARROW}</a>'
+        return f'<a href="{anchor}" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>{label}</span>{SVG_ARROW}</a>'
 
     proj_cta = (
         f'<button type="button" class="btn-cta btn-cta-outline btn-sm" onclick="wpOpenBlueprintModal(\'Unsere Projekte &amp; 16 Schweizer Kunden\', \'SunCraft, Logo Parts, WD Oensingen, 16 Kundenlogos &amp; alle 9 Google-Rezensionen\', \'Je&amp;Mi thinking creation\')"><span>Alle Projekte ansehen</span>{SVG_ARROW}</button>'
@@ -2584,7 +2857,7 @@ def render_home_body(is_v2: bool = False) -> str:
               <div class="check-item">{SVG_CHECK}<span>Optimiert für Smartphone, Tablet &amp; Google</span></div>
             </div>
           </div>
-          {service_cta("Mehr zu Webdesign", "web-und-shop", "Webdesign &amp; Redesign", "Konzept, Texte, Design, mobile Optimierung, SEO-Grundlagen und persönliche Betreuung nach dem Livegang")}
+          {service_cta("Mehr zu Webdesign", "webdesign.html", "Webdesign &amp; Redesign", "Konzept, Texte, Design, mobile Optimierung, SEO-Grundlagen und persönliche Betreuung nach dem Livegang")}
         </div>
 
         <div class="content-card card-accent-top" data-wp-item="true">
@@ -2602,7 +2875,7 @@ def render_home_body(is_v2: bool = False) -> str:
               <div class="check-item">{SVG_CHECK}<span>Produkte &amp; Lager einfach selbst verwalten</span></div>
             </div>
           </div>
-          {service_cta("Mehr zu Webshops", "web-und-shop", "Webshop &amp; E-Commerce", "Individuelle B2C- und B2B-Onlineshops mit TWINT, Bestellautomatisierung, Schnittstellen und mobiler Verkaufsoptimierung")}
+          {service_cta("Mehr zu Webshops", "webshop.html", "Webshop &amp; E-Commerce", "Individuelle B2C- und B2B-Onlineshops mit TWINT, Bestellautomatisierung, Schnittstellen und mobiler Verkaufsoptimierung")}
         </div>
 
         <div class="content-card card-accent-top" data-wp-item="true">
@@ -2620,7 +2893,7 @@ def render_home_body(is_v2: bool = False) -> str:
               <div class="check-item">{SVG_CHECK}<span>Oder persönlich betreut durch Je&amp;Mi</span></div>
             </div>
           </div>
-          {service_cta("Mehr zu Social Media", "social-media-acp", "Social Media &amp; Authentic Content Pilot", "Fotos, Videos und Sprachnotizen in fertige Reels und Beiträge verwandeln – selbstständig oder mit Je&amp;Mi-Redaktion")}
+          {service_cta("Mehr zu Social Media", "social-media.html", "Social Media &amp; Authentic Content Pilot", "Fotos, Videos und Sprachnotizen in fertige Reels und Beiträge verwandeln – selbstständig oder mit Je&amp;Mi-Redaktion")}
         </div>
 
         <div class="content-card card-accent-top" data-wp-item="true">
@@ -2638,7 +2911,7 @@ def render_home_body(is_v2: bool = False) -> str:
               <div class="check-item">{SVG_CHECK}<span>Klare Anfrage-Messung statt Klick-Zufall</span></div>
             </div>
           </div>
-          {service_cta("Mehr zu Google Ads", "ads-und-ki", "Google Ads &amp; Suchmaschinenoptimierung", "Durchdachte Kampagnenstruktur, Zielseiten-Prüfung und transparente Berichte auf Basis konkreter Anfragen")}
+          {service_cta("Mehr zu Google Ads", "google-ads.html", "Google Ads &amp; Suchmaschinenoptimierung", "Durchdachte Kampagnenstruktur, Zielseiten-Prüfung und transparente Berichte auf Basis konkreter Anfragen")}
         </div>
 
         <div class="content-card card-accent-top" data-wp-item="true">
@@ -2656,7 +2929,7 @@ def render_home_body(is_v2: bool = False) -> str:
               <div class="check-item">{SVG_CHECK}<span>Einfache Smartphone-Anfrage &amp; Bewerbung</span></div>
             </div>
           </div>
-          {service_cta("Mehr zu Social Ads", "ads-und-ki", "Social Media Ads für Kunden &amp; Mitarbeitende", "Zielgruppendefinition, Anzeigenvideos, Smartphone-Formulare und laufende Optimierung auf Meta &amp; LinkedIn")}
+          {service_cta("Mehr zu Social Ads", "social-ads.html", "Social Media Ads für Kunden &amp; Mitarbeitende", "Zielgruppendefinition, Anzeigenvideos, Smartphone-Formulare und laufende Optimierung auf Meta &amp; LinkedIn")}
         </div>
 
         <div class="content-card card-accent-top" data-wp-item="true">
@@ -2674,7 +2947,7 @@ def render_home_body(is_v2: bool = False) -> str:
               <div class="check-item">{SVG_CHECK}<span>Individuelle KPI-Dashboards &amp; Strategie</span></div>
             </div>
           </div>
-          {service_cta("Mehr zu KI & Dashboards", "chatgpt-hub", "ChatGPT Business Hub &amp; KPI-Dashboards", "Unternehmensprofil in ChatGPT verifizieren sowie automatisierte Kennzahlen-Dashboards für fundierte Entscheide")}
+          {service_cta("Mehr zu KI & Dashboards", "chatgpt-business-hub.html", "ChatGPT Business Hub &amp; KPI-Dashboards", "Unternehmensprofil in ChatGPT verifizieren sowie automatisierte Kennzahlen-Dashboards für fundierte Entscheide")}
         </div>
       </div>
     </div>
@@ -2856,7 +3129,10 @@ V1_LEISTUNGEN_BODY = f"""
               <div class="check-item">{SVG_CHECK}<span><strong>Betreuung nach Livegang:</strong> Wartung, Auswertung und laufende Weiterentwicklung</span></div>
             </div>
           </div>
-          <a href="kontakt.html?thema=webdesign" class="btn-cta btn-cta-primary btn-sm" style="width:100%;"><span>Website oder Redesign besprechen</span>{SVG_ARROW}</a>
+          <div class="card-link-row">
+            <a href="webdesign.html" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Details zu Webdesign ansehen</span>{SVG_ARROW}</a>
+            <a href="kontakt.html?thema=webdesign" class="btn-cta btn-cta-primary btn-sm" style="width:100%;"><span>Website oder Redesign besprechen</span>{SVG_ARROW}</a>
+          </div>
         </div>
 
         <div class="content-card card-accent-top" data-wp-item="true">
@@ -2876,7 +3152,10 @@ V1_LEISTUNGEN_BODY = f"""
               <div class="check-item">{SVG_CHECK}<span><strong>Verkaufsfokus:</strong> Schnelle Ladezeit und unkomplizierter mobiler Bestellablauf</span></div>
             </div>
           </div>
-          <a href="kontakt.html?thema=webshop" class="btn-cta btn-cta-primary btn-sm" style="width:100%;"><span>Webshop-Offerte anfragen</span>{SVG_ARROW}</a>
+          <div class="card-link-row">
+            <a href="webshop.html" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Details zu Webshop ansehen</span>{SVG_ARROW}</a>
+            <a href="kontakt.html?thema=webshop" class="btn-cta btn-cta-primary btn-sm" style="width:100%;"><span>Webshop-Offerte anfragen</span>{SVG_ARROW}</a>
+          </div>
         </div>
       </div>
     </div>
@@ -2911,7 +3190,10 @@ V1_LEISTUNGEN_BODY = f"""
               <div class="check-item">{SVG_CHECK}<span>Redaktionskalender &amp; Veröffentlichung erst nach Ihrer Freigabe</span></div>
             </div>
           </div>
-          <a href="kontakt.html?thema=social-media" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>ACP-Einführung anfragen</span>{SVG_ARROW}</a>
+          <div class="card-link-row">
+            <a href="social-media.html" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Details zu Social Media &amp; ACP</span>{SVG_ARROW}</a>
+            <a href="kontakt.html?thema=social-media" class="btn-cta btn-cta-primary btn-sm" style="width:100%;"><span>ACP-Einführung anfragen</span>{SVG_ARROW}</a>
+          </div>
         </div>
 
         <div class="content-card card-accent-top" data-wp-item="true">
@@ -2931,7 +3213,10 @@ V1_LEISTUNGEN_BODY = f"""
               <div class="check-item">{SVG_CHECK}<span>Koordination der Veröffentlichungen &amp; laufende Marketingberatung</span></div>
             </div>
           </div>
-          <a href="kontakt.html?thema=social-media" class="btn-cta btn-cta-primary btn-sm" style="width:100%;"><span>Individuelle Betreuungs-Offerte</span>{SVG_ARROW}</a>
+          <div class="card-link-row">
+            <a href="social-media.html" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Details zu Social Media &amp; ACP</span>{SVG_ARROW}</a>
+            <a href="kontakt.html?thema=social-media" class="btn-cta btn-cta-primary btn-sm" style="width:100%;"><span>Individuelle Betreuungs-Offerte</span>{SVG_ARROW}</a>
+          </div>
         </div>
       </div>
     </div>
@@ -2960,7 +3245,7 @@ V1_LEISTUNGEN_BODY = f"""
               Google Suchanzeigen, Google Shopping für Onlineshops und Performance Max – kombiniert mit Suchbegriff-Analyse, Zielseiten-Optimierung und sauberer Anfrage-Messung.
             </p>
           </div>
-          <div style="font-size:0.81rem;font-weight:700;color:var(--primary-text);">4 Schritte: Analyse · Einrichtung · Optimierung · Bericht</div>
+          <a href="google-ads.html" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Details zu Google Ads</span>{SVG_ARROW}</a>
         </div>
 
         <div class="content-card card-accent-top" data-wp-item="true">
@@ -2974,7 +3259,7 @@ V1_LEISTUNGEN_BODY = f"""
               Aufmerksamkeitsstarke Bild-, Karussell- und Kurzvideo-Anzeigen (auf Wunsch mit Untertiteln) auf Instagram, Facebook und LinkedIn mit klarem Weg zur Anfrage.
             </p>
           </div>
-          <div style="font-size:0.81rem;font-weight:700;color:var(--primary-text);">Volle Transparenz: Ihr Werbekonto bleibt in Ihrer Hand</div>
+          <a href="social-ads.html" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Details zu Social Ads</span>{SVG_ARROW}</a>
         </div>
 
         <div class="content-card card-accent-top" data-wp-item="true">
@@ -2988,7 +3273,7 @@ V1_LEISTUNGEN_BODY = f"""
               80 Prozent passender Fachkräfte suchen nicht aktiv auf Jobportalen, sind aber offen für einen Wechsel. Wir zeigen Ihren Arbeitsalltag mit einfacher Smartphone-Bewerbung.
             </p>
           </div>
-          <div style="font-size:0.81rem;font-weight:700;color:var(--primary-text);">Direkte Bewerbungen ohne komplizierte Hürden</div>
+          <a href="social-ads.html#ziele-social-ads" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Details zu Recruiting-Ads</span>{SVG_ARROW}</a>
         </div>
       </div>
     </div>
@@ -3011,6 +3296,7 @@ V1_LEISTUNGEN_BODY = f"""
         </div>
         <div style="display:flex;gap:12px;flex-wrap:wrap;">
           <a href="downloads/jemi-chatgpt-business-hub-workbook.pdf" target="_blank" rel="noopener" class="btn-cta btn-cta-outline btn-sm"><span>Workbook herunterladen (PDF)</span>{SVG_FILE}</a>
+          <a href="chatgpt-business-hub.html" class="btn-cta btn-cta-outline btn-sm"><span>Alle Details ansehen</span>{SVG_ARROW}</a>
           <a href="kontakt.html?thema=chatgpt" class="btn-cta btn-cta-primary btn-sm"><span>Gemeinsam einrichten (CHF 130.—)</span>{SVG_ARROW}</a>
         </div>
       </div>
@@ -3858,6 +4144,8 @@ def render_contact_body(client_slug: str, source_page: str) -> str:
           'webdesign': 'Webdesign & Redesign',
           'webshop': 'Webshop & E-Commerce',
           'social-media': 'Social Media & ACP',
+          'google-ads': 'Google Ads, Social Ads & KI-Hub',
+          'social-ads': 'Google Ads, Social Ads & KI-Hub',
           'kampagnen': 'Google Ads, Social Ads & KI-Hub',
           'chatgpt': 'Google Ads, Social Ads & KI-Hub'
         }};
@@ -3897,6 +4185,28 @@ def render_404_body() -> str:
 
 
 # === 1. VOLLVERSION (preview-je-mi/) ===
+import sys as _sys_jemi
+from pathlib import Path as _P_jemi
+_sys_jemi.path.insert(0, str(_P_jemi(__file__).resolve().parent))
+from jemi_subpages_content import build_jemi_subpages
+
+subpages_6 = build_jemi_subpages({
+    "SVG_CHECK": SVG_CHECK,
+    "SVG_ARROW": SVG_ARROW,
+    "SVG_CALENDAR": SVG_CALENDAR,
+    "SVG_LAYOUT": SVG_LAYOUT,
+    "SVG_SHOP": SVG_SHOP,
+    "SVG_SHARE": SVG_SHARE,
+    "SVG_TARGET": SVG_TARGET,
+    "SVG_USERS": SVG_USERS,
+    "SVG_CHART": SVG_CHART,
+    "SVG_SPARK": SVG_SPARK,
+    "SVG_SHIELD": SVG_SHIELD,
+    "SVG_FILE": SVG_FILE,
+    "SVG_CHEVRON": SVG_CHEVRON,
+    "BOOKING_URL": BOOKING_URL,
+})
+
 v1_pages = [
     (
         "index.html",
@@ -3942,8 +4252,15 @@ v1_pages = [
     ),
 ]
 
+# 6 Leistungs-Unterseiten direkt vor 404.html einfuegen
+v1_pages = v1_pages[:-1] + subpages_6 + v1_pages[-1:]
+
 for fname, title, desc, nav, body in v1_pages:
     (V1_DIR / fname).write_text(render_v1_shell(fname, title, desc, nav, body), encoding="utf-8")
+
+if "--only-v1" in _sys_jemi.argv:
+    print(f"SUCCESS (--only-v1): Built {len(v1_pages)} pages in {V1_DIR.name}.")
+    raise SystemExit(0)
 
 # === 2. ZEIGEVERSION (preview-je-mi-v2/) ===
 v2_pages = [

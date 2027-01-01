@@ -867,7 +867,13 @@
       font-family: var(--font-sans);
       font-size: 0.88rem;
       font-weight: 700;
+      line-height: 1.3;
       color: var(--text-main);
+    }
+    @media (min-width: 769px) and (max-width: 1023px) {
+      .calc-opt-title {
+        min-height: 2.65em;
+      }
     }
     .calc-opt-sub {
       font-size: 0.79rem;
@@ -1403,6 +1409,211 @@
       margin-top: 2px;
     }
 
+    /* Dropdown-Navigation (kompatibel mit Cockpit v4.4.28 & v4.5.1 Page-Visibility) */
+    .nav-item {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .nav-trigger {
+      gap: 5px;
+    }
+    .nav-chevron {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      transition: transform 0.18s ease;
+    }
+    .nav-item:hover .nav-chevron,
+    .nav-item:focus-within .nav-chevron,
+    .nav-item.is-open .nav-chevron {
+      transform: rotate(180deg);
+    }
+    .nav-mega {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      z-index: 950;
+      width: 328px;
+      padding-top: 10px;
+    }
+    .nav-item:hover .nav-mega,
+    .nav-item:focus-within .nav-mega,
+    .nav-item.is-open .nav-mega {
+      display: block;
+    }
+    .nav-mega-panel {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      border-top: 2px solid var(--primary);
+      border-radius: var(--radius-card);
+      box-shadow: 0 18px 40px rgba(30, 22, 46, 0.14);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      white-space: normal;
+    }
+    .nav-mega-link {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 10px 12px;
+      border-radius: var(--radius-badge);
+      text-decoration: none;
+      color: var(--text-main);
+      white-space: normal;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .nav-mega-link strong {
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+    .nav-mega-link span {
+      font-size: 0.77rem;
+      color: var(--text-body);
+      line-height: 1.35;
+    }
+    .nav-mega-link:hover,
+    .nav-mega-link.active {
+      background-color: var(--bg-soft);
+    }
+    .nav-mega-link:hover strong,
+    .nav-mega-link.active strong {
+      color: var(--primary-text);
+    }
+
+    /* Mobile Dropdown-Unterpunkte im Drawer */
+    .mobile-dropdown {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-left: 14px;
+      border-left: 2px solid var(--border-strong);
+      margin-left: 8px;
+    }
+    .mobile-dropdown a {
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 10px 12px;
+      min-height: 44px;
+      background-color: var(--bg-soft);
+    }
+
+    /* Unterseiten-Komponenten (Vergleichstabelle, Tags, Preiswert, CTA-Band) */
+    .card-body-text {
+      font-size: 0.90rem;
+      color: var(--text-body);
+      line-height: 1.6;
+    }
+    .card-section-title {
+      font-size: 1.48rem;
+      margin-top: 6px;
+      margin-bottom: 6px;
+    }
+    .caption-kicker {
+      font-family: var(--font-sans);
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary-text);
+    }
+    .caption-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .compare-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-sm);
+    }
+    .compare-table {
+      width: 100%;
+      min-width: 600px;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.90rem;
+    }
+    .compare-table th,
+    .compare-table td {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+      line-height: 1.5;
+    }
+    .compare-table th {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary-text);
+      background-color: var(--bg-soft);
+    }
+    .compare-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .compare-table td:last-child {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+    .feature-tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .feature-tag-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: var(--radius-badge);
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.80rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .price-card-val {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 600;
+      color: var(--primary-text);
+      margin: 6px 0 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .sub-cta-section {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FBF9FE 55%, #F3EDF9 100%);
+      background-color: var(--bg-soft);
+      border-top: 1px solid var(--border-subtle);
+    }
+    .sub-cta-title {
+      font-size: 1.62rem;
+      margin-top: 6px;
+    }
+    .sub-cta-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .card-link-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
     @media (max-width: 1023px) {
       .hero-grid,
       .split-2-1,
@@ -1442,7 +1653,8 @@
       .hero-actions {
         flex-wrap: wrap;
       }
-      .hero-actions .btn-cta {
+      .hero-actions .btn-cta,
+      .sub-cta-actions .btn-cta {
         width: 100%;
       }
       .header-actions .btn-cta {
@@ -2326,7 +2538,7 @@
       "name": "Je&Mi thinking creation · Marketing, Webdesign, Social Media & KI · Buchs AG",
       "description": "Je&Mi thinking creation (Jenny Ettle & Team, 5033 Buchs AG): Persönliches Marketing, Webdesign, Webshops, Social Media mit ACP, Google/Social Ads und ChatGPT Business Hub.",
       "inLanguage": "de-CH",
-      "dateModified": "2026-12-21T22:11:19+00:00",
+      "dateModified": "2027-01-01T21:26:14+00:00",
       "isPartOf": {
         "@id": "https://vorschau.fastsite.ch/je-mi-vollversion/#website"
       },
@@ -2430,7 +2642,7 @@
   <header class="site-header" data-section="header">
     <div class="container header-inner">
       <a href="index.html" class="brand-link" aria-label="Je&Mi thinking creation Startseite">
-        <img src="images/logo-jemi.png" alt="Offizieller Vereins-Sponsor und Partner von Je&amp;Mi thinking creation (Buchs): Je&amp;Mi thinking creation" class="brand-logo-mark" width="44" height="44" data-slot="brand_logo" decoding="async">
+        <img src="images/logo-jemi.png" alt="Je&Mi thinking creation · Markenlogo" class="brand-logo-mark" width="44" height="44" data-slot="brand_logo" decoding="async">
         <div class="brand-text">
           <span class="brand-name" data-slot="brand_name">Je&amp;Mi</span>
           <span class="brand-sub" data-slot="brand_sub">thinking creation</span>
@@ -2439,7 +2651,22 @@
 
       <nav class="main-nav" aria-label="Hauptnavigation">
         <a href="index.html" class="nav-link active" data-nav-href="index.html">Startseite</a>
-        <a href="leistungen.html" class="nav-link " data-nav-href="leistungen.html">Leistungen</a>
+        <div class="nav-item has-dropdown" data-mega-item="leistungen">
+          <a href="leistungen.html" class="nav-link nav-trigger " data-nav-href="leistungen.html" aria-haspopup="true" aria-expanded="false" aria-controls="megaLeistungen">
+            <span>Leistungen</span>
+            <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </a>
+          <div class="nav-mega" id="megaLeistungen" role="region" aria-label="Unterseiten Leistungen">
+            <div class="nav-mega-panel">
+              <a href="webdesign.html" class="nav-mega-link "><strong>Webdesign</strong><span>Moderne Websites &amp; Redesigns</span></a>
+              <a href="webshop.html" class="nav-mega-link "><strong>Webshop</strong><span>E-Commerce mit TWINT, B2C &amp; B2B</span></a>
+              <a href="social-media.html" class="nav-mega-link "><strong>Social Media</strong><span>Authentic Content Pilot (ACP) &amp; Betreuung</span></a>
+              <a href="social-ads.html" class="nav-mega-link "><strong>Social Ads</strong><span>Meta &amp; LinkedIn für Kunden &amp; Recruiting</span></a>
+              <a href="google-ads.html" class="nav-mega-link "><strong>Google Ads</strong><span>Suche, Shopping &amp; regionale Kampagnen</span></a>
+              <a href="chatgpt-business-hub.html" class="nav-mega-link "><strong>ChatGPT Business Hub</strong><span>Unternehmensprofil, Workbook &amp; Einrichtung</span></a>
+            </div>
+          </div>
+        </div>
         <a href="referenzen.html" class="nav-link " data-nav-href="referenzen.html">Projekte</a>
         <a href="ueber-uns.html" class="nav-link " data-nav-href="ueber-uns.html">Über uns</a>
         <a href="kontakt.html" class="nav-link " data-nav-href="kontakt.html">Kontakt</a>
@@ -2459,7 +2686,15 @@
 
   <div class="mobile-drawer" id="mobileDrawer">
     <a href="index.html" onclick="wpCloseMobileMenu()"><span>Startseite</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-    <a href="leistungen.html" onclick="wpCloseMobileMenu()"><span>Leistungen, ACP &amp; KI</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+    <a href="leistungen.html" onclick="wpCloseMobileMenu()"><span>Leistungen (Übersicht)</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+    <div class="mobile-dropdown" aria-label="Leistungen Unterseiten">
+      <a href="webdesign.html" onclick="wpCloseMobileMenu()"><span>Webdesign</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+      <a href="webshop.html" onclick="wpCloseMobileMenu()"><span>Webshop</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+      <a href="social-media.html" onclick="wpCloseMobileMenu()"><span>Social Media</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+      <a href="social-ads.html" onclick="wpCloseMobileMenu()"><span>Social Ads</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+      <a href="google-ads.html" onclick="wpCloseMobileMenu()"><span>Google Ads</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+      <a href="chatgpt-business-hub.html" onclick="wpCloseMobileMenu()"><span>ChatGPT Business Hub</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+    </div>
     <a href="referenzen.html" onclick="wpCloseMobileMenu()"><span>Projekte &amp; Kundenstimmen</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
     <a href="ueber-uns.html" onclick="wpCloseMobileMenu()"><span>Über uns &amp; Team</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
     <a href="kontakt.html" onclick="wpCloseMobileMenu()"><span>Kontakt &amp; Erstgespräch</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
@@ -2551,7 +2786,7 @@
               <div class="check-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Optimiert für Smartphone, Tablet &amp; Google</span></div>
             </div>
           </div>
-          <a href="leistungen.html#web-und-shop" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Mehr zu Webdesign</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+          <a href="webdesign.html" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Mehr zu Webdesign</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
         </div>
 
         <div class="content-card card-accent-top" data-wp-item="true">
@@ -2569,7 +2804,7 @@
               <div class="check-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Produkte &amp; Lager einfach selbst verwalten</span></div>
             </div>
           </div>
-          <a href="leistungen.html#web-und-shop" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Mehr zu Webshops</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+          <a href="webshop.html" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Mehr zu Webshops</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
         </div>
 
         <div class="content-card card-accent-top" data-wp-item="true">
@@ -2587,7 +2822,7 @@
               <div class="check-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Oder persönlich betreut durch Je&amp;Mi</span></div>
             </div>
           </div>
-          <a href="leistungen.html#social-media-acp" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Mehr zu Social Media</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+          <a href="social-media.html" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Mehr zu Social Media</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
         </div>
 
         <div class="content-card card-accent-top" data-wp-item="true">
@@ -2605,7 +2840,7 @@
               <div class="check-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Klare Anfrage-Messung statt Klick-Zufall</span></div>
             </div>
           </div>
-          <a href="leistungen.html#ads-und-ki" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Mehr zu Google Ads</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+          <a href="google-ads.html" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Mehr zu Google Ads</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
         </div>
 
         <div class="content-card card-accent-top" data-wp-item="true">
@@ -2623,7 +2858,7 @@
               <div class="check-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Einfache Smartphone-Anfrage &amp; Bewerbung</span></div>
             </div>
           </div>
-          <a href="leistungen.html#ads-und-ki" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Mehr zu Social Ads</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+          <a href="social-ads.html" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Mehr zu Social Ads</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
         </div>
 
         <div class="content-card card-accent-top" data-wp-item="true">
@@ -2641,7 +2876,7 @@
               <div class="check-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Individuelle KPI-Dashboards &amp; Strategie</span></div>
             </div>
           </div>
-          <a href="leistungen.html#chatgpt-hub" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Mehr zu KI & Dashboards</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+          <a href="chatgpt-business-hub.html" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Mehr zu KI & Dashboards</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
         </div>
       </div>
     </div>
@@ -2836,7 +3071,7 @@
                 Ein überzeugender Auftritt endet nicht bei der Webseite: Für SunCraft verbinden wir Webdesign, Social Media, Printmedien und Kundenversand zu einer klaren Linie.
               </p>
             </div>
-            <a href="leistungen.html#social-media-acp" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>ACP &amp; Betreuung entdecken</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+            <a href="social-media.html" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>ACP &amp; Betreuung entdecken</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
           </div>
         </div>
 
@@ -2855,7 +3090,7 @@
                 Wenn aus bis zu 15 kurzen Handyvideos oder einem Foto innert Minuten ein geschnittenes Reel mit Firmenfarben, Musik und Text für Feed und Story entsteht, steckt ACP dahinter.
               </p>
             </div>
-            <a href="leistungen.html#social-media-acp" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>ACP &amp; Betreuung entdecken</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+            <a href="social-media.html" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>ACP &amp; Betreuung entdecken</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
           </div>
         </div>
 
@@ -2874,7 +3109,7 @@
                 Kein Beitrag geht ungeprüft online: Sie nutzen ACP selbstständig ab CHF 269.— pro Monat oder lassen Planung, Feinschliff und Koordination persönlich durch Je&amp;Mi betreuen.
               </p>
             </div>
-            <a href="leistungen.html#social-media-acp" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>ACP &amp; Betreuung entdecken</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+            <a href="social-media.html" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>ACP &amp; Betreuung entdecken</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
           </div>
         </div>
       </div>
@@ -2918,7 +3153,7 @@
               Wir automatisieren wiederkehrende Fleissarbeit wie Entwürfe und Schnitt und übernehmen persönlich, was echte Erfahrung braucht: Strategie, Markenführung und Qualitätskontrolle.
             </p>
           </div>
-          <a href="leistungen.html#ads-und-ki" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Mehr erfahren</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+          <a href="google-ads.html" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Mehr erfahren</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
         </div>
 
         <div class="content-card card-accent-top" data-wp-item="true">
@@ -2932,7 +3167,7 @@
               Werbebudget wirkt erst, wenn Kampagne und Zielseite zusammenpassen: Warum klare nächste Schritte und individuelle KPI-Dashboards über den Erfolg bei Google und Meta entscheiden.
             </p>
           </div>
-          <a href="leistungen.html#ads-und-ki" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Mehr erfahren</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+          <a href="google-ads.html" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Mehr erfahren</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
         </div>
       </div>
     </div>
@@ -3023,7 +3258,7 @@
       <div class="footer-grid">
         <div>
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-            <img src="images/logo-jemi.png" alt="Offizieller Vereins-Sponsor und Partner von Je&amp;Mi thinking creation (Buchs): Je&amp;Mi thinking creation" width="44" height="44" class="brand-logo-mark" loading="lazy" decoding="async">
+            <img src="images/logo-jemi.png" alt="Je&Mi thinking creation · Markenlogo" width="44" height="44" class="brand-logo-mark" loading="lazy" decoding="async">
             <div>
               <div style="font-family:var(--font-display);font-weight:600;font-size:1.02rem;color:var(--text-main);">Je&amp;Mi thinking creation</div>
               <div style="font-size:0.73rem;font-weight:700;color:var(--primary-text);text-transform:uppercase;letter-spacing:0.04em;">Marketing mit Persönlichkeit</div>
@@ -3041,11 +3276,12 @@
         <div>
           <div class="footer-title">Leistungen</div>
           <ul class="footer-list">
-            <li><a href="leistungen.html#web-und-shop">Webdesign &amp; Redesign</a></li>
-            <li><a href="leistungen.html#web-und-shop">Webshop &amp; E-Commerce</a></li>
-            <li><a href="leistungen.html#social-media-acp">Social Media &amp; ACP</a></li>
-            <li><a href="leistungen.html#ads-und-ki">Google Ads &amp; Social Ads</a></li>
-            <li><a href="leistungen.html#chatgpt-hub">ChatGPT Business Hub &amp; Dashboards</a></li>
+            <li><a href="webdesign.html">Webdesign &amp; Redesign</a></li>
+            <li><a href="webshop.html">Webshop &amp; E-Commerce</a></li>
+            <li><a href="social-media.html">Social Media &amp; ACP</a></li>
+            <li><a href="social-ads.html">Social Ads &amp; Recruiting</a></li>
+            <li><a href="google-ads.html">Google Ads &amp; Shopping</a></li>
+            <li><a href="chatgpt-business-hub.html">ChatGPT Business Hub</a></li>
           </ul>
         </div>
 
@@ -3147,11 +3383,25 @@
       var m = document.getElementById('wpBlueprintModal');
       if (m) m.classList.remove('open');
     }
+    function wpCloseDesktopDropdowns() {
+      var openItems = document.querySelectorAll('.nav-item.is-open');
+      for (var i = 0; i < openItems.length; i++) {
+        openItems[i].classList.remove('is-open');
+        var tr = openItems[i].querySelector('.nav-trigger');
+        if (tr) tr.setAttribute('aria-expanded', 'false');
+      }
+    }
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.nav-item')) {
+        wpCloseDesktopDropdowns();
+      }
+    });
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
         wpCloseImpressumModal();
         wpCloseBlueprintModal();
         wpCloseMobileMenu();
+        wpCloseDesktopDropdowns();
       }
     });
 
