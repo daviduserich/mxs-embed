@@ -308,29 +308,29 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
           </thead>
           <tbody>
             <tr>
-              <td><strong>Texte</strong></td>
-              <td>Inhalte müssen vollständig vorbereitet werden</td>
-              <td>Wir unterstützen bei der Texterstellung</td>
+              <td data-label="Bereich"><strong>Texte</strong></td>
+              <td data-label="Häufige Herausforderung">Inhalte müssen vollständig vorbereitet werden</td>
+              <td data-label="Unser Ansatz bei Je&amp;Mi">Wir unterstützen bei der Texterstellung</td>
             </tr>
             <tr>
-              <td><strong>Design</strong></td>
-              <td>Standardvorlagen ohne klare Markenidentität</td>
-              <td>Gestaltung passend zu Ihrem Unternehmen</td>
+              <td data-label="Bereich"><strong>Design</strong></td>
+              <td data-label="Häufige Herausforderung">Standardvorlagen ohne klare Markenidentität</td>
+              <td data-label="Unser Ansatz bei Je&amp;Mi">Gestaltung passend zu Ihrem Unternehmen</td>
             </tr>
             <tr>
-              <td><strong>Zusammenarbeit</strong></td>
-              <td>Unterschiedliche Kontaktpersonen</td>
-              <td>Persönliche und direkte Abstimmung</td>
+              <td data-label="Bereich"><strong>Zusammenarbeit</strong></td>
+              <td data-label="Häufige Herausforderung">Unterschiedliche Kontaktpersonen</td>
+              <td data-label="Unser Ansatz bei Je&amp;Mi">Persönliche und direkte Abstimmung</td>
             </tr>
             <tr>
-              <td><strong>Weiterentwicklung</strong></td>
-              <td>Die Betreuung endet mit der Veröffentlichung</td>
-              <td>Unterstützung auch nach dem Livegang</td>
+              <td data-label="Bereich"><strong>Weiterentwicklung</strong></td>
+              <td data-label="Häufige Herausforderung">Die Betreuung endet mit der Veröffentlichung</td>
+              <td data-label="Unser Ansatz bei Je&amp;Mi">Unterstützung auch nach dem Livegang</td>
             </tr>
             <tr>
-              <td><strong>Zielsetzung</strong></td>
-              <td>Der Fokus liegt nur auf dem Aussehen</td>
-              <td>Design, Benutzerführung und Anfragen im Blick</td>
+              <td data-label="Bereich"><strong>Zielsetzung</strong></td>
+              <td data-label="Häufige Herausforderung">Der Fokus liegt nur auf dem Aussehen</td>
+              <td data-label="Unser Ansatz bei Je&amp;Mi">Design, Benutzerführung und Anfragen im Blick</td>
             </tr>
           </tbody>
         </table>
@@ -1289,11 +1289,11 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
             </tr>
           </thead>
           <tbody>
-            <tr><td><strong>Ziel</strong></td><td>Klicks und Reichweite</td><td>Qualifizierte Anfragen</td></tr>
-            <tr><td><strong>Messung</strong></td><td>Besuche auf der Website</td><td>Vereinbarte Anfragen und Aktionen</td></tr>
-            <tr><td><strong>Optimierung</strong></td><td>Anzeigen laufen lassen</td><td>Regelmässig prüfen und anpassen</td></tr>
-            <tr><td><strong>Auswertung</strong></td><td>Klickzahlen</td><td>Kosten und Anfrageentwicklung</td></tr>
-            <tr><td><strong>Zusammenarbeit</strong></td><td>Wenig Austausch</td><td>Persönliche Abstimmung</td></tr>
+            <tr><td data-label="Bereich"><strong>Ziel</strong></td><td data-label="Nur Anzeigen schalten">Klicks und Reichweite</td><td data-label="Je&amp;Mi Betreuung">Qualifizierte Anfragen</td></tr>
+            <tr><td data-label="Bereich"><strong>Messung</strong></td><td data-label="Nur Anzeigen schalten">Besuche auf der Website</td><td data-label="Je&amp;Mi Betreuung">Vereinbarte Anfragen und Aktionen</td></tr>
+            <tr><td data-label="Bereich"><strong>Optimierung</strong></td><td data-label="Nur Anzeigen schalten">Anzeigen laufen lassen</td><td data-label="Je&amp;Mi Betreuung">Regelmässig prüfen und anpassen</td></tr>
+            <tr><td data-label="Bereich"><strong>Auswertung</strong></td><td data-label="Nur Anzeigen schalten">Klickzahlen</td><td data-label="Je&amp;Mi Betreuung">Kosten und Anfrageentwicklung</td></tr>
+            <tr><td data-label="Bereich"><strong>Zusammenarbeit</strong></td><td data-label="Nur Anzeigen schalten">Wenig Austausch</td><td data-label="Je&amp;Mi Betreuung">Persönliche Abstimmung</td></tr>
           </tbody>
         </table>
       </div>

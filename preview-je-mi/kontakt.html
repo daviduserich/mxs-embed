@@ -1680,6 +1680,59 @@
       .btn-cta {
         white-space: normal;
       }
+      .compare-table-wrap {
+        overflow-x: visible;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+      }
+      .compare-table {
+        min-width: 0;
+        display: block;
+      }
+      .compare-table thead {
+        display: none;
+      }
+      .compare-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .compare-table tr {
+        display: flex;
+        flex-direction: column;
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        border-top: 2px solid var(--primary);
+        border-radius: var(--radius-card);
+        padding: 14px 16px;
+        gap: 8px;
+      }
+      .compare-table td {
+        padding: 0;
+        border-bottom: none;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .compare-table td::before {
+        content: attr(data-label);
+        font-family: var(--font-sans);
+        font-size: 0.70rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--primary-text);
+      }
+      .compare-table td:first-child::before {
+        display: none;
+      }
+      .compare-table td:first-child {
+        font-size: 1.00rem;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--border-subtle);
+        color: var(--text-main);
+      }
     }
 
   
@@ -2554,7 +2607,7 @@
       "name": "Kontakt & Erstgespräch · Je&Mi thinking creation · 5033 Buchs AG",
       "description": "Kontaktieren Sie Jenny Ettle (Je&Mi thinking creation, Buchs AG): Kostenloses 30-Minuten-Erstgespräch online buchen oder in 3 Schritten unverbindlich anfragen.",
       "inLanguage": "de-CH",
-      "dateModified": "2027-01-01T21:26:14+00:00",
+      "dateModified": "2027-01-01T21:29:02+00:00",
       "isPartOf": {
         "@id": "https://vorschau.fastsite.ch/je-mi-vollversion/#website"
       },

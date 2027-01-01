@@ -1680,6 +1680,59 @@
       .btn-cta {
         white-space: normal;
       }
+      .compare-table-wrap {
+        overflow-x: visible;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+      }
+      .compare-table {
+        min-width: 0;
+        display: block;
+      }
+      .compare-table thead {
+        display: none;
+      }
+      .compare-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .compare-table tr {
+        display: flex;
+        flex-direction: column;
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        border-top: 2px solid var(--primary);
+        border-radius: var(--radius-card);
+        padding: 14px 16px;
+        gap: 8px;
+      }
+      .compare-table td {
+        padding: 0;
+        border-bottom: none;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .compare-table td::before {
+        content: attr(data-label);
+        font-family: var(--font-sans);
+        font-size: 0.70rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--primary-text);
+      }
+      .compare-table td:first-child::before {
+        display: none;
+      }
+      .compare-table td:first-child {
+        font-size: 1.00rem;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--border-subtle);
+        color: var(--text-main);
+      }
     }
 
   
@@ -2538,7 +2591,7 @@
       "name": "Google Ads Agentur · Suche, Shopping & Performance Max · Je&Mi Buchs AG",
       "description": "Google Ads von Je&Mi thinking creation: Suchanzeigen, Google Shopping, regionale Kampagnen, Zielseiten-Prüfung und transparente Anfrage-Messung.",
       "inLanguage": "de-CH",
-      "dateModified": "2027-01-01T21:26:14+00:00",
+      "dateModified": "2027-01-01T21:29:02+00:00",
       "isPartOf": {
         "@id": "https://vorschau.fastsite.ch/je-mi-vollversion/#website"
       },
@@ -2978,11 +3031,11 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td><strong>Ziel</strong></td><td>Klicks und Reichweite</td><td>Qualifizierte Anfragen</td></tr>
-            <tr><td><strong>Messung</strong></td><td>Besuche auf der Website</td><td>Vereinbarte Anfragen und Aktionen</td></tr>
-            <tr><td><strong>Optimierung</strong></td><td>Anzeigen laufen lassen</td><td>Regelmässig prüfen und anpassen</td></tr>
-            <tr><td><strong>Auswertung</strong></td><td>Klickzahlen</td><td>Kosten und Anfrageentwicklung</td></tr>
-            <tr><td><strong>Zusammenarbeit</strong></td><td>Wenig Austausch</td><td>Persönliche Abstimmung</td></tr>
+            <tr><td data-label="Bereich"><strong>Ziel</strong></td><td data-label="Nur Anzeigen schalten">Klicks und Reichweite</td><td data-label="Je&amp;Mi Betreuung">Qualifizierte Anfragen</td></tr>
+            <tr><td data-label="Bereich"><strong>Messung</strong></td><td data-label="Nur Anzeigen schalten">Besuche auf der Website</td><td data-label="Je&amp;Mi Betreuung">Vereinbarte Anfragen und Aktionen</td></tr>
+            <tr><td data-label="Bereich"><strong>Optimierung</strong></td><td data-label="Nur Anzeigen schalten">Anzeigen laufen lassen</td><td data-label="Je&amp;Mi Betreuung">Regelmässig prüfen und anpassen</td></tr>
+            <tr><td data-label="Bereich"><strong>Auswertung</strong></td><td data-label="Nur Anzeigen schalten">Klickzahlen</td><td data-label="Je&amp;Mi Betreuung">Kosten und Anfrageentwicklung</td></tr>
+            <tr><td data-label="Bereich"><strong>Zusammenarbeit</strong></td><td data-label="Nur Anzeigen schalten">Wenig Austausch</td><td data-label="Je&amp;Mi Betreuung">Persönliche Abstimmung</td></tr>
           </tbody>
         </table>
       </div>
