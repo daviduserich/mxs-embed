@@ -10,7 +10,7 @@ Die sechs dedizierten Leistungs-Unterseiten fuer Je&Mi thinking creation (previe
 6. chatgpt-business-hub.html
 
 Quellbasis: Live-Seiten von https://je-mi.com/ (Stand 2027-01-01),
-vereinheitlicht auf Schweizer Sie-Form, 100 % ss (#LANG-01), 0 Em-Dash (#LANG-01),
+vereinheitlicht auf Schweizer Du-Form, 100 % ss (#LANG-01), 0 Em-Dash (#LANG-01),
 0 Emojis (#UI-01), Schweizer 12-Spalten-Raster (#UI-02, #UI-24) und Light-Amethyst-DNA (#UI-16).
 """
 
@@ -104,7 +104,7 @@ def _render_cta_band(
             </div>
             <h3 class="card-title-1">30 Minuten Erstgespräch kostenlos</h3>
             <p class="card-body-text">
-              Besprechen Sie Ihr Vorhaben direkt mit Jenny Ettle. Klar, verständlich und ohne Verpflichtung.
+              Besprich dein Vorhaben direkt mit Jenny Ettle. Klar, verständlich und ohne Verpflichtung.
             </p>
           </div>
           <a href="{booking_url}" target="_blank" rel="noopener" class="btn-cta btn-cta-outline btn-sm" style="width:100%;">
@@ -193,10 +193,10 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
           <div class="section-kicker">WEBDESIGN VON JE&amp;MI · BUCHS AG</div>
           <h1 class="hero-title">Webdesign, das mehr kann als <span>gut aussehen.</span></h1>
           <p class="hero-lead">
-            Ihre Website soll nicht nur einen guten ersten Eindruck hinterlassen. Sie soll zeigen, was Ihr Unternehmen ausmacht, Vertrauen schaffen und Besucher dazu bewegen, mit Ihnen Kontakt aufzunehmen.
+            Deine Website soll nicht nur einen guten ersten Eindruck hinterlassen. Sie soll zeigen, was dein Unternehmen ausmacht, Vertrauen schaffen und Besucher dazu bewegen, mit dir Kontakt aufzunehmen.
           </p>
           <p class="card-body-text" style="margin-bottom:24px;">
-            Wir entwickeln moderne Websites mit durchdachter Struktur, überzeugenden Inhalten und einem Design, das exakt zu Ihrem Unternehmen passt.
+            Wir entwickeln moderne Websites mit durchdachter Struktur, überzeugenden Inhalten und einem Design, das exakt zu deinem Unternehmen passt.
           </p>
           <div class="hero-actions">
             <a href="kontakt.html?thema=webdesign" class="btn-cta btn-cta-primary"><span>Kostenloses Erstgespräch buchen</span>{SVG_ARROW}</a>
@@ -230,14 +230,14 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
         <div class="section-kicker">KENNEN SIE DAS?</div>
         <h2 class="section-title">Eine schöne Website allein reicht nicht.</h2>
         <p class="section-desc" data-wp-desc="true">
-          Eine Website muss verständlich, benutzerfreundlich und klar auf Ihre Ziele ausgerichtet sein.
+          Eine Website muss verständlich, benutzerfreundlich und klar auf deine Ziele ausgerichtet sein.
         </p>
       </div>
       <div class="grid-3" data-wp-grid="true" data-wp-cols="3">
 {_render_cards_3([
-    ("01 · Erster Eindruck", SVG_TARGET, "Besucher springen ab", "Die Website wirkt veraltet, lädt langsam oder erklärt nicht auf Anhieb, welche Leistungen Sie anbieten."),
-    ("02 · Conversion", SVG_CHART, "Zu wenige Anfragen", "Ihre Website wird besucht, aber der nächste Schritt ist unklar. Kontaktmöglichkeiten sind schwer zu finden."),
-    ("03 · Pflege", SVG_LAYOUT, "Änderungen sind aufwendig", "Für jede kleine Anpassung sind Sie auf externe Hilfe angewiesen. Das kostet Zeit und erschwert die Aktualisierung."),
+    ("01 · Erster Eindruck", SVG_TARGET, "Besucher springen ab", "Die Website wirkt veraltet, lädt langsam oder erklärt nicht auf Anhieb, welche Leistungen du anbietest."),
+    ("02 · Conversion", SVG_CHART, "Zu wenige Anfragen", "Deine Website wird besucht, aber der nächste Schritt ist unklar. Kontaktmöglichkeiten sind schwer zu finden."),
+    ("03 · Pflege", SVG_LAYOUT, "Änderungen sind aufwendig", "Für jede kleine Anpassung bist du auf externe Hilfe angewiesen. Das kostet Zeit und erschwert die Aktualisierung."),
 ])}
       </div>
     </div>
@@ -247,22 +247,22 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
     <div class="container">
       <div class="section-head">
         <div class="section-kicker">UNSERE LEISTUNGEN</div>
-        <h2 class="section-title">Alles für Ihren professionellen Webauftritt.</h2>
+        <h2 class="section-title">Alles für deinen professionellen Webauftritt.</h2>
         <p class="section-desc" data-wp-desc="true">
-          Von der ersten Idee bis zur fertigen Website begleiten wir Sie persönlich und kümmern uns um jeden einzelnen Schritt.
+          Von der ersten Idee bis zur fertigen Website begleiten wir dich persönlich und kümmern uns um jeden einzelnen Schritt.
         </p>
       </div>
       <div class="grid-3" data-wp-grid="true" data-wp-cols="3">
 {_render_cards_3([
-    ("01 · Konzept", SVG_LAYOUT, "Konzept &amp; Struktur", "Wir planen einen übersichtlichen Seitenaufbau, der Ihre Leistungen verständlich erklärt und Besucher gezielt führt."),
-    ("02 · Inhalt", SVG_FILE, "Texte &amp; Inhalte", "Wir unterstützen Sie bei der Erstellung und Überarbeitung von Texten, damit Ihre Botschaft klar ankommt."),
-    ("03 · Marke", SVG_SPARK, "Individuelles Design", "Farben, Schriften und Gestaltung stimmen wir auf Ihr Unternehmen und Ihren bestehenden Markenauftritt ab."),
-    ("04 · Responsive", SVG_LAYOUT, "Optimiert für alle Geräte", "Ihre Website wird für Smartphone, Tablet und Computer gestaltet und auf unterschiedlichen Bildschirmgrössen geprüft."),
+    ("01 · Konzept", SVG_LAYOUT, "Konzept &amp; Struktur", "Wir planen einen übersichtlichen Seitenaufbau, der deine Leistungen verständlich erklärt und Besucher gezielt führt."),
+    ("02 · Inhalt", SVG_FILE, "Texte &amp; Inhalte", "Wir unterstützen dich bei der Erstellung und Überarbeitung von Texten, damit deine Botschaft klar ankommt."),
+    ("03 · Marke", SVG_SPARK, "Individuelles Design", "Farben, Schriften und Gestaltung stimmen wir auf dein Unternehmen und deinen bestehenden Markenauftritt ab."),
+    ("04 · Responsive", SVG_LAYOUT, "Optimiert für alle Geräte", "Deine Website wird für Smartphone, Tablet und Computer gestaltet und auf unterschiedlichen Bildschirmgrössen geprüft."),
     ("05 · Sichtbarkeit", SVG_TARGET, "Suchmaschinenoptimierung", "Wir berücksichtigen wichtige Grundlagen wie Seitenstruktur, Überschriften, Seitentitel und verständliche Inhalte."),
-    ("06 · Anfragen", SVG_CALENDAR, "Kontakt &amp; Anfragen", "Kontaktformulare, Schaltflächen und Terminbuchungen erleichtern Ihren Interessenten die Kontaktaufnahme."),
-    ("07 · Selbstpflege", SVG_SHIELD, "Einfach selbst pflegbar", "Wir setzen Ihre Website auf einem modernen System um, in dem Sie Texte und Bilder später einfach selbst anpassen können."),
-    ("08 · Service", SVG_USERS, "Wartung &amp; Betreuung", "Auch nach der Veröffentlichung unterstützen wir Sie bei Anpassungen, Aktualisierungen und der Weiterentwicklung."),
-    ("09 · Analyse", SVG_CHART, "Auswertung &amp; Verbesserung", "Auf Wunsch richten wir geeignete Auswertungen ein und prüfen, wie Besucher Ihre Website nutzen."),
+    ("06 · Anfragen", SVG_CALENDAR, "Kontakt &amp; Anfragen", "Kontaktformulare, Schaltflächen und Terminbuchungen erleichtern deinen Interessenten die Kontaktaufnahme."),
+    ("07 · Selbstpflege", SVG_SHIELD, "Einfach selbst pflegbar", "Wir setzen deine Website auf einem modernen System um, in dem du Texte und Bilder später einfach selbst anpassen kannst."),
+    ("08 · Service", SVG_USERS, "Wartung &amp; Betreuung", "Auch nach der Veröffentlichung unterstützen wir dich bei Anpassungen, Aktualisierungen und der Weiterentwicklung."),
+    ("09 · Analyse", SVG_CHART, "Auswertung &amp; Verbesserung", "Auf Wunsch richten wir geeignete Auswertungen ein und prüfen, wie Besucher deine Website nutzen."),
 ])}
       </div>
     </div>
@@ -272,17 +272,17 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
     <div class="container">
       <div class="section-head">
         <div class="section-kicker">SO ARBEITEN WIR</div>
-        <h2 class="section-title">Schritt für Schritt zu Ihrer Website.</h2>
+        <h2 class="section-title">Schritt für Schritt zu deiner Website.</h2>
         <p class="section-desc" data-wp-desc="true">
-          Eine gute Zusammenarbeit beginnt mit einem klaren Plan. Wir besprechen Ihre Ziele, entwickeln ein passendes Konzept und setzen Ihre Website gemeinsam mit Ihnen um.
+          Eine gute Zusammenarbeit beginnt mit einem klaren Plan. Wir besprechen deine Ziele, entwickeln ein passendes Konzept und setzen deine Website gemeinsam mit dir um.
         </p>
       </div>
       <div class="grid-4" data-wp-grid="true" data-wp-cols="4">
 {_render_steps([
-    ("01", "Kennenlernen", "Erstgespräch &amp; Analyse", "Wir lernen Ihr Unternehmen kennen und besprechen Ihre Ziele, Wünsche und Anforderungen."),
+    ("01", "Kennenlernen", "Erstgespräch &amp; Analyse", "Wir lernen dein Unternehmen kennen und besprechen deine Ziele, Wünsche und Anforderungen."),
     ("02", "Planung", "Konzept &amp; Design", "Wir entwickeln die Seitenstruktur und gestalten einen ersten Entwurf, den wir gemeinsam abstimmen."),
     ("03", "Realisierung", "Technische Umsetzung", "Wir erstellen die Website, integrieren Inhalte und Formulare und prüfen die Darstellung auf allen Geräten."),
-    ("04", "Veröffentlichung", "Livegang &amp; Betreuung", "Nach Ihrer Freigabe veröffentlichen wir die Website und unterstützen Sie bei der weiteren Betreuung."),
+    ("04", "Veröffentlichung", "Livegang &amp; Betreuung", "Nach deiner Freigabe veröffentlichen wir die Website und unterstützen dich bei der weiteren Betreuung."),
 ])}
       </div>
     </div>
@@ -315,7 +315,7 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
             <tr>
               <td data-label="Bereich"><strong>Design</strong></td>
               <td data-label="Häufige Herausforderung">Standardvorlagen ohne klare Markenidentität</td>
-              <td data-label="Unser Ansatz bei Je&amp;Mi">Gestaltung passend zu Ihrem Unternehmen</td>
+              <td data-label="Unser Ansatz bei Je&amp;Mi">Gestaltung passend zu deinem Unternehmen</td>
             </tr>
             <tr>
               <td data-label="Bereich"><strong>Zusammenarbeit</strong></td>
@@ -338,14 +338,14 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
     </div>
   </section>
 {_render_crosslinks([
-    ("Referenzen", "Unsere Projekte ansehen", "Jedes Unternehmen ist anders. Entdecken Sie ausgewählte Websites, Markenauftritte und Kundenstimmen.", "referenzen.html"),
+    ("Referenzen", "Unsere Projekte ansehen", "Jedes Unternehmen ist anders. Entdecke ausgewählte Websites, Markenauftritte und Kundenstimmen.", "referenzen.html"),
     ("E-Commerce", "Webshop &amp; E-Commerce", "Professionelle Onlineshops mit TWINT, Kreditkarten und einfacher Produktverwaltung.", "webshop.html"),
-    ("Sichtbarkeit", "Google Ads", "Gezielte Such- und Shopping-Kampagnen, die qualifizierte Anfragen auf Ihre Website bringen.", "google-ads.html"),
+    ("Sichtbarkeit", "Google Ads", "Gezielte Such- und Shopping-Kampagnen, die qualifizierte Anfragen auf deine Website bringen.", "google-ads.html"),
 ], SVG_ARROW, bg="var(--bg-page)")}
 {_render_cta_band(
     "NÄCHSTER SCHRITT",
-    "Bereit für eine Website, die zu Ihrem Unternehmen passt?",
-    "Im kostenlosen 30-Minuten-Erstgespräch besprechen wir Ihre aktuelle Seite, Ihre Ziele und den sinnvollsten Weg zur neuen Website.",
+    "Bereit für eine Website, die zu deinem Unternehmen passt?",
+    "Im kostenlosen 30-Minuten-Erstgespräch besprechen wir deine aktuelle Seite, deine Ziele und den sinnvollsten Weg zur neuen Website.",
     "kontakt.html?thema=webdesign",
     "Projekt besprechen",
     BOOKING_URL,
@@ -367,15 +367,15 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
         f'        <span class="feature-tag-pill">{tag}</span>' for tag in webshop_features
     )
     webshop_faqs = [
-        ("Was kostet es, einen Webshop erstellen zu lassen?", "Die Kosten richten sich nach dem Umfang, der Anzahl der Produkte, dem Design und den benötigten Funktionen. Nach einem Beratungsgespräch erstellen wir Ihnen eine individuelle Offerte."),
+        ("Was kostet es, einen Webshop erstellen zu lassen?", "Die Kosten richten sich nach dem Umfang, der Anzahl der Produkte, dem Design und den benötigten Funktionen. Nach einem Beratungsgespräch erstellen wir dir eine individuelle Offerte."),
         ("Wie lange dauert die Erstellung eines Webshops?", "Die Entwicklungsdauer hängt von der Komplexität und dem Funktionsumfang ab. Kleinere Webshops können je nach Anforderungen innerhalb weniger Wochen umgesetzt werden."),
-        ("Kann ich meine Produkte selbst verwalten?", "Ja. Ihr Webshop wird so eingerichtet, dass Sie Produkte, Preise, Beschreibungen und weitere Inhalte selbst verwalten können."),
+        ("Kann ich meine Produkte selbst verwalten?", "Ja. Dein Webshop wird so eingerichtet, dass du Produkte, Preise, Beschreibungen und weitere Inhalte selbst verwalten kannst."),
         ("Welche Zahlungsmethoden sind möglich?", "Je nach Shopsystem und Zahlungsanbieter können TWINT, PayPal, Kreditkarten, Vorkasse und weitere Zahlungsmethoden integriert werden."),
-        ("Ist mein Webshop für Smartphones optimiert?", "Ja. Ihr Webshop wird so gestaltet, dass er auf Smartphones, Tablets und Desktop-Geräten komfortabel nutzbar ist."),
-        ("Kann mein bestehender Webshop überarbeitet werden?", "Ja. Wir analysieren Ihren bestehenden Webshop und prüfen, welche gestalterischen und technischen Verbesserungen sinnvoll sind."),
+        ("Ist mein Webshop für Smartphones optimiert?", "Ja. Dein Webshop wird so gestaltet, dass er auf Smartphones, Tablets und Desktop-Geräten komfortabel nutzbar ist."),
+        ("Kann mein bestehender Webshop überarbeitet werden?", "Ja. Wir analysieren deinen bestehenden Webshop und prüfen, welche gestalterischen und technischen Verbesserungen sinnvoll sind."),
         ("Wird mein Webshop für Google optimiert?", "Wir berücksichtigen wichtige technische und strukturelle Grundlagen für Suchmaschinen. Weiterführende SEO-Massnahmen können individuell ergänzt werden."),
         ("Kann meine Warenwirtschaft angebunden werden?", "Abhängig vom eingesetzten System und den verfügbaren Schnittstellen ist eine Integration möglich."),
-        ("Unterstützen Sie mich auch nach der Veröffentlichung?", "Auf Wunsch bieten wir laufende Betreuung, technische Wartung und funktionale Weiterentwicklungen an."),
+        ("Unterstützt ihr mich auch nach der Veröffentlichung?", "Auf Wunsch bieten wir laufende Betreuung, technische Wartung und funktionale Weiterentwicklungen an."),
     ]
     webshop_body = f"""
   <section class="hero-section" data-section="hero-webshop">
@@ -383,9 +383,9 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
       <div class="hero-col-left">
         <div>
           <div class="section-kicker">WEBSHOP &amp; E-COMMERCE · BUCHS AG</div>
-          <h1 class="hero-title">Ihr Webshop. Ihr <span>digitaler Erfolg.</span></h1>
+          <h1 class="hero-title">Dein Webshop. Dein <span>digitaler Erfolg.</span></h1>
           <p class="hero-lead">
-            Wir erstellen professionelle Webshops, die Ihre Produkte optimal präsentieren, Ihre Kunden begeistern und Ihren digitalen Verkauf unterstützen. Individuell, modern und auf Ihr Unternehmen abgestimmt.
+            Wir erstellen professionelle Webshops, die deine Produkte optimal präsentieren, deine Kunden begeistern und deinen digitalen Verkauf unterstützen. Individuell, modern und auf dein Unternehmen abgestimmt.
           </p>
           <div class="hero-actions">
             <a href="kontakt.html?thema=webshop" class="btn-cta btn-cta-primary"><span>Jetzt Webshop erstellen lassen</span>{SVG_ARROW}</a>
@@ -420,10 +420,10 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
           <div class="section-kicker">DIGITAL VERKAUFEN</div>
           <h2 class="card-section-title">Mehr als nur ein Onlineshop.</h2>
           <p class="card-body-text" style="margin-top:10px;">
-            Ein erfolgreicher Webshop ist weit mehr als eine digitale Produktübersicht. Er ist ein wichtiger Bestandteil Ihres Unternehmens, der Kunden gewinnt, Vertrauen schafft und Verkäufe ermöglicht.
+            Ein erfolgreicher Webshop ist weit mehr als eine digitale Produktübersicht. Er ist ein wichtiger Bestandteil deines Unternehmens, der Kunden gewinnt, Vertrauen schafft und Verkäufe ermöglicht.
           </p>
           <p class="card-body-text" style="margin-top:10px;">
-            Wir entwickeln Ihren Webshop passend zu Ihrer Marke, Ihrer Zielgruppe und Ihren geschäftlichen Anforderungen. Von der ersten Idee bis zum fertigen Onlineshop.
+            Wir entwickeln deinen Webshop passend zu deiner Marke, deiner Zielgruppe und deinen geschäftlichen Anforderungen. Von der ersten Idee bis zum fertigen Onlineshop.
           </p>
         </div>
         <a href="kontakt.html?thema=webshop" class="btn-cta btn-cta-primary btn-sm" style="width:100%;"><span>Projekt besprechen</span>{SVG_ARROW}</a>
@@ -457,17 +457,17 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
         <div class="section-kicker">IHRE VORTEILE</div>
         <h2 class="section-title">Warum ein eigener Webshop?</h2>
         <p class="section-desc" data-wp-desc="true">
-          Nutzen Sie die Möglichkeiten des digitalen Handels und erschliessen Sie neue Verkaufskanäle für Ihr Unternehmen.
+          Nutze die Möglichkeiten des digitalen Handels und erschliesse neue Verkaufskanäle für dein Unternehmen.
         </p>
       </div>
       <div class="grid-3" data-wp-grid="true" data-wp-cols="3">
 {_render_cards_3([
-    ("01 · Verfügbarkeit", SVG_SHOP, "Rund um die Uhr verkaufen", "Ihre Kunden können jederzeit und unabhängig von Öffnungszeiten bequem bei Ihnen einkaufen."),
-    ("02 · Reichweite", SVG_TARGET, "Neue Kunden gewinnen", "Erweitern Sie Ihre Reichweite und erschliessen Sie neue Zielgruppen, regional und international."),
-    ("03 · Effizienz", SVG_CHART, "Prozesse automatisieren", "Vereinfachen Sie Ihre Abläufe durch digitale Bestellungen und automatisierte Prozesse."),
-    ("04 · Vertrauen", SVG_SHIELD, "Vertrauen schaffen", "Ein professioneller Auftritt und sichere Zahlungsmöglichkeiten stärken das Vertrauen Ihrer Kunden."),
-    ("05 · Kontrolle", SVG_LAYOUT, "Unabhängig bleiben", "Bauen Sie Ihren eigenen Vertriebskanal auf und reduzieren Sie die Abhängigkeit von externen Plattformen."),
-    ("06 · Wachstum", SVG_SPARK, "Nachhaltig wachsen", "Erweitern Sie Ihren Webshop flexibel um neue Produkte, Funktionen und Verkaufsmöglichkeiten."),
+    ("01 · Verfügbarkeit", SVG_SHOP, "Rund um die Uhr verkaufen", "Deine Kunden können jederzeit und unabhängig von Öffnungszeiten bequem bei dir einkaufen."),
+    ("02 · Reichweite", SVG_TARGET, "Neue Kunden gewinnen", "Erweitere deine Reichweite und erschliesse neue Zielgruppen, regional und international."),
+    ("03 · Effizienz", SVG_CHART, "Prozesse automatisieren", "Vereinfache deine Abläufe durch digitale Bestellungen und automatisierte Prozesse."),
+    ("04 · Vertrauen", SVG_SHIELD, "Vertrauen schaffen", "Ein professioneller Auftritt und sichere Zahlungsmöglichkeiten stärken das Vertrauen deiner Kunden."),
+    ("05 · Kontrolle", SVG_LAYOUT, "Unabhängig bleiben", "Bau deinen eigenen Vertriebskanal auf und reduziere die Abhängigkeit von externen Plattformen."),
+    ("06 · Wachstum", SVG_SPARK, "Nachhaltig wachsen", "Erweitere deinen Webshop flexibel um neue Produkte, Funktionen und Verkaufsmöglichkeiten."),
 ], badge_cls="meta-badge meta-badge-rose")}
       </div>
     </div>
@@ -477,25 +477,25 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
     <div class="container">
       <div class="section-head">
         <div class="section-kicker">UNSERE LEISTUNGEN</div>
-        <h2 class="section-title">Alles, was Ihr Webshop braucht.</h2>
+        <h2 class="section-title">Alles, was dein Webshop braucht.</h2>
         <p class="section-desc" data-wp-desc="true">
-          Von der Konzeption bis zur technischen Umsetzung erhalten Sie eine individuelle Webshop-Lösung aus einer Hand.
+          Von der Konzeption bis zur technischen Umsetzung erhältst du eine individuelle Webshop-Lösung aus einer Hand.
         </p>
       </div>
       <div class="grid-3" data-wp-grid="true" data-wp-cols="3">
 {_render_cards_3([
-    ("01", SVG_SPARK, "Webshop-Design", "Individuelles und hochwertiges Design, passend zu Ihrer Marke und Zielgruppe."),
+    ("01", SVG_SPARK, "Webshop-Design", "Individuelles und hochwertiges Design, passend zu deiner Marke und Zielgruppe."),
     ("02", SVG_LAYOUT, "Mobile Optimierung", "Benutzerfreundliche Darstellung auf Smartphones, Tablets, Laptops und Desktop-Geräten."),
-    ("03", SVG_SHOP, "Produktverwaltung", "Verwalten Sie Produkte, Kategorien, Preise, Varianten und Lagerbestände einfach selbst."),
+    ("03", SVG_SHOP, "Produktverwaltung", "Verwalte Produkte, Kategorien, Preise, Varianten und Lagerbestände einfach selbst."),
     ("04", SVG_SHIELD, "Zahlungsmöglichkeiten", "Integration geeigneter Zahlungsanbieter wie TWINT, PayPal oder Kreditkarten."),
-    ("05", SVG_TARGET, "Versand &amp; Lieferung", "Individuelle Versandoptionen, Liefergebiete und Versandkosten, abgestimmt auf Ihr Unternehmen."),
-    ("06", SVG_CHECK, "Warenkorb &amp; Bestellprozess", "Ein verständlicher Bestellprozess, der Ihren Kunden den Einkauf erleichtert."),
-    ("07", SVG_TARGET, "Suchmaschinenoptimierung", "Suchmaschinenfreundliche Strukturen als Grundlage für Ihre Sichtbarkeit bei Google."),
+    ("05", SVG_TARGET, "Versand &amp; Lieferung", "Individuelle Versandoptionen, Liefergebiete und Versandkosten, abgestimmt auf dein Unternehmen."),
+    ("06", SVG_CHECK, "Warenkorb &amp; Bestellprozess", "Ein verständlicher Bestellprozess, der deinen Kunden den Einkauf erleichtert."),
+    ("07", SVG_TARGET, "Suchmaschinenoptimierung", "Suchmaschinenfreundliche Strukturen als Grundlage für deine Sichtbarkeit bei Google."),
     ("08", SVG_CHART, "Ladegeschwindigkeit", "Optimierte Ladezeiten und eine leistungsfähige technische Umsetzung."),
     ("09", SVG_LAYOUT, "Schnittstellen", "Anbindung kompatibler Systeme für Warenwirtschaft, Buchhaltung und Marketing."),
     ("10", SVG_SHIELD, "Sicherheit", "Technische Sicherheitsmassnahmen und datenschutzrelevante Funktionen."),
     ("11", SVG_USERS, "B2B &amp; B2C", "Individuelle Shop-Lösungen für Privatkunden, Händler und Geschäftskunden."),
-    ("12", SVG_CALENDAR, "Betreuung &amp; Wartung", "Auf Wunsch laufende Betreuung, technische Updates und Weiterentwicklung Ihres Webshops."),
+    ("12", SVG_CALENDAR, "Betreuung &amp; Wartung", "Auf Wunsch laufende Betreuung, technische Updates und Weiterentwicklung deines Webshops."),
 ])}
       </div>
     </div>
@@ -505,19 +505,19 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
     <div class="container">
       <div class="section-head">
         <div class="section-kicker">FÜR JEDES GESCHÄFTSMODELL</div>
-        <h2 class="section-title">Ihr Unternehmen. Ihre Shop-Lösung.</h2>
+        <h2 class="section-title">Dein Unternehmen. Deine Shop-Lösung.</h2>
         <p class="section-desc" data-wp-desc="true">
           Individuelle Webshop-Lösungen für unterschiedliche Branchen und Unternehmensgrössen.
         </p>
       </div>
       <div class="grid-3" data-wp-grid="true" data-wp-cols="3">
 {_render_cards_3([
-    ("Stationär + Online", SVG_SHOP, "Einzelhandel", "Ergänzen Sie Ihr stationäres Geschäft durch einen digitalen Verkaufskanal."),
-    ("Direktvertrieb", SVG_SPARK, "Hersteller &amp; Marken", "Verkaufen Sie direkt an Ihre Kunden und stärken Sie Ihre Markenidentität."),
+    ("Stationär + Online", SVG_SHOP, "Einzelhandel", "Ergänze dein stationäres Geschäft durch einen digitalen Verkaufskanal."),
+    ("Direktvertrieb", SVG_SPARK, "Hersteller &amp; Marken", "Verkaufe direkt an deine Kunden und stärke deine Markenidentität."),
     ("Händler &amp; Firmen", SVG_USERS, "Grosshandel &amp; B2B", "Digitale Bestellungen mit individuellen Preisen und Händlerkonditionen."),
-    ("Neugründung", SVG_TARGET, "Start-ups &amp; Gründer", "Starten Sie mit einem professionellen und erweiterbaren Webshop."),
-    ("Gutscheine &amp; Digital", SVG_FILE, "Dienstleister", "Verkaufen Sie Dienstleistungen, Gutscheine oder digitale Produkte online."),
-    ("Relaunch", SVG_LAYOUT, "Bestehende Webshops", "Modernisieren Sie Ihren Shop und verbessern Sie Design, Funktionen und Bedienung."),
+    ("Neugründung", SVG_TARGET, "Start-ups &amp; Gründer", "Starte mit einem professionellen und erweiterbaren Webshop."),
+    ("Gutscheine &amp; Digital", SVG_FILE, "Dienstleister", "Verkaufe Dienstleistungen, Gutscheine oder digitale Produkte online."),
+    ("Relaunch", SVG_LAYOUT, "Bestehende Webshops", "Modernisiere deinen Shop und verbessere Design, Funktionen und Bedienung."),
 ])}
       </div>
     </div>
@@ -527,25 +527,25 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
     <div class="container">
       <div class="section-head">
         <div class="section-kicker">UNSER VORGEHEN</div>
-        <h2 class="section-title">In 5 Schritten zu Ihrem Webshop.</h2>
+        <h2 class="section-title">In 5 Schritten zu deinem Webshop.</h2>
         <p class="section-desc" data-wp-desc="true">
-          Strukturiert, transparent und persönlich begleiten wir Sie durch das gesamte Projekt.
+          Strukturiert, transparent und persönlich begleiten wir dich durch das gesamte Projekt.
         </p>
       </div>
       <div class="grid-3" data-wp-grid="true" data-wp-cols="3">
 {_render_steps([
-    ("01", "Analyse", "Beratung &amp; Analyse", "Wir besprechen Ihre Ziele, Produkte, Zielgruppen und Anforderungen."),
+    ("01", "Analyse", "Beratung &amp; Analyse", "Wir besprechen deine Ziele, Produkte, Zielgruppen und Anforderungen."),
     ("02", "Strategie", "Konzept &amp; Strategie", "Wir definieren die Shop-Struktur, Funktionen und technischen Grundlagen."),
-    ("03", "Gestaltung", "Design &amp; Gestaltung", "Ihr Webshop erhält ein individuelles Erscheinungsbild, passend zu Ihrer Marke."),
-    ("04", "Technik", "Entwicklung &amp; Integration", "Wir setzen Ihren Shop technisch um, integrieren Funktionen und testen alle Bestellabläufe."),
-    ("05", "Livegang", "Veröffentlichung &amp; Betreuung", "Ihr Webshop geht online. Auf Wunsch begleiten wir Sie auch danach bei Pflege und Ausbau."),
+    ("03", "Gestaltung", "Design &amp; Gestaltung", "Dein Webshop erhält ein individuelles Erscheinungsbild, passend zu deiner Marke."),
+    ("04", "Technik", "Entwicklung &amp; Integration", "Wir setzen deinen Shop technisch um, integrieren Funktionen und testen alle Bestellabläufe."),
+    ("05", "Livegang", "Veröffentlichung &amp; Betreuung", "Dein Webshop geht online. Auf Wunsch begleiten wir dich auch danach bei Pflege und Ausbau."),
 ])}
         <div class="content-card card-accent-top" data-wp-item="true">
           <div>
             <div class="card-badge-row">
               <span class="meta-badge meta-badge-berry">Flexibel erweiterbar</span>
             </div>
-            <h3 class="card-title-1">Ein Webshop, der mit Ihnen wächst</h3>
+            <h3 class="card-title-1">Ein Webshop, der mit dir wächst</h3>
             <div class="feature-tag-list">
 {webshop_feature_tags}
             </div>
@@ -567,14 +567,14 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
     </div>
   </section>
 {_render_crosslinks([
-    ("Webauftritt", "Webdesign &amp; Redesign", "Klare Struktur, moderne Gestaltung und einfache Pflege für Ihre Unternehmens-Website.", "webdesign.html"),
-    ("Sichtbarkeit", "Google Ads &amp; Shopping", "Bringen Sie Ihre Produkte direkt mit Bild und Preis in die Google-Suchergebnisse.", "google-ads.html"),
-    ("Referenzen", "Unsere Projekte", "Erfahren Sie, wie wir Schweizer KMU bei Webauftritten und E-Commerce begleiten.", "referenzen.html"),
+    ("Webauftritt", "Webdesign &amp; Redesign", "Klare Struktur, moderne Gestaltung und einfache Pflege für deine Unternehmens-Website.", "webdesign.html"),
+    ("Sichtbarkeit", "Google Ads &amp; Shopping", "Bring deine Produkte direkt mit Bild und Preis in die Google-Suchergebnisse.", "google-ads.html"),
+    ("Referenzen", "Unsere Projekte", "Erfahre, wie wir Schweizer KMU bei Webauftritten und E-Commerce begleiten.", "referenzen.html"),
 ], SVG_ARROW, bg="var(--bg-page)")}
 {_render_cta_band(
     "LASSEN SIE UNS GEMEINSAM STARTEN",
-    "Bereit für Ihren eigenen Webshop?",
-    "Ob neuer Webshop oder die Weiterentwicklung Ihres bestehenden Onlineshops: Gemeinsam finden wir die passende Lösung für Ihr Unternehmen.",
+    "Bereit für deinen eigenen Webshop?",
+    "Ob neuer Webshop oder die Weiterentwicklung deines bestehenden Onlineshops: Gemeinsam finden wir die passende Lösung für dein Unternehmen.",
     "kontakt.html?thema=webshop",
     "Unverbindlichen Termin anfragen",
     BOOKING_URL,
@@ -587,13 +587,13 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
     # 3. SOCIAL MEDIA & ACP (social-media.html)
     # ------------------------------------------------------------------
     social_faqs = [
-        ("Muss ich mich mit KI auskennen?", "Nein. Wir zeigen Ihnen die Anwendung verständlich bei der persönlichen Einführung."),
-        ("Brauche ich professionelle Fotos?", "Nein. Sie können Material direkt mit Ihrem Smartphone aus Ihrem Arbeitsalltag aufnehmen."),
+        ("Muss ich mich mit KI auskennen?", "Nein. Wir zeigen dir die Anwendung verständlich bei der persönlichen Einführung."),
+        ("Brauche ich professionelle Fotos?", "Nein. Du kannst Material direkt mit deinem Smartphone aus deinem Arbeitsalltag aufnehmen."),
         ("Werden Beiträge ohne Freigabe veröffentlicht?", "Nein. Alle Beiträge stehen zunächst zur Prüfung und Freigabe bereit."),
         ("Kann Je&Mi meine Beiträge betreuen?", "Ja. Den gewünschten Umfang für Redaktion, Planung und Beratung vereinbaren wir individuell."),
         ("Sind Werbekampagnen enthalten?", "Bezahlte Werbung sowie die Betreuung von Kommentaren und Nachrichten sind keine Standardfunktionen von ACP und können separat über unsere Social Ads ergänzt werden."),
         ("Wie werden meine Daten verarbeitet?", "Wir besprechen die Datenschutzbestimmungen des Anbieters und die konkreten Anforderungen transparent vor der Einrichtung."),
-        ("Was kostet die Betreuung?", "Wir erstellen eine individuelle Offerte passend zum gewählten ACP-Paket und Ihrem Betreuungsumfang."),
+        ("Was kostet die Betreuung?", "Wir erstellen eine individuelle Offerte passend zum gewählten ACP-Paket und deinem Betreuungsumfang."),
     ]
     social_media_body = f"""
   <section class="hero-section" data-section="hero-social-media">
@@ -601,9 +601,9 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
       <div class="hero-col-left">
         <div>
           <div class="section-kicker">SOCIAL MEDIA · KI · MARKETING</div>
-          <h1 class="hero-title">Sie machen Ihren Job. Wir machen ihn <span>sichtbar.</span></h1>
+          <h1 class="hero-title">Du machst deinen Job. Wir machen ihn <span>sichtbar.</span></h1>
           <p class="hero-lead">
-            Authentische Inhalte. Weniger Aufwand. Persönliche Betreuung. Ihr Arbeitsalltag steckt voller Geschichten. Mit dem Authentic Content Pilot (ACP) und Je&amp;Mi machen Sie daraus professionelle Social-Media-Beiträge, passend zu Ihrem Unternehmen.
+            Authentische Inhalte. Weniger Aufwand. Persönliche Betreuung. Dein Arbeitsalltag steckt voller Geschichten. Mit dem Authentic Content Pilot (ACP) und Je&amp;Mi machst du daraus professionelle Social-Media-Beiträge, passend zu deinem Unternehmen.
           </p>
           <div class="hero-actions">
             <a href="kontakt.html?thema=social-media" class="btn-cta btn-cta-primary"><span>Jetzt ACP kennenlernen</span>{SVG_ARROW}</a>
@@ -625,7 +625,7 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
         <img src="images/jenny-hero-buehne.jpg" alt="Jenny Ettle bei der Social-Media- und ACP-Beratung" width="1080" height="810" fetchpriority="high" decoding="async">
         <div class="hero-media-caption">
           <div class="caption-kicker">Authentic Content Pilot + Je&amp;Mi</div>
-          <div class="caption-title">Echte Einblicke aus Ihrem Alltag statt künstlicher Stockfotos</div>
+          <div class="caption-title">Echte Einblicke aus deinem Alltag statt künstlicher Stockfotos</div>
         </div>
       </div>
     </div>
@@ -637,7 +637,7 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
         <div class="section-kicker">ACP IN DER PRAXIS</div>
         <h2 class="section-title">Echte Einblicke. Professionelle Inhalte.</h2>
         <p class="section-desc" data-wp-desc="true">
-          Ob Sportverein, Dienstleistungsunternehmen oder Produktwerbung: Aus Ihrem Alltag entstehen individuelle Social-Media-Beiträge, exakt abgestimmt auf Ihren Firmenauftritt.
+          Ob Sportverein, Dienstleistungsunternehmen oder Produktwerbung: Aus deinem Alltag entstehen individuelle Social-Media-Beiträge, exakt abgestimmt auf deinen Firmenauftritt.
         </p>
       </div>
       <div class="grid-2" data-wp-grid="true" data-wp-cols="2">
@@ -687,11 +687,11 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
       <div class="grid-3" data-wp-grid="true" data-wp-cols="3">
 {_render_cards_3([
     ("01", SVG_CALENDAR, "Zu wenig Zeit", "Texte, Bilder und Veröffentlichungen bleiben im Tagesgeschäft regelmässig liegen."),
-    ("02", SVG_SPARK, "Fehlende Ideen", "Sie wissen oft nicht, welche Themen Sie regelmässig veröffentlichen sollen."),
+    ("02", SVG_SPARK, "Fehlende Ideen", "Du weisst oft nicht, welche Themen du regelmässig veröffentlichen sollst."),
     ("03", SVG_LAYOUT, "Ungenutzte Fotos", "Wertvolles Material aus dem Betriebsalltag bleibt auf dem Smartphone liegen."),
-    ("04", SVG_SHARE, "Unregelmässige Beiträge", "Ihre Kanäle werden nur sporadisch gepflegt und verlieren an Sichtbarkeit."),
-    ("05", SVG_TARGET, "Uneinheitlicher Auftritt", "Texte und Bilder passen nicht immer sauber zu Ihrer Marke und Bildsprache."),
-    ("06", SVG_CHART, "Begrenztes Budget", "Sie möchten sichtbar sein, ohne eine eigene Marketingstelle aufzubauen."),
+    ("04", SVG_SHARE, "Unregelmässige Beiträge", "Deine Kanäle werden nur sporadisch gepflegt und verlieren an Sichtbarkeit."),
+    ("05", SVG_TARGET, "Uneinheitlicher Auftritt", "Texte und Bilder passen nicht immer sauber zu deiner Marke und Bildsprache."),
+    ("06", SVG_CHART, "Begrenztes Budget", "Du möchtest sichtbar sein, ohne eine eigene Marketingstelle aufzubauen."),
 ])}
       </div>
     </div>
@@ -703,14 +703,14 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
         <div class="section-kicker">AUTHENTIC CONTENT PILOT · SO FUNKTIONIERT ACP</div>
         <h2 class="section-title">Vom Arbeitsalltag zum fertigen Beitrag.</h2>
         <p class="section-desc" data-wp-desc="true">
-          ACP bereitet Ihre Fotos, Videos und Sprachnachrichten mithilfe von KI für LinkedIn, Instagram, Facebook und Google auf.
+          ACP bereitet deine Fotos, Videos und Sprachnachrichten mithilfe von KI für LinkedIn, Instagram, Facebook und Google auf.
         </p>
       </div>
       <div class="grid-4" data-wp-grid="true" data-wp-cols="4">
 {_render_steps([
     ("01", "Eingabe", "Aufnehmen", "Foto, Video oder Sprachnachricht direkt aus dem Alltag einreichen."),
     ("02", "KI-System", "Aufbereiten", "ACP erstellt passende Beitragsentwürfe, Bildaufbereitung und Reels."),
-    ("03", "Kontrolle", "Freigeben", "Sie oder Je&amp;Mi prüfen die Inhalte nach Vereinbarung vor dem Versand."),
+    ("03", "Kontrolle", "Freigeben", "Du oder Je&amp;Mi prüft die Inhalte nach Vereinbarung vor dem Versand."),
     ("04", "Sichtbarkeit", "Veröffentlichen", "Freigegebene Beiträge werden auf allen gewählten Kanälen eingeplant."),
 ])}
       </div>
@@ -718,12 +718,12 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
         <div class="grid-2" style="align-items:center;">
           <div>
             <div class="section-kicker">EIN INHALT · MEHRERE KANÄLE</div>
-            <h3 class="card-title-1" style="margin-top:6px;">Was ACP für Ihre Marke übernimmt</h3>
-            <p class="card-body-text">Die verfügbaren Kanäle (LinkedIn, Instagram, Facebook, Google) richten sich nach Ihrem ACP-Paket.</p>
+            <h3 class="card-title-1" style="margin-top:6px;">Was ACP für deine Marke übernimmt</h3>
+            <p class="card-body-text">Die verfügbaren Kanäle (LinkedIn, Instagram, Facebook, Google) richten sich nach deinem ACP-Paket.</p>
           </div>
           <div class="check-list" style="margin-top:0;">
 {_render_checklist([
-    "Texte passend zu Ihrer Branche und Sprache",
+    "Texte passend zu deiner Branche und Sprache",
     "Professionelle Bildaufbereitung, Logo &amp; Firmenfarben",
     "Kurzvideos, Reels &amp; automatische Untertitel",
     "Redaktionsplanung &amp; Veröffentlichung erst nach Freigabe",
@@ -738,7 +738,7 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
     <div class="container">
       <div class="section-head">
         <div class="section-kicker">UNSERE ANGEBOTE</div>
-        <h2 class="section-title">So viel Unterstützung, wie Sie brauchen.</h2>
+        <h2 class="section-title">So viel Unterstützung, wie du brauchst.</h2>
       </div>
       <div class="grid-2" data-wp-grid="true" data-wp-cols="2">
         <div class="content-card" data-wp-item="true">
@@ -748,11 +748,11 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
               <span class="icon-box">{SVG_SPARK}</span>
             </div>
             <h3 class="card-title-1">ACP selbst nutzen</h3>
-            <p class="card-body-text">Sie betreuen Ihre Kanäle selbst und nutzen ACP für die effiziente Inhaltserstellung.</p>
+            <p class="card-body-text">Du betreust deine Kanäle selbst und nutzt ACP für die effiziente Inhaltserstellung.</p>
             <div class="check-list">
 {_render_checklist([
     "Einrichtung und Einführung durch Je&amp;Mi",
-    "Anpassung an Ihren Firmenauftritt",
+    "Anpassung an deinen Firmenauftritt",
     "KI-gestützte Beitragserstellung",
     "Bild- und Videoaufbereitung",
     "Redaktionsplan und Freigabe",
@@ -770,7 +770,7 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
               <span class="icon-box">{SVG_USERS}</span>
             </div>
             <h3 class="card-title-1">ACP mit Je&amp;Mi Betreuung</h3>
-            <p class="card-body-text">Wir unterstützen Sie bei Ihrem Marketing. Den Umfang vereinbaren wir individuell.</p>
+            <p class="card-body-text">Wir unterstützen dich bei deinem Marketing. Den Umfang vereinbaren wir individuell.</p>
             <div class="check-list">
 {_render_checklist([
     "Funktionen des gewählten ACP-Pakets",
@@ -832,7 +832,7 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
             <h3 class="card-title-1">Das übernimmt ACP</h3>
             <div class="check-list">
 {_render_checklist([
-    "Beitragsentwürfe passend zu Ihrer Marke",
+    "Beitragsentwürfe passend zu deiner Marke",
     "Bildaufbereitung in den richtigen Formaten",
     "Videoschnitt &amp; Untertitel für Reels",
     "Planung und Veröffentlichung nach Freigabe",
@@ -871,13 +871,13 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
   </section>
 {_render_crosslinks([
     ("Paid Social", "Social Ads", "Gezielte Anzeigen auf Meta und LinkedIn für neue Kunden und passende Mitarbeitende.", "social-ads.html"),
-    ("Suchanzeigen", "Google Ads", "Erreichen Sie Menschen, die bereits aktiv nach Ihren Leistungen suchen.", "google-ads.html"),
-    ("KI-Profil", "ChatGPT Business Hub", "Ihr Unternehmensprofil in ChatGPT verifizieren und aktuell halten.", "chatgpt-business-hub.html"),
+    ("Suchanzeigen", "Google Ads", "Erreiche Menschen, die bereits aktiv nach deinen Leistungen suchen.", "google-ads.html"),
+    ("KI-Profil", "ChatGPT Business Hub", "Dein Unternehmensprofil in ChatGPT verifizieren und aktuell halten.", "chatgpt-business-hub.html"),
 ], SVG_ARROW, bg="var(--bg-page)")}
 {_render_cta_band(
-    "IHR MARKETING · UNSERE UNTERSTÜTZUNG",
-    "Mehr Zeit für Ihr Kerngeschäft. Mehr Sichtbarkeit für Ihr Unternehmen.",
-    "In einem persönlichen Gespräch zeigen wir Ihnen ACP und finden gemeinsam heraus, welche Lösung zu Ihrem Unternehmen passt.",
+    "DEIN MARKETING · UNSERE UNTERSTÜTZUNG",
+    "Mehr Zeit für dein Kerngeschäft. Mehr Sichtbarkeit für dein Unternehmen.",
+    "In einem persönlichen Gespräch zeigen wir dir ACP und finden gemeinsam heraus, welche Lösung zu deinem Unternehmen passt.",
     "kontakt.html?thema=social-media",
     "Individuelle Offerte erhalten",
     BOOKING_URL,
@@ -890,13 +890,13 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
     # 4. SOCIAL ADS (social-ads.html)
     # ------------------------------------------------------------------
     social_ads_faqs = [
-        ("Welches Werbebudget ist sinnvoll?", "Das hängt von Ihrer Branche, Ihrer Zielgruppe, Ihrer Region und Ihren Zielen ab. Im Erstgespräch besprechen wir, welches Budget sinnvoll ist. Die Werbekosten und unsere Betreuungskosten werden separat betrachtet."),
+        ("Welches Werbebudget ist sinnvoll?", "Das hängt von deiner Branche, deiner Zielgruppe, deiner Region und deinen Zielen ab. Im Erstgespräch besprechen wir, welches Budget sinnvoll ist. Die Werbekosten und unsere Betreuungskosten werden separat betrachtet."),
         ("Eignet sich Social Media für die Mitarbeitergewinnung?", "Ja. Social-Media-Kampagnen erreichen gezielt Menschen, die offen für eine Veränderung sind. Wir entwickeln passende Anzeigen und einen möglichst einfachen Bewerbungsprozess unter Berücksichtigung der Plattformvorgaben für Stellenanzeigen."),
-        ("Brauche ich bereits ein Facebook- oder Instagram-Profil?", "Welche Konten und Profile benötigt werden, hängt von der gewählten Plattform und Kampagnenart ab. Wir prüfen Ihre bestehende Infrastruktur und unterstützen Sie bei der notwendigen Einrichtung."),
+        ("Brauche ich bereits ein Facebook- oder Instagram-Profil?", "Welche Konten und Profile benötigt werden, hängt von der gewählten Plattform und Kampagnenart ab. Wir prüfen deine bestehende Infrastruktur und unterstützen dich bei der notwendigen Einrichtung."),
         ("Wer erstellt die Bilder und Videos?", "Wir können bestehendes Bild- und Videomaterial verwenden oder gemeinsam neue Inhalte erstellen. Der konkrete Umfang wird vor dem Projektstart vereinbart."),
-        ("Wem gehört das Werbekonto?", "Unser Ziel ist eine transparente Zusammenarbeit, bei der Sie die volle Kontrolle über Ihre Konten behalten. Die notwendigen Zugriffsrechte stimmen wir gemeinsam ab."),
-        ("Wie schnell erhalte ich erste Anfragen?", "Das hängt unter anderem von Ihrem Angebot, dem Werbebudget, der Zielgruppe und dem Wettbewerb ab. Die erste Phase nutzen wir zum Testen und Optimieren. Eine bestimmte Anzahl Anfragen können wir seriöserweise nicht garantieren."),
-        ("Was kostet die Betreuung?", "Die Betreuungskosten richten sich nach dem Umfang der Kampagnen, der Anzahl Plattformen und den benötigten Inhalten. Sie erhalten eine individuelle Offerte, abgestimmt auf Ihre Ziele."),
+        ("Wem gehört das Werbekonto?", "Unser Ziel ist eine transparente Zusammenarbeit, bei der du die volle Kontrolle über deine Konten behältst. Die notwendigen Zugriffsrechte stimmen wir gemeinsam ab."),
+        ("Wie schnell erhalte ich erste Anfragen?", "Das hängt unter anderem von deinem Angebot, dem Werbebudget, der Zielgruppe und dem Wettbewerb ab. Die erste Phase nutzen wir zum Testen und Optimieren. Eine bestimmte Anzahl Anfragen können wir seriöserweise nicht garantieren."),
+        ("Was kostet die Betreuung?", "Die Betreuungskosten richten sich nach dem Umfang der Kampagnen, der Anzahl Plattformen und den benötigten Inhalten. Du erhältst eine individuelle Offerte, abgestimmt auf deine Ziele."),
     ]
     social_ads_body = f"""
   <section class="hero-section" data-section="hero-social-ads">
@@ -906,7 +906,7 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
           <div class="section-kicker">SOCIAL MEDIA ADS · JE&amp;MI THINKING CREATION</div>
           <h1 class="hero-title">Anzeigen, die Kunden und <span>Mitarbeitende erreichen.</span></h1>
           <p class="hero-lead">
-            Erreichen Sie Ihre Zielgruppe, bevor sie aktiv nach Ihrem Unternehmen sucht. Wir entwickeln Social-Media-Kampagnen, die Aufmerksamkeit schaffen und auf konkrete Anfragen oder Bewerbungen ausgerichtet sind.
+            Erreiche deine Zielgruppe, bevor sie aktiv nach deinem Unternehmen sucht. Wir entwickeln Social-Media-Kampagnen, die Aufmerksamkeit schaffen und auf konkrete Anfragen oder Bewerbungen ausgerichtet sind.
           </p>
           <div class="hero-actions">
             <a href="kontakt.html?thema=social-ads" class="btn-cta btn-cta-primary"><span>Erstgespräch buchen</span>{SVG_ARROW}</a>
@@ -940,14 +940,14 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
         <div class="section-kicker">KENNEN SIE DAS?</div>
         <h2 class="section-title">Beitrag beworben. Budget ausgegeben. Keine Anfragen?</h2>
         <p class="section-desc" data-wp-desc="true">
-          Reichweite allein reicht nicht. Entscheidend ist, ob Ihre Werbung die richtigen Menschen erreicht und sie zu einer Handlung bewegt.
+          Reichweite allein reicht nicht. Entscheidend ist, ob deine Werbung die richtigen Menschen erreicht und sie zu einer Handlung bewegt.
         </p>
       </div>
       <div class="grid-3" data-wp-grid="true" data-wp-cols="3">
 {_render_cards_3([
-    ("01 · Zielgruppe", SVG_TARGET, "Die falsche Zielgruppe", "Ihre Anzeigen werden vielen Menschen angezeigt, aber nur wenige interessieren sich tatsächlich für Ihr Angebot."),
-    ("02 · Führung", SVG_LAYOUT, "Kein klarer nächster Schritt", "Interessierte klicken auf Ihre Anzeige, wissen danach aber nicht, wie sie Kontakt aufnehmen oder sich bewerben können."),
-    ("03 · Messung", SVG_CHART, "Fehlende Auswertung", "Sie investieren regelmässig in Werbung, wissen aber nicht, welche Kampagnen tatsächlich zu Anfragen führen."),
+    ("01 · Zielgruppe", SVG_TARGET, "Die falsche Zielgruppe", "Deine Anzeigen werden vielen Menschen angezeigt, aber nur wenige interessieren sich tatsächlich für dein Angebot."),
+    ("02 · Führung", SVG_LAYOUT, "Kein klarer nächster Schritt", "Interessierte klicken auf deine Anzeige, wissen danach aber nicht, wie sie Kontakt aufnehmen oder sich bewerben können."),
+    ("03 · Messung", SVG_CHART, "Fehlende Auswertung", "Du investierst regelmässig in Werbung, weisst aber nicht, welche Kampagnen tatsächlich zu Anfragen führen."),
 ])}
       </div>
     </div>
@@ -956,10 +956,10 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
   <section data-section="ziele-social-ads" style="background-color:var(--bg-soft);border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">IHRE ZIELE</div>
+        <div class="section-kicker">DEINE ZIELE</div>
         <h2 class="section-title">Zwei Ziele. Eine durchdachte Strategie.</h2>
         <p class="section-desc" data-wp-desc="true">
-          Ob Sie neue Kunden gewinnen oder offene Stellen besetzen möchten: Wir richten Ihre Kampagnen auf Ihr konkretes Unternehmensziel aus.
+          Ob du neue Kunden gewinnen oder offene Stellen besetzen möchtest: Wir richten deine Kampagnen auf dein konkretes Unternehmensziel aus.
         </p>
       </div>
       <div class="grid-2" data-wp-grid="true" data-wp-cols="2">
@@ -970,10 +970,10 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
               <span class="icon-box">{SVG_TARGET}</span>
             </div>
             <h3 class="card-title-1">Mehr passende Kundenanfragen</h3>
-            <p class="card-body-text">Wir präsentieren Ihre Produkte und Dienstleistungen dort, wo sich Ihre potenziellen Kunden aufhalten.</p>
+            <p class="card-body-text">Wir präsentieren deine Produkte und Dienstleistungen dort, wo sich deine potenziellen Kunden aufhalten.</p>
             <div class="check-list">
 {_render_checklist([
-    "Neue Kunden auf Ihr Angebot aufmerksam machen",
+    "Neue Kunden auf dein Angebot aufmerksam machen",
     "Produkte und Dienstleistungen gezielt präsentieren",
     "Konkrete Angebote und Aktionen bewerben",
     "Kontaktanfragen direkt entgegennehmen",
@@ -991,14 +991,14 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
               <span class="icon-box">{SVG_USERS}</span>
             </div>
             <h3 class="card-title-1">Die richtigen Mitarbeitenden finden</h3>
-            <p class="card-body-text">Erreichen Sie auch Menschen, die nicht aktiv nach einer neuen Stelle suchen, aber offen für eine berufliche Veränderung sind.</p>
+            <p class="card-body-text">Erreiche auch Menschen, die nicht aktiv nach einer neuen Stelle suchen, aber offen für eine berufliche Veränderung sind.</p>
             <div class="check-list">
 {_render_checklist([
     "Offene Stellen gezielt bewerben",
-    "Ihr Unternehmen als Arbeitgeber präsentieren",
+    "Dein Unternehmen als Arbeitgeber präsentieren",
     "Authentische Einblicke in den Arbeitsalltag vermitteln",
     "Einfache Bewerbung über das Smartphone",
-    "Bewerbungen direkt an Ihr Unternehmen",
+    "Bewerbungen direkt an dein Unternehmen",
 ], SVG_CHECK)}
             </div>
           </div>
@@ -1014,16 +1014,16 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
         <div class="section-kicker">UNSERE LEISTUNGEN</div>
         <h2 class="section-title">Was in unserer Betreuung steckt.</h2>
         <p class="section-desc" data-wp-desc="true">
-          Von der ersten Idee über die Gestaltung bis zur laufenden Optimierung Ihrer Anzeigen.
+          Von der ersten Idee über die Gestaltung bis zur laufenden Optimierung deiner Anzeigen.
         </p>
       </div>
       <div class="grid-3" data-wp-grid="true" data-wp-cols="3">
 {_render_cards_3([
-    ("01 · Planung", SVG_TARGET, "Strategie &amp; Zielgruppen", "Wir definieren gemeinsam, wen Sie erreichen möchten, welche Botschaft relevant ist und welche Plattform sich eignet."),
-    ("02 · Creative", SVG_SPARK, "Anzeigengestaltung", "Wir gestalten passende Anzeigen mit Bildern, Texten und Karussell-Serien im Erscheinungsbild Ihres Unternehmens."),
+    ("01 · Planung", SVG_TARGET, "Strategie &amp; Zielgruppen", "Wir definieren gemeinsam, wen du erreichen möchtest, welche Botschaft relevant ist und welche Plattform sich eignet."),
+    ("02 · Creative", SVG_SPARK, "Anzeigengestaltung", "Wir gestalten passende Anzeigen mit Bildern, Texten und Karussell-Serien im Erscheinungsbild deines Unternehmens."),
     ("03 · Video", SVG_SHARE, "Anzeigenvideos", "Kurze, aufmerksamkeitsstarke Videos für Instagram, Facebook und weitere Plattformen, auf Wunsch mit Untertiteln."),
     ("04 · Funnel", SVG_LAYOUT, "Formulare &amp; Zielseiten", "Ein einfacher Weg von der Anzeige zur Anfrage oder Bewerbung, direkt auf der Plattform oder über eine passende Zielseite."),
-    ("05 · Testing", SVG_CHART, "Tests &amp; Optimierung", "Wir vergleichen Anzeigen, Botschaften und Zielgruppen und passen Ihre Kampagnen anhand der Ergebnisse laufend an."),
+    ("05 · Testing", SVG_CHART, "Tests &amp; Optimierung", "Wir vergleichen Anzeigen, Botschaften und Zielgruppen und passen deine Kampagnen anhand der Ergebnisse laufend an."),
     ("06 · Tracking", SVG_SHIELD, "Messung &amp; Auswertung", "Wir richten die vereinbarte Messung unter Berücksichtigung der Datenschutz-Voraussetzungen ein und werten sie aus."),
 ])}
       </div>
@@ -1036,7 +1036,7 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
         <div class="section-kicker">UNSERE ZUSAMMENARBEIT</div>
         <h2 class="section-title">So läuft Social Media Ads bei Je&amp;Mi ab.</h2>
         <p class="section-desc" data-wp-desc="true">
-          Sie wissen jederzeit, wo wir stehen und was als Nächstes passiert.
+          Du weisst jederzeit, wo wir stehen und was als Nächstes passiert.
         </p>
       </div>
       <div class="grid-4" data-wp-grid="true" data-wp-cols="4">
@@ -1054,23 +1054,23 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
     <div class="container">
       <div class="section-head">
         <div class="section-kicker">EHRLICH VORAB</div>
-        <h2 class="section-title">Passt Social Media Werbung zu Ihnen?</h2>
+        <h2 class="section-title">Passt Social Media Werbung zu dir?</h2>
         <p class="section-desc" data-wp-desc="true">
-          Nicht jede Werbemassnahme ist für jedes Unternehmen sofort sinnvoll. Deshalb besprechen wir zuerst Ihre Ausgangslage.
+          Nicht jede Werbemassnahme ist für jedes Unternehmen sofort sinnvoll. Deshalb besprechen wir zuerst deine Ausgangslage.
         </p>
       </div>
       <div class="grid-2" data-wp-grid="true" data-wp-cols="2">
         <div class="content-card card-accent-top" data-wp-item="true">
           <div>
             <div class="card-badge-row"><span class="meta-badge">Gute Passung</span></div>
-            <h3 class="card-title-1">Passt besonders gut, wenn Sie …</h3>
+            <h3 class="card-title-1">Passt besonders gut, wenn du …</h3>
             <div class="check-list">
 {_render_checklist([
     "ein KMU oder lokales Unternehmen führen",
     "neue Kunden oder Mitarbeitende gewinnen möchten",
-    "Ihre Bekanntheit gezielt steigern wollen",
+    "deine Bekanntheit gezielt steigern willst",
     "ein klares Angebot oder offene Stellen haben",
-    "Ihre Werbeausgaben nachvollziehen möchten",
+    "deine Werbeausgaben nachvollziehen möchtest",
     "bereit sind, gemeinsam an den Ergebnissen zu arbeiten",
 ], SVG_CHECK)}
             </div>
@@ -1082,10 +1082,10 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
             <h3 class="card-title-1">Wir schauen zuerst genauer hin, wenn …</h3>
             <div class="check-list">
 {_render_checklist([
-    "Ihr Angebot noch nicht klar definiert ist",
-    "Sie sofort garantierte Ergebnisse erwarten",
+    "dein Angebot noch nicht klar definiert ist",
+    "du sofort garantierte Ergebnisse erwartest",
     "keine Zeit für die Bearbeitung von Anfragen besteht",
-    "das Werbebudget nicht zu Ihren Zielen passt",
+    "das Werbebudget nicht zu deinen Zielen passt",
     "wichtige Inhalte und Informationen noch fehlen",
 ], SVG_CHECK)}
             </div>
@@ -1108,21 +1108,21 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
   </section>
 {_render_crosslinks([
     ("Sichtbarkeit", "Social Media &amp; ACP", "Regelmässige und professionelle Inhalte für Instagram, Facebook und LinkedIn.", "social-media.html"),
-    ("Gefunden werden", "Google Ads", "Erreichen Sie Menschen, die bereits aktiv nach Ihren Produkten oder Leistungen suchen.", "google-ads.html"),
-    ("Webauftritt", "Webdesign", "Konversionsstarke Zielseiten und Websites für Ihre laufenden Kampagnen.", "webdesign.html"),
+    ("Gefunden werden", "Google Ads", "Erreiche Menschen, die bereits aktiv nach deinen Produkten oder Leistungen suchen.", "google-ads.html"),
+    ("Webauftritt", "Webdesign", "Konversionsstarke Zielseiten und Websites für deine laufenden Kampagnen.", "webdesign.html"),
 ], SVG_ARROW, bg="var(--bg-page)")}
 {_render_cta_band(
-    "IHR NÄCHSTER SCHRITT",
+    "DEIN NÄCHSTER SCHRITT",
     "Bereit für Social Media Werbung mit einem klaren Ziel?",
-    "Ob neue Kunden, neue Mitarbeitende oder mehr Bekanntheit: Gemeinsam finden wir heraus, wie Sie Social Media Werbung sinnvoll einsetzen.",
+    "Ob neue Kunden, neue Mitarbeitende oder mehr Bekanntheit: Gemeinsam finden wir heraus, wie du Social Media Werbung sinnvoll einsetzt.",
     "kontakt.html?thema=social-ads",
     "Kostenloses Erstgespräch buchen",
     BOOKING_URL,
     SVG_ARROW,
     SVG_CALENDAR,
     bullets=[
-        "Ihr Unternehmen und Ihre Ziele",
-        "Ihre bisherigen Werbemassnahmen",
+        "Dein Unternehmen und deine Ziele",
+        "Deine bisherigen Werbemassnahmen",
         "Passende Plattformen und Zielgruppen",
         "Möglichkeiten zur Kundengewinnung",
         "Möglichkeiten zur Mitarbeitergewinnung",
@@ -1136,10 +1136,10 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
     # 5. GOOGLE ADS (google-ads.html)
     # ------------------------------------------------------------------
     google_ads_faqs = [
-        ("Welches Budget benötige ich für Google Ads?", "Das hängt von Ihrer Branche, der Region und Ihren Zielen ab. Wir prüfen gemeinsam, welches Budget sinnvoll ist. Das Werbebudget wird separat direkt an Google bezahlt."),
-        ("Wie schnell kann ich mit Anfragen rechnen?", "Erste Ergebnisse können rasch nach dem Kampagnenstart sichtbar werden. Wie viele passende Anfragen entstehen, hängt von Nachfrage, Wettbewerb und Ihrer Website ab. Eine bestimmte Anzahl können wir nicht garantieren."),
-        ("Können Sie bestehende Google-Ads-Kampagnen prüfen?", "Ja. Wir analysieren bestehende Kampagnen und zeigen Ihnen konkret, wo Verbesserungsmöglichkeiten bestehen."),
-        ("Kann ich die Ergebnisse selbst einsehen?", "Ja. Wir setzen auf nachvollziehbare Auswertungen und besprechen mit Ihnen, welche Ergebnisse gemessen werden können."),
+        ("Welches Budget benötige ich für Google Ads?", "Das hängt von deiner Branche, der Region und deinen Zielen ab. Wir prüfen gemeinsam, welches Budget sinnvoll ist. Das Werbebudget wird separat direkt an Google bezahlt."),
+        ("Wie schnell kann ich mit Anfragen rechnen?", "Erste Ergebnisse können rasch nach dem Kampagnenstart sichtbar werden. Wie viele passende Anfragen entstehen, hängt von Nachfrage, Wettbewerb und deiner Website ab. Eine bestimmte Anzahl können wir nicht garantieren."),
+        ("Könnt ihr bestehende Google-Ads-Kampagnen prüfen?", "Ja. Wir analysieren bestehende Kampagnen und zeigen dir konkret, wo Verbesserungsmöglichkeiten bestehen."),
+        ("Kann ich die Ergebnisse selbst einsehen?", "Ja. Wir setzen auf nachvollziehbare Auswertungen und besprechen mit dir, welche Ergebnisse gemessen werden können."),
         ("Wie lange dauert die Einrichtung?", "Das hängt von der Anzahl Kampagnen, der Website und der vorhandenen Messung ab. Den konkreten Zeitplan vereinbaren wir vor Projektbeginn."),
         ("Was kostet die Betreuung?", "Der Preis richtet sich nach dem vereinbarten Leistungsumfang. Wir unterscheiden klar zwischen dem Werbebudget für Google und den Kosten für unsere Arbeit."),
     ]
@@ -1183,13 +1183,13 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
     <div class="container">
       <div class="section-head">
         <div class="section-kicker">UNSER FOKUS</div>
-        <h2 class="section-title">Was Sie von uns bekommen</h2>
+        <h2 class="section-title">Was du von uns bekommst</h2>
       </div>
       <div class="grid-4" data-wp-grid="true" data-wp-cols="4">
 {_render_cards_3([
-    ("01", SVG_TARGET, "Strategie", "Kampagnen exakt passend zu Ihrem Unternehmen und Ihrer Region."),
+    ("01", SVG_TARGET, "Strategie", "Kampagnen exakt passend zu deinem Unternehmen und deiner Region."),
     ("02", SVG_CHART, "Messbarkeit", "Anfragen und Kampagnenkosten jederzeit nachvollziehen."),
-    ("03", SVG_SPARK, "Optimierung", "Regelmässige Prüfung und gezielte Verbesserung Ihrer Anzeigen."),
+    ("03", SVG_SPARK, "Optimierung", "Regelmässige Prüfung und gezielte Verbesserung deiner Anzeigen."),
     ("04", SVG_SHIELD, "Transparenz", "Verständliche Auswertungen statt unübersichtlicher Zahlenflut."),
 ])}
       </div>
@@ -1204,8 +1204,8 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
       </div>
       <div class="grid-3" data-wp-grid="true" data-wp-cols="3">
 {_render_cards_3([
-    ("01 · Relevanz", SVG_TARGET, "Viele Klicks, wenig Kunden", "Ihre Anzeigen werden angeklickt, aber es entstehen kaum konkrete Anfragen."),
-    ("02 · Transparenz", SVG_CHART, "Keine klare Auswertung", "Sie wissen nicht, welche Anzeigen zu Anfragen führen und wofür Ihr Budget eingesetzt wird."),
+    ("01 · Relevanz", SVG_TARGET, "Viele Klicks, wenig Kunden", "Deine Anzeigen werden angeklickt, aber es entstehen kaum konkrete Anfragen."),
+    ("02 · Transparenz", SVG_CHART, "Keine klare Auswertung", "Du weisst nicht, welche Anzeigen zu Anfragen führen und wofür dein Budget eingesetzt wird."),
     ("03 · Pflege", SVG_LAYOUT, "Kaum Optimierung", "Die Kampagnen laufen weiter, ohne dass Suchbegriffe, Anzeigen und Ergebnisse regelmässig geprüft werden."),
 ])}
       </div>
@@ -1218,15 +1218,15 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
         <div class="section-kicker">UNSERE LEISTUNGEN</div>
         <h2 class="section-title">Was in unserer Google-Ads-Betreuung steckt.</h2>
         <p class="section-desc" data-wp-desc="true">
-          Von der ersten Analyse bis zur laufenden Verbesserung begleiten wir Ihre Werbekampagnen.
+          Von der ersten Analyse bis zur laufenden Verbesserung begleiten wir deine Werbekampagnen.
         </p>
       </div>
       <div class="grid-3" data-wp-grid="true" data-wp-cols="3">
 {_render_cards_3([
-    ("01", SVG_TARGET, "Google Suchanzeigen", "Wir erreichen Menschen, die bei Google gezielt nach Ihren Produkten oder Dienstleistungen suchen."),
+    ("01", SVG_TARGET, "Google Suchanzeigen", "Wir erreichen Menschen, die bei Google gezielt nach deinen Produkten oder Dienstleistungen suchen."),
     ("02", SVG_SHOP, "Google Shopping", "Für Onlineshops: Produkte mit Bild und Preis direkt in den Google-Suchergebnissen präsentieren."),
-    ("03", SVG_SPARK, "Performance Max", "Wir prüfen, ob sich automatisierte Kampagnen über verschiedene Google-Kanäle für Ihre Ziele eignen."),
-    ("04", SVG_LAYOUT, "Regionale Werbung", "Ihre Anzeigen werden gezielt auf die Regionen ausgerichtet, in denen Sie Kunden gewinnen möchten."),
+    ("03", SVG_SPARK, "Performance Max", "Wir prüfen, ob sich automatisierte Kampagnen über verschiedene Google-Kanäle für deine Ziele eignen."),
+    ("04", SVG_LAYOUT, "Regionale Werbung", "Deine Anzeigen werden gezielt auf die Regionen ausgerichtet, in denen du Kunden gewinnen möchtest."),
     ("05", SVG_FILE, "Zielseiten", "Wir prüfen und optimieren die Seiten, auf denen Besucher nach dem Klick landen."),
     ("06", SVG_CHART, "Messung &amp; Auswertung", "Wir richten die Messung vereinbarter Aktionen ein und werten Kampagnen regelmässig aus."),
 ])}
@@ -1237,11 +1237,11 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
           <div>
             <div class="section-kicker">DAS BEKOMMEN SIE</div>
             <h3 class="card-title-1" style="margin-top:6px;">Keine Werbung auf gut Glück.</h3>
-            <p class="card-body-text">Wir verbinden Ihre Unternehmensziele mit einer durchdachten Kampagnenstruktur und einer nachvollziehbaren Auswertung.</p>
+            <p class="card-body-text">Wir verbinden deine Unternehmensziele mit einer durchdachten Kampagnenstruktur und einer nachvollziehbaren Auswertung.</p>
           </div>
           <div class="check-list" style="margin-top:0;">
 {_render_checklist([
-    "Analyse Ihrer Ausgangslage &amp; relevanter Suchbegriffe",
+    "Analyse deiner Ausgangslage &amp; relevanter Suchbegriffe",
     "Kampagnenstruktur nach Angeboten und Regionen",
     "Erstellung überzeugender Anzeigentexte",
     "Einrichtung der Anfrage-Messung &amp; regelmässige Optimierung",
@@ -1259,7 +1259,7 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
         <div class="section-kicker">ZUSAMMENARBEIT</div>
         <h2 class="section-title">So läuft Google Ads bei Je&amp;Mi ab.</h2>
         <p class="section-desc" data-wp-desc="true">
-          Vier Schritte und ein gemeinsames Ziel: Ihr Werbebudget möglichst sinnvoll einsetzen.
+          Vier Schritte und ein gemeinsames Ziel: dein Werbebudget möglichst sinnvoll einsetzen.
         </p>
       </div>
       <div class="grid-4" data-wp-grid="true" data-wp-cols="4">
@@ -1304,18 +1304,18 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
     <div class="container">
       <div class="section-head">
         <div class="section-kicker">FÜR WEN EIGNET SICH GOOGLE ADS?</div>
-        <h2 class="section-title">Passt Google Ads zu Ihrem Unternehmen?</h2>
+        <h2 class="section-title">Passt Google Ads zu deinem Unternehmen?</h2>
       </div>
       <div class="grid-2" data-wp-grid="true" data-wp-cols="2">
         <div class="content-card card-accent-top" data-wp-item="true">
           <div>
             <div class="card-badge-row"><span class="meta-badge">Gute Passung</span></div>
-            <h3 class="card-title-1">Besonders interessant, wenn Sie …</h3>
+            <h3 class="card-title-1">Besonders interessant, wenn du …</h3>
             <div class="check-list">
 {_render_checklist([
     "gezielt neue Kunden gewinnen möchten",
     "Produkte oder Dienstleistungen mit bestehender Nachfrage anbieten",
-    "Ihr Werbebudget klar nachvollziehen möchten",
+    "dein Werbebudget klar nachvollziehen möchtest",
     "eine Website mit klaren Kontaktmöglichkeiten haben",
     "bereit sind, Kampagnen laufend zu verbessern",
 ], SVG_CHECK)}
@@ -1328,10 +1328,10 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
             <h3 class="card-title-1">Wann wir zuerst genauer hinschauen</h3>
             <div class="check-list">
 {_render_checklist([
-    "Wenn Ihr Angebot noch nicht klar definiert ist",
-    "Wenn Ihre Website wichtige Informationen vermissen lässt",
-    "Wenn Sie sofort garantierte Anfragen erwarten",
-    "Wenn Ihr Werbebudget sehr begrenzt ist",
+    "Wenn dein Angebot noch nicht klar definiert ist",
+    "Wenn deine Website wichtige Informationen vermissen lässt",
+    "Wenn du sofort garantierte Anfragen erwartest",
+    "Wenn dein Werbebudget sehr begrenzt ist",
     "Wenn noch keine Anfragebearbeitung organisiert ist",
 ], SVG_CHECK)}
             </div>
@@ -1354,21 +1354,21 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
   </section>
 {_render_crosslinks([
     ("Online überzeugen", "Webdesign", "Eine verständliche und benutzerfreundliche Website unterstützt die Gewinnung neuer Anfragen.", "webdesign.html"),
-    ("Sichtbarkeit aufbauen", "Social Media &amp; ACP", "Erreichen Sie Ihre Zielgruppe auch regelmässig über soziale Netzwerke.", "social-media.html"),
-    ("Paid Social", "Social Ads", "Ergänzen Sie Suchanzeigen mit gezielten Kampagnen auf Meta und LinkedIn.", "social-ads.html"),
+    ("Sichtbarkeit aufbauen", "Social Media &amp; ACP", "Erreiche deine Zielgruppe auch regelmässig über soziale Netzwerke.", "social-media.html"),
+    ("Paid Social", "Social Ads", "Ergänze Suchanzeigen mit gezielten Kampagnen auf Meta und LinkedIn.", "social-ads.html"),
 ], SVG_ARROW, bg="var(--bg-soft)")}
 {_render_cta_band(
     "JETZT KONTAKT AUFNEHMEN",
     "Bereit für Google Ads mit klarem Ziel?",
-    "Wir schauen uns Ihre Ausgangslage an und besprechen, wie Sie Google Ads für Ihr Unternehmen sinnvoll einsetzen können. Persönlich, verständlich und ohne Umwege.",
+    "Wir schauen uns deine Ausgangslage an und besprechen, wie du Google Ads für dein Unternehmen sinnvoll einsetzen kannst. Persönlich, verständlich und ohne Umwege.",
     "kontakt.html?thema=google-ads",
     "Erstgespräch vereinbaren",
     BOOKING_URL,
     SVG_ARROW,
     SVG_CALENDAR,
     bullets=[
-        "Ihre Ziele und Zielgruppe",
-        "Ihre aktuelle Website",
+        "Deine Ziele und Zielgruppe",
+        "Deine aktuelle Website",
         "Mögliche Google-Ads-Kampagnen",
         "Budget und Zusammenarbeit",
         "Die nächsten sinnvollen Schritte",
@@ -1386,9 +1386,9 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
       <div class="hero-col-left">
         <div>
           <div class="section-kicker">CHATGPT BUSINESS HUB · JE&amp;MI THINKING CREATION</div>
-          <h1 class="hero-title">Ihr Unternehmensprofil in ChatGPT <span>einrichten und aktuell halten.</span></h1>
+          <h1 class="hero-title">Dein Unternehmensprofil in ChatGPT <span>einrichten und aktuell halten.</span></h1>
           <p class="hero-lead">
-            Im ChatGPT Business Hub können Sie Ihr Unternehmensprofil übernehmen und Website, Kontaktdaten und Angebot pflegen. Nach der Verifizierung sehen Sie verfügbare Statistiken zu Erwähnungen und Website-Klicks ein.
+            Im ChatGPT Business Hub kannst du dein Unternehmensprofil übernehmen und Website, Kontaktdaten und Angebot pflegen. Nach der Verifizierung siehst du verfügbare Statistiken zu Erwähnungen und Website-Klicks ein.
           </p>
           <div class="hero-actions">
             <a href="downloads/jemi-chatgpt-business-hub-workbook.pdf" target="_blank" rel="noopener" class="btn-cta btn-cta-primary">{SVG_FILE}<span>Workbook herunterladen (PDF)</span></a>
@@ -1410,7 +1410,7 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
         <img src="images/jenny-flipchart-buehne.jpg" alt="Jenny Ettle erklärt den ChatGPT Business Hub für Schweizer KMU" width="1080" height="810" fetchpriority="high" decoding="async">
         <div class="hero-media-caption">
           <div class="caption-kicker">KI-Sichtbarkeit · Verifiziert</div>
-          <div class="caption-title">Halten Sie Zugänge und Profildaten bereit. Die DNS-Prüfung erfolgt danach.</div>
+          <div class="caption-title">Halte Zugänge und Profildaten bereit. Die DNS-Prüfung erfolgt danach.</div>
         </div>
       </div>
     </div>
@@ -1422,7 +1422,7 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
         <div class="section-kicker">ZWEI WEGE ZUR EINRICHTUNG</div>
         <h2 class="section-title">Selbst einrichten oder gemeinsam mit Je&amp;Mi</h2>
         <p class="section-desc" data-wp-desc="true">
-          Rechnen Sie für die Einrichtung mit rund 60 Minuten. Die DNS-Prüfung und Freigabe können danach weitere Zeit in Anspruch nehmen.
+          Rechne für die Einrichtung mit rund 60 Minuten. Die DNS-Prüfung und Freigabe können danach weitere Zeit in Anspruch nehmen.
         </p>
       </div>
       <div class="grid-2" data-wp-grid="true" data-wp-cols="2">
@@ -1435,12 +1435,12 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
             <h3 class="card-title-1">Mit Workbook</h3>
             <div class="price-card-val">Kostenlos</div>
             <p class="card-body-text">
-              Das Je&amp;Mi-Workbook führt Sie Schritt für Schritt durch die Profildaten, den Beschreibungstext und die Verifizierung.
+              Das Je&amp;Mi-Workbook führt dich Schritt für Schritt durch die Profildaten, den Beschreibungstext und die Verifizierung.
             </p>
             <div class="check-list">
 {_render_checklist([
     "7 Seiten übersichtlich als PDF",
-    "Inklusive fertigem Prompt für Ihren Beschreibungstext",
+    "Inklusive fertigem Prompt für deinen Beschreibungstext",
     "Strukturierte Arbeitsfelder für alle Profildaten",
     "Abschlusscheckliste für die Verifizierung",
 ], SVG_CHECK)}
@@ -1458,13 +1458,13 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
             <h3 class="card-title-1">Durch Je&amp;Mi</h3>
             <div class="price-card-val">CHF 130.—</div>
             <p class="card-body-text">
-              In einem persönlichen Call richten wir die ersten Schritte für Ihr Unternehmensprofil gemeinsam ein.
+              In einem persönlichen Call richten wir die ersten Schritte für dein Unternehmensprofil gemeinsam ein.
             </p>
             <div class="check-list">
 {_render_checklist([
     "Persönliche Einrichtung im gemeinsamen Call",
     "Wir übernehmen anschliessend den DNS-Eintrag",
-    "Wir behalten den Freigabestatus für Sie im Blick",
+    "Wir behalten den Freigabestatus für dich im Blick",
     "Persönliche Identitätsprüfung direkt im Call erledigt",
 ], SVG_CHECK)}
             </div>
@@ -1478,14 +1478,14 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
   <section data-section="chatgpt-ablauf" style="background-color:var(--bg-soft);border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">SO BEREITEN SIE SICH VOR</div>
+        <div class="section-kicker">SO BEREITEST DU DICH VOR</div>
         <h2 class="section-title">In drei klaren Schritten zum verifizierten Profil</h2>
       </div>
       <div class="grid-3" data-wp-grid="true" data-wp-cols="3">
 {_render_cards_3([
-    ("01 · Vorbereitung", SVG_FILE, "Zugänge &amp; Profildaten", "Halten Sie Website-Adresse, Kontaktdaten, Angebotsbeschreibung und Ihren Domain-Zugang bereit."),
-    ("02 · Prüfung", SVG_SHIELD, "Identitäts- &amp; DNS-Prüfung", "Nach der persönlichen Identitätsprüfung wird die Inhaberschaft Ihrer Domain per DNS bestätigt."),
-    ("03 · Auswertung", SVG_CHART, "Erwähnungen &amp; Klicks", "Nach der Freigabe sehen Sie im Business Hub verfügbare Statistiken zu Erwähnungen und Website-Klicks."),
+    ("01 · Vorbereitung", SVG_FILE, "Zugänge &amp; Profildaten", "Halte Website-Adresse, Kontaktdaten, Angebotsbeschreibung und deinen Domain-Zugang bereit."),
+    ("02 · Prüfung", SVG_SHIELD, "Identitäts- &amp; DNS-Prüfung", "Nach der persönlichen Identitätsprüfung wird die Inhaberschaft deiner Domain per DNS bestätigt."),
+    ("03 · Auswertung", SVG_CHART, "Erwähnungen &amp; Klicks", "Nach der Freigabe siehst du im Business Hub verfügbare Statistiken zu Erwähnungen und Website-Klicks."),
 ])}
       </div>
       <div style="margin-top:28px;display:flex;justify-content:center;">
@@ -1497,13 +1497,13 @@ def build_jemi_subpages(ctx: dict) -> list[tuple[str, str, str, str, str]]:
   </section>
 {_render_crosslinks([
     ("Webauftritt", "Webdesign &amp; Redesign", "Eine klar strukturierte Website hilft sowohl Google als auch modernen KI-Suchen.", "webdesign.html"),
-    ("Sichtbarkeit", "Google Ads", "Zusätzliche Reichweite für Angebote mit aktiver Nachfrage in Ihrer Region.", "google-ads.html"),
+    ("Sichtbarkeit", "Google Ads", "Zusätzliche Reichweite für Angebote mit aktiver Nachfrage in deiner Region.", "google-ads.html"),
     ("Social Media", "Social Media &amp; ACP", "Aus echten Alltagsgeschichten entstehen regelmässige Beiträge und Reels.", "social-media.html"),
 ], SVG_ARROW, bg="var(--bg-page)")}
 {_render_cta_band(
     "PERSÖNLICHE UNTERSTÜTZUNG",
-    "Sollen wir Ihr Profil gemeinsam einrichten?",
-    "Buchen Sie Ihren Einrichtungs-Call (CHF 130.—) oder laden Sie zuerst das kostenlose 7-Seiten-Workbook herunter.",
+    "Sollen wir dein Profil gemeinsam einrichten?",
+    "Buch deinen Einrichtungs-Call (CHF 130.—) oder lade zuerst das kostenlose 7-Seiten-Workbook herunter.",
     "kontakt.html?thema=chatgpt",
     "Einrichtung anfragen",
     BOOKING_URL,

@@ -1996,8 +1996,8 @@ COMMON_UI_JS = """
       },
       'social': {
         badge: 'Social Media & Authentic Content Pilot',
-        title: 'Aus Ihrem echten Arbeitsalltag werden regelmässige Beiträge & Reels',
-        desc: 'Schluss mit ungenutzten Smartphone-Fotos: Nutzen Sie den Authentic Content Pilot (ACP) selbst nach unserer Einführung oder übergeben Sie Planung, Redaktion und Veröffentlichung an Je&Mi.',
+        title: 'Aus deinem echten Arbeitsalltag werden regelmässige Beiträge & Reels',
+        desc: 'Schluss mit ungenutzten Smartphone-Fotos: Nutze den Authentic Content Pilot (ACP) selbst nach unserer Einführung oder übergib Planung, Redaktion und Veröffentlichung an Je&Mi.',
         kpi1Val: 'Ab CHF 269.—/Mt.',
         kpi1Lbl: 'ACP Software im Jahresabo (ohne Betreuung)',
         kpi2Val: 'Flexibel betreut',
@@ -2008,7 +2008,7 @@ COMMON_UI_JS = """
       'kampagnen': {
         badge: 'Google Ads, Social Ads & KI-Sichtbarkeit',
         title: 'Gezielte Kampagnen für neue Kunden, Mitarbeitende & ChatGPT',
-        desc: 'Wir richten Google-Suchanzeigen, Meta- und LinkedIn-Kampagnen (inkl. Mitarbeitergewinnung) sowie Ihr offizielles Unternehmensprofil im ChatGPT Business Hub messbar und transparent ein.',
+        desc: 'Wir richten Google-Suchanzeigen, Meta- und LinkedIn-Kampagnen (inkl. Mitarbeitergewinnung) sowie dein offizielles Unternehmensprofil im ChatGPT Business Hub messbar und transparent ein.',
         kpi1Val: 'CHF 130.— Call',
         kpi1Lbl: 'ChatGPT Business Hub Einrichtung (oder PDF gratis)',
         kpi2Val: 'Klare KPIs',
@@ -2064,10 +2064,10 @@ def render_impressum_modal() -> str:
         <strong>Allgemeine Geschäftsbedingungen (Eckpunkte):</strong> Das erste Beratungsgespräch, die darauf basierende Offerte (Gültigkeit 10 Tage) sowie die Konzeptübersicht sind unverbindlich und kostenfrei. Zusatzleistungen nach Aufwand werden mit CHF 130.— bis 180.— (exkl. MWST) verrechnet; Fahrtkosten CHF 0.80/km; Anzahlung 50 % bei Auftragserteilung. Nutzungsrechte für das finale Werk gehen nach vollständiger Bezahlung über. Es gilt Schweizer Recht, ausschliesslicher Gerichtsstand ist Aarau.
       </p>
       <p style="font-size:0.86rem;color:var(--text-body);line-height:1.6;margin-bottom:10px;">
-        <strong>Datenschutzerklärung (Schweizer Datenschutzgesetz revDSG):</strong> Wir bearbeiten Personendaten im Einklang mit dem Schweizer Datenschutzgesetz (DSG) sowie, soweit anwendbar, der DSGVO. Angaben aus dem Kontakt- und Projektformular oder per E-Mail werden vertraulich ausschliesslich zur Bearbeitung Ihrer Anfrage und Vorbereitung eines Beratungsgesprächs verwendet.
+        <strong>Datenschutzerklärung (Schweizer Datenschutzgesetz revDSG):</strong> Wir bearbeiten Personendaten im Einklang mit dem Schweizer Datenschutzgesetz (DSG) sowie, soweit anwendbar, der DSGVO. Angaben aus dem Kontakt- und Projektformular oder per E-Mail werden vertraulich ausschliesslich zur Bearbeitung deiner Anfrage und Vorbereitung eines Beratungsgesprächs verwendet.
       </p>
       <p style="font-size:0.83rem;color:var(--text-muted);line-height:1.55;margin-bottom:18px;">
-        Diese Website lädt alle Schriften lokal ohne Weitergabe Ihrer IP-Adresse an externe Schriftarten-Server. Teile der Inhalte können mithilfe künstlicher Intelligenz unterstützt und vor Veröffentlichung redaktionell durch uns geprüft worden sein. Auskunfts- oder Löschwünsche richten Sie jederzeit an contact@je-mi.com.
+        Diese Website lädt alle Schriften lokal ohne Weitergabe deiner IP-Adresse an externe Schriftarten-Server. Teile der Inhalte können mithilfe künstlicher Intelligenz unterstützt und vor Veröffentlichung redaktionell durch uns geprüft worden sein. Auskunfts- oder Löschwünsche richtest du jederzeit an contact@je-mi.com.
       </p>
       <button type="button" class="btn-cta btn-cta-primary btn-sm" onclick="wpCloseImpressumModal()"><span>Schliessen</span></button>
     </div>
@@ -2107,9 +2107,9 @@ def render_advisor_section() -> str:
     <div class="container">
       <div class="section-head">
         <div class="section-kicker" data-slot="advisor_kicker">ORIENTIERUNG IN 15 SEKUNDEN · WAS IST IHR AKTUELLES ZIEL?</div>
-        <h2 class="section-title" data-slot="advisor_title">Wählen Sie Ihren Schwerpunkt für die passende Lösung</h2>
+        <h2 class="section-title" data-slot="advisor_title">Wähle deinen Schwerpunkt für die passende Lösung</h2>
         <p class="section-desc" data-wp-desc="true" data-slot="advisor_desc">
-          Ob überzeugender Webauftritt, regelmässige Social-Media-Sichtbarkeit ohne Zeitverlust oder messbare Kampagnen für Kunden und Mitarbeitende: Wählen Sie Ihre Ausgangslage.
+          Ob überzeugender Webauftritt, regelmässige Social-Media-Sichtbarkeit ohne Zeitverlust oder messbare Kampagnen für Kunden und Mitarbeitende: Wähle deine Ausgangslage.
         </p>
       </div>
 
@@ -2180,9 +2180,9 @@ def render_acp_bridge_sections(is_v2: bool = False) -> str:
     <div class="container">
       <div class="section-head">
         <div class="section-kicker" data-slot="social_kicker">SOCIAL MEDIA &amp; ACP IN DER PRAXIS · DU MACHST DEINEN JOB, WIR MACHEN IHN SICHTBAR</div>
-        <h2 class="section-title" data-slot="social_title">Echte Geschichten aus Ihrem Alltag statt künstlicher Stockfotos</h2>
+        <h2 class="section-title" data-slot="social_title">Echte Geschichten aus deinem Alltag statt künstlicher Stockfotos</h2>
         <p class="section-desc" data-wp-desc="true" data-slot="social_desc">
-          Ihr Arbeitsalltag steckt voller Geschichten. Mit dem Authentic Content Pilot (ACP) und der persönlichen Begleitung von Je&amp;Mi entstehen aus Schnappschüssen, Kurzvideos und Sprachnotizen stimmige Beiträge für LinkedIn, Instagram, Facebook und Google.
+          Dein Arbeitsalltag steckt voller Geschichten. Mit dem Authentic Content Pilot (ACP) und der persönlichen Begleitung von Je&amp;Mi entstehen aus Schnappschüssen, Kurzvideos und Sprachnotizen stimmige Beiträge für LinkedIn, Instagram, Facebook und Google.
         </p>
       </div>
 
@@ -2237,7 +2237,7 @@ def render_acp_bridge_sections(is_v2: bool = False) -> str:
               </div>
               <h3 class="card-title-1">Sichtbarkeit mit voller Kontrolle</h3>
               <p style="font-size:0.89rem;color:var(--text-body);">
-                Kein Beitrag geht ungeprüft online: Sie nutzen ACP selbstständig ab CHF 269.— pro Monat oder lassen Planung, Feinschliff und Koordination persönlich durch Je&amp;Mi betreuen.
+                Kein Beitrag geht ungeprüft online: Du nutzt ACP selbstständig ab CHF 269.— pro Monat oder lässt Planung, Feinschliff und Koordination persönlich durch Je&amp;Mi betreuen.
               </p>
             </div>
             {social_cta}
@@ -2254,7 +2254,7 @@ def render_acp_bridge_sections(is_v2: bool = False) -> str:
         <div class="section-kicker" data-slot="blog_kicker">WISSEN &amp; PRAXIS-IMPULSE · KI, WERBUNG &amp; DIGITALE KLARHEIT</div>
         <h2 class="section-title" data-slot="blog_title">Konkrete Werkzeuge für Schweizer KMU statt Marketing-Fachchinesisch</h2>
         <p class="section-desc" data-wp-desc="true" data-slot="blog_desc">
-          Als Mitglied der swissAI-Initiative zeigt Je&amp;Mi praxisnah, wie Sie künstliche Intelligenz, Suchmaschinen und Kennzahlen sinnvoll im Tagesgeschäft einsetzen.
+          Als Mitglied der swissAI-Initiative zeigt Je&amp;Mi praxisnah, wie du künstliche Intelligenz, Suchmaschinen und Kennzahlen sinnvoll im Tagesgeschäft einsetzt.
         </p>
       </div>
 
@@ -2267,7 +2267,7 @@ def render_acp_bridge_sections(is_v2: bool = False) -> str:
             </div>
             <h3 class="card-title-1">ChatGPT Business Hub einrichten</h3>
             <p style="font-size:0.89rem;color:var(--text-body);">
-              Übernehmen Sie Ihr offizielles Unternehmensprofil in ChatGPT in rund 60 Minuten: kostenlos mit unserem 7-seitigen PDF-Workbook oder gemeinsam im Einrichtungs-Call für CHF 130.—.
+              Übernimm dein offizielles Unternehmensprofil in ChatGPT in rund 60 Minuten: kostenlos mit unserem 7-seitigen PDF-Workbook oder gemeinsam im Einrichtungs-Call für CHF 130.—.
             </p>
           </div>
           {blog1_cta}
@@ -2326,7 +2326,7 @@ def render_faqs_section() -> str:
             {SVG_CHEVRON}
           </summary>
           <div class="faq-answer">
-            In einem unverbindlichen und kostenfreien 30-minütigen Erstgespräch (persönlich nach Absprache oder bequem online über Microsoft Teams) lernen wir uns kennen, besprechen Ihre Ziele und prüfen ehrlich, welche Lösungen Ihr Unternehmen wirklich weiterbringen.
+            In einem unverbindlichen und kostenfreien 30-minütigen Erstgespräch (persönlich nach Absprache oder bequem online über Microsoft Teams) lernen wir uns kennen, besprechen deine Ziele und prüfen ehrlich, welche Lösungen dein Unternehmen wirklich weiterbringen.
           </div>
         </details>
 
@@ -2336,7 +2336,7 @@ def render_faqs_section() -> str:
             {SVG_CHEVRON}
           </summary>
           <div class="faq-answer">
-            Die Kosten richten sich nach Ihren Zielen und dem gewünschten Umfang. Nach unserem Erstgespräch erhalten Sie eine transparente, individuelle Offerte ohne versteckte Posten. Bei Werbekampagnen (Google Ads / Social Ads) unterscheiden wir sauber zwischen Ihrem Medienbudget und unserer Betreuung.
+            Die Kosten richten sich nach deinen Zielen und dem gewünschten Umfang. Nach unserem Erstgespräch erhältst du eine transparente, individuelle Offerte ohne versteckte Posten. Bei Werbekampagnen (Google Ads / Social Ads) unterscheiden wir sauber zwischen deinem Medienbudget und unserer Betreuung.
           </div>
         </details>
 
@@ -2346,7 +2346,7 @@ def render_faqs_section() -> str:
             {SVG_CHEVRON}
           </summary>
           <div class="faq-answer">
-            Ja, sehr gerne. Ob Einzelunternehmen, Praxis, lokaler Handwerksbetrieb, Sportverein, Start-up oder grösseres KMU: Dank unserer Erfahrung aus Konzernen, Mittelstand und Kleinbetrieben entwickeln wir Lösungen, die exakt zu Ihrer Grösse und Ihrem Budget passen.
+            Ja, sehr gerne. Ob Einzelunternehmen, Praxis, lokaler Handwerksbetrieb, Sportverein, Start-up oder grösseres KMU: Dank unserer Erfahrung aus Konzernen, Mittelstand und Kleinbetrieben entwickeln wir Lösungen, die exakt zu deiner Grösse und deinem Budget passen.
           </div>
         </details>
 
@@ -2356,7 +2356,7 @@ def render_faqs_section() -> str:
             {SVG_CHEVRON}
           </summary>
           <div class="faq-answer">
-            Ja. Wir analysieren Ihren bestehenden Webauftritt oder Onlineshop ehrlich auf Benutzerführung, mobile Darstellung, Ladezeit und Suchmaschinen-Sichtbarkeit und begleiten Sie sowohl beim gezielten Redesign als auch in der laufenden Pflege.
+            Ja. Wir analysieren deinen bestehenden Webauftritt oder Onlineshop ehrlich auf Benutzerführung, mobile Darstellung, Ladezeit und Suchmaschinen-Sichtbarkeit und begleiten dich sowohl beim gezielten Redesign als auch in der laufenden Pflege.
           </div>
         </details>
 
@@ -2366,7 +2366,7 @@ def render_faqs_section() -> str:
             {SVG_CHEVRON}
           </summary>
           <div class="faq-answer">
-            Überhaupt nicht. Sie reichen einfach Fotos, kurze Handyvideos oder eine Sprachnotiz aus Ihrem Alltag ein. Bei der Einführung richten wir Firmenfarben, Logo und Tonalität für Sie ein. Jeder Beitrag wird erst nach Ihrer Freigabe (oder nach redaktioneller Prüfung durch Je&amp;Mi) veröffentlicht.
+            Überhaupt nicht. Du reichst einfach Fotos, kurze Handyvideos oder eine Sprachnotiz aus deinem Alltag ein. Bei der Einführung richten wir Firmenfarben, Logo und Tonalität für dich ein. Jeder Beitrag wird erst nach deiner Freigabe (oder nach redaktioneller Prüfung durch Je&amp;Mi) veröffentlicht.
           </div>
         </details>
 
@@ -2376,7 +2376,7 @@ def render_faqs_section() -> str:
             {SVG_CHEVRON}
           </summary>
           <div class="faq-answer">
-            Wir zeigen Ihnen praxisnah, wo KI im Arbeitsalltag Zeit spart, und richten beispielsweise Ihr verifiziertes Unternehmensprofil im <strong>ChatGPT Business Hub</strong> gemeinsam inkl. DNS-Eintrag ein (CHF 130.— pauschal oder kostenlos zur Selbsteinrichtung mit unserem 7-Seiten-Workbook).
+            Wir zeigen dir praxisnah, wo KI im Arbeitsalltag Zeit spart, und richten beispielsweise dein verifiziertes Unternehmensprofil im <strong>ChatGPT Business Hub</strong> gemeinsam inkl. DNS-Eintrag ein (CHF 130.— pauschal oder kostenlos zur Selbsteinrichtung mit unserem 7-Seiten-Workbook).
           </div>
         </details>
       </div>
@@ -2836,7 +2836,7 @@ def render_home_body(is_v2: bool = False) -> str:
             Marketing mit <span>Persönlichkeit.</span>
           </h1>
           <p class="hero-lead" data-slot="hero_lead">
-            Hinter Je&amp;Mi stehen Jenny Ettle und ihr sechsköpfiges Team. Gemeinsam verbinden wir kreative Ideen, langjährige Erfahrung und sinnvolle KI-Werkzeuge, um Ihr Unternehmen unkompliziert, individuell und nachhaltig sichtbar zu machen.
+            Hinter Je&amp;Mi stehen Jenny Ettle und ihr sechsköpfiges Team. Gemeinsam verbinden wir kreative Ideen, langjährige Erfahrung und sinnvolle KI-Werkzeuge, um dein Unternehmen unkompliziert, individuell und nachhaltig sichtbar zu machen.
           </p>
           <div class="hero-quote-line">
             <span><strong>Kurze Entscheidungswege:</strong> Eine persönliche Ansprechpartnerin auf Augenhöhe</span>
@@ -2877,7 +2877,7 @@ def render_home_body(is_v2: bool = False) -> str:
         <img src="images/jenny-hero-buehne.jpg" alt="Jenny Ettle, Inhaberin von Je&Mi thinking creation in Buchs AG" width="1080" height="810" fetchpriority="high" decoding="async" data-slot="hero_image">
         <div class="hero-media-caption">
           <div style="font-family:var(--font-sans);font-size:0.73rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--primary-text);">Jenny Ettle &amp; Team · 5033 Buchs AG</div>
-          <div style="font-size:0.88rem;font-weight:600;color:var(--text-main);">Persönlich, individuell und lösungsorientiert an Ihrer Seite</div>
+          <div style="font-size:0.88rem;font-weight:600;color:var(--text-main);">Persönlich, individuell und lösungsorientiert an deiner Seite</div>
         </div>
       </div>
     </div>
@@ -2921,7 +2921,7 @@ def render_home_body(is_v2: bool = False) -> str:
             </div>
             <h3 class="card-title-1">Webshop &amp; Online-Verkauf</h3>
             <p style="font-size:0.90rem;color:var(--text-body);">
-              Verkaufen Sie Produkte, Gutscheine oder Dienstleistungen rund um die Uhr über Ihren eigenen Vertriebskanal für Privat- und Geschäftskunden.
+              Verkaufe Produkte, Gutscheine oder Dienstleistungen rund um die Uhr über deinen eigenen Vertriebskanal für Privat- und Geschäftskunden.
             </p>
             <div class="check-list">
               <div class="check-item">{SVG_CHECK}<span>TWINT, Kreditkarten, PayPal &amp; Versandlogik</span></div>
@@ -2939,7 +2939,7 @@ def render_home_body(is_v2: bool = False) -> str:
             </div>
             <h3 class="card-title-1">Social Media &amp; ACP</h3>
             <p style="font-size:0.90rem;color:var(--text-body);">
-              Authentische Inhalte aus Ihrem Betriebsalltag für LinkedIn, Instagram, Facebook und Google, unterstützt durch den Authentic Content Pilot.
+              Authentische Inhalte aus deinem Betriebsalltag für LinkedIn, Instagram, Facebook und Google, unterstützt durch den Authentic Content Pilot.
             </p>
             <div class="check-list">
               <div class="check-item">{SVG_CHECK}<span>ACP selbst nutzen (ab CHF 269.—/Mt.)</span></div>
@@ -2957,7 +2957,7 @@ def render_home_body(is_v2: bool = False) -> str:
             </div>
             <h3 class="card-title-1">Google Ads &amp; SEO</h3>
             <p style="font-size:0.90rem;color:var(--text-body);">
-              Werden Sie genau dann gefunden, wenn potenzielle Kundinnen und Kunden in Ihrer Region aktiv nach Ihren Leistungen oder Produkten suchen.
+              Werde genau dann gefunden, wenn potenzielle Kundinnen und Kunden in deiner Region aktiv nach deinen Leistungen oder Produkten suchen.
             </p>
             <div class="check-list">
               <div class="check-item">{SVG_CHECK}<span>Google Suche, Shopping &amp; regionale Ausrichtung</span></div>
@@ -2975,7 +2975,7 @@ def render_home_body(is_v2: bool = False) -> str:
             </div>
             <h3 class="card-title-1">Social Ads &amp; Recruiting</h3>
             <p style="font-size:0.90rem;color:var(--text-body);">
-              Erreichen Sie auf Instagram, Facebook und LinkedIn neue Kunden sowie passende Mitarbeitende, die noch gar nicht aktiv auf Stellensuche sind.
+              Erreiche auf Instagram, Facebook und LinkedIn neue Kunden sowie passende Mitarbeitende, die noch gar nicht aktiv auf Stellensuche sind.
             </p>
             <div class="check-list">
               <div class="check-item">{SVG_CHECK}<span>Anzeigenbilder, Kurzvideos &amp; A/B-Tests</span></div>
@@ -2993,7 +2993,7 @@ def render_home_body(is_v2: bool = False) -> str:
             </div>
             <h3 class="card-title-1">ChatGPT Hub &amp; Dashboards</h3>
             <p style="font-size:0.90rem;color:var(--text-body);">
-              Sichern Sie Ihr Unternehmensprofil in ChatGPT und bündeln Sie Ihre wichtigsten Marketing- und Verkaufskennzahlen übersichtlich an einem Ort.
+              Sichere dir dein Unternehmensprofil in ChatGPT und bündle deine wichtigsten Marketing- und Verkaufskennzahlen übersichtlich an einem Ort.
             </p>
             <div class="check-list">
               <div class="check-item">{SVG_CHECK}<span>ChatGPT Business Hub (Workbook oder CHF 130.—)</span></div>
@@ -3020,7 +3020,7 @@ def render_home_body(is_v2: bool = False) -> str:
             <div class="editorial-num">Schritt 01 · Kennenlernen &amp; Analyse</div>
             <h3 class="card-title-compact" style="margin-top:8px;">Zuhören und die richtigen Fragen stellen</h3>
             <p style="font-size:0.90rem;color:var(--text-body);">
-              Wir lernen Ihr Unternehmen, Ihre Region und Ihre Herausforderungen persönlich kennen und definieren gemeinsam klare, realistische Ziele ohne Umwege.
+              Wir lernen dein Unternehmen, deine Region und deine Herausforderungen persönlich kennen und definieren gemeinsam klare, realistische Ziele ohne Umwege.
             </p>
           </div>
           <div style="font-size:0.82rem;font-weight:700;color:var(--primary-text);">Ehrliche Einschätzung ab dem ersten Gespräch</div>
@@ -3031,7 +3031,7 @@ def render_home_body(is_v2: bool = False) -> str:
             <div class="editorial-num">Schritt 02 · Strategie &amp; Umsetzung</div>
             <h3 class="card-title-compact" style="margin-top:8px;">Durchdacht planen, zügig realisieren</h3>
             <p style="font-size:0.90rem;color:var(--text-body);">
-              Aus Ihren Ideen entsteht ein stimmiges Konzept. Ob Webdesign, Webshop, Social Media, Kampagnen oder Print: Wir setzen mit Sorgfalt, Kreativität und Tempo um.
+              Aus deinen Ideen entsteht ein stimmiges Konzept. Ob Webdesign, Webshop, Social Media, Kampagnen oder Print: Wir setzen mit Sorgfalt, Kreativität und Tempo um.
             </p>
           </div>
           <div style="font-size:0.82rem;font-weight:700;color:var(--primary-text);">Direkte Abstimmung ohne Agentur-Bürokratie</div>
@@ -3040,9 +3040,9 @@ def render_home_body(is_v2: bool = False) -> str:
         <div class="editorial-col">
           <div>
             <div class="editorial-num">Schritt 03 · Betreuung &amp; Weiterentwicklung</div>
-            <h3 class="card-title-compact" style="margin-top:8px;">Verlässlich an Ihrer Seite nach dem Livegang</h3>
+            <h3 class="card-title-compact" style="margin-top:8px;">Verlässlich an deiner Seite nach dem Livegang</h3>
             <p style="font-size:0.90rem;color:var(--text-body);">
-              Unsere Begleitung endet nicht mit der Veröffentlichung. Wir werten Ergebnisse verständlich aus, optimieren laufend und entwickeln neue Impulse mit Ihnen weiter.
+              Unsere Begleitung endet nicht mit der Veröffentlichung. Wir werten Ergebnisse verständlich aus, optimieren laufend und entwickeln neue Impulse mit dir weiter.
             </p>
           </div>
           <div style="font-size:0.82rem;font-weight:700;color:var(--primary-text);">Jederzeit Klarheit über Stand und nächste Schritte</div>
@@ -3125,7 +3125,7 @@ V1_LEISTUNGEN_BODY = f"""
           <div class="section-kicker">UNSERE LEISTUNGEN · JE&amp;MI THINKING CREATION BUCHS AG</div>
           <h1 class="hero-title">Gute Ideen verdienen eine <span>starke Umsetzung.</span></h1>
           <p class="hero-lead">
-            Wir verbinden Strategie, Gestaltung, moderne Web-Technologie und KI-gestütztes Marketing, um Ihr Unternehmen sichtbar zu machen. Persönlich, transparent und exakt abgestimmt auf Ihre Ziele und Ihr Budget.
+            Wir verbinden Strategie, Gestaltung, moderne Web-Technologie und KI-gestütztes Marketing, um dein Unternehmen sichtbar zu machen. Persönlich, transparent und exakt abgestimmt auf deine Ziele und dein Budget.
           </p>
           <div class="hero-actions">
             <a href="kontakt.html" class="btn-cta btn-cta-primary"><span>Projekt gemeinsam starten</span>{SVG_ARROW}</a>
@@ -3147,7 +3147,7 @@ V1_LEISTUNGEN_BODY = f"""
         <img src="images/team-workshop-buehne.jpg" alt="Jenny Ettle und Team bei der gemeinsamen Konzept- und Strategiebesprechung" width="1080" height="810" fetchpriority="high" decoding="async">
         <div class="hero-media-caption">
           <div style="font-family:var(--font-sans);font-size:0.73rem;font-weight:700;text-transform:uppercase;color:var(--primary-text);">4 klare Phasen · Von Analyse bis Weiterentwicklung</div>
-          <div style="font-size:0.88rem;font-weight:600;color:var(--text-main);">Sie stehen im Mittelpunkt – wir kümmern uns um die Umsetzung</div>
+          <div style="font-size:0.88rem;font-weight:600;color:var(--text-main);">Du stehst im Mittelpunkt – wir kümmern uns um die Umsetzung</div>
         </div>
       </div>
     </div>
@@ -3160,7 +3160,7 @@ V1_LEISTUNGEN_BODY = f"""
         <div class="section-kicker">WEBDESIGN &amp; E-COMMERCE · IHR DIGITALES FUNDAMENT</div>
         <h2 class="section-title">Websites und Webshops, die Besucher in Kunden verwandeln</h2>
         <p class="section-desc" data-wp-desc="true">
-          Ein schöner erster Eindruck allein reicht nicht. Entscheidend ist, dass Besucher sofort verstehen, wofür Ihr Unternehmen steht, und ohne Hürden anfragen oder bestellen können.
+          Ein schöner erster Eindruck allein reicht nicht. Entscheidend ist, dass Besucher sofort verstehen, wofür dein Unternehmen steht, und ohne Hürden anfragen oder bestellen können.
         </p>
       </div>
 
@@ -3173,7 +3173,7 @@ V1_LEISTUNGEN_BODY = f"""
             </div>
             <h3 class="card-title-1">Professioneller Webauftritt mit klarer Struktur</h3>
             <p style="font-size:0.91rem;color:var(--text-body);">
-              Viele KMU kennen das: Die bestehende Seite wirkt veraltet, Kontaktwege sind unklar oder jede kleine Textänderung ist mühsam. Wir schaffen einen Auftritt, der zu Ihrer Marke passt und auf Wunsch einfach selbst pflegbar bleibt.
+              Viele KMU kennen das: Die bestehende Seite wirkt veraltet, Kontaktwege sind unklar oder jede kleine Textänderung ist mühsam. Wir schaffen einen Auftritt, der zu deiner Marke passt und auf Wunsch einfach selbst pflegbar bleibt.
             </p>
             <div class="check-list">
               <div class="check-item">{SVG_CHECK}<span><strong>Konzept &amp; Texte:</strong> Aktive Unterstützung bei Seitenstruktur und verständlicher Sprache</span></div>
@@ -3196,12 +3196,12 @@ V1_LEISTUNGEN_BODY = f"""
             </div>
             <h3 class="card-title-1">Rund um die Uhr online verkaufen (B2C &amp; B2B)</h3>
             <p style="font-size:0.91rem;color:var(--text-body);">
-              Ob Einzelhandel, Hersteller, Dienstleister (Gutscheine &amp; digitale Produkte) oder Grosshandel mit Händlerkonditionen: Wir bauen Ihren unabhängigen Verkaufskanal in fünf strukturierten Schritten auf.
+              Ob Einzelhandel, Hersteller, Dienstleister (Gutscheine &amp; digitale Produkte) oder Grosshandel mit Händlerkonditionen: Wir bauen deinen unabhängigen Verkaufskanal in fünf strukturierten Schritten auf.
             </p>
             <div class="check-list">
               <div class="check-item">{SVG_CHECK}<span><strong>Schweizer Zahlungsarten:</strong> TWINT, Kreditkarten, PayPal und Vorkasse nahtlos eingebunden</span></div>
               <div class="check-item">{SVG_CHECK}<span><strong>Einfache Selbstverwaltung:</strong> Produkte, Varianten, Preise, Rabatte und Lager selbst pflegen</span></div>
-              <div class="check-item">{SVG_CHECK}<span><strong>Wächst mit Ihnen:</strong> Mehrsprachigkeit, Abonnements, Google Shopping &amp; Warenwirtschaft</span></div>
+              <div class="check-item">{SVG_CHECK}<span><strong>Wächst mit dir:</strong> Mehrsprachigkeit, Abonnements, Google Shopping &amp; Warenwirtschaft</span></div>
               <div class="check-item">{SVG_CHECK}<span><strong>Verkaufsfokus:</strong> Schnelle Ladezeit und unkomplizierter mobiler Bestellablauf</span></div>
             </div>
           </div>
@@ -3219,9 +3219,9 @@ V1_LEISTUNGEN_BODY = f"""
     <div class="container">
       <div class="section-head">
         <div class="section-kicker">SOCIAL MEDIA · KI · AUTHENTIC CONTENT PILOT (ACP)</div>
-        <h2 class="section-title">So viel Unterstützung bei Social Media, wie Sie brauchen</h2>
+        <h2 class="section-title">So viel Unterstützung bei Social Media, wie du brauchst</h2>
         <p class="section-desc" data-wp-desc="true">
-          Im Tagesgeschäft bleiben Fotos auf dem Smartphone liegen und Beiträge erscheinen unregelmässig. Mit ACP (Software ab CHF 269.— pro Monat im Jahresabo) und Je&amp;Mi wählen Sie zwischen zwei klaren Wegen:
+          Im Tagesgeschäft bleiben Fotos auf dem Smartphone liegen und Beiträge erscheinen unregelmässig. Mit ACP (Software ab CHF 269.— pro Monat im Jahresabo) und Je&amp;Mi wählst du zwischen zwei klaren Wegen:
         </p>
       </div>
 
@@ -3234,13 +3234,13 @@ V1_LEISTUNGEN_BODY = f"""
             </div>
             <h3 class="card-title-1">ACP selbst nutzen (mit Je&amp;Mi-Einführung)</h3>
             <p style="font-size:0.91rem;color:var(--text-body);">
-              Sie betreuen Ihre Kanäle (LinkedIn, Instagram, Facebook, Google) selbstständig und nutzen ACP, um aus Fotos, Videos und Sprachnotizen fertige Beiträge und Reels zu erstellen.
+              Du betreust deine Kanäle (LinkedIn, Instagram, Facebook, Google) selbstständig und nutzt ACP, um aus Fotos, Videos und Sprachnotizen fertige Beiträge und Reels zu erstellen.
             </p>
             <div class="check-list">
               <div class="check-item">{SVG_CHECK}<span>Einrichtung &amp; persönliche Einführung durch Je&amp;Mi</span></div>
               <div class="check-item">{SVG_CHECK}<span>Exakte Anpassung an Firmenfarben, Logo und Branchenton</span></div>
               <div class="check-item">{SVG_CHECK}<span>KI-Beitragsentwürfe, Bildaufbereitung &amp; automatischer Reels-Schnitt</span></div>
-              <div class="check-item">{SVG_CHECK}<span>Redaktionskalender &amp; Veröffentlichung erst nach Ihrer Freigabe</span></div>
+              <div class="check-item">{SVG_CHECK}<span>Redaktionskalender &amp; Veröffentlichung erst nach deiner Freigabe</span></div>
             </div>
           </div>
           <div class="card-link-row">
@@ -3257,11 +3257,11 @@ V1_LEISTUNGEN_BODY = f"""
             </div>
             <h3 class="card-title-1">ACP kombiniert mit Je&amp;Mi-Betreuung</h3>
             <p style="font-size:0.91rem;color:var(--text-body);">
-              Die Kombination macht den Unterschied: ACP automatisiert wiederkehrende Produktionsschritte, während Je&amp;Mi Ihre Redaktion, Strategie und Qualitätskontrolle persönlich übernimmt.
+              Die Kombination macht den Unterschied: ACP automatisiert wiederkehrende Produktionsschritte, während Je&amp;Mi deine Redaktion, Strategie und Qualitätskontrolle persönlich übernimmt.
             </p>
             <div class="check-list">
               <div class="check-item">{SVG_CHECK}<span>Feste persönliche Ansprechperson bei Je&amp;Mi</span></div>
-              <div class="check-item">{SVG_CHECK}<span>Laufende Themen- und Inhaltsplanung für Ihr Unternehmen</span></div>
+              <div class="check-item">{SVG_CHECK}<span>Laufende Themen- und Inhaltsplanung für dein Unternehmen</span></div>
               <div class="check-item">{SVG_CHECK}<span>Redaktionelle Prüfung sowie textliche und gestalterische Veredelung</span></div>
               <div class="check-item">{SVG_CHECK}<span>Koordination der Veröffentlichungen &amp; laufende Marketingberatung</span></div>
             </div>
@@ -3282,7 +3282,7 @@ V1_LEISTUNGEN_BODY = f"""
         <div class="section-kicker">GOOGLE ADS &amp; SOCIAL MEDIA ADS · KEINE WERBUNG AUF GUT GLÜCK</div>
         <h2 class="section-title">Kampagnen, die auf konkrete Anfragen und Bewerbungen ausgerichtet sind</h2>
         <p class="section-desc" data-wp-desc="true">
-          Nicht jede Werbemassnahme ist für jede Ausgangslage sofort sinnvoll. Wir prüfen ehrlich vorab Ihre Ziele, Ihre Zielseite und Ihr Budget – und behalten Konten sowie Messwerte für Sie transparent.
+          Nicht jede Werbemassnahme ist für jede Ausgangslage sofort sinnvoll. Wir prüfen ehrlich vorab deine Ziele, deine Zielseite und dein Budget – und behalten Konten sowie Messwerte für dich transparent.
         </p>
       </div>
 
@@ -3293,7 +3293,7 @@ V1_LEISTUNGEN_BODY = f"""
               <span class="meta-badge">Google Ads &amp; SEO</span>
               <span class="icon-box">{SVG_TARGET}</span>
             </div>
-            <h3 class="card-title-1">Aktive Nachfrage in Ihrer Region abholen</h3>
+            <h3 class="card-title-1">Aktive Nachfrage in deiner Region abholen</h3>
             <p style="font-size:0.89rem;color:var(--text-body);">
               Google Suchanzeigen, Google Shopping für Onlineshops und Performance Max – kombiniert mit Suchbegriff-Analyse, Zielseiten-Optimierung und sauberer Anfrage-Messung.
             </p>
@@ -3323,7 +3323,7 @@ V1_LEISTUNGEN_BODY = f"""
             </div>
             <h3 class="card-title-1">Die richtigen Mitarbeitenden gewinnen</h3>
             <p style="font-size:0.89rem;color:var(--text-body);">
-              80 Prozent passender Fachkräfte suchen nicht aktiv auf Jobportalen, sind aber offen für einen Wechsel. Wir zeigen Ihren Arbeitsalltag mit einfacher Smartphone-Bewerbung.
+              80 Prozent passender Fachkräfte suchen nicht aktiv auf Jobportalen, sind aber offen für einen Wechsel. Wir zeigen deinen Arbeitsalltag mit einfacher Smartphone-Bewerbung.
             </p>
           </div>
           <a href="social-ads.html#ziele-social-ads" class="btn-cta btn-cta-outline btn-sm" style="width:100%;"><span>Details zu Recruiting-Ads</span>{SVG_ARROW}</a>
@@ -3338,12 +3338,12 @@ V1_LEISTUNGEN_BODY = f"""
       <div class="content-card">
         <div>
           <div class="section-kicker">CHATGPT BUSINESS HUB · IN 60 MINUTEN VERIFIZIERT</div>
-          <h2 style="font-size:1.62rem;margin-bottom:14px;">Ihr Unternehmensprofil in ChatGPT einrichten und pflegen</h2>
+          <h2 style="font-size:1.62rem;margin-bottom:14px;">Dein Unternehmensprofil in ChatGPT einrichten und pflegen</h2>
           <p style="font-size:0.94rem;color:var(--text-body);margin-bottom:14px;">
-            Im offiziellen ChatGPT Business Hub können Sie Ihr Unternehmensprofil übernehmen, Website, Kontaktdaten und Angebot hinterlegen sowie nach der DNS-Verifizierung Statistiken zu Erwähnungen und Website-Klicks einsehen.
+            Im offiziellen ChatGPT Business Hub kannst du dein Unternehmensprofil übernehmen, Website, Kontaktdaten und Angebot hinterlegen sowie nach der DNS-Verifizierung Statistiken zu Erwähnungen und Website-Klicks einsehen.
           </p>
           <div class="check-list">
-            <div class="check-item">{SVG_CHECK}<span><strong>Option 1 – Selbst einrichten (Gratis-Workbook):</strong> Unser 7-seitiges PDF-Workbook führt Sie mit Prompt, Arbeitsfeldern und Checkliste Schritt für Schritt ans Ziel.</span></div>
+            <div class="check-item">{SVG_CHECK}<span><strong>Option 1 – Selbst einrichten (Gratis-Workbook):</strong> Unser 7-seitiges PDF-Workbook führt dich mit Prompt, Arbeitsfeldern und Checkliste Schritt für Schritt ans Ziel.</span></div>
             <div class="check-item">{SVG_CHECK}<span><strong>Option 2 – Gemeinsam mit Je&amp;Mi (CHF 130.—):</strong> Im gemeinsamen Call erledigen wir Profil und Identitätsprüfung, übernehmen danach den DNS-Eintrag und überwachen die Freigabe.</span></div>
           </div>
         </div>
@@ -3470,7 +3470,7 @@ def render_referenzen_body() -> str:
           <div class="section-kicker">UNSERE PROJEKTE &amp; REFERENZEN · EINZIGARTIGE LÖSUNGEN FÜR SCHWEIZER UNTERNEHMEN</div>
           <h1 class="hero-title">Digitale Auftritte, die zu <span>Menschen und Marken passen.</span></h1>
           <p class="hero-lead">
-            Jedes Unternehmen hat eine eigene Geschichte. Entdecken Sie ausgewählte Praxisprojekte aus Energie, E-Commerce, Fachhandel, Dienstleistung und Vereinswesen sowie echte Rückmeldungen unserer Kundschaft.
+            Jedes Unternehmen hat eine eigene Geschichte. Entdecke ausgewählte Praxisprojekte aus Energie, E-Commerce, Fachhandel, Dienstleistung und Vereinswesen sowie echte Rückmeldungen unserer Kundschaft.
           </p>
           <div class="hero-actions">
             <a href="#fallbeispiele" class="btn-cta btn-cta-primary"><span>Fallbeispiele ansehen</span>{SVG_ARROW}</a>
@@ -3609,7 +3609,7 @@ V1_UEBER_UNS_BODY = f"""
             Wir vereinen unsere Begeisterung für gutes Marketing mit fundierter Praxis aus unterschiedlichen Unternehmensgrössen: von globalen Konzernen über mittelständische Betriebe bis hin zu lokalen Schweizer KMU.
           </p>
           <div class="hero-actions">
-            <a href="kontakt.html" class="btn-cta btn-cta-primary"><span>Lernen Sie uns kennen</span>{SVG_ARROW}</a>
+            <a href="kontakt.html" class="btn-cta btn-cta-primary"><span>Lerne uns kennen</span>{SVG_ARROW}</a>
             <a href="#team" class="btn-cta btn-cta-outline"><span>Unser 6er-Team</span></a>
           </div>
         </div>
@@ -3639,9 +3639,9 @@ V1_UEBER_UNS_BODY = f"""
     <div class="container">
       <div class="section-head">
         <div class="section-kicker">UNSER TEAM · MENSCHEN HINTER JE&amp;MI THINKING CREATION</div>
-        <h2 class="section-title">Sechs komplementäre Stärken für Ihren Unternehmensauftritt</h2>
+        <h2 class="section-title">Sechs komplementäre Stärken für deinen Unternehmensauftritt</h2>
         <p class="section-desc" data-wp-desc="true">
-          Kurze Wege über Ihre persönliche Ansprechpartnerin Jenny Ettle, getragen von einem eingespielten Fachteam für Strategie, Webentwicklung, Social Media, Daten und Administration.
+          Kurze Wege über deine persönliche Ansprechpartnerin Jenny Ettle, getragen von einem eingespielten Fachteam für Strategie, Webentwicklung, Social Media, Daten und Administration.
         </p>
       </div>
 
@@ -3656,7 +3656,7 @@ V1_UEBER_UNS_BODY = f"""
               </div>
             </div>
             <p style="font-size:0.89rem;color:var(--text-body);">
-              Projektmanagement, Digital Marketing, Online Vertrieb, Prozessanalyse und Prozessoptimierungen – Ihre direkte Sparringspartnerin von der ersten Idee bis zum Erfolg.
+              Projektmanagement, Digital Marketing, Online Vertrieb, Prozessanalyse und Prozessoptimierungen – deine direkte Sparringspartnerin von der ersten Idee bis zum Erfolg.
             </p>
           </div>
           <div style="font-size:0.80rem;font-weight:700;color:var(--primary-text);">contact@je-mi.com · Buchs AG</div>
@@ -3750,7 +3750,7 @@ V1_UEBER_UNS_BODY = f"""
     <div class="container">
       <div class="section-head">
         <div class="section-kicker">WAS UNS AUSZEICHNET · GEMEINSAM DENKEN, KREATIV HANDELN, NACHHALTIG WACHSEN</div>
-        <h2 class="section-title">Vier Grundsätze, auf die Sie sich bei Je&amp;Mi verlassen können</h2>
+        <h2 class="section-title">Vier Grundsätze, auf die du dich bei Je&amp;Mi verlassen kannst</h2>
       </div>
 
       <div class="grid-2">
@@ -3759,7 +3759,7 @@ V1_UEBER_UNS_BODY = f"""
             <div class="editorial-num">Stärke 01 · Vielseitige Erfahrung</div>
             <h3 class="card-title-compact" style="margin-top:8px;">Vom Grosskonzern bis zum lokalen KMU</h3>
             <p style="font-size:0.90rem;color:var(--text-body);">
-              Wir kennen die Anforderungen internationaler Strukturen ebenso wie den pragmatischen Alltag kleiner Schweizer Betriebe – und übersetzen bewährte Methoden ohne Ballast in Ihre Praxis.
+              Wir kennen die Anforderungen internationaler Strukturen ebenso wie den pragmatischen Alltag kleiner Schweizer Betriebe – und übersetzen bewährte Methoden ohne Ballast in deine Praxis.
             </p>
           </div>
           <div style="font-size:0.82rem;font-weight:700;color:var(--primary-text);">Praxiserprobtes Wissen ohne Umwege</div>
@@ -3770,10 +3770,10 @@ V1_UEBER_UNS_BODY = f"""
             <div class="editorial-num">Stärke 02 · Individuelle Lösungen</div>
             <h3 class="card-title-compact" style="margin-top:8px;">Massgeschneidert statt Standard-Schablone</h3>
             <p style="font-size:0.90rem;color:var(--text-body);">
-              Jedes Unternehmen ist einzigartig. Deshalb entwickeln wir Strategien, Websites und Kampagnen, die exakt auf Ihre Zielgruppe, Ihre Region und Ihre Ressourcen abgestimmt sind.
+              Jedes Unternehmen ist einzigartig. Deshalb entwickeln wir Strategien, Websites und Kampagnen, die exakt auf deine Zielgruppe, deine Region und deine Ressourcen abgestimmt sind.
             </p>
           </div>
-          <div style="font-size:0.82rem;font-weight:700;color:var(--primary-text);">Ihr Charakter bleibt zu 100 Prozent spürbar</div>
+          <div style="font-size:0.82rem;font-weight:700;color:var(--primary-text);">Dein Charakter bleibt zu 100 Prozent spürbar</div>
         </div>
 
         <div class="editorial-col">
@@ -3792,7 +3792,7 @@ V1_UEBER_UNS_BODY = f"""
             <div class="editorial-num">Stärke 04 · Engagierte Partnerschaft</div>
             <h3 class="card-title-compact" style="margin-top:8px;">Ehrlich, erreichbar und mitdenkend</h3>
             <p style="font-size:0.90rem;color:var(--text-body);">
-              Wir hören zu, geben direktes, ehrliches Feedback und ziehen mit Ihnen am selben Strang – unkompliziert erreichbar in Buchs AG und digital in der ganzen Schweiz.
+              Wir hören zu, geben direktes, ehrliches Feedback und ziehen mit dir am selben Strang – unkompliziert erreichbar in Buchs AG und digital in der ganzen Schweiz.
             </p>
           </div>
           <div style="font-size:0.82rem;font-weight:700;color:var(--primary-text);">Zusammenarbeit auf Augenhöhe</div>
@@ -3810,9 +3810,9 @@ def render_contact_body(client_slug: str, source_page: str) -> str:
     <div class="container">
       <div class="section-head">
         <div class="section-kicker" data-slot="contact_kicker">LASS UNS SPRECHEN · JE&amp;MI THINKING CREATION IN 5033 BUCHS AG</div>
-        <h1 class="section-title" style="font-size:clamp(1.9rem,3.1vw,2.55rem);" data-slot="contact_title">In 30 Minuten gemeinsam herausfinden, was Sie weiterbringt.</h1>
+        <h1 class="section-title" style="font-size:clamp(1.9rem,3.1vw,2.55rem);" data-slot="contact_title">In 30 Minuten gemeinsam herausfinden, was dich weiterbringt.</h1>
         <p class="section-desc" data-wp-desc="true" data-slot="contact_desc">
-          Sie haben eine Idee, ein konkretes Projekt oder eine Frage zu Webdesign, Webshop, Social Media oder KI? Buchen Sie direkt Ihren Wunschtermin oder senden Sie uns Ihre Eckdaten in drei kurzen Schritten.
+          Du hast eine Idee, ein konkretes Projekt oder eine Frage zu Webdesign, Webshop, Social Media oder KI? Buch direkt deinen Wunschtermin oder schreib uns deine Eckdaten in drei kurzen Schritten.
         </p>
       </div>
 
@@ -3824,7 +3824,7 @@ def render_contact_body(client_slug: str, source_page: str) -> str:
               <img src="images/avatar-jenny.jpg" alt="Porträt Jenny Ettle" width="54" height="54" style="width:54px;height:54px;border-radius:8px;object-fit:cover;object-position:center top;flex-shrink:0;border:1px solid var(--primary-border);" loading="lazy" decoding="async">
               <div>
                 <div style="font-family:var(--font-display);font-size:1.12rem;font-weight:600;color:var(--text-main);">Jenny Ettle</div>
-                <div style="font-size:0.78rem;color:var(--primary-text);font-weight:700;">Ihre Ansprechpartnerin · Inhaberin Je&amp;Mi</div>
+                <div style="font-size:0.78rem;color:var(--primary-text);font-weight:700;">Deine Ansprechpartnerin · Inhaberin Je&amp;Mi</div>
               </div>
             </div>
 
@@ -3854,7 +3854,7 @@ def render_contact_body(client_slug: str, source_page: str) -> str:
             </div>
 
             <div style="margin-top:18px;">
-              <div style="font-family:var(--font-sans);font-size:0.76rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--primary-text);margin-bottom:8px;">Was Sie im Erstgespräch erwartet</div>
+              <div style="font-family:var(--font-sans);font-size:0.76rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--primary-text);margin-bottom:8px;">Was dich im Erstgespräch erwartet</div>
               <div class="hours-list">
                 <div class="hours-row"><span class="hours-day">Dauer &amp; Kosten</span><span class="hours-time">30 Minuten · Kostenfrei</span></div>
                 <div class="hours-row"><span class="hours-day">Einschätzung</span><span class="hours-time">Ehrlich, konkret &amp; ohne Verkaufsdruck</span></div>
@@ -3874,7 +3874,7 @@ def render_contact_body(client_slug: str, source_page: str) -> str:
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
               <div>
                 <div class="section-kicker" style="margin-bottom:4px;">UNVERBINDLICHE PROJEKTANFRAGE · IN 60 SEKUNDEN</div>
-                <h2 style="font-size:1.34rem;font-weight:600;" id="wpWizardTitle">Wobei dürfen Jenny und ihr Team Sie unterstützen?</h2>
+                <h2 style="font-size:1.34rem;font-weight:600;" id="wpWizardTitle">Wobei dürfen Jenny und ihr Team dich unterstützen?</h2>
               </div>
               <span class="meta-badge" id="wpActiveAssigneeBadge">Jenny Ettle · Buchs AG</span>
             </div>
@@ -3965,14 +3965,14 @@ def render_contact_body(client_slug: str, source_page: str) -> str:
                 </div>
 
                 <div class="form-field" style="margin-bottom:16px;">
-                  <label class="form-label" for="contactMessage">Ihre Idee, bestehende Website oder Fragen (optional)</label>
-                  <textarea id="contactMessage" name="message" class="form-textarea" placeholder="Erzählen Sie uns kurz in 1–2 Sätzen von Ihrem Vorhaben oder nennen Sie Ihre aktuelle Website-Adresse."></textarea>
+                  <label class="form-label" for="contactMessage">Deine Idee, bestehende Website oder Fragen (optional)</label>
+                  <textarea id="contactMessage" name="message" class="form-textarea" placeholder="Erzähl uns kurz in 1–2 Sätzen von deinem Vorhaben oder nennen Sie Ihre aktuelle Website-Adresse."></textarea>
                 </div>
 
                 <div class="wizard-nav-row">
                   <button type="button" class="btn-cta btn-cta-outline btn-sm" onclick="wpGoStep(1)"><span>Zurück</span></button>
                   <button type="button" class="btn-cta btn-cta-primary" onclick="wpGoStep(3)">
-                    <span>Weiter zu Ihren Kontaktdaten</span>
+                    <span>Weiter zu deinen Kontaktdaten</span>
                     {SVG_ARROW}
                   </button>
                 </div>
@@ -4005,7 +4005,7 @@ def render_contact_body(client_slug: str, source_page: str) -> str:
                 <div id="wpFormError" role="alert" style="display:none;padding:11px 14px;margin-bottom:12px;border-radius:4px;background-color:#FEE2E2;color:#991B1B;font-size:0.85rem;font-weight:600;"></div>
 
                 <p style="font-size:0.79rem;color:var(--text-muted);margin-bottom:12px;">
-                  Mit dem Absenden werden Ihre Angaben vertraulich an Jenny Ettle (Je&amp;Mi thinking creation) übermittelt. Es gilt das Schweizer Datenschutzgesetz (revDSG).
+                  Mit dem Absenden werden deine Angaben vertraulich an Jenny Ettle (Je&amp;Mi thinking creation) übermittelt. Es gilt das Schweizer Datenschutzgesetz (revDSG).
                 </p>
 
                 <div class="wizard-nav-row">
@@ -4024,11 +4024,11 @@ def render_contact_body(client_slug: str, source_page: str) -> str:
                 <span class="icon-box" style="background-color:var(--green-soft);color:var(--green-ok);border-color:rgba(22,101,52,0.28);">{SVG_CHECK}</span>
                 <div>
                   <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--green-ok);">1. Anfrage eingegangen · 2. Persönliche Rückmeldung von Jenny Ettle folgt</div>
-                  <h3 style="font-size:1.22rem;">Herzlichen Dank für Ihre Nachricht</h3>
+                  <h3 style="font-size:1.22rem;">Herzlichen Dank für deine Nachricht</h3>
                 </div>
               </div>
               <p style="font-size:0.90rem;color:var(--text-body);">
-                Ihr Anliegen wurde unter der Referenz <strong id="wpResRef">#WP-2026</strong> für <strong id="wpResAssigned">Jenny Ettle</strong> festgehalten (<span id="wpResChannels">Zusammenfassung erstellt</span>).
+                Dein Anliegen wurde unter der Referenz <strong id="wpResRef">#WP-2026</strong> für <strong id="wpResAssigned">Jenny Ettle</strong> festgehalten (<span id="wpResChannels">Zusammenfassung erstellt</span>).
               </p>
               <div style="display:flex;gap:12px;flex-wrap:wrap;">
                 <a href="#" id="wpResPdfBtn" target="_blank" rel="noopener" class="btn-cta btn-cta-outline btn-sm" style="display:none;"><span>Projekt-Blatt (PDF) öffnen</span></a>
@@ -4062,17 +4062,17 @@ def render_contact_body(client_slug: str, source_page: str) -> str:
         if (fill) fill.style.width = '34%';
         if (lbl) lbl.textContent = 'Thema vorausgewählt · Noch 2 kurze Schritte';
         if (pct) pct.textContent = 'Schritt 1 von 3';
-        if (title) title.textContent = 'Wobei dürfen Jenny und ihr Team Sie unterstützen?';
+        if (title) title.textContent = 'Wobei dürfen Jenny und ihr Team dich unterstützen?';
       }} else if (n === 2) {{
         if (fill) fill.style.width = '68%';
         if (lbl) lbl.textContent = 'Schwerpunkt gespeichert · Nur noch 20 Sekunden';
         if (pct) pct.textContent = 'Schritt 2 von 3';
-        if (title) title.textContent = 'Ihr wichtigstes Ziel & gewünschter Zeitrahmen';
+        if (title) title.textContent = 'Dein wichtigstes Ziel & gewünschter Zeitrahmen';
       }} else {{
         if (fill) fill.style.width = '100%';
         if (lbl) lbl.textContent = 'Fast geschafft · Persönliche Kontaktdaten';
         if (pct) pct.textContent = 'Schritt 3 von 3';
-        if (title) title.textContent = 'Wie darf Jenny Ettle sich bei Ihnen melden?';
+        if (title) title.textContent = 'Wie darf Jenny Ettle sich bei dir melden?';
       }}
     }}
 
@@ -4118,7 +4118,7 @@ def render_contact_body(client_slug: str, source_page: str) -> str:
       if (!name || !email) {{
         wpGoStep(3);
         if (errBox) {{
-          errBox.textContent = 'Bitte geben Sie Ihren Namen sowie Ihre E-Mail-Adresse für unsere Rückmeldung an.';
+          errBox.textContent = 'Bitte gib deinen Namen sowie deine E-Mail-Adresse für unsere Rückmeldung an.';
           errBox.style.display = 'block';
         }}
         return false;
@@ -4160,7 +4160,7 @@ def render_contact_body(client_slug: str, source_page: str) -> str:
         if (btnTxt) btnTxt.textContent = 'Unverbindlich anfragen';
         if (!res || !res.ok) {{
           if (errBox) {{
-            errBox.textContent = (res && res.error) ? res.error : 'Übermittlung fehlgeschlagen. Bitte schreiben Sie direkt an contact@je-mi.com.';
+            errBox.textContent = (res && res.error) ? res.error : 'Übermittlung fehlgeschlagen. Bitte schreib direkt an contact@je-mi.com.';
             errBox.style.display = 'block';
           }}
           return;
@@ -4182,7 +4182,7 @@ def render_contact_body(client_slug: str, source_page: str) -> str:
         if (btn) btn.disabled = false;
         if (btnTxt) btnTxt.textContent = 'Unverbindlich anfragen';
         if (errBox) {{
-          errBox.textContent = 'Verbindungsfehler. Bitte schreiben Sie direkt an contact@je-mi.com.';
+          errBox.textContent = 'Verbindungsfehler. Bitte schreib direkt an contact@je-mi.com.';
           errBox.style.display = 'block';
         }}
       }});
@@ -4224,7 +4224,7 @@ def render_404_body() -> str:
           <div class="section-kicker">SEITE NICHT GEFUNDEN · 404</div>
           <h1 style="font-size:2.0rem;margin-bottom:12px;">Diese Seite ist umgezogen oder existiert nicht.</h1>
           <p style="font-size:0.95rem;color:var(--text-body);margin-bottom:18px;">
-            Kein Problem: Über die Startseite oder den direkten Projekt-Assistenten von Je&amp;Mi thinking creation finden Sie sofort die gewünschte Information.
+            Kein Problem: Über die Startseite oder den direkten Projekt-Assistenten von Je&amp;Mi thinking creation findest du sofort die gewünschte Information.
           </p>
         </div>
         <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
@@ -4285,14 +4285,14 @@ v1_pages = [
     (
         "ueber-uns.html",
         "Über uns & Team · Jenny Ettle · Je&Mi thinking creation · Buchs AG",
-        "Lernen Sie Jenny Ettle und das sechsköpfige Team von Je&Mi thinking creation in Buchs AG kennen: Erfahrung aus Konzernen, Mittelstand und Schweizer KMU.",
+        "Lerne Jenny Ettle und das sechsköpfige Team von Je&Mi thinking creation in Buchs AG kennen: Erfahrung aus Konzernen, Mittelstand und Schweizer KMU.",
         "ueber-uns",
         V1_UEBER_UNS_BODY,
     ),
     (
         "kontakt.html",
         "Kontakt & Erstgespräch · Je&Mi thinking creation · 5033 Buchs AG",
-        "Kontaktieren Sie Jenny Ettle (Je&Mi thinking creation, Buchs AG): Kostenloses 30-Minuten-Erstgespräch online buchen oder in 3 Schritten unverbindlich anfragen.",
+        "Kontaktiere Jenny Ettle (Je&Mi thinking creation, Buchs AG): Kostenloses 30-Minuten-Erstgespräch online buchen oder in 3 Schritten unverbindlich anfragen.",
         "kontakt",
         render_contact_body(client_slug="je-mi", source_page="preview-je-mi/kontakt.html"),
     ),
