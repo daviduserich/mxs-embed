@@ -371,3 +371,5 @@
 - `2027-01-02 06:45:42` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (485.1 ms).
 - `2027-01-02 06:45:46` · **⚡ Sektion aktualisiert:** `[vereinbarkeit-alltag]` in `lehrbetriebe.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [vereinbarkeit-alltag] in lehrbetriebe.html at 2027-01-02 06:45:43 [by:jenny@je-mi.com|agency_owner]`
 - `2027-01-02 06:47:19` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (517.6 ms).
+- `2027-01-02 06:47:22` · **⚡ Sektion aktualisiert:** `[ausbildungsberufe]` in `lehrbetriebe.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [ausbildungsberufe] in lehrbetriebe.html at 2027-01-02 06:47:19 [by:jenny@je-mi.com|agency_owner]`
+- `2027-01-02 06:49:35` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (570.2 ms).
