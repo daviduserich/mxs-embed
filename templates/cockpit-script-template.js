@@ -8370,13 +8370,20 @@ function acpRunSharedSectionChecks(clean, secId, opts) {
           var hM = /\sheight\s*=\s*(?:"([0-9]+(?:\.[0-9]+)?)"|'([0-9]+(?:\.[0-9]+)?)'|([0-9]+(?:\.[0-9]+)?))/i.exec(tStr);
           var wVal = wM ? parseFloat(wM[1] || wM[2] || wM[3]) : null;
           var hVal = hM ? parseFloat(hM[1] || hM[2] || hM[3]) : null;
+          var isFastsiteStoererSvg =
+            /(?:^|\s)class\s*=\s*(?:"[^"]*\bwp-stoerer-seal-ring\b[^"]*"|'[^']*\bwp-stoerer-seal-ring\b[^']*')/i.test(tStr) &&
+            /(?:^|\s)aria-hidden\s*=\s*(?:"true"|'true'|true(?:\s|>|$))/i.test(tStr) &&
+            (wVal === null || wVal <= 140) &&
+            (hVal === null || hVal <= 140);
           var isLargeSvg = false;
-          if (wVal !== null || hVal !== null) {
-            if ((wVal !== null && wVal >= 120) || (hVal !== null && hVal >= 120)) isLargeSvg = true;
-          } else {
-            var vbM = /viewBox\s*=\s*["']\s*[-0-9.]+[,\s]+[-0-9.]+[,\s]+([0-9.]+)[,\s]+([0-9.]+)\s*["']/i.exec(tStr);
-            if (vbM && (parseFloat(vbM[1]) >= 120 || parseFloat(vbM[2]) >= 120)) {
-              isLargeSvg = true;
+          if (!isFastsiteStoererSvg) {
+            if (wVal !== null || hVal !== null) {
+              if ((wVal !== null && wVal >= 120) || (hVal !== null && hVal >= 120)) isLargeSvg = true;
+            } else {
+              var vbM = /viewBox\s*=\s*["']\s*[-0-9.]+[,\s]+[-0-9.]+[,\s]+([0-9.]+)[,\s]+([0-9.]+)\s*["']/i.exec(tStr);
+              if (vbM && (parseFloat(vbM[1]) >= 120 || parseFloat(vbM[2]) >= 120)) {
+                isLargeSvg = true;
+              }
             }
           }
           if (isLargeSvg) {

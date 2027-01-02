@@ -59,7 +59,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Clean Equipe GmbH · Oberkulm (Zeigeversion / Vorschau-Entwurf) · FastSite Studio · v4.6.1</title>
+<title>Clean Equipe GmbH · Oberkulm (Zeigeversion / Vorschau-Entwurf) · FastSite Studio · v4.6.2</title>
 <meta name="description" content="Clean Equipe GmbH · Oberkulm (Zeigeversion / Vorschau-Entwurf) · FastSite Studio – Deine Website direkt im Browser bearbeiten. Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
 <meta property="og:title" content="Clean Equipe GmbH · Oberkulm (Zeigeversion / Vorschau-Entwurf) · FastSite Studio">
 <meta property="og:description" content="Deine Website direkt im Browser bearbeiten – Texte, Bilder und Seitenabschnitte bequem mit 1 Klick oder mit deiner eigenen KI anpassen.">
@@ -8757,7 +8757,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
           <span class="acp-brand-wordmark"><strong>Fast</strong>Site</span>
           <span class="acp-brand-pill" id="acp-brand-label">Studio</span>
         </a>
-        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.6.1">v4.6.1</span>
+        <span class="acp-version-badge" id="acp-version-badge" title="FastSite Framework v4.6.2">v4.6.2</span>
       </div>
 
       <div class="acp-topbar-divider"></div>
@@ -11196,8 +11196,8 @@ function acpFetchServerLog() {
 // MAGNET-XS COCKPIT FRAMEWORK v3.3.0 (SWISS ARCHITECTURAL CANVAS)
 // Build: 2026-10-03 15:30 CEST
 // =======================================================
-var ACP_COCKPIT_VERSION = "v4.6.1";
-var ACP_COCKPIT_BUILD = "2026-12-31 14:28";
+var ACP_COCKPIT_VERSION = "v4.6.2";
+var ACP_COCKPIT_BUILD = "2027-01-02 09:38";
 
 function sanitizeStellen(list) {
   if (!Array.isArray(list)) return [];
@@ -19276,13 +19276,20 @@ function acpRunSharedSectionChecks(clean, secId, opts) {
           var hM = /\sheight\s*=\s*(?:"([0-9]+(?:\.[0-9]+)?)"|'([0-9]+(?:\.[0-9]+)?)'|([0-9]+(?:\.[0-9]+)?))/i.exec(tStr);
           var wVal = wM ? parseFloat(wM[1] || wM[2] || wM[3]) : null;
           var hVal = hM ? parseFloat(hM[1] || hM[2] || hM[3]) : null;
+          var isFastsiteStoererSvg =
+            /(?:^|\s)class\s*=\s*(?:"[^"]*\bwp-stoerer-seal-ring\b[^"]*"|'[^']*\bwp-stoerer-seal-ring\b[^']*')/i.test(tStr) &&
+            /(?:^|\s)aria-hidden\s*=\s*(?:"true"|'true'|true(?:\s|>|$))/i.test(tStr) &&
+            (wVal === null || wVal <= 140) &&
+            (hVal === null || hVal <= 140);
           var isLargeSvg = false;
-          if (wVal !== null || hVal !== null) {
-            if ((wVal !== null && wVal >= 120) || (hVal !== null && hVal >= 120)) isLargeSvg = true;
-          } else {
-            var vbM = /viewBox\s*=\s*["']\s*[-0-9.]+[,\s]+[-0-9.]+[,\s]+([0-9.]+)[,\s]+([0-9.]+)\s*["']/i.exec(tStr);
-            if (vbM && (parseFloat(vbM[1]) >= 120 || parseFloat(vbM[2]) >= 120)) {
-              isLargeSvg = true;
+          if (!isFastsiteStoererSvg) {
+            if (wVal !== null || hVal !== null) {
+              if ((wVal !== null && wVal >= 120) || (hVal !== null && hVal >= 120)) isLargeSvg = true;
+            } else {
+              var vbM = /viewBox\s*=\s*["']\s*[-0-9.]+[,\s]+[-0-9.]+[,\s]+([0-9.]+)[,\s]+([0-9.]+)\s*["']/i.exec(tStr);
+              if (vbM && (parseFloat(vbM[1]) >= 120 || parseFloat(vbM[2]) >= 120)) {
+                isLargeSvg = true;
+              }
             }
           }
           if (isLargeSvg) {

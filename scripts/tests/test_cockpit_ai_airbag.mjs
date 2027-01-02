@@ -171,6 +171,19 @@ function makeSandbox(opts = {}) {
   const resBig = sb.acpNormalizeAndValidateSection(bigSvg, 'p', { mode: 'new' });
   assert.equal(resBig.ok, false);
   assert.equal(resBig.code, 'NON_EDITABLE_MEDIA');
+
+  const stoererSvg = `<section class="section-wrap" data-section="p"><div class="section-inner"><a href="#p" class="wp-stoerer" id="wpHeroStoerer" data-wp-stoerer="seal" data-wp-stoerer-active="false"><svg class="wp-stoerer-seal-ring" viewBox="0 0 120 120" fill="none" aria-hidden="true"><circle cx="60" cy="60" r="56"/></svg></a></div></section>`;
+  assert.equal(sb.acpNormalizeAndValidateSection(stoererSvg, 'p', { mode: 'new' }).ok, true);
+
+  const plain120Vb = `<section class="section-wrap" data-section="p"><div class="section-inner"><svg viewBox="0 0 120 120" fill="none" aria-hidden="true"><circle cx="60" cy="60" r="56"/></svg></div></section>`;
+  const resPlain120 = sb.acpNormalizeAndValidateSection(plain120Vb, 'p', { mode: 'new' });
+  assert.equal(resPlain120.ok, false);
+  assert.equal(resPlain120.code, 'NON_EDITABLE_MEDIA');
+
+  const spoofStoerer = `<section class="section-wrap" data-section="p"><div class="section-inner"><svg class="wp-stoerer-seal-ring" aria-hidden="true" width="300" height="200" viewBox="0 0 300 200"><rect width="300" height="200"/></svg></div></section>`;
+  const resSpoof = sb.acpNormalizeAndValidateSection(spoofStoerer, 'p', { mode: 'new' });
+  assert.equal(resSpoof.ok, false);
+  assert.equal(resSpoof.code, 'NON_EDITABLE_MEDIA');
 }
 
 // 6. Cross-origin SecurityError degrades fail-safe (available: false, no CSS false positives)
