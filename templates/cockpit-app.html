@@ -4229,43 +4229,6 @@ body {
   background: rgba(240, 133, 45, 0.18);
   color: #ffa858;
 }
-.acp-sections-order-bar {
-  display: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: rgba(240, 133, 45, 0.10);
-  border: 1px solid rgba(240, 133, 45, 0.35);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
-}
-.acp-sections-order-bar.is-dirty {
-  display: flex !important;
-}
-.acp-sections-order-info {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #f8fafc;
-  font-size: 13px;
-  font-weight: 600;
-}
-.acp-sections-order-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 4px;
-  background: #f0852d;
-  flex-shrink: 0;
-}
-.acp-sections-order-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
 .acp-sec-drag-handle {
   display: inline-flex;
   align-items: center;
@@ -7471,8 +7434,6 @@ html.acp-cockpit-light-mode #acp-remove-section-modal,
 body.acp-cockpit-light-mode #acp-remove-section-modal,
 html.acp-cockpit-light-mode .acp-sec-drag-handle,
 body.acp-cockpit-light-mode .acp-sec-drag-handle,
-html.acp-cockpit-light-mode #acp-sections-order-bar,
-body.acp-cockpit-light-mode #acp-sections-order-bar,
 html.acp-cockpit-light-mode #acp-btn-open-new-section,
 body.acp-cockpit-light-mode #acp-btn-open-new-section,
 html.acp-cockpit-light-mode #acp-directory-modal,
@@ -7651,8 +7612,6 @@ html.acp-cockpit-light-mode #acp-btn-vibe-design,
 body.acp-cockpit-light-mode #acp-btn-vibe-design,
 html.acp-cockpit-light-mode #acp-btn-open-new-section,
 body.acp-cockpit-light-mode #acp-btn-open-new-section,
-html.acp-cockpit-light-mode #acp-sections-order-bar,
-body.acp-cockpit-light-mode #acp-sections-order-bar,
 html.acp-cockpit-light-mode #acp-sections-modal .acp-btn-card-ai,
 body.acp-cockpit-light-mode #acp-sections-modal .acp-btn-card-ai,
 html.acp-cockpit-light-mode #acp-sections-modal .acp-btn-card-replace,
@@ -9102,7 +9061,7 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
         <span id="acp-stoerer-header-badge" class="acp-inline-edit-badge is-online" style="display:inline-flex;align-items:center;gap:6px;">
           <span id="acp-stoerer-header-pill">ÖFFENTLICH ONLINE</span>
         </span>
-        <div id="acp-stoerer-save-status" class="acp-stoerer-status-line">Änderungen hier werden erst nach Klick auf «Online stellen» öffentlich.</div>
+        <div id="acp-stoerer-save-status" class="acp-stoerer-status-line">Änderungen (Reihenfolge, Sichtbarkeit &amp; Highlighter) werden erst nach Klick auf «Online stellen» öffentlich.</div>
       </div>
       <div class="acp-modal-actions" data-acp-light-allowed="1">
         <button type="button" class="acp-dock-btn acp-dock-btn-publish is-idle" id="acp-btn-save-stoerer" data-acp-light-allowed="1" onclick="acpSaveSeasonalStoerer()" disabled>
@@ -9280,23 +9239,6 @@ body.acp-cockpit-light-mode #acp-sections-modal .acp-section-card[data-is-struct
               <div style="font-size:11px; color:#94a3b8; margin-top:10px; text-align:center;">Klicke auf einer Sektion direkt auf «Highlighter hierhin» oder wähle sie links aus.</div>
             </div>
           </div>
-        </div>
-      </div>
-
-      <div id="acp-sections-order-bar" class="acp-sections-order-bar acp-sec-full-only" style="display:none;">
-        <div class="acp-sections-order-info">
-          <span class="acp-sections-order-dot"></span>
-          <span id="acp-sections-order-status">Reihenfolge geändert (noch nicht online).</span>
-        </div>
-        <div class="acp-sections-order-actions">
-          <button type="button" id="acp-btn-reset-order" class="acp-btn-secondary" onclick="acpResetPendingSectionOrder()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-            <span>Zurücksetzen</span>
-          </button>
-          <button type="button" id="acp-btn-commit-order" class="acp-btn-primary" onclick="acpCommitPendingSectionOrder()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Reihenfolge online stellen</span>
-          </button>
         </div>
       </div>
 

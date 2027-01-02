@@ -159,19 +159,77 @@ export async function run(ctx) {
       assert.equal(resConflict.json && resConflict.json.code, 'SECTION_CONFLICT');
     });
 
-    // 4. Reorder: move #leistungen above #referenzen via Sections modal -> commit -> reload -> verify order
+    // 4. Reorder (Option A+): unified draft & live bar (#acp-sections-order-bar removed)
+    const initHydratePromise = page.waitForResponse(
+      (res) => res.url().includes('/api/publish-career/cockpit/stoerer-draft') && res.request().method() === 'GET'
+    );
     await page.click('.acp-nav-btn-sections');
     await page.waitForSelector('#acp-sections-modal.is-open', { state: 'visible' });
+    await initHydratePromise;
+    assert.equal(await page.locator('#acp-sections-order-bar').count(), 0, 'Legacy #acp-sections-order-bar must be removed');
+    await page.waitForFunction(() => {
+      const btn = document.querySelector('#acp-sections-grid [data-section-id="leistungen"] [data-acp-action="move-up"]');
+      return btn && !btn.disabled;
+    });
     await page.click('#acp-sections-grid [data-section-id="leistungen"] [data-acp-action="move-up"]');
-    await page.waitForSelector('#acp-sections-order-bar.is-dirty', { state: 'visible' });
+    await page.waitForFunction(() => {
+      const pill = document.getElementById('acp-stoerer-header-pill');
+      return pill && pill.textContent.includes('UNGESPEICHERT');
+    });
+
+    // Save as private draft first -> live HTML MUST remain unchanged!
+    const draftRespPromise = page.waitForResponse(
+      (res) => res.url().includes('/api/publish-career/cockpit/stoerer-draft') && res.request().method() === 'POST'
+    );
+    await page.click('#acp-btn-draft-stoerer');
+    const draftResp = await draftRespPromise;
+    assert.equal(draftResp.status(), 200, `Save order draft expected 200, got ${draftResp.status()}`);
+    await page.waitForFunction(() => {
+      const pill = document.getElementById('acp-stoerer-header-pill');
+      return pill && pill.textContent.includes('ENTWURF GESPEICHERT');
+    });
+
+    // Close without confirm dialog & reload -> disk HTML still original order
+    await page.click('#acp-sections-modal .acp-btn-close');
+    await page.waitForFunction(() => !document.getElementById('acp-sections-modal').classList.contains('is-open'));
+    const diskWhileDraft = assertSwissGermanAndCleanDiskHtml(indexPath);
+    assert.ok(
+      diskWhileDraft.indexOf('id="referenzen"') < diskWhileDraft.indexOf('id="leistungen"'),
+      'Disk HTML MUST remain unchanged while order is only saved as draft'
+    );
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    frame = await waitForCockpitReady(page, { expectLight: false });
+
+    // Reopen -> draft order is hydrated -> publish live via unified #acp-btn-save-stoerer
+    const hydratePromise = page.waitForResponse(
+      (res) => res.url().includes('/api/publish-career/cockpit/stoerer-draft') && res.request().method() === 'GET'
+    );
+    await page.click('.acp-nav-btn-sections');
+    await page.waitForSelector('#acp-sections-modal.is-open', { state: 'visible' });
+    await hydratePromise;
+    await page.waitForFunction(() => {
+      const pill = document.getElementById('acp-stoerer-header-pill');
+      return pill && pill.textContent.includes('ENTWURF GESPEICHERT');
+    });
+    const gridOrderHydrated = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('#acp-sections-grid .acp-section-card[data-movable="1"]')).map((el) => el.getAttribute('data-section-id'))
+    );
+    assert.ok(
+      gridOrderHydrated.indexOf('leistungen') < gridOrderHydrated.indexOf('referenzen'),
+      `Hydrated draft order must put leistungen before referenzen, got ${JSON.stringify(gridOrderHydrated)}`
+    );
 
     const reorderRespPromise = page.waitForResponse(
       (res) => res.url().includes('/api/publish-career/reorder-section') && res.request().method() === 'POST'
     );
-    await page.click('#acp-btn-commit-order');
+    await page.click('#acp-btn-save-stoerer');
     const reorderResp = await reorderRespPromise;
     assert.equal(reorderResp.status(), 200, `Reorder section expected 200, got ${reorderResp.status()}`);
-    await page.waitForFunction(() => !document.getElementById('acp-sections-order-bar').classList.contains('is-dirty'));
+    await page.waitForFunction(() => {
+      const pill = document.getElementById('acp-stoerer-header-pill');
+      return pill && (pill.textContent.includes('ONLINE GESTELLT') || pill.textContent.includes('ÖFFENTLICH ONLINE'));
+    });
 
     await page.click('#acp-sections-modal .acp-btn-close');
     await page.reload({ waitUntil: 'domcontentloaded' });

@@ -65,6 +65,9 @@ const PROXY_ALLOWLIST = new Map([
   ['POST /api/publish-career/remove-section', { timeoutMs: 30000, requireSlug: true, slugSource: 'body' }],
   ['GET /api/publish-career/cockpit/draft', { timeoutMs: 5000, requireSlug: true, slugSource: 'query' }],
   ['GET /api/publish-career/cockpit/stoerer-draft', { timeoutMs: 5000, requireSlug: true, slugSource: 'query' }],
+  ['POST /api/publish-career/cockpit/stoerer-draft', { timeoutMs: 30000, requireSlug: true, slugSource: 'body' }],
+  ['DELETE /api/publish-career/cockpit/stoerer-draft', { timeoutMs: 30000, requireSlug: true, slugSource: 'body' }],
+  ['POST /api/publish-career/update-seasonal-stoerer', { timeoutMs: 30000, requireSlug: true, slugSource: 'body' }],
   ['POST /api/publish-career/cockpit/draft', { timeoutMs: 30000, requireSlug: true, slugSource: 'body' }],
   ['DELETE /api/publish-career/cockpit/draft', { timeoutMs: 30000, requireSlug: true, slugSource: 'body' }],
 ]);

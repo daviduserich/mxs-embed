@@ -6059,44 +6059,16 @@ var acpScannedSections = [];
 var acpActiveEditSectionId = null;
 
 function acpUpdateSectionsOrderBar() {
-  var bar = document.getElementById("acp-sections-order-bar");
-  var statusEl = document.getElementById("acp-sections-order-status");
-  var resetBtn = document.getElementById("acp-btn-reset-order");
-  var commitBtn = document.getElementById("acp-btn-commit-order");
-  if (!bar) return;
-  if (acpIsLightMode() || !acpPendingSectionOrder) {
-    bar.style.display = "none";
-    bar.classList.remove("is-dirty");
-    return;
-  }
-  bar.style.display = "flex";
-  bar.classList.add("is-dirty");
-  if (statusEl) {
-    statusEl.textContent = "Reihenfolge geändert – noch nicht online.";
-  }
-  if (resetBtn) resetBtn.disabled = !!acpSectionReordering;
-  if (commitBtn) {
-    commitBtn.disabled = !!acpSectionReordering;
-    commitBtn.innerHTML = acpSectionReordering
-      ? "<span>Speichere Reihenfolge...</span>"
-      : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Reihenfolge online stellen</span>';
+  if (typeof acpUpdateStoererHeaderStatus === "function") {
+    acpUpdateStoererHeaderStatus();
   }
 }
 
 function acpConfirmDiscardPendingOrder(actionLabel) {
-  if (!acpPendingSectionOrder) return true;
-  if (acpSectionReordering) {
-    return window.confirm("Die neue Reihenfolge wird gerade gespeichert. Vorgang wirklich abbrechen?");
+  if (typeof acpConfirmDiscardPendingSectionsChanges === "function") {
+    return acpConfirmDiscardPendingSectionsChanges(actionLabel);
   }
-  var ok = window.confirm(
-    "Die geänderte Sektions-Reihenfolge wurde noch nicht online gestellt. Änderungen verwerfen und " +
-    (actionLabel || "fortfahren") + "?"
-  );
-  if (ok) {
-    acpPendingSectionOrder = null;
-    acpUpdateSectionsOrderBar();
-  }
-  return ok;
+  return true;
 }
 
 function acpSetSectionsViewMode(mode) {
@@ -6205,12 +6177,12 @@ function acpSyncDomOrderMetadata() {
     if (upBtn) {
       if (!canUp) upBtn.setAttribute("data-boundary-disabled", "1");
       else upBtn.removeAttribute("data-boundary-disabled");
-      upBtn.disabled = !canUp || !!acpSectionReordering || !!acpSectionRemoving;
+      upBtn.disabled = !canUp || !!acpSectionReordering || !!acpSectionRemoving || !!acpStoererDraftLoading;
     }
     if (dnBtn) {
       if (!canDn) dnBtn.setAttribute("data-boundary-disabled", "1");
       else dnBtn.removeAttribute("data-boundary-disabled");
-      dnBtn.disabled = !canDn || !!acpSectionReordering || !!acpSectionRemoving;
+      dnBtn.disabled = !canDn || !!acpSectionReordering || !!acpSectionRemoving || !!acpStoererDraftLoading;
     }
     var remBtn = mc.querySelector('.acp-btn-remove-sec');
     if (remBtn) {
@@ -6242,7 +6214,7 @@ function acpSyncDomOrderMetadata() {
 }
 
 function acpMoveSectionLocally(secId, direction) {
-  if (acpIsLightMode() || acpSectionReordering || acpSectionRemoving) return;
+  if (acpIsLightMode() || acpSectionReordering || acpSectionRemoving || acpStoererDraftLoading) return;
   var grid = document.getElementById("acp-sections-grid");
   if (!grid || !secId) return;
   var cards = Array.prototype.slice.call(grid.querySelectorAll('.acp-section-card[data-movable="1"]'));
@@ -6264,11 +6236,12 @@ function acpMoveSectionLocally(secId, direction) {
   } else {
     grid.insertBefore(moving, target.nextSibling);
   }
+  acpStoererUserEditedSinceOpen = true;
   acpSyncDomOrderMetadata();
 }
 
 function acpMoveSectionBeforeOrAfter(dragId, targetId, insertAfter) {
-  if (acpIsLightMode() || acpSectionReordering || acpSectionRemoving) return;
+  if (acpIsLightMode() || acpSectionReordering || acpSectionRemoving || acpStoererDraftLoading) return;
   if (!dragId || !targetId || dragId === targetId) return;
   var grid = document.getElementById("acp-sections-grid");
   if (!grid) return;
@@ -6287,6 +6260,7 @@ function acpMoveSectionBeforeOrAfter(dragId, targetId, insertAfter) {
     return;
   }
   grid.insertBefore(dragCard, insertAfter ? targetCard.nextSibling : targetCard);
+  acpStoererUserEditedSinceOpen = true;
   acpSyncDomOrderMetadata();
 }
 
@@ -6402,11 +6376,9 @@ function acpBindSectionsGridDelegation(grid) {
       acpOpenReplaceSectionModal(secId);
     } else if (act === "move-up") {
       if (acpIsLightMode()) return;
-      if (!acpConfirmDiscardPendingStoerer("Sektionen neu anzuordnen")) return;
       acpMoveSectionLocally(secId, "up");
     } else if (act === "move-down") {
       if (acpIsLightMode()) return;
-      if (!acpConfirmDiscardPendingStoerer("Sektionen neu anzuordnen")) return;
       acpMoveSectionLocally(secId, "down");
     } else if (act === "focus") {
       e.stopPropagation();
@@ -6417,7 +6389,7 @@ function acpBindSectionsGridDelegation(grid) {
       acpDuplicateSection(secId);
     } else if (act === "remove") {
       if (acpIsLightMode()) return;
-      if (!acpConfirmDiscardPendingStoerer("eine Sektion zu entfernen")) return;
+      if (!acpConfirmDiscardPendingSectionsChanges("eine Sektion zu entfernen")) return;
       acpOpenRemoveSectionModal(secId);
     }
   });
@@ -6434,14 +6406,7 @@ function acpBindSectionsGridDelegation(grid) {
   });
 
   grid.addEventListener("dragstart", function(e) {
-    if (acpIsLightMode() || acpSectionReordering || acpSectionRemoving) { e.preventDefault(); return; }
-    if (typeof acpHasUnsavedStoererChanges === "function" && acpHasUnsavedStoererChanges()) {
-      e.preventDefault();
-      if (typeof acpShowToast === "function") {
-        acpShowToast("<strong>Bitte zuerst speichern oder verwerfen:</strong> Offene Sichtbarkeits- oder Highlighter-Änderungen blockieren das Umsortieren.", 5000);
-      }
-      return;
-    }
+    if (acpIsLightMode() || acpSectionReordering || acpSectionRemoving || acpStoererDraftLoading) { e.preventDefault(); return; }
     var card = e.target && e.target.closest ? e.target.closest(".acp-section-card") : null;
     if (!card || card.getAttribute("data-movable") !== "1") { e.preventDefault(); return; }
     acpDraggingSectionId = card.getAttribute("data-section-id") || "";
@@ -6612,12 +6577,7 @@ function acpCloseSectionsModal(arg) {
   }
   var opts = (arg && typeof arg === "object") ? arg : { skipRollback: Boolean(arg) };
   if (!opts.skipConfirm) {
-    if (!acpConfirmDiscardPendingOrder("das Sektions-Fenster zu schliessen")) return;
-    if (acpHasUnsavedStoererChanges()) {
-      if (!window.confirm("Du hast ungesicherte Sichtbarkeits- oder Highlighter-Änderungen. Ohne Speichern schliessen?")) {
-        return;
-      }
-    }
+    if (!acpConfirmDiscardPendingSectionsChanges("das Sektions-Fenster zu schliessen")) return;
   }
 
   acpStoererReqGen++;
@@ -6632,11 +6592,12 @@ function acpCloseSectionsModal(arg) {
   acpStoererDraftLoading = false;
 
   if (opts.skipRollback) {
-    acpStoererPausedForPeek = acpHasUnsavedStoererChanges();
+    acpStoererPausedForPeek = acpHasUnsavedSectionsChanges();
   } else {
     acpStoererPausedForPeek = false;
-    if (acpHasUnsavedStoererChanges()) {
+    if (acpHasUnsavedSectionsChanges()) {
       acpRestoreStoererSnapshot();
+      acpPendingSectionOrder = null;
     }
     acpStoererUserEditedSinceOpen = false;
   }
@@ -7044,8 +7005,8 @@ function acpScanAndRenderSections(options) {
       var nextMov = mIdx < renderedMovables.length - 1 ? renderedMovables[mIdx + 1] : null;
       var canUp = !!(prevMov && (acpMovableGroupById[prevMov.id] || 0) === grpIdx);
       var canDn = !!(nextMov && (acpMovableGroupById[nextMov.id] || 0) === grpIdx);
-      var disUp = (!canUp || acpSectionReordering || acpSectionRemoving) ? ' disabled data-boundary-disabled="1"' : '';
-      var disDn = (!canDn || acpSectionReordering || acpSectionRemoving) ? ' disabled data-boundary-disabled="1"' : '';
+      var disUp = (!canUp ? ' disabled data-boundary-disabled="1"' : ((acpSectionReordering || acpSectionRemoving || acpStoererDraftLoading) ? ' disabled' : ''));
+      var disDn = (!canDn ? ' disabled data-boundary-disabled="1"' : ((acpSectionReordering || acpSectionRemoving || acpStoererDraftLoading) ? ' disabled' : ''));
       reorderHtml =
         '<span class="acp-sec-reorder-group">' +
           '<button type="button" class="acp-btn-reorder" data-acp-action="move-up" data-reorder-dir="up" data-section-id="' + acpEscapeHtml(sec.id) + '"' + disUp + ' title="Sektion nach oben verschieben" aria-label="Hoch">' +
@@ -7664,8 +7625,7 @@ function acpMakeCloneUniqueAttributes(cloneEl, existingSlotSet, existingIdSet, o
 
 function acpDuplicateSection(secId) {
   if (!secId || acpIsLightMode() || acpDuplicatingSectionInFlight) return;
-  if (typeof acpConfirmDiscardPendingStoerer === "function" && !acpConfirmDiscardPendingStoerer("eine Sektion zu duplizieren")) return;
-  if (typeof acpConfirmDiscardPendingOrder === "function" && !acpConfirmDiscardPendingOrder("eine Sektion zu duplizieren")) return;
+  if (typeof acpConfirmDiscardPendingSectionsChanges === "function" && !acpConfirmDiscardPendingSectionsChanges("eine Sektion zu duplizieren")) return;
   var hasInlinePending = (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0) ||
     (typeof acpHasPendingInlineLinkEdit === "function" && acpHasPendingInlineLinkEdit());
   if (hasInlinePending) {
@@ -7942,7 +7902,7 @@ function acpClearReplaceCodeInput() {
 
 function acpOpenReplaceSectionModal(secId) {
   if (acpIsLightMode()) return;
-  if (typeof acpConfirmDiscardPendingStoerer === "function" && !acpConfirmDiscardPendingStoerer("einen Abschnitt zu ersetzen")) return;
+  if (typeof acpConfirmDiscardPendingSectionsChanges === "function" && !acpConfirmDiscardPendingSectionsChanges("einen Abschnitt zu ersetzen")) return;
   acpActiveEditSectionId = secId;
   acpReplaceUserEdited = false;
   acpActiveReplacePageGen = acpCurrentPageLoadGen;
@@ -12780,13 +12740,13 @@ window.addEventListener("beforeunload", function(e) {
     stoererUnsaved = Boolean(
       stm &&
       stm.classList.contains("is-open") &&
-      typeof acpHasUnsavedStoererChanges === "function" &&
-      acpHasUnsavedStoererChanges() &&
-      !(typeof acpIsStoererMutating === "function" && acpIsStoererMutating())
+      typeof acpHasUnsavedSectionsChanges === "function" &&
+      acpHasUnsavedSectionsChanges() &&
+      !(typeof acpIsStoererMutating === "function" && acpIsStoererMutating()) &&
+      !acpSectionReordering
     );
   } catch (_) {}
   if ((acpInlineEditActive && acpDirtySections.size > 0 && !acpDraftSavedClean && !acpInlineSaving) ||
-      (acpPendingSectionOrder !== null && !acpSectionReordering) ||
       stoererUnsaved) {
     e.preventDefault();
     e.returnValue = "";
@@ -13113,9 +13073,7 @@ function acpBuildReferenceSectionExcerpt(afterSecId) {
 
 function acpOpenNewSectionModal() {
   if (acpIsLightMode()) return;
-  if (typeof acpConfirmDiscardPendingStoerer === "function" && !acpConfirmDiscardPendingStoerer("eine neue Sektion zu erstellen")) return;
-  if (acpIsLightMode()) return;
-  if (!acpConfirmDiscardPendingOrder("eine neue Sektion zu erstellen")) return;
+  if (typeof acpConfirmDiscardPendingSectionsChanges === "function" && !acpConfirmDiscardPendingSectionsChanges("eine neue Sektion zu erstellen")) return;
   var modal = document.getElementById("acp-new-section-modal");
   var select = document.getElementById("acp-new-sec-position");
   var applyBtn = document.getElementById("acp-btn-apply-new");
@@ -15430,7 +15388,7 @@ function acpGetIframeDoc() {
 }
 
 function acpIsStoererMutating() {
-  return Boolean(acpStoererSaving || acpStoererDraftSaving || acpStoererDraftDeleting);
+  return Boolean(acpStoererSaving || acpStoererDraftSaving || acpStoererDraftDeleting || acpSectionReordering);
 }
 
 function acpLocalTodayIsoJs() {
@@ -15509,9 +15467,46 @@ function acpSerializeStoererComparable(st) {
   });
 }
 
+function acpNormalizeDraftOrder(orderArr, committedOrder) {
+  if (!Array.isArray(orderArr) || !Array.isArray(committedOrder) || orderArr.length === 0) return null;
+  if (orderArr.length !== committedOrder.length) return null;
+  var allowed = {};
+  for (var i = 0; i < committedOrder.length; i++) allowed[committedOrder[i]] = true;
+  var seen = {};
+  var out = [];
+  for (var j = 0; j < orderArr.length; j++) {
+    var id = String(orderArr[j] || "").trim();
+    if (!id || !allowed[id] || seen[id]) return null;
+    seen[id] = true;
+    out.push(id);
+  }
+  if (typeof acpMovableGroupById === "object" && acpMovableGroupById) {
+    for (var k = 0; k < out.length; k++) {
+      var origG = acpMovableGroupById[committedOrder[k]];
+      var newG = acpMovableGroupById[out[k]];
+      if (origG !== undefined && newG !== undefined && origG !== newG) return null;
+    }
+  }
+  return out;
+}
+
+function acpIsOrderDiffFromLive() {
+  if (acpIsLightMode()) return false;
+  if (!Array.isArray(acpPendingSectionOrder) || acpPendingSectionOrder.length === 0) return false;
+  if (!Array.isArray(acpCommittedMovableOrder) || acpPendingSectionOrder.length !== acpCommittedMovableOrder.length) return false;
+  for (var i = 0; i < acpPendingSectionOrder.length; i++) {
+    if (acpPendingSectionOrder[i] !== acpCommittedMovableOrder[i]) return true;
+  }
+  return false;
+}
+
 function acpIsStoererDiffFromLive() {
   if (!acpStoererLiveSnapshot) return false;
   return acpSerializeStoererComparable(acpStoererState) !== acpSerializeStoererComparable(acpStoererLiveSnapshot);
+}
+
+function acpIsAnySectionsDiffFromLive() {
+  return Boolean(acpIsStoererDiffFromLive() || acpIsOrderDiffFromLive());
 }
 
 function acpIsStoererDraftSavedClean() {
@@ -15519,27 +15514,54 @@ function acpIsStoererDraftSavedClean() {
   return acpSerializeStoererComparable(acpStoererState) === acpSerializeStoererComparable(acpStoererSavedDraft.state);
 }
 
+function acpIsSectionsDraftSavedClean() {
+  if (!acpStoererSavedDraft || !acpStoererSavedDraft.state) return false;
+  var stoererMatch = acpSerializeStoererComparable(acpStoererState) === acpSerializeStoererComparable(acpStoererSavedDraft.state);
+  var curOrderKey = acpIsOrderDiffFromLive() ? JSON.stringify(acpPendingSectionOrder) : "";
+  var savedOrderArr = Array.isArray(acpStoererSavedDraft.order) ? acpStoererSavedDraft.order : null;
+  var savedOrderKey = (savedOrderArr && JSON.stringify(savedOrderArr) !== JSON.stringify(acpCommittedMovableOrder)) ? JSON.stringify(savedOrderArr) : "";
+  return Boolean(stoererMatch && curOrderKey === savedOrderKey);
+}
+
 function acpHasUnsavedStoererChanges() {
   return Boolean(acpIsStoererDiffFromLive() && !acpIsStoererDraftSavedClean());
 }
 
-function acpConfirmDiscardPendingStoerer(actionLabel) {
-  if (typeof acpHasUnsavedStoererChanges !== "function" || !acpHasUnsavedStoererChanges()) return true;
+function acpHasUnsavedSectionsChanges() {
+  return Boolean(acpIsAnySectionsDiffFromLive() && !acpIsSectionsDraftSavedClean());
+}
+
+function acpBuildSectionsChangeSummaryLabel() {
+  var dOrd = acpIsOrderDiffFromLive();
+  var dSt = acpIsStoererDiffFromLive();
+  if (dOrd && dSt) return "Reihenfolge & Sichtbarkeit geändert";
+  if (dOrd) return "Reihenfolge geändert";
+  return "Sichtbarkeit / Highlighter geändert";
+}
+
+function acpConfirmDiscardPendingSectionsChanges(actionLabel) {
+  if (!acpHasUnsavedSectionsChanges()) return true;
   if (acpIsStoererMutating()) {
-    acpShowToast("<strong>Bitte kurz warten:</strong> Sichtbarkeit / Aktions-Highlighter wird gerade gespeichert.", 3500);
+    acpShowToast("<strong>Bitte kurz warten:</strong> Eine Speicherung im Sektions-Fenster läuft noch.", 3500);
     return false;
   }
   var ok = window.confirm(
-    "Ungesicherte Sichtbarkeits- oder Highlighter-Änderungen verwerfen und " +
+    acpBuildSectionsChangeSummaryLabel() + " – ungesicherte Änderungen verwerfen und " +
     (actionLabel || "fortfahren") + "?"
   );
   if (ok) {
     acpRestoreStoererSnapshot();
+    acpPendingSectionOrder = null;
+    if (typeof acpResetPendingSectionOrder === "function") acpResetPendingSectionOrder();
     acpStoererUserEditedSinceOpen = false;
     acpStoererPausedForPeek = false;
-    acpScanAndRenderSections();
+    if (typeof acpScanAndRenderSections === "function") acpScanAndRenderSections({ forceReset: true });
   }
   return ok;
+}
+
+function acpConfirmDiscardPendingStoerer(actionLabel) {
+  return acpConfirmDiscardPendingSectionsChanges(actionLabel);
 }
 
 function acpScanSeasonalAndStoererState() {
@@ -15682,10 +15704,9 @@ function acpUpdateStoererHeaderStatus() {
   var closeBtn = document.getElementById("acp-btn-close-sections");
 
   var hasUnsavedInline = (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean);
-  var hasPendingOrder = (typeof acpPendingSectionOrder !== "undefined" && acpPendingSectionOrder !== null);
   var isMutating = acpIsStoererMutating();
-  var diffFromLive = acpIsStoererDiffFromLive();
-  var draftSavedClean = acpIsStoererDraftSavedClean();
+  var diffFromLive = acpIsAnySectionsDiffFromLive();
+  var draftSavedClean = acpIsSectionsDraftSavedClean();
   var hasServerDraft = Boolean(acpStoererSavedDraft && acpStoererSavedDraft.state);
   var pubText = (typeof acpLastPublishedCh !== "undefined" && acpLastPublishedCh) ? acpLastPublishedCh : "";
 
@@ -15700,18 +15721,18 @@ function acpUpdateStoererHeaderStatus() {
   function setBtnIdle(btn, idle) {
     if (!btn) return;
     btn.classList.toggle("is-idle", Boolean(idle));
-    btn.disabled = Boolean(idle || isMutating || hasUnsavedInline || hasPendingOrder);
+    btn.disabled = Boolean(idle || isMutating || hasUnsavedInline || acpStoererDraftLoading);
   }
 
   if (closeBtn) {
     closeBtn.disabled = Boolean(isMutating);
   }
 
-  if (hasPendingOrder) {
-    setBadgeState("is-draft", "REIHENFOLGE OFFEN");
+  if (acpStoererDraftLoading && !isMutating) {
+    setBadgeState("is-draft", "LADE ENTWURF");
     if (statusEl) {
-      statusEl.style.color = "#fde68a";
-      statusEl.textContent = "Bitte zuerst unten die neue Sektions-Reihenfolge online stellen oder zurücksetzen.";
+      statusEl.style.color = "#94a3b8";
+      statusEl.textContent = "Prüfe gespeicherten Server-Entwurf...";
     }
     [saveBtn, draftBtn, discardBtn].forEach(function(b) {
       if (!b) return;
@@ -15738,15 +15759,15 @@ function acpUpdateStoererHeaderStatus() {
   }
 
   if (isMutating) {
-    setBadgeState("is-draft", acpStoererSaving ? "WIRD ONLINE GESTELLT" : (acpStoererDraftSaving ? "ENTWURF SPEICHERN" : "WIRD VERWORFEN"));
+    setBadgeState("is-draft", (acpStoererSaving || acpSectionReordering) ? "WIRD ONLINE GESTELLT" : (acpStoererDraftSaving ? "ENTWURF SPEICHERN" : "WIRD VERWORFEN"));
     [saveBtn, draftBtn, discardBtn].forEach(function(b) {
       if (!b) return;
       b.classList.remove("is-idle");
       b.classList.add("is-busy");
       b.disabled = true;
     });
-    if (saveLbl) saveLbl.textContent = acpStoererSaving ? "Wird online gestellt..." : "Online stellen";
-    if (saveSub) saveSub.textContent = acpStoererSaving ? "Bitte kurz warten" : "In ca. 30 Sek. öffentlich sichtbar";
+    if (saveLbl) saveLbl.textContent = (acpStoererSaving || acpSectionReordering) ? "Wird online gestellt..." : "Online stellen";
+    if (saveSub) saveSub.textContent = (acpStoererSaving || acpSectionReordering) ? "Bitte kurz warten" : "In ca. 30 Sek. öffentlich sichtbar";
     if (draftLbl) draftLbl.textContent = acpStoererDraftSaving ? "Speichere Entwurf..." : "Als Entwurf speichern";
     if (statusEl) {
       statusEl.style.color = "#94a3b8";
@@ -15781,7 +15802,7 @@ function acpUpdateStoererHeaderStatus() {
     setBadgeState("is-draft", "ENTWURF · UNGESPEICHERT");
     if (statusEl) {
       statusEl.style.color = acpStoererApiIsError ? "#fca5a5" : "#fcd34d";
-      statusEl.textContent = acpStoererApiMessage || "Noch nicht öffentlich · Entwurf ungesichert (kann als Entwurf gespeichert oder direkt online gestellt werden).";
+      statusEl.textContent = acpStoererApiMessage || (acpBuildSectionsChangeSummaryLabel() + " · Noch nicht gespeichert & noch nicht öffentlich.");
     }
     setBtnIdle(saveBtn, false);
     setBtnIdle(draftBtn, false);
@@ -16391,6 +16412,12 @@ function acpResetStoererOnPageSwitch() {
     try { acpStoererMutateAbortCtrl.abort(); } catch (_) {}
     acpStoererMutateAbortCtrl = null;
   }
+  if (typeof acpReorderAbortCtrl !== "undefined" && acpReorderAbortCtrl) {
+    try { acpReorderAbortCtrl.abort(); } catch (_) {}
+    acpReorderAbortCtrl = null;
+  }
+  acpPendingSectionOrder = null;
+  acpSectionReordering = false;
   acpStoererSaving = false;
   acpStoererDraftSaving = false;
   acpStoererDraftDeleting = false;
@@ -16429,6 +16456,7 @@ function acpHydrateStoererDraftFromServer(myOpenGen, clientSlug, targetFile) {
   acpStoererDraftLoading = true;
   acpStoererDraftLoadError = false;
   acpStoererActiveLoadGen = myOpenGen;
+  if (typeof acpSyncDomOrderMetadata === "function") acpSyncDomOrderMetadata();
   acpUpdateStoererHeaderStatus();
 
   fetch("/api/publish-career/cockpit/stoerer-draft?client=" + encodeURIComponent(clientSlug) + "&file=" + encodeURIComponent(targetFile), {
@@ -16450,22 +16478,55 @@ function acpHydrateStoererDraftFromServer(myOpenGen, clientSlug, targetFile) {
       acpLastPublishedCh = data.last_published_ch;
     }
     if (data.has_draft && data.draft) {
-      var mergedState = acpMergeStoererDraftIntoState(acpStoererLiveSnapshot || acpStoererState, data.draft);
-      acpStoererSavedDraft = {
-        client: clientSlug,
-        file: targetFile,
-        saved_at: data.draft.saved_at || "",
-        saved_at_ch: data.draft.saved_at_ch || "",
-        state: mergedState
-      };
-      if (!acpStoererUserEditedSinceOpen) {
-        acpStoererState = JSON.parse(JSON.stringify(mergedState));
-        acpApplyStoererStateToIframe();
-        acpRenderStoererModal(true);
-        if (typeof acpScanAndRenderSections === "function") acpScanAndRenderSections();
-      } else {
+      var baseForMerge = acpStoererLiveSnapshot || acpStoererState;
+      var mergedState = acpMergeStoererDraftIntoState(baseForMerge, data.draft);
+      var rawDraftOrder = Array.isArray(data.draft.order) ? data.draft.order : null;
+      var validDraftOrder = (!acpIsLightMode() && rawDraftOrder)
+        ? acpNormalizeDraftOrder(rawDraftOrder, acpCommittedMovableOrder)
+        : null;
+      var hadInvalidOrder = Boolean(!acpIsLightMode() && rawDraftOrder && !validDraftOrder);
+      var stoererDiffInDraft = Boolean(
+        acpStoererLiveSnapshot &&
+        acpSerializeStoererComparable(mergedState) !== acpSerializeStoererComparable(acpStoererLiveSnapshot)
+      );
+      if (hadInvalidOrder && !stoererDiffInDraft) {
+        acpStoererSavedDraft = null;
+        acpPendingSectionOrder = null;
         acpStoererApiIsError = false;
-        acpStoererApiMessage = "Hinweis: Server-Entwurf (" + (data.draft.saved_at_ch || "kürzlich") + ") vorhanden – deine aktuellen Eingaben wurden beibehalten.";
+        acpStoererApiMessage = "Hinweis: Ein veralteter Reihenfolge-Entwurf wurde verworfen (Sektionsstruktur hat sich geändert).";
+        fetch("/api/publish-career/cockpit/stoerer-draft", {
+          method: "DELETE",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ client: clientSlug, file: targetFile })
+        }).catch(function() {});
+      } else {
+        acpStoererSavedDraft = {
+          client: clientSlug,
+          file: targetFile,
+          saved_at: data.draft.saved_at || "",
+          saved_at_ch: data.draft.saved_at_ch || "",
+          state: mergedState,
+          order: validDraftOrder ? validDraftOrder.slice() : null
+        };
+        if (!acpStoererUserEditedSinceOpen) {
+          acpStoererState = JSON.parse(JSON.stringify(mergedState));
+          if (validDraftOrder && JSON.stringify(validDraftOrder) !== JSON.stringify(acpCommittedMovableOrder)) {
+            acpPendingSectionOrder = validDraftOrder.slice();
+          } else {
+            acpPendingSectionOrder = null;
+          }
+          if (hadInvalidOrder) {
+            acpStoererApiIsError = false;
+            acpStoererApiMessage = "Hinweis: Veraltete Entwurfs-Reihenfolge wurde ignoriert – Sichtbarkeit/Highlighter bleiben erhalten.";
+          }
+          acpApplyStoererStateToIframe();
+          acpRenderStoererModal(true);
+          if (typeof acpScanAndRenderSections === "function") acpScanAndRenderSections();
+        } else {
+          acpStoererApiIsError = false;
+          acpStoererApiMessage = "Hinweis: Server-Entwurf (" + (data.draft.saved_at_ch || "kürzlich") + ") vorhanden – deine aktuellen Eingaben wurden beibehalten.";
+        }
       }
     } else {
       acpStoererSavedDraft = null;
@@ -16479,8 +16540,9 @@ function acpHydrateStoererDraftFromServer(myOpenGen, clientSlug, targetFile) {
     acpStoererApiMessage = "Entwurfs-Status konnte nicht vom Server geladen werden – bitte kurz neu laden.";
   })
   .finally(function() {
-    acpStoererDraftLoading = false;
     if (acpStoererActiveLoadGen === myOpenGen) {
+      acpStoererDraftLoading = false;
+      if (typeof acpSyncDomOrderMetadata === "function") acpSyncDomOrderMetadata();
       acpUpdateStoererHeaderStatus();
     }
   });
@@ -16504,9 +16566,22 @@ function acpToggleStoererModal() {
   }
 }
 
-function acpBuildStoererPayload(clientSlug, targetFile) {
+function acpBuildStoererPayload(clientSlug, targetFile, opts) {
+  var forDraft = Boolean(opts && opts.forDraft);
+  var orderDiff = (!acpIsLightMode() && acpIsOrderDiffFromLive()) ? acpPendingSectionOrder.slice() : null;
+  var stoererDiff = acpIsStoererDiffFromLive();
   var stStyle = acpStoererState.style || "seal";
-  return {
+  if (forDraft && orderDiff && !stoererDiff) {
+    return {
+      site: clientSlug,
+      client: clientSlug,
+      file: targetFile || "index.html",
+      sections: [],
+      stoerer: null,
+      order: orderDiff
+    };
+  }
+  var p = {
     site: clientSlug,
     client: clientSlug,
     file: targetFile || "index.html",
@@ -16531,14 +16606,14 @@ function acpBuildStoererPayload(clientSlug, targetFile) {
       visible_until: acpStoererState.visible_until || ""
     }
   };
+  if (forDraft && orderDiff) {
+    p.order = orderDiff;
+  }
+  return p;
 }
 
 function acpSaveStoererDraft() {
-  if (acpIsStoererMutating()) return;
-  if (typeof acpPendingSectionOrder !== "undefined" && acpPendingSectionOrder !== null) {
-    acpShowToast("<strong>Bitte zuerst Reihenfolge speichern oder verwerfen:</strong> Danach kannst du Sichtbarkeit &amp; Highlighter sichern.", 5500);
-    return;
-  }
+  if (acpIsStoererMutating() || acpStoererDraftLoading) return;
   if (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean) {
     acpShowToast("<strong>Bitte zuerst oben im Direkt-Editor entscheiden:</strong> Offene Text-/Bild-Änderungen erst online stellen, als Entwurf speichern oder verwerfen.", 6500);
     return;
@@ -16566,8 +16641,9 @@ function acpSaveStoererDraft() {
   acpStoererActiveDraftGen = myGen;
   acpUpdateStoererHeaderStatus();
 
-  var payload = acpBuildStoererPayload(clientSlug, targetFile);
+  var payload = acpBuildStoererPayload(clientSlug, targetFile, { forDraft: true });
   var snapshotState = JSON.parse(JSON.stringify(acpStoererState));
+  var snapshotOrder = Array.isArray(payload.order) ? payload.order.slice() : null;
 
   fetch("/api/publish-career/cockpit/stoerer-draft", {
     method: "POST",
@@ -16590,7 +16666,8 @@ function acpSaveStoererDraft() {
       file: targetFile,
       saved_at: resp.data.saved_at || "",
       saved_at_ch: resp.data.saved_at_ch || acpFormatNowCh(),
-      state: snapshotState
+      state: snapshotState,
+      order: snapshotOrder
     };
     acpStoererDraftLoadError = false;
     acpStoererJustPublishedAtCh = "";
@@ -16612,8 +16689,7 @@ function acpSaveStoererDraft() {
 }
 
 function acpDiscardStoererEdits() {
-  if (acpIsStoererMutating()) return;
-  if (typeof acpPendingSectionOrder !== "undefined" && acpPendingSectionOrder !== null) return;
+  if (acpIsStoererMutating() || acpStoererDraftLoading) return;
   if (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean) return;
 
   var hasServerDraft = Boolean(acpStoererSavedDraft && acpStoererSavedDraft.state);
@@ -16623,8 +16699,10 @@ function acpDiscardStoererEdits() {
     acpStoererJustPublishedAtCh = "";
     acpStoererApiIsError = false;
     acpStoererApiMessage = "";
+    acpPendingSectionOrder = null;
+    if (typeof acpResetPendingSectionOrder === "function") acpResetPendingSectionOrder();
     acpRestoreStoererSnapshot();
-    if (typeof acpScanAndRenderSections === "function") acpScanAndRenderSections();
+    if (typeof acpScanAndRenderSections === "function") acpScanAndRenderSections({ forceReset: true });
     acpShowToast("<strong>Änderungen verworfen:</strong> Öffentlicher Stand wiederhergestellt.", 4500);
     return;
   }
@@ -16669,8 +16747,10 @@ function acpDiscardStoererEdits() {
     acpStoererJustPublishedAtCh = "";
     acpStoererApiIsError = false;
     acpStoererApiMessage = "";
+    acpPendingSectionOrder = null;
+    if (typeof acpResetPendingSectionOrder === "function") acpResetPendingSectionOrder();
     acpRestoreStoererSnapshot();
-    if (typeof acpScanAndRenderSections === "function") acpScanAndRenderSections();
+    if (typeof acpScanAndRenderSections === "function") acpScanAndRenderSections({ forceReset: true });
     acpShowToast("<strong>Entwurf verworfen:</strong> Öffentlicher Stand wiederhergestellt.", 5000);
   })
   .catch(function(err) {
@@ -16686,12 +16766,27 @@ function acpDiscardStoererEdits() {
   });
 }
 
-function acpSaveSeasonalStoerer() {
-  if (acpIsStoererMutating()) return;
-  if (typeof acpPendingSectionOrder !== "undefined" && acpPendingSectionOrder !== null) {
-    acpShowToast("<strong>Bitte zuerst Reihenfolge speichern oder verwerfen:</strong> Danach kannst du Sichtbarkeit &amp; Highlighter online stellen.", 5500);
-    return;
+function acpReloadIframeAfterSectionsPublish(iframe, targetFile) {
+  if (!iframe) return;
+  var expectedGen = acpCurrentPageLoadGen + 1;
+  var onReloaded = function() {
+    iframe.removeEventListener("load", onReloaded);
+    if (acpCurrentPageLoadGen !== expectedGen) return;
+    if (acpSectionsModalOpen && typeof acpScanAndRenderSections === "function") {
+      acpScanAndRenderSections({ forceReset: true });
+      acpTakeStoererSnapshot();
+      acpUpdateStoererHeaderStatus();
+    }
+  };
+  iframe.addEventListener("load", onReloaded);
+  var cleanSrc = (iframe.getAttribute("src") || iframe.src || "").split(/[?&]t=/)[0];
+  if (cleanSrc) {
+    iframe.src = cleanSrc + (cleanSrc.indexOf("?") === -1 ? "?" : "&") + "t=" + Date.now();
   }
+}
+
+function acpSaveSeasonalStoerer() {
+  if (acpIsStoererMutating() || acpStoererDraftLoading) return;
   if (typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && !acpDraftSavedClean) {
     acpShowToast("<strong>Bitte zuerst oben im Direkt-Editor entscheiden:</strong> Offene Text-/Bild-Änderungen erst online stellen, als Entwurf speichern oder verwerfen.", 6500);
     return;
@@ -16707,6 +16802,23 @@ function acpSaveSeasonalStoerer() {
     return;
   }
 
+  var needOrder = acpIsOrderDiffFromLive();
+  var needStoerer = acpIsStoererDiffFromLive();
+
+  if (needOrder && typeof acpDirtySections !== "undefined" && acpDirtySections.size > 0 && acpDraftSavedClean) {
+    if (!window.confirm("Im Direkt-Editor liegt ein gespeicherter Entwurf. Beim Online-Stellen der neuen Reihenfolge wird die Vorschau neu geladen. Fortfahren?")) {
+      return;
+    }
+  }
+
+  // Cleanup-Pfad: verwaister Server-Entwurf ohne Diff
+  if (!needOrder && !needStoerer) {
+    if (acpStoererSavedDraft) {
+      acpDiscardStoererEdits();
+    }
+    return;
+  }
+
   acpUpdateStoererLivePreview(false);
   if (acpStoererMutateAbortCtrl) {
     try { acpStoererMutateAbortCtrl.abort(); } catch (_) {}
@@ -16714,57 +16826,161 @@ function acpSaveSeasonalStoerer() {
   var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
   acpStoererMutateAbortCtrl = ctrl;
   acpStoererSaving = true;
+  if (needOrder) acpSectionReordering = true;
   acpStoererApiMessage = "";
   acpStoererApiIsError = false;
   var myGen = ++acpStoererReqGen;
   acpStoererActiveSaveGen = myGen;
+  var savedAt = (acpStoererSavedDraft && acpStoererSavedDraft.saved_at) ? acpStoererSavedDraft.saved_at : null;
   acpUpdateStoererHeaderStatus();
 
-  var payload = acpBuildStoererPayload(clientSlug, targetFile);
-  payload.request_id = "st-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
-
-  fetch("/api/publish-career/update-seasonal-stoerer", {
-    method: "POST",
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-    signal: ctrl ? ctrl.signal : undefined
-  })
-  .then(function(res) {
-    return res.json().catch(function() { return {}; }).then(function(data) {
-      return { ok: res.ok, status: res.status, data: data || {} };
+  function runStoererPublish() {
+    var payload = acpBuildStoererPayload(clientSlug, targetFile, { forDraft: false });
+    payload.request_id = "st-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+    return fetch("/api/publish-career/update-seasonal-stoerer", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: ctrl ? ctrl.signal : undefined
+    })
+    .then(function(res) {
+      return res.json().catch(function() { return {}; }).then(function(data) {
+        return { ok: res.ok, status: res.status, data: data || {} };
+      });
+    })
+    .then(function(resp) {
+      if (!resp.ok || resp.data.error) {
+        throw new Error((resp.data && resp.data.error) || ("Speichern fehlgeschlagen (HTTP " + resp.status + ")"));
+      }
+      if (resp.data && typeof resp.data.resolved_host === "string") {
+        acpStoererState.host_section = resp.data.resolved_host;
+      }
+      acpApplyStoererStateToIframe();
+      acpTakeStoererSnapshot();
+      acpStoererSavedDraft = null;
+      acpStoererDraftLoadError = false;
+      acpStoererUserEditedSinceOpen = false;
+      acpStoererPausedForPeek = false;
+      acpStoererJustPublishedAtCh = (resp.data && resp.data.last_published_ch) || (typeof acpFormatNowCh === "function" ? acpFormatNowCh() : "");
+      if (acpStoererJustPublishedAtCh && typeof acpLastPublishedCh !== "undefined") {
+        acpLastPublishedCh = acpStoererJustPublishedAtCh;
+      }
+      if (needOrder) {
+        acpReloadIframeAfterSectionsPublish(iframe, targetFile);
+      }
+      if (typeof acpShowToast === "function") {
+        acpShowToast(needOrder
+          ? "<strong>Online gestellt:</strong> Reihenfolge, Sichtbarkeit &amp; Highlighter sind in ca. 30 Sek. öffentlich sichtbar."
+          : "<strong>Online gestellt:</strong> Sichtbarkeit &amp; Highlighter sind in ca. 30 Sek. öffentlich sichtbar.", 5000);
+      }
     });
-  })
-  .then(function(resp) {
-    if (!resp.ok || resp.data.error) {
-      throw new Error((resp.data && resp.data.error) || ("Speichern fehlgeschlagen (HTTP " + resp.status + ")"));
-    }
-    if (resp.data && typeof resp.data.resolved_host === "string") {
-      acpStoererState.host_section = resp.data.resolved_host;
-    }
-    acpApplyStoererStateToIframe();
-    acpTakeStoererSnapshot();
-    acpStoererSavedDraft = null;
-    acpStoererDraftLoadError = false;
-    acpStoererUserEditedSinceOpen = false;
-    acpStoererPausedForPeek = false;
-    acpStoererJustPublishedAtCh = (resp.data && resp.data.last_published_ch) ? resp.data.last_published_ch : acpFormatNowCh();
-    acpLastPublishedCh = acpStoererJustPublishedAtCh;
-    acpStoererApiIsError = false;
-    acpStoererApiMessage = resp.data.message || "Online gestellt! In ca. 30 Sek. auf der Website sichtbar.";
-    acpRenderStoererModal(true);
-    if (typeof acpScanAndRenderSections === "function") acpScanAndRenderSections();
-    if (typeof acpUpdateInlineEditStatus === "function") acpUpdateInlineEditStatus();
-  })
+  }
+
+  function runReorderStep(orderToSend, draftAction) {
+    return acpFetchSectionHashes(targetFile, true)
+    .then(function() {
+      if (myGen !== acpStoererReqGen) throw { name: "AbortError" };
+      var pageSha = acpPageBaseHashes[targetFile] || "";
+      if (!/^[0-9a-f]{64}$/i.test(pageSha)) {
+        throw new Error("Seiten-Hash fehlt. Bitte Vorschau neu laden.");
+      }
+      var rBody = {
+        client: clientSlug,
+        file: targetFile,
+        order: orderToSend,
+        expected_page_sha256: pageSha,
+        request_id: "reord-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+        stoerer_draft_action: draftAction
+      };
+      if (savedAt) rBody.expected_draft_saved_at = savedAt;
+      return fetch("/api/publish-career/reorder-section", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(rBody),
+        signal: ctrl ? ctrl.signal : undefined
+      });
+    })
+    .then(function(res) {
+      return res.json().catch(function() { return {}; }).then(function(j) {
+        if (!res.ok) {
+          var err = new Error((j && j.error) ? j.error : ("HTTP " + res.status));
+          err.status = res.status;
+          throw err;
+        }
+        return j;
+      });
+    })
+    .then(function(data) {
+      if (myGen !== acpStoererReqGen) throw { name: "AbortError" };
+      if (data && data.page_sha256) acpPageBaseHashes[targetFile] = String(data.page_sha256).toLowerCase();
+      if (data && data.hashes) {
+        var hKeys = Object.keys(data.hashes);
+        for (var k = 0; k < hKeys.length; k++) {
+          acpSectionBaseHashes[targetFile + "::" + hKeys[k]] = data.hashes[hKeys[k]];
+        }
+      }
+      if (data && Array.isArray(data.movable_groups)) acpApplyMovableGroupsForFile(targetFile, data.movable_groups);
+      acpCommittedMovableOrder = (data && Array.isArray(data.movable_order)) ? data.movable_order.slice() : orderToSend.slice();
+      acpPendingSectionOrder = null;
+      acpSectionReordering = false;
+      if (draftAction === "clear_if_order_only") {
+        acpStoererSavedDraft = null;
+        acpStoererDraftLoadError = false;
+        acpStoererUserEditedSinceOpen = false;
+        acpStoererPausedForPeek = false;
+      } else if (acpStoererSavedDraft) {
+        acpStoererSavedDraft.order = null;
+      }
+      return data;
+    });
+  }
+
+  var step1Done = false;
+  var chain;
+  if (needOrder && !needStoerer) {
+    var ord1 = acpPendingSectionOrder.slice();
+    chain = runReorderStep(ord1, "clear_if_order_only").then(function() {
+      step1Done = true;
+      acpStoererJustPublishedAtCh = (typeof acpFormatNowCh === "function") ? acpFormatNowCh() : "";
+      if (acpStoererJustPublishedAtCh && typeof acpLastPublishedCh !== "undefined") acpLastPublishedCh = acpStoererJustPublishedAtCh;
+      acpReloadIframeAfterSectionsPublish(iframe, targetFile);
+      if (typeof acpShowToast === "function") {
+        acpShowToast("<strong>Online gestellt:</strong> Neue Reihenfolge ist in ca. 30 Sek. öffentlich sichtbar.", 5000);
+      }
+    });
+  } else if (!needOrder && needStoerer) {
+    chain = runStoererPublish();
+  } else {
+    var ordBoth = acpPendingSectionOrder.slice();
+    chain = runReorderStep(ordBoth, "strip_order").then(function() {
+      step1Done = true;
+      if (myGen !== acpStoererReqGen) throw { name: "AbortError" };
+      return runStoererPublish();
+    });
+  }
+
+  chain
   .catch(function(err) {
     if (err && err.name === "AbortError") return;
-    if (myGen === acpStoererReqGen) {
-      acpStoererApiIsError = true;
-      acpStoererApiMessage = "Fehler beim Speichern (" + (err && err.message ? err.message : "Offline") + "). Bitte nochmals versuchen.";
+    if (myGen !== acpStoererReqGen) return;
+    acpStoererApiIsError = true;
+    var msg = (err && err.message) ? err.message : String(err);
+    if (step1Done && needStoerer) {
+      acpStoererApiMessage = "Reihenfolge ist live. Sichtbarkeit/Highlighter konnte noch nicht gespeichert werden (" + msg + ") – bitte erneut auf «Online stellen» klicken.";
+      if (typeof acpSyncDomOrderMetadata === "function") acpSyncDomOrderMetadata();
+    } else {
+      acpStoererApiMessage = "Online stellen fehlgeschlagen: " + msg;
+    }
+    if (typeof acpShowToast === "function") {
+      acpShowToast("<strong>Fehler:</strong> " + acpEscapeHtml(acpStoererApiMessage), 6500);
     }
   })
   .finally(function() {
     acpStoererSaving = false;
+    acpSectionReordering = false;
+    if (acpStoererMutateAbortCtrl === ctrl) acpStoererMutateAbortCtrl = null;
     acpUpdateStoererHeaderStatus();
   });
 }
@@ -16782,6 +16998,11 @@ window.acpSetStoererHostSection = acpSetStoererHostSection;
 window.acpSaveStoererDraft = acpSaveStoererDraft;
 window.acpDiscardStoererEdits = acpDiscardStoererEdits;
 window.acpSaveSeasonalStoerer = acpSaveSeasonalStoerer;
+window.acpConfirmDiscardPendingSectionsChanges = acpConfirmDiscardPendingSectionsChanges;
+window.acpNormalizeDraftOrder = acpNormalizeDraftOrder;
+window.acpHasUnsavedSectionsChanges = acpHasUnsavedSectionsChanges;
+window.acpIsOrderDiffFromLive = acpIsOrderDiffFromLive;
+window.acpIsSectionsDraftSavedClean = acpIsSectionsDraftSavedClean;
 window.acpResetStoererOnPageSwitch = acpResetStoererOnPageSwitch;
 
 window.addEventListener("message", function(ev) {
@@ -18376,7 +18597,7 @@ function acpCollectRemoveWarnings(secObj, doc) {
 
 function acpOpenRemoveSectionModal(secId) {
   if (acpIsLightMode()) return;
-  if (typeof acpConfirmDiscardPendingStoerer === "function" && !acpConfirmDiscardPendingStoerer("eine Sektion zu entfernen")) return;
+  if (typeof acpConfirmDiscardPendingSectionsChanges === "function" && !acpConfirmDiscardPendingSectionsChanges("eine Sektion zu entfernen")) return;
   if (acpIsLightMode() || acpSectionRemoving || acpSectionReordering) return;
   if (!secId || !/^[a-zA-Z0-9_-]+$/.test(String(secId))) return;
   var secObj = acpScannedSections.find(function(s) { return s.id === secId; });
@@ -18393,7 +18614,6 @@ function acpOpenRemoveSectionModal(secId) {
     }
     return;
   }
-  if (!acpConfirmDiscardPendingOrder("eine Sektion zu entfernen")) return;
 
   var hasDirtyInline = (typeof acpDirtySections !== "undefined" && acpDirtySections && acpDirtySections.size > 0);
   var hasDirtyLink = (typeof acpHasPendingInlineLinkEdit === "function" && acpHasPendingInlineLinkEdit());
@@ -18787,9 +19007,9 @@ function acpCommitPendingSectionOrder() {
   })
   .finally(function() {
     clearTimeout(timeoutId);
-    if (reqGen !== acpCurrentPageLoadGen) return;
     acpSectionReordering = false;
     acpReorderAbortCtrl = null;
+    if (reqGen !== acpCurrentPageLoadGen) return;
     acpSetReorderButtonsDisabled(false);
     acpUpdateSectionsOrderBar();
     if (acpSectionsModalOpen) {
