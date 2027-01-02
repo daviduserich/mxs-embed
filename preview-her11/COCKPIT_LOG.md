@@ -367,3 +367,5 @@
 - `2027-01-02 06:43:24` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (534.1 ms).
 - `2027-01-02 06:43:28` · **⚡ Sektion aktualisiert:** `[zwei-wege]` in `lehrbetriebe.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [zwei-wege] in lehrbetriebe.html at 2027-01-02 06:43:24 [by:jenny@je-mi.com|agency_owner]`
 - `2027-01-02 06:44:01` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (449.5 ms).
+- `2027-01-02 06:44:04` · **⚡ Sektion aktualisiert:** `[zwei-wege]` in `lehrbetriebe.html` | ✅ 100% grün | 🚀 Commit `feat(section): [preview-her11] update [zwei-wege] in lehrbetriebe.html at 2027-01-02 06:44:01 [by:jenny@je-mi.com|agency_owner]`
+- `2027-01-02 06:45:42` · 🔍 **[Auto-SEO & GEO Autopilot]** Schema.org JSON-LD (`ProfessionalService`), OpenGraph, Local-SEO Alt-Tags (+0), `llms.txt` & `sitemap.xml` automatisch aktualisiert (485.1 ms).
